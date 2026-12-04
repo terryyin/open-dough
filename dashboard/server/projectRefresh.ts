@@ -6,23 +6,37 @@
 // (`./authenticatedRead.ts`) and the launch boundary (`./launchBoundary.ts`),
 // so a Board open, fresh read, revision observation, follow-up admission and a
 // Done Review open (`./storyReviewConfirmedTrunk.ts`) reach the same check.
-// The server closes it last among them, ending a check still running.
+// The server closes it last among them, ending a check still running. Its
+// completion lookups let a Board opening's readers at one verified pin share
+// one published completion lookup (`./sharedCompletionLookups.ts`).
 
 import { PinnedTexts } from "./pinnedTexts.ts";
 import { RetainedAnswers } from "./retainedAnswers.ts";
 import { RevisionMemo } from "./revisionMemo.ts";
+import { CompletionLookups } from "./sharedCompletionLookups.ts";
 import {
   SharedVerifiedOriginTrunk,
   type SharedVerifiedOriginTrunkOptions,
 } from "./sharedVerifiedOriginTrunk.ts";
 
+type Completions = Pick<CompletionLookups, "waitFor">;
+
+export type ProjectRefreshOptions = SharedVerifiedOriginTrunkOptions & {
+  readonly completions?: Completions;
+};
+
 export class ProjectRefresh {
   // Answers at resolved commits outlive this process; nothing else here does.
   readonly pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
   readonly trunks: SharedVerifiedOriginTrunk;
+  readonly completions: Completions;
 
-  constructor(checks: SharedVerifiedOriginTrunkOptions = {}) {
+  constructor({
+    completions = new CompletionLookups(),
+    ...checks
+  }: ProjectRefreshOptions = {}) {
     this.trunks = new SharedVerifiedOriginTrunk(checks);
+    this.completions = completions;
   }
 
   close(): Promise<void> {

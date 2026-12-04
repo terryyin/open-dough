@@ -147,7 +147,7 @@ test observes the real `fetch` abort; the typecheck covers its pass-through.
 ### 2. The mounted refresh owns its completion lookups
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Structure: make `CompletionLookups` a member of `ProjectRefresh`, accepted
@@ -161,6 +161,13 @@ the GET's retained explanation positively in test 1. This directly owns
 retrospective findings 3 and 4.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- landed-ci-follow-up-shared-lookup.spec.ts authenticated-read-revision-stream-ci-follow-ups.spec.ts landed-ci-follow-up-project-cards.spec.ts`
+
+Delivered: that command, adding `landed-ci-follow-up-checkout-gone.spec.ts`
+and `project-refresh-close.spec.ts`, passed 13 of 13. `ProjectRefresh` takes
+`completions` as a `Pick<CompletionLookups, "waitFor">`, so a typed counting
+object goes in without a cast. The refactor pass was skipped: the diff stays in
+the named owners, the subject spec and one `FollowUpRefresh` fake, with no
+candidate found.
 
 ### 3. One public profile-path member
 

@@ -1,7 +1,9 @@
 // A Board opening's cards GET and stream snapshot at one verified pin share
 // the in-flight published completion lookup of their mounted refresh; each
 // renders its own retained ledger, one leaving keeps the other's answer, and
-// a failed lookup is not reused.
+// a failed lookup is not reused. The last departure aborting the lookup is
+// the shared outstanding reads' contract
+// (`../runtime/fake-gh-in-process.spec.ts`).
 import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
@@ -11,12 +13,11 @@ import {
   readFollowUps,
   type FollowUpLedger,
 } from "../../server/ciFollowUpStore.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   CompletionLookups,
-  completionLookupsOf,
   publishedCompletions,
 } from "../../server/sharedCompletionLookups.ts";
-import { caseRefresh } from "../support/fixtureProject.ts";
 import { secondIdentity } from "../support/landedCiFollowUpSecondIdentity.ts";
 import {
   buildAt,
@@ -66,18 +67,17 @@ async function retainedLedgers() {
   const key = followUpKey(source.id, { target, revision: landing });
   const request = changed.landings[key]?.request;
   if (request === undefined) throw new Error("landing unretained");
+  const retained = request.outcome.explanation;
   request.outcome.explanation = "Changed retained outcome";
-  return { get: read.document, stream: changed, landing };
+  return { get: read.document, stream: changed, landing, retained };
 }
 
-// Mounts lookups on a fresh refresh whose every lookup waits for `release`
-// (or fails with `failing`), counting each reader joining, each lookup start
-// and its signal.
+// A fresh refresh whose every lookup waits for `release` (or fails with
+// `failing`), counting each reader joining, each lookup start and its signal.
 function heldLookups() {
-  const refresh = caseRefresh();
   const started: AbortSignal[] = [];
   const gate = { release: () => {}, failing: false, joined: 0 };
-  const lookups = new CompletionLookups(
+  const held = new CompletionLookups(
     async (lookupSource, review, identities, signal) => {
       started.push(signal);
       await new Promise<void>((resolve) => {
@@ -87,12 +87,14 @@ function heldLookups() {
       return publishedCompletions(lookupSource, review, identities, signal);
     },
   );
-  const waitFor = lookups.waitFor.bind(lookups);
-  lookups.waitFor = (...args) => {
-    gate.joined += 1;
-    return waitFor(...args);
+  const counted: Pick<CompletionLookups, "waitFor"> = {
+    waitFor: (...args) => {
+      gate.joined += 1;
+      return held.waitFor(...args);
+    },
   };
-  completionLookupsOf(refresh, lookups);
+  const refresh = new ProjectRefresh({ completions: counted });
+  onTestFinished(() => refresh.close());
   return { refresh, started, gate };
 }
 
@@ -122,7 +124,7 @@ test("an overlapping GET and stream snapshot share one lookup and each renders i
 
   expect(explanations(await get)).toContainEqual({
     identity: endpointIdentity,
-    explanation: expect.not.stringMatching(/^Changed/) as string,
+    explanation: ledgers.retained,
   });
   expect(explanations(await stream)).toContainEqual({
     identity: endpointIdentity,
@@ -131,7 +133,7 @@ test("an overlapping GET and stream snapshot share one lookup and each renders i
   expect(started).toHaveLength(1);
 });
 
-test("one waiter leaving keeps the shared lookup for the other; the last departure aborts it", async () => {
+test("one waiter leaving keeps the shared lookup for the other", async () => {
   const ledgers = await retainedLedgers();
   const { refresh, started, gate } = heldLookups();
   const leaving = stoppedAtFinish();
@@ -145,18 +147,6 @@ test("one waiter leaving keeps the shared lookup for the other; the last departu
   expect(started[0]?.aborted).toBe(false);
   gate.release();
   expect(revisions(await kept)).toContain(ledgers.landing);
-
-  const last = followUpAnswer(source, ledgers.get, refresh, staying.signal);
-  const ending = stoppedAtFinish();
-  const alone = followUpAnswer(source, ledgers.get, refresh, ending.signal);
-  void last.catch(() => undefined);
-  await expect.poll(() => gate.joined).toBe(4);
-  ending.abort();
-  await expect(alone).rejects.toBeDefined();
-  expect(started[1]?.aborted).toBe(false);
-  staying.abort();
-  await expect(last).rejects.toBeDefined();
-  expect(started[1]?.aborted).toBe(true);
 });
 
 test("a failed shared lookup fails its readers and the next reader looks up again", async () => {

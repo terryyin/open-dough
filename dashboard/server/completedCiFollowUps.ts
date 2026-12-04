@@ -4,14 +4,16 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import type { FollowUpLedger } from "./ciFollowUpStore.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import { completionLookupsOf } from "./sharedCompletionLookups.ts";
 import { verifiedSnapshot } from "./verifiedBranchHistory.ts";
 
 type Landing = FollowUpLedger["landings"][string];
 export type SelectedLanding = Landing & { readonly at: string };
 
 // The mounted refresh whose verified trunk admits follow-up Git.
-export type FollowUpRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
+export type FollowUpRefresh = Pick<
+  ProjectRefresh,
+  "pinned" | "trunks" | "completions"
+>;
 
 // Thrown when the trunk or a relevant endpoint is unread; the local JSON
 // adapter answers it as a retryable 503.
@@ -56,7 +58,7 @@ export async function completedFollowUps(
   ];
   // Readers of this mounted refresh at the same pin share the lookup; this
   // reader's own ledger selects its landings from the answer.
-  const completions = await completionLookupsOf(refresh).waitFor(
+  const completions = await refresh.completions.waitFor(
     source,
     { repository: review.cwd, env: review.env, pin: snapshot.trunk },
     identities,

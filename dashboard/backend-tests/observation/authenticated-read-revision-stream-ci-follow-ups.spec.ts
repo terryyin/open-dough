@@ -35,7 +35,11 @@ function heldFollowUpRead(refresh: ProjectRefresh) {
     if (requested.mock.calls.length === 1) await gate;
     return refresh.trunks.demand(...args);
   };
-  const followUps: FollowUpRefresh = { pinned: refresh.pinned, trunks };
+  const followUps: FollowUpRefresh = {
+    pinned: refresh.pinned,
+    trunks,
+    completions: refresh.completions,
+  };
   return { followUps, requested, firstDemand, release };
 }
 
