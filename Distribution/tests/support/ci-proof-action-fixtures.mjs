@@ -60,7 +60,10 @@ export const evaluated = (value, { temp, part, parts, inputs = {} }) =>
     .replaceAll("${{ runner.temp }}", temp)
     .replaceAll("${{ strategy.job-total }}", String(parts))
     .replace(/\$\{\{ matrix\.[a-z]+ \}\}/g, String(part))
-    .replace(/\$\{\{ inputs\.([a-z-]+) \}\}/g, (...[, name]) => inputs[name]);
+    .replace(
+      /\$\{\{ inputs\.([a-z-]+) \}\}/g,
+      (...[, name]) => inputs[name] ?? "",
+    );
 
 const workflowJobs = jobs(workflow);
 

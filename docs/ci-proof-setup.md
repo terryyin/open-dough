@@ -53,7 +53,10 @@ env:
 ```
 
 `--by-file` lets the tab break an entry down by test file. `--by-case` also
-lists cases by line (for example Gherkin scenarios).
+lists cases by line (for example Gherkin scenarios). With `--playwright-record`
+and `--by-case`, pass `--case-file-suffix .feature` to include case lines only
+for repository paths ending in `.feature`. Every reported file still contributes
+its outcomes and runtime.
 
 ## 3. Collect the summary
 

@@ -1,8 +1,9 @@
 name: CI proof fragments
 description: >-
   Writes one job part's CI proof fragments for each entry and reported unit,
-  breaks each down by test file (and, with `by-case`, by case line), and keeps them as that part's attempt-named artifact for the
-  ci-proof job. Names the run's revision from CI_PROOF_REVISION.
+  breaks each down by test file, and adds case lines for browser record files
+  matching the optional suffix. Keeps the fragments as the part's attempt-named
+  artifact for the ci-proof job. Names the run's revision from CI_PROOF_REVISION.
 inputs:
   producer:
     description: >-
@@ -41,13 +42,12 @@ inputs:
       fragment carries its summed test execution duration in milliseconds.
     required: false
     default: ""
-  by-case:
+  case-file-suffix:
     description: >-
-      `true` also breaks each test file down by case line (`--by-case`): a
-      browser record test's `location.line`, an outcomes label's
-      `<path>:<line>`. Intent lists a Gherkin file's scenarios from it.
+      Literal suffix of browser record paths to break down by case line.
+      Intent uses `.feature` case lines to list Gherkin scenarios.
     required: false
-    default: "false"
+    default: ""
   case-report:
     description: >-
       Optional case outcomes to keep alongside a file outcomes report. A
@@ -66,7 +66,7 @@ runs:
         REPORT: ${{ inputs.report }}
         TIMES: ${{ inputs.times }}
         CASE_REPORT: ${{ inputs.case-report }}
-        BY_CASE: ${{ inputs.by-case }}
+        CASE_FILE_SUFFIX: ${{ inputs.case-file-suffix }}
         PART: ${{ inputs.part }}
         PARTS: ${{ inputs.parts }}
       run: |
@@ -77,17 +77,19 @@ runs:
         if [[ -n "${TIMES}" ]]; then times=(--times "${TIMES}"); fi
         unit=()
         if [[ -n "${UNIT}" ]]; then unit=(--unit "${UNIT}"); fi
-        breakdown=--by-file
-        if [[ "${BY_CASE}" == true ]]; then breakdown=--by-case; fi
+        breakdown=(--by-file)
+        if [[ -n "${CASE_FILE_SUFFIX}" ]]; then
+          breakdown=(--by-case --case-file-suffix "${CASE_FILE_SUFFIX}")
+        fi
         proof=(Distribution/src/skills/dough-test-optimization/scripts/ci-proof-summary.mjs fragment
-          "${breakdown}" "${entries[@]}" --part "${PART}" --of "${PARTS}"
+          "${entries[@]}" --part "${PART}" --of "${PARTS}"
           --attempt "${GITHUB_RUN_ATTEMPT}" --revision "${CI_PROOF_REVISION}"
           --out "${RUNNER_TEMP}/ci-proof")
         # The installed CLI uses its original flag for the shared record format.
         if [[ "${FORMAT}" == browser-record ]]; then FORMAT=playwright-record; fi
-        node "${proof[@]}" "--${FORMAT}" "${REPORT}" "${unit[@]}" "${times[@]}"
+        node "${proof[@]}" "${breakdown[@]}" "--${FORMAT}" "${REPORT}" "${unit[@]}" "${times[@]}"
         if [[ -n ${CASE_REPORT} && -f ${CASE_REPORT} ]]; then
-          node "${proof[@]}" --outcomes "${CASE_REPORT}" --unit case
+          node "${proof[@]}" --by-file --outcomes "${CASE_REPORT}" --unit case
         fi
     - name: Keep the CI proof fragments
       if: ${{ !cancelled() }}

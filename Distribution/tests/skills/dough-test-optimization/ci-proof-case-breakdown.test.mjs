@@ -76,6 +76,27 @@ test("a Playwright record and an outcomes file broken down by case give each sce
   }
 });
 
+test("a Playwright case suffix selects files by literal ending and preserves every file's figures", () => {
+  const spec = "e2e/a.feature.spec.ts";
+  const other = "e2e/other-feature";
+  const [value] = fragmentFromPlaywrightRecord(
+    makeMe.aDashboardProofRecord
+      .from(cwd)
+      .withTestAt(`${cwd}/${feature}`, 3, "expected", [2100])
+      .withTestAt(`${cwd}/${feature}`, 7, "unexpected", [9400])
+      .withTestAt(`${cwd}/${spec}`, 2, "expected", [40])
+      .withTestAt(`${cwd}/${other}`, 4, "unexpected", [30])
+      .please(),
+    partIdentity(["e2e"]),
+    { ...byCase, caseFileSuffix: ".feature" },
+  );
+  assert.deepEqual(value.files, [
+    twoScenarios,
+    { path: spec, passed: 1, failed: 0, other: 0, durationMs: 40 },
+    { path: other, passed: 0, failed: 1, other: 0, durationMs: 30 },
+  ]);
+});
+
 test("without --by-case the same reports keep today's file breakdown", () => {
   const [value] = fragmentsFromOutcomes(
     `passed\t${feature}:3\nfailed\t${feature}:7\n`,

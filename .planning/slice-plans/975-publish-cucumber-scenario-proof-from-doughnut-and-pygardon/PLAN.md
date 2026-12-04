@@ -97,6 +97,11 @@ Download the accepted revision's hosted `ci-proof-summary-attempt-1`, compare
 its `cases` paths with `git ls-files 'e2e/**/*.feature'`, compare representative
 spec totals to the underlying report, and record the run and byte size.
 
+Execution evidence: Authored lint and 33 focused checks passed. The mixed
+workflow replay retained both files' figures and case details for the feature.
+The CLI checks rejected incompatible selectors and retained unfiltered
+Cucumber case proof. The hosted comparison is still due.
+
 ### 2. Protect the scenario table through the Intent page
 Type: Structure
 Status: planned
@@ -213,6 +218,16 @@ and response byte size.
   developer's 2026-12-04 go-ahead. Execution starts separately from preparation.
 - Preserve existing CI verdicts and proof delivery channels. Only Cucumber
   producers request the client-side case breakdown.
+
+## Execution context
+
+- Trunk Mode publishes to `origin/refs/heads/main` from the existing
+  `codex/publish-cucumber-scenario-proof-from-doughnut-an` worktree. The
+  published Take is `26693b3e34c9e5cbb423336c0084f0019c077f3f`.
+- GitHub Actions observer for `terryyin/open-dough` on `main` selects the
+  active `ci.yml` workflow. Coordinator `honoka-seed-463-6daa31b6` owns
+  `/tmp/dough-ci-501/watch-ADhJgP` (PID `93751`, Codex cell `g64:5`, command
+  session `98991`).
 
 ## Plan review
 

@@ -99,6 +99,7 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
     // Each browser job reports its own selection.
     keepGroupPart(run, jobForRoot("e2e"), 1, [
       [`${cwd}/e2e/workflow.spec.ts`, "expected", [40]],
+      [`${cwd}/e2e/navigation/story-url-history.feature`, "expected", [25]],
     ]),
     keepGroupPart(run, jobForRoot("dashboard/frontend-tests"), 1, [
       [`${cwd}/dashboard/frontend-tests/dom.spec.ts`, "expected", [20]],
@@ -125,7 +126,7 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
   const summary = run.summary(stepInputs(summaryStep).expect);
   assert.deepEqual([summary.status, summary.stderr], [0, ""]);
   const reportedBrowserCases = {
-    e2e: "1 passed, 0 failed, 0 other",
+    e2e: "2 passed, 0 failed, 0 other",
     "dashboard/frontend-tests": "1 passed, 0 failed, 0 other",
     "dashboard/backend-tests": "1 passed, 1 failed, 0 other",
   };
@@ -163,7 +164,8 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
       ),
     ),
     [
-      "e2e 40 ms: e2e/workflow.spec.ts 1 passed 0 failed",
+      "e2e 65 ms: e2e/navigation/story-url-history.feature 1 passed 0 failed",
+      "e2e 65 ms: e2e/workflow.spec.ts 1 passed 0 failed",
       "dashboard/frontend-tests 20 ms: dashboard/frontend-tests/dom.spec.ts 1 passed 0 failed",
       "dashboard/backend-tests 65 ms: dashboard/backend-tests/problem.spec.ts 0 passed 1 failed",
       "dashboard/backend-tests 65 ms: dashboard/backend-tests/server.spec.ts 1 passed 0 failed",
@@ -172,17 +174,21 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
       "Distribution 3200 ms: Distribution/tests/a.sh 1 passed 0 failed",
     ],
   );
-  // Only the e2e group, whose Gherkin scenarios Intent lists, breaks its
-  // files down by case line.
+  // Intent lists case figures for the feature within the mixed E2E record.
   assert.deepEqual(
     summary.written.entries.flatMap(({ evidence }) =>
       evidence.flatMap(({ files = [] }) =>
         files
           .filter((file) => file.cases !== undefined)
-          .map((file) => `${file.path} at ${file.cases.map((c) => c.line)}`),
+          .map(({ path, cases }) => ({ path, cases })),
       ),
     ),
-    ["e2e/workflow.spec.ts at 1"],
+    [
+      {
+        path: "e2e/navigation/story-url-history.feature",
+        cases: [{ line: 1, passed: 1, failed: 0, other: 0, durationMs: 25 }],
+      },
+    ],
   );
 });
 

@@ -76,6 +76,50 @@ test("the command line breaks each file down by case line with --by-case", (t) =
   );
 });
 
+for (const { name, args, error } of [
+  {
+    name: "with an empty case file suffix",
+    args: [
+      "--playwright-record",
+      "record.json",
+      "--by-case",
+      "--case-file-suffix=",
+    ],
+    error: /--case-file-suffix cannot be empty/,
+  },
+  {
+    name: "with a case file suffix but without --by-case",
+    args: [
+      "--playwright-record",
+      "record.json",
+      "--by-file",
+      "--case-file-suffix",
+      ".feature",
+    ],
+    error: /--case-file-suffix requires --playwright-record and --by-case/,
+  },
+  {
+    name: "with a case file suffix on an outcomes report",
+    args: [
+      "--outcomes",
+      "outcomes.tsv",
+      "--unit",
+      "case",
+      "--by-case",
+      "--case-file-suffix",
+      ".feature",
+    ],
+    error: /--case-file-suffix requires --playwright-record and --by-case/,
+  },
+]) {
+  test(`the fragment command fails before reading the report ${name}`, (t) => {
+    const fragments = join(temporary(t), "fragments");
+    const fragment = fragmentTests(args, ["--attempt", "2"], fragments);
+    assert.equal(fragment.status, 1);
+    assert.match(fragment.stderr, error);
+  });
+}
+
 test("the command line names a summary too large to read, writing it whole without truncating it", (t) => {
   const directory = temporary(t);
   const many = join(directory, "many.txt");

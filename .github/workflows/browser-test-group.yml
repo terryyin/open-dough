@@ -32,10 +32,10 @@ on:
         description: Whether to acquire Chromium for the group's tests.
         type: boolean
         default: true
-      by-case:
-        description: Whether the group's CI proof breaks each test file down by case line, from which Intent lists a Gherkin file's scenarios.
-        type: boolean
-        default: false
+      case-file-suffix:
+        description: Optional file suffix for case details in the group's CI proof, such as .feature for Gherkin scenarios in Intent.
+        type: string
+        default: ""
       runner-checks-command:
         description: Additional npm script to run after the first shard's suite and reports.
         type: string
@@ -178,7 +178,7 @@ jobs:
           entries: ${{ inputs.root }}
           report-format: browser-record
           report: ${{ runner.temp }}/browser-proof.json
-          by-case: ${{ inputs.by-case }}
+          case-file-suffix: ${{ inputs.case-file-suffix }}
       # Keep browser diagnostics, including screenshots, traces and HTML
       # reports where the runner produces them, even when the suite fails.
       - name: Keep browser failure output
