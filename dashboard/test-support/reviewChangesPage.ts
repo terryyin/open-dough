@@ -6,8 +6,7 @@
 // changes (./intentReviewChangesOpening.ts). `openPublishedSessionReviewChanges`
 // opens Intent at a session entry's session; `reviewCurrentScope` opens the
 // current scope's review with no card to select; `returnToBoard` leaves
-// review for the Board. `openSessionHistory` opens Session history there, whose
-// rows open recovered sessions' comparisons (./sessionHistoryReview.ts).
+// review for the Board.
 
 export type { Using } from "./reviewChangesComparison.ts";
 export { intentReviewFiles } from "./intentReviewFiles.ts";
@@ -28,9 +27,3 @@ export {
   reviewCurrentScope,
   toolbarReviewChanges,
 } from "./intentReviewChangesOpening.ts";
-export {
-  HistoricalSessionReview,
-  openSessionHistory,
-  SessionHistoryReview,
-  watchHistoryReads,
-} from "./sessionHistoryReview.ts";
