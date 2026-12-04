@@ -49,11 +49,7 @@ export function currentAttemptIdentityMismatch(
 
 // Why the outcome of an identity-verified `current` attempt is not a current
 // success (or, for a `pending` listing, not current progress), or undefined.
-export function currentAttemptOutcomeIneligibility(
-  current,
-  policy,
-  pending = false,
-) {
+function currentAttemptOutcomeIneligibility(current, policy, pending = false) {
   if (pending) {
     if (current.status !== "completed") return undefined;
     // A pending listing whose current attempt already finished failed is the

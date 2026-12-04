@@ -1,10 +1,10 @@
 // Trunk Mode `finish` for a final closure the published GitHub Actions push
 // trigger wholly excludes, through the installed command, a bare remote, a
 // real observer and GitHub-shaped provider facts. GitHub starts no run for
-// such a push; the selected workflow's current successful push attempt for
-// the closure's direct parent completes it with its own provenance, while
-// exact evidence, unread owned failures and every unproven fact keep the
-// ordinary path. Negative cases bound the ordinary wait by stopping the
+// such a push; the observer's inherited evidence answers for the closure from
+// the current attempt at the pushed basis that actually ran, while exact
+// evidence, unread owned failures and every unproven fact keep the ordinary
+// path. Negative cases bound the ordinary wait by stopping the
 // observer once completion of the closure began.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -38,17 +38,8 @@ async function assertRetired(scenario, { result, code, stderr }, final) {
   assert.equal(completion.verdict, "success");
   assert.equal(completion.shutdown.status, "confirmed");
   const evidence = completion.effectiveEvidence;
-  assert.equal(evidence.source, "excluded_closure_parent");
-  assert.equal(evidence.accepted.sha, final);
-  assert.deepEqual(
-    [evidence.parent.sha, evidence.parent.runId, evidence.parent.attempt],
-    [scenario.parent, scenario.runId, 1],
-  );
-  assert.deepEqual(evidence.exclusion.paths, [bookkeeping]);
-  // The closure's own exact coverage stays truthful: no attempt, no verdict.
-  assert.equal(evidence.exact.sha, final);
-  assert.equal(evidence.exact.state, "undiscovered");
-  assert.equal(evidence.exact.runId, undefined);
+  assertInheritedFromParent(evidence, scenario, final);
+  assert.equal(evidence.inherited.outcome, "success");
   assert.equal(
     scenario.github.observedRuns().some((run) => run.headSha === final),
     false,
@@ -65,14 +56,29 @@ async function assertRetired(scenario, { result, code, stderr }, final) {
   assert.equal(await branchSha(scenario.fixture), "");
 }
 
+// The requested closure keeps its own exact gap; the source is the delivered
+// parent's current attempt, reached through the closure's excluded edge.
+function assertInheritedFromParent(evidence, scenario, final, attempt = 1) {
+  assert.equal(evidence.source, "inherited");
+  assert.deepEqual(
+    [
+      evidence.inherited.sha,
+      evidence.inherited.runId,
+      evidence.inherited.attempt,
+    ],
+    [scenario.parent, scenario.runId, attempt],
+  );
+  assert.equal(evidence.requested.sha, final);
+  assert.equal(evidence.requested.state, "undiscovered");
+  assert.equal(evidence.requested.checkedBy, undefined);
+  assert.equal(evidence.exclusion.edges[0].sha, final);
+  assert.deepEqual(evidence.exclusion.edges[0].paths, [bookkeeping]);
+}
+
 async function assertHeld({ result, code }, final, scenario) {
   assert.equal(code, 1);
   assert.equal(result.step, "completion");
   assert.equal(result.acceptedSha, final);
-  assert.notEqual(
-    result.completion.effectiveEvidence?.source,
-    "excluded_closure_parent",
-  );
   assert.equal(result.cleanup, "not-performed");
   assert.equal(existsSync(scenario.fixture.execution), true);
   assert.equal(await branchSha(scenario.fixture), final);
@@ -103,8 +109,41 @@ test("a continuation for the already accepted excluded closure settles it withou
   assert.deepEqual(pushes(), []);
 });
 
-const commitEarlierClosure = (scenario) =>
-  commitFinalClosure(scenario.fixture, ".planning/earlier.md");
+test("an earlier planning-only commit pushed with the closure completes on the green pushed basis behind both", async (t) => {
+  const scenario = await deliveredParent(t, { parentRun: green });
+  const earlier = await commitFinalClosure(
+    scenario.fixture,
+    ".planning/earlier.md",
+  );
+  const final = await commitFinalClosure(scenario.fixture, bookkeeping);
+
+  const finished = await finish(scenario, final);
+
+  await assertRetired(scenario, finished, final);
+  assert.deepEqual(
+    finished.result.completion.effectiveEvidence.exclusion.edges.map(
+      ({ sha, parent }) => [sha, parent],
+    ),
+    [
+      [final, earlier],
+      [earlier, scenario.parent],
+    ],
+  );
+});
+
+test("a failed current parent completes the closure as that source's failure and retains the worktree and branch", async (t) => {
+  const scenario = await deliveredParent(t, { parentRun: failed });
+  const final = await commitFinalClosure(scenario.fixture, bookkeeping);
+
+  const finished = await finish(scenario, final);
+
+  await assertHeld(finished, final, scenario);
+  const { completion } = finished.result;
+  assert.equal(completion.verdict, "failure");
+  assertInheritedFromParent(completion.effectiveEvidence, scenario, final);
+  assert.equal(completion.shutdown.status, "retained");
+});
+
 const answerParent = (facts) => (scenario) =>
   answerCurrentParent(scenario, facts);
 
@@ -122,14 +161,9 @@ for (const [name, { delivered = {}, before, file = bookkeeping }] of [
     },
   ],
   [
-    "an uncertain range whose parent was never a pushed tip",
-    { before: commitEarlierClosure },
-  ],
-  [
     "a pending current parent",
     { delivered: { parentRun: { state: "in_progress" } } },
   ],
-  ["a failed current parent", { delivered: { parentRun: failed } }],
   [
     "a stale parent success replaced by a running attempt",
     {
@@ -198,8 +232,8 @@ test("an unread owned failure retains resources even when the rerun parent is gr
   assert.equal(finished.code, 1);
   assert.equal(finished.result.step, "completion");
   const { completion } = finished.result;
-  assert.equal(completion.effectiveEvidence.source, "excluded_closure_parent");
-  assert.equal(completion.effectiveEvidence.parent.attempt, 2);
+  assert.equal(completion.verdict, "success");
+  assertInheritedFromParent(completion.effectiveEvidence, scenario, final, 2);
   assert.deepEqual(completion.shutdown, {
     status: "retained",
     reason: "unread_actionable_failure",

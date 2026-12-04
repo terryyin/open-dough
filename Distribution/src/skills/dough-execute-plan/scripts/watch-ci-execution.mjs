@@ -25,8 +25,9 @@ export async function watchCiExecution({
   root = process.cwd(),
   observeCoverage = () => [],
   // A failed discovery withdraws locally observed progress as well as any
-  // integrated-state evidence, including without a declared policy.
-  withdrawIntegratedState = () => undefined,
+  // integrated-state and inherited evidence, including without a declared
+  // policy.
+  withdrawPollEvidence = () => undefined,
   registeredRevisions = async () => [],
   // Returns a signal that aborts once a revision is registered after this
   // call; a pending recheck pause then ends at once.
@@ -130,7 +131,7 @@ export async function watchCiExecution({
         }
         // Ending observation lists nothing: it withdraws no recorded evidence.
         if (observationSignal.aborted) return;
-        await withdrawIntegratedState(error);
+        await withdrawPollEvidence(error);
         consecutiveErrors += 1;
         if (consecutiveErrors === 3) throw error;
         await sleep(pollMs, undefined, { signal: observationSignal });

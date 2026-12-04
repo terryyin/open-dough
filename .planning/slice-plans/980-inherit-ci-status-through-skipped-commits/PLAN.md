@@ -97,16 +97,15 @@ Learnings: `ci-published-exclusion.mjs` beside the workflow reader exports
 `publishedPushExclusion(inspection, sha, workflowPath)`, which inspects one
 single-parent edge and throws on unreadable Git facts, and
 `exclusionDiffBasis`. `ci-integrated-state-policy.mjs` exports
-`currentAttemptIdentityMismatch(run, sha, current, { branch, policy })` and
-`currentAttemptOutcomeIneligibility(current, policy, pending)`.
-`currentAttemptIneligibility` remains as their composition for the judge and
-the closure caller. `current` carries `check` and `context`, and `sha` is
+`currentAttemptIdentityMismatch(run, sha, current, { branch, policy })`.
+`currentAttemptIneligibility` composes it with the outcome classification
+for the judge. `current` carries `check` and `context`, and `sha` is
 lowercase.
 
 ### 2. Observe the actual run behind an excluded revision
 
 Type: Behavior
-Status: planned
+Status: done
 
 The observer follows the proven interval and records the source SHA, check,
 event, run, attempt, URL, outcome and exclusion evidence for the requested
@@ -118,6 +117,9 @@ Recompute mutable evidence when a new poll sees a rerun, an exact attempt,
 a contradiction or a failed lookup. If exclusion is proved independently but no applicable source can be read,
 return the specific gap without waiting for a child run. Preserve exact coverage and the
 registration set, including when the existing record predates this change.
+Trunk final closure reads the same projection: remove its closure-only
+lookup and qualification argument, and replace the direct-parent-only
+assertions with source and requested SHA checks.
 
 Proof: use an installed observer on a story target with a green source and
 three excluded pushes, including another writer's intermediate publication.
@@ -134,12 +136,32 @@ Use small cases at the range/attempt boundary for variants that need no
 worker. Feed provider facts only, never a precomputed inherited verdict.
 
 ```sh
-npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-execute-plan/{ci-excluded-revision,ci-revision-coverage*,ci-mailbox-await,ci-integrated-state-journey,ci-integrated-state-custom}.test.mjs
+npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-execute-plan/{ci-excluded-revision,ci-revision-coverage*,ci-mailbox-await,ci-integrated-state-journey,ci-integrated-state-custom}.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
 ```
 
 `ci-excluded-revision.test.mjs` is the planned focused proof. Between slices
-2 and 3, the existing closure shortcut and completion-specific retention
-still require alignment with the shared observation.
+2 and 3, completion-specific retention and the agent references still require
+alignment with the shared observation.
+
+Learning: `complete-revision` composes the `await-revision` projection, so
+the installed finish changed as soon as the observer recorded inherited
+evidence, and the closure shortcut raced the observer's first poll
+(`slice2-proof-3.log`: five closure cases failed). The shortcut's removal and
+its assertions therefore moved here from slice 3.
+
+Learnings for slice 3: the record `coverage/<sha>.json` carries an optional
+`inherited`, recomputed every poll while the exact state is `undiscovered`.
+`inherited.source` has `sha`, `branch`, `check`, `event`, `runId`, `attempt`,
+`url`, `outcome` and, while pending, `observedAt`. `inherited.exclusion` has
+`workflow`, `pathsIgnore`, `basis` and `edges`. `inherited.gap` has
+`reason: "source_unavailable"` and `detail`. The receipt's
+`effectiveEvidence` is `{ source: "inherited", requested, inherited,
+exclusion, gap?, integrated? }` from `ci-mailbox-effective-coverage.mjs`, and
+the gap outcome is `unresolvedReason: "inherited_source_unavailable"`. A
+validated later descendant still projects first as `integrated_state`. The
+interval is bounded to 50 edges and the 100-run target history. Trunk finish
+already completes on inherited success and returns an inherited failure with
+resources retained (`trunk-closure-path-exclusion.test.mjs`).
 
 ### 3. Complete and recover the accepted revision from the same evidence
 
@@ -147,8 +169,8 @@ Type: Behavior
 Status: planned
 
 Use the observer's projection in ordinary completion, final closure and its
-continuations. Remove the one-off qualification argument, success-only
-shortcut and repeated policy explanation in agent references. Success
+continuations. Remove the repeated policy explanation in agent references.
+Success
 permits retirement after confirmed shutdown and existing failure handling.
 Inherited failure identifies its owner and source, and fresh source progress
 uses the existing pending handoff and original deadline. After interruption,
@@ -163,8 +185,7 @@ closure on a replacement observer. Assert zero trigger/closure pushes,
 confirmed shutdown and verified retirement. Exercise pending then resume,
 owned unread failure and an unowned failed basis. Check the retained or
 retired resources and original deadline as well as the verdict. Run the
-existing merge and unavailable-provider controls. Replace the old
-direct-parent-only assertions with source and requested SHA checks. Review
+existing merge and unavailable-provider controls. Review
 the execution handoff, progress proof and wrap-up instructions against the
 same example: one existing command, one receipt, no agent-side CI lookup.
 A request for exact test proof can see the absence of an execution at D.
@@ -186,12 +207,27 @@ execution branch.
 ### G1. The mixed closure case changes only a covered path
 Reported: slice 1 — "It changes only a covered path (`closure.txt`), not covered plus ignored paths in one commit."
 Story clause: "A batch changes product code and ends in a planning-only commit."
-Disposition: receiving slice 2
+Disposition: proved by slice 2: `ci-excluded-revision-range-cases.mjs`, "a commit mixing product code with an ignored path" and "a multi-commit push whose last edge is planning-only" under "inherits no earlier green while its own run is undiscovered"; `provenInterval` in `ci-excluded-revision.mjs` checks every edge to the pushed basis
 
 ### G2. The closure script still performs its own provider lookup
 Reported: slice 1 — "`validatedParent` still does its own provider work."
 Story clause: "The observer owns skip detection and waiting."
+Disposition: proved by slice 2: `trunk-closure-path-exclusion.mjs` is deleted and `ci-mailbox-complete.mjs` calls `awaitRevision` alone; `trunk-closure-path-exclusion.test.mjs` `assertInheritedFromParent` observes the installed finish reading the observer's inherited source
+
+### G3. Agent references still name the removed closure evidence
+Reported: slice 2 — "`wrap-up-closure-publication.md`, `ci-completion-wait.md` and `dough-story-wrap-up/SKILL.md` still name `excluded_closure_parent` and/or the deleted script."
+Story clause: "Scripts and agents give the command their usual inputs and act on its receipt."
 Disposition: receiving slice 3
+
+### G4. An unowned inherited failure is unobserved through completion
+Reported: slice 2 — "Whether an inherited failure owned by another writer should gate retirement differently from an owned one" is open, and "Success naming and acknowledgement for `inherited` in `ci-mailbox-completion-state.mjs` are unreviewed."
+Story clause: "A failure owned by another writer remains visible with its source."
+Disposition: receiving slice 3
+
+### G5. The inherited source is judged at run level
+Reported: slice 2 — "The source is judged at run level like exact coverage; `integratedStateCompletion.jobs` is not required of it."
+Story clause: "A commit excluded from CI inherits its parent's **effective CI status** for the same check and target."
+Disposition: no user cost "A commit excluded from CI inherits its parent's **effective CI status** for the same check and target.": the parent's own exact coverage is judged at run level by `attemptState`, so the excluded revision reports the status its parent reports; `jobs` qualifies only a later integrated snapshot
 
 ## Delivery and proof gates
 

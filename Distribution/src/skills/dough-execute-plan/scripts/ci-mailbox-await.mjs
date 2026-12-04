@@ -3,11 +3,8 @@ import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { monitorUnavailableObservation } from "./ci-mailbox-completion-state.mjs";
 import { readMailbox, receiptPrefix } from "./ci-mailbox-location.mjs";
-import {
-  freshPendingRevision,
-  readRevisionCoverage,
-  revisionVerdicts,
-} from "./ci-mailbox-revision-records.mjs";
+import { effectiveCoverage } from "./ci-mailbox-effective-coverage.mjs";
+import { readRevisionCoverage } from "./ci-mailbox-revision-records.mjs";
 import {
   lastMonitorUnavailableEvent,
   readWorkerIdentity,
@@ -21,41 +18,6 @@ const targetOf = (request) => ({ repo: request.repo, branch: request.branch });
 
 function result(requestedSha, target, effectiveEvidence, outcome) {
   return { requestedSha, target, effectiveEvidence, ...outcome };
-}
-
-function effectiveCoverage(coverage, now) {
-  if (!coverage)
-    return {
-      evidence: { source: "none" },
-      outcome: { unresolvedReason: "missing_registration" },
-    };
-  const { integrated, ...revision } = coverage;
-  // A validated descendant completes B while B retains its own exact state.
-  if (integrated?.state === "success")
-    return {
-      evidence: {
-        source: "integrated_state",
-        accepted: revision,
-        validated: integrated.validated,
-        policy: integrated.policy,
-        ancestry: integrated.ancestry,
-      },
-      outcome: { verdict: "success" },
-    };
-  const judged = integrated ? { integrated } : {};
-  const evidence = { source: "exact", revision, ...judged };
-  const outcome = coverage.state;
-  if (revisionVerdicts.has(outcome))
-    return { evidence, outcome: { verdict: outcome } };
-  // A cancelled attempt ends the wait unless fresh queue progress explains
-  // pending work or the policy still permits integrated-state completion.
-  if (
-    outcome === "incomplete" &&
-    !integrated &&
-    !freshPendingRevision(coverage, now)
-  )
-    return { evidence, outcome: { unresolvedReason: "incomplete" } };
-  return { evidence };
 }
 
 const recordedCoverage = (directory, requestedSha, now = Date.now()) =>
