@@ -118,8 +118,8 @@ it without `supplier-dependencies.md` describing the `resolve-dependency` and
 
 ### 6. Test-entry rules reference keeps only what selection asks of the agent
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/support/test-entry-rules-installed.test.mjs Distribution/tests/makeme/makeme-scheduled-selection.test.mjs`; behavior review.
+Status: done
+Proof: `bash scripts/test.sh Distribution/tests/support/test-entry-rules-installed.test.mjs Distribution/tests/makeme/makeme-scheduled-selection.test.mjs` passed both cases. Behavior review confirmed both selector commands, test and support-source scope, convention links and missing-guidance handling. Terminal evidence: `slice6.log.run.json` and `slice6-report.md` in the checkout's Git evidence directory.
 
 Behavior: an agent choosing focused proof → reads `test-entry-rules.md` →
 declares and runs entries as before, with the selection semantics left to the
@@ -133,6 +133,14 @@ Proof: `bash scripts/test.sh Distribution/tests/product-backlog/product-backlog-
 Behavior: an agent recording preparation or taking work → follows the
 recorder steps → records the same facts, with the notes on what the
 dashboard shows removed.
+
+Reorganization: `record-preparation.md` starts at 266 lines. Keep the existing
+anchors and bring the file within 250 lines by consolidating repeated readiness
+and digest guidance across execution, Take, plan delivery and scope changes.
+Keep the recorded judgment and reason, `changedSinceReview`, authorized-start
+checks, assessment owner and recorder inputs. Execute Plan, Story Refinement,
+Story Wrap Up and Backlog remain on their current links. The native backlog and
+payload-link checks plus the behavior review cover these callers' shared contract.
 
 ## Concern evidence
 
