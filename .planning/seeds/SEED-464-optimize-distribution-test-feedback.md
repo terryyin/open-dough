@@ -89,9 +89,9 @@ suite toward one fast CI job.
 - The installed `deliver` command in Trunk Mode still publishes, attaches
   the accepted SHA, and passes a delayed CI failure to its coordinator
   through a real worker.
-- Comparable CI timings show the family's mean summed file time at most
-  half of its 109 s baseline. The change names each removed case and the
-  proof that now covers its behavior.
+- Comparable CI timings show the family's mean summed file time cut by
+  about a quarter from its 109 s baseline (81 s measured). The change names
+  each removed case and the proof that now covers its behavior.
 
 <a id="merge-distribution-tests-into-one-ci-job"></a>
 

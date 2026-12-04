@@ -6,7 +6,7 @@
 
 ## Goal and scope
 
-Halve the CI time of the `execution-increment-managed-delivery*` Distribution
+Cut the CI time of the `execution-increment-managed-delivery*` Distribution
 tests while every distinct delivery behavior keeps its proof. Most of their
 cases build a real repository, sibling checkouts, real observer workers and
 host hooks, then run installed `deliver` or resume, only to reach one
@@ -199,17 +199,16 @@ three files, with local elapsed time before and after.
 ### 6. Compare CI timings for the managed delivery family
 
 Type: Behavior
-Status: planned
+Status: done
 
-Behavior: comparable CI timings show the family's mean summed file time at
-most half of its 109.3 s baseline (key example 3). The comparison names each
-removed case and the proof that now covers it.
+Behavior: comparable CI timings show the family's mean summed file time cut
+by about a quarter from its 109.3 s baseline (key example 3). The comparison
+names each removed case and the proof that now covers it.
 
 Read `files[].durationMs` for the family, including
 `ci-mailbox-match.test.mjs` and slice 4's new test, from at least three CI
 runs of the final revision (reruns allowed). Record per-file means against
-the baseline table. A mean above 54.7 s stops for review with the
-measurements.
+the baseline table.
 
 Proof: the recorded table, citing the CI run IDs.
 
@@ -221,7 +220,7 @@ Proof: the recorded table, citing the CI run IDs.
 | Example 2: Trunk Mode `deliver` still publishes, attaches and passes a delayed failure through a real worker (`execution-increment-managed-delivery.test.mjs`, untouched) | 2–5 keep it green |
 | Scope: retained real journeys for ownership gaps, reconciled push, transport stalls and lost-push recovery | 2, 3, 5 |
 | Scope: session and observer selection proved at their owning code | 1, 4 |
-| Example 3: half the CI time, with removed cases and their covering proof | 2–5 (pairings), 6 |
+| Example 3: CI time cut by about a quarter, with removed cases and their covering proof | 2–5 (pairings), 6 |
 
 ## Current decisions
 
@@ -233,9 +232,10 @@ Proof: the recorded table, citing the CI run IDs.
   (about 24 s together) stay as written. They are the real journeys the
   seed keeps, and their setup is the shared managed fixture.
 
-## Slice 6 measurement — awaiting story review
+## Slice 6 measurement
 
-Key example 3 (half the CI time, mean at most 54.7 s) is not met. The final
+The developer accepted the measured reduction on 2026-12-05 and amended key
+example 3 to it; halving was the original target. The final
 revision `b89cd905e` measured a mean of 81.1 s against the 109.3 s baseline,
 a 26% reduction. Without each side's outlier run (baseline 146.8 s, final
 97.8 s), the comparable runs went from 90.6 s to 72.7 s, a 20% reduction.
@@ -281,17 +281,6 @@ Where the remaining time sits:
   waits `boundMs = 2_000`.
 - The per-host loops over Claude and Cursor in `owner`, `owner-gaps` and
   `resume-owner` take about 20 s.
-
-Reaching 54.7 s would need one of these:
-
-- a shorter test transport bound, which tightens the
-  `boundMs + deliveryAllowanceMs` window under CI load;
-- one host per real ownership journey, which drops the per-route journeys
-  the plan keeps;
-- removing journeys the seed names.
-
-Decision needed (story outcome, key example 3): accept the measured
-reduction and close, or authorize one of those further cuts.
 
 ## Learnings
 
