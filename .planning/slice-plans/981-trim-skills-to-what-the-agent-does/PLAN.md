@@ -86,8 +86,8 @@ tuning variables and installer hook registration. An agent starting execution
 
 ### 3. Updater reports the helper's own outcome
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/installation/update-refuses-unverifiable.sh Distribution/tests/installation/install-all-tools.sh`, extended with an assertion that the destination-collision refusal names its recovery; behavior review of `dough-update/SKILL.md`.
+Status: done
+Proof: `bash scripts/test.sh Distribution/tests/installation/update-refuses-unverifiable.sh Distribution/tests/installation/install-all-tools.sh` passed both files after the new fixture used the physical macOS path. The force cases exercise both destination collisions and confirm the target stays intact. Behavior review confirmed helper-led reporting and explicit force authority. Independent refactoring shared the recovery wording and isolated the collision fixtures. Its `install-all-tools.sh` rerun passed with the earlier updater refusal proof still applicable. Terminal evidence: `slice3-retry.log.run.json`, `slice3-report.md` and `slice3-refactor-outcomes.tsv` in the checkout's Git evidence directory.
 
 Behavior: an agent offered an update the helper refuses (newer installed
 version, collision, edited files) → reports the helper's message and offers

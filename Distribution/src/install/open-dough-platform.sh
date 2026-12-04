@@ -131,6 +131,7 @@ destination_has_managed_skill() {
 assert_no_managed_collision() {
   local root=$1
   local managed_file=$2
+  local recovery='Move the conflicting entry aside, then retry.'
   local path directory component
 
   path="${root}"
@@ -139,14 +140,14 @@ assert_no_managed_collision() {
     component=${directory%%/*}
     path="${path}/${component}"
     [[ ! -L "${path}" && (! -e "${path}" || -d "${path}") ]] || {
-      echo "Unsafe destination collision: expected a managed directory at ${path}." >&2
+      echo "Unsafe destination collision: expected a managed directory at ${path}. ${recovery}" >&2
       return 1
     }
     if [[ "${directory}" == */* ]]; then directory=${directory#*/}; else directory=''; fi
   done
   path="${root}/${managed_file}"
   [[ ! -L "${path}" && (! -e "${path}" || -f "${path}") ]] || {
-    echo "Unsafe destination collision: expected a managed file at ${path}." >&2
+    echo "Unsafe destination collision: expected a managed file at ${path}. ${recovery}" >&2
     return 1
   }
 }
