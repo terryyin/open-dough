@@ -173,6 +173,32 @@ test("a close refuses stale native evidence whose record is already on the targe
   assert.equal(await lsRemoteSha(fixture.origin, targetRef), earlierRecordTip);
 });
 
+test("a follow-up without a landing context publishes its own launch and Done story", async (t) => {
+  let earlier;
+  let earlierRecordTip;
+  const { fixture, closed } = await landed(
+    t,
+    { sessionId: reportingReference, story: closingStory },
+    { validate: async () => true },
+    async (checkout) => {
+      earlier = earlierNativeSession(checkout, "SEED-022#earlier-session");
+      earlierRecordTip = await publishEarlierSessionRecord(checkout, earlier);
+    },
+    pulledBeforeOneUnpublishedEdit,
+  );
+  assert.equal(closed.record.status, "published", JSON.stringify(closed));
+  const record = await publishedRecordOf(fixture);
+  assert.equal(record.sessionId, reportingReference);
+  assert.equal(record.story, closingStory);
+  assert.deepEqual(record.ranges, [
+    { base: earlierRecordTip, candidate: closed.work.receipt.sha },
+  ]);
+  assert.deepEqual(
+    JSON.parse(await publishedRecord(fixture, earlier.sessionId)),
+    earlier,
+  );
+});
+
 test("a native session without a bound story publishes nothing", async (t) => {
   const { fixture, closed } = await landed(t, {
     sessionId: nativeSession,

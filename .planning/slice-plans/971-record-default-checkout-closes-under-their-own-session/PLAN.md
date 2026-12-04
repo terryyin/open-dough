@@ -128,7 +128,7 @@ verified the execution publication and transport consumers.
 
 ### 3. A follow-up close names its own launch without a landing context
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add a case to the same Distribution file. With stale evidence for
 another session open in the Land checkout and its record on trunk, close with
 `session: { workflow: "ad-hoc", story: <Done story>, sessionId: <launch reference> }`
@@ -141,6 +141,12 @@ Leave the installed copies unchanged.
 Behavior: A follow-up launch on a Done story works on `main` in the default
 checkout and lands through Dough Land with only its reporting context. Its
 record names that launch's reference and the Done story.
+
+Accepted proof: The nine selected Distribution files passed. With no landing
+context, the shared Land API published the follow-up reference with its Done
+story and exact accepted range, while the prior record remained intact.
+Review traced the shared Dough Land instructions from the reporting argument
+through publication and resume. The independent pass left the proof intact.
 
 ## Verification and delivery
 
