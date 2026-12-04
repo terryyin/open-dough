@@ -57,7 +57,7 @@ preview handover and presentation are outside the delivery scope.
 ### 1. Closing an owned Git check reports cancellation through the caller
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Establish the controlled failing Board case before changing product code.
@@ -69,6 +69,14 @@ the old abort behavior. Keep the default timeouts. The selector resolves
 MakeMe on `dashboard/backend-tests/observation/project-refresh-close.spec.ts`
 and `dashboard/backend-tests/runtime/production-process.spec.ts`, with page
 objects off. Recheck selection if those paths change.
+
+Proof: `ownedProcess` records a stop refused by the abort callback and rejects
+`exited` with that original error once the child closes. The focused local
+gate passed 8 of 8 cases and the dashboard typecheck passed. With the former
+abort, the Board case still passes its body but Vitest reports the uncaught
+`kill EPERM` and exits 1, and the live-refusal case resolves `closed` instead
+of reporting the refusal. The production watcher proof was not run because
+preview and build shutdown change only when a stop is refused.
 
 ## Local verification
 
