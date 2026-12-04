@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Sola-chan",
+  "email": "sola-chan@example.org",
+  "identity": "SEED-464#run-distribution-tests-without-playwright-or-chromium",
+  "mode": "story-branch",
+  "branch": "codex/run-distribution-tests-without-playwright-or-chr",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
