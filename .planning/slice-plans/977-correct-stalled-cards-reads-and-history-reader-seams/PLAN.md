@@ -7,8 +7,9 @@
 ## Provenance
 
 Retrospective correction of
-[SEED-457#answer-ci-follow-up-cards-within-the-read-limit](../../seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit),
-plan 976, commits `dd4e201`, `fcdb333`, `f7c81ad`, `2a3f6cb`, `6600890`,
+SEED-457#answer-ci-follow-up-cards-within-the-read-limit (story and plan 976
+recoverable at `0beba027b:.planning/seeds/SEED-457-dashboard-traffic-follow-ups.md`
+and `0beba027b:.planning/slice-plans/976-answer-ci-follow-up-cards-within-the-read-limit/PLAN.md`), commits `dd4e201`, `fcdb333`, `f7c81ad`, `2a3f6cb`, `6600890`,
 `fc40b2a` and `637ce5d` (range `5c7e5744e..637ce5d`) on
 `claude/answer-ci-follow-up-cards-within-the-read-limit`. Findings were
 verified at `637ce5d`.

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-457_answer-ci-follow-up-cards-within-the-read-limit.json",
+      "identity": "SEED-457#answer-ci-follow-up-cards-within-the-read-limit",
+      "completedAt": "2026-12-04T13:41:05.776Z",
+      "blob": "ada6aa9b243e75362ac3c3f41cc40fa50ebcb28f"
+    },
+    {
       "fileName": "SEED-458_close-a-running-git-check-without-an-uncaught-eperm.json",
       "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
       "completedAt": "2026-12-04T10:17:41.997Z",
@@ -3756,12 +3762,6 @@
       "identity": "SEED-231#keep-focused-proof-out-of-suite-admission",
       "completedAt": "2026-11-04T14:58:46.845Z",
       "blob": "2f516fb4f787f0d418744bdb4a1d0797cb176c7b"
-    },
-    {
-      "fileName": "SEED-192_read-vitest-proof.json",
-      "identity": "SEED-192#read-vitest-proof",
-      "completedAt": "2026-11-04T13:11:13.279Z",
-      "blob": "5ce73de7fefef40cf003517d410cf2a8dd0bd0e7"
     }
   ],
   "unreadable": []

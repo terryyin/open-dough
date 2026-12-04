@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Speed up Git-heavy Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#speed-up-git-heavy-distribution-checks) — SEED-464#speed-up-git-heavy-distribution-checks ([plan](slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md))
-- [Answer CI follow-up cards within the read limit](seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit) — SEED-457#answer-ci-follow-up-cards-within-the-read-limit ([plan](slice-plans/976-answer-ci-follow-up-cards-within-the-read-limit/PLAN.md))
 
 ## Backlog list
 
