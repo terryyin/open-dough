@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "492b2006-141e-4371-8aee-088624f55ddd",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T05:09:26.299Z",
+  "story": "SEED-413#lock-launch-store-writes-beside-server",
+  "ranges": [
+    {
+      "base": "94ee06843984739d8a1413a863206863f041cfd9",
+      "candidate": "81a1d9333db8d1040d2d270bb19c0d7b2bb2a759"
+    },
+    {
+      "base": "81a1d9333db8d1040d2d270bb19c0d7b2bb2a759",
+      "candidate": "0e74777635cd04f97e07c99a31cf99ef6f0fc7ff"
+    },
+    {
+      "base": "0e74777635cd04f97e07c99a31cf99ef6f0fc7ff",
+      "candidate": "ee65f996b968855c09f2606a3a7595edc69ee85c"
+    },
+    {
+      "base": "ee65f996b968855c09f2606a3a7595edc69ee85c",
+      "candidate": "e991b0409a6722d5258d07e30b32f4ea83437ce8"
+    },
+    {
+      "base": "e991b0409a6722d5258d07e30b32f4ea83437ce8",
+      "candidate": "285cd7364b671bedd0a8e64062a46f2c8d257816"
+    },
+    {
+      "base": "82064d2641b581cf0fb592d5ddefa0e3839ba738",
+      "candidate": "d3c963065d16989c1be720a87367b9a7c17efae9"
+    }
+  ]
+}
