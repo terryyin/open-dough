@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "f2e8eeb6-73e9-4b5b-9233-b3871a04b916",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T12:35:04.734Z",
+  "story": "SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read",
+  "ranges": [
+    {
+      "base": "a040dfaed855c2cc982880cbf44d1fd1b99ab723",
+      "candidate": "127d0364f3dac76660af229c18cf01df3cee434d"
+    },
+    {
+      "base": "127d0364f3dac76660af229c18cf01df3cee434d",
+      "candidate": "82e2db4da2fe4318dd791548cc4e548d57975a8a"
+    },
+    {
+      "base": "82e2db4da2fe4318dd791548cc4e548d57975a8a",
+      "candidate": "339ef0e22cd923f843b68baa2e4331fca16f10d1"
+    }
+  ]
+}
