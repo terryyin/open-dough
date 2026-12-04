@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "885b41bc-ad89-4870-94cd-5335a5446b4b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T04:01:48.540Z",
+  "story": "SEED-464#run-distribution-tests-without-playwright-or-chromium",
+  "ranges": [
+    {
+      "base": "6472294ce6b94476a135ccdc97758dda4ff25f6d",
+      "candidate": "6e2b5915cda091d0e4640efba240cb692d1de53c"
+    }
+  ]
+}
