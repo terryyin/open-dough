@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "a835dcc5-5783-4a93-9fba-6141652a19f5",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T03:53:04.133Z",
+  "story": "SEED-464#speed-up-git-heavy-distribution-checks",
+  "ranges": [
+    {
+      "base": "94ee06843984739d8a1413a863206863f041cfd9",
+      "candidate": "4fee9be1efce08bcdb6bfa8c98b73bf2a47baca6"
+    }
+  ]
+}
