@@ -4,9 +4,12 @@ import {
   confirmationUnavailable,
   submitAndCloseConfirmMs,
 } from "../../src/submitAndCloseTerminal.ts";
-import { activateButton } from "../page-objects/activateButton.ts";
-import { terminal, terminalStatus } from "../sessions/session-terminal-page.ts";
-import { actions, submitAndClose } from "./terminal-input-controls.ts";
+import {
+  terminal,
+  terminalInput,
+  terminalStatus,
+} from "../sessions/session-terminal-page.ts";
+import { actions } from "./terminal-input-controls.ts";
 import { mountTerminalInput } from "./terminal-input-mount.ts";
 
 const commandEnter = "{Meta>}{Enter}{/Meta}";
@@ -21,19 +24,12 @@ test("Command+Enter from Session actions sends one Enter while confirming and cl
   await userEvent.keyboard("{Alt>}{F10}{/Alt}");
   await expect.element(actions).toHaveFocus();
   await userEvent.keyboard(commandEnter);
-  await activateButton(submitAndClose);
+  await userEvent.keyboard(commandEnter);
   expect(enters(sent)).toBe(1);
   await expect.element(terminal).toBeVisible();
   confirmWorking();
   await expect.element(terminal).not.toBeInTheDocument();
   expect(enters(sent)).toBe(1);
-});
-
-test("Submit and close on a working session sends no Enter and keeps the terminal", async () => {
-  const { sent } = await mountTerminalInput({ activity: "working" });
-  await activateButton(submitAndClose);
-  expect(enters(sent)).toBe(0);
-  await expect.element(terminal).toBeVisible();
 });
 
 test("Command+Enter outside the terminal panel sends no Enter", async () => {
@@ -44,12 +40,12 @@ test("Command+Enter outside the terminal panel sends no Enter", async () => {
   await expect.element(terminal).toBeVisible();
 });
 
-test("an attachment ending while confirming makes confirmation unavailable, and Submit and close then sends nothing", async () => {
+test("an attachment ending while confirming makes confirmation unavailable, and Command+Enter then sends nothing", async () => {
   const { attachment, sent, holdNextRead } = await mountTerminalInput({
     activity: "review",
   });
   holdNextRead("review");
-  await activateButton(submitAndClose);
+  await userEvent.keyboard(commandEnter);
   expect(enters(sent)).toBe(1);
   attachment.end();
   // The ended attachment, not the confirmation bound, answers.
@@ -58,7 +54,8 @@ test("an attachment ending while confirming makes confirmation unavailable, and 
       timeout: submitAndCloseConfirmMs / 4,
     })
     .toBeVisible();
-  await activateButton(submitAndClose);
+  await expect.element(terminalInput).toHaveFocus();
+  await userEvent.keyboard(commandEnter);
   expect(enters(sent)).toBe(1);
   await expect.element(terminal).toBeVisible();
 });

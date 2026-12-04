@@ -1,8 +1,8 @@
 // The page's one native session terminal: output, input and size follow its
 // mounted attachment, which reports readiness and keeps startup interactive.
 // The header names its session and agent, and offers Prompts, Done where
-// supported, maximize/restore and Close. Submit and close and Command+Enter
-// within a ready terminal panel send one Enter and wait for confirmation.
+// supported, maximize/restore and Close. Command+Enter within a ready terminal
+// panel sends one Enter and waits for confirmation before closing.
 // Closing or replacing the view detaches without ending the session; plain
 // Escape still goes to the native terminal.
 // On coarse-pointer phones the key toolbar, Paste and optional composer
@@ -117,7 +117,7 @@ export function Terminal({
       onWorkspaceUnavailable,
       onAttachRefusal,
     );
-  const submitAndClose = useSubmitAndCloseTerminal({
+  const submitAndCloseFeedback = useSubmitAndCloseTerminal({
     panel,
     current,
     insertText,
@@ -180,15 +180,6 @@ export function Terminal({
           />
         </div>
       </SidePanelHeader>
-      <div className="terminal-submit-action">
-        <button
-          type="button"
-          className="frame-button"
-          onClick={submitAndClose.submitAndClose}
-        >
-          Submit and close
-        </button>
-      </div>
       {asking.shown && (
         <InPlaceQuestion
           asking={asking}
@@ -199,7 +190,7 @@ export function Terminal({
       <TerminalStatus
         dictationFeedback={dictation.feedback}
         pasteFeedback={paste.feedback}
-        submitAndCloseFeedback={submitAndClose.feedback}
+        submitAndCloseFeedback={submitAndCloseFeedback}
         marking={marking}
         status={status}
         onAttachAgain={attachAgain}

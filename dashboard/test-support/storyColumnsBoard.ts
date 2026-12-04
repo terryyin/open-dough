@@ -7,9 +7,10 @@ import { setPageVisibility } from "./autoRefreshJourney.ts";
 import { expect } from "./dashboardTest.ts";
 import {
   expectMembership,
+  expectSessionReads,
+  onItsStoryCard,
   parts,
   sessionNamedBy,
-  sessionStateOf,
   sessionEntryShowing,
 } from "./dashboardPage.ts";
 import type { StoryColumnsJourney } from "./launchJourney.ts";
@@ -53,7 +54,7 @@ export class ListedSession {
   async reads(reading: string) {
     await setPageVisibility(this.page, "hidden");
     await setPageVisibility(this.page, "visible");
-    await expect(sessionStateOf(this.#entry)).toHaveText(reading);
+    await expectSessionReads(this.#entry, onItsStoryCard(reading));
     return this;
   }
 

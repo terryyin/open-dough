@@ -1,8 +1,7 @@
-// The terminal action and Command+Enter use the same operation. When the
-// attachment accepts input and the session is ready for a follow-up, offer one
-// ordinary Enter, ask a prompt machine-sessions reread, and Close once activity
-// becomes working or waiting. Disconnect, end, or the confirmation bound without
-// that change keeps the panel and names confirmation unavailable.
+// In a ready terminal panel with an attachment that accepts input, Command+Enter
+// sends one ordinary Enter and requests a machine-sessions reread. The panel
+// closes once activity becomes working or waiting. Disconnect, end, or the
+// confirmation bound without that change keeps the panel open with feedback.
 
 import {
   useCallback,
@@ -97,5 +96,5 @@ export function useSubmitAndCloseTerminal({
     setFeedback(confirmationUnavailable);
   }, [attachmentLost, waiting]);
 
-  return { feedback, submitAndClose };
+  return feedback;
 }

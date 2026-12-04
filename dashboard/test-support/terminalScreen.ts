@@ -7,8 +7,6 @@
 
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { pressWhereShown } from "./controlReachability.ts";
-import { control } from "./sidePanelFrame.ts";
 import {
   chooseTerminalPrompt,
   closeTerminal,
@@ -142,11 +140,6 @@ class SessionTerminalScreen {
 
   async submitInput() {
     await submitTerminalInput(this.panel);
-    return this;
-  }
-
-  async submitAndClose() {
-    await pressWhereShown(control(this.panel, "Submit and close"));
     return this;
   }
 

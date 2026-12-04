@@ -64,8 +64,3 @@ export function unfocusedPromptButtons() {
     document.removeEventListener("mousedown", onMouseDown);
   });
 }
-
-export const submitAndClose = terminal.getByRole("button", {
-  name: "Submit and close",
-  exact: true,
-});
