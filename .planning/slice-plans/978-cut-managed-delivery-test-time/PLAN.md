@@ -138,7 +138,7 @@ before and after.
 ### 3. Keep one real ownership journey for resume
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a resume recovers its coordinator's observer by owner claim and
 registers its accepted increment once. A resume with no owned observer
@@ -279,6 +279,35 @@ Proof: the recorded table, citing the CI run IDs.
   `codex-owner` sibling-stream journey, and `codex-owner-gaps` missing-inputs
   gap (the Codex route's gap journey, with CLI wording). The fixtures had no
   newly unused exports. Folding would remove no setup.
+- Slice 3 removals and their cover:
+  - `resume-owner-gaps` per-host "observer ended …" and "lost its worker …"
+    and the Cursor "two live observers … registers on neither":
+    `ci-mailbox-match` "two live claimed observers are ambiguous", "a claimed
+    observer that ended reports its terminal" and "… worker was lost reports
+    the loss"; `execution-increment-observation-gaps` (each kind's resume
+    reason and step). `recoverObservationForResume` now takes an optional
+    `liveness` for `classifyOwnedObservation`; production callers are
+    unchanged. `execution-increment-observation` "a resume whose coordinator
+    owns two live or one ended observer …" proves the resume mapping:
+    ambiguous `directories`, ended `directory` with the no-replacement step,
+    and recovery of the one live observer. Scratch disables of the liveness
+    pass-through, `directory` and `directories` each failed it. Lost maps
+    through the same `directory` field.
+  - `resume-ownership` (file removed) "another target branch is never
+    adopted …": `ci-mailbox-match` "an owner's observer of another target
+    never matches".
+  - `resume-codex` gap rows foreign, unclaimed and ended:
+    `ci-mailbox-match` retained kinds and `execution-increment-observation`
+    retained-stream gaps; Codex resume returns `retainedStreamObservation`
+    unchanged with `command: "resume"`, whose wording the kept unidentified
+    row asserts.
+- Kept for resume: `resume-owner` per-host recovery beside a sibling, the
+  replaced-coordinator journey, and the per-host identity gap (Claude/Cursor
+  route; slice 4 owns its session cases); `resume-owner-gaps` verified
+  older-claim recovery from the other worktree (the cross-worktree reuse);
+  `resume-codex` retained-stream recovery and the missing-inputs gap (Codex
+  route). Local: the four files took 15.9 s at load 2.3; the three remaining
+  took 9.8 s at load 3.0. No fixture export became unused.
 
 ## Concern evidence
 

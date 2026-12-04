@@ -4,8 +4,6 @@
 // starting conditions only; every registration and gap below is a product
 // outcome.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 import { publishMailboxEvent } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import {
@@ -93,46 +91,14 @@ test("a Codex resume registers its accepted increment once on the stream its coo
   assert.equal(readWorkerIdentity(publisher.directory).pid, publisher.pid);
 });
 
-test("a Codex resume without retained inputs, with a sibling's or an unclaimed stream, or after its own stream ended reports that gap and registers on no stream", async (t) => {
+test("a Codex resume without retained inputs reports that gap and registers on no stream", async (t) => {
   const journey = await interruptedRegistration(t);
-  const { fixture, sibling, resume } = journey;
-  // Armed as before `--coordinator` existed: nobody's claim is on it.
-  const legacy = await armStream(fixture);
-  const ended = await armStream(fixture, { coordinator: "publisher" });
-  await fixture.stopObserver(ended.directory);
-
-  for (const [extra, ownership, reason, directory] of [
-    [
-      [],
-      "unidentified",
-      /Codex resume registers only on the stream this coordinator retained, and --coordinator and --observer-directory were not supplied/,
-    ],
-    [
-      retained("publisher", sibling.directory),
-      "foreign",
-      /belongs to another coordinator/,
-    ],
-    [
-      retained("publisher", legacy.directory),
-      "unclaimed",
-      /armed without --coordinator/,
-    ],
-    [
-      retained("publisher", ended.directory),
-      "ended",
-      /this coordinator's stream at .* ended \(stopped\)/,
-      ended.directory,
-    ],
-  ]) {
-    const result = await resume(extra);
-    await journey.assertAcceptedAndSiblingUntouched(result, 3);
-    assertGap(result, ownership, reason);
-    // Only this coordinator's own stream is named on the receipt.
-    assert.equal(result.resumed.observation.directory, directory);
-  }
-
-  for (const stream of [legacy, ended])
-    assert.deepEqual(coverage(stream.directory), []);
-  assert.equal(existsSync(join(legacy.directory, "owner")), false);
-  assert.equal(isLiveStream(fixture, legacy.directory), true);
+  const result = await journey.resume([]);
+  await journey.assertAcceptedAndSiblingUntouched(result, 1);
+  assertGap(
+    result,
+    "unidentified",
+    /Codex resume registers only on the stream this coordinator retained, and --coordinator and --observer-directory were not supplied/,
+  );
+  assert.equal(result.resumed.observation.directory, undefined);
 });

@@ -1,6 +1,7 @@
 // Which observer a command uses, over mailboxes with no running worker: a
-// Codex command observes only the stream its coordinator retained, and a
-// coordinator owning several live observers gets a gap, not a choice.
+// Codex command observes only the stream its coordinator retained, a
+// coordinator owning several live observers gets a gap, not a choice, and a
+// resume names the owned observer behind its gap.
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +13,7 @@ import {
   establishObservation,
   retainedStreamObservation,
 } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-observation.mjs";
+import { recoverObservationForResume } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-observation-recovery.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "execution-increment-observation-"));
@@ -101,4 +103,63 @@ test("a coordinator owning two live observers of its target gets an ambiguous ga
   for (const directory of live)
     assert.match(observation.reason, new RegExp(directory));
   assert.equal(startReceipt, null);
+});
+
+test("a resume whose coordinator owns two live or one ended observer reports that gap with the owned directories, and recovers its one live observer", () => {
+  const live = [];
+  const owned = (session_id) => {
+    const session = { session_id };
+    const claimedBy = hostSessionOwner({ host: "claude", session, root });
+    return {
+      session,
+      observer: () => stream().claimedBy(claimedBy),
+    };
+  };
+  const recover = ({ session }) =>
+    recoverObservationForResume({
+      ...target,
+      host: "claude",
+      session,
+      env: {},
+      root,
+      storage,
+      liveness: (worker, directory) =>
+        worker && live.includes(directory) ? "alive" : "unknown",
+    });
+  const twice = owned("resume-two-live");
+  live.push(twice.observer().please(), twice.observer().please());
+  const once = owned("resume-ended");
+  const ended = once
+    .observer()
+    .endedWith({ status: "stopped", coverage: { state: "complete" } })
+    .please();
+  const recovering = owned("resume-live");
+  const own = recovering.observer().please();
+  live.push(own);
+
+  const ambiguous = recover(twice);
+  assert.equal(ambiguous.state, "unobserved");
+  assert.equal(ambiguous.ownership, "ambiguous");
+  assert.deepEqual(
+    ambiguous.directories.toSorted(),
+    live.slice(0, 2).toSorted(),
+  );
+  assert.equal(ambiguous.directory, undefined);
+  assert.match(
+    ambiguous.reason,
+    /owns 2 live observers.*next resume reuses it/,
+  );
+
+  const stopped = recover(once);
+  assert.equal(stopped.state, "unobserved");
+  assert.equal(stopped.ownership, "ended");
+  assert.equal(stopped.directory, ended);
+  assert.match(
+    stopped.reason,
+    /this coordinator's observer at .* ended \(stopped\).*resume starts no observer.*next `deliver`.*rerunning/,
+  );
+
+  const recovered = recover(recovering);
+  assert.equal(recovered.state, "recovered");
+  assert.equal(recovered.directory, own);
 });
