@@ -17,37 +17,12 @@ import { currentAttemptIneligibility } from "../../dough-execute-plan/scripts/ci
 import { createGitHubActions } from "../../dough-execute-plan/scripts/ci-github-actions.mjs";
 import { readCiConfiguration } from "../../dough-execute-plan/scripts/ci-project-configuration.mjs";
 import {
-  isPathIgnored,
-  readCiPushPathsIgnore,
-} from "../../dough-execute-plan/scripts/ci-workflow-path-policy.mjs";
-import {
-  git,
-  targetBranchName,
-} from "../../dough-execute-plan/scripts/publication-git.mjs";
+  exclusionDiffBasis,
+  publishedPushExclusion,
+} from "../../dough-execute-plan/scripts/ci-published-exclusion.mjs";
+import { targetBranchName } from "../../dough-execute-plan/scripts/publication-git.mjs";
 
-// Every changed path, deletions and both rename endpoints, NUL-separated.
-const rangeDiff = ["diff", "--name-only", "--no-renames", "-z"];
 const historyLimit = 100;
-
-async function excludedRange(inspection, sha, workflowPath) {
-  const [, ...parents] = (
-    await git(inspection, "rev-list", "--parents", "-n", "1", sha)
-  ).stdout
-    .trim()
-    .split(" ");
-  if (parents.length !== 1) return null;
-  const [parent] = parents;
-  const content = (await git(inspection, "show", `${sha}:${workflowPath}`))
-    .stdout;
-  const pathsIgnore = readCiPushPathsIgnore(content);
-  if (!pathsIgnore?.length) return null;
-  const paths = (await git(inspection, ...rangeDiff, parent, sha, "--")).stdout
-    .split("\0")
-    .filter(Boolean);
-  if (!paths.length || !paths.every((path) => isPathIgnored(path, pathsIgnore)))
-    return null;
-  return { parent, pathsIgnore, paths };
-}
 
 async function validatedParent({ repo, branch, workflow, sha, parent }) {
   const github = createGitHubActions({ repo, workflow });
@@ -92,7 +67,11 @@ export async function parentValidatedExclusion({
     if (adapter || /^\d+$/.test(workflow)) return null;
     const accepted = sha.toLowerCase();
     const workflowPath = `.github/workflows/${workflow}`;
-    const range = await excludedRange(inspection, accepted, workflowPath);
+    const range = await publishedPushExclusion(
+      inspection,
+      accepted,
+      workflowPath,
+    );
     if (!range) return null;
     const branch = targetBranchName(targetRef);
     const parent = await validatedParent({
@@ -111,7 +90,7 @@ export async function parentValidatedExclusion({
         workflow: workflowPath,
         pathsIgnore: range.pathsIgnore,
         paths: range.paths,
-        basis: `git ${rangeDiff.join(" ")}`,
+        basis: exclusionDiffBasis,
       },
     };
   } catch {

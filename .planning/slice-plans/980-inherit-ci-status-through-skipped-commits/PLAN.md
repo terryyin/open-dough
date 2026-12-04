@@ -73,7 +73,7 @@ Observed in this preparation checkout at `8583c1a92`, Node 24.21.0.
 ### 1. Expose the published exclusion and source attempt to the observer
 
 Type: Structure
-Status: planned
+Status: done
 
 Move the reusable Git range/policy inspection out of
 `trunk-closure-path-exclusion.mjs` alongside the shared workflow reader.
@@ -92,6 +92,16 @@ receipt and shutdown behavior at this boundary.
 ```sh
 npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs Distribution/tests/skills/dough-execute-plan/ci-integrated-state-judge*.test.mjs
 ```
+
+Learnings: `ci-published-exclusion.mjs` beside the workflow reader exports
+`publishedPushExclusion(inspection, sha, workflowPath)`, which inspects one
+single-parent edge and throws on unreadable Git facts, and
+`exclusionDiffBasis`. `ci-integrated-state-policy.mjs` exports
+`currentAttemptIdentityMismatch(run, sha, current, { branch, policy })` and
+`currentAttemptOutcomeIneligibility(current, policy, pending)`.
+`currentAttemptIneligibility` remains as their composition for the judge and
+the closure caller. `current` carries `check` and `context`, and `sha` is
+lowercase.
 
 ### 2. Observe the actual run behind an excluded revision
 
@@ -162,6 +172,26 @@ A request for exact test proof can see the absence of an execution at D.
 ```sh
 npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-execute-plan/{ci-excluded-revision,ci-mailbox-complete,ci-mailbox-completion-*,execution-completion-recovery*}.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
 ```
+
+## Execution context
+
+Story Branch Mode in `.worktrees/inherit-ci-status-through-commits-excluded-from`
+on `claude/inherit-ci-status-through-commits-excluded-from`, remote `origin`,
+target `main`. Take accepted on `main` at `317cb1687`. CI source: GitHub
+Actions `ci.yml` (display name `CI`) on `terryyin/open-dough`, observed on the
+execution branch.
+
+## Story obligations
+
+### G1. The mixed closure case changes only a covered path
+Reported: slice 1 — "It changes only a covered path (`closure.txt`), not covered plus ignored paths in one commit."
+Story clause: "A batch changes product code and ends in a planning-only commit."
+Disposition: receiving slice 2
+
+### G2. The closure script still performs its own provider lookup
+Reported: slice 1 — "`validatedParent` still does its own provider work."
+Story clause: "The observer owns skip detection and waiting."
+Disposition: receiving slice 3
 
 ## Delivery and proof gates
 
