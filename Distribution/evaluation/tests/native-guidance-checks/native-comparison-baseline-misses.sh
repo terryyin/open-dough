@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Purpose: from one frozen capture of the fixture baseline, changed payload,
-# task, model or reasoning inputs acquire fresh evidence, which remains
-# reusable by the next matching comparison; and missing, truncated or
-# insufficient archived evidence acquires fresh arms without changing the
-# supplied record or inventing complete native usage. The task change commits
-# to the harness copy, so it runs last.
+# Purpose: from one frozen capture of the fixture baseline, a changed payload
+# revision and a committed task change, each resolved through real Git
+# history, acquire two fresh arms without changing the supplied record. The
+# changed-payload evidence is reusable by the next matching comparison, and
+# the fresh task pair under a required-usage criterion is not comparable
+# rather than inventing complete native usage. The task change commits to the
+# harness copy, so it runs last.
 # shellcheck disable=SC1091,SC2154,SC2310,SC2312 # Fixture globals; expected statuses are asserted.
 set -euo pipefail
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd)
@@ -17,25 +18,9 @@ baseline=${native_comparison_fixture_baseline}
 native_comparison_fixture_capture "${work}" "${baseline}" baseline
 original=$(shasum -a 256 "${work}/baseline.json")
 
-# Missing/truncated and complete-but-insufficient saved evidence all acquire
-# fresh arms. They never edit the supplied bytes or invent an observed zero.
-printf '{"schema":' > "${work}/incomplete.json"
-for saved in missing incomplete; do
-  before=$(native_comparison_fixture_sessions "${work}")
-  record=$(native_comparison_fixture_record "${work}" "${baseline}" "${quiet}" concurrent "${saved}" --reuse-baseline "${work}/${saved}.json")
-  [[ $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
-  grep -Fqx 'baseline-acquisition: fresh' "${record}"
-done
-before=$(native_comparison_fixture_sessions "${work}")
-status=0
-native_comparison_fixture_run "${work}" "${baseline}" "${quiet}" concurrent usage --reuse-baseline "${work}/baseline.json" --require-usage || status=$?
-[[ ${status} -eq 1 && $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
-grep -q 'current criterion requires unavailable complete native usage' "${work}/usage.out"
-grep -Fqx 'verdict: not-comparable' "${work}/usage.out"
-grep -Fqx 'effort-difference: not computed: the pair is not-comparable' "${work}/usage.out"
-
-# A changed requested payload is a miss. Its new observation has complete
-# native response counters and is reusable when the next pair requires them.
+# A changed requested payload is a miss that launches both arms. Its new
+# observation has complete native response counters and is reusable when the
+# next pair requires them.
 known_usage=$(native_comparison_fixture_rule "${work}" quiet usage)
 before=$(native_comparison_fixture_sessions "${work}")
 record=$(native_comparison_fixture_record "${work}" "${known_usage}" "${known_usage}" concurrent payload --reuse-baseline "${work}/baseline.json")
@@ -53,23 +38,19 @@ grep -Fqx 'condition-criteria: sufficient' "${record}"
 grep -Fqx 'effort-native-usage-baseline: {"input_tokens":4,"cached_input_tokens":0,"output_tokens":4,"total_tokens":8}' "${record}"
 grep -Fqx 'effort-native-usage-difference: candidate 0 processed tokens against baseline' "${record}"
 
-# Model and reasoning changes are real new sessions with their actual settings.
-for change in model effort; do
-  options=(--model other-model)
-  [[ ${change} != effort ]] || options=(--effort high)
-  before=$(native_comparison_fixture_sessions "${work}")
-  record=$(native_comparison_fixture_record "${work}" "${baseline}" "${quiet}" concurrent "${change}" --reuse-baseline "${work}/baseline.json" "${options[@]}")
-  [[ $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
-  grep -Fqx 'baseline-acquisition: fresh' "${record}"
-done
-
 [[ ${original} == "$(shasum -a 256 "${work}/baseline.json")" ]]
 
 # A changed task/setup input is material even when an old verdict still passes.
+# Fresh arms without native usage cannot meet a required-usage criterion.
 printf '\nUse the current project requirements.\n' >> "${work}/source/Distribution/evaluation/cases/guidance-checks/paused-supplier/task.txt"
 native_comparison_fixture_git "${work}/source" add -A
 native_comparison_fixture_git "${work}/source" commit -q -m 'Clarify task input'
 before=$(native_comparison_fixture_sessions "${work}")
-record=$(native_comparison_fixture_record "${work}" "${baseline}" "${quiet}" concurrent task --reuse-baseline "${work}/baseline.json")
-[[ $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
-grep -Fqx 'baseline-acquisition: fresh' "${record}"
+status=0
+native_comparison_fixture_run "${work}" "${baseline}" "${quiet}" concurrent task --reuse-baseline "${work}/baseline.json" --require-usage || status=$?
+[[ ${status} -eq 1 && $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
+grep -Fqx 'baseline-acquisition: fresh' "${work}/task.out"
+grep -Fqx 'baseline-acquisition-reason: saved baseline insufficient: case, project setup or runner inputs differ' "${work}/task.out"
+grep -Fqx 'verdict: not-comparable' "${work}/task.out"
+grep -Fqx 'effort-difference: not computed: the pair is not-comparable' "${work}/task.out"
+[[ ${original} == "$(shasum -a 256 "${work}/baseline.json")" ]]

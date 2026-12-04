@@ -102,7 +102,7 @@ Proof: each case fails under a scratch disable of its branch, then passes.
 
 ### 2. Keep only real-history misses in the baseline-misses check
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: from one frozen capture, a committed task change and a changed
 payload revision each acquire fresh arms, the changed-payload baseline is
@@ -211,6 +211,15 @@ Proof: the recorded table, citing the CI run IDs.
   `assessBaseline` reassess. The `derivedReaders` exemption stays uncovered
   (outside this slice's list). `scripts/test.sh` is not executable; invoke it
   as `bash scripts/test.sh`.
+- Slice 2: `native-comparison-baseline-misses.sh` dropped the missing,
+  truncated, required-usage, model and reasoning pair runs (covered by the
+  slice-1 cases "a missing or truncated saved file is insufficient",
+  "required usage that is incomplete is insufficient" and "a different model
+  or reasoning setting is insufficient"). The not-comparable outcome of fresh
+  arms under `--require-usage` moved onto the task-change run. Local time
+  59.3 s → 25.8 s at load about 4.4. A scratch break of
+  `native_comparison_pair_commit` ref resolution fails only the task-change
+  run; a broken basis commit fails at the shared fixture capture.
 
 ## Concern evidence
 
