@@ -76,7 +76,7 @@ took longer to run.
 {"schemaVersion":1,"identity":"SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon","dependencies":[{"supplier":{"identity":"SEED-463#show-intent-proof-for-cucumber-scenarios","href":"seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios"},"implementation":"The shared collector's opt-in --by-case breakdown, its CI proof summary guidance and Intent's Proof tab scenario list, integrated on main.","rationale":"This story's first slice releases the shared support from trunk and the clients install that release; nothing can be released or installed before the supplier's collector is on main, and no reconciliation or shared direction substitutes for the released code.","condition":"SEED-463#show-intent-proof-for-cucumber-scenarios is integrated on main with the --by-case collector and its guidance.","state":"waiting"}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md","assessment":"not-ready","reasons":["Split from SEED-463#show-intent-proof-for-cucumber-scenarios at its slice 4; the story and its plan await story refinement and plan realignment."],"basis":{"document":"982d3328e14cde6ef101bcfaf3373ce3ff8e64cdd6871f9b5796ac720032913d","plan":"bf0ba4d3e4ac3f1fb66aaab9132551c70d81160a5a5f81ae4e4c8d10addf4255"}}
+{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md","assessment":"not-ready","reasons":["Split from SEED-463#show-intent-proof-for-cucumber-scenarios at its slice 4; the story and its plan await story refinement and plan realignment.","Slice 1 is a retrospective correction from plan 973 (Gherkin-only case breakdown in E2E proof) whose caller-given file selection is not yet designed or premise-checked."],"basis":{"document":"b7a790d5a0b288c8aefbce94769b353ccc517d27c91da9ef816fd0268835123f","plan":"ef0d819477c9020348eea056918b80c97364b00fd7afdf32353749489fe7befb"}}
 ```
 
 Split at its fourth slice from
@@ -93,6 +93,12 @@ show them.
 
 #### Scope
 
+- First, correct Open Dough's own E2E proof (retrospective of plan 973):
+  only its Gherkin files carry `cases`. CI run 47290587610 also broke down
+  435 `.spec.ts` files Intent never lists, against the first story's scope
+  limit, growing the summary by about 50 KB toward the 1 MiB read limit.
+  The collector stays unaware of Gherkin, so the caller names the files to
+  break down. The correction precedes the release so it ships with it.
 - Release the shared collector with `--by-case` and its guidance, and
   refresh Doughnut's and Pygardon's installations (the collector copy list
   now includes `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`).

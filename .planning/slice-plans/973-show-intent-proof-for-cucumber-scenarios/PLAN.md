@@ -228,3 +228,12 @@ result after landing; the developer chose that observation and the split.
 
 Refinement was not needed: each slice has one outcome and proof loop, and the
 scenario rule is one containment rule shared by slices 2 and 3.
+
+## Execution complete
+
+Product advice: the work fits the near-future direction of CI proof showing
+observed results and cost per scenario. Land this story, make the
+post-landing Proof tab observation on `main`'s CI result, then take plan 975
+with its correction slice first (the `e2e` group breaks its `.spec.ts` files
+down by case too, contrary to the scope limit, growing the summary from
+357 KB to 408 KB). No priority change.
