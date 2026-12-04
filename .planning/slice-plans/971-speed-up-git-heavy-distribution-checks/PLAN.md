@@ -279,3 +279,14 @@ loop and one file or rule in focus. Slice 4 may find no overlap in some
 files; that leaves them unchanged and does not widen the slice. Slice 5 is a
 bounded experiment with an explicit keep-or-revert rule. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to priorities. Carry one learning into the sibling
+story [Run Distribution tests in one fast CI job](../../seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job):
+its "isolated fixture reuse" lever only pays when `scripts/test.sh` provides a
+shared run directory or a cache that survives across runs (slice 5); a
+once-per-run template cannot beat one fixture build per file.
+`native-comparison-baseline-reuse.sh` (46 s) is now the family's largest
+remaining cost. Process review is deferred into wrap-up's Intent Coverage
+check.
