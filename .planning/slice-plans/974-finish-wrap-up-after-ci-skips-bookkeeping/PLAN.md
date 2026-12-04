@@ -29,7 +29,7 @@ still publishes through the existing closure record step when required.
   closure settlement and recovery context on a rerun. A guessed base from an
   earlier local SHA, unknown publication range, unsupported trigger or pattern,
   or ambiguous provider evidence leaves the closure on its ordinary path.
-- **Existing solutions.** The Dashboard's [push path reader](../../../dashboard/server/ciWorkflowPathPolicy.mjs)
+- **Existing solutions.** The shared [push path reader](../../../Distribution/src/skills/dough-execute-plan/scripts/ci-workflow-path-policy.mjs)
   and [range qualification](../../../dashboard/server/productionQualification.mjs)
   already handle the supported workflow form and lossless changed-path input.
   Move just the dependency-free policy reader and matcher to the installed
@@ -80,7 +80,7 @@ Observations ran from this preparation checkout at `20ce57b60` before edits.
 
 **Type:** Structure
 
-**Status:** planned
+**Status:** done
 
 Move the dependency-free workflow reader and path matcher from Dashboard to
 the execute-plan payload and point the Dashboard production qualification and
@@ -91,7 +91,12 @@ policy available in the installed workspace for slice 2.
 
 **Proof.** The existing backend specs cover supported and ambiguous workflow
 syntax, a mixed diff and the production watcher's published Git input. The
-typecheck covers the changed Dashboard import boundary. From an awake Mac
+typecheck covers the changed Dashboard import boundary.
+
+**Delivered.** The reader now lives at `Distribution/src/skills/dough-execute-plan/scripts/ci-workflow-path-policy.mjs`;
+the local gate below passed (11 backend tests, authored lint, typecheck).
+The installed `.claude`/`.agents` copies gain it only on reinstall, so slice 2
+proof drives the `Distribution/src` payload. From an awake Mac
 on AC, run the local gate:
 
 ```sh
