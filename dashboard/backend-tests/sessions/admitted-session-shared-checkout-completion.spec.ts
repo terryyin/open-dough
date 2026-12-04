@@ -79,7 +79,7 @@ async function publishedSession(admitted: AdmittedCompletion) {
   );
   return JSON.parse(
     await admitted.origin.originGit("show", `main:${record}`),
-  ) as { ranges: unknown[] };
+  ) as { closedAt: string; ranges: unknown[] };
 }
 
 test("each admitted launch keeps its accepted comparison when another launch lands from the same checkout", async () => {
@@ -99,10 +99,12 @@ test("each admitted launch keeps its accepted comparison when another launch lan
   );
   const laterFile = "later-native.txt";
   const laterLanded = await landNativeWork(later, laterFile, deliverInstalled);
-  expect(readSessionEvidence(origin.project)).toMatchObject({
+  const laterEvidence: unknown = readSessionEvidence(origin.project);
+  expect(laterEvidence).toMatchObject({
     sessionId: later.reporting.reference,
     ranges: [{ base: later.claim.publishedSha, candidate: laterLanded }],
   });
+  expect(laterEvidence).not.toHaveProperty("closedAt");
   expect(
     existsSync(
       git(
@@ -131,6 +133,7 @@ test("each admitted launch keeps its accepted comparison when another launch lan
   const earlierFinal = await finishAdmittedClaim(earlier, advanced);
   expect(existsSync(earlier.claim.workspace)).toBe(false);
   expect(existsSync(later.claim.workspace)).toBe(true);
+  expect(readSessionEvidence(origin.project)).toEqual(laterEvidence);
   const earlierRecord = await publishedSession(earlier);
   expect(earlierRecord).toMatchObject({
     sessionId: earlier.reporting.reference,
@@ -156,7 +159,8 @@ test("a launch noted as sharing its checkout publishes its landed range as uncer
     deliverInstalled,
   );
   const final = await finishAdmittedClaim(admitted, landed);
-  expect(await publishedSession(admitted)).toMatchObject({
+  const record = await publishedSession(admitted);
+  expect(record).toMatchObject({
     sessionId: admitted.reporting.reference,
     ranges: [
       {
@@ -166,6 +170,11 @@ test("a launch noted as sharing its checkout publishes its landed range as uncer
       },
       { base: landed, candidate: final },
     ],
+  });
+  expect(typeof record.closedAt).toBe("string");
+  expect(readSessionEvidence(origin.project)).toMatchObject({
+    sessionId: admitted.reporting.reference,
+    closedAt: record.closedAt,
   });
   // An admission, a landing and a closure each run real Git children.
 }, 20_000);

@@ -8,6 +8,7 @@ import { test } from "node:test";
 import {
   git,
   lsRemoteSha,
+  revParse,
 } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import { reportingReference } from "../../support/launchLandingTestData.mjs";
 import { sharedCheckoutNotePathBeside } from "../../../src/skills/dough-execute-plan/scripts/shared-checkout-note.mjs";
@@ -15,8 +16,10 @@ import {
   aLaunchLandingContext,
   closedAt,
   closingStory,
+  earlierNativeSession,
   landed,
   nativeSession,
+  publishEarlierSessionRecord,
   publishedRecord,
   pulledBeforeOneUnpublishedEdit,
   targetRef,
@@ -144,6 +147,56 @@ test("a close with no kept session identity publishes nothing", async (t) => {
   assert.equal(closed.work.status, "session-identity-missing");
   assert.equal(closed.record.status, "not-published");
   assert.equal(await lsRemoteSha(fixture.origin, targetRef), fixture.trunkSha);
+});
+
+test("a close refuses stale native evidence whose record is already on the target", async (t) => {
+  let earlier;
+  let earlierRecordTip;
+  const { fixture, closed } = await landed(
+    t,
+    {},
+    { validate: async () => true },
+    async (checkout) => {
+      earlier = earlierNativeSession(checkout);
+      earlierRecordTip = await publishEarlierSessionRecord(checkout, earlier);
+      assert.equal(
+        await revParse(checkout.execution, "origin/main"),
+        checkout.trunkSha,
+      );
+    },
+    pulledBeforeOneUnpublishedEdit,
+  );
+  assert.equal(closed.work.status, "session-identity-missing");
+  assert.ok(closed.work.error.includes(earlier.sessionId));
+  assert.match(closed.work.error, /already published/);
+  assert.equal(closed.record.status, "not-published");
+  assert.equal(await lsRemoteSha(fixture.origin, targetRef), earlierRecordTip);
+});
+
+test("a follow-up without a landing context publishes its own launch and Done story", async (t) => {
+  let earlier;
+  let earlierRecordTip;
+  const { fixture, closed } = await landed(
+    t,
+    { sessionId: reportingReference, story: closingStory },
+    { validate: async () => true },
+    async (checkout) => {
+      earlier = earlierNativeSession(checkout, "SEED-022#earlier-session");
+      earlierRecordTip = await publishEarlierSessionRecord(checkout, earlier);
+    },
+    pulledBeforeOneUnpublishedEdit,
+  );
+  assert.equal(closed.record.status, "published", JSON.stringify(closed));
+  const record = await publishedRecordOf(fixture);
+  assert.equal(record.sessionId, reportingReference);
+  assert.equal(record.story, closingStory);
+  assert.deepEqual(record.ranges, [
+    { base: earlierRecordTip, candidate: closed.work.receipt.sha },
+  ]);
+  assert.deepEqual(
+    JSON.parse(await publishedRecord(fixture, earlier.sessionId)),
+    earlier,
+  );
 });
 
 test("a native session without a bound story publishes nothing", async (t) => {
