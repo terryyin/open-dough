@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Honoka-chan",
-  "email": "honoka-chan@example.org",
-  "identity": "SEED-423#decide-borrowed-checkout-refresh-rule",
-  "mode": "story-branch",
-  "branch": "claude/decide-whether-claim-closure-needs-its-own-borro",
-  "host": "claude"
-}
