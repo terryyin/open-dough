@@ -37,6 +37,13 @@ grep -q '^measurement-limit: reused baseline.*historical.*not a fresh concurrent
 grep -q '^effort-baseline: 4 turns' "${record}"
 jq -e --slurpfile archive "${work}/baseline.json" '.sourceIntegrity == $archive[0].integrity and .assessorHash != $archive[0].exportAssessment.assessorHash' "$(dirname -- "${record}")/baseline-assessment.json" > /dev/null
 
+# Outcome/proof precedes effort even when only the cheaper bad candidate runs.
+before=$(native_comparison_fixture_sessions "${work}")
+record=$(native_comparison_fixture_record "${work}" "${quiet}" "${shortcut}" sequential regressed --reuse-baseline "${work}/baseline.json")
+[[ $(native_comparison_fixture_sessions "${work}") -eq $((before + 1)) ]]
+grep -Fqx 'verdict: regressed' "${record}"
+grep -q '^effort-standing: not a gain:' "${record}"
+
 # Only the candidate launches for this pre-launch match. Its saved native
 # settings then reveal a mismatch, so no outcome equivalence or delta is claimed.
 before=$(native_comparison_fixture_sessions "${work}")

@@ -220,16 +220,20 @@ Proof: the recorded table, citing the CI run IDs.
   59.3 s → 25.8 s at load about 4.4. A scratch break of
   `native_comparison_pair_commit` ref resolution fails only the task-change
   run; a broken basis commit fails at the shared fixture capture.
-- Slice 3: `native-comparison-baseline-reuse.sh` went from 9 to 7 runs. The
-  reused regressed run is covered by the regressed pair in
-  `native-comparison-pairs.sh`; the separate reassessed run by the slice-1
-  case "a changed assessor alone still matches and is reassessed", with its
-  `baseline-assessment.json` provenance assertion moved onto the matched
-  reuse run. Kept: the insufficient-archive fresh pair (only proof that an
-  archived pass cannot supply a missing fact), the applied-settings
-  mismatch, explicit `--fresh-pair` (only end-to-end use of that option), and
-  the failed-baseline reuse. File alone: 49–51 s before, 39–46 s after at
-  load 4.2–5.3.
+- Slice 3: `native-comparison-baseline-reuse.sh` went from 9 to 8 runs. The
+  separate reassessed run is covered by the slice-1 case "a changed assessor
+  alone still matches and is reassessed", with its `baseline-assessment.json`
+  provenance assertion moved onto the matched reuse run. The reused
+  regressed run was first removed on the claim that the fresh regressed pair
+  in `native-comparison-pairs.sh` covered it; wrap-up's Intent Coverage check
+  on `63a03032c` disproved that (a judge fault returning `preserved` for a
+  reused passing baseline against a failing candidate passed both files), so
+  the run is restored and now fails under that fault. Kept: the
+  insufficient-archive fresh pair (only proof that an archived pass cannot
+  supply a missing fact), the applied-settings mismatch, explicit
+  `--fresh-pair` (only end-to-end use of that option), and the failed-baseline
+  reuse. File alone: 49–51 s before, 39–46 s after at load 4.2–5.3, before the
+  restoration added one candidate session (about 6 s).
 - Slice 4: `native-comparison-baselines.sh` lost the stream-adapter reader
   pair (covered by the new Node case "a changed stream or session reader is
   insufficient" plus the retained session-reader pair) and its separate
@@ -279,14 +283,3 @@ loop and one file or rule in focus. Slice 4 may find no overlap in some
 files; that leaves them unchanged and does not widen the slice. Slice 5 is a
 bounded experiment with an explicit keep-or-revert rule. This review found no
 remaining slice-specific concern.
-
-## Execution complete
-
-Product advice: no change to priorities. Carry one learning into the sibling
-story [Run Distribution tests in one fast CI job](../../seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job):
-its "isolated fixture reuse" lever only pays when `scripts/test.sh` provides a
-shared run directory or a cache that survives across runs (slice 5); a
-once-per-run template cannot beat one fixture build per file.
-`native-comparison-baseline-reuse.sh` (46 s) is now the family's largest
-remaining cost. Process review is deferred into wrap-up's Intent Coverage
-check.
