@@ -15,6 +15,9 @@ trap 'rm -rf -- "${temporary_dir}"' EXIT
 script="${source_dir}/scripts/ci-container.sh"
 workflow="${source_dir}/.github/workflows/ci.yml"
 browser_workflow="${source_dir}/.github/workflows/browser-test-group.yml"
+browser_install=$(sed -n 's/^      run: \(node scripts\/setup-native\.mjs browser\)$/\1/p' \
+  "${source_dir}/.github/actions/install-chromium/action.yml")
+[[ -n ${browser_install} ]]
 
 # Prints the value the script states once for NAME, without its quotes and
 # across every line a quoted value spans.
@@ -83,38 +86,48 @@ if ! {
       if (!typecheck) exit 1
       print "npm run typecheck:dashboard"
     }
-  ' "${workflow}" && awk '
+  ' "${workflow}" && awk -v browser_install="${browser_install}" '
     /^[[:space:]]*(- )?run:/ {
       sub(/^[[:space:]]*(- )?run:[[:space:]]*/, "")
       if ($0 == "node scripts/setup-native.mjs npm") installed = 1
-      else if ($0 == "node scripts/setup-native.mjs browser" && installed) {
+    }
+    /uses: \.\/\.github\/actions\/install-chromium$/ {
+      if (installed) {
         browser = 1
       }
     }
     browser && /^ +exec npm run "\$\{COMMAND\}"$/ { suite = 1 }
     END {
       if (!suite) exit 1
-      print "node scripts/setup-native.mjs browser"
+      print browser_install
     }
   ' "${browser_workflow}" && awk '
     function setup(command) {
       if (command == "node scripts/setup-native.mjs npm") installed = 1
-      else if (command == "node scripts/setup-native.mjs browser" && installed)
+      else if (command == "uses: ./.github/actions/install-chromium" && installed)
         browser = 1
     }
-    /^  [^ #]/ { frontend = ($0 == "  dashboard-frontend:") }
+    /^  [^ #]/ {
+      frontend = ($0 == "  dashboard-frontend:")
+      dashboard = frontend || ($0 == "  dashboard-backend:")
+      installed = browser = 0
+    }
     /^      - / { anchor = "" }
     /^      - &/ { anchor = substr($0, 10) }
     /^      command: / { print "npm run " substr($0, 16) }
     /^      runner-checks-command: / { print "npm run " substr($0, 30) }
-    frontend && /^      - \*/ { setup(anchored[substr($0, 10)]) }
+    dashboard && /^      - \*/ { setup(anchored[substr($0, 10)]) }
+    /^(        |      - )uses: \.\/\.github\/actions\/install-chromium$/ {
+      if (anchor != "") anchored[anchor] = substr($0, 9)
+      if (dashboard) setup(substr($0, 9))
+    }
     /^        run: / {
       command = substr($0, 14)
       if (anchor != "") anchored[anchor] = command
-      if (frontend) {
+      if (dashboard) {
         setup(command)
         if (command ~ /^exec npm run /) {
-          if (!browser) exit 1
+          if (!installed || (frontend && !browser)) exit 1
           print substr(command, 6)
         }
       }

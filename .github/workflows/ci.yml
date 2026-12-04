@@ -40,7 +40,8 @@ jobs:
           - share: 2
             tests: Distribution/evaluation/tests/adr-awareness/** Distribution/evaluation/tests/delivery-evidence/delivery-evidence-*.sh Distribution/evaluation/tests/makeme/** Distribution/evaluation/tests/native-guidance-checks/native-guidance-check* Distribution/evaluation/tests/native-harness/** Distribution/evaluation/tests/page-objects/** Distribution/evaluation/tests/product-backlog/** Distribution/tests/support/** Distribution/tests/skills/dough-story-wrap-up/**
     steps:
-      - uses: actions/checkout@v7
+      - &checkout-history
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -77,28 +78,17 @@ jobs:
         id: npm
         run: node scripts/setup-native.mjs npm
       - &cache-chromium
-        name: Cache Playwright Chromium
+        uses: ./.github/actions/cache-chromium
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
-        uses: actions/cache@v6
         id: playwright-cache
         timeout-minutes: 1
         continue-on-error: true
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "1"
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
-      - &recover-chromium-cache
-        name: Use a clean browser directory after cache failure
-        if: ${{ !cancelled() && steps.playwright-cache.outcome == 'failure' }}
-        run: |
-          echo '::warning::Chromium cache restore failed. Installing the locked browser directly.'
-          echo "PLAYWRIGHT_BROWSERS_PATH=${RUNNER_TEMP}/playwright-chromium" >> "$GITHUB_ENV"
       - &install-chromium
-        name: Install Playwright Chromium
+        uses: ./.github/actions/install-chromium
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
         id: browser
-        run: node scripts/setup-native.mjs browser
+        with:
+          cache-outcome: ${{ steps.playwright-cache.outcome }}
       # Cancellation signals only this step's pid; `exec` makes npm/the runner that process.
       - name: Run Distribution Tests
         id: suite
@@ -108,30 +98,12 @@ jobs:
           OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
           OPEN_DOUGH_TEST_CASE_OUTCOMES: ${{ runner.temp }}/test-case-outcomes.txt
         run: exec npm run test
-      # Per-job seconds for this share, read with `gh run download`: the input
-      # for moving a pattern between shares when they drift apart.
-      - name: Keep per-job test times
+      - uses: ./.github/actions/keep-distribution-reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
         with:
-          name: test-times-${{ matrix.share }}
-          path: ${{ runner.temp }}/test-times.txt
-          if-no-files-found: ignore
-          retention-days: 90
-      # Each check file contributes its outcome. Node also reports test cases.
-      - name: Keep the CI proof fragments
-        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
-        uses: ./.github/actions/ci-proof-fragments
-        with:
-          producer: distribution-tests
-          part: ${{ matrix.share }}
-          parts: ${{ strategy.job-total }}
-          entries: Distribution
-          report-format: outcomes
-          unit: file
-          report: ${{ runner.temp }}/test-outcomes.txt
-          times: ${{ runner.temp }}/test-times.txt
-          case-report: ${{ runner.temp }}/test-case-outcomes.txt
+          share: ${{ matrix.share }}
+          shares: ${{ strategy.job-total }}
+          suite-outcome: ${{ steps.suite.outcome }}
 
   # Lint and the dashboard type-check, each with its own step outcome, in a job
   # of their own so no browser test group's deadline pays for them.
@@ -140,10 +112,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
+      - *checkout-history
       # Counts from the job's start, as in the test jobs.
       - name: Start prerequisite acquisition deadline (180 seconds)
         run: echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( $(date +%s) * 1000 + 180000 ))" >> "$GITHUB_ENV"
@@ -200,7 +169,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Start prerequisite acquisition (180 seconds) and browser run (450 seconds) deadlines
@@ -214,7 +184,6 @@ jobs:
       - *diagnose-node-and-cache
       - *install-npm
       - *cache-chromium
-      - *recover-chromium-cache
       - *install-chromium
       - name: Run the group's browser tests
         if: ${{ success() && steps.npm.outcome == 'success' && steps.browser.outcome == 'success' }}
@@ -223,39 +192,18 @@ jobs:
           OPEN_DOUGH_DASHBOARD_FRONTEND_TIMES: ${{ runner.temp }}/browser-times.txt
           OPEN_DOUGH_DASHBOARD_FRONTEND_PROOF_RECORD: ${{ runner.temp }}/browser-proof.json
         run: exec npm run test:dashboard:frontend
-      - name: Keep per-spec times
+      - uses: ./.github/actions/keep-dashboard-reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-frontend-times
-          path: ${{ runner.temp }}/browser-times.txt
-          if-no-files-found: ignore
-          retention-days: 90
-      - name: Keep the CI proof fragments
-        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
-        uses: ./.github/actions/ci-proof-fragments
         with:
           producer: dashboard-frontend
-          part: 1
-          parts: 1
           entries: dashboard/frontend-tests
-          report-format: browser-record
-          report: ${{ runner.temp }}/browser-proof.json
-      - name: Keep browser failure output
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-frontend-failure-output
-          path: dashboard/frontend-tests/test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+          report-prefix: browser
+          suite-outcome: ${{ steps.suite.outcome }}
   dashboard-backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      - *checkout
       - name: Start prerequisite acquisition (180 seconds) and backend test run (450 seconds) deadlines
         run: |
           started=$(( $(date +%s) * 1000 ))
@@ -273,35 +221,13 @@ jobs:
           OPEN_DOUGH_DASHBOARD_BACKEND_TIMES: ${{ runner.temp }}/backend-times.txt
           OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD: ${{ runner.temp }}/backend-proof.json
         run: exec npm run test:dashboard:backend
-      - name: Keep per-spec times
+      - uses: ./.github/actions/keep-dashboard-reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-backend-times
-          path: ${{ runner.temp }}/backend-times.txt
-          if-no-files-found: ignore
-          retention-days: 90
-      - name: Keep the CI proof fragments
-        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
-        uses: ./.github/actions/ci-proof-fragments
         with:
           producer: dashboard-backend
-          part: 1
-          parts: 1
           entries: dashboard/backend-tests
-          report-format: browser-record
-          report: ${{ runner.temp }}/backend-proof.json
-      - name: Keep backend failure output
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-backend-failure-output
-          path: dashboard/backend-tests/test-results/
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # One CI proof summary per run attempt once the proof jobs settle, however they
-  # ended, against declared Intent locations, parts and units their reports give.
+          report-prefix: backend
+          suite-outcome: ${{ steps.suite.outcome }}
   ci-proof:
     needs:
       - distribution-tests
@@ -312,9 +238,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      - *checkout
       - *setup-node
       - name: Diagnose Node acquisition failure
         if: failure() && steps.node.outcome == 'failure'

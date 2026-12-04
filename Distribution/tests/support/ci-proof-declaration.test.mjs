@@ -125,13 +125,25 @@ test("the declared parts and units match their producers in Intent location orde
 
 test("every producer keeps its part's attempt-named fragments under its own name whenever its suite ran", () => {
   for (const producer of producers) {
-    const { job, axis, suite, proof } = producer;
+    const { job, axis, suite, proof, retention } = producer;
     assert.equal(proof.length, 1, `${job} keeps its CI proof fragments once`);
     const [step] = proof;
-    assert.match(
-      step,
-      /\n {8}if: \$\{\{ !cancelled\(\) && steps\.suite\.outcome != 'skipped' \}\}\n/,
-    );
+    if (retention) {
+      assert.match(retention, /\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/);
+      assert.equal(
+        input(retention, "suite-outcome"),
+        "${{ steps.suite.outcome }}",
+      );
+      assert.match(
+        step,
+        /\n {8}if: \$\{\{ !cancelled\(\) && inputs\.suite-outcome != 'skipped' \}\}\n/,
+      );
+    } else {
+      assert.match(
+        step,
+        /\n {8}if: \$\{\{ !cancelled\(\) && steps\.suite\.outcome != 'skipped' \}\}\n/,
+      );
+    }
     assert.ok(suite, `${job} names no suite step`);
     assert.equal(input(step, "part"), axis ? `\${{ matrix.${axis} }}` : "1");
     assert.equal(
@@ -140,4 +152,13 @@ test("every producer keeps its part's attempt-named fragments under its own name
     );
     assert.equal(declaredInput(producer, "producer"), job);
   }
+});
+
+test("Distribution shares keep timing by share even when the suite fails", () => {
+  const { suite, timing } = producers.find(
+    ({ job }) => job === "distribution-tests",
+  );
+  assert.match(timing, /\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/);
+  assert.equal(input(timing, "name"), "test-times-${{ matrix.share }}");
+  assert.equal(input(timing, "path"), input(suite, "OPEN_DOUGH_TEST_TIMES"));
 });

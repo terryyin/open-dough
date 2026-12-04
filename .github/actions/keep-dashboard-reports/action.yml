@@ -1,0 +1,44 @@
+name: Keep dashboard test reports
+description: Retain the standalone dashboard test job's timing, proof and failure output.
+inputs:
+  producer:
+    description: CI job that ran the dashboard test suite.
+    required: true
+  entries:
+    description: Suite's Intent location and directory for failure output.
+    required: true
+  report-prefix:
+    description: Prefix of the suite's timing and proof files in the runner temp directory.
+    required: true
+  suite-outcome:
+    description: Outcome of the dashboard suite step.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Keep per-spec times
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.producer }}-times
+        path: ${{ runner.temp }}/${{ inputs.report-prefix }}-times.txt
+        if-no-files-found: ignore
+        retention-days: 90
+    - name: Keep the CI proof fragments
+      if: ${{ !cancelled() && inputs.suite-outcome != 'skipped' }}
+      uses: ./.github/actions/ci-proof-fragments
+      with:
+        producer: ${{ inputs.producer }}
+        part: 1
+        parts: 1
+        entries: ${{ inputs.entries }}
+        report-format: browser-record
+        report: ${{ runner.temp }}/${{ inputs.report-prefix }}-proof.json
+    - name: Keep failure output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.producer }}-failure-output
+        path: ${{ inputs.entries }}/test-results/
+        if-no-files-found: ignore
+        retention-days: 7

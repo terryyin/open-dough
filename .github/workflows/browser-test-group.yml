@@ -101,26 +101,16 @@ jobs:
       - name: Install npm dependencies
         id: npm
         run: node scripts/setup-native.mjs npm
-      - name: Cache Playwright Chromium
+      - uses: ./.github/actions/cache-chromium
         if: ${{ inputs.chromium && !cancelled() && steps.npm.outcome == 'success' }}
-        uses: actions/cache@v6
         id: playwright-cache
         timeout-minutes: 1
         continue-on-error: true
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "1"
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
-      - name: Use a clean browser directory after cache failure
-        if: ${{ inputs.chromium && !cancelled() && steps.playwright-cache.outcome == 'failure' }}
-        run: |
-          echo '::warning::Chromium cache restore failed. Installing the locked browser directly.'
-          echo "PLAYWRIGHT_BROWSERS_PATH=${RUNNER_TEMP}/playwright-chromium" >> "$GITHUB_ENV"
-      - name: Install Playwright Chromium
+      - uses: ./.github/actions/install-chromium
         if: ${{ inputs.chromium && !cancelled() && steps.npm.outcome == 'success' }}
         id: browser
-        run: node scripts/setup-native.mjs browser
+        with:
+          cache-outcome: ${{ steps.playwright-cache.outcome }}
       - name: Select the production watcher prerequisite
         id: watcher-codex-selection
         env:

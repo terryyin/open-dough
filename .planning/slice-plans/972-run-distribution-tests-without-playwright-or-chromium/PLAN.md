@@ -136,6 +136,13 @@ with an empty browser cache too. See
 `slice-1-live-release-full-bounded.log.run.json` and
 `slice-1-live-release-focused-esm.log.run.json`.
 
+Main subsequently made Dashboard Backend Test unsharded. The story branch
+keeps its real backend admission case and checks the merged group settings
+directly. Only E2E's own split makes its run focused, and stale backend and
+E2E split values leave the unsharded backend's default full run eligible.
+The two local suite checks and the three CI group/selection checks passed
+on the reconciled tree. See `trunk-reconciliation.log`.
+
 The runner suite exposed a generated-feature cleanup race in
 `proof-record-entry.spec.ts`. The two real config listings now run in sequence
 and keep both attribution assertions. The real process chains took longer
@@ -307,14 +314,22 @@ npm run --silent lint -- --authored && caffeinate -s -i npm test -- Distribution
 
 Type: Structure
 Status: planned
-Structure: Shorten the 289-line `.github/workflows/ci.yml` along its
-Chromium acquisition and Distribution report-retention boundaries immediately
-before slice 7. Share the existing browser-enabled cache, fallback, locked
-install and outcome across its current Chromium callers, using a local
-composite action. Move Distribution's timing and proof-fragment uploads into
-their own local action. Keep job ids, deadlines, artifact names, proof
-producer inputs and failure gates. Keep the shard selector inputs in
-`ci.yml`. Keep the touched files within the repo's 250-line policy.
+Structure: Shorten `.github/workflows/ci.yml` along its Chromium acquisition
+and report-retention boundaries before slice 7. Share the cache request and
+the fallback/locked install across the current Chromium callers. The
+[runner's composite action schema](https://github.com/actions/runner/blob/main/src/Runner.Worker/action_yaml.json)
+does not define a nested step timeout. Keep the one-minute timeout and
+continue-on-error on the workflow step that invokes the cache request, then
+pass its outcome to the shared fallback and install action. Keep installation
+failure visible through the step used by browser suites.
+
+Move Distribution's timing and proof-fragment uploads into their own local
+action. The standalone backend job landed during execution and increased
+`ci.yml` from 289 to 326 lines. Reuse the same report-retention boundary for
+the duplicated frontend and backend report steps as needed to meet the
+250-line policy on the reconciled checkout. Keep job ids, deadlines, artifact
+names, proof producer inputs, failure gates and the standalone backend job.
+Keep shard selector inputs in `ci.yml`.
 
 Proof: Run the native workflow-cache, diagnostic-container workflow and
 Distribution CI proof checks against the jobs/actions they consume.
@@ -322,6 +337,16 @@ Exercise the Chromium cache-failure fallback and check retained timing,
 file and case proof paths. Use the existing workflow validation and
 published artifacts to verify action wiring. Preserve all current browser
 prerequisites in this slice.
+
+On the reconciled checkout, `actionlint` 1.7.12 accepted both workflows.
+The parsed comparison against `3448b9f29fa98701e42b090be7528da7df05ab6a`
+confirmed equivalent job settings, deadlines, selection, browser acquisition,
+failure gates, report paths, artifact names, and retention. The native setup
+check replayed the actual cache-failure step and confirmed the warning and
+clean runner browser path. The Distribution proof checks observed file and
+case fragments and timing at the new action boundary. All 12 focused checks
+passed. `ci.yml` is 250 lines and `browser-test-group.yml` is 194 lines. The
+literal command and terminal outcomes are in `slice-6-final.log.run.json`.
 
 ### 7. Run every Distribution share without Chromium
 

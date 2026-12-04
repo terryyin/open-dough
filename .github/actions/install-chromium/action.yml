@@ -1,0 +1,17 @@
+name: Install Playwright Chromium
+description: Install the locked Chromium with a clean browser path if cache restore failed.
+inputs:
+  cache-outcome:
+    description: Outcome of the workflow's Chromium cache step.
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: ${{ !cancelled() && inputs.cache-outcome == 'failure' }}
+      shell: bash
+      run: |
+        echo '::warning::Chromium cache restore failed. Installing the locked browser directly.'
+        echo "PLAYWRIGHT_BROWSERS_PATH=${RUNNER_TEMP}/playwright-chromium" >> "$GITHUB_ENV"
+    - if: ${{ !cancelled() }}
+      shell: bash
+      run: node scripts/setup-native.mjs browser

@@ -32,13 +32,11 @@ test("backend CI skips Chromium and E2E CI runs the Playwright runner checks onc
   assert.equal(typeof scripts[e2eGroup.runnerChecksCommand], "string");
 
   const shard = steps(jobs(browserWorkflow).get("shard"));
-  for (const name of [
-    "Cache Playwright Chromium",
-    "Use a clean browser directory after cache failure",
-    "Install Playwright Chromium",
-  ]) {
-    const setup = shard.find((step) => step.includes(`name: ${name}\n`));
-    assert.match(setup ?? "", /if: \$\{\{ inputs\.chromium &&/, name);
+  for (const action of ["cache-chromium", "install-chromium"]) {
+    const setup = shard.find((step) =>
+      step.includes(`uses: ./.github/actions/${action}\n`),
+    );
+    assert.match(setup ?? "", /if: \$\{\{ inputs\.chromium &&/, action);
   }
   const suite = shard.find((step) => step.includes("id: suite"));
   assert.match(
