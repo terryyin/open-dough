@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "5b1f604e-6392-454b-aeee-5540429dcb7c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T15:47:06.027Z",
+  "story": "SEED-457#correct-stalled-cards-reads-and-history-reader-seams",
+  "ranges": [
+    {
+      "base": "4566e71ffd3a377e46b413acedb5044dbb1ab437",
+      "candidate": "7c9792863f56a7f72073665a5114cd6b1bba7720"
+    },
+    {
+      "base": "7c9792863f56a7f72073665a5114cd6b1bba7720",
+      "candidate": "33816ad14517f876070e560d29b1a83dd3fc71e5"
+    },
+    {
+      "base": "33816ad14517f876070e560d29b1a83dd3fc71e5",
+      "candidate": "f3d79d4046b4820b65fbbd48004e0913f3a7cea9"
+    },
+    {
+      "base": "f3d79d4046b4820b65fbbd48004e0913f3a7cea9",
+      "candidate": "a0db609e0ef9406a7530662ffe3d89c44343fa3b"
+    },
+    {
+      "base": "a0db609e0ef9406a7530662ffe3d89c44343fa3b",
+      "candidate": "51e3bc3e652a423986c978767511290e8372b3bf"
+    },
+    {
+      "base": "51e3bc3e652a423986c978767511290e8372b3bf",
+      "candidate": "949c62593b658dc9d938a72e546caf8036e09fbd"
+    }
+  ]
+}
