@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Speed up Git-heavy Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#speed-up-git-heavy-distribution-checks) — SEED-464#speed-up-git-heavy-distribution-checks ([plan](slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md))
-- [Close a running Git check without an uncaught EPERM](seeds/SEED-458-abort-owned-processes-safely.md#close-a-running-git-check-without-an-uncaught-eperm) — SEED-458#close-a-running-git-check-without-an-uncaught-eperm ([plan](slice-plans/975-close-a-running-git-check-without-an-uncaught-eperm/PLAN.md))
 
 ## Backlog list
 

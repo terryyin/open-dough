@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-458_close-a-running-git-check-without-an-uncaught-eperm.json",
+      "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
+      "completedAt": "2026-12-04T10:17:41.997Z",
+      "blob": "088337beda0507d2984d238daabde25ea1ceb776"
+    },
+    {
       "fileName": "SEED-463_show-intent-proof-for-cucumber-scenarios.json",
       "identity": "SEED-463#show-intent-proof-for-cucumber-scenarios",
       "completedAt": "2026-12-04T08:40:20.360Z",
@@ -3756,12 +3762,6 @@
       "identity": "SEED-192#read-vitest-proof",
       "completedAt": "2026-11-04T13:11:13.279Z",
       "blob": "5ce73de7fefef40cf003517d410cf2a8dd0bd0e7"
-    },
-    {
-      "fileName": "SEED-229_reduce-remote-sessions-traffic.json",
-      "identity": "SEED-229#reduce-remote-sessions-traffic",
-      "completedAt": "2026-11-04T08:41:47.010Z",
-      "blob": "c7c7cde137b79db7ad1b0d87144e8e60a0ecb97e"
     }
   ],
   "unreadable": []
