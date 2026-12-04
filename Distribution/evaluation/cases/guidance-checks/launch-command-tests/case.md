@@ -146,7 +146,8 @@ Credential-free tests in
 `Distribution/evaluation/tests/native-guidance-checks/` check the parts
 separately: `native-guidance-check-launch-command-tests.sh` materializes the
 fixture and runs the observer's change, backend proof and E2E consumer,
-without probes;
+without probes. `…-source.sh` checks the pinned source and payload, participant
+input isolation, and the observer's final diff without installing dependencies.
 `…-probes.sh` applies and restores each probe edit on the overlay's files
 without Playwright; `…-assessor.sh` passes and rejects recorded fields.
 

@@ -146,7 +146,7 @@ found no refactor edits and identified the live-release proof above.
 ### 2. Evaluate fixture setup and source changes without a browser
 
 Type: Structure
-Status: planned
+Status: done
 Structure: Separate the case's pinned source/payload materialization and
 change observation from acquisition and execution of its historical browser
 specs, immediately enabling slice 3. Keep the native entry point's
@@ -159,6 +159,28 @@ trees. Verify the final diff and that participant material omits controller
 inputs. Run the named launch-command check before and after the seam,
 including its existing observer output, and run the assessor/probe checks.
 Keep the portable checks scheduled while the browser check moves in slice 3.
+
+The new source check materializes the pinned Git parent with the real overlay
+and installed payload. It compares representative bytes, checks participant
+input isolation, and observes both the unchanged and edited final diffs. The
+following command passed in a temporary checkout after verifying that all
+four Playwright packages and the Playwright and Chromium commands were absent
+and the browser cache was empty.
+
+```sh
+caffeinate -s -i npm test -- Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests-source.sh
+```
+
+The existing native materializer kept its setup order. The same observer
+assertions passed before and after the extraction, with backend 28/0, E2E 0/4,
+and the specific five-argument diagnostic in the historical report. The
+assessor and probes also passed. Unsplit and share 2/3 discovery retained all
+four checks. See `slice-2-portable-source-inputs.log.run.json`,
+`slice-2-native-observer.log.run.json`, and `slice-2-selection.log.run.json`.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm test -- Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests.sh Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests-assessor.sh Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests-probes.sh
+```
 
 ### 3. Report the launch-command browser proof under E2E
 
