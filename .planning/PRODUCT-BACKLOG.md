@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Cut managed delivery test time](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job ([plan](slice-plans/978-cut-managed-delivery-test-time/PLAN.md))
-- [Remove the submit and close button above…](seeds/SEED-468-ad-hoc-work.md#ad-hoc-work) — SEED-468#ad-hoc-work
 
 ## Backlog list
 
