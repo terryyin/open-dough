@@ -93,3 +93,9 @@ Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/
 Refinement was unnecessary because one Behavior slice owns both outcomes of
 the same abort boundary and its proof fits the slice limit. This review found
 no remaining slice-specific concerns.
+
+## Execution complete
+
+Product advice: no change. The refused abort stop now reaches the owning
+operation; the serving preview hands shutdown to its owner before it reads
+`exited`, so no other consumer meets the new rejection.
