@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "924f5dad-8c19-46a4-8ba9-b99df0f5763b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T08:05:11.270Z",
+  "story": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
+  "ranges": [
+    {
+      "base": "7fb1b7db46260680d3a811bdfecc4a15d71267a0",
+      "candidate": "f8c1934e2ec6cb899376abc1b347c19d129d029e"
+    }
+  ]
+}
