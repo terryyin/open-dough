@@ -16,7 +16,6 @@ import { checkMailboxWorkerLiveness } from "../../../src/skills/dough-execute-pl
 import {
   createManagedFixture,
   git,
-  installManagedDelivery,
   waitForFailureEvent,
 } from "./execution-increment-managed-delivery-test-fixtures.mjs";
 import {
@@ -25,7 +24,6 @@ import {
 } from "./execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import {
   armDocumentedStream,
-  armStream,
   isLiveStream,
   retained,
 } from "./execution-increment-managed-delivery-codex-test-fixtures.mjs";
@@ -164,40 +162,4 @@ test("a Codex coordinator's deliveries register only on the stream it armed and 
   assert.equal(existsSync(join(sibling.directory, "stop")), false);
   assert.deepEqual(coverage(sibling.directory), []);
   assert.deepEqual(sibling.stores, []);
-});
-
-test("a Codex coordinator's retained stream stays usable from another worktree of the repository, and another coordinator there cannot acquire it", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-  // The stream is armed from the default checkout's own installed runtime.
-  const elsewhere = await installManagedDelivery(
-    fixture.teardown,
-    fixture.fixture,
-    fixture.integration,
-  );
-  const stream = await armStream(fixture, {
-    coordinator: "publisher",
-    skill: elsewhere.skill,
-  });
-  const deliver = (base, coordinator) =>
-    deliverThroughCli(fixture, {
-      host: "codex",
-      base,
-      extra: retained(coordinator, stream.directory),
-    });
-
-  const { delivered: foreign } = await deliver(fixture.trunkSha, "another");
-  assert.equal(foreign.publication, "accepted");
-  assert.equal(foreign.observation.state, "unobserved");
-  assert.equal(foreign.observation.ownership, "foreign");
-  assert.equal(foreign.observation.directory, undefined);
-  assert.deepEqual(coverage(stream.directory), []);
-
-  await commitIncrement(fixture, "owned");
-  const { delivered: owned } = await deliver(foreign.receipt.sha, "publisher");
-  assert.equal(owned.publication, "accepted");
-  assert.equal(owned.observation.state, "reused", owned.observation.reason);
-  assert.equal(owned.observation.directory, stream.directory);
-  assert.deepEqual(coverage(stream.directory), revisions(owned.receipt.sha));
-  assert.equal(isLiveStream(fixture, stream.directory), true);
 });

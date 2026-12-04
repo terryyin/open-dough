@@ -115,7 +115,7 @@ Proof: each case fails under a scratch disable of its branch, then passes.
 ### 2. Keep one real ownership journey for deliver
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: installed `deliver` with only foreign or unclaimed observers of
 its target reports the ownership gap. With its coordinator identity, it
@@ -245,6 +245,40 @@ Proof: the recorded table, citing the CI run IDs.
   lost, unavailable, target match, liveness injection, each retained-stream
   kind) failed at least one case. `mailboxWorkerLoss` still reads real
   liveness; the pid-0 worker keeps that off real processes.
+- Slice 2 removals and their cover:
+  - `owner-gaps` "a coordinator owning two live observers … ambiguous":
+    `ci-mailbox-match` "two live claimed observers are ambiguous" and
+    `execution-increment-observation-gaps` (ambiguous reason names every
+    directory). `establishObservation` now takes an optional `liveness` that
+    it passes to `classifyOwnedObservation`; production callers are unchanged.
+    `execution-increment-observation` "a coordinator owning two live
+    observers … ambiguous gap …" proves the deliver-side mapping: state,
+    ownership, `directories`, reason and `startReceipt: null`. A scratch
+    disable of the branch failed it.
+  - `codex-owner` "retained stream stays usable from another worktree …":
+    `ci-mailbox-match` retained `foreign`/`live`. The new
+    `execution-increment-observation.test.mjs` covers the foreign gap.
+    `owner-gaps` "explicit session JSON selects the observer its owner claimed
+    from another worktree" covers cross-worktree mailbox matching through the
+    shared `readMailbox` and `observerOwner`. If slice 4 removes that case,
+    keep one cross-worktree reuse.
+  - `codex-owner-gaps` "retained directory is not its coordinator's live
+    stream" (foreign, wrong-target, unclaimed, detached, missing) and "after
+    its coordinator's stream ended … rearming": `ci-mailbox-match` retained
+    kinds, plus the new direct
+    `execution-increment-observation.test.mjs`. That test asserts each kind's
+    gap state, ownership, reason, recovery input (`--observer-directory`, the
+    stream arming command, `ci-notify-codex.md`) and directory over
+    `retainedStreamObservation`, including `ended (stopped)`. Scratch
+    disables of the directory field and the detached reason failed it. Reuse
+    after rearming: `codex` "before any stream is armed … next delivery …
+    reuses it". Codex deliver never claims or starts observers: claims come
+    only from `ci-host-hook` and stream arming.
+- Kept: `owner` per-host sibling journey, `owner-gaps` per-host
+  foreign/unclaimed gap journey and the explicit-session case (slice 4),
+  `codex-owner` sibling-stream journey, and `codex-owner-gaps` missing-inputs
+  gap (the Codex route's gap journey, with CLI wording). The fixtures had no
+  newly unused exports. Folding would remove no setup.
 
 ## Concern evidence
 

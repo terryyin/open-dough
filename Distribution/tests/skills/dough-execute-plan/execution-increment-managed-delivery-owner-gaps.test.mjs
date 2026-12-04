@@ -1,5 +1,5 @@
 // Managed delivery never borrows an observer its coordinator did not claim:
-// foreign, unclaimed, and ambiguous ownership through installed `deliver`,
+// foreign or unclaimed ownership through installed `deliver`,
 // the installed host hook's own owner claims, and real workers. Observers are
 // starting conditions only; every registration below is a product outcome.
 import assert from "node:assert/strict";
@@ -106,40 +106,5 @@ test("explicit session JSON selects the observer its owner claimed from another 
   assert.equal(delivered.observation.directory, retained);
   assert.deepEqual(coverage(retained), revisions(delivered.receipt.sha));
   assert.deepEqual(coverage(ambient), []);
-  assert.equal(watchCount(fixture.storage), 2);
-});
-
-test("a coordinator owning two live observers of its target gets an ambiguous ownership gap, and neither is chosen", async (t) => {
-  const { fixture, startObserver, hook, deliver, isLive } =
-    await siblingCheckouts(t, "cursor");
-  const claimed = [
-    await startObserver("publisher"),
-    await startObserver("sibling"),
-  ].sort();
-  for (const directory of claimed)
-    assert.match(
-      await hook("publisher", "publisher-coordinator", startReceipt(directory)),
-      /CI observer attached to this coordinator/,
-    );
-
-  const { delivered } = await deliver(
-    fixture.trunkSha,
-    "publisher-coordinator",
-  );
-  assert.equal(delivered.publication, "accepted");
-  assert.equal(
-    await lsRemoteSha(fixture.origin, trunkTarget),
-    delivered.receipt.sha,
-  );
-  assert.equal(delivered.observation.state, "unobserved");
-  assert.equal(delivered.observation.pendingCi, "unobserved");
-  assert.equal(delivered.observation.ownership, "ambiguous");
-  assert.deepEqual([...delivered.observation.directories].sort(), claimed);
-  assert.equal(delivered.observation.directory, undefined);
-  for (const directory of claimed) {
-    assert.match(delivered.observation.reason, new RegExp(directory));
-    assert.deepEqual(coverage(directory), []);
-    assert.equal(isLive(directory), true);
-  }
   assert.equal(watchCount(fixture.storage), 2);
 });
