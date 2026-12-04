@@ -34,15 +34,27 @@ skills than those listed. Guidance the agent follows stays, even when long.
 - `payload-declaration-links.sh` checks relative link targets but not
   anchors. Each slice greps `Distribution/src`, `docs/` and `.planning/` for
   links to any heading it removes or renames and repoints them.
-- Local gate: each slice runs `npm run --silent lint -- --authored &&` before
-  its focused proof, and `npm run --silent format`. Failing and flaky tests
+- Local gate: run long macOS verification while fully awake on AC power under
+  `caffeinate -s -i`. Each slice runs `npm run --silent lint -- --authored &&`
+  before its focused proof, and `npm run --silent format`. Failing and flaky tests
   follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Execution context
+
+- Story Branch Mode in the established `trim-agent-skills-to-what-the-executing-agent-do`
+  worktree on `codex/trim-agent-skills-to-what-the-executing-agent-do`.
+  Publisher `dashboard-territory.local-open-dough`, author Anri-chan. The
+  published Take `2f02b4576a663edb2336e7caf707acd1948ab99b` is on `origin/main`
+  and initially on the execution branch.
+- Codex execution-branch observer `seed-423-anri-chan`,
+  `/tmp/dough-ci-501/watch-Q8wu2G`, PID `50919`, cell `g66:14`, session `34529`.
+  GitHub Actions `terryyin/open-dough`, verified selector `ci.yml` (`CI`).
 
 ## Decisive premises
 
 | Premise | Consuming operation | Observation | Result |
 | --- | --- | --- | --- |
-| The dashboard guidance check reads only text the trim keeps | `expectInstalledCompletionGuidance` in dashboard backend specs | Read `dashboard/test-support/support/installedCompletionGuidance.ts` at `19af95048` | It asserts "final operation", "--outcome unfinished", "no message file" and link/order facts, all in kept text; slice 1 keeps them |
+| The dashboard guidance check reads only text the trim keeps | `expectInstalledCompletionGuidance` in `e2e/sessions/agent-completion-quiet.spec.ts` | Read `dashboard/test-support/support/installedCompletionGuidance.ts` at `19af95048` and verified its caller in the execution checkout | It asserts "final operation", "--outcome unfinished", "no message file" and link/order facts, all in kept text; slice 1 keeps them |
 | The update helper's own output names the refusal and `--force` | `dough-update` step 6/7 report | Read the helper's messages in `Distribution/src/install/*.sh` at `19af95048`; `update-refuses-unverifiable.sh` asserts the "older than the supported update baseline … Use --force" text | Downgrade, older-baseline, edited/partial and leftover refusals carry their reason and the `--force` path; "Unsafe destination collision" names the path but no recovery, so slice 3 adds it |
 | A `resolve-dependency` refusal is readable on its own | `product-backlog.mjs resolve-dependency` | Ran `node …/product-backlog.mjs resolve-dependency` (prints "Missing identity: supply --identity. Nothing was written.") and read `product-backlog-dependency-resolution.mjs` at `19af95048` | Most refusals name the fix; "requires recoverable supplier outcome evidence" and "missing, unreadable, or ambiguous" do not say what to supply, so slice 5 adds it |
 | `test-entry-rules.md` is a test input, not only guidance | `Distribution/tests/support/makeme-skill-files.mjs` copies it into scratch installations | Read that file at `19af95048` | It copies the file by path only; trimming its prose leaves the copy valid |
@@ -51,8 +63,8 @@ skills than those listed. Guidance the agent follows stays, even when long.
 
 ### 1. Landing completion guidance keeps only the agent's steps
 Type: Behavior
-Status: planned
-Proof: `env -u NO_COLOR -u FORCE_COLOR npm run test:dashboard:backend -- agent-launch-workspace-reporting-support` (uses `expectInstalledCompletionGuidance`) and `bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh`; behavior review of both files.
+Status: done
+Proof: `env -u NO_COLOR -u FORCE_COLOR npm run test:dashboard:backend -- agent-launch-workspace-reporting-support` (2 cases), `bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh` (1 check), and `env -u NO_COLOR -u FORCE_COLOR npm run test:e2e -- e2e/sessions/agent-completion-quiet.spec.ts --grep "Story Branch Wrap Up"` (1 case invoking `expectInstalledCompletionGuidance` on the installed copy) passed. Behavior review confirmed the flags, landing recovery and receipt handling in both references. Terminal evidence: `slice1.log.run.json` and `slice1-report.md` in the checkout's Git evidence directory.
 
 Behavior: an agent landing a dashboard-started story → reads
 `dough-land/references/dashboard-completion.md` and `completion-attention.md` →
