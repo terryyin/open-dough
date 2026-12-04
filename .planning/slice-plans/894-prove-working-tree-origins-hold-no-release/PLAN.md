@@ -60,7 +60,7 @@ dependencies. The observations settle the two selected paths.
 
 ### 1. Observe that a working-tree prepared origin holds no released installation
 Type: Behavior
-Status: planned
+Status: done
 Proof: Run the Backend spec with and without the scratch collision as mapped
 above. After restoring the source, run the Backend spec and the tagged
 companion to verify the two fixture consumers.
@@ -80,6 +80,26 @@ caffeinate -s -i npm run typecheck:dashboard
 
 The tagged companion exercises the same registration in E2E. The dashboard
 typecheck checks the new TypeScript case against the fixture's typed interface.
+
+## Accepted proof
+
+- Backend Vitest ran the named spec with both Codex queued origins registered
+  by Backend global setup. The new case found no installed
+  `dough-update/VERSION` and matched the installed preparation skill byte for
+  byte against the live Distribution source. The gate above passed all three
+  cases before and after the scratch change.
+- With the release suffix temporarily emptied, the same Backend command
+  failed only the new case at the `VERSION` assertion. The other two cases
+  passed. The source was restored byte for byte before the last run.
+- The tagged companion passed its one case with the pinned release provenance
+  and a published preparation assignment. The dashboard typecheck passed.
+
+Execution continued in Story Branch Mode on
+`codex/prove-working-tree-preparation-origins-hold-no-r` from the published
+Take `bdaaaa47dda771fdef4796feeaaa77df6de5d19c`. The local gates ran on AC
+power with Node 24.21.0, locked dependencies, and Chromium. The independent
+refactor pass was skipped because the change is confined to its subject spec
+and reuses the existing fixture, repository root and cleanup.
 
 ## Slice review
 
