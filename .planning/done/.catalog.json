@@ -8,6 +8,12 @@
       "blob": "c8c287b4e26d6116bbc0af5f22b89c856604b99d"
     },
     {
+      "fileName": "SEED-457_prove-follow-up-order-when-a-change-overlaps-the-opening-read.json",
+      "identity": "SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read",
+      "completedAt": "2026-12-04T12:09:56.024Z",
+      "blob": "1376789a94c12b45b262d9ff045edc3fb117c602"
+    },
+    {
       "fileName": "SEED-458_close-a-running-git-check-without-an-uncaught-eperm.json",
       "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
       "completedAt": "2026-12-04T10:17:41.997Z",

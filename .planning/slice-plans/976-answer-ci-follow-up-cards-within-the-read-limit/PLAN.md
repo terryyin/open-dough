@@ -15,7 +15,7 @@ Keep the same exact story completion and landing eligibility, read-only CI
 boundary, and original ledger bytes. This plan covers the project cards GET,
 its use by Recently done, and the shared snapshot computation. The retained
 detail contract, CI collection, ledger cleanup, and the stream ordering
-correction in [plan 954](../954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md)
+correction in [plan 954](https://github.com/terryyin/open-dough/blob/f8c591825127357ff8b9d8cc57a079b2ca8a0ff7/.planning/slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md)
 are outside this plan.
 
 ## Current decisions

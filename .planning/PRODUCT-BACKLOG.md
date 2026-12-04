@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Answer CI follow-up cards within the read limit](seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit) — SEED-457#answer-ci-follow-up-cards-within-the-read-limit ([plan](slice-plans/976-answer-ci-follow-up-cards-within-the-read-limit/PLAN.md))
-- [Prove follow-up order when a change overlaps the opening read](seeds/SEED-457-dashboard-traffic-follow-ups.md#prove-follow-up-order-when-a-change-overlaps-the-opening-read) — SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read ([plan](slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md))
 
 ## Backlog list
 
