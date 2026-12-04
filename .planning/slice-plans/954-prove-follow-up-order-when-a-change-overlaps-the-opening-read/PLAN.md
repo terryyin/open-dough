@@ -113,3 +113,17 @@ revision. Only the overlap case failed. Restoring the wait passed all five.
 Independent refactoring kept the shared reader strict about the next named
 event, and all five passed again with authored lint. The four existing cases
 still cover serial delivery, opt-in, admission during the hold and departure.
+
+The story branch accepted slice 1 at
+`127d0364f3dac76660af229c18cf01df3cee434d`. The backend wire test drove
+this proof. The existing Recently done phone journey covers the visible card
+change. The new test checks the overlapping reads at the service that orders
+the frames, consistent with ADRs 0002 and 0008. Wrap-up should check the
+existing assertions that now use the shared reader and then complete the
+selected process review.
+
+## Execution complete
+
+Product advice: Keep the existing backlog order. The reversed-frame control
+establishes the promised regression protection. The sibling story still owns
+the separate read-limit behavior.
