@@ -22,7 +22,6 @@ import {
 import { materializeLocalCheckout } from "./repository-fixture.mjs";
 
 const source = fileURLToPath(new URL("../../../", import.meta.url));
-const cli = path.join(source, "node_modules/playwright/cli.js");
 const bash = "bash";
 export const gateRef = "refs/dough/local-test-suite";
 
@@ -147,16 +146,6 @@ export function repository(t, project, observation, env = {}, args = []) {
     ["scripts/test.sh", ...args],
     { OBSERVE: observation, OPEN_DOUGH_TEST_DIR: "checks", ...env },
     bash,
-  );
-}
-
-// E2E Test through its controlled Playwright configuration.
-export function e2e(t, project, observation, args = [], env = {}) {
-  return launch(
-    t,
-    project,
-    [cli, "test", "--config", "dashboard/controlled-e2e.config.mts", ...args],
-    { OBSERVE: observation, ...env },
   );
 }
 

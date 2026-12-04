@@ -206,7 +206,9 @@ fi
 # shellcheck source=Distribution/tests/native-harness/support/native-workflow-cache-guard.bash
 # shellcheck disable=SC1091
 source "${source_dir}/Distribution/tests/native-harness/support/native-workflow-cache-guard.bash"
+native_chromium_cache_actions "${source_dir}/.github/actions" "${temporary_dir}"
 for workflow in "${source_dir}"/.github/workflows/{ci,browser-test-group}.yml; do
+  # shellcheck disable=SC2310 # The guard returns its standalone awk verdict.
   if ! native_workflow_cache_guard "${workflow}"; then
     echo "FAIL: ${workflow##*/} weakens setup failure gating or uses incompatible browser recovery." >&2
     exit 1

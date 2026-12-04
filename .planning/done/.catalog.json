@@ -2,6 +2,60 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-458_close-a-running-git-check-without-an-uncaught-eperm.json",
+      "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
+      "completedAt": "2026-12-04T10:17:41.997Z",
+      "blob": "088337beda0507d2984d238daabde25ea1ceb776"
+    },
+    {
+      "fileName": "SEED-463_show-intent-proof-for-cucumber-scenarios.json",
+      "identity": "SEED-463#show-intent-proof-for-cucumber-scenarios",
+      "completedAt": "2026-12-04T08:40:20.360Z",
+      "blob": "103e7fe105b42d4cccf3da6133049c69eecbf46b"
+    },
+    {
+      "fileName": "SEED-466_finish-wrap-up-after-ci-skips-bookkeeping.json",
+      "identity": "SEED-466#finish-wrap-up-after-ci-skips-bookkeeping",
+      "completedAt": "2026-12-04T08:27:44.860Z",
+      "blob": "2837b8a79204db9eb332532c3be8177026462ea8"
+    },
+    {
+      "fileName": "SEED-464_run-distribution-tests-without-playwright-or-chromium.json",
+      "identity": "SEED-464#run-distribution-tests-without-playwright-or-chromium",
+      "completedAt": "2026-12-04T07:21:16.863Z",
+      "blob": "e01ce00eaca7373067bb01f544d2bb8fc9744412"
+    },
+    {
+      "fileName": "SEED-465_ad-hoc-work.json",
+      "identity": "SEED-465#ad-hoc-work",
+      "completedAt": "2026-12-04T06:18:34.630Z",
+      "blob": "9986686bc4fb19d6630a803c3183e528b880d2b4"
+    },
+    {
+      "fileName": "SEED-423_retire-legacy-skip-readers.json",
+      "identity": "SEED-423#retire-legacy-skip-readers",
+      "completedAt": "2026-12-04T05:08:37.255Z",
+      "blob": "1ac41179a267c86c7f3428d05f46647dcdc978dd"
+    },
+    {
+      "fileName": "SEED-334_prove-working-tree-origins-hold-no-release.json",
+      "identity": "SEED-334#prove-working-tree-origins-hold-no-release",
+      "completedAt": "2026-12-04T04:59:28.460Z",
+      "blob": "e33e400ceb202adf10aab579c9571bb1cc039f90"
+    },
+    {
+      "fileName": "SEED-413_lock-launch-store-writes-beside-server.json",
+      "identity": "SEED-413#lock-launch-store-writes-beside-server",
+      "completedAt": "2026-12-04T04:41:38.636Z",
+      "blob": "4856541132f456e238979b2fb46949b5b5973a94"
+    },
+    {
+      "fileName": "SEED-423_decide-borrowed-checkout-refresh-rule.json",
+      "identity": "SEED-423#decide-borrowed-checkout-refresh-rule",
+      "completedAt": "2026-12-04T04:36:53.646Z",
+      "blob": "0b76514eee4effe53eadf7af4d1f395262331966"
+    },
+    {
       "fileName": "SEED-405_introduce-cucumber-to-e2e-test.json",
       "identity": "SEED-405#introduce-cucumber-to-e2e-test",
       "completedAt": "2026-12-04T02:24:41.066Z",
@@ -3708,30 +3762,6 @@
       "identity": "SEED-192#read-vitest-proof",
       "completedAt": "2026-11-04T13:11:13.279Z",
       "blob": "5ce73de7fefef40cf003517d410cf2a8dd0bd0e7"
-    },
-    {
-      "fileName": "SEED-229_reduce-remote-sessions-traffic.json",
-      "identity": "SEED-229#reduce-remote-sessions-traffic",
-      "completedAt": "2026-11-04T08:41:47.010Z",
-      "blob": "c7c7cde137b79db7ad1b0d87144e8e60a0ecb97e"
-    },
-    {
-      "fileName": "SEED-192_order-pytest-parameter-rows.json",
-      "identity": "SEED-192#order-pytest-parameter-rows",
-      "completedAt": "2026-11-04T07:02:05.059Z",
-      "blob": "5294f72fc4168408586ce9c6550ee059c4b377ec"
-    },
-    {
-      "fileName": "SEED-192_read-pytest-proof.json",
-      "identity": "SEED-192#read-pytest-proof",
-      "completedAt": "2026-11-04T05:57:46.601Z",
-      "blob": "58534dd2d3e1ee0669de2abc339d123a474c1ccf"
-    },
-    {
-      "fileName": "SEED-228_compact-selected-story-intent.json",
-      "identity": "SEED-228#compact-selected-story-intent",
-      "completedAt": "2026-11-04T04:51:26.712Z",
-      "blob": "07ec51883063627cc28f31f1bc17ff6f70cec324"
     }
   ],
   "unreadable": []

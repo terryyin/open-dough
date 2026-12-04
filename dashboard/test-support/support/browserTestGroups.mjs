@@ -51,6 +51,7 @@ export const backendGroup = {
   prefix: "OPEN_DOUGH_DASHBOARD_BACKEND",
   directory: dashboard,
   root: "backend-tests",
+  sharded: false,
 };
 
 export const browserTestGroups = [e2eGroup, frontendGroup, backendGroup];

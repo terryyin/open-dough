@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sessionId": "3d54375e-656a-41f6-852f-e151a9662976",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T07:31:12.688Z",
+  "story": "SEED-464#run-distribution-tests-without-playwright-or-chromium",
+  "ranges": [
+    {
+      "base": "1a919a618b2d2ac08f223ac2af020c50998d4f2b",
+      "candidate": "8fa4f38ced045bac3a2a632637414e90353a53b7"
+    },
+    {
+      "base": "8fa4f38ced045bac3a2a632637414e90353a53b7",
+      "candidate": "25eac049ac7929b2bcfef6376a4eb89dfc2fd27e"
+    },
+    {
+      "base": "25eac049ac7929b2bcfef6376a4eb89dfc2fd27e",
+      "candidate": "9511b06e2874467bbd3c133d38f3f290168e7472"
+    },
+    {
+      "base": "9511b06e2874467bbd3c133d38f3f290168e7472",
+      "candidate": "6b24d4487d04391674f9d5aeaffab0364f966a5e"
+    },
+    {
+      "base": "6b24d4487d04391674f9d5aeaffab0364f966a5e",
+      "candidate": "ea160e0a907467b7a252594270bc6e03b1dd698a"
+    },
+    {
+      "base": "ea160e0a907467b7a252594270bc6e03b1dd698a",
+      "candidate": "9f0ef155732e866e1bf95db46e67963eae76c580"
+    },
+    {
+      "base": "9f0ef155732e866e1bf95db46e67963eae76c580",
+      "candidate": "9d74ce6f18924464b7f3e1466b27f0e5c891ac6d"
+    },
+    {
+      "base": "9d74ce6f18924464b7f3e1466b27f0e5c891ac6d",
+      "candidate": "d3d9fd54c925bf285b6c896405ee3ba65646e96e"
+    },
+    {
+      "base": "d3d9fd54c925bf285b6c896405ee3ba65646e96e",
+      "candidate": "fc93ccf65cbf79df30503101c90d22cead1a93a0"
+    },
+    {
+      "base": "fc93ccf65cbf79df30503101c90d22cead1a93a0",
+      "candidate": "d6e4c4361c046e91831bca6416d39609536ee1df"
+    },
+    {
+      "base": "d6e4c4361c046e91831bca6416d39609536ee1df",
+      "candidate": "705502cdcd3720f18edccd7a718b45528b07f760"
+    }
+  ]
+}

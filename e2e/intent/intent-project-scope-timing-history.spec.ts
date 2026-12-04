@@ -70,7 +70,7 @@ test("Project Intent reads dated entry, nested folder and file history through i
     declaredSummaryComparisonCapturesIn(origin);
   const setup = await serveSummaryComparisonStory(page, origin, endpoints);
   const trunkBuilds = [baseline, completion, latest];
-  recordScopeHistoryLandings(
+  await recordScopeHistoryLandings(
     dashboard,
     origin,
     setup.identity,

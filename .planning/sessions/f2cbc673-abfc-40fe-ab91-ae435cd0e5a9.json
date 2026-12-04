@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f2cbc673-abfc-40fe-ab91-ae435cd0e5a9",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T10:11:26.699Z",
+  "story": "SEED-457#answer-ci-follow-up-cards-within-the-read-limit",
+  "ranges": [
+    {
+      "base": "2f9dea3ac2df5f7cc053a81c8adfda84605f2620",
+      "candidate": "930b89717896a8fa1e47c8cf2aef7dffe8c43697"
+    }
+  ]
+}

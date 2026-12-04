@@ -1,0 +1,11 @@
+name: Cache Playwright Chromium
+description: Cache Chromium for the locked Playwright version and runner platform.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "1"
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}

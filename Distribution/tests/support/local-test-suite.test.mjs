@@ -8,12 +8,15 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { availableParallelism } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
 import {
-  e2e,
+  backendGroup,
+  e2eGroup,
+} from "../../../dashboard/test-support/support/browserTestGroups.mjs";
+import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { groupRunSettings } from "../../../dashboard/test-support/support/runnerSettings.mjs";
+import {
   fixture,
   gateRef,
   git,
@@ -120,45 +123,6 @@ test("repository full suites serialize across spaced worktrees while focused and
   await succeeded(waiter);
 });
 
-test("native Playwright config shares repository admission and preserves focus, override, and CI worker settings", async (t) => {
-  const { project, linked, observe } = await fixture(t);
-  const first = observe("dashboard"),
-    second = observe("repository");
-  const owner = e2e(t, linked, first);
-  await until(
-    "dashboard started",
-    () =>
-      existsSync(path.join(first, "start")) || owner.child.exitCode !== null,
-  );
-  assert.ok(existsSync(path.join(first, "start")), owner.output());
-  const waiter = repository(t, project, second);
-  for (const [name, args, env, expectedWorkers] of [
-    ["focus", ["--grep", "needle"], {}, undefined],
-    ["override", ["--workers=3", "--grep=needle"], {}, 3],
-    ["ci", [], { CI: "true" }, availableParallelism()],
-  ]) {
-    const observation = observe(name);
-    writeFileSync(path.join(observation, "release"), "");
-    await succeeded(e2e(t, project, observation, args, env));
-    if (expectedWorkers !== undefined)
-      assert.equal(
-        Number(readFileSync(path.join(observation, "workers"), "utf8")),
-        expectedWorkers,
-      );
-    assert.ok(!existsSync(path.join(second, "start-0")));
-  }
-  const listing = observe("list");
-  await succeeded(e2e(t, project, listing, ["--list"]));
-  assert.ok(!existsSync(path.join(listing, "workers")));
-  writeFileSync(path.join(first, "release"), "");
-  await succeeded(owner);
-  await until("repository entered after dashboard", () =>
-    existsSync(path.join(second, "start-0")),
-  );
-  writeFileSync(path.join(second, "release"), "");
-  await succeeded(waiter);
-});
-
 test("nested full invocations inherit actual ancestry without releasing their parent's admission", async (t) => {
   const { project, linked, observe } = await fixture(t);
   const first = observe("outer"),
@@ -211,15 +175,14 @@ test("independent repositories and copied non-Git runner fixtures remain usable"
   await succeeded(owner);
 });
 
-test("only an unfiltered browser test group run takes admission, including explicit worker and reporter settings", () => {
-  const split = "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT";
+test("only unfiltered test-group arguments take admission, including explicit worker and reporter settings", () => {
   for (const args of [
     [],
     ["test"],
     ["test", "--workers", "2", "--reporter=list"],
     ["test", "-j3", "--timeout=1000"],
   ])
-    assert.equal(fullGroupSuite(args, {}, split), true, JSON.stringify(args));
+    assert.equal(fullGroupSuite(args, {}), true, JSON.stringify(args));
   for (const args of [
     ["probe"],
     ["--grep=needle"],
@@ -236,9 +199,18 @@ test("only an unfiltered browser test group run takes admission, including expli
     ["--", "probe"],
   ])
     assert.equal(
-      fullGroupSuite(["test", ...args], {}, split),
+      fullGroupSuite(["test", ...args], {}),
       false,
       JSON.stringify(args),
     );
-  assert.equal(fullGroupSuite(["test"], { [split]: "1/2" }, split), false);
+});
+
+test("only the E2E run's own split makes an unfiltered run focused", () => {
+  const e2eSplit = { OPEN_DOUGH_E2E_SPLIT: "1/6" };
+  const backendSplit = { OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT: "1/3" };
+  const isFullRun = (group, env) =>
+    fullGroupSuite(["test"], env, groupRunSettings(group, env).names.split);
+  assert.equal(isFullRun(e2eGroup, e2eSplit), false);
+  assert.equal(isFullRun(e2eGroup, backendSplit), true);
+  assert.equal(isFullRun(backendGroup, { ...backendSplit, ...e2eSplit }), true);
 });

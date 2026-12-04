@@ -113,7 +113,6 @@ export const pageReadsSupplying = (
   done: unreadDoneRecordReads,
   storyNotes: unreadStoryNotes,
   ciFollowUp: unreadCiFollowUp,
-  sessionHistory: { readPage: unread("session history") },
   reviewStates: unreadReviewStates,
   observation: unreadObservation,
   machine: unreadMachine,

@@ -13,8 +13,9 @@ It is for diagnosis only: neither `npm test` nor CI uses it, and ordinary runs
 stay native. It needs `docker` on `PATH` (for example Colima on macOS) with a
 reachable daemon, and otherwise stops naming the unavailable runtime before
 any image work. On first use it builds a cached image from CI's Ubuntu with
-Git from the `git-core` PPA, `jq`, CI's Node, and the locked Playwright
-Chromium with its system dependencies and the hosted Ubuntu font families.
+Git from the `git-core` PPA, `jq`, CI's Node, and the hosted Ubuntu font
+families. `--browser-groups` builds a separate image that also installs the
+locked Playwright Chromium and its system dependencies.
 The script states the Ubuntu and Node versions and shared dashboard checks
 once, and `Distribution/tests/ci/ci-container-workflow.sh` checks them against
 `.github/workflows/ci.yml` and the browser test group workflow it calls,

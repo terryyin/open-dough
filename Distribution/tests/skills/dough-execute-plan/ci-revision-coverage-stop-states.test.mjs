@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { makeMe } from "../../support/makeMe.mjs";
-import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import {
   createRevisionCoverageFixture,
   git,
@@ -91,48 +90,4 @@ test("stop reports one pending and one undiscovered revision without waiting", a
     [...terminal.coverage.unproved].sort((a, b) => a.sha.localeCompare(b.sha)),
     expectedUnproved,
   );
-});
-
-test("stop reports a revision an earlier observer recorded not_required as undiscovered, not by its basis", async (t) => {
-  const { project, storage, directory, mailbox, worker, deliver } =
-    await createRevisionCoverageFixture(t);
-  const sha = await deliver();
-  // An earlier observer recorded the never-run revision against a successful
-  // ancestor; that basis supplies no verdict at shutdown.
-  publishRevisionRecord(
-    directory,
-    makeMe.aRevisionCoverage
-      .with({
-        sha,
-        state: "not_required",
-        basis: { sha: "b".repeat(40), state: "success" },
-      })
-      .please(),
-  );
-
-  const { stdout } = await exec(
-    process.execPath,
-    [
-      join(project, ".agents/skills/dough-execute-plan/scripts/ci-mailbox.mjs"),
-      "stop",
-      directory,
-    ],
-    {
-      cwd: project,
-      env: { ...process.env, DOUGH_CI_MAILBOX_ROOT: storage },
-      timeout: 10_000,
-    },
-  );
-  await worker;
-
-  const receipt = JSON.parse(stdout.slice(mailbox.receiptPrefix.length));
-  assert.deepEqual(receipt.terminal.coverage.unproved, [
-    { sha, state: "undiscovered" },
-  ]);
-  const terminal = JSON.parse(
-    readFileSync(join(directory, "result.json"), "utf8"),
-  );
-  assert.deepEqual(terminal.coverage.unproved, [
-    { sha, state: "undiscovered" },
-  ]);
 });

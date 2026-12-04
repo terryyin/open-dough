@@ -108,19 +108,24 @@ export function keepMoreLaunchRecords(
 }
 
 // Removes the project `source`'s kept record of session `sessionId`, as
-// retention can between a Start and the developer's Continue.
+// retention can between a Start and the developer's Continue: read and
+// replaced under a running server's write lock (./machineDocument.ts), so a
+// pending settlement neither restores the record nor loses its own change.
 export function forgetLaunchSession(
   home: MachineHome,
   sessionId: string,
   source = "open-dough",
-): void {
-  changeLaunchStore(home, (kept) => ({
-    ...kept,
-    [source]: (kept[source] ?? []).filter(
-      (record) =>
-        !("session" in record) || record.session.sessionId !== sessionId,
-    ),
-  }));
+): Promise<void> {
+  return changeMachineDocument(launchStoreFile(home), (held) => {
+    const kept = (held as LaunchStoreDocument | undefined) ?? {};
+    return {
+      ...kept,
+      [source]: (kept[source] ?? []).filter(
+        (record) =>
+          !("session" in record) || record.session.sessionId !== sessionId,
+      ),
+    };
+  });
 }
 
 // Appends `records` as `keepMoreLaunchRecords` does, while a running

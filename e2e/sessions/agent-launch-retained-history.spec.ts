@@ -23,7 +23,10 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import { doneStoryFiles } from "../../dashboard/test-support/support/followUpStories.ts";
 import { showRecentlyDone } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
-import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
+import {
+  keepLaunchStore,
+  keepMoreLaunchRecordsBesideServer,
+} from "../../dashboard/test-support/support/launchStore.ts";
 import { showPage } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
 import { watchRecordReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import {
@@ -206,10 +209,10 @@ test("Recently done lists without history and Follow up reads only the inspected
   await test.step("When I close the Follow up", () =>
     page.keyboard.press("Escape"));
 
-  await test.step("Given a second session completed before the next poll", () => {
-    const second = retained(dashboard, openedAt, "Second retained session");
-    keepLaunchStore(dashboard, { "open-dough": [first, second] });
-  });
+  await test.step("Given a second session completed before the next poll", () =>
+    keepMoreLaunchRecordsBesideServer(dashboard, [
+      retained(dashboard, openedAt, "Second retained session"),
+    ]));
 
   await test.step("When the page polls the machine overview", passOnePace);
 

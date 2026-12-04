@@ -6,7 +6,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
 import { retainedHistory } from "./collectedScopeHistory.ts";
-import { keepMoreLaunchRecords } from "./launchStore.ts";
+import { keepMoreLaunchRecordsBesideServer } from "./launchStore.ts";
 import { commonGitDir } from "./launchLanding.ts";
 import { summaryTextZipAnswer } from "./ciProofCollected.ts";
 import {
@@ -38,7 +38,10 @@ export function recordScopeHistoryLandings(
     title: string;
   }[],
 ) {
-  keepMoreLaunchRecords(
+  // Each session is marked Done as it is recorded, so the done-session
+  // retention window keeps it whatever dates its landing carries.
+  const doneAt = new Date().toISOString();
+  return keepMoreLaunchRecordsBesideServer(
     dashboard,
     recorded.map(({ base, revision, at, workflow, receipt, title }) => {
       const landing = makeMe.aLaunchLanding
@@ -56,7 +59,7 @@ export function recordScopeHistoryLandings(
         .inClaudeSession({ sessionId: receipt })
         .launchedAt(at)
         .completedWith({ message: "", receivedAt: at })
-        .markedDoneAt(at)
+        .markedDoneAt(doneAt)
         .withLanding(landing)
         .please();
     }),

@@ -93,7 +93,16 @@ const figuresSchema = z.object({
 });
 export type CiProofFigures = z.infer<typeof figuresSchema>;
 
-const fileSchema = figuresSchema.extend({ path: z.string().min(1) });
+// One case's figures within its file, named by the line that names it.
+const caseSchema = figuresSchema.extend({ line: positive });
+export type CiProofCase = z.infer<typeof caseSchema>;
+
+// A file's figures; with `cases`, in line order, when its CI broke every
+// result down by case.
+const fileSchema = figuresSchema.extend({
+  path: z.string().min(1),
+  cases: z.array(caseSchema).optional(),
+});
 export type CiProofFile = z.infer<typeof fileSchema>;
 
 // One unit's results at an entry: counts, timing, parts and file breakdown.

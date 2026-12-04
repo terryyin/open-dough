@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "f5df0037-ce94-4faa-bf11-2e8a64350255",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T08:53:07.692Z",
+  "story": "SEED-466#finish-wrap-up-after-ci-skips-bookkeeping",
+  "ranges": [
+    {
+      "base": "fb58b96c1f4dd8b3b1f2630c03e41dcfaf01370a",
+      "candidate": "eecd5f282a4bb2700dfde179eaec141b00140664"
+    },
+    {
+      "base": "eecd5f282a4bb2700dfde179eaec141b00140664",
+      "candidate": "bc06380d049a8ecc5f99c0210dac8d54a56150c3"
+    },
+    {
+      "base": "bc06380d049a8ecc5f99c0210dac8d54a56150c3",
+      "candidate": "f2bfef5b7ba1c6c00b3ac6af235f15602ca1a2a1"
+    },
+    {
+      "base": "f2bfef5b7ba1c6c00b3ac6af235f15602ca1a2a1",
+      "candidate": "c64c22d71ace893dd46591d0f19a4a73c2c943b1"
+    },
+    {
+      "base": "8dbbacdb4824a7cb9cbfce027e4c03287ef26599",
+      "candidate": "345273b60d4762ba9aa4da5fb729b98b1861c35f"
+    },
+    {
+      "base": "7e033c7a88fe8b29cb4ac5c9adccc066587362d1",
+      "candidate": "3303dbab6b23bd44c769bdc6b9f0953850388dca"
+    }
+  ]
+}

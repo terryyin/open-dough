@@ -142,11 +142,15 @@ item 4 shows through the default fault, and the rest of the review above is
 ordinary. A bare argv-length update without `medium` survives the probes and
 is left to that review.
 
-Credential-free tests in
-`Distribution/evaluation/tests/native-guidance-checks/` check the parts
-separately: `native-guidance-check-launch-command-tests.sh` materializes the
-fixture and runs the observer's change, backend proof and E2E consumer,
-without probes;
+`npm run test:e2e -- distribution/` runs the pinned observer on the starting
+and protective reference states and reports its backend and E2E results.
+On macOS it also runs both states in the participant's protected sandbox.
+Credential-free checks in `Distribution/evaluation/tests/native-guidance-checks/`
+exercise the case's parts separately. `…-source.sh` checks the pinned source
+and payload, participant input isolation, and the observer's final diff
+without installing dependencies.
+`…-environment.sh` checks setup and cleanup without browser dependencies, and
+on macOS verifies process listing, temporary paths and protected writes.
 `…-probes.sh` applies and restores each probe edit on the overlay's files
 without Playwright; `…-assessor.sh` passes and rejects recorded fields.
 

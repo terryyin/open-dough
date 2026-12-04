@@ -15,26 +15,18 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { gitProblem } from "./gitRunner.ts";
 import { namesAnotherRead } from "./listedReadParameters.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import {
-  readSessionHistory,
-  type SessionHistoryAnswer,
-} from "./publishedSessionHistory.ts";
-import {
-  admissionBounds,
-  publishedSessionSourceAt,
-} from "./publishedSessionSource.ts";
+import { readSessionHistory } from "./publishedSessionHistory.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import {
   isPinnedRevision,
   refused,
   type RefusedParameters,
 } from "./refusedParameters.ts";
-import type { ReviewSyncFailure } from "../src/storyReviewContract.ts";
 import { ReviewSyncDeadline, withSyncFailure } from "./reviewRepository.ts";
 import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 import {
-  confirmedTrunkRead,
-  type ReviewTrunkReader,
+  openedConfirmedTrunk,
+  type ReviewTrunk,
 } from "./storyReviewConfirmedTrunk.ts";
 
 export type PublishedSessionHistoryRead = {
@@ -62,61 +54,41 @@ export function parsePublishedSessionHistoryRead(
     : refusal;
 }
 
-// The first page's pin: the trunk the shared refresh confirms, falling back
-// to the last confirmation, with the sync failure it shows, when its check
-// fails.
-async function confirmedPin(
-  source: PublishedSource,
-  refresh: ProjectRefresh,
-  signal: AbortSignal,
-): Promise<{ readonly pin: string; readonly syncFailure?: ReviewSyncFailure }> {
-  const read = confirmedTrunkRead(refresh, ReviewSyncDeadline.forSession());
-  let syncFailure: ReviewSyncFailure | undefined;
-  const trunk: ReviewTrunkReader = async (asked, until) => {
-    const confirmed = await read(asked, until);
-    syncFailure = confirmed.syncFailure;
-    return confirmed;
-  };
-  const { revision } = await publishedSessionSourceAt(
-    source,
-    admissionBounds(trunk, signal),
-  );
-  return { pin: revision, ...withSyncFailure(syncFailure) };
-}
-
 export async function performPublishedSessionHistoryRead(
   source: PublishedSource,
   { page }: PublishedSessionHistoryRead,
   refresh: ProjectRefresh,
   signal: AbortSignal,
-  now = new Date(),
 ): Promise<Outcome> {
-  let sessionHistory: SessionHistoryAnswer;
-  let syncFailure: ReviewSyncFailure | undefined;
   try {
-    const confirmed: { pin: string; syncFailure?: ReviewSyncFailure } =
+    const trunk: ReviewTrunk =
       page === undefined
-        ? await confirmedPin(source, refresh, signal)
-        : { pin: page.revision };
-    syncFailure = confirmed.syncFailure;
-    sessionHistory = await readSessionHistory(
-      {
-        repository: reviewRepositoryPath(source),
-        backlogPath: source.backlogPath,
-      },
-      page === undefined
-        ? { pin: confirmed.pin }
-        : { pin: confirmed.pin, continuation: page.after },
-      { signal, now },
+        ? await openedConfirmedTrunk(
+            source,
+            signal,
+            refresh,
+            ReviewSyncDeadline.forSession(),
+          )
+        : {
+            repository: reviewRepositoryPath(source),
+            published: page.revision,
+          };
+    const history = await readSessionHistory(
+      { repository: trunk.repository, backlogPath: source.backlogPath },
+      page ?? { revision: trunk.published },
+      { signal, now: new Date() },
     );
+    return answered({
+      sessionHistory: {
+        kind: "answered",
+        ...history,
+        ...withSyncFailure(trunk.syncFailure),
+      },
+    });
   } catch (error) {
     if (signal.aborted) throw error;
-    sessionHistory = { kind: "unavailable", reason: gitProblem(error) };
+    return answered({
+      sessionHistory: { kind: "unavailable", reason: gitProblem(error) },
+    });
   }
-  return answered({
-    sessionHistory:
-      sessionHistory.kind === "answered"
-        ? { ...sessionHistory, ...withSyncFailure(syncFailure) }
-        : sessionHistory,
-  });
 }

@@ -58,8 +58,9 @@ export const partIdentity = (entries, part = 1, of = 1) => ({
   attempt: run.attempt,
   revision,
 });
-// The converters' option to break fragments down by file.
+// The converters' options to break fragments down by file, and by case.
 export const byFile = { byFile: true };
+export const byCase = { byCase: true };
 
 // A completed dashboard proof record run from CWD whose tests name their
 // files; each test is [file, outcome, durations].

@@ -12,9 +12,11 @@ and competing work. Authentication
 must already work in each native CLI. A credential failure needs the developer;
 do not substitute recorded streams or alter activation to produce a pass.
 
-The deterministic fixture-layout checks and browser controls are part of both
-the focused evaluation command and the ordinary Distribution suite. CI prepares
-the locked Chromium prerequisite. To select those controls explicitly:
+The ordinary Distribution suite runs the deterministic fixture-layout checks.
+The E2E suite runs both browser controls with the locked Chromium prerequisite.
+Select the E2E cases with `npm run test:e2e -- distribution/page-object-controls.spec.ts`.
+The fixture-layout checks and individual browser controls also have explicit
+commands:
 
 ```sh
 npm test -- Distribution/evaluation/tests/page-objects/page-object-native-fixture.test.mjs Distribution/evaluation/tests/page-objects/page-object-makeme-fixture.test.mjs

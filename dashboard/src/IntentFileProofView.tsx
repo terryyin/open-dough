@@ -12,6 +12,7 @@ import {
 import type { ComparisonPreference } from "./IntentCiComparisonPreference.tsx";
 import { ComparisonNamed } from "./IntentComparisonNamed.tsx";
 import type { IntentTreeFile } from "./intentStoryOverlay.ts";
+import { IntentScenarioProof } from "./IntentScenarioProof.tsx";
 import "./intent-summary.css";
 
 export function IntentFileProofView({
@@ -20,6 +21,7 @@ export function IntentFileProofView({
   revision,
   evidence,
   preference,
+  text,
 }: {
   readonly path: string;
   readonly treeFile: IntentTreeFile | undefined;
@@ -27,6 +29,8 @@ export function IntentFileProofView({
   readonly revision: string;
   readonly evidence: ScopeEvidence;
   readonly preference?: ComparisonPreference;
+  // The file's source as read, from which a Gherkin file names its scenarios.
+  readonly text?: string | undefined;
 }) {
   if (evidence.kind === "none") {
     return (
@@ -77,7 +81,8 @@ export function IntentFileProofView({
       </>
     );
   }
-  const cells = unitCellsAt(entry, path).map((unit) => unit.cells);
+  const units = unitCellsAt(entry, path);
+  const cells = units.map((unit) => unit.cells);
 
   return (
     <div className="intent-file-proof">
@@ -86,6 +91,11 @@ export function IntentFileProofView({
         path={path}
         scope={<ScopePath path={path} />}
         cells={cells}
+      />
+      <IntentScenarioProof
+        path={path}
+        units={units.map((unit) => unit.evidence)}
+        text={text}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 // Published workflow/action inputs and their YAML block readers for CI proof
 // checks; ./ci-proof-action-replay.mjs replays the actions' scripts.
 import { readFileSync } from "node:fs";
+import { browserTestGroups } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 
 export const root = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -75,9 +76,31 @@ const callerInputs = (lines) =>
 
 // The steps of the one job a workflow declares, by its id.
 const stepsOf = (text, job) => steps(jobs(text).get(job));
+const actionPath = (step) =>
+  /uses: \.\/\.github\/actions\/([a-z-]+)\n/.exec(step)?.[1];
+const reportAction = (jobSteps) =>
+  jobSteps.find((step) =>
+    /^keep-(distribution|dashboard)-reports$/.test(actionPath(step)),
+  );
+const reportSteps = (jobSteps) => {
+  const action = reportAction(jobSteps);
+  if (!action) return jobSteps;
+  const inputs = stepInputs(action);
+  // Align the composite's own steps with the job step reader and follow
+  // the caller's inputs through to the nested retention steps.
+  const lines = read(`.github/actions/${actionPath(action)}/action.yml`)
+    .split("\n")
+    .map((line) => `  ${line}`);
+  return steps(lines).map((step) =>
+    step.replace(
+      /\$\{\{ inputs\.([a-z-]+) \}\}/g,
+      (...[, name]) => inputs[name],
+    ),
+  );
+};
 const keptFragments = (jobSteps) =>
-  jobSteps.filter((step) =>
-    step.includes("uses: ./.github/actions/ci-proof-fragments\n"),
+  reportSteps(jobSteps).filter(
+    (step) => actionPath(step) === "ci-proof-fragments",
   );
 const suiteOf = (jobSteps) =>
   jobSteps.find((step) => /\n {8}id: suite\n/.test(step));
@@ -94,8 +117,6 @@ export const browserGroups = [...workflowJobs]
 // fragment steps, plus the matrix axis and reusable workflow inputs when used.
 const testSteps = steps(workflowJobs.get("distribution-tests"));
 const browserSteps = stepsOf(browserWorkflow, "shard");
-const frontendSteps = steps(workflowJobs.get("dashboard-frontend"));
-const frontendProof = keptFragments(frontendSteps);
 export const producers = [
   {
     job: "distribution-tests",
@@ -105,6 +126,10 @@ export const producers = [
       .split(",").length,
     suite: suiteOf(testSteps),
     proof: keptFragments(testSteps),
+    retention: reportAction(testSteps),
+    timing: reportSteps(testSteps).find((step) =>
+      step.includes("name: Keep per-job test times"),
+    ),
     inputs: {},
   },
   ...browserGroups.map(({ job, inputs }) => ({
@@ -115,14 +140,21 @@ export const producers = [
     proof: keptFragments(browserSteps),
     inputs,
   })),
-  {
-    job: "dashboard-frontend",
-    parts: 1,
-    suite: suiteOf(frontendSteps),
-    proof: frontendProof,
-    inputs: { root: input(frontendProof[0], "entries") },
-    recordVariable: "OPEN_DOUGH_DASHBOARD_FRONTEND_PROOF_RECORD",
-  },
+  ...browserTestGroups
+    .filter(({ sharded }) => sharded === false)
+    .map(({ job, prefix }) => {
+      const jobSteps = steps(workflowJobs.get(job));
+      const proof = keptFragments(jobSteps);
+      return {
+        job,
+        parts: 1,
+        suite: suiteOf(jobSteps),
+        proof,
+        retention: reportAction(jobSteps),
+        inputs: { root: input(proof[0], "entries") },
+        recordVariable: `${prefix}_PROOF_RECORD`,
+      };
+    }),
 ];
 
 // The ci-proof job's step that collects the summary.

@@ -6,7 +6,7 @@
 // outside this builder.
 
 /** @typedef {"expected" | "unexpected" | "flaky" | "skipped" | undefined} ProofOutcome */
-/** @typedef {[file: string | undefined, outcome: ProofOutcome, durations?: readonly (number | undefined)[]]} LocatedTest */
+/** @typedef {[file: string | undefined, outcome: ProofOutcome, durations?: readonly (number | undefined)[], line?: number]} LocatedTest */
 
 export class DashboardProofRecordBuilder {
   #cwd = "/runner/project";
@@ -49,6 +49,19 @@ export class DashboardProofRecordBuilder {
     return this;
   }
 
+  /**
+   * One selection like `withTest`, located at LINE of FILE, as a generated
+   * scenario is located at its feature file's scenario line.
+   * @param {string} file
+   * @param {number} line
+   * @param {ProofOutcome} outcome
+   * @param {readonly (number | undefined)[]} [durations]
+   */
+  withTestAt(file, line, outcome, durations = []) {
+    this.#tests.push([file, outcome, durations, line]);
+    return this;
+  }
+
   please() {
     const cwd = this.#cwd;
     return {
@@ -56,21 +69,23 @@ export class DashboardProofRecordBuilder {
       phase: this.#phase,
       run: { cwd, rootDir: `${cwd}/dashboard/tests` },
       selectedCount: this.#tests.length,
-      tests: this.#tests.map(([file, outcome, durations = []], index) => ({
-        ...(file === undefined
-          ? {}
-          : { location: { file, line: 1, column: 1 } }),
-        titlePath: [`test ${index}`],
-        executions:
-          outcome === undefined
-            ? [{ testId: `t${index}` }]
-            : [{ testId: `t${index}`, outcome }],
-        attempts: durations.map((durationMs, retry) => ({
-          testId: `t${index}`,
-          retry,
-          ...(durationMs === undefined ? {} : { durationMs }),
-        })),
-      })),
+      tests: this.#tests.map(
+        ([file, outcome, durations = [], line = 1], index) => ({
+          ...(file === undefined
+            ? {}
+            : { location: { file, line, column: 1 } }),
+          titlePath: [`test ${index}`],
+          executions:
+            outcome === undefined
+              ? [{ testId: `t${index}` }]
+              : [{ testId: `t${index}`, outcome }],
+          attempts: durations.map((durationMs, retry) => ({
+            testId: `t${index}`,
+            retry,
+            ...(durationMs === undefined ? {} : { durationMs }),
+          })),
+        }),
+      ),
     };
   }
 }

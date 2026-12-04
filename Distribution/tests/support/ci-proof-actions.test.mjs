@@ -172,28 +172,40 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
       "Distribution 3200 ms: Distribution/tests/a.sh 1 passed 0 failed",
     ],
   );
+  // Only the e2e group, whose Gherkin scenarios Intent lists, breaks its
+  // files down by case line.
+  assert.deepEqual(
+    summary.written.entries.flatMap(({ evidence }) =>
+      evidence.flatMap(({ files = [] }) =>
+        files
+          .filter((file) => file.cases !== undefined)
+          .map((file) => `${file.path} at ${file.cases.map((c) => c.line)}`),
+      ),
+    ),
+    ["e2e/workflow.spec.ts at 1"],
+  );
 });
 
 test("a browser group's shard that ran no test is a reported zero, while a shard whose runner wrote no record leaves its part missing", (t) => {
   const run = runAttempt(t);
-  const backend = jobForRoot("dashboard/backend-tests");
+  const e2e = jobForRoot("e2e");
   const kept = [
     keepGroupPart(
       run,
-      backend,
+      e2e,
       1,
-      [[`${cwd}/dashboard/backend-tests/server.spec.ts`, "expected", [50]]],
+      [[`${cwd}/e2e/workflow.spec.ts`, "expected", [50]]],
       4,
     ),
     // Shard 2 selected no spec; its run completed and recorded none.
-    keepGroupPart(run, backend, 2, [], 4),
+    keepGroupPart(run, e2e, 2, [], 4),
     // Shard 3's runner ended before writing its record.
-    keepGroupPart(run, backend, 3, undefined, 4),
+    keepGroupPart(run, e2e, 3, undefined, 4),
     keepGroupPart(
       run,
-      backend,
+      e2e,
       4,
-      [[`${cwd}/dashboard/backend-tests/other.spec.ts`, "expected", [10]]],
+      [[`${cwd}/e2e/other.spec.ts`, "expected", [10]]],
       4,
     ),
   ];
@@ -201,11 +213,11 @@ test("a browser group's shard that ran no test is a reported zero, while a shard
     kept.map((result) => result.status),
     [0, 0, 1, 0],
   );
-  const summary = run.summary("dashboard/backend-tests=4:case");
+  const summary = run.summary("e2e=4:case");
   assert.deepEqual([summary.status, summary.stderr], [0, ""]);
   assert.equal(
     summary.stdout,
-    "dashboard/backend-tests: 2 passed, 0 failed, 0 other test cases; part 3 of 4 missing\n",
+    "e2e: 2 passed, 0 failed, 0 other test cases; part 3 of 4 missing\n",
   );
   assert.deepEqual(summaryProblems(summary.written), []);
 });

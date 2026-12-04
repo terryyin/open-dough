@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-334#prove-working-tree-origins-hold-no-release",
+  "title": "Prove working-tree preparation origins hold no released installation",
+  "completedAt": "2026-12-04T04:59:28.460Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

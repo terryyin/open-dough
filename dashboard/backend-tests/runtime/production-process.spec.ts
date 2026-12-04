@@ -1,9 +1,20 @@
 // Production process ownership (../../server/productionProcess.mjs): stopping
 // a build or preview signals its whole process group and succeeds once the
 // group has no live member. Real spawn and group kill are proven by
-// e2e/runtime/production-watcher.spec.ts (SIGHUP ends production).
-import { expect, test } from "vitest";
-import { signalProcessGroup } from "../../server/productionProcess.mjs";
+// e2e/runtime/production-watcher.spec.ts (SIGHUP ends production); a
+// cancellation the operating system refuses is reported by the owned
+// operation.
+import { afterEach, expect, test, vi } from "vitest";
+import {
+  ownedProcess,
+  signalProcessGroup,
+} from "../../server/productionProcess.mjs";
+import { processRunning } from "../../test-support/support/processGroup.ts";
+import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 // A `ps -axo pgid=,stat=` reading: one line per process.
 const psReading = (...members: [pgid: number, stat: string][]) =>
@@ -87,4 +98,33 @@ test("stopping a process group succeeds only once no member is live", () => {
       group,
     ).toBe(outcome);
   }
+});
+
+test("a cancellation refused for a live group is reported by the owned operation once it closes", async () => {
+  const leaving = new AbortController();
+  const running = ownedProcess("sleep", ["60"], {
+    cwd: repoRoot,
+    signal: leaving.signal,
+  });
+  const pgid = running.child.pid ?? 0;
+  const kill = process.kill.bind(process);
+  const refusal = Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+  let liveWhenRefused: boolean | undefined;
+  vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+    if (pid === -pgid && liveWhenRefused === undefined) {
+      liveWhenRefused = processRunning(pgid);
+      throw refusal;
+    }
+    return kill(pid, signal);
+  });
+  const reported = running.exited.then(
+    () => "closed",
+    (error: unknown) => error,
+  );
+
+  leaving.abort();
+  kill(-pgid, "SIGKILL");
+
+  expect(await reported).toBe(refusal);
+  expect(liveWhenRefused).toBe(true);
 });

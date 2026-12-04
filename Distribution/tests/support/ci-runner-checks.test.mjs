@@ -11,15 +11,21 @@ import {
   jobs,
   root,
   steps,
+  workflow,
 } from "./ci-proof-action-fixtures.mjs";
 
+test("Distribution CI runs without Chromium cache or setup", () => {
+  const distribution = jobs(workflow).get("distribution-tests").join("\n");
+  assert.doesNotMatch(distribution, /chromium|playwright|steps\.browser/i);
+});
+
 test("backend CI skips Chromium and E2E CI runs the Playwright runner checks once", () => {
-  const backend = browserGroupConfigs.find(
-    ({ job }) => job === backendGroup.job,
-  );
+  const backend = jobs(workflow).get(backendGroup.job).join("\n");
   const e2e = browserGroupConfigs.find(({ job }) => job === e2eGroup.job);
-  assert.equal(backend?.inputs.chromium, "false");
-  assert.equal(backend?.inputs["runner-checks-command"], undefined);
+  assert.doesNotMatch(
+    backend,
+    /browser-test-group\.yml|chromium|playwright|steps\.browser|test:e2e:runner/i,
+  );
   assert.notEqual(e2e?.inputs.chromium, "false");
   assert.equal(
     e2e?.inputs["runner-checks-command"],
@@ -31,13 +37,11 @@ test("backend CI skips Chromium and E2E CI runs the Playwright runner checks onc
   assert.equal(typeof scripts[e2eGroup.runnerChecksCommand], "string");
 
   const shard = steps(jobs(browserWorkflow).get("shard"));
-  for (const name of [
-    "Cache Playwright Chromium",
-    "Use a clean browser directory after cache failure",
-    "Install Playwright Chromium",
-  ]) {
-    const setup = shard.find((step) => step.includes(`name: ${name}\n`));
-    assert.match(setup ?? "", /if: \$\{\{ inputs\.chromium &&/, name);
+  for (const action of ["cache-chromium", "install-chromium"]) {
+    const setup = shard.find((step) =>
+      step.includes(`uses: ./.github/actions/${action}\n`),
+    );
+    assert.match(setup ?? "", /if: \$\{\{ inputs\.chromium &&/, action);
   }
   const suite = shard.find((step) => step.includes("id: suite"));
   assert.match(

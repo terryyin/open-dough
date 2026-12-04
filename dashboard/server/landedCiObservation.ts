@@ -43,7 +43,8 @@ const keptRunSchema = z.object({
 export type KeptRun = z.infer<typeof keptRunSchema>;
 
 // The run the CI provider reported as skipped at a landing, kept as the
-// evidence of the build or gap resting on it (`./landedCiProviderSkip.ts`).
+// evidence of the build or gap resting on it (`withProviderSkip`,
+// `./landedCiResolution.ts`).
 const providerSkipShape = { skippedRun: keptRunSchema.optional() };
 
 const invalidSummary = (detail: string): CiProofUnavailable => ({

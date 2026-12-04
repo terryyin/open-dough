@@ -1,6 +1,6 @@
 // The collector command line for file-breakdown summaries
 // (ci-proof-breakdown-summary.test.mjs owns library validation): `--by-file`
-// fragment and summarize, and naming a summary too large to read while
+// fragment and summarize, `--by-case` likewise, and naming a summary too large to read while
 // writing it whole.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -45,6 +45,35 @@ test("the command line breaks fragments down by file with --by-file", (t) => {
     },
   ]);
   assert.equal(entry.untimed, 1);
+});
+
+test("the command line breaks each file down by case line with --by-case", (t) => {
+  const directory = temporary(t);
+  const outcomes = join(directory, "outcomes.txt");
+  const fragments = join(directory, "fragments");
+  writeFileSync(
+    outcomes,
+    "passed\ttests/a.feature:3\nfailed\ttests/a.feature:7\n",
+  );
+  const fragment = fragmentTests(
+    ["--outcomes", outcomes, "--unit", "case", "--by-case"],
+    ["--attempt", "2"],
+    fragments,
+  );
+  assert.deepEqual([fragment.status, fragment.stderr], [0, ""]);
+  const out = join(directory, "summary.json");
+  const summary = summarizeTests(
+    fragments,
+    ["--run-id", "7", "--attempt", "2"],
+    out,
+    "tests=1:case",
+  );
+  assert.deepEqual([summary.status, summary.stderr], [0, ""]);
+  const [entry] = JSON.parse(readFileSync(out, "utf8")).entries[0].evidence;
+  assert.deepEqual(
+    entry.files.map(({ path, cases }) => [path, cases.map(({ line }) => line)]),
+    [["tests/a.feature", [3, 7]]],
+  );
 });
 
 test("the command line names a summary too large to read, writing it whole without truncating it", (t) => {

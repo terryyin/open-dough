@@ -39,14 +39,6 @@ export type SessionHistoryPage = {
   readonly after: string;
 };
 
-export type SessionHistoryReadSource = {
-  readonly readPage: (
-    source: PublishedSource,
-    page: SessionHistoryPage | undefined,
-    signal: AbortSignal,
-  ) => Promise<SessionHistoryAnswer>;
-};
-
 // The boundary query for the first page, or for a later page on its pin.
 export const sessionHistoryQuery = (
   source: Pick<PublishedSource, "id">,
@@ -58,14 +50,16 @@ export const sessionHistoryQuery = (
     ...page,
   });
 
-export const authenticatedSessionHistoryReads: SessionHistoryReadSource = {
-  readPage: async (source, page, signal) => {
-    const reading = readingSessionHistoryOf(source);
-    const query = sessionHistoryQuery(source, page);
-    const parsed = z
-      .object({ sessionHistory: sessionHistoryAnswerSchema })
-      .safeParse(await authenticatedGet(query.toString(), reading, signal));
-    if (!parsed.success) throw unexpectedAnswer(reading);
-    return parsed.data.sessionHistory;
-  },
-};
+export async function readSessionHistoryPage(
+  source: PublishedSource,
+  page: SessionHistoryPage | undefined,
+  signal: AbortSignal,
+): Promise<SessionHistoryAnswer> {
+  const reading = readingSessionHistoryOf(source);
+  const query = sessionHistoryQuery(source, page);
+  const parsed = z
+    .object({ sessionHistory: sessionHistoryAnswerSchema })
+    .safeParse(await authenticatedGet(query.toString(), reading, signal));
+  if (!parsed.success) throw unexpectedAnswer(reading);
+  return parsed.data.sessionHistory;
+}

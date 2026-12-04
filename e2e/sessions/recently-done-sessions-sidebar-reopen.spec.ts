@@ -16,7 +16,9 @@ import {
   showThreeProjectPage,
 } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
 import { expectSessionsSidebar } from "../../dashboard/test-support/sessionsSidebarPage.ts";
-import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
+import { changeKeptSessionsBesideServer } from "../../dashboard/test-support/support/launchStore.ts";
+import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
+import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { rem } from "../../dashboard/test-support/boardPage.ts";
 import {
   expect,
@@ -28,6 +30,16 @@ import { agentTerminalEndpoint } from "../../dashboard/src/agentTerminal.ts";
 test.use({
   cursorScreen: "working",
 });
+
+// Marks the held session Done a minute ago beside the server settling its
+// Start.
+function markDone(dashboard: DashboardServer, held: LaunchRecord) {
+  return changeKeptSessionsBesideServer(dashboard, (record) =>
+    record.session.sessionId === held.session.sessionId
+      ? { ...record, doneAt: new Date(Date.now() - 60_000).toISOString() }
+      : record,
+  );
+}
 
 test("a held Cursor attach from Recently done keeps Done membership", async ({
   page,
@@ -47,11 +59,7 @@ test("a held Cursor attach from Recently done keeps Done membership", async ({
   expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   const held = keptRecord(dashboard.home);
-  keepLaunchStore(dashboard, {
-    "open-dough": [
-      { ...held, doneAt: new Date(Date.now() - 60_000).toISOString() },
-    ],
-  });
+  await markDone(dashboard, held);
   // Route before navigation: Playwright's WebSocket mock is an init script and
   // only patches pages loaded after registration. A post-load route lets the
   // real attach win the race, clear Done, and flake this assertion.
@@ -93,11 +101,7 @@ test("a successful Cursor attach from Recently done removes the Done row", async
   expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   const held = keptRecord(dashboard.home);
-  keepLaunchStore(dashboard, {
-    "open-dough": [
-      { ...held, doneAt: new Date(Date.now() - 60_000).toISOString() },
-    ],
-  });
+  await markDone(dashboard, held);
   await showThreeProjectPage(page, origin, afterGitHubStops);
   const shown = await showRecentlyDone(page);
   await expect(shown.select(title)).toHaveCount(1);
@@ -129,11 +133,7 @@ test("on a narrow window, closing the panel after a successful reopen returns fo
   expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   const held = keptRecord(dashboard.home);
-  keepLaunchStore(dashboard, {
-    "open-dough": [
-      { ...held, doneAt: new Date(Date.now() - 60_000).toISOString() },
-    ],
-  });
+  await markDone(dashboard, held);
   await showThreeProjectPage(page, origin, afterGitHubStops);
   const shown = await showRecentlyDone(page);
   const reopened = pageReadReopened(page, held);

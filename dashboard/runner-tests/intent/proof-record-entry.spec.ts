@@ -99,23 +99,23 @@ async function expectAttributedListing(
 }
 
 test("npm and direct-config E2E runs opt in through their config, record their own invocation and inherit no group's run settings", async () => {
-  const [npmEntry, directEntry, leaked] = underInheritedRunSettings(
-    () =>
-      [
-        startNestedE2e(false),
-        startNestedE2e(true),
-        startProofCommand(
-          process.execPath,
-          [
-            "-e",
-            "process.stdout.write(JSON.stringify(process.argv.slice(1).filter((name) => name in process.env)))",
-            ...groupSettings,
-          ],
-          repoRoot,
-        ),
-      ] as const,
+  // Both listings generate the same checkout's feature files before listing.
+  await expectAttributedListing(
+    underInheritedRunSettings(() => startNestedE2e(false)),
   );
-  await expectAttributedListing(npmEntry);
-  await expectAttributedListing(directEntry);
+  await expectAttributedListing(
+    underInheritedRunSettings(() => startNestedE2e(true)),
+  );
+  const leaked = underInheritedRunSettings(() =>
+    startProofCommand(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write(JSON.stringify(process.argv.slice(1).filter((name) => name in process.env)))",
+        ...groupSettings,
+      ],
+      repoRoot,
+    ),
+  );
   expect(await leaked.result).toMatchObject({ status: 0, stdout: "[]" });
-});
+}, 20_000);

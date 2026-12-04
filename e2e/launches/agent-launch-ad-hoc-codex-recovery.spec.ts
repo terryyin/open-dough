@@ -20,7 +20,8 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
+import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
+import { keepMachineDocument } from "../../dashboard/test-support/support/machineDocument.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
@@ -75,7 +76,9 @@ for (const blank of [true, false]) {
         saved.request,
         dashboard,
       );
-      keepLaunchStore(dashboard, { "open-dough": [saved] });
+      await keepMachineDocument(launchStoreFile(dashboard), {
+        "open-dough": [saved],
+      });
     }
     await reloadUntilRead(page);
     const recent = sessionEntriesIn(parts(page).taken);
