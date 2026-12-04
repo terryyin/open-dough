@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "230cbfb3-9d1f-4eb1-9a92-f264ecf14325",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T23:18:34.877Z",
+  "story": "SEED-464#run-distribution-tests-in-one-fast-ci-job",
+  "ranges": [
+    {
+      "base": "bbd2b87327eed07fa5f9296a7600f71d95ef61ce",
+      "candidate": "02e652c3f6d79e8309efa4293cde809e75cca81b"
+    },
+    {
+      "base": "02e652c3f6d79e8309efa4293cde809e75cca81b",
+      "candidate": "b343b150903863200603cb96278539cd1a671064"
+    },
+    {
+      "base": "b343b150903863200603cb96278539cd1a671064",
+      "candidate": "3196031784e1e078381935dbbce34f824edcd7ce"
+    },
+    {
+      "base": "3196031784e1e078381935dbbce34f824edcd7ce",
+      "candidate": "dbc33d0ba89a2e178022a6240baa9b3ff568d995"
+    },
+    {
+      "base": "dbc33d0ba89a2e178022a6240baa9b3ff568d995",
+      "candidate": "b89cd905ea14691adc34a0a93289baa9431909d9"
+    },
+    {
+      "base": "b89cd905ea14691adc34a0a93289baa9431909d9",
+      "candidate": "ba22712cfc570f6fff55d89192a2d88d98f149e9"
+    },
+    {
+      "base": "ba22712cfc570f6fff55d89192a2d88d98f149e9",
+      "candidate": "176f688dcdc16d855e1cc24ffa020935c879afe4"
+    },
+    {
+      "base": "176f688dcdc16d855e1cc24ffa020935c879afe4",
+      "candidate": "21a280d95328bb3b62f0697ecb3263444bd85f0a"
+    },
+    {
+      "base": "21a280d95328bb3b62f0697ecb3263444bd85f0a",
+      "candidate": "9ad6e6738d1bbe0c4c555143fd89ae75625febba"
+    }
+  ]
+}
