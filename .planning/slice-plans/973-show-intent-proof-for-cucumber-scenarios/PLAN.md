@@ -140,7 +140,7 @@ slice 3 gives it its own wording.
 
 ### 3. Name unreported scenarios and an unavailable breakdown
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a scenario whose block holds no case line in a file that has
 `cases` is listed as "Not reported by this CI result" (example 3). A
@@ -151,6 +151,16 @@ scenario block is counted in no scenario and named once as unplaced, so the
 listed scenarios never claim more than the file figures.
 
 Proof: cases in slice 2's spec, run with the same command.
+
+Learnings: wording is "Not reported by this CI result" (via
+`ciUnavailableCellsOf`), "Scenario breakdown is unavailable for this CI
+result." and "This CI result reports a case at line 4 of <path>, outside
+every scenario." (lines joined by `joinedAnd`). The breakdown comes from the
+first unit carrying `cases`; the unavailable line shows before the source
+loads. No existing spec opens a Gherkin file's Proof tab, so no other
+consumer changed. The slice clock read 26.8 minutes because it ran through a
+developer question; the implementation itself took under 3 active minutes,
+so the sizing held and nothing was reverted.
 
 ### 4. Publish the scenario breakdown from Open Dough's E2E CI
 Type: Behavior

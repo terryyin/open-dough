@@ -12,10 +12,7 @@ import {
 import type { ComparisonPreference } from "./IntentCiComparisonPreference.tsx";
 import { ComparisonNamed } from "./IntentComparisonNamed.tsx";
 import type { IntentTreeFile } from "./intentStoryOverlay.ts";
-import {
-  IntentScenarioProof,
-  scenarioCasesAt,
-} from "./IntentScenarioProof.tsx";
+import { IntentScenarioProof } from "./IntentScenarioProof.tsx";
 import "./intent-summary.css";
 
 export function IntentFileProofView({
@@ -86,10 +83,6 @@ export function IntentFileProofView({
   }
   const units = unitCellsAt(entry, path);
   const cells = units.map((unit) => unit.cells);
-  const scenarios = scenarioCasesAt(
-    units.map((unit) => unit.evidence),
-    path,
-  );
 
   return (
     <div className="intent-file-proof">
@@ -99,9 +92,11 @@ export function IntentFileProofView({
         scope={<ScopePath path={path} />}
         cells={cells}
       />
-      {scenarios !== undefined && text !== undefined && (
-        <IntentScenarioProof path={path} text={text} {...scenarios} />
-      )}
+      <IntentScenarioProof
+        path={path}
+        units={units.map((unit) => unit.evidence)}
+        text={text}
+      />
     </div>
   );
 }

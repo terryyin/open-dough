@@ -1,11 +1,13 @@
 // A Gherkin file's Proof tab (../../src/IntentFileProofView.tsx) shown with a
 // CI result that broke the file down by case keeps the file's row and lists
-// each scenario holding a case, named as its source writes it, with its own
-// counts and test execution time (../../src/IntentScenarioProof.tsx,
+// each scenario, named as its source writes it, with its own counts and test
+// execution time or as not reported, naming case lines outside every
+// scenario once; a result without the breakdown says it is unavailable
+// (../../src/IntentScenarioProof.tsx,
 // ../../src/gherkinScenarioCases.ts). The view takes the shown summary and
 // the file's source text as typed inputs, so it is mounted alone.
 import { createElement } from "react";
-import { test } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { IntentFileProofView } from "../../src/IntentFileProofView.tsx";
@@ -21,11 +23,18 @@ async function showProof(
   cases: Parameters<typeof makeMe.aCiProofEvidence.withCasesIn>[1],
   text: string,
 ) {
+  await showEvidence(
+    makeMe.aCiProofEvidence.withCasesIn(path, cases).please(),
+    text,
+  );
+}
+
+async function showEvidence(
+  held: ReturnType<typeof makeMe.aCiProofEvidence.please>,
+  text: string,
+) {
   const proof = proofOfJudgedRun([
-    makeMe.aCiProofEntry
-      .at("e2e")
-      .holding(makeMe.aCiProofEvidence.withCasesIn(path, cases).please())
-      .please(),
+    makeMe.aCiProofEntry.at("e2e").holding(held).please(),
   ]);
   if (proof.kind !== "summary") throw new Error("expected a summary");
   await mountComponent(
@@ -112,4 +121,81 @@ test("an outline's example rows are listed once, under the outline, with their s
       "4.5 s",
     ],
   ]);
+});
+
+const signIn = [
+  "Feature: Sign in",
+  "",
+  "  Background:",
+  "    Given the sign-in page",
+  "",
+  "  Scenario: Known user signs in",
+  "    Then they are signed in",
+  "",
+  "  @wip",
+  "  Scenario: Unknown user is refused",
+  "    Then they are refused",
+].join("\n");
+
+test("a scenario the CI result holds no case for is listed as not reported, never as passed", async () => {
+  await showProof([{ line: 6, passed: 1, durationMs: 2100 }], signIn);
+
+  await expectProofTableRows(scenarios(path), headings, [
+    ["Scenario: Known user signs in", "1 passed test case", "2.1 s"],
+    [
+      "Scenario: Unknown user is refused",
+      "Not reported by this CI result",
+      "Not reported by this CI result",
+    ],
+  ]);
+});
+
+test("a case line outside every scenario is counted in none and named once", async () => {
+  await showProof(
+    [
+      { line: 4, passed: 0, failed: 1, durationMs: 500 },
+      { line: 7, passed: 1, durationMs: 2100 },
+    ],
+    signIn,
+  );
+
+  await expectProofTableRows(scenarios(path), headings, [
+    ["Scenario: Known user signs in", "1 passed test case", "2.1 s"],
+    [
+      "Scenario: Unknown user is refused",
+      "Not reported by this CI result",
+      "Not reported by this CI result",
+    ],
+  ]);
+  await expect
+    .element(
+      page.getByText(
+        `This CI result reports a case at line 4 of ${path}, outside every scenario.`,
+        { exact: true },
+      ),
+    )
+    .toBeVisible();
+});
+
+test("a CI result without the file's case breakdown keeps the file's row and says the scenario breakdown is unavailable", async () => {
+  await showEvidence(
+    makeMe.aCiProofEvidence
+      .withFile(path, { passed: 2, durationMs: 3200 })
+      .please(),
+    signIn,
+  );
+
+  await expectProofTableRows(
+    page.getByRole("table", { name: `CI proof of ${path}`, exact: true }),
+    ["Scope", ...headings.slice(1)],
+    [[path, "2 passed test cases", "3.2 s"]],
+  );
+  await expect
+    .element(
+      page.getByText("Scenario breakdown is unavailable for this CI result.", {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  await expect.element(scenarios(path)).not.toBeInTheDocument();
 });

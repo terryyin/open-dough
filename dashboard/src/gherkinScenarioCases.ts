@@ -3,7 +3,8 @@
 // from its `Scenario`, `Scenario Outline` (or `Scenario Template`) or
 // `Example` keyword line to the next such line, a `Rule` line or the end of
 // the source; each case line belongs to the block containing it, so an
-// outline's example rows count once, under the outline.
+// outline's example rows count once, under the outline. A case line in no
+// block is unplaced: counted in no scenario.
 import type { CiProofCase } from "./ciProof.ts";
 
 export type GherkinScenario = {
@@ -41,21 +42,30 @@ function blocksOf(text: string): readonly Block[] {
   });
 }
 
-// TEXT's scenarios in source order, each with the CASES its block contains.
+// TEXT's scenarios in source order, each with the CASES its block contains,
+// and the cases no block contains.
 export function scenarioCasesOf(
   text: string,
   cases: readonly CiProofCase[],
-): readonly ScenarioCases[] {
+): {
+  readonly scenarios: readonly ScenarioCases[];
+  readonly unplaced: readonly CiProofCase[];
+} {
   const blocks = blocksOf(text);
   const held = new Map<GherkinScenario, CiProofCase[]>();
+  const unplaced: CiProofCase[] = [];
   for (const { scenario } of blocks)
     if (scenario !== undefined && !held.has(scenario)) held.set(scenario, []);
   for (const one of cases) {
     const scenario = blocks[one.line - 1]?.scenario;
-    if (scenario !== undefined) held.get(scenario)?.push(one);
+    if (scenario === undefined) unplaced.push(one);
+    else held.get(scenario)?.push(one);
   }
-  return [...held].map(([scenario, inside]) => ({
-    ...scenario,
-    cases: inside,
-  }));
+  return {
+    scenarios: [...held].map(([scenario, inside]) => ({
+      ...scenario,
+      cases: inside,
+    })),
+    unplaced,
+  };
 }
