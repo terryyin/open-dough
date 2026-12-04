@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-457#answer-ci-follow-up-cards-within-the-read-limit",
+  "mode": "story-branch",
+  "branch": "claude/answer-ci-follow-up-cards-within-the-read-limit",
+  "host": "claude"
+}
