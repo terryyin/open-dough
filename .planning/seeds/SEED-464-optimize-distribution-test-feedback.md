@@ -93,3 +93,15 @@ with reliable headroom below its deadline.
   passes consistently, and publishes complete proof for the suite.
 - Repeated runs show the single job delivers faster feedback than the
   three-shard baseline, with enough headroom for ordinary CI variation.
+
+#### Starting evidence
+
+From the closed Git-heavy story (recoverable from its plan in Git history):
+
+- Fixture reuse pays only when `scripts/test.sh` gives its jobs a shared
+  run directory or a cache survives across runs. Each of the nine users of
+  `native-comparison-pair-fixture.sh` builds it once (about 5 s), so a
+  once-per-run template cannot beat one build per file.
+- After that story, the native-comparison family averaged 172.6 s over
+  three CI attempts of run 47324861062 (from 214.0 s);
+  `native-comparison-baseline-reuse.sh` is its largest file at 46 s.

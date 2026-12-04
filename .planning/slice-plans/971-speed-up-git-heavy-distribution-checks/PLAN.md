@@ -276,6 +276,15 @@ Proof: the recorded table, citing the CI run IDs.
   launch-record race trunk fixed in `81a1d9333`; merging trunk (`0de17354c`)
   repaired it, and all three attempts above passed.
 
+  After wrap-up restored the reused regressed run (`1f15e26e6`, slice 3
+  learning), attempt 1 of
+  [47331725643](https://github.com/terryyin/open-dough/actions/runs/47331725643)
+  passed with a family total of 210.3 s (`-baseline-reuse.sh` 61.6 s) on a
+  runner where the unchanged `-incomplete.sh` and `-refresh.sh` ran 1.46×
+  their baseline, about 144 s at baseline runner speed. Its queued attempt 2
+  was cancelled to spare about 20 minutes of sequential reruns for a one-run
+  difference; the three 0de17354c attempts above carry the mean.
+
 ## Concern evidence
 
 Refinement not needed: six slices within the limit, each with its own proof
@@ -283,3 +292,13 @@ loop and one file or rule in focus. Slice 4 may find no overlap in some
 files; that leaves them unchanged and does not widen the slice. Slice 5 is a
 bounded experiment with an explicit keep-or-revert rule. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to priorities. Carry one learning into the sibling
+story [Run Distribution tests in one fast CI job](../../seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job):
+its "isolated fixture reuse" lever only pays when `scripts/test.sh` provides a
+shared run directory or a cache that survives across runs (slice 5).
+`native-comparison-baseline-reuse.sh` is now the family's largest remaining
+cost. Wrap-up's Intent Coverage check found and this story restored the
+reused regressed run.
