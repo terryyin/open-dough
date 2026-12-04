@@ -92,6 +92,11 @@ After removal, the literal focused command passed (2 files, 5 tests). The
 named searches found no matches. The refactor pass was skipped: the change
 removes the rule's only consumer, and its other edits sit in the subject spec.
 
+## Execution complete
+
+Product advice: no change. The borrowed default checkout now refreshes like
+any other at claim closure; the remaining SEED-423 stories keep their order.
+
 ## Current decisions
 
 - The rule is removed rather than kept: the observation above found no harm.
