@@ -185,7 +185,7 @@ npm run --silent lint -- --authored && caffeinate -s -i npm test -- Distribution
 ### 3. Report the launch-command browser proof under E2E
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Given the pinned reference fixture, an ordinary E2E run reports the
 launch-command evaluation under `e2e/distribution/`, observing the original
 five-argument failure and the protective outcome.
@@ -204,6 +204,28 @@ with terminal counts and captured reports. Observe starting backend 28/0
 and E2E 0/4 with the specific diagnostic, then protective backend 28/0 and
 E2E 4/0. Match the ordinary and configured shard listings to the new path.
 Run the browser-free source/assessor/probe checks with Playwright unavailable.
+
+The following command passed the new E2E case on the awake Mac with the normal
+Chromium cache. The outer record confirms one selected case and a strict pass.
+The attached historical JSON reports confirm backend 28/0 and browser 0/4 on
+the starting state, the five-argument diagnostic in its executed failures,
+and backend 28/0 and browser 4/0 after applying the protective reference to the
+same workspace. All four reports have zero skips, flakes and global errors.
+The case took 40.5 seconds, so its timeout is set individually.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- distribution/
+```
+
+The ordinary listing and `OPEN_DOUGH_E2E_SPLIT=6/6` select the same new case.
+Distribution's unsplit and share 2/3 lists no longer contain the retired
+unsandboxed check and retain the source, assessor, probes and four sandbox
+checks. The source, assessor and probes passed in a checkout with no
+Playwright packages, browser commands, or browser cache entries. The shallow
+checkout transport fetched the exact pin from the case's durable Git source
+with credential prompts disabled. See `slice-3-replacement-normalized.log.run.json`,
+`slice-3-outer-proof-normalized.json`, `slice-3-historical-reports/`,
+`slice-3-selectors.log.run.json` and `slice-3-portable.log.run.json`.
 
 ### 4. Carry forward the macOS sandbox proof
 
