@@ -3,6 +3,17 @@
 **Identity:** SEED-464#run-distribution-tests-without-playwright-or-chromium
 **Source:** [Story](../../seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-without-playwright-or-chromium)
 
+## Execution context
+
+Sola-chan continues the Dashboard admission for publisher
+`dashboard-territory.local-open-dough` in Story Branch Mode, in the linked
+worktree `.worktrees/run-distribution-tests-without-playwright-or-chr` on
+`codex/run-distribution-tests-without-playwright-or-chr`.
+The starting revision is `5dd3565a6b5c9029c8c8469167375d635bc5ab47`.
+The accepted Take is `1a919a618b2d2ac08f223ac2af020c50998d4f2b` on
+`origin/main` and the execution branch. GitHub Actions `ci.yml` observes pushes
+to the remote execution branch under coordinator `codex-sola-3d54375e`.
+
 ## Goal and scope
 
 Make the ordinary `npm test` path work for both Distribution roots without
@@ -72,7 +83,7 @@ selection, terminal outcomes, and relevant reports in the plan.
 ### 1. Keep runner admission verifiable without Playwright in Distribution
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: With Playwright unavailable, Distribution verifies its own
 admission, focus, split, concurrency and release rules. The real Playwright
 runner integration remains available via `npm run test:e2e:runner`.
@@ -93,6 +104,44 @@ Proof: Run the affected `local-test-suite*.test.mjs` checks and the
 proof) with the Playwright CLI and packages absent. Run the relocated case
 via `npm run test:e2e:runner` and show the actual child config uses admission
 and releases it. Check both directories' selectors for the old and new names.
+
+The focused absence profile used an isolated source snapshot with the locked
+install minus `@playwright/test`, `playwright`, `playwright-core`, and
+`playwright-bdd`. The profile checked module resolution, executable lookup,
+and the empty browser cache before running the following command on AC power
+with Homebrew Bash 5. All five files and 17 Node cases passed.
+
+```sh
+caffeinate -s -i npm test -- Distribution/tests/support/local-test-suite.test.mjs Distribution/tests/support/local-test-suite-focused-runners.test.mjs Distribution/tests/support/local-test-suite-lifecycle.test.mjs Distribution/tests/support/test-runner-deadline-continuation.test.mjs Distribution/tests/ci/distribution-ci-proof.test.mjs
+```
+
+The local suite cases observe scheduler slots, focus and split choices, live
+Git ownership and successor entry across linked worktrees, and the real
+Vitest backend admission. The deadline continuation and Distribution CI
+proof verify the same portable runner layer through the deadline and report
+paths. The unsplit selector and shares 2/3 and 3/3 list the five retained
+files. `node node_modules/vitest/vitest.mjs list --config dashboard/runner.vitest.config.mts --filesOnly`
+lists `local-suite-admission.spec.ts` through the E2E runner's own selector.
+See `slice-1-distribution-absence.log.run.json` and
+`slice-1-selection-decoded.log.run.json` in the checkout evidence directory.
+
+`npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e:runner`
+passed 12 tests across four files with Homebrew Bash 5 and the normal browser
+cache. The relocated runner spec copies the real Playwright config and run
+lifecycle into two linked worktrees with a controlled workload. It observes
+the owner PID and Git admission ref, focused execution and listing, explicit
+and CI worker counts, and the waiting Distribution run entering after real
+teardown while the Playwright owner remains live. The focused spec passed
+with an empty browser cache too. See
+`slice-1-live-release-full-bounded.log.run.json` and
+`slice-1-live-release-focused-esm.log.run.json`.
+
+The runner suite exposed a generated-feature cleanup race in
+`proof-record-entry.spec.ts`. The two real config listings now run in sequence
+and keep both attribution assertions. The real process chains took longer
+than Vitest's five-second default, so only the admission and attribution cases
+use individual 30-second and 20-second timeouts. Independent refactor review
+found no refactor edits and identified the live-release proof above.
 
 ### 2. Evaluate fixture setup and source changes without a browser
 
@@ -236,3 +285,11 @@ Refinement pass was unnecessary after construction split the runnable
 browser journey, the host-specific sandbox, and the CI acquisition boundary
 into separate proof loops. No unresolved slice boundary or coverage concern
 was identified.
+
+## Story obligations
+
+### G1. Attribute admission release to the live E2E owner
+
+Reported: slice 1 — "The wait/resume contract is proven but attribution to actual child release is missing."
+Story clause: "Keep one real E2E runner admission check with the E2E runner's own tests."
+Disposition: proved by slice 1: `dashboard/runner-tests/observation/local-suite-admission.spec.ts` checks the original owner ref changed and the waiting run entered before allowing the owner to exit. The focused and full runner logs record this case passing.
