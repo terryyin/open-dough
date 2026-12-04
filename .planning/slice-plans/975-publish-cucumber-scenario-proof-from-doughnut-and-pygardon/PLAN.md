@@ -17,6 +17,15 @@ summaries. Scenario display and the schema stay as shipped. This rollout
 updates the two named clients and Open Dough's own installation. Pygardon's
 packaged Cucumber suite stays outside its existing proof feed.
 
+[Trim agent skills to what the executing agent does](../../seeds/SEED-423-shrink-the-installed-distribution.md#trim-skills-to-what-the-agent-does)
+can land independently. The rollout uses the
+[CI setup guide](../../../docs/ci-proof-setup.md), the
+[custom CI proof contract](../../../docs/custom-ci/custom-ci-proof.md),
+and the collector's own CLI usage. Setup prose stays in `docs/`. Releases
+supply the executable collector and its runtime modules to each client's
+project-owned CI copy. The relocated manuals and the trim story's remaining
+edits to skill prose are outside that runtime path.
+
 ## Existing paths and architectural decisions
 
 - Reuse the Playwright record's normalized repository file path and the
@@ -46,6 +55,7 @@ packaged Cucumber suite stays outside its existing proof feed.
 | 3–5 | On 2026-12-05, GitHub reported `main` and push access for `nerds-odd-e/doughnut` and `terryyin/pygardon`. The client checkouts were on their fetched trunks at `faf794a046` and `10d936152`. | Direct coordination is practical. Actual publication and the accepted GitHub run and adapter attempt belong to the execution slices. |
 | 4 | Doughnut's installed Cucumber 13.3.0 ran a scratch outline with three rows and produced `--format message:messages.ndjson`. Its `ci-proof-outcomes.mjs cucumber` command consumed that file and wrote outcomes and times. | Executed rows had pickle lines 6, 7 and 8 (2 passed, 1 failed). Both output files used the feature URI three times. The converter already joins outcomes and times to each pickle, where the line is available. |
 | 5 | Pygardon's installed Cucumber 13.3.0 ran the same scratch feature with its CI tag expression and its actual `cucumber-proof-formatter.mjs`. The message stream identified the same outline rows. Running `test-case-outcomes.py` on the formatter's NDJSON produced three outcome and timing labels. The fixture required no application services. | The formatter had three executed cases and excluded the `@wip` scenario. The formatter writes only URI, state and duration, and Python forwards the path to both outputs. The formatter must carry the line into that path. On the fetched trunk, `video_clip_local_file_load.feature` has an untagged scenario and scenario-level `@codec-gap` exclusions under the same CI tag rule. |
+| 3–5 | In scratch, copy only the nine modules in the collector's import graph from Open Dough and replay `fragment --by-case` and `summarize` with two timed Cucumber labels. Read the result through Pygardon's actual `proof` command at `10d936152`, backed by a local HTTP fixture for the exact attempt. | The standalone collector ran without setup manuals. The command returned the complete schema-v2 summary, including both timed cases, unchanged within `{summary}`. The existing Pygardon adapter proof suite passed all six checks. A read-only live `discover` followed by `proof` on 2026-12-05 returned a 204,375-byte schema-v2 answer for attempt `4fc03874-94cb-41c9-886a-8f4379638fa6` at `daaa54817469e944d0e4daf9ced849bd5623853b`, with its Cucumber entry present. This is the file-level baseline. |
 
 ## Local gate
 
@@ -119,17 +129,21 @@ Slices 4 and 5 own the corresponding client updates.
 Proof: verify the remote version tag peels to the release commit on
 `origin/main`. From the released payload, run `ci-proof-summary.mjs fragment
 --outcomes <tsv> --unit case --by-case` with two distinct line labels and
-matching times, and read both cases back in the fragment. Complete the
-release workflow's payload and self-installation verification. Reuse the
-verified tag on resume.
+matching times, and read both cases back in the fragment. Copy the collector
+entry point and its complete transitive local module set into a scratch CI
+directory and run the smoke there. Verify that after the ordinary update
+both installed native roots omit the relocated guides and retain a usable
+collector. Complete the release workflow's payload and self-installation
+verification and reuse the verified tag on resume.
 
 ### 4. Publish Doughnut's scenario outcomes and times
 Type: Behavior
 Status: planned
 
 Refresh Doughnut's whole installation with ordinary `dough-update`. Sync
-the project-owned runtime files in `scripts/ci/` to that release, including
-`ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`. Keep the installation
+the collector and its complete runtime module set in `scripts/ci/` to that
+release, including `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`.
+CI continues to run from those project-owned copies. Keep the installation
 update separately reviewable from the project's converter and action diff.
 In `ci-proof-outcomes.mjs`, use the Cucumber pickle's URI and line for both
 labels. In `.github/ci_proof_fragments/action.yml`, use `--by-case` for the
@@ -149,24 +163,36 @@ Type: Behavior
 Status: planned
 
 Refresh Pygardon's whole installation with ordinary `dough-update`. Sync the
-runtime files in `infrastructure/ci/` to the same verified release, including
-the two new modules. Keep the installation update separately reviewable.
+collector and its complete runtime module set in `infrastructure/ci/` to
+the same verified release, including the contract module shared with the
+adapter plus `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`. Keep the installation update
+separately reviewable.
 Write `<uri>:<pickle line>` in the path of each final case from
 `cucumber-proof-formatter.mjs`, preserving retry timing and partial-report
 behavior. Reuse `test-case-outcomes.py` to send that path to both label streams.
 In `emit-ci-proof-summary.sh`, pass `--by-case` for Cucumber only. Keep
 Vitest, Node and pytest file figures. Keep the existing Cucumber tag filter.
+The producer writes schema-v2 proof for the exact attempt and full revision.
+Use the configured adapter's existing read-only `proof` request and forward
+the complete summary as specified by the
+[adapter contract](../../../docs/custom-ci/custom-ci.md#proof).
 
 Proof: use the repository's pytest wrapper for
 `infrastructure/tests/ci/test_ci_cucumber_output.py` and
 `infrastructure/tests/ci/test_prepared_checkout_cucumber_proof.py`. Extend
 the former with a selected case and an excluded `@wip` case and the latter
 with line labels and case figures beside the existing interruption coverage.
-After publication, wait for the accepted custom CI attempt and read its
-summary through the adapter's proof route. In Intent open the mixed
+After publication, use `discover` to select a completed attempt for the
+published revision. Call `proof` with that listing branch, its string
+`runId` and `attemptId`, and its full SHA. Verify the whole schema-v2 summary
+matches the repository, attempt and revision, carries the declared case
+evidence, and fits the Dashboard's 1 MiB limit including the response
+envelope. If the producer exceeds the budget, hold acceptance and address
+the output at its source. In Intent open the mixed
 `e2e_test/features/media/video_clip_local_file_load.feature` at that revision
 and confirm the reported case has figures while a scenario excluded by
-`@codec-gap` says “Not reported by this CI result.” Record the attempt ID.
+`@codec-gap` says “Not reported by this CI result.” Record the attempt ID
+and response byte size.
 
 ## Proof ownership
 
@@ -190,8 +216,8 @@ and confirm the reported case has figures while a scenario excluded by
 
 ## Plan review
 
-No further slice-plan refinement was needed. Each of the five slices owns
-one publication or regression proof, and each client slice keeps its
-installation and producer changes together for verification in that client.
-No remaining slice concern was identified from the current routes and
-fixtures. Live checks and release validation remain owned by the named slices.
+Compatibility refinement retained all five slice boundaries. Each client
+slice keeps its installation and producer changes together for verification in
+that client. The copied collector and the current adapter path were exercised
+without installed setup manuals. Live proof for the new client revisions and
+release validation remain owned by the named slices.
