@@ -157,7 +157,7 @@ before and after.
 ### 4. Choose the delivery session directly in Node
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: explicit session JSON, with its owner metadata, wins over an
 ambient Claude session. Malformed explicit JSON is refused, not replaced.
@@ -308,6 +308,39 @@ Proof: the recorded table, citing the CI run IDs.
   `resume-codex` retained-stream recovery and the missing-inputs gap (Codex
   route). Local: the four files took 15.9 s at load 2.3; the three remaining
   took 9.8 s at load 3.0. No fixture export became unused.
+- Slice 4: `ci-host-bridge.test.mjs` (5 cases, about 0.2 s) selects through
+  `withExplicitSession` then `resolveHostSession` with a supplied `env`, and
+  compares `hostSessionOwner` with `hostInputOwner`. Scratch disables of
+  explicit preference, the malformed-JSON throw, the per-host variable,
+  `agent_id` in the hook input, the owner's child, and the explicit receipt
+  wording each failed a case. Removals and their cover:
+  - `session` "explicit session JSON, including its owner metadata, wins
+    over a different ambient Claude session": `ci-host-bridge` "explicit
+    session JSON … wins …"; hook isolation by session and agent:
+    `ci-host-hook` "another task or worker cannot consume the coordinator's
+    notification"; real explicit-with-agent delivery: `owner-gaps` explicit
+    session case.
+  - `session` "malformed explicit session JSON is refused …":
+    `ci-host-bridge` "malformed explicit session JSON is refused …".
+  - `session` "Cursor and Codex delivery never adopt the ambient Claude
+    session": `ci-host-bridge` "Cursor and Codex never adopt …"; the
+    unidentified wording stays in `owner-gaps` and `resume-owner`.
+  - `recipient` "a Claude Code caller that names an agent_id …":
+    `ci-host-bridge` owner and receipt cases (agent owner differs from the
+    session's; ambient receipt names the session alone), `ci-host-hook`
+    agent isolation, and `owner-gaps` real reuse by an agent-owned claim.
+  - `resume-owner` malformed `--session-json` variant: `ci-host-bridge`
+    malformed case (`withExplicitSession` is the one reading for `deliver`,
+    `resume` and `finish`).
+- Kept: `recipient` named-session journey (failure reaches the named
+  session's hook, never the caller's); `session` Cursor own-Shell journey in
+  its real generation, with and without the receipt (hook generation
+  binding, which no direct test reaches); `owner-gaps` explicit-session case
+  as the deliver-side cross-worktree reuse; `resume-owner` unidentified and
+  other-coordinator identity gaps per route. No fixture export became
+  unused. Local: session 2.7 → 1.7 s, recipient 2.5 → 1.5 s at load 3–3.8;
+  `resume-owner` unchanged within load noise (6.6 → 7.8 s, control `owner`
+  3.4 → 3.8 s).
 
 ## Concern evidence
 

@@ -99,7 +99,7 @@ for (const host of Object.keys(hosts)) {
     assert.deepEqual(coverage(publisher), []);
   });
 
-  test(`a ${host} resume without its coordinator's identity, with another coordinator's, or with malformed session input reports the gap and never registers on the live sibling`, async (t) => {
+  test(`a ${host} resume without its coordinator's identity, or with another coordinator's reports the gap and never registers on the live sibling`, async (t) => {
     const journey = await interruptedRegistration(t, host);
     const { publisher, sibling, resume } = journey;
     const field = host === "cursor" ? "conversation_id" : "session_id";
@@ -136,14 +136,5 @@ for (const host of Object.keys(hosts)) {
         stranger.resumed.observation.reason,
         new RegExp(directory),
       );
-
-    const malformed = await resume("publisher-coordinator", [
-      "--session-json",
-      "{not json",
-    ]);
-    assert.equal(malformed.code, 2);
-    assert.equal(malformed.resumed, null);
-    assert.deepEqual(coverage(publisher), []);
-    assert.deepEqual(coverage(sibling), []);
   });
 }
