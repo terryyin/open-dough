@@ -16,7 +16,7 @@ import { expect, test as cursorTest } from "./support/cursorStart.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { installFakeCursor, type FakeCursor } from "./support/fakeCursor.ts";
 import { queuedIdentity, type StartOrigin } from "./support/startOrigin.ts";
-import { keepLaunchRecords } from "./support/launchStore.ts";
+import { keepMoreLaunchRecordsBesideServer } from "./support/launchStore.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 
 export const instruction = "hold this session";
@@ -117,8 +117,9 @@ export const crowd = 30;
 // Each list's usable floor (8rem), in CSS px.
 export const listFloor = 8 * 16;
 
-// Many saved sessions beside the held one, for the session list to overflow.
-export function keepCrowd(dashboard: DashboardServer, held: LaunchRecord) {
+// Many saved sessions kept beside the held one the server settles, for the
+// session list to overflow.
+export function keepCrowd(dashboard: DashboardServer) {
   const now = Date.now();
   const saved = Array.from(Array(crowd).keys(), (index): LaunchRecord => {
     const name = `Crowded session ${String(index + 1)}`;
@@ -134,7 +135,7 @@ export function keepCrowd(dashboard: DashboardServer, held: LaunchRecord) {
       .launchedAt(launchedAt)
       .please();
   });
-  keepLaunchRecords(dashboard, [held, ...saved]);
+  return keepMoreLaunchRecordsBesideServer(dashboard, saved);
 }
 
 // The runner answers with as many held sessions, for its list to overflow.

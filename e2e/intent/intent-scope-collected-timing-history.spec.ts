@@ -100,7 +100,7 @@ test("a Done entry shows collector-acquired test timing through its middle landi
   ];
   // These are the recorded historical landing/Done inputs, not collected
   // history. The collector must resolve builds and acquire all proof itself.
-  recordScopeHistoryLandings(dashboard, origin, setup.identity, recorded);
+  await recordScopeHistoryLandings(dashboard, origin, setup.identity, recorded);
   // Raw producer facts: revision, run ID, actual date and execution time.
   serveCollectedScopeRuns(setup, [
     [setup.baseline, 101, "2026-11-05T10:00:00Z", 1200, 80],

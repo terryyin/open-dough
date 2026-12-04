@@ -61,7 +61,7 @@ outside this change.
 
 ### 1. Keep live session edits and additions through reconciliation
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: after a live Start, the fixture marks the kept session Done or adds
 retained sessions. The page can reopen the expected Done session or show the
@@ -88,6 +88,18 @@ ordering. The locked path retains the Done time and the writer's distinct
 update, and the next browser read shows the Done entry. Use a bounded scratch
 observation if the existing scenario can carry this check without adding a
 maintained timing fixture.
+
+Learnings: the audit also migrated post-launch additions in
+`agent-launch-claude-verification.spec.ts` (`recordHolding` after
+`uncertainLaunch`), `recordScopeHistoryLandings` (now async, after
+`resultToLand`'s real launch in five intent specs), and the `firstInput` edit
+in `agent-launch-unconfirmed-input.spec.ts`. `keepRepeatLanding` runs before
+any launch against `startLandedCiReader`, so it stays unlocked. The refactor
+removed the unused unlocked `rewriteKeptCursor`. Remaining unlocked callers
+are pre-launch seeding, slice 2's `retainedReport.save`, and slice 3's
+`forgetLaunchSession`. The scratch ordering check reproduced the premise:
+`changeLaunchStore` lost `doneAt`, and the locked change kept `doneAt`, the
+writer's title and the other project.
 
 ### 2. Install intentional post-launch snapshots under the lock
 Type: Behavior

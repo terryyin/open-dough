@@ -34,7 +34,7 @@ import {
   attemptOf,
 } from "../../dashboard/test-support/claudeVerification.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-import { keepMoreLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { keepMoreLaunchRecordsBesideServer } from "../../dashboard/test-support/support/launchStore.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
@@ -45,7 +45,7 @@ const answerKind = async (response: Promise<{ body: string }>) =>
 // Keeps a launch record of another story holding the listed
 // `sessionId`.
 function recordHolding(dashboard: DashboardServer, sessionId: string) {
-  keepMoreLaunchRecords(dashboard, [
+  return keepMoreLaunchRecordsBesideServer(dashboard, [
     makeMe.aLaunchRecord
       .executing({ identity, title })
       .inClaudeSession({ sessionId })
@@ -141,7 +141,7 @@ test("Recheck finding no session this launch started, among others listed, settl
   });
   dashboard.claudeListsSession({ name, cwd: dashboard.home, startedAt: now });
   dashboard.claudeListsSession({ name, cwd, startedAt: acceptedAt - 60_000 });
-  recordHolding(
+  await recordHolding(
     dashboard,
     dashboard.claudeListsSession({ name, cwd, startedAt: now }),
   );
