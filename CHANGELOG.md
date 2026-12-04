@@ -1,3 +1,16 @@
+## 0.3.121 - 2026-12-05
+
+- Playwright proof can select files for case details by literal suffix. Open Dough uses `.feature` and retains outcomes and runtime for every reported test file.
+- The CI proof setup and custom CI adapter guides live in `docs/`. Installations keep the collector and the guidance for reading retained proof.
+- Dashboard history reads share work across story cards, Recently Done bounds a stalled CI follow-up request, and Command+Enter submits and closes the terminal.
+- The mounted Intent file test checks scenario names, outcomes, and runtimes through the Proof tab.
+
+The released payload contains 364 files. Five paths changed and five guides moved into the source documentation.
+
+Release-source and self-installation checks passed. [Hosted CI](https://github.com/terryyin/open-dough/actions/runs/47441404357) verified the E2E collector, including the case paths for all three tracked features. Nine focused Chromium checks passed for the mounted Intent page. The isolated collector kept both line results and their durations in schema-v2 proof.
+
+The release reuses the native host evidence linked in 0.3.120 for its retained entry points under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md).
+
 ## 0.3.120 - 2026-12-04
 
 - Story Wrap-up can finish a Trunk Mode closure when the published CI workflow excludes every changed path and the direct parent's current push attempt succeeded. The completion receipt identifies the parent as the validation source and preserves the closure's own undiscovered CI state. A missing or unproven exclusion still follows the ordinary completion rules.
