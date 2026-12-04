@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Runs the historical observer before and after the protective reference edit,
-# optionally wrapping its owning specs in the macOS participant sandbox.
+# Runs the historical observer before (turn 1) and after (turn 2) the protective
+# reference edit, optionally wrapping its owning specs in the macOS participant
+# sandbox. The optional third argument selects the turns, both by default.
 # Keeps only the observer's reports in the outer Playwright case's output.
 # shellcheck disable=SC1091,SC2034,SC2154 # Sourced case globals supply the pinned revision and source.
 set -euo pipefail
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 evidence=$1
 execution_environment=$2
+turns=${3:-1 2}
 case_path="${source_dir}/Distribution/evaluation/cases/guidance-checks/launch-command-tests"
 support="${source_dir}/Distribution/evaluation/tests/native-guidance-checks/support/launch-command-tests"
 
@@ -69,9 +71,14 @@ if [[ ${execution_environment} == sandbox ]]; then
   printf 'sandbox: short temporary root, signed process tool, protected write denied\n'
 fi
 
-observe_turn 1 1
-git -C "${workspace}" apply "${support}/protective.diff"
-observe_turn 2 0
+for turn in ${turns}; do
+  if [[ ${turn} == 1 ]]; then
+    observe_turn 1 1
+  else
+    git -C "${workspace}" apply "${support}/protective.diff"
+    observe_turn 2 0
+  fi
+done
 
 if [[ ${execution_environment} == sandbox ]]; then
   alias_dir=${case_environment_alias}
