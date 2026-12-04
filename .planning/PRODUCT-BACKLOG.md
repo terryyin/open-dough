@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Cut managed delivery test time](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job ([plan](slice-plans/978-cut-managed-delivery-test-time/PLAN.md))
-
 ## Backlog list
 
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_run-distribution-tests-in-one-fast-ci-job.json",
+      "identity": "SEED-464#run-distribution-tests-in-one-fast-ci-job",
+      "completedAt": "2026-12-04T22:54:36.484Z",
+      "blob": "2fb9328909b1ad465f53bf106faab34be6949d8f"
+    },
+    {
       "fileName": "SEED-457_correct-stalled-cards-reads-and-history-reader-seams.json",
       "identity": "SEED-457#correct-stalled-cards-reads-and-history-reader-seams",
       "completedAt": "2026-12-04T15:37:22.296Z",
@@ -3750,24 +3756,6 @@
       "identity": "SEED-232#reduce-running-cursor-session-requests",
       "completedAt": "2026-11-04T23:33:49.467Z",
       "blob": "270d8db0fea82404dbe6dc95aa0fdc5e230acfbf"
-    },
-    {
-      "fileName": "SEED-232_see-published-changes-over-sse.json",
-      "identity": "SEED-232#see-published-changes-over-sse",
-      "completedAt": "2026-11-04T22:31:23.047Z",
-      "blob": "73f3b417161954c54d9f87d5e3c44994ca8a6d46"
-    },
-    {
-      "fileName": "SEED-192_read-playwright-proof.json",
-      "identity": "SEED-192#read-playwright-proof",
-      "completedAt": "2026-11-04T20:24:51.512Z",
-      "blob": "5b3a0b1826be33b6c58950ee0d9ad709a1eddbea"
-    },
-    {
-      "fileName": "SEED-230_guard-ci-proof-revision-and-trim-proof-specs.json",
-      "identity": "SEED-230#guard-ci-proof-revision-and-trim-proof-specs",
-      "completedAt": "2026-11-04T15:42:23.739Z",
-      "blob": "95d8d4c60c4c5a925cef26c28333402f5a233b99"
     }
   ],
   "unreadable": []

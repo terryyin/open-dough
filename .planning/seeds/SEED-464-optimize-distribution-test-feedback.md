@@ -47,52 +47,6 @@ Three-shard baseline after the two closed stories (main, 2026-12-04):
   part of it. One job beats the three shards only once the summed file
   time falls to about 800 s.
 
-<a id="run-distribution-tests-in-one-fast-ci-job"></a>
-
-### Cut managed delivery test time
-
-**Identity:** SEED-464#run-distribution-tests-in-one-fast-ci-job
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/978-cut-managed-delivery-test-time/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"871ceb76a34696d36cc54b0385c93d890a54c5df23fd882e211c9a6afca7dd81","plan":"f7471f1b1aa18989bd6cea4e6b034bb614a42aeb8e727106c54e39848af12a1a"}}
-```
-
-#### Goal
-
-Maintainers get faster Distribution feedback from the managed
-execution-increment delivery tests, the largest family in the suite, while
-every distinct delivery behavior keeps its proof. The saving moves the
-suite toward one fast CI job.
-
-#### Scope
-
-- Cover the `execution-increment-managed-delivery*` tests: 20 files
-  whose summed time averaged 109 s over main runs 47352509136,
-  47334311132 and 47319107104 (91–147 s). Review what each case protects.
-- Prove observer and session selection decisions directly at their owning
-  production code over small prepared state. These include ownership
-  gaps, Codex streams, explicit versus ambient sessions, and resume
-  adoption. Follow the
-  [shared test boundary rule](../../.agents/skills/dough-post-change-refactor/references/refactor-checks.md#choose-the-test-boundary)
-  and the MakeMe convention where selected.
-- Keep representative real journeys through the installed `deliver` and
-  resume commands: Trunk Mode and Story Branch delivery with a delayed CI
-  failure, a reconciled push, transport stalls and lost-push recovery, and
-  one ownership gap end to end. Remove a case only after surviving proof
-  catches the same regression.
-- Leave other test families and the CI job layout to later stories.
-
-#### Key examples
-
-- A coordinator that owns two live observers of its target gets an
-  ambiguous ownership gap. A direct test over two claimed observers
-  proves it without a Git repository or a delivery.
-- The installed `deliver` command in Trunk Mode still publishes, attaches
-  the accepted SHA, and passes a delayed CI failure to its coordinator
-  through a real worker.
-- Comparable CI timings show the family's mean summed file time cut by
-  about a quarter from its 109 s baseline (81 s measured). The change names
-  each removed case and the proof that now covers its behavior.
-
 <a id="merge-distribution-tests-into-one-ci-job"></a>
 
 ### Run Distribution tests in one fast CI job
