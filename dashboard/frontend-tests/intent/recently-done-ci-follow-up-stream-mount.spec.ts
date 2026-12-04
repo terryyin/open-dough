@@ -195,28 +195,27 @@ test("a stream gap holds the previous cards and the first reopened snapshot reco
   await expect.element(unreadable).not.toBeInTheDocument();
 });
 
-test("an opening card read that fails after a tick on a stream still awaiting cards shows the gap until a read answers", async () => {
+test("an opening card read still unanswered at the wait bound on a stream awaiting cards shows the gap and the next tick reads again", async () => {
   pollWithFakeTimers();
-  let failOpening: () => void = () => {};
-  const opening = new Promise<void>((resolve) => {
-    failOpening = resolve;
-  }).then<CiFollowUpAnswer>(() => {
-    throw new Error("Card read reached its limit");
+  let answerRetry: (answer: CiFollowUpAnswer) => void = () => {};
+  const retry = new Promise<CiFollowUpAnswer>((resolve) => {
+    answerRetry = resolve;
   });
-  const { board, readCards, running, unreadable } = await mountFollowUpBoard({
-    firstRead: opening,
-  });
+  const { board, progress, readCards, running, unreadable } =
+    await mountFollowUpBoard({ firstRead: new Promise(() => {}) });
   await expect.poll(board.subscriptionCount).toBe(1);
   expect(readCards).toHaveBeenCalledTimes(1);
   board.revisionUnchanged();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(readCards).toHaveBeenCalledTimes(1);
 
-  failOpening();
-  await expect.element(unreadable).toBeVisible();
-
+  readCards.mockReturnValueOnce(retry);
+  board.revisionUnchanged();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  await expect.element(unreadable).toBeVisible();
   expect(readCards).toHaveBeenCalledTimes(2);
+
+  answerRetry(progress);
   await expect.element(running).toBeVisible();
   await expect.element(unreadable).not.toBeInTheDocument();
 });

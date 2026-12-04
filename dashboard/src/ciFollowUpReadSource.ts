@@ -19,7 +19,10 @@ export const retainedFollowUpUnreadable =
   "Retained CI follow-up evidence could not be read.";
 
 export type CiFollowUpReadSource = {
-  readonly readCards: (project: string) => Promise<CiFollowUpAnswer>;
+  readonly readCards: (
+    project: string,
+    signal: AbortSignal,
+  ) => Promise<CiFollowUpAnswer>;
   readonly readRetained: (
     project: string,
     destination: FollowUpDestination,
@@ -27,12 +30,13 @@ export type CiFollowUpReadSource = {
 };
 
 export const authenticatedCiFollowUpReads: CiFollowUpReadSource = {
-  readCards: async (project) =>
+  readCards: async (project, signal) =>
     ciFollowUpAnswerSchema.parse(
       await localSettingRequest(
         `${ciFollowUpEndpoint}?id=${encodeURIComponent(project)}`,
         undefined,
         ciFollowUpCardsUnreadable,
+        signal,
       ),
     ),
   readRetained: async (project, destination) =>

@@ -115,7 +115,7 @@ Every file stays at 250 lines or fewer.
 ### 1. A stalled cards read shows the cue and reads again
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: Recently done, with a cards read still unanswered at
@@ -136,6 +136,13 @@ opening read. One tick shares it with one call, the bound shows the cue, and
 the next tick reads again and clears the cue. The case uses the fake polling
 clock and default timeouts.
 `npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR npm run --silent test:dashboard:frontend -- recently-done-ci-follow-up-stream-mount.spec.ts recently-done-ci-follow-up-publication.spec.ts unread-page-reads.spec.ts`
+
+Delivered: that command with `npm run --silent typecheck:dashboard` added
+passed 60 of 60 after the refactor pass. The converted case holds the retry
+open, because the bound and that tick fall on the same instant. A dashboard
+fetch signal parameter is `AbortSignal | null = null`, as
+`exactOptionalPropertyTypes` rejects `undefined` in `RequestInit.signal`. No
+test observes the real `fetch` abort; the typecheck covers its pass-through.
 
 ### 2. The mounted refresh owns its completion lookups
 
