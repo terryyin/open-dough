@@ -213,3 +213,22 @@ discriminating proof:
 
 The generation premise was observed through `npm run test:e2e`. No remaining
 slice-specific concern was found.
+
+## Execution complete
+
+Product advice: no change to the queue. The three features pass in CI and Intent
+attributes them to their `.feature` files. Converted assertions match the old
+specs, and nothing still names the deleted specs. For later conversions:
+
+- Every generated feature lists only on e2e shard 6/6. Add a `ci.yml` pattern
+  for `e2e/.features-gen/` once more workflows convert.
+- Many specs already title `test.step` calls `Given/When/Then …`. They are the
+  natural next candidates.
+- About ten E2E files repeat the routed-trunk read
+  (`remoteBranchHead(gitHubRepositoryUrl(repo), "refs/heads/main", …)`). This
+  predates the story. A shared reader in `dashboard/test-support` is an optional
+  follow-up.
+- The rendered Intent view of a `.feature` file is observable only after
+  landing.
+
+Process review is deferred to wrap-up's Intent Coverage check.
