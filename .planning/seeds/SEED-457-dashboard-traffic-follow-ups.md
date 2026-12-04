@@ -28,6 +28,9 @@ overview shrank, these unqueued candidates remain:
 ### Correct stalled cards reads and history reader seams
 
 **Identity:** SEED-457#correct-stalled-cards-reads-and-history-reader-seams
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/977-correct-stalled-cards-reads-and-history-reader-seams/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"197e35b136350229ea5f94715c399647d098255883bd3f09abff80d303e91da0","plan":"8a3c93697cb7171a262f7e3c55350690f247ba0a9690b79959784068914c290a"}}
+```
 
 #### Goal
 
