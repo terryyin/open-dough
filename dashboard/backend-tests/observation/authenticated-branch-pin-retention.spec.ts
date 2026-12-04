@@ -159,52 +159,59 @@ const plan = (head: string, text: string) => ({
 });
 const refused = { kind: "refused", status: 409 };
 
-test("keeps an admitted plan through a divergent rewrite, deletion, and Review garbage collection", async () => {
-  vi.clearAllMocks();
-  const {
-    first,
-    rewritten,
-    revision,
-    review,
-    publish,
-    resolveHead,
-    check,
-    planAt,
-    pins,
-    remote,
-  } = await branchPlan();
+test(
+  "keeps an admitted plan through a divergent rewrite, deletion, and Review garbage collection",
+  {
+    // This case runs real Git fetches and garbage collection alongside other workers.
+    timeout: 10_000,
+  },
+  async () => {
+    vi.clearAllMocks();
+    const {
+      first,
+      rewritten,
+      revision,
+      review,
+      publish,
+      resolveHead,
+      check,
+      planAt,
+      pins,
+      remote,
+    } = await branchPlan();
 
-  await expect(resolveHead()).resolves.toMatchObject(resolved(first));
-  await expect(planAt(first)).resolves.toEqual(plan(first, firstPlan));
-  expect(git(review, "cat-file", "-t", revision)).toBe("commit");
-  await expect(planAt(revision)).resolves.toMatchObject(refused);
+    await expect(resolveHead()).resolves.toMatchObject(resolved(first));
+    await expect(planAt(first)).resolves.toEqual(plan(first, firstPlan));
+    expect(git(review, "cat-file", "-t", revision)).toBe("commit");
+    await expect(planAt(revision)).resolves.toMatchObject(refused);
 
-  publish(rewritten);
-  await expect(check()).resolves.toMatchObject(watched(rewritten));
-  publish(undefined);
-  await expect(check()).resolves.toMatchObject(watched(null));
-  git(
-    review,
-    "reflog",
-    "expire",
-    "--expire=now",
-    "--expire-unreachable=now",
-    "--all",
-  );
-  git(review, "gc", "--prune=now");
+    publish(rewritten);
+    await expect(check()).resolves.toMatchObject(watched(rewritten));
+    publish(undefined);
+    await expect(check()).resolves.toMatchObject(watched(null));
+    git(
+      review,
+      "reflog",
+      "expire",
+      "--expire=now",
+      "--expire-unreachable=now",
+      "--all",
+    );
+    git(review, "gc", "--prune=now");
 
-  const containing = git(review, "for-each-ref", "--contains", first);
-  expect(containing).toMatch(/refs\/open-dough\/board-pins\//);
-  expect(containing.split("\n")).toHaveLength(1);
-  expect(pins()).toEqual([first, rewritten].sort());
-  const before = remote.requests();
-  await expect(planAt(first, freshPin())).resolves.toEqual(
-    plan(first, firstPlan),
-  );
-  expect(remote.requests()).toEqual(before);
-  expect(runGh).not.toHaveBeenCalled();
-  expect(execGh).not.toHaveBeenCalled();
-});
+    const containing = git(review, "for-each-ref", "--contains", first);
+    expect(containing).toMatch(/refs\/open-dough\/board-pins\//);
+    expect(containing.split("\n")).toHaveLength(1);
+    expect(pins()).toEqual([first, rewritten].sort());
+    const before = remote.requests();
+    await expect(planAt(first, freshPin())).resolves.toEqual(
+      plan(first, firstPlan),
+    );
+    expect(remote.requests()).toEqual(before);
+    expect(runGh).not.toHaveBeenCalled();
+    expect(execGh).not.toHaveBeenCalled();
+  },
+);
 
 test("eviction and server close release only that boundary's retained ref", async () => {
   const {
