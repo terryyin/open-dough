@@ -170,3 +170,11 @@ caffeinate -s -i sh -c 'npm run --silent lint -- --authored && node --test --tes
 Slice refinement was unnecessary. The shared policy move has immediate
 Dashboard proof and enables one wrap-up outcome with one owning proof route.
 The review identified no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The delivered rule completes only a single-commit
+closure that the published push trigger wholly excludes, on its parent's
+current successful attempt, and leaves every unproven case on the ordinary
+path, which matches the story. Process review is deferred into wrap-up
+because the CI repair (`bc06380d`) split an existing E2E case.
