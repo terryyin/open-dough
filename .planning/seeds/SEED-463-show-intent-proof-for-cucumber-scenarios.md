@@ -76,7 +76,7 @@ took longer to run.
 {"schemaVersion":1,"identity":"SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon","dependencies":[{"supplier":{"identity":"SEED-463#show-intent-proof-for-cucumber-scenarios","href":"seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios"},"implementation":"The shared collector's opt-in --by-case breakdown, its CI proof summary guidance and Intent's Proof tab scenario list, integrated on main.","rationale":"This story's first slice releases the shared support from trunk and the clients install that release; nothing can be released or installed before the supplier's collector is on main, and no reconciliation or shared direction substitutes for the released code.","condition":"SEED-463#show-intent-proof-for-cucumber-scenarios is integrated on main with the --by-case collector and its guidance.","state":"waiting"}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md","assessment":"not-ready","reasons":["Split from SEED-463#show-intent-proof-for-cucumber-scenarios at its slice 4; the story and its plan await story refinement and plan realignment.","Slice 1 is a retrospective correction from plan 973 (Gherkin-only case breakdown in E2E proof) whose caller-given file selection is not yet designed or premise-checked."],"basis":{"document":"b7a790d5a0b288c8aefbce94769b353ccc517d27c91da9ef816fd0268835123f","plan":"ef0d819477c9020348eea056918b80c97364b00fd7afdf32353749489fe7befb"}}
+{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md","assessment":"not-ready","reasons":["Split from SEED-463#show-intent-proof-for-cucumber-scenarios at its slice 4; the story and its plan await story refinement and plan realignment.","Slice 1 is a retrospective correction from plan 973 (Gherkin-only case breakdown in E2E proof) whose caller-given file selection is not yet designed or premise-checked.","Slice 2 is the wrap-up Intent Coverage correction (Proof tab scenario table through the Intent page), not yet refined."],"basis":{"document":"447747bb0950b931088dd29bdf502b15f31f92efcf7d93dff793ff3c2db955fb","plan":"e81cc193929a14a3c5e47cd46808e8c9da6ddfe707cfa9b800c693a8a23e09bd"}}
 ```
 
 Split at its fourth slice from
@@ -99,6 +99,10 @@ show them.
   limit, growing the summary by about 50 KB toward the 1 MiB read limit.
   The collector stays unaware of Gherkin, so the caller names the files to
   break down. The correction precedes the release so it ships with it.
+- First too, correct the original story's proof: no maintained test opens a
+  `.feature` file's Proof tab through the Intent page, so dropping the
+  reading view's source text hides the scenario table unnoticed (wrap-up
+  Intent Coverage on `50acd908c`, confirmed missing test path).
 - Release the shared collector with `--by-case` and its guidance, and
   refresh Doughnut's and Pygardon's installations (the collector copy list
   now includes `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`).

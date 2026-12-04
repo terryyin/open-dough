@@ -5,11 +5,12 @@
 **Status:** awaiting story refinement — not ready for slice-plan refinement or execution
 
 Split on 2026-12-04 from
-[plan 973](../973-show-intent-proof-for-cucumber-scenarios/PLAN.md)
-(SEED-463#show-intent-proof-for-cucumber-scenarios) at its slice 4. Slices 2,
-3 and 4 here were that plan's slices 5, 6 and 7, kept as provisional input.
-Slice 1 is that story's retrospective correction, placed before the release
-so the released collector already carries it. They need that story's
+plan 973 (recover with
+`git show 50acd908c:.planning/slice-plans/973-show-intent-proof-for-cucumber-scenarios/PLAN.md`)
+(SEED-463#show-intent-proof-for-cucumber-scenarios) at its slice 4. Slices 3,
+4 and 5 here were that plan's slices 5, 6 and 7, kept as provisional input.
+Slices 1 and 2 are that story's corrections from its retrospective and its
+wrap-up Intent Coverage check, placed before the release so it ships them. They need that story's
 `--by-case` collector on `main` before slice 1 starts. Resume through story
 refinement and plan realignment.
 
@@ -30,7 +31,7 @@ applies to every failure, including client CI failures.
 
 | Premise | Consuming operation and observation | Result |
 | --- | --- | --- |
-| Cucumber's message report gives each pickle's line, and an outline's example rows have their own lines. | Doughnut and Pygardon both pin `@cucumber/cucumber` 13.3.0. In job scratch, `cucumber.js --dry-run --format message:out.ndjson` on a feature with one scenario (line 3) and an outline (line 6, rows at 11 and 12), using Pygardon's installed binary. | Pickles carry `location.line` 3, 11 and 12 with `uri`, and `astNodeIds[0]` is the scenario's id. Slices 3 and 4 name `path:<pickle line>`; Intent assigns lines 11 and 12 to the outline at line 6. A dry run reports no outcomes; the converters already read outcomes from the same envelopes. |
+| Cucumber's message report gives each pickle's line, and an outline's example rows have their own lines. | Doughnut and Pygardon both pin `@cucumber/cucumber` 13.3.0. In job scratch, `cucumber.js --dry-run --format message:out.ndjson` on a feature with one scenario (line 3) and an outline (line 6, rows at 11 and 12), using Pygardon's installed binary. | Pickles carry `location.line` 3, 11 and 12 with `uri`, and `astNodeIds[0]` is the scenario's id. Slices 4 and 5 name `path:<pickle line>`; Intent assigns lines 11 and 12 to the outline at line 6. A dry run reports no outcomes; the converters already read outcomes from the same envelopes. |
 | Both clients convert their Cucumber report into `<status>\t<path>` outcome lines for `fragment --outcomes --unit case --by-file`. | Read `origin/HEAD` on 2026-12-04: Doughnut `scripts/ci/ci-proof-outcomes.mjs` (`cucumber` format, `pickle.uri`) through `.github/ci_proof_fragments/action.yml`; Pygardon `infrastructure/ci/test-case-outcomes.py` for `e2e_test/features` through `infrastructure/ci/emit-ci-proof-summary.sh`. | Each client changes one converter and its Cucumber fragment call (Pygardon's `collect_report` shares `write_case_fragment` with Vitest, so the flag is passed for the Cucumber call only). Pygardon's `e2e_test/packaged/features` publishes no proof today and stays out. |
 
 ## Ordered slices
@@ -56,7 +57,7 @@ Behavior: a CI run's `ci-proof-summary-attempt-1` lists `cases` for the three
 without `cases`. Preserve: the collector stays unaware of Gherkin (plan 973's
 assumption), so the files to break down are a caller-given selection; file
 figures, older summaries and file-only fragments stay unchanged; Intent's
-scenario list and its "unavailable" wording are untouched; slices 3 and 4's
+scenario list and its "unavailable" wording are untouched; slices 4 and 5's
 Cucumber-only `--by-case` calls keep working.
 
 Proof: a `ci-proof-case-breakdown.test.mjs` case where one record holding a
@@ -66,7 +67,33 @@ file; `ci-proof-summary.md` updated for the selection; then a hosted CI run's
 downloaded summary with `cases` on exactly the three `.feature` files and its
 byte size, cited.
 
-### 2. Release the shared support and refresh client installations
+### 2. Correction: prove the scenario table through the Intent page's Proof tab
+Type: Behavior
+Status: planned
+
+Source: SEED-463#show-intent-proof-for-cucumber-scenarios wrap-up Intent
+Coverage check on `50acd908c` (verdict: confirmed missing test path). With
+`text={text}` changed to `text={undefined}` in
+`dashboard/src/IntentFileReading.tsx`'s `<IntentFileProof>`, a real
+`.feature` Proof tab shows no scenario table, while lint, typecheck,
+`intent-file-scenario-proof.spec.ts` and `intent-ci-proof.spec.ts` all still
+pass. The existing spec mounts `IntentFileProofView` directly.
+
+Behavior: opening `e2e/a.feature` from the Intent page with a judged-run CI
+summary whose `e2e` entry carries `cases` at lines 3 and 7, its Proof tab
+lists "CI proof of scenarios in e2e/a.feature" with both scenarios, through
+the real `IntentFileReading`.
+
+Proof: a maintained frontend spec built from `mountJudgedRunProof`,
+`openSummary`, `openScopeChild` and `openFileProof`, with the summary from
+`aCiProofEvidence.withCasesIn` and a configured `gherkin` location whose
+`readFile` returns the two-scenario feature. The check's scratch witness
+(passed on `50acd908c`, failed under the fault) is the starting shape; its
+source is in the check report, not kept in the repository. The witness
+replaces, or is kept beside, the direct-mount case for example 1 by the
+test-boundary rule.
+
+### 3. Release the shared support and refresh client installations
 Type: Behavior
 Status: planned
 
@@ -74,14 +101,14 @@ Behavior: a new Open Dough release carries the `--by-case` collector and its
 guidance; Doughnut and Pygardon have it installed.
 
 Use [release-and-update-clients](../../../.agents/skills/release-and-update-clients/SKILL.md).
-The developer's go-ahead for the release and the client pushes of slices 2
-to 4 was given on 2026-12-04 (Current decisions).
+The developer's go-ahead for the release and the client pushes of slices 3
+to 5 was given on 2026-12-04 (Current decisions).
 
 Proof: the release tag, and each client's installed
 `dough-test-optimization/scripts/ci-proof-fragments.mjs` accepting
 `--by-case` on a two-line outcomes sample.
 
-### 3. Publish Doughnut's scenario breakdown
+### 4. Publish Doughnut's scenario breakdown
 Type: Behavior
 Status: planned
 
@@ -98,7 +125,7 @@ Follow Doughnut's own test and commit rules.
 Proof: Doughnut's converter tests (or a new case beside them) for the label;
 then the CI run's downloaded summary and the Proof tab, with the run cited.
 
-### 4. Publish Pygardon's scenario breakdown
+### 5. Publish Pygardon's scenario breakdown
 Type: Behavior
 Status: planned
 
@@ -119,10 +146,11 @@ summary and the Proof tab, with the attempt cited.
 
 | Promise | Slice |
 | --- | --- |
-| Example 1: a Doughnut outline is one scenario with its rows' figures | 3 |
-| Example 2: a Pygardon `@wip` scenario is not reported, never passed | 4 |
-| Enabled in Doughnut and Pygardon | 2, 3, 4 |
+| Example 1: a Doughnut outline is one scenario with its rows' figures | 4 |
+| Example 2: a Pygardon `@wip` scenario is not reported, never passed | 5 |
+| Enabled in Doughnut and Pygardon | 3, 4, 5 |
 | Correction: only Gherkin files carry `cases` in Open Dough's E2E proof | 1 |
+| Correction: the Intent page's Proof tab of a `.feature` file lists its scenarios | 2 |
 
 ## Current decisions
 
