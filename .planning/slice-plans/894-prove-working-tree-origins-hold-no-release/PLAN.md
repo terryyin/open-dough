@@ -107,3 +107,10 @@ Slice-plan refinement was unnecessary. One case, its collision proof, and
 restoration deliver one observable outcome within one slice. The selected
 148-line spec already owns origin installation and cleanup, and this case
 needs no new structure. The review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: Keep the working-tree provenance assertion in Backend Vitest
+and the tagged preparation journey in Playwright. The scratch collision
+demonstrated the new case's protection. No product or backlog change follows
+from this correction.
