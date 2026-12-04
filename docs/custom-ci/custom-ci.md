@@ -15,14 +15,10 @@ Create or update `.planning/open-dough.json` in this project's root:
 ```
 
 `ciAdapter` is an argument array launched directly from the execution checkout
-without a shell: the executable, then its arguments. An absent setting, an
-absent configuration file, or `"ciAdapter": []` selects the GitHub Actions
-default. For another GitHub Actions workflow, set a nonempty `ciWorkflow` such
-as `{"ciWorkflow":"checks.yaml"}`; `DOUGH_CI_WORKFLOW` overrides it and the
-default is `ci.yml`. The observer reads the file once at startup, so restart it
-after changing the setting. Keep endpoints and credentials in this project's
-normal environment or credential store. Custom mode needs Node 20+ and the
-command's own runtime; it does not need `gh`.
+without a shell. Put the executable first, then its arguments. Keep endpoints
+and credentials in this project's normal environment or credential store.
+See [CI runtime setup](../ci-runtime-setup.md#select-a-ci-source) for how Open
+Dough selects the source.
 
 ## Request and response contract
 
@@ -153,9 +149,9 @@ separate production-dashboard command.
 
 ### Integrated-state completion
 
-When `.planning/open-dough.json` declares `integratedStateCompletion` (see the
-runtime setup reference), a successful later target snapshot may complete an
-earlier accepted revision it contains. Matching `check` and `context` required;
+With [integrated-state completion](../ci-runtime-setup.md#declare-integrated-state-completion),
+a successful later target snapshot may complete an earlier accepted revision
+it contains. Matching `check` and `context` required;
 `jobs` is unavailable, so name each check in its own attempts. Only attempts
 naming the target `branch` count; the current attempt is the first listed. Equal
 or later `time` on another attempt of that check (or `time` only on the other)

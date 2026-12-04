@@ -56,7 +56,9 @@ export async function resolveDependency(file, values) {
     );
   if (!dependency.resolution)
     throw new BacklogError(
-      "resolve-dependency requires recoverable supplier outcome evidence, including for an unresolved consumer.",
+      "resolve-dependency requires recoverable supplier outcome evidence, including for an unresolved consumer. " +
+        "Add resolution.revision (full before-cleanup SHA), resolution.path (repository-relative supplier home with its anchor if applicable), and resolution.summary (verification and outcome) to the JSON supplied with --dependency-file. " +
+        "Pass the accepted integration SHA with --accepted-revision. Nothing was written.",
     );
   const discovery = discoverConsumers(file, dependency.supplier.identity);
   const consumer = discovery.consumers.find(
@@ -64,7 +66,9 @@ export async function resolveDependency(file, values) {
   );
   if (!consumer)
     throw new BacklogError(
-      "Selected consumer relationship is missing, unreadable, or ambiguous. Nothing was written.",
+      "Selected consumer relationship is missing, unreadable, or ambiguous. " +
+        "From the same checkout, run visit-consumers with the supplier identity in --supplier-identity. Reuse --accepted-revision, --remote, --target, and any supplied --file. Resolve any reported discovery problems. " +
+        "Once you find the existing agreement, use its consumer identity and href for --identity and --link. Reread it with read-dependencies using that --link and the same backlog file, then use its current basis for --expect-dependencies. Nothing was written.",
     );
   const resolution = await supplierCompletion(file, dependency, values);
   let outcome;

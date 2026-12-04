@@ -13,17 +13,12 @@ other tool's separate installation.
 
 Installation and ordinary update register managed host-hook entries into
 `.codex/hooks.json`, `.cursor/hooks.json`, and `.claude/settings.json` when
-their fragments ship, preserving unrelated settings. Before asynchronous
-CI observation, follow the installed
-`dough-execute-plan/references/runtime-setup.md` to select this project's
-workflow and verify host-bridge readiness; execute-plan starts and stops the
-observer without writing host settings. Missing readiness is reported as
-unavailable coverage and does not authorize settings changes.
+their fragments ship, preserving unrelated settings.
 
-Projects using another CI service can write a CI command adapter by
-following [custom CI](custom-ci/custom-ci.md). To show CI proof in the
-dashboard, follow [CI proof setup](ci-proof-setup.md). Neither guide is
-installed.
+Use [CI runtime setup](ci-runtime-setup.md) to configure the workflow,
+integrated-state completion and the host's CI notification bridge. Projects
+using another CI service can follow [custom CI](custom-ci/custom-ci.md).
+To publish CI proof for the dashboard, follow [CI proof setup](ci-proof-setup.md).
 
 ## Optional process-review preference
 

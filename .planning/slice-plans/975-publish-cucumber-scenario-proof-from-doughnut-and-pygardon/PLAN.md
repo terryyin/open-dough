@@ -17,7 +17,7 @@ summaries. Scenario display and the schema stay as shipped. This rollout
 updates the two named clients and Open Dough's own installation. Pygardon's
 packaged Cucumber suite stays outside its existing proof feed.
 
-[Trim agent skills to what the executing agent does](../../seeds/SEED-423-shrink-the-installed-distribution.md#trim-skills-to-what-the-agent-does)
+[Trim agent skills to what the executing agent does](https://github.com/terryyin/open-dough/blob/80047c7bd1195f51c7586f70d3c46e22a5bb1de7/.planning/seeds/SEED-423-shrink-the-installed-distribution.md#trim-skills-to-what-the-agent-does)
 can land independently. The rollout uses the
 [CI setup guide](../../../docs/ci-proof-setup.md), the
 [custom CI proof contract](../../../docs/custom-ci/custom-ci-proof.md),
