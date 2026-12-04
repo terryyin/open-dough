@@ -110,7 +110,7 @@ Playwright report for `project-add.spec.ts` (4 passed, 56,391 ms),
 
 ### 2. Protect the scenario table through the Intent page
 Type: Structure
-Status: planned
+Status: done
 
 A maintained check opens `e2e/a.feature` from Intent, chooses its Proof tab,
 and reads both fixture scenarios with their outcomes and runtimes from the
@@ -125,6 +125,12 @@ unavailability. Use the existing test conventions in AGENTS.md.
 Proof: run `npm run test:dashboard:frontend -- dashboard/frontend-tests/intent/intent-file-scenario-proof.spec.ts dashboard/frontend-tests/intent/intent-ci-proof.spec.ts`.
 Reproduce the missing-source fault in a scratch edit, observe the new test
 fail on the table, then restore the view and rerun the check.
+
+Execution evidence: All 9 focused Chromium tests passed. The mounted file
+journey observed the file total and both named scenario rows with their
+outcomes and runtimes. Removing the `text` prop value at the file view made
+only the scenario-table assertion fail. Restoring the view byte-for-byte
+returned all 9 tests to green. The change is confined to the subject spec.
 
 ### 3. Publish the tagged Open Dough collector
 Type: Behavior

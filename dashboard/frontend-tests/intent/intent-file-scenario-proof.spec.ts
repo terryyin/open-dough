@@ -1,11 +1,10 @@
 // A Gherkin file's Proof tab (../../src/IntentFileProofView.tsx) shown with a
 // CI result that broke the file down by case keeps the file's row and lists
 // each scenario, named as its source writes it, with its own counts and test
-// execution time or as not reported, naming case lines outside every
-// scenario once; a result without the breakdown says it is unavailable
-// (../../src/IntentScenarioProof.tsx,
-// ../../src/gherkinScenarioCases.ts). The view takes the shown summary and
-// the file's source text as typed inputs, so it is mounted alone.
+// execution time. The mounted Intent page passes the feature's source into
+// Proof. Direct mounts cover outline grouping, missing cases, and case lines
+// outside every scenario (../../src/IntentScenarioProof.tsx,
+// ../../src/gherkinScenarioCases.ts).
 import { createElement } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -13,8 +12,13 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { IntentFileProofView } from "../../src/IntentFileProofView.tsx";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { proofOfJudgedRun } from "./intent-attempt-proof-fixtures.ts";
-import { judgedRun } from "./intent-ci-status-fixtures.ts";
-import { expectProofTableRows } from "./intent-summary-proof-page.ts";
+import { judgedRun, mountJudgedRunProof } from "./intent-ci-status-fixtures.ts";
+import { intentReadsPublishing } from "./intent-revision-fixtures.ts";
+import { openFileProof, openScopeChild } from "./intent-scope-history-page.ts";
+import {
+  expectProofTableRows,
+  openSummary,
+} from "./intent-summary-proof-page.ts";
 
 const path = "e2e/a.feature";
 const headings = ["Scenario", "Counts", "Test execution time"];
@@ -61,26 +65,50 @@ const scenarios = (name: string) =>
     exact: true,
   });
 
-test("each scenario holding a case is listed by name with its own outcome and runtime beside the file's row", async () => {
-  await showProof(
-    [
-      { line: 3, passed: 1, durationMs: 2100 },
-      { line: 7, passed: 0, failed: 1, durationMs: 9400 },
+test("opening a feature's Proof from Intent lists each scenario with its outcome and runtime beside the file's row", async () => {
+  const feature = [
+    "Feature: Sign in",
+    "",
+    "  Scenario: Known user signs in",
+    "    Given a known user",
+    "    Then they are signed in",
+    "",
+    "  Scenario: Unknown user is refused",
+    "    Then they are refused",
+  ].join("\n");
+  await mountJudgedRunProof({
+    entries: [
+      makeMe.aCiProofEntry
+        .at("e2e")
+        .holding(
+          makeMe.aCiProofEvidence
+            .withCasesIn(path, [
+              { line: 3, passed: 1, durationMs: 2100 },
+              { line: 7, passed: 0, failed: 1, durationMs: 9400 },
+            ])
+            .please(),
+        )
+        .please(),
     ],
-    [
-      "Feature: Sign in",
-      "",
-      "  Scenario: Known user signs in",
-      "    Given a known user",
-      "    Then they are signed in",
-      "",
-      "  Scenario: Unknown user is refused",
-      "    Then they are refused",
-    ].join("\n"),
-  );
+    intent: intentReadsPublishing(
+      makeMe.anIntentLocationsAnswer
+        .locating(
+          makeMe.anIntentLocation
+            .at("e2e")
+            .ofKind("gherkin")
+            .selecting(path)
+            .please(),
+        )
+        .please(),
+      { [path]: feature },
+    ),
+  });
 
+  await openSummary("e2e");
+  await openScopeChild("a.feature");
+  const proof = await openFileProof();
   await expectProofTableRows(
-    page.getByRole("table", { name: `CI proof of ${path}`, exact: true }),
+    proof.getByRole("table", { name: `CI proof of ${path}`, exact: true }),
     ["Scope", ...headings.slice(1)],
     [[path, "1 passed and 1 failed test cases", "11.5 s"]],
   );
