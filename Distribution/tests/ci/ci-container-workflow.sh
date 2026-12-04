@@ -51,8 +51,9 @@ fi
 # The diagnostic image bootstraps system libraries on bare Ubuntu; native CI
 # uses the runner's libraries and the locked local Playwright package. The
 # diagnostic runs the workflow's type-check, suites and runner checks
-# together. CI type-checks once in ci.yml's lint job. Browser-enabled
-# jobs install Chromium before they run their suites.
+# together. CI type-checks once in ci.yml's lint job. The standalone dashboard
+# jobs install npm dependencies before running their suites. Frontend and E2E
+# also install Chromium.
 # The diagnostic lists type-check first, independently of CI's acquisition
 # order. A substitute `docker` accepts every call and keeps the steps the
 # script hands to its container.
@@ -102,19 +103,23 @@ if ! {
       else if (command == "node scripts/setup-native.mjs browser" && installed)
         browser = 1
     }
-    /^  [^ #]/ { frontend = ($0 == "  dashboard-frontend:") }
+    /^  [^ #]/ {
+      frontend = ($0 == "  dashboard-frontend:")
+      dashboard = frontend || ($0 == "  dashboard-backend:")
+      installed = browser = 0
+    }
     /^      - / { anchor = "" }
     /^      - &/ { anchor = substr($0, 10) }
     /^      command: / { print "npm run " substr($0, 16) }
     /^      runner-checks-command: / { print "npm run " substr($0, 30) }
-    frontend && /^      - \*/ { setup(anchored[substr($0, 10)]) }
+    dashboard && /^      - \*/ { setup(anchored[substr($0, 10)]) }
     /^        run: / {
       command = substr($0, 14)
       if (anchor != "") anchored[anchor] = command
-      if (frontend) {
+      if (dashboard) {
         setup(command)
         if (command ~ /^exec npm run /) {
-          if (!browser) exit 1
+          if (!installed || (frontend && !browser)) exit 1
           print substr(command, 6)
         }
       }
