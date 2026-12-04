@@ -81,7 +81,7 @@ export function owningEntryOf(
     .sort((left, right) => right.path.length - left.path.length)[0];
 }
 
-function summedFigures(
+export function summedFigures(
   figures: readonly CiProofFigures[],
   paths: number,
 ): CiScopeFigures {

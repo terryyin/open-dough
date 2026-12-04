@@ -219,6 +219,7 @@ export function IntentFileReading({
             path={path}
             treeFile={treeFile}
             revision={treeRevision}
+            text={text}
           />
           {backToStoryCi !== undefined && (
             <button

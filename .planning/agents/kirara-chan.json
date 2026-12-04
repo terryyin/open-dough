@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Kirara-chan",
-  "email": "kirara-chan@example.org",
-  "identity": "SEED-463#show-intent-proof-for-cucumber-scenarios",
-  "mode": "story-branch",
-  "branch": "claude/show-intent-proof-for-cucumber-scenarios",
-  "host": "claude"
-}

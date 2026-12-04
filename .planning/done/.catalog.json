@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-463_show-intent-proof-for-cucumber-scenarios.json",
+      "identity": "SEED-463#show-intent-proof-for-cucumber-scenarios",
+      "completedAt": "2026-12-04T08:40:20.360Z",
+      "blob": "103e7fe105b42d4cccf3da6133049c69eecbf46b"
+    },
+    {
       "fileName": "SEED-466_finish-wrap-up-after-ci-skips-bookkeeping.json",
       "identity": "SEED-466#finish-wrap-up-after-ci-skips-bookkeeping",
       "completedAt": "2026-12-04T08:27:44.860Z",
