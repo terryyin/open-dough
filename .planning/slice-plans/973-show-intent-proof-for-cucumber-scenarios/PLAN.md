@@ -69,7 +69,7 @@ no new test-support wrapper) and
 
 ### 1. Carry each case's figures under its file in the CI proof summary
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a Playwright record holds two tests of one feature at lines 3 and 7
 (passed 2100 ms; failed 9400 ms), and an outcomes file holds
@@ -93,6 +93,16 @@ and `ci-proof-breakdown-summary.test.mjs`, data through
 `Distribution/tests/support/makeMe.mjs`; run them with the existing
 breakdown, units and summary tests:
 `npm run --silent lint -- --authored && scripts/test.sh Distribution/tests/skills/dough-test-optimization/`.
+
+Learnings: `scripts/test.sh` takes files and runs under `bash`, so the
+working proof is `npm run --silent lint -- --authored && bash scripts/test.sh
+Distribution/tests/skills/dough-test-optimization/*.test.mjs` (101 tests),
+plus the collector consumers in `Distribution/tests/support/ci-proof-*.test.mjs`
+and `frontend-test-proof.test.mjs`. The cases live in the new
+`ci-proof-case-breakdown.test.mjs`. The collector gained
+`ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`, so its copy list in
+`ci-proof-summary.md` is nine modules: slices 6 and 7 copy both new modules.
+`--by-case` refuses outcomes of `--unit file`.
 
 ### 2. List each reported scenario in a feature's Proof tab
 Type: Behavior
@@ -209,9 +219,10 @@ summary and the Proof tab, with the attempt cited.
 
 ## Current decisions
 
-- Execute in Trunk Mode (`--trunk`). Every Open Dough slice is opt-in and
-  leaves existing summaries unchanged, so it is safe on trunk, and slice 5
-  releases from trunk.
+- Execution was started in Story Branch Mode on
+  `claude/show-intent-proof-for-cucumber-scenarios`, published base
+  `90e3a94de`. Slice 5 releases from trunk, so slices 1 to 4 land on trunk
+  before it.
 - Slice 5 publishes a release and pushes to two client repositories. The
   story's scope authorizes enabling the clients; execution still asks the
   developer for one go-ahead before slice 5 and continues independent work
