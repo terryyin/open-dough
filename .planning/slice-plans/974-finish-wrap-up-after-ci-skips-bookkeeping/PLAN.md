@@ -107,7 +107,7 @@ caffeinate -s -i sh -c 'npm run --silent lint -- --authored && npm run test:dash
 
 **Type:** Behavior
 
-**Status:** planned
+**Status:** done
 
 At the Trunk Mode closure boundary, evaluate published push exclusion only
 for the revision whose completion the command requests. Identify the accepted
@@ -136,6 +136,16 @@ exact or unresolved state and retain resources when completion remains owed.
 Use the existing observer stop or controlled bound for negative cases. Make
 the positive regression fail on the original behavior or with the new rule
 disabled, then pass with the rule enabled.
+
+**Delivered.** `trunk-closure-path-exclusion.mjs` supplies
+`excluded_closure_parent` evidence that `completeRevision` uses only while the
+live observer shows the closure undiscovered. The positive case waited on the
+ordinary path with the rule disabled and passes with it. Eight negative cases,
+an exact failure and an unread failure hold as before. The gate below passed
+71/71 after refactoring. Untested: a closure that `finish` rebases onto a moved
+target, and the observer-less recovery path, which still holds as before. Merge
+and root closures are rejected in code only. The parent lookup reads the 100
+newest branch runs; an older parent falls back to the ordinary path.
 
 The shared mailbox tests cover completion, pending completion, failed-basis
 and current-attempt rules. The Dashboard-facing revision checks exercise
