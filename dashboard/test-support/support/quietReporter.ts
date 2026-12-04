@@ -135,6 +135,14 @@ export default class QuietReporter implements Reporter {
         ? `PRINTED: ${location} › ${title} passed but wrote output`
         : `FAIL: ${location} › ${title} (${result.status})`,
     ];
+    // A named step that failed (a feature's Gherkin step, as its generated
+    // test titles it) says which outcome or action broke.
+    const failedStep = result.steps.find(
+      (step) => step.category === "test.step" && step.error !== undefined,
+    );
+    if (failedStep) {
+      lines.push(`  failed step: ${failedStep.title}`);
+    }
     for (const error of result.errors) {
       lines.push(indent(describeError(error)));
     }

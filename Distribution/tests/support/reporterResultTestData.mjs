@@ -17,6 +17,7 @@
  * @property {Array<string | Buffer>} [stderr]
  * @property {TestError[]} [errors]
  * @property {TestResult["attachments"]} [attachments]
+ * @property {TestStep[]} [steps]
  */
 
 /**
@@ -26,6 +27,7 @@
  * @property {number} [duration]
  * @property {string} [file]
  * @property {number} [line]
+ * @property {TestError} [error]
  */
 
 export class ReporterResultBuilder {
@@ -74,6 +76,15 @@ export class ReporterResultBuilder {
     return this;
   }
 
+  /** @param {TestStep} step a top-level step the attempt took */
+  takingStep(step) {
+    this.#facts = {
+      ...this.#facts,
+      steps: [...(this.#facts.steps ?? []), step],
+    };
+    return this;
+  }
+
   /** @returns {TestResult} */
   please() {
     const status = this.#facts.status ?? "passed";
@@ -91,7 +102,7 @@ export class ReporterResultBuilder {
       status,
       stderr: this.#facts.stderr ?? [],
       stdout: this.#facts.stdout ?? [],
-      steps: [],
+      steps: this.#facts.steps ?? [],
       workerIndex: 0,
     };
   }
@@ -125,6 +136,12 @@ export class ReporterStepBuilder {
     return this;
   }
 
+  /** @param {TestError} error */
+  failingWith(error) {
+    this.#facts = { ...this.#facts, error };
+    return this;
+  }
+
   /** @returns {TestStep} */
   please() {
     const title = this.#facts.title;
@@ -136,6 +153,7 @@ export class ReporterStepBuilder {
       steps: [],
       annotations: [],
       attachments: [],
+      ...(this.#facts.error === undefined ? {} : { error: this.#facts.error }),
       ...(this.#facts.file === undefined
         ? {}
         : {

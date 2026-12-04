@@ -28,3 +28,6 @@ playwright-report/
 !/dashboard/public/agent-avatars/odd-e-nerds/cartoon/
 /dashboard/public/agent-avatars/odd-e-nerds/cartoon/*
 !/dashboard/public/agent-avatars/odd-e-nerds/cartoon/*.webp
+
+# Tests playwright-bdd generates from e2e features.
+/e2e/.features-gen/

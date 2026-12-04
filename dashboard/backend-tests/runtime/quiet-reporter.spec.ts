@@ -137,6 +137,33 @@ test("a failing case is named with its error and its kept attachment paths", asy
   expect(stdout.text()).toContain("trace.zip");
 });
 
+test("a failed case names the named step that failed, such as a feature's Gherkin step", async () => {
+  const { outputDir } = temporaryProof("quiet-reporter-");
+  const file = path.join(proofFixtures, "failing.proof.ts");
+  const run = quietRun(outputDir, file, "reads an empty Board", "unexpected");
+  const { stdout, reporter } = openReporter();
+  const error = { message: "the outcome's mismatch" };
+  await driveCase(
+    reporter,
+    run,
+    onlyCase(run.cases),
+    makeMe.aReporterResult
+      .withStatus("failed")
+      .withError(error)
+      .takingStep(
+        makeMe.aReporterStep.titled("Given an empty backlog").please(),
+      )
+      .takingStep(
+        makeMe.aReporterStep
+          .titled("Then no cards show")
+          .failingWith(error)
+          .please(),
+      )
+      .please(),
+  );
+  expect(stdout.text()).toContain("failed step: Then no cards show");
+});
+
 test("a failed run writes report.txt and names its directory last", async () => {
   const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "failing.proof.ts");

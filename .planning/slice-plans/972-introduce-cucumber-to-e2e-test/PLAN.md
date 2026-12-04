@@ -88,7 +88,7 @@ configuration was restored.
 
 ### 1. A Gherkin feature runs through the usual E2E entry points
 Type: Behavior
-Status: planned
+Status: done
 Proof: Convert `e2e/stories/published-work-empty.spec.ts` into
 `e2e/stories/published-work-empty.feature`. Keep its assertions: empty Taken
 and Backlog groups, no articles, the empty direction, the read revision and no
@@ -108,6 +108,16 @@ configuration load, before the spec listing. Each selected project gains a
 ignore that directory (premise above). The generated directory is git- and lint-ignored.
 The quiet reporter names a failed BDD step from the failing `test.step` title.
 Update `e2e/README.md` placement and running text for features.
+
+Learnings: the direct `--config` form from `dashboard/` generates and runs the
+scenario under `chromium-bdd`, which settles the premise remainder. bddgen
+loads the same config, so `OPEN_DOUGH_E2E_BDDGEN` guards against recursion;
+the config runs the installed `bddgen` bin with `process.execPath`. Scenario
+state lives in a scenario-scoped fixture object with methods (`published` in
+`e2e/steps/fixtures.ts`), because lint forbids assigning to a fixture
+parameter. A failing scenario's title still repeats the generated path; slice 2
+maps it to the `.feature`. Full E2E (795), dashboard backend (2329) and
+frontend (1132) passed locally under `caffeinate -s -i` with bash 5.
 
 ### 2. Proof and Intent attribute scenarios to their feature files
 Type: Behavior
