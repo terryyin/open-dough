@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-467_ad-hoc-work.json",
+      "identity": "SEED-467#ad-hoc-work",
+      "completedAt": "2026-12-04T15:21:53.558Z",
+      "blob": "5f091702f08ee515e43f91db7be8e0ee07648970"
+    },
+    {
       "fileName": "SEED-457_answer-ci-follow-up-cards-within-the-read-limit.json",
       "identity": "SEED-457#answer-ci-follow-up-cards-within-the-read-limit",
       "completedAt": "2026-12-04T13:41:05.776Z",
@@ -3756,24 +3762,6 @@
       "identity": "SEED-230#guard-ci-proof-revision-and-trim-proof-specs",
       "completedAt": "2026-11-04T15:42:23.739Z",
       "blob": "95d8d4c60c4c5a925cef26c28333402f5a233b99"
-    },
-    {
-      "fileName": "SEED-230_summarize-ci-proof-in-intent.json",
-      "identity": "SEED-230#summarize-ci-proof-in-intent",
-      "completedAt": "2026-11-04T15:05:29.957Z",
-      "blob": "74dae1ab507b70844598c402cd2c473a7c979485"
-    },
-    {
-      "fileName": "SEED-192_read-tsx-text-and-trim-vitest-journeys.json",
-      "identity": "SEED-192#read-tsx-text-and-trim-vitest-journeys",
-      "completedAt": "2026-11-04T15:02:15.466Z",
-      "blob": "ac4d1be4352932ae547f0972533c2c8e3c4702de"
-    },
-    {
-      "fileName": "SEED-231_keep-focused-proof-out-of-suite-admission.json",
-      "identity": "SEED-231#keep-focused-proof-out-of-suite-admission",
-      "completedAt": "2026-11-04T14:58:46.845Z",
-      "blob": "2f516fb4f787f0d418744bdb4a1d0797cb176c7b"
     }
   ],
   "unreadable": []

@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Correct stalled cards reads and history reader seams](seeds/SEED-457-dashboard-traffic-follow-ups.md#correct-stalled-cards-reads-and-history-reader-seams) — SEED-457#correct-stalled-cards-reads-and-history-reader-seams ([plan](slice-plans/977-correct-stalled-cards-reads-and-history-reader-seams/PLAN.md))
-- [Use the test optimization skill to optim…](seeds/SEED-467-ad-hoc-work.md#ad-hoc-work) — SEED-467#ad-hoc-work
 
 ## Backlog list
 
