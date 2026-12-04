@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_lock-launch-store-writes-beside-server.json",
+      "identity": "SEED-413#lock-launch-store-writes-beside-server",
+      "completedAt": "2026-12-04T04:41:38.636Z",
+      "blob": "4856541132f456e238979b2fb46949b5b5973a94"
+    },
+    {
       "fileName": "SEED-423_decide-borrowed-checkout-refresh-rule.json",
       "identity": "SEED-423#decide-borrowed-checkout-refresh-rule",
       "completedAt": "2026-12-04T04:36:53.646Z",

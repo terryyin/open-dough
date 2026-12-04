@@ -6,7 +6,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
 import { retainedHistory } from "./collectedScopeHistory.ts";
-import { keepMoreLaunchRecords } from "./launchStore.ts";
+import { keepMoreLaunchRecordsBesideServer } from "./launchStore.ts";
 import { commonGitDir } from "./launchLanding.ts";
 import { summaryTextZipAnswer } from "./ciProofCollected.ts";
 import {
@@ -38,7 +38,7 @@ export function recordScopeHistoryLandings(
     title: string;
   }[],
 ) {
-  keepMoreLaunchRecords(
+  return keepMoreLaunchRecordsBesideServer(
     dashboard,
     recorded.map(({ base, revision, at, workflow, receipt, title }) => {
       const landing = makeMe.aLaunchLanding

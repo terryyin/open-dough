@@ -28,7 +28,7 @@ import { openSessionsSidebar } from "./sessionsSidebarPage.ts";
 import { expect, keptRecord } from "./support/cursorStart.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import type { FakeCursor } from "./support/fakeCursor.ts";
-import { keepMoreLaunchRecords } from "./support/launchStore.ts";
+import { keepMoreLaunchRecordsBesideServer } from "./support/launchStore.ts";
 import type { StartOrigin } from "./support/startOrigin.ts";
 
 // One Up or Down key (2rem), in CSS px.
@@ -201,9 +201,9 @@ export async function showCrowded(
   await page.setViewportSize(wide);
   const pid = await holdSession(dashboard, cursor);
   const held = keptRecord(dashboard.home);
-  keepCrowd(dashboard, held);
+  await keepCrowd(dashboard);
   const also = alsoKept();
-  if (also.length > 0) keepMoreLaunchRecords(dashboard, also);
+  if (also.length > 0) await keepMoreLaunchRecordsBesideServer(dashboard, also);
   const asked = changesAsked(page);
   await showPage(page, origin);
   await answerCrowd(page, held);

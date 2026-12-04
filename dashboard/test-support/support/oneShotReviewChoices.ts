@@ -5,7 +5,6 @@ import { writeFileSync } from "node:fs";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { FakeCodex } from "./fakeCodex.ts";
-import { stored } from "./codexStart.ts";
 import {
   startReviewRun,
   captureReviewRun,
@@ -13,10 +12,14 @@ import {
 } from "./oneShotReview.ts";
 import { commit, git } from "./launchLanding.ts";
 import { recordOperation } from "./completionRecovery.ts";
-import { keepLaunchRecords } from "./launchStore.ts";
+import {
+  changeKeptSessionsBesideServer,
+  keepMoreLaunchRecordsBesideServer,
+} from "./launchStore.ts";
 import { storyALaunch } from "./storyLaunchRecord.ts";
 import { branch } from "./storyReviewWorktree.ts";
 import { sessionKey } from "../../src/sessionReference.ts";
+import type { LaunchRecord } from "../../src/launchRecord.ts";
 
 export async function capturedChoice(
   dashboard: DashboardServer,
@@ -68,12 +71,19 @@ export async function capturedReviewChoices<const Name extends string>(
     .onStoryBranch({ workspace, branch })
     .launchedAt(new Date().toISOString())
     .please();
-  keepLaunchRecords(dashboard, [...stored(dashboard.home), live]);
+  await keepMoreLaunchRecordsBesideServer(dashboard, [live]);
   return {
     ...captured,
     live,
     workspace,
   };
+}
+// `record` as a real launch predating the reporting capability kept it, with
+// no optional handoff.
+function predatingReporting(record: LaunchRecord): LaunchRecord {
+  const request = { ...record.request };
+  delete request.reporting;
+  return { ...record, request };
 }
 // The legacy-choice journey needs its uncaptured run before the captures.
 export async function reviewChoices(
@@ -85,10 +95,12 @@ export async function reviewChoices(
   nativeSession.threadId = "review-legacy";
   const legacy = await startReviewRun(dashboard);
   retireReviewRun(legacy, origin, legacy.established.startingRevision ?? "");
-  // A real launch predating the reporting capability has no optional handoff.
-  const old = { ...legacy.record, request: { ...legacy.record.request } };
-  delete old.request.reporting;
-  keepLaunchRecords(dashboard, [old]);
+  const old = predatingReporting(legacy.record);
+  await changeKeptSessionsBesideServer(dashboard, (record) =>
+    record.session.sessionId === old.session.sessionId
+      ? predatingReporting(record)
+      : record,
+  );
   await recordOperation(dashboard, "setRecordDoneAt", [
     "open-dough",
     old.session,

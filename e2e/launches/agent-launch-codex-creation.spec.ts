@@ -13,7 +13,7 @@ import {
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
 import {
-  keepLaunchStoreText,
+  changeKeptSessionsBesideServer,
   launchStoreFile,
 } from "../../dashboard/test-support/support/launchStore.ts";
 import {
@@ -195,14 +195,19 @@ test("confirmation clears pending evidence; legacy reload is truthful and connec
     saved,
     `$dough-story-refinement ${notRefinedIdentity}`,
   );
-  const document = savedRecords<{ firstInput: { explanation?: string } }>(
-    dashboard.home,
+  await changeKeptSessionsBesideServer(dashboard, (record) =>
+    record.session.sessionId === saved.session.sessionId &&
+    record.firstInput !== undefined
+      ? {
+          ...record,
+          firstInput: {
+            ...record.firstInput,
+            explanation:
+              "First-input acceptance has not been acknowledged. Continue this conversation before starting again.",
+          },
+        }
+      : record,
   );
-  const legacy = document["open-dough"]?.[0];
-  if (legacy === undefined) throw new Error("Missing saved legacy record.");
-  legacy.firstInput.explanation =
-    "First-input acceptance has not been acknowledged. Continue this conversation before starting again.";
-  keepLaunchStoreText(dashboard.home, JSON.stringify(document));
   await reloadUntilRead(page);
   await expect(session).not.toContainText("has not been acknowledged");
   await expect(

@@ -22,11 +22,7 @@ import {
 } from "../../server/hosts/cursor/runnerClient.ts";
 import { processRunning } from "./processGroup.ts";
 import { expectAdHocReportingInput } from "./reportingInputAssertions.ts";
-import {
-  changeLaunchStore,
-  keptLaunchStore,
-  launchStoreFile,
-} from "./launchStore.ts";
+import { keptLaunchStore, launchStoreFile } from "./launchStore.ts";
 import type { ProjectEnvironment } from "../../server/projectConfiguration.ts";
 
 // The boundary server a Cursor test starts around its fake `cursor-agent`:
@@ -78,19 +74,6 @@ export async function heldOnWorkspaceTrust(server: DashboardServer) {
       );
     })
     .toBe(true);
-}
-
-// Replaces the one kept Cursor record with `change` applied to it.
-export function rewriteKeptCursor(
-  home: string,
-  change: (record: LaunchRecord) => LaunchRecord,
-): void {
-  changeLaunchStore(home, (kept) => {
-    const [record] = kept["open-dough"] ?? [];
-    if (record === undefined || !("session" in record))
-      throw new Error("No Cursor session recorded.");
-    return { ...kept, "open-dough": [change(record)] };
-  });
 }
 
 export function codexResumeLog(server: DashboardServer): string {
