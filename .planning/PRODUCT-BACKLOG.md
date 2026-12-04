@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Cut managed delivery test time](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job ([plan](slice-plans/978-cut-managed-delivery-test-time/PLAN.md))
 - [Inherit CI status through commits excluded from CI](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits) — SEED-469#inherit-ci-status-through-skipped-commits ([plan](slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md))
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon ([plan](slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md))
 - [Trim agent skills to what the executing agent does](seeds/SEED-423-shrink-the-installed-distribution.md#trim-skills-to-what-the-agent-does) — SEED-423#trim-skills-to-what-the-agent-does ([plan](slice-plans/981-trim-skills-to-what-the-agent-does/PLAN.md))

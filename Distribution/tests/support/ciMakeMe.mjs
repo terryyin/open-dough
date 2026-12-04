@@ -26,6 +26,7 @@ import { ciIntegratedStatePolicyMakeMeProperties } from "./ciIntegratedStatePoli
 import { ciComparisonAnswerMakeMeProperties } from "./ciComparisonAnswerTestData.mjs";
 import { copyFacts } from "./factBuilder.mjs";
 import { comparedStoryMakeMeProperties } from "./comparedStoryTestData.mjs";
+import { CiObserverMailboxBuilder } from "./ciObserverMailboxTestData.mjs";
 
 /** @typedef {import("../../../dashboard/src/storyCiComparisonEntries.ts").ComparisonEndpointProof} ComparisonEndpointProof */
 /** @typedef {import("../../../dashboard/server/ciFollowUpStore.ts").RepeatRequest} RepeatRequest */
@@ -60,6 +61,7 @@ import { comparedStoryMakeMeProperties } from "./comparedStoryTestData.mjs";
  * @property {import("./landedCiHistoryTestData.mjs").LandedCiHistoryBuilder} aLandedCiHistory
  * @property {import("./ciRunTestData.mjs").CiRunBuilder} aCiRun
  * @property {import("./ciJobTestData.mjs").GitHubJobBuilder} aGitHubJob
+ * @property {import("./ciObserverMailboxTestData.mjs").CiObserverMailboxBuilder} aCiObserverMailbox
  */
 
 /** @returns {PropertyDescriptorMap} */
@@ -183,6 +185,12 @@ export function ciMakeMeProperties() {
       enumerable: true,
       get() {
         return new GitHubJobBuilder();
+      },
+    },
+    aCiObserverMailbox: {
+      enumerable: true,
+      get() {
+        return new CiObserverMailboxBuilder();
       },
     },
     ...ciIntegratedStatePolicyMakeMeProperties(),
