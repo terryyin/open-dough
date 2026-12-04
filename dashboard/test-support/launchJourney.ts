@@ -5,9 +5,7 @@
 // run prepares it once (support/runArtifacts.ts) and each worker's completion
 // is committed in that worker's own copy.
 
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rmSync } from "node:fs";
 import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -20,10 +18,8 @@ import {
 import {
   integrationDeveloper,
   materializeRepository,
-  prepareRepositorySnapshot,
-  registerPreparedPrefix,
 } from "../../Distribution/tests/support/repository-fixture.mjs";
-import { requestRunArtifact } from "./support/runArtifacts.ts";
+import { repositoryHistoryArtifact } from "./support/repositoryHistoryArtifact.ts";
 
 export const takenStory = storyA.title;
 export const readyStory = storyB.title;
@@ -128,27 +124,10 @@ export function storyColumnsRepository(completedAt: string) {
 // first request (support/backendGlobalSetup.ts), and removes it when the run
 // ends.
 export const storyColumnsPrefixArtifactKey = "story-columns-prefix";
-const storyColumnsPrefix = storyColumnsHistory().please();
-
-export function storyColumnsPrefixArtifact() {
-  return [
-    storyColumnsPrefixArtifactKey,
-    {
-      create: () =>
-        mkdtempSync(path.join(tmpdir(), "dough-story-columns-prefix-")),
-      prepare: (directory: string) =>
-        prepareRepositorySnapshot(directory, storyColumnsPrefix),
-    },
-  ] as const;
-}
-
-// A worker of a dashboard run copies the run's prepared history and commits
-// only its completion; a process without a run owner builds the whole history
-// itself.
-registerPreparedPrefix({
-  description: storyColumnsPrefix,
-  locate: () => requestRunArtifact(storyColumnsPrefixArtifactKey),
-});
+export const storyColumnsPrefixArtifact = repositoryHistoryArtifact(
+  storyColumnsPrefixArtifactKey,
+  storyColumnsHistory().please(),
+);
 
 async function buildStoryColumnsJourney(): Promise<StoryColumnsJourney> {
   const completedAt =

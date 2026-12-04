@@ -22,7 +22,7 @@ import { dashboardBackupBoundary } from "./dashboardBackupSchedule.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
 import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
-import { installIncidentLifecycle } from "./incidentLifecycle.ts";
+import { startIncidentLifecycle } from "./incidentLifecycle.ts";
 import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts";
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
@@ -103,6 +103,6 @@ export function localBoundaries(): readonly LocalBoundary[] {
       },
     },
     { name: "dough-project-refresh", install: () => () => refresh.close() },
-    { name: "dough-incident-record", install: installIncidentLifecycle },
+    { name: "dough-incident-record", install: startIncidentLifecycle },
   ];
 }

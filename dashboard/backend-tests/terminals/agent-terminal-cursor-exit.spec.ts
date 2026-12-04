@@ -3,6 +3,7 @@
 // session. A client that is gone without that ending is replaced.
 import { describe, expect, test } from "vitest";
 import { launch } from "../../test-support/agentLaunchBoundary.ts";
+import { readCursorRunnerSessions } from "../../server/hosts/cursor/runnerClient.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
 import {
   enteredInstruction,
@@ -79,7 +80,12 @@ describe(`Cursor client exit`, () => {
         await expect
           .poll(() => processRunning(pid), { timeout: 5_000 })
           .toBe(false);
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await expect
+          .poll(() => readCursorRunnerSessions(server.home))
+          .toEqual({
+            kind: "running",
+            sessions: [],
+          });
         expect(keptCursor(server.home).firstInput?.state).toBe("uncertain");
         expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
 

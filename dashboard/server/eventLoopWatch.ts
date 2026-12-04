@@ -32,8 +32,7 @@ import { appendIncident } from "./incidentRecord.ts";
 const stallThresholdMs = () => configuredLimit("DOUGH_STALL_THRESHOLD_MS", 500);
 const sampleMs = 250;
 const resolutionMs = 20;
-// The window stalls are counted in; a test that folds stalls widens it so
-// a loaded machine cannot end it between them.
+// The window during which stalls are counted together.
 const windowMs = () => configuredLimit("DOUGH_STALL_WINDOW_MS", 60_000);
 const writtenPerWindow = 3;
 

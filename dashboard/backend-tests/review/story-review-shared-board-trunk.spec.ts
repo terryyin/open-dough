@@ -32,7 +32,7 @@ import {
   releaseWhenFinished,
   signalFifo,
 } from "../support/heldUploadPack.ts";
-import { shortSyncDeadline, timedOutSync } from "../support/hangingOrigin.ts";
+import { expireHeldReview, timedOutSync } from "../support/hangingOrigin.ts";
 import { sharedRefresh, subject } from "./sharedBoardRefreshCase.ts";
 
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
@@ -183,8 +183,7 @@ test("a never synced Done review opened offline explains that it could not sync"
   expect(review.explanation).toMatch(/^The review could not sync from origin/);
 });
 
-// Long enough that the open's check reaches origin before its deadline.
-const heldMs = 2_000;
+const deadlineMs = 2_000;
 
 // A project whose origin holds every upload-pack, synced earlier by the
 // Review sync or never, with no shared confirmation recorded.
@@ -199,36 +198,38 @@ async function heldOffline({ synced }: { synced: boolean }) {
     heldFrom: 0,
   });
   const refresh = new ProjectRefresh();
-  const opened = storyReview({ read: { subject, completed: true } }, signal, {
-    refresh,
-    syncDeadline: shortSyncDeadline(heldMs),
-  });
-  releaseWhenFinished(pack.releaseFifo, [opened]);
   onTestFinished(() => refresh.close());
-  return { repository, review, pack, opened };
+  const open = () =>
+    expireHeldReview(pack, deadlineMs, (syncDeadline) =>
+      storyReview({ read: { subject, completed: true } }, signal, {
+        refresh,
+        syncDeadline,
+      }),
+    );
+  return { repository, review, pack, open };
 }
 
 test("before any confirmation, a Done open whose check times out answers the last Review sync locally after one origin call", async () => {
-  const { repository, review, pack, opened } = await heldOffline({
+  const { repository, review, pack, open } = await heldOffline({
     synced: true,
   });
   const { lastSyncedAt } = await lastSync(review);
 
-  expect(await opened).toMatchObject({
+  expect(await open()).toMatchObject({
     kind: "published",
     completion: repository.revisions.completion,
-    syncFailure: { lastSyncedAt, problem: timedOutSync(heldMs) },
+    syncFailure: { lastSyncedAt, problem: timedOutSync(deadlineMs) },
   });
   expect(pack.calls()).toBe(1);
 });
 
 test("a stalled cold Done open reports the timed-out check after one origin call", async () => {
-  const { pack, opened } = await heldOffline({ synced: false });
+  const { pack, open } = await heldOffline({ synced: false });
 
-  const review = await opened;
+  const review = await open();
 
   expect(review.kind).toBe("unavailable");
   if (review.kind !== "unavailable") throw new Error("Shown");
-  expect(review.explanation).toContain(timedOutSync(heldMs));
+  expect(review.explanation).toContain(timedOutSync(deadlineMs));
   expect(pack.calls()).toBe(1);
 });

@@ -2,7 +2,7 @@
 // start dashboard servers, real Git origins and synthetic hosts, prepared as
 // for any such run (./serviceRunSetup.ts), and may request what they serve
 // from: the app build, the server bundle, the installed start origins, the
-// published main sources and the story-columns history. A workflow
+// published main sources and the shared Git histories. A workflow
 // requesting an artifact this run does not register fails naming it
 // (./runArtifacts.ts). Its run identity and teardown are the shared run
 // lifecycle's (./runLifecycle.ts).
@@ -11,6 +11,7 @@ import {
   storyColumnsPrefixArtifact,
   storyColumnsPrefixArtifactKey,
 } from "../launchJourney.ts";
+import { trunkThroughInterleavingArtifact } from "./completedStoryThroughInterleaving.ts";
 import { dashboardAppArtifact } from "./dashboardBuild.ts";
 import { publishedMainSourceArtifact } from "./publishedMainSource.ts";
 import { requestRunArtifact } from "./runArtifacts.ts";
@@ -26,7 +27,8 @@ export default async function e2eGlobalSetup(): Promise<() => Promise<void>> {
       ...startOriginArtifacts(),
       publishedMainSourceArtifact(),
       publishedMainSourceArtifact(undefined, "application"),
-      storyColumnsPrefixArtifact(),
+      storyColumnsPrefixArtifact,
+      trunkThroughInterleavingArtifact,
     ]),
   );
   // The story-columns history is built now, beside the workers' start and the

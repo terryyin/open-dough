@@ -2,10 +2,8 @@
 // A host attach result may declare `keep`. This registry then retains that
 // one live client for the session. The client fans its output out, takes
 // input from any joined socket, and stays running when a socket closes.
-// A keep declaration may also name an idle screen. A kept client with no
-// socket whose screen matches that for the declared settle period is hung
-// up; any other screen keeps it. Hosts that declare nothing still receive
-// SIGHUP when their socket closes. A launch may keep its client before any
+// Hosts that declare nothing still receive SIGHUP when their socket closes.
+// A launch may keep its client before any
 // socket: a later open joins that client. A private client, opened for one
 // call with no socket, is hung up when that call settles. `close()` hangs up
 // every client.
@@ -26,15 +24,12 @@ import {
   type LiveTerminalClientOptions,
 } from "./liveTerminalClient.ts";
 import { nativeAttach } from "./nativeAttach.ts";
-import {
-  settleKeep,
-  type KeptLaunch,
-  type KeepOutcome,
-} from "./terminalKeep.ts";
+import type { LaunchInstructionInput } from "./launchInstruction.ts";
+import { settleKeep, type KeepOutcome } from "./terminalKeep.ts";
 import { refuseAttach, refuseWorkspace } from "./terminalSocketFrame.ts";
 import { directoryState } from "./sessionWorkspace.ts";
 
-export type { KeptLaunch, KeepOutcome };
+export type { KeepOutcome };
 
 export class TerminalAttachments {
   private readonly clients = new Map<IPty, LiveTerminalClient>();
@@ -87,7 +82,7 @@ export class TerminalAttachments {
   keep(
     session: HostSession,
     pty: IPty,
-    launch?: KeptLaunch,
+    launch?: LaunchInstructionInput,
   ): Promise<KeepOutcome> {
     const key = sessionKey(session);
     return settleKeep({
@@ -105,9 +100,6 @@ export class TerminalAttachments {
           size: { cols: pty.cols, rows: pty.rows },
           readiness: launch?.ready,
           startupFailure: undefined,
-          ...(launch?.detachedIdle === undefined
-            ? {}
-            : { detachedIdle: launch.detachedIdle }),
           ...(launch === undefined ? {} : { launchInput: launch }),
         }),
     });
@@ -199,12 +191,6 @@ export class TerminalAttachments {
         socket.close(terminalEndedCode, "The terminal ended.");
       }
     }
-  }
-
-  // Launch handoffs end here. A client with no socket then follows the idle
-  // rule. One the page already joined stays until that socket drops.
-  releaseHandoffs(): void {
-    for (const client of this.clients.values()) client.releaseHandoff();
   }
 
   // Hangs up every native client, including one kept with no socket. The

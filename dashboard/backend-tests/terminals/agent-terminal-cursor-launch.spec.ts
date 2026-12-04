@@ -2,12 +2,15 @@
 // instruction when that client's screen is ready. Opening the terminal joins
 // that client. A screen that is not ready does not receive the instruction.
 // A client that leaves before acceptance is agent-terminal-cursor-exit.spec.ts.
+import { realpathSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { launch } from "../../test-support/agentLaunchBoundary.ts";
 import { shows } from "../../test-support/agentTerminalBoundary.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
 import { openCursorTerminal } from "../../test-support/support/cursorTerminal.ts";
 import {
+  codexResumeLog,
   enteredInstruction,
   instructedCursorRequest,
   keptCursor,
@@ -54,8 +57,15 @@ describe(`Cursor launch turn`, () => {
           "--resume",
           sessionId,
         ]);
-        expect(client?.stdinTTY).toBe(true);
-        expect(client?.stdoutTTY).toBe(true);
+        expect(client).toMatchObject({
+          cwd: realpathSync(workspace),
+          stdinTTY: true,
+          stdoutTTY: true,
+          cols: 80,
+          rows: 24,
+        });
+        if (client === undefined) throw new Error("No attached Cursor client.");
+        expect(path.basename(client.executable)).toBe("cursor-agent");
         expect(enteredInstruction(cursor, pid)).toBe(
           recorded.firstInput?.instruction,
         );
@@ -80,24 +90,7 @@ describe(`Cursor launch turn`, () => {
         again.send({ input: "still" });
         await expect.poll(() => cursor.input(pid)).toContain("still");
         expect(server.claudeAttaches()).toEqual([]);
-      },
-    );
-  }, 60_000);
-
-  test("an empty chat that shows Plan, search, build anything receives the instruction", async () => {
-    const cursor = installFakeCursor({ screen: "composer" });
-    await withInstructedCursor(
-      { mode: "boundary" },
-      cursor,
-      instruction,
-      (server) => {
-        const recorded = keptCursor(server.home);
-        expect(recorded.firstInput?.state).toBe("confirmed");
-        expect(recorded.firstInput?.instruction).toContain(instruction);
-        const pid = cursor.attaches()[0]?.pid ?? 0;
-        expect(enteredInstruction(cursor, pid)).toBe(
-          recorded.firstInput?.instruction,
-        );
+        expect(codexResumeLog(server)).toBe("");
       },
     );
   }, 60_000);

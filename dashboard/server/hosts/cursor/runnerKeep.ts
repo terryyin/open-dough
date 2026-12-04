@@ -94,7 +94,6 @@ export async function answerKeep(
               parsed.idleComposer === true
                 ? showsCursorComposer
                 : cursorKeptTerminal.ready,
-            ...(parsed.handoff === true ? { handoff: true } : {}),
             onEntered: () =>
               confirmInstruction(parsed.sourceId, session, instruction),
           });

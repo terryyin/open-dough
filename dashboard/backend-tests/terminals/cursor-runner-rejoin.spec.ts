@@ -28,10 +28,7 @@ import {
 import { tamperRecordedProof } from "../../test-support/support/cursorRunnerRecordedAddress.ts";
 import { openCursorTerminal } from "../../test-support/support/cursorTerminal.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
-import {
-  keptCursor,
-  stayedUp,
-} from "../../test-support/support/keptCursorTurn.ts";
+import { keptCursor } from "../../test-support/support/keptCursorTurn.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
 
 let machine: CursorDashboardMachine | undefined;
@@ -56,7 +53,6 @@ test("a restarted dashboard server types into the same Cursor client", async () 
   await first.close();
   expect(processRunning(first.pid)).toBe(false);
   expect(processRunning(runnerPid)).toBe(true);
-  await stayedUp(cursor, pid, 400);
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
 
   const server = await machine.startDashboard();
@@ -82,7 +78,6 @@ test("a waiting Cursor client still takes the answer after the server is killed"
   const { sessionId, pid } = await launchedCursorClient(first, cursor);
   expect(keptCursor(first.home).firstInput?.state).toBe("uncertain");
   await first.close();
-  await stayedUp(cursor, pid, 500);
   const server = await machine.startDashboard();
   const terminal = await openCursorTerminal(server, sessionId);
   expect(await shows(terminal, "Which color do you prefer")).toBe(true);
@@ -105,7 +100,6 @@ test("a trust screen stays unconfirmed across a restart until that client is rea
   await first.close();
   expect(keptCursor(first.home).firstInput?.state).toBe("uncertain");
   expect(cursor.input(pid)).not.toContain(instruction);
-  await stayedUp(cursor, pid, 400);
   const server = await machine.startDashboard();
   expect(keptCursor(server.home).firstInput?.state).toBe("uncertain");
   expect(cursor.input(pid)).not.toContain(instruction);

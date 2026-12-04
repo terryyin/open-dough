@@ -62,9 +62,6 @@ export function nativeAttach(
           admitted: attachment.ready === undefined,
           readiness: attachment.ready,
           startupFailure: attachment.startupFailure,
-          ...(attachment.detachedIdle !== undefined
-            ? { detachedIdle: attachment.detachedIdle }
-            : {}),
         },
   };
 }

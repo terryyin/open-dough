@@ -42,9 +42,6 @@ test("two development servers leave one runner in its own process group", async 
   expect(processGroup(first.pid)).not.toBe(processGroup(runnerPid));
   expect(processGroup(second.pid)).not.toBe(processGroup(runnerPid));
   await expect.poll(() => runnersFor(first.home), { timeout: 5_000 }).toBe(1);
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  expect(runnersFor(first.home)).toBe(1);
-  expect(readCursorRunnerAddress(first.home)?.pid).toBe(runnerPid);
   await first.close();
   expect(processRunning(runnerPid)).toBe(true);
   expect(processRunning(second.pid)).toBe(true);

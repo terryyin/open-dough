@@ -1,7 +1,6 @@
 // Enters one launch instruction into a kept client once its server-side
-// screen is ready, and holds idle hangup until that write. A screen inside a
-// synchronized update still arriving is not judged until that update
-// finishes. A ready screen settles the launch wait even when no synchronized
+// screen is ready. A screen inside a synchronized update is judged after
+// that update finishes. A ready screen settles the launch wait even when no synchronized
 // frame arrived, except that a pasted instruction settles it only once the
 // client answered its submitted chip or the composer is showing that text, or
 // a later frame finished showing neither the chip, that text, nor the empty
@@ -19,9 +18,6 @@ export type LaunchInstructionInput = {
   readonly instruction: string;
   readonly ready: ScreenReadiness;
   readonly onEntered: () => Promise<void>;
-  // The page's terminal is part of this launch. Idle waits until that socket
-  // joins, or the dashboard releases the handoff.
-  readonly handoff?: boolean;
 };
 
 export class LaunchInstruction {
@@ -29,8 +25,6 @@ export class LaunchInstruction {
   private chain: Promise<void> = Promise.resolve();
   private entered = false;
   private pasted = false;
-  private holding = true;
-  private handoff: boolean;
   private announced = false;
   private resolveFirst: () => void = () => {};
   readonly firstScreen: Promise<void>;
@@ -41,24 +35,18 @@ export class LaunchInstruction {
     private readonly client: {
       readonly tracked: () => boolean;
       readonly writeInstruction: (data: string) => boolean;
-      readonly holdReleased: () => void;
     },
   ) {
-    this.handoff = launch.handoff === true;
     this.screen = new KeptClientScreen(size.cols, size.rows);
     this.firstScreen = new Promise<void>((resolve) => {
       this.resolveFirst = resolve;
     });
   }
 
-  holdsIdle(): boolean {
-    return this.holding;
-  }
-
   // Resolves once this output has been parsed and its readiness judged.
   // firstScreen can settle before the instruction is entered; later screens
   // may still accept it. Once entry and that wait have both settled, further
-  // chunks are ignored. The headless screen stays until releaseIdle disposes.
+  // chunks are ignored. The headless screen stays until the client disposes it.
   write(output: string): Promise<void> {
     if (this.observationDone()) return Promise.resolve();
     const screen = this.screen;
@@ -174,7 +162,6 @@ export class LaunchInstruction {
           this.announce();
           return;
         }
-        if (!this.handoff) this.releaseHold();
         try {
           await this.launch.onEntered();
         } catch {
@@ -193,7 +180,6 @@ export class LaunchInstruction {
       this.announce();
       return;
     }
-    if (!this.handoff) this.releaseHold();
     try {
       await this.launch.onEntered();
     } catch {
@@ -205,19 +191,5 @@ export class LaunchInstruction {
     if (this.announced) return;
     this.announced = true;
     this.resolveFirst();
-  }
-
-  // The page's terminal joined, or the dashboard is closing. A socket that is
-  // already open keeps the idle rule quiet; with none, the settle starts.
-  releaseHandoff(): void {
-    if (!this.handoff) return;
-    this.handoff = false;
-    this.releaseHold();
-  }
-
-  private releaseHold(): void {
-    if (!this.holding) return;
-    this.holding = false;
-    this.client.holdReleased();
   }
 }

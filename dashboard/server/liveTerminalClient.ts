@@ -1,19 +1,13 @@
 // One native terminal client and the sockets joined to it. Output is fanned
 // out; input and resize from any socket reach the process. Keep leaves the
-// process running when its last socket drops. A declared idle screen then
-// hangs it up after the settle period. With no idle screen, that process
-// stays. A client that did not declare keep hangs up on the last close.
-// A launch instruction is entered from the server-side screen and holds that
-// idle rule until the write. The registry decides which clients are still live.
+// process running when its last socket drops. The server-side screen drives
+// launch input and replay. The registry decides which clients are still live.
 import type { IPty } from "@lydell/node-pty";
 import type { WebSocket } from "ws";
 import type { HostSession } from "../src/hostSession.ts";
 import type { ScreenReadiness } from "./launchHosts.ts";
 import type { TerminalSession } from "./agentTerminals.ts";
-import {
-  detachedIdleWatch,
-  type DetachedIdleWatch,
-} from "./detachedIdleWatch.ts";
+import { ObservedTerminalScreen } from "./observedTerminalScreen.ts";
 import { JoinedSockets } from "./joinedSockets.ts";
 import { LaunchInstruction } from "./launchInstruction.ts";
 import type { LiveTerminalClientOptions } from "./liveTerminalClientOptions.ts";
@@ -44,7 +38,7 @@ export class LiveTerminalClient {
   private readonly sockets: JoinedSockets;
   private readonly isTracked: () => boolean;
   private readonly untrack: () => boolean;
-  private idle: DetachedIdleWatch | undefined;
+  private screen: ObservedTerminalScreen | undefined;
   private size: { cols: number; rows: number };
   private readonly launch: LaunchInstruction | undefined;
   private readonly diagnostic = new TerminalDiagnosticCapture();
@@ -70,22 +64,15 @@ export class LiveTerminalClient {
       resize: (cols, rows) => {
         this.resize(cols, rows);
       },
-      onDropped: (remaining) => {
-        this.socketDropped(remaining);
+      onDropped: () => {
+        if (!this.keep) this.hangup();
       },
     });
-    this.idle = detachedIdleWatch(
-      input.detachedIdle,
-      input.size,
-      {
-        isTracked: () => this.isTracked(),
-        detached: () => !this.sockets.hasOpen(),
-        hangup: () => {
-          this.hangup();
-        },
-      },
-      input.keep || input.observeScreen === true,
-    );
+    if (input.keep || input.observeScreen === true) {
+      this.screen = new ObservedTerminalScreen(input.size, () =>
+        this.isTracked(),
+      );
+    }
     this.launch =
       input.launchInput === undefined
         ? undefined
@@ -99,9 +86,6 @@ export class LiveTerminalClient {
                 return false;
               }
             },
-            holdReleased: () => {
-              if (!this.sockets.hasOpen()) this.idle?.watch();
-            },
           });
     this.firstScreen = this.launch?.firstScreen ?? Promise.resolve();
     this.processExit = new Promise((resolve) => {
@@ -114,11 +98,8 @@ export class LiveTerminalClient {
   watch(): void {
     this.pty.onData((output) => {
       this.diagnostic.retain(output);
-      this.idle?.write(output);
+      this.screen?.write(output);
       void this.launch?.write(output);
-      if (!this.sockets.hasOpen() && !this.launch?.holdsIdle()) {
-        this.idle?.watch();
-      }
       this.sockets.send(output);
     });
     // Exited on its own. A socket-only detach does not reach this for a
@@ -126,7 +107,7 @@ export class LiveTerminalClient {
     this.pty.onExit(() => {
       this.launch?.clientExited();
       const text = this.diagnostic.snapshot();
-      this.releaseIdle();
+      this.releaseScreen();
       if (!this.untrack()) {
         this.resolveExit(text);
         return;
@@ -149,15 +130,12 @@ export class LiveTerminalClient {
   }
 
   attach(ws: WebSocket, session: TerminalSession, joining: boolean): void {
-    this.idle?.hold();
     this.sockets.attach(
       ws,
       session,
       joining,
-      joining ? this.idle?.replay() : undefined,
+      joining ? this.screen?.replay() : undefined,
     );
-    // The socket is open, so releasing a launch handoff does not start idle.
-    this.launch?.releaseHandoff();
     if (joining) {
       // Keep the native refresh request; the recorded replay also shows
       // clients that emit no output for this synchronous nudge.
@@ -167,16 +145,12 @@ export class LiveTerminalClient {
 
   // The client's current screen, after its writes have settled.
   screenText(): Promise<string> {
-    return this.idle?.text() ?? Promise.resolve("");
+    return this.screen?.text() ?? Promise.resolve("");
   }
 
   // Private callers wait on this client’s existing recorded output and lifetime.
   waitForScreen(ready: ScreenReadiness, signal: AbortSignal): Promise<boolean> {
-    return this.idle?.waitForScreen(ready, signal) ?? Promise.resolve(false);
-  }
-
-  releaseHandoff(): void {
-    this.launch?.releaseHandoff();
+    return this.screen?.waitForScreen(ready, signal) ?? Promise.resolve(false);
   }
 
   hasOpenSocket(): boolean {
@@ -190,7 +164,7 @@ export class LiveTerminalClient {
   // SIGHUP. The registry uses this for a host that did not declare keep, and
   // for every client when the server shuts down.
   hangup(): void {
-    this.releaseIdle();
+    this.releaseScreen();
     if (!this.untrack()) return;
     try {
       this.pty.kill("SIGHUP");
@@ -201,7 +175,7 @@ export class LiveTerminalClient {
 
   private resize(cols: number, rows: number): void {
     try {
-      this.idle?.resize(cols, rows);
+      this.screen?.resize(cols, rows);
       this.launch?.resize(cols, rows);
       this.pty.resize(cols, rows);
       this.size = { cols, rows };
@@ -218,10 +192,10 @@ export class LiveTerminalClient {
     if (!this.isTracked()) return;
     const { cols, rows } = this.size;
     try {
-      this.idle?.resize(cols + 1, rows);
+      this.screen?.resize(cols + 1, rows);
       this.launch?.resize(cols + 1, rows);
       this.pty.resize(cols + 1, rows);
-      this.idle?.resize(cols, rows);
+      this.screen?.resize(cols, rows);
       this.launch?.resize(cols, rows);
       this.pty.resize(cols, rows);
     } catch {
@@ -229,16 +203,11 @@ export class LiveTerminalClient {
     }
   }
 
-  private releaseIdle(): void {
-    const idle = this.idle;
-    this.idle = undefined;
-    idle?.dispose();
+  private releaseScreen(): void {
+    const screen = this.screen;
+    this.screen = undefined;
+    screen?.dispose();
     this.launch?.dispose();
-  }
-
-  private socketDropped(remaining: number): void {
-    if (!this.keep) this.hangup();
-    else if (remaining === 0 && !this.launch?.holdsIdle()) this.idle?.watch();
   }
 
   private lostDescriptor(): void {

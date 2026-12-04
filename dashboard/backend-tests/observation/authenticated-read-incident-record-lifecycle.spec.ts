@@ -10,6 +10,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { diagnosticsForSource } from "../../server/readDiagnostics.ts";
 import {
   admitAllocation,
   answerSharedAllocation,
@@ -17,7 +19,6 @@ import {
 } from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
-import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { readAt } from "../../test-support/support/sharedReads.ts";
 import {
   incidentEntries,
@@ -25,59 +26,41 @@ import {
   developmentBoundary,
   startDashboardServer,
 } from "../../test-support/support/readDiagnostics.ts";
+import { withIncidentLifecycle } from "./incidentLifecycleCase.ts";
 
 test("the next diagnostics read shows a two-second stall with its delay, load, revision, process age, and the second it began", async () => {
-  const machine = mkdtempSync(path.join(tmpdir(), "dough-incident-stall-"));
-  try {
-    const server = await startDashboardServer({
-      ...developmentBoundary,
-      liveServer: "separate process",
-      machine,
-      extraEnv: { DOUGH_TEST_EVENT_LOOP_BLOCK: "allow" },
-    });
-    try {
-      const blocked = await rawRequest({
-        url: `${server.baseURL}/__test/event-loop-block?ms=2000`,
-        method: "POST",
-      });
-      expect(blocked.status).toBe(200);
-      const { blockedFrom, blockedUntil } = JSON.parse(blocked.body) as {
-        blockedFrom: string;
-        blockedUntil: string;
-      };
-      const from = Date.parse(blockedFrom);
-      const until = Date.parse(blockedUntil);
+  await withIncidentLifecycle(async () => {
+    const source = makeMe.aPublishedSource.openDough.please();
+    await diagnosticsForSource(source.id);
 
-      const seen = await inspect(server);
-      expect(seen.status).toBe(200);
-      // A loaded machine may add stalls of its own; one is this block.
-      const during = seen.record.stalls.filter(
-        (stall) =>
-          Date.parse(stall.at) >= from - 250 && Date.parse(stall.at) <= until,
-      );
-      expect(during).toHaveLength(1);
-      const [stall] = during;
-      expect(stall).toMatchObject({
-        kind: "stall",
-        pid: server.pid,
-        stalls: 1,
-      });
-      expect(stall?.delayMs).toBeGreaterThanOrEqual(1_900);
-      expect(stall?.loadAverage).toHaveLength(3);
-      for (const load of stall?.loadAverage ?? [])
-        expect(load).toBeGreaterThanOrEqual(0);
-      expect(stall?.revision).toMatch(/^[0-9a-f]{40}$/);
-      expect(stall?.processAgeMs).toBeGreaterThanOrEqual(until - from);
-      expect(seen.record.processes).toEqual([
-        expect.objectContaining({ pid: server.pid, state: "current" }),
-      ]);
-    } finally {
-      await server.close();
-    }
-  } finally {
-    rmSync(machine, { recursive: true, force: true });
-  }
-}, 30_000);
+    const from = Date.now();
+    // Freeze the worker's actual event loop so Node's delay histogram observes a stall.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000);
+    const until = Date.now();
+
+    const seen = await diagnosticsForSource(source.id);
+    const observed = seen.record.stalls.filter(
+      (entry) =>
+        Date.parse(entry.at) >= from - 250 && Date.parse(entry.at) <= until,
+    );
+    expect(observed).toHaveLength(1);
+    const [stall] = observed;
+    expect(stall).toMatchObject({
+      kind: "stall",
+      pid: process.pid,
+      stalls: 1,
+    });
+    expect(stall?.delayMs).toBeGreaterThanOrEqual(1_900);
+    expect(stall?.loadAverage).toHaveLength(3);
+    for (const load of stall?.loadAverage ?? [])
+      expect(load).toBeGreaterThanOrEqual(0);
+    expect(stall?.revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(stall?.processAgeMs).toBeGreaterThanOrEqual(until - from);
+    expect(seen.record.processes).toContainEqual(
+      expect.objectContaining({ pid: process.pid, state: "current" }),
+    );
+  });
+});
 
 test("a clean close ends the record after its queued failure, and a successor reads a killed process as lost", async ({
   allocation,

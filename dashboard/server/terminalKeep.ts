@@ -3,11 +3,6 @@
 import type { IPty } from "@lydell/node-pty";
 import type { LaunchInstructionInput } from "./launchInstruction.ts";
 import type { LiveTerminalClient } from "./liveTerminalClient.ts";
-import type { DetachedIdle } from "./launchHosts.ts";
-
-export type KeptLaunch = LaunchInstructionInput & {
-  readonly detachedIdle?: DetachedIdle;
-};
 
 export type KeepOutcome =
   | { readonly kind: "kept"; readonly screen?: string }
@@ -31,7 +26,7 @@ async function keptAndRelease(
 export async function settleKeep(input: {
   readonly existing: LiveTerminalClient | undefined;
   readonly pty: IPty;
-  readonly launch?: KeptLaunch;
+  readonly launch?: LaunchInstructionInput;
   readonly start: () => LiveTerminalClient;
   readonly tracked: (pty: IPty) => boolean;
 }): Promise<KeepOutcome> {

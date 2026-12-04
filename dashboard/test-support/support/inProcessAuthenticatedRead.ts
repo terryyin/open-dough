@@ -14,6 +14,7 @@ import {
 import { routeDashboardHome } from "./fixtureOriginRoute.ts";
 import { startFakeGitHub } from "./fakeGitHub.ts";
 import { startInProcessBoundaryHttp } from "./inProcessBoundaryHttp.ts";
+import { requestOwnerWithClock } from "./listingReuseWithOwnerClock.ts";
 import { configureDevelopmentProjects } from "./projectConfiguration.ts";
 import { withRestoredEnv } from "./testEnv.ts";
 
@@ -22,10 +23,12 @@ export async function startInProcessAuthenticatedRead({
   install = (middlewares) =>
     installAuthenticatedReadMiddleware(middlewares, new ProjectRefresh()),
   ghTransport,
+  controlledOwnerClock = false,
 }: {
   readonly extraEnv?: (tempRoot: string) => Readonly<Record<string, string>>;
   readonly install?: BoundaryInstall;
   readonly ghTransport?: FakeGhTransport;
+  readonly controlledOwnerClock?: boolean;
 } = {}) {
   const cleanups: Array<() => void | Promise<void>> = [];
   const close = async () => {
@@ -53,8 +56,11 @@ export async function startInProcessAuthenticatedRead({
     });
     const github = await startFakeGitHub();
     cleanups.push(() => github.close());
-    const gh = installFakeGh(tempRoot, { transport: ghTransport });
-    cleanups.push(() => endFakeGh(gh));
+    const owner = controlledOwnerClock
+      ? await requestOwnerWithClock(github, ghTransport)
+      : undefined;
+    const gh = owner?.gh ?? installFakeGh(tempRoot, { transport: ghTransport });
+    cleanups.push(owner?.close ?? (() => endFakeGh(gh)));
     const home = path.join(tempRoot, "home");
     configureDevelopmentProjects(home);
     routeDashboardHome(home, github);
@@ -75,6 +81,11 @@ export async function startInProcessAuthenticatedRead({
       closeBoundary: boundary.closeBoundary,
       gh,
       github,
+      advanceOwnerClock(milliseconds: number) {
+        if (owner === undefined)
+          throw new Error("This read fixture uses the system clock.");
+        owner.advanceOwnerClock(milliseconds);
+      },
       tempRoot,
       close,
     };

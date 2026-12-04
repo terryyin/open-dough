@@ -4,13 +4,14 @@
 // prepared as for any such run (./serviceRunSetup.ts), and may request only
 // what backend specs serve from: the server bundle, the app build a preview
 // serves, the installed start origins, the published main sources and the
-// story-columns history. A spec requesting an artifact this run does not
+// shared Git histories. A spec requesting an artifact this run does not
 // register fails naming it
 // (./runArtifacts.ts). Its run identity and teardown are the shared run
 // lifecycle's (./runLifecycle.ts).
 
 import type { TestProject } from "vitest/node";
 import { storyColumnsPrefixArtifact } from "../launchJourney.ts";
+import { trunkThroughInterleavingArtifact } from "./completedStoryThroughInterleaving.ts";
 import { dashboardAppArtifact } from "./dashboardBuild.ts";
 import { publishedMainSourceArtifact } from "./publishedMainSource.ts";
 import { serverBundleArtifact } from "./serverBundle.ts";
@@ -27,7 +28,8 @@ export default async function backendGlobalSetup(
       ...startOriginArtifacts(),
       publishedMainSourceArtifact(),
       publishedMainSourceArtifact(undefined, "application"),
-      storyColumnsPrefixArtifact(),
+      storyColumnsPrefixArtifact,
+      trunkThroughInterleavingArtifact,
     ]),
   );
   // Vitest's worker pool still owns its fork watchdog during global teardown.

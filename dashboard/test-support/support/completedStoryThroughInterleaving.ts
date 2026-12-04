@@ -11,6 +11,7 @@ import {
   takeRevision,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
+import { repositoryHistoryArtifact } from "./repositoryHistoryArtifact.ts";
 import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { lines } from "./storyReviewWorktree.ts";
 
@@ -90,6 +91,11 @@ export function trunkThroughInterleaving<Name extends string>(
       files: interleavedFiles,
     });
 }
+
+export const trunkThroughInterleavingArtifact = repositoryHistoryArtifact(
+  "trunk-through-interleaving",
+  trunkThroughInterleaving().please(),
+);
 
 export function storyBranchThroughInterleaving<Name extends string>(
   base: RepositoryBuilder<Name> = queuedReadyRepository() as RepositoryBuilder<Name>,

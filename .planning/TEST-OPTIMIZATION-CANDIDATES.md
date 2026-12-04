@@ -77,9 +77,14 @@
   fixture pushes on Dec 4 reduced fixture trunk pushes from 20 to 16 across
   22 cases at two workers. Summed case time went from 26.760 s to 24.556 s
   in one comparison and from 23.842 s to 25.915 s in the repeat. No case
-  crossed below 100 ms, so the trial was reverted. Building commits with
-  Git plumbing (`hash-object`, `mktree`, `commit-tree`, `update-ref`) and
-  writing each ref into the bare origin in one step remains untried.
+  crossed below 100 ms, so the trial was reverted. Reusing the immutable
+  trunk history through the interleaving revision across workers reduced
+  local elapsed time from 29.66 s to 23.41 s across 31 cases in six Review
+  files (two workers, Dec 4). Seven requests shared one preparation. The
+  remaining cost is in histories without a prepared prefix and in revisions
+  added beyond it. Building those commits with Git plumbing
+  (`hash-object`, `mktree`, `commit-tree`, `update-ref`) and writing each ref
+  into the bare origin in one step remains untried.
 - **Decision or evidence needed:** a measured plumbing rewrite of
   `buildRepository` proven against every history consumer, or a developer
   decision to accept the cost with `prepareRepository` prewarming per spec.

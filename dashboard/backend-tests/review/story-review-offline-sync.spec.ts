@@ -3,11 +3,9 @@ import path from "node:path";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
+import { heldUploadPack } from "../support/heldUploadPack.ts";
 import {
-  heldUploadPack,
-  releaseWhenFinished,
-} from "../support/heldUploadPack.ts";
-import {
+  expireHeldReview,
   reviewOriginHangs,
   shortSyncDeadline,
   timedOutSync,
@@ -164,18 +162,16 @@ test("before any confirmation, a Taken open whose check times out answers the la
     { heldFrom: 0 },
   );
 
-  // Long enough that the open reaches origin before its deadline.
-  const heldMs = 2_000;
-
   const refresh = new ProjectRefresh();
-  const opening = story.open(shortSyncDeadline(heldMs), refresh);
-  releaseWhenFinished(pack.releaseFifo, [opening]);
   onTestFinished(() => refresh.close());
+  const reopened = await expireHeldReview(pack, deadlineMs, (deadline) =>
+    story.open(deadline, refresh),
+  );
 
-  expect(await opening).toMatchObject({
+  expect(reopened).toMatchObject({
     kind: "published-taken",
     head: story.head,
-    syncFailure: { problem: timedOutSync(heldMs) },
+    syncFailure: { problem: timedOutSync(deadlineMs) },
   });
   expect(pack.calls()).toBe(1);
 });

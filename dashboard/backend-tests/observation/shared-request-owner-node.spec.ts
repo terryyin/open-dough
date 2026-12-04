@@ -5,7 +5,6 @@
 
 import { expect, onTestFinished, test } from "vitest";
 import { rateLimitedAnswer } from "../../test-support/originAnswers.ts";
-import { untilReported } from "../../test-support/support/directedWait.ts";
 import {
   expectHeldBack,
   timedRead,
@@ -126,7 +125,7 @@ test(
           status: 502,
           body: { retryAfterSeconds: 1 },
         });
-        await untilReported(refused.arrivedAt, 1);
+        machine.advanceOwnerClock(1_000);
         const held = heldInTurn(published, publication.matches);
         machine.serve(held.answer);
         onTestFinished(held.releaseAll);
@@ -154,6 +153,7 @@ test(
           200, 200, 200, 200,
         ]);
       },
+      { controlledOwnerClock: true },
     );
   },
   realProcessMs,

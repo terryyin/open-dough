@@ -11,7 +11,12 @@ import {
   EndpointBinding,
   standingRecord,
 } from "../../../Distribution/src/skills/dough-execute-plan/scripts/github-request-owner-endpoint.mjs";
-import { endFakeGh, fakeGhEnv, installFakeGh } from "./fakeGh.ts";
+import {
+  endFakeGh,
+  fakeGhEnv,
+  installFakeGh,
+  type FakeGhTransport,
+} from "./fakeGh.ts";
 import type { FakeGitHub } from "./fakeGitHub.ts";
 import { endGroup, spawnGroupLeader } from "./processGroup.ts";
 import { waitUntil } from "./waitUntil.ts";
@@ -93,8 +98,9 @@ async function startOwner(
   folder: string,
   lifetime: Lifetime,
   github: FakeGitHub,
+  transport: FakeGhTransport,
 ) {
-  const gh = installFakeGh(folder);
+  const gh = installFakeGh(folder, { transport });
   lifetime.defer(() => endFakeGh(gh));
   const env = { ...process.env, ...fakeGhEnv(gh, github.url) };
   // The production owner starts without NODE_OPTIONS; its preload is the
@@ -148,8 +154,13 @@ async function startOwner(
   };
 }
 
-// The clock-controlled owner alone, asking `github`: a page journey binds its
-// own dashboard to it through `wiring` (./ownerClockTest.ts).
-export async function requestOwnerWithClock(github: FakeGitHub) {
-  return closable((folder, lifetime) => startOwner(folder, lifetime, github));
+// Starts one clock-controlled owner. Consumers can connect through `wiring`
+// or use its exact synthetic `gh` environment.
+export function requestOwnerWithClock(
+  github: FakeGitHub,
+  transport: FakeGhTransport = "in-process",
+) {
+  return closable((folder, lifetime) =>
+    startOwner(folder, lifetime, github, transport),
+  );
 }

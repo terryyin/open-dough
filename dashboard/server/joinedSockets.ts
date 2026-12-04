@@ -33,7 +33,7 @@ export class JoinedSockets {
       readonly isTracked: () => boolean;
       readonly writeInput: (data: string) => void;
       readonly resize: (cols: number, rows: number) => void;
-      readonly onDropped: (remaining: number) => void;
+      readonly onDropped: () => void;
     },
   ) {
     this.admitted = client.admitted;
@@ -151,7 +151,7 @@ export class JoinedSockets {
     const index = this.sockets.indexOf(socket);
     if (index < 0) return;
     this.sockets.splice(index, 1);
-    this.client.onDropped(this.sockets.length);
+    this.client.onDropped();
   }
 
   private closeSocket(socket: LiveSocket): void {

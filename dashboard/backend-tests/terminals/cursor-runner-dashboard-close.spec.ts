@@ -6,7 +6,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { readCursorRunnerAddress } from "../../server/hosts/cursor/runnerPaths.ts";
+import { readCursorRunnerSessions } from "../../server/hosts/cursor/runnerClient.ts";
+import { cursorHeldLabel } from "../../src/cursorHeldLabel.ts";
 import {
   composeSession,
   lastAttachEnded,
@@ -29,7 +30,7 @@ import {
   startDashboardServer,
 } from "../../test-support/support/dashboardServer.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
-import { stayedUp } from "../../test-support/support/keptCursorTurn.ts";
+import { processRunning } from "../../test-support/support/processGroup.ts";
 
 let machine: CursorDashboardMachine | undefined;
 
@@ -42,14 +43,22 @@ test("the runner keeps a detached follow-up prompt while the dashboard is down",
   const cursor = installFakeCursor({ screen: "working", becomeReady: true });
   machine = cursorDashboardMachine(cursor);
   const server = await machine.startDashboard();
-  const { pid } = await launchedCursorClient(server, cursor);
+  const { pid, sessionId } = await launchedCursorClient(server, cursor);
 
   await server.close();
-  await stayedUp(cursor, pid, 400);
-  expect(cursor.signals(pid)).not.toContain("SIGHUP");
   cursor.showReady();
-  await stayedUp(cursor, pid, 500);
-  expect(readCursorRunnerAddress(server.home)).toBeDefined();
+  await expect
+    .poll(async () => {
+      const held = await readCursorRunnerSessions(server.home);
+      if (held.kind === "running")
+        return held.sessions.find(
+          ({ session }) => session.sessionId === sessionId,
+        )?.label;
+      return held.kind;
+    })
+    .toBe(cursorHeldLabel.followUp);
+  expect(processRunning(pid)).toBe(true);
+  expect(cursor.signals(pid)).not.toContain("SIGHUP");
 }, 60_000);
 
 test("dashboard close hangs up Claude Code and Codex and leaves the Cursor client", async () => {
@@ -89,9 +98,10 @@ test("dashboard close hangs up Claude Code and Codex and leaves the Cursor clien
   const codexPid = codexAttaches(server.codex)[0]?.pid ?? 0;
 
   await server.close();
-  await stayedUp(cursor, cursorPid, 500);
   expect(await lastAttachEnded(server)).toBe("SIGHUP");
   await expect
     .poll(() => codexEndOnceGone(server.codex, codexPid), { timeout: 5_000 })
     .toBe("SIGHUP");
+  expect(processRunning(cursorPid)).toBe(true);
+  expect(cursor.signals(cursorPid)).not.toContain("SIGHUP");
 }, 60_000);

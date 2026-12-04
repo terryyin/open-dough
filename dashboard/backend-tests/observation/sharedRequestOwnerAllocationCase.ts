@@ -16,12 +16,13 @@ export type AllocationDashboards = {
 
 export async function onOneAllocationOwner(
   run: (dashboards: AllocationDashboards) => Promise<void>,
+  { controlledOwnerClock = false } = {},
 ) {
   const publication = await publishedAllocationTurns();
   onTestFinished(publication.cleanup);
   const admission = trackOwnerAdmissions(publication.allocations);
   onTestFinished(admission.close);
-  const machine = await dashboardsOnOneOwner("separate process");
+  const machine = await dashboardsOnOneOwner(controlledOwnerClock);
   try {
     const published = withWorkflow(publication.published);
     machine.serve(published);

@@ -35,8 +35,7 @@ export const cursorRunnerKeepRequest = z.object({
   // Recovery: type only on the idle composer, not a working paint that still
   // shows the follow-up line. Launch omits this and uses the broader ready.
   idleComposer: z.boolean().optional(),
-  // The page opens a terminal for this launch. The follow-up prompt keeps
-  // that process.
+  // Older dashboard and runner builds exchange this handoff flag.
   handoff: z.boolean().optional(),
 });
 

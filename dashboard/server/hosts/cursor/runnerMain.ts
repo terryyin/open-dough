@@ -169,7 +169,7 @@ async function answer(
   }
   if (url.pathname === "/release-handoffs") {
     await readJson(req).catch(() => undefined);
-    attachments.releaseHandoffs();
+    // Keep the reply for dashboards that release a legacy handoff.
     sendJson(res, 200, { kind: "kept" });
     return;
   }

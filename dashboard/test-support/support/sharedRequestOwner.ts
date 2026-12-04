@@ -1,7 +1,5 @@
-// Two dashboards and a CI diagnostic process share one machine, synthetic
-// `gh`, fake GitHub and request owner. The first dashboard follows the
-// fixture default unless its proof needs a live server. The second uses a
-// live process so it can serve the machine alongside a mount.
+// Two live dashboards and a CI diagnostic process share one machine,
+// synthetic `gh`, fake GitHub and a single GitHub request owner.
 
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -22,6 +20,7 @@ import {
   type RepositoryAnswerer,
 } from "./fakeGitHub.ts";
 import { keepingOrigin } from "./publishedRepository.ts";
+import { requestOwnerWithClock } from "./listingReuseWithOwnerClock.ts";
 import { refusedMarker } from "./sharedReads.ts";
 
 const diagnosticEntry = fileURLToPath(
@@ -58,21 +57,23 @@ export type CiRead = {
   readonly stderr: string;
 };
 
-export async function dashboardsOnOneOwner(firstServerLiveReason?: string) {
+export async function dashboardsOnOneOwner(controlledOwnerClock: boolean) {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-one-owner-"));
   const github = await startFakeGitHub();
-  const gh = installFakeGh(machine);
-  const start = (liveServer?: string) =>
+  const owner = controlledOwnerClock
+    ? await requestOwnerWithClock(github)
+    : undefined;
+  const gh = owner?.gh ?? installFakeGh(machine);
+  const start = () =>
     startDashboardServer({
       ...developmentBoundary,
-      liveServer,
       github,
       machine,
       pathPrefix: [gh.binDir],
       requestOwnerRoot: gh.requestOwnerRoot,
     });
-  const first = await start(firstServerLiveReason);
-  const second = await start("separate process");
+  const first = await start();
+  const second = await start();
   const open = new Set<DashboardServer>([first, second]);
   const close = async (server: DashboardServer) => {
     if (open.delete(server)) await server.close();
@@ -82,6 +83,11 @@ export async function dashboardsOnOneOwner(firstServerLiveReason?: string) {
     gh,
     first,
     second,
+    advanceOwnerClock(milliseconds: number) {
+      if (owner === undefined)
+        throw new Error("These dashboards share an owner on the system clock.");
+      owner.advanceOwnerClock(milliseconds);
+    },
     serve: (answerer: RepositoryAnswerer) => {
       github.serve(everyRepository, answerer);
     },
@@ -118,7 +124,8 @@ export async function dashboardsOnOneOwner(firstServerLiveReason?: string) {
     close,
     async closeAll() {
       for (const server of [...open]) await close(server);
-      await endFakeGh(gh);
+      if (owner === undefined) await endFakeGh(gh);
+      else await owner.close();
       await github.close();
       rmSync(machine, { recursive: true, force: true });
     },

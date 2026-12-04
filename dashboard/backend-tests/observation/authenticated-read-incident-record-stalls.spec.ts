@@ -1,87 +1,80 @@
-// How sparsely a dashboard process records its own stalls in this user's
-// incident record (../../server/eventLoopWatch.ts): within one window the
-// first three are written as they are read, and the rest are folded into one
-// entry written when the window ends or the process closes, so a sustained
-// stall cannot flood the record. One stall read by the next diagnostics
-// read: ./authenticated-read-incident-record-lifecycle.spec.ts.
+// A separate lifecycle case proves the real Node sampler observes a stall.
+// Here the sampler reads controlled durations from a native histogram
+// while the real lifecycle writes the incident record.
 
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { expect, test } from "vitest";
-import { rawRequest } from "../../test-support/support/rawHttp.ts";
-import {
-  incidentEntries,
-  inspect,
-  developmentBoundary,
-  startDashboardServer,
-  type RecordedStall,
-} from "../../test-support/support/readDiagnostics.ts";
+import { createHistogram } from "node:perf_hooks";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type {
+  IncidentEntry,
+  StallIncident,
+} from "../../server/incidentEntry.ts";
+import { incidentLines } from "../../server/incidentRecordFiles.ts";
+import { diagnosticsForSource } from "../../server/readDiagnostics.ts";
+import { withIncidentLifecycle } from "./incidentLifecycleCase.ts";
 
-test("stalls past the third in one window are folded into one entry, with the longest delay, their count, and the first one's time, written on close", async () => {
-  const machine = mkdtempSync(path.join(tmpdir(), "dough-incident-folds-"));
-  try {
-    // A window no loaded machine ends between the blocks.
-    const server = await startDashboardServer({
-      ...developmentBoundary,
-      liveServer: "separate process",
-      machine,
-      extraEnv: {
-        DOUGH_TEST_EVENT_LOOP_BLOCK: "allow",
-        DOUGH_STALL_WINDOW_MS: String(600_000),
-      },
+const monitor = vi.hoisted(() =>
+  vi.fn<typeof import("node:perf_hooks").monitorEventLoopDelay>(),
+);
+vi.mock("node:perf_hooks", async (original) => ({
+  ...(await original<typeof import("node:perf_hooks")>()),
+  monitorEventLoopDelay: monitor,
+}));
+
+test("stalls past the third in one window are folded into one entry with their longest delay, count, and first start on close", async () => {
+  const source = makeMe.aPublishedSource.openDough.please();
+  const histogram = createHistogram({ figures: 4 });
+  let resolutionMs = 10;
+  monitor.mockImplementation(({ resolution = 10 } = {}) => {
+    resolutionMs = resolution;
+    return Object.assign(histogram, {
+      enable: () => true,
+      disable: () => true,
+      [Symbol.dispose]: () => undefined,
     });
-    const blocks: { from: number; until: number }[] = [];
-    try {
-      for (const ms of [800, 800, 800, 800, 1_500]) {
-        const blocked = await rawRequest({
-          url: `${server.baseURL}/__test/event-loop-block?ms=${String(ms)}`,
-          method: "POST",
-        });
-        expect(blocked.status).toBe(200);
-        const times = JSON.parse(blocked.body) as {
-          blockedFrom: string;
-          blockedUntil: string;
-        };
-        blocks.push({
-          from: Date.parse(times.blockedFrom),
-          until: Date.parse(times.blockedUntil),
-        });
-        // A diagnostics read samples the delay at once, so each block is a
-        // stall of its own, never merged with the next.
-        expect((await inspect(server)).status).toBe(200);
-      }
-      // The folded stalls are not written before their window ends.
-      const before = (await inspect(server)).record.stalls;
-      expect(before).toHaveLength(3);
-      for (const stall of before) expect(stall.stalls).toBe(1);
-    } finally {
-      await server.close();
+  });
+  vi.useFakeTimers({ toFake: ["Date"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+    monitor.mockReset();
+  });
+  const start = Date.parse("2026-11-02T10:00:00Z");
+  vi.setSystemTime(start);
+  const readings = [600, 700, 800, 900, 1_500].map((delay, index) => {
+    const began = start + index * 2_000;
+    return {
+      delay,
+      at: new Date(began).toISOString(),
+      sampledAt: began + delay,
+    };
+  });
+
+  await withIncidentLifecycle(async (close) => {
+    for (const { sampledAt, delay } of readings) {
+      vi.setSystemTime(sampledAt);
+      histogram.record((resolutionMs + delay) * 1_000_000);
+      await diagnosticsForSource(source.id);
     }
 
-    const written = incidentEntries(machine).filter(
-      (entry): entry is RecordedStall => entry.kind === "stall",
-    );
-    // A loaded machine may add stalls of its own; each is counted too.
-    expect(written).toHaveLength(4);
-    const [first, second, third, folded] = written;
-    for (const stall of [first, second, third]) expect(stall?.stalls).toBe(1);
-    expect(folded?.stalls).toBeGreaterThanOrEqual(2);
-    expect(
-      written.reduce((total, stall) => total + stall.stalls, 0),
-    ).toBeGreaterThanOrEqual(blocks.length);
-    // The longest delay folded: the last block's.
-    expect(folded?.delayMs).toBeGreaterThanOrEqual(1_400);
-    const [, , , fourth, last] = blocks;
-    // The first folded stall's time, no later than the fourth block, not the
-    // longest one's.
-    const foldedAt = Date.parse(folded?.at ?? "");
-    expect(foldedAt).toBeGreaterThanOrEqual(Date.parse(third?.at ?? ""));
-    expect(foldedAt).toBeLessThanOrEqual(fourth?.until ?? 0);
-    expect(foldedAt).toBeLessThan((last?.from ?? 0) - 250);
+    const { record } = await diagnosticsForSource(source.id);
+    expect(record.stalls.map(({ at, stalls }) => [at, stalls])).toEqual([
+      [readings[2]?.at, 1],
+      [readings[1]?.at, 1],
+      [readings[0]?.at, 1],
+    ]);
+    await close();
+
+    const persisted = (await incidentLines())
+      .map((line) => JSON.parse(line) as IncidentEntry)
+      .filter((entry): entry is StallIncident => entry.kind === "stall");
+    expect(persisted).toHaveLength(4);
+    const folded = persisted.at(-1);
+    expect(folded).toMatchObject({
+      at: readings[3]?.at,
+      delayMs: 1_500,
+      stalls: 2,
+    });
     expect(folded?.loadAverage).toHaveLength(3);
     expect(folded?.revision).toMatch(/^[0-9a-f]{40}$/);
-  } finally {
-    rmSync(machine, { recursive: true, force: true });
-  }
-}, 30_000);
+  });
+});

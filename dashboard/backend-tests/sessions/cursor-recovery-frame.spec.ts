@@ -27,7 +27,6 @@ function recoveryInstruction(text = "Continue the recorded session.") {
         observed.typed.push(data);
         return true;
       },
-      holdReleased: () => {},
     },
   );
   return { instruction, observed };

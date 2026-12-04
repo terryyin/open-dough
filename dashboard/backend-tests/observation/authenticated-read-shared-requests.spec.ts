@@ -16,7 +16,6 @@ import {
   httpErrorAnswer,
   rateLimitedAnswer,
 } from "../../test-support/originAnswers.ts";
-import { untilReported } from "../../test-support/support/directedWait.ts";
 import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
 import { holdingAnswer } from "../../test-support/support/heldGitHubAnswer.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
@@ -45,7 +44,10 @@ let fixture: Awaited<ReturnType<typeof sharedAllocationsPublished>>;
 beforeEach(async () => {
   fixture = await sharedAllocationsPublished();
   onTestFinished(fixture.cleanup);
-  boundary = await startInProcessAuthenticatedRead({ ghTransport: "cli" });
+  boundary = await startInProcessAuthenticatedRead({
+    ghTransport: "cli",
+    controlledOwnerClock: true,
+  });
   server = {
     baseURL: boundary.origin,
     origin: boundary.origin,
@@ -212,7 +214,6 @@ test("two readers of the same account both get the wait GitHub directed, and the
     [shared.query, shared.query],
     1,
   );
-  const answeredAt = Date.now();
   expect(whileHeld).toEqual(["commit"]);
   const waited = {
     error: `GitHub limited the rate of the local GitHub CLI's requests (HTTP 429) while reading ${readingAdditionAt(shared.path, revision)}. GitHub asked to wait 2 seconds before asking again.`,
@@ -221,7 +222,7 @@ test("two readers of the same account both get the wait GitHub directed, and the
   expect(statuses(answers)).toEqual([502, 502]);
   expect(answers.map(bodyOf)).toEqual([waited, waited]);
 
-  await untilReported(answeredAt, waited.retryAfterSeconds);
+  boundary.advanceOwnerClock(waited.retryAfterSeconds * 1_000);
   const next = await readAt(server, shared.query);
   expect(next.status).toBe(200);
   expect(bodyOf(next)).toEqual(shared.answer);
