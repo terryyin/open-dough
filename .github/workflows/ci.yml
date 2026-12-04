@@ -154,7 +154,7 @@ jobs:
         2: e2e/sessions/agent-* e2e/stories/**
         3: e2e/intent/** e2e/runtime/**
         4: e2e/observation/** e2e/terminals/**
-        5: e2e/review/** e2e/launches/responsive-*
+        5: e2e/review/** e2e/launches/responsive-* e2e/sessions/cursor-*
   dashboard-frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
