@@ -260,6 +260,21 @@ The HTTP and mounted refresh overhead is unmeasured; `ls-remote` took 711 ms
 in slice 5. A lookup now finishes every identity before a reader fails for
 an unavailable one.
 
+## Execution complete
+
+Product advice: the cards read now answers 170 cards in about 13 s at
+current trunk (cold replay, load 2) and 17 s at load 8–10, about twice inside
+the 30-second limit. Cost still grows with Done identities, chiefly 170
+`log -1 --diff-filter=A` lookups and about 1,076 `cat-file` reads. Time the
+deployed same-origin GET once after deployment; queue a headroom story (one
+bulk Done-addition read at the pin) only if that margin is under about 2×.
+Rename detection in the profile read needs no change: `.planning/agents`
+history has no renames and the output is identical without it. Correction
+[SEED-457#correct-stalled-cards-reads-and-history-reader-seams](../../seeds/SEED-457-dashboard-traffic-follow-ups.md#correct-stalled-cards-reads-and-history-reader-seams)
+([plan 977](../977-correct-stalled-cards-reads-and-history-reader-seams/PLAN.md))
+bounds the page's cards read, which slice 1 left able to stall without a cue,
+and removes the test-only history and lookup seams.
+
 ## Story obligations
 
 ### G1. Cue scope across a project change

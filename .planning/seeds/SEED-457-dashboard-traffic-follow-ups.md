@@ -69,6 +69,32 @@ unavailable and keeps any cards it already confirmed.
 - A project with no candidates returns a successful empty card set without
   verifying its trunk or walking story history.
 
+<a id="correct-stalled-cards-reads-and-history-reader-seams"></a>
+
+### Correct stalled cards reads and history reader seams
+
+**Identity:** SEED-457#correct-stalled-cards-reads-and-history-reader-seams
+
+#### Goal
+
+A developer using Recently done sees the follow-up failure cue and a fresh
+read when a cards read stalls, instead of stale cards with no cue. Maintainers
+of the dashboard history reader change profile-path reads and shared
+completion lookups through one public member and the mounted refresh's own
+typed lookups, without test-only seams or a growing test fake.
+
+#### Scope
+
+- A cards read still unanswered at the existing 30-second read limit counts
+  as a failed read; the next polling tick reads again.
+- The mounted refresh owns its shared completion lookups; the module-level
+  registry and its optional injection go, with the shared-lookup spec's
+  repeated departure check.
+- The published story history exposes one profile-path member, and the
+  in-memory history fake shrinks to match.
+
+Plan: [Correct stalled cards reads and history reader seams](../slice-plans/977-correct-stalled-cards-reads-and-history-reader-seams/PLAN.md)
+
 <a id="prove-follow-up-order-when-a-change-overlaps-the-opening-read"></a>
 
 ### Prove follow-up order when a change overlaps the opening read
