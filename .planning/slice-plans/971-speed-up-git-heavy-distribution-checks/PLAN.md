@@ -82,7 +82,7 @@ observed during that slice by a scratch disable of each branch.
 
 ### 1. Decide baseline reuse directly in Node
 Type: Structure
-Status: planned
+Status: done
 
 Add `Distribution/evaluation/tests/native-guidance-checks/native-comparison-baseline-applicability.test.mjs`.
 Each case writes a small saved baseline and input manifest into a temporary
@@ -201,6 +201,16 @@ Proof: the recorded table, citing the CI run IDs.
   to the sibling single-job story.
 - Keep the reused path in real pairs: its reassessment needs the copied
   source tree.
+
+## Learnings
+
+- Slice 1: `native-comparison-baseline-applicability.test.mjs` covers every
+  listed reason; each of 14 scratch branch disables failed its case. The
+  match branch runs without a real pair: a temporary tree with a stub
+  `assess.bash`, empty `case.bash` and `native-observation.sh` lets
+  `assessBaseline` reassess. The `derivedReaders` exemption stays uncovered
+  (outside this slice's list). `scripts/test.sh` is not executable; invoke it
+  as `bash scripts/test.sh`.
 
 ## Concern evidence
 
