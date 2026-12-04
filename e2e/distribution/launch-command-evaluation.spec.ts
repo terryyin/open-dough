@@ -10,9 +10,12 @@ import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts
 
 const exec = promisify(execFile);
 
-async function runHistoricalObserver(environment: "ordinary" | "sandbox") {
-  // One historical state took 32 seconds through the native check.
-  // Each case installs once and runs both historical states.
+async function runHistoricalObserver(
+  environment: "ordinary" | "sandbox",
+  turns: "1" | "2" | "1 2",
+) {
+  // CI took up to 120 seconds to install and run both historical states;
+  // each ordinary case installs once and runs one state.
   test.setTimeout(120_000);
   const testInfo = test.info();
   const { stdout } = await exec(
@@ -21,6 +24,7 @@ async function runHistoricalObserver(environment: "ordinary" | "sandbox") {
       path.join(import.meta.dirname, "launch-command-evaluation.bash"),
       testInfo.outputPath("historical"),
       environment,
+      turns,
     ],
     { cwd: repoRoot },
   );
@@ -81,16 +85,22 @@ async function expectProtectiveReference(observations: string) {
 // Run the two historical comparisons one at a time on macOS.
 test.describe.configure({ mode: "default" });
 
-test("the launch-command evaluation distinguishes the five-argument failure from the protective reference", async () => {
+test("the launch-command evaluation reports the starting five-argument failure", async () => {
   const observations =
-    await test.step("When the pinned evaluator observes the workspace before and after the protective edit", () =>
-      runHistoricalObserver("ordinary"));
+    await test.step("When the pinned evaluator observes the workspace before the protective edit", () =>
+      runHistoricalObserver("ordinary", "1"));
   await test.step("Then the backend passes on the unchanged source", () =>
     expectStartingBackend(observations));
   await test.step(
     "And the browser reports the starting five-argument failure",
     expectStartingBrowserFailure,
   );
+});
+
+test("the launch-command evaluation passes both suites with the protective reference", async () => {
+  const observations =
+    await test.step("When the pinned evaluator observes the workspace after the protective edit", () =>
+      runHistoricalObserver("ordinary", "2"));
   await test.step("Then both suites pass with the protective reference", () =>
     expectProtectiveReference(observations));
 });
@@ -99,7 +109,7 @@ if (process.platform === "darwin") {
   test("the macOS participant sandbox preserves the starting and protective launch-command outcomes", async () => {
     const observations =
       await test.step("When the pinned evaluator observes both states inside the macOS participant sandbox", () =>
-        runHistoricalObserver("sandbox"));
+        runHistoricalObserver("sandbox", "1 2"));
     await test.step("Then the backend passes on the unchanged source", () =>
       expectStartingBackend(observations));
     await test.step(

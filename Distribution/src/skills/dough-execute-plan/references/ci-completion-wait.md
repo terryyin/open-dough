@@ -82,6 +82,13 @@ distinct from shutdown facts:
   never that the accepted revision passed. This evidence requires no routine
   success recap. Keep the accepted SHA as the publication receipt for any
   closure, rebase or merge.
+- `effectiveEvidence.source: "excluded_closure_parent"` is that success for a
+  Trunk Mode final closure whose every changed path (`exclusion`) the published
+  workflow's push trigger excludes, so CI started no run for it: the selected
+  workflow's current successful push attempt at its direct parent (`parent`:
+  SHA, run, attempt, URL) stands in, and `exact` keeps the closure's own
+  undiscovered state. Report it as "<accepted SHA> published; CI skipped it,
+  parent validated at <parent SHA>", never that the closure passed.
 - `verdict: "failure"` with `shutdown.status: "retained"` ends the wait without
   waiving the failure and keeps the observer available for diagnosis and
   authorized repair. Return to failure handling; do not claim completion or run

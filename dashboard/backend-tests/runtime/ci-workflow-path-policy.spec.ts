@@ -1,11 +1,11 @@
-// The narrow published push policy reader behind production qualification
-// (../../server/productionQualification.mjs).
+// The narrow published push policy reader shared by the execute-plan payload
+// and production qualification (../../server/productionQualification.mjs).
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   isPathIgnored,
   readCiPushPathsIgnore,
-} from "../../server/ciWorkflowPathPolicy.mjs";
+} from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-workflow-path-policy.mjs";
 
 const acceptedWorkflow = [
   "name: CI",

@@ -1,7 +1,7 @@
 // Narrow, dependency-free reader for a GitHub Actions workflow's
-// `paths-ignore` triggers, and the one rule for which paths they ignore. Used
-// by `productionQualification.mjs` to decide whether a published change range
-// warrants a production build.
+// `paths-ignore` triggers, and the one rule for which paths they ignore.
+// Callers read a published workflow with it to decide whether a change range
+// lies wholly within the paths its push trigger excludes.
 //
 // Deliberately narrow: only the literal-list `paths-ignore` form under
 // `push`/`pull_request` is supported, and only patterns of the exact shape

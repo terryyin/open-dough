@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Speed up Git-heavy Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#speed-up-git-heavy-distribution-checks) — SEED-464#speed-up-git-heavy-distribution-checks ([plan](slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md))
 - [Show Intent proof for Cucumber scenarios](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios) — SEED-463#show-intent-proof-for-cucumber-scenarios ([plan](slice-plans/973-show-intent-proof-for-cucumber-scenarios/PLAN.md))
-- [Finish wrap-up when CI skips a bookkeeping-only commit](seeds/SEED-466-finish-wrap-up-after-ci-skips-bookkeeping.md#finish-wrap-up-after-ci-skips-bookkeeping) — SEED-466#finish-wrap-up-after-ci-skips-bookkeeping ([plan](slice-plans/974-finish-wrap-up-after-ci-skips-bookkeeping/PLAN.md))
 
 ## Backlog list
 

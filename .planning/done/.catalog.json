@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-466_finish-wrap-up-after-ci-skips-bookkeeping.json",
+      "identity": "SEED-466#finish-wrap-up-after-ci-skips-bookkeeping",
+      "completedAt": "2026-12-04T08:27:44.860Z",
+      "blob": "2837b8a79204db9eb332532c3be8177026462ea8"
+    },
+    {
       "fileName": "SEED-464_run-distribution-tests-without-playwright-or-chromium.json",
       "identity": "SEED-464#run-distribution-tests-without-playwright-or-chromium",
       "completedAt": "2026-12-04T07:21:16.863Z",
