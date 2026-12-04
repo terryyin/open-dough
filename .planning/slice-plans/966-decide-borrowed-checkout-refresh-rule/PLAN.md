@@ -56,7 +56,7 @@ it.
 
 ### 1. Refresh a borrowed default checkout at claim closure
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an admitted no-change closure runs with `--default-checkout`
 naming the borrowed default checkout, through a symlink alias as today. The
@@ -85,6 +85,12 @@ no matches. Follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
 Hosted CI runs the e2e `admitted-session-completion.spec.ts` journey, which
 passes no default checkout and is unaffected.
+
+Accepted proof: with the rule still present, the changed spec failed on the
+HEAD assertion (borrowed HEAD stayed at the claim, behind `origin/main`).
+After removal, the literal focused command passed (2 files, 5 tests). The
+named searches found no matches. The refactor pass was skipped: the change
+removes the rule's only consumer, and its other edits sit in the subject spec.
 
 ## Current decisions
 

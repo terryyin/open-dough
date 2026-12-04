@@ -40,7 +40,6 @@ import {
 import { runFinishCommand } from "./trunk-closure-command.mjs";
 import {
   adoptAdmittedSession,
-  admittedRefreshCheckout,
   closeAdmittedSession,
 } from "./trunk-closure-admitted-session.mjs";
 import { clearFirstLandingExpectationForContext } from "../../dough-execute-plan/scripts/first-landing-expectation.mjs";
@@ -204,7 +203,7 @@ export async function finishTrunkClosure({
     closeAdmittedSession(workspace, borrowed);
   // After the record stage, so a published record reaches the checkout too.
   const refresh = await refreshDefaultCheckout({
-    checkout: admittedRefreshCheckout(defaultCheckout, borrowed),
+    checkout: defaultCheckout,
     remote,
     integrationBranch: targetBranchName(targetRef),
   });

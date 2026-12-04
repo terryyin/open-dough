@@ -125,8 +125,8 @@ to the accepted before-cleanup revision without rewriting local work; for a
 no-change conclusion that is `admission.publishedSha`. Complete the story and
 commit the final closure, then run `finish` there with `--identity` and
 `--admitted-launch-context` naming that `landing-context.json`. It carries the
-accepted session evidence into the claim checkout, retires it, and leaves the
-borrowed checkout as it is. Keep the reporting directory for a retry.
+accepted session evidence into the claim checkout and retires it. Keep the
+reporting directory for a retry.
 
 ## Complete current-branch closure
 
