@@ -19,6 +19,14 @@ export type RevisionParents = {
 };
 
 export type PublishedStoryHistory = PublishedProfileHistory & {
+  // Profile paths at `head` mentioning `identity`: a history built at a pin,
+  // the verified full trunk ID of a multi-story read, answers every head
+  // through that pin's one profile read; otherwise the head's own query.
+  readonly storyProfilePaths: (
+    head: string,
+    directory: string,
+    identity: string,
+  ) => Promise<readonly string[]>;
   readonly authoredAt: (
     head: string,
     email: string,
@@ -49,7 +57,10 @@ function rows(stdout: string): RevisionParents[] {
     });
 }
 
-export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
+export function publishedStoryHistory(
+  call: GitCall,
+  pin?: string,
+): PublishedStoryHistory {
   // Only immutable object queries belong to this recovery's reuse. Include
   // stdin: identical cat-file argv can ask for entirely different objects.
   const reads = new Map<string, Promise<GitOutput>>();
@@ -113,14 +124,19 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     ancestry.set(key, pending);
     return pending;
   };
+  const profiles = publishedProfileHistory({
+    read: readAt,
+    graphAt,
+    complete,
+    orderedAt: (head) => history.orderedAt(head),
+    isAncestor: (...pair) => history.isAncestor(...pair),
+  });
   const history: PublishedStoryHistory = {
-    ...publishedProfileHistory({
-      read: readAt,
-      graphAt,
-      complete,
-      orderedAt: (head) => history.orderedAt(head),
-      isAncestor: (...pair) => history.isAncestor(...pair),
-    }),
+    ...profiles,
+    storyProfilePaths: (head, directory, identity) =>
+      pin === undefined
+        ? profiles.matchingProfilePaths(head, directory, identity)
+        : profiles.profilePathsWithin(pin, head, directory, identity),
     async authoredAt(head, email) {
       return rows(
         (

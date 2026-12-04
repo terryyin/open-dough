@@ -3,6 +3,7 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { runGit, gitProblem, type GitCall } from "./gitRunner.ts";
 import { locallyReadableReviewTarget } from "./reviewRepositoryStorage.ts";
+import { publishedStoryHistory } from "./publishedStoryHistory.ts";
 import {
   storyCompletionEndpoints,
   type PublishedStoryEndpoints,
@@ -24,17 +25,14 @@ export async function publishedStoryEndpoints(
   signal: AbortSignal,
   namedCompletion?: string,
 ): Promise<PublishedStoryEndpoints> {
-  const call: GitCall = {
-    cwd: repository,
-    signal,
-    maxBuffer: 64 * 1024 * 1024,
-  };
-  const git = async (...args: string[]) =>
-    (await runGit(args, call)).stdout.trim();
+  const call = targetCall(repository, signal);
   try {
-    const published = await git("rev-parse", "--verify", `${target}^{commit}`);
+    const published = await fullRevision(target, call);
     if (namedCompletion !== undefined)
-      await git("merge-base", "--is-ancestor", namedCompletion, published);
+      await runGit(
+        ["merge-base", "--is-ancestor", namedCompletion, published],
+        call,
+      );
     return await storyCompletionEndpoints(
       source,
       identity,
@@ -46,6 +44,40 @@ export async function publishedStoryEndpoints(
     if (signal.aborted) throw error;
     return unavailable(error);
   }
+}
+
+// Many stories at one published target: the target resolves once to its full
+// trunk ID, whose single profile read and immutable Git reads serve every
+// story's completion lookup. A failed resolution answers each story as
+// unavailable.
+export function publishedStoriesReader(
+  source: PublishedSource,
+  { repository, published: target }: PublishedTarget,
+  signal: AbortSignal,
+  env?: GitCall["env"],
+): (identity: string) => Promise<PublishedStoryEndpoints> {
+  const call = targetCall(repository, signal, env);
+  const pinned = fullRevision(target, call).then((pin) => ({
+    pin,
+    history: publishedStoryHistory(call, pin),
+  }));
+  pinned.catch(() => undefined);
+  return async (identity) => {
+    try {
+      const { pin, history } = await pinned;
+      return await storyCompletionEndpoints(
+        source,
+        identity,
+        pin,
+        call,
+        undefined,
+        history,
+      );
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return unavailable(error);
+    }
+  };
 }
 
 // Where the published target is read, and the revision that names it there.
@@ -75,6 +107,23 @@ export async function lastSyncedTarget(
   );
   return { ...target, published: published ?? target.published };
 }
+
+const targetCall = (
+  repository: string,
+  signal: AbortSignal,
+  env?: GitCall["env"],
+): GitCall => ({
+  cwd: repository,
+  signal,
+  maxBuffer: 64 * 1024 * 1024,
+  ...(env === undefined ? {} : { env }),
+});
+
+// The full commit ID the published target names.
+const fullRevision = async (target: string, call: GitCall) =>
+  (
+    await runGit(["rev-parse", "--verify", `${target}^{commit}`], call)
+  ).stdout.trim();
 
 const unavailable = (error: unknown): PublishedStoryEndpoints => ({
   kind: "unavailable",

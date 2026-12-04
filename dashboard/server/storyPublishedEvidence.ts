@@ -34,7 +34,7 @@ export async function publishedStoryAgents(
   completion: string,
   history: PublishedStoryHistory,
 ): Promise<string[]> {
-  const files = await history.matchingProfilePaths(
+  const files = await history.storyProfilePaths(
     completion,
     story.profileDirectory,
     story.identity,

@@ -144,6 +144,11 @@ export function repositoryHistoryReads(description) {
         ...new Set(await matchingProfilePaths(head, directory, identity)),
       ];
     },
+    // Built at no pin: each head answers its own query.
+    async storyProfilePaths(head, directory, identity) {
+      const { matchingProfilePaths } = publishedStoryHistory;
+      return await matchingProfilePaths(head, directory, identity);
+    },
     async orderedAt(head) {
       return orderedAt(head);
     },

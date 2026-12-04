@@ -53,8 +53,8 @@ are outside this plan.
 | Consuming operation | Observation and result |
 | --- | --- |
 | Project card selection under the current read limit | On 3 December 2026 the deployed same-origin GET returned the abort 503 after 29.5–30.1 s on all measured builds. See plan 951, slices 1 and 4 at `2e246888d`. On 4 December, a cold process at `2f9dea3ac` invoked the real `readFollowUps` and `followUpAnswer` against a 135 MiB copy-on-write ledger snapshot and a private mirror of the machine's Review repository. It supplied the already verified Board pin `2f9dea3ac` at the refresh boundary and used Git without lazy fetching. Validation took 691 ms for 2,111 landings and 170 candidate identities. The 30-second abort reproduced at 30,003 ms even with verification supplied. The same read for an absent project returned `{cards: []}` in under 1 ms after validation with verification set to throw if called. |
-| Cost and proposed reuse in the large cards read | The serial trace completed 46 Done tree probes before abort. Git spent 11.051 s in 90 profile pickaxe commands, 9.396 s in 186 author walks and 1.527 s in 46 Done-addition lookups. Other Git commands together spent about 2.2 s. Sharing the history reader and using eight workers still timed out at 30,002 ms. One `git log --full-history --no-ext-diff --no-renames --format=%x00%H --unified=0 -p <pin> -- .planning/agents` read 5,432 revisions and 2.14 MB in 167 ms. A private replay sharing that profile history, limiting each earlier read to its reachable changes and using eight workers answered 170 cards in 21,377 ms, including 637 ms to read and validate the ledger. The unmodified resolver with a scratch 150-second deadline returned the same 170 cards at 118,770 ms. Both full serialized answers had SHA-256 `ffaee380dcd723e8600e1426c331f8a902d5b006556b0a2e48fab31ef9f2bcdc`. These timings measure one reader with the verified pin supplied. Slices 3 and 4 own the HTTP and Board opening budgets. |
-| Overlapping readers require shared work | On the same retained snapshot, two simultaneous calls to the optimized scratch resolver in one Node process independently walked the same pin and both aborted at 30,003–30,004 ms. At `2f9dea3ac`, `caffeinate -s -i npm run --silent test:dashboard:backend -- fake-gh-in-process.spec.ts published-story-history-semantics.spec.ts` passed all nine cases. The outstanding-read case joined two waiters to one held read, observed it survive the first departure, and saw the last departure abort it. The history cases exercised mutable refs, aborts and shallow history. Slice 4 reuses that wait contract around the published completion lookup and applies each reader's own ledger to the result. |
+| Cost and proposed reuse in the large cards read | The serial trace completed 46 Done tree probes before abort. Git spent 11.051 s in 90 profile pickaxe commands, 9.396 s in 186 author walks and 1.527 s in 46 Done-addition lookups. Other Git commands together spent about 2.2 s. Sharing the history reader and using eight workers still timed out at 30,002 ms. One `git log --full-history --no-ext-diff --no-renames --format=%x00%H --unified=0 -p <pin> -- .planning/agents` read 5,432 revisions and 2.14 MB in 167 ms. A private replay sharing that profile history, limiting each earlier read to its reachable changes and using eight workers answered 170 cards in 21,377 ms, including 637 ms to read and validate the ledger. The unmodified resolver with a scratch 150-second deadline returned the same 170 cards at 118,770 ms. Both full serialized answers had SHA-256 `ffaee380dcd723e8600e1426c331f8a902d5b006556b0a2e48fab31ef9f2bcdc`. These timings measure one reader with the verified pin supplied; slice 3 records that this result did not hold at current trunk. Slices 5 and 6 own the HTTP and Board opening budgets. |
+| Overlapping readers require shared work | On the same retained snapshot, two simultaneous calls to the optimized scratch resolver in one Node process independently walked the same pin and both aborted at 30,003–30,004 ms. At `2f9dea3ac`, `caffeinate -s -i npm run --silent test:dashboard:backend -- fake-gh-in-process.spec.ts published-story-history-semantics.spec.ts` passed all nine cases. The outstanding-read case joined two waiters to one held read, observed it survive the first departure, and saw the last departure abort it. The history cases exercised mutable refs, aborts and shallow history. Slice 6 reuses that wait contract around the published completion lookup and applies each reader's own ledger to the result. |
 | Preserved exact landing selection and stream admission | At `2f9dea3ac`, the focused backend command in Local verification ran its three follow-up read and stream specs with seven passing cases. The reader selects the completion at the verified pin, ignores a different revision for the same identity, supplies retained detail, and retries when Review cannot verify trunk. The stream sends revision and session notices during a held snapshot. The separate held-read update overlap remains owned by plan 954. |
 | Failure and recovery can be observed in Recently done | At `2f9dea3ac`, the two mounted browser specs in Local verification ran six passing cases. Their controlled GET rejection preserves a visible prior card today. Inspection from `readCards` through `ciFollowUpPage` to `RecentlyDone` shows the rejection handler discards that error and both EventSource opening and another polling tick can invalidate a pending GET. Slice 1 extends the same mounted trigger with a cue assertion and a GET that takes more than one tick while the stream opens without cards. |
 
@@ -123,33 +123,86 @@ keeps Git's rename detection, unlike the 167 ms premise command with
 `--no-renames`, so the replay must time it. Dropping rename detection would
 change renamed-profile matching and needs a decision.
 
-### 3. The complete project cards read answers within the read limit
+### 3. Project cards share one published history reader
 
-Type: Behavior
-Status: planned
+Type: Structure
+Status: done
 Estimate: 10–15 active minutes
 
-Behavior: an opening Recently done GET for the long ledger verifies trunk
-once, resolves every candidate through the shared profile history and
-completion reader, and returns the exact matching cards within 30 seconds.
-A project with zero candidates returns success before Git verification. A
-read that cannot resolve the needed history keeps the existing failure
-contract. Detail retains its exact revision lookup.
+Structure: the project cards entry verifies trunk once and resolves every
+candidate through `storyCompletionEndpoints` with one request-shared
+published history at the verified full-ID pin, using the slice 2 profile
+read and `mapPool` with eight workers. A project with zero candidates
+returns success before Git verification. A read that cannot resolve the
+needed history keeps the existing failure contract. Detail retains its exact
+revision lookup.
 
 Proof: exercise the backend owner's project cards entry with several Done
 identities and older retained revisions. Observe the selected cards, no Git
 verification for the candidate-free case, preserved bytes, and a failed
 answer when required published evidence is unreadable. Run the existing
-retained-detail and stream proofs. Time one cold same-origin GET from the
-isolated preview on this slice's revision with a copy of the current ledger
-and matching Review data. Compare exact cards with the unoptimized resolver
-on the same pin using a longer deadline only for that control. Record
-revision and fixture size, status, card count, elapsed time, and the split
-between verification and Git history. A failed deadline or different cards
-leaves the slice open. Slice 4 handles the observed contention on a Board
-opening between this GET and the stream lookup.
+retained-detail, stream and browser-to-cards proofs.
 
-### 4. Opening the Board shares the cards lookup with its stream
+Result: `publishedStoriesReader` in `storyPublishedEndpoints.ts` resolves the
+verified target once and shares `publishedStoryHistory(call, pin)`, whose
+`storyProfilePaths` uses the pin's profile read; histories without a pin keep
+`-G`. `landed-ci-follow-up-project-cards.spec.ts` observes the selected cards
+over older retained revisions, unchanged ledger bytes, an unreadable-history
+failure and a candidate-free answer with a refresh that throws on access.
+
+Reassessment (4 December 2026): at current trunk `a040dfaed` with 170
+candidates, a fresh ledger copy and load 12.6, the cold replay of this
+slice's reader aborted at 31,342 ms (ledger 1,330 ms). The fcdb333 control
+answered 170 cards in 283,842 ms at load 18.4. A 28 November Review pin with
+127 cards answered in 24,099 ms, identical to its control. The plan's 21 s
+premise therefore does not hold at current trunk. In that earlier trace,
+2,322 `merge-base --is-ancestor` processes took 43.3 s of cumulative Git
+time, `rev-list` 15.1 s and `cat-file` 15.0 s; `git ls-remote` verification
+took 677 ms. The developer chose to add speed-up slices before the timed
+answer, so the timing moved to slice 5.
+
+### 4. Answer published ancestry from shared reachable history
+
+Type: Structure
+Status: planned
+Estimate: 10–15 active minutes
+
+Structure: within one request-shared published history, answer ancestry
+questions for a head from that head's shared reachable set instead of one
+`merge-base --is-ancestor` process per pair. Keep the existing answers for
+shallow or unreadable history, mutable refs and failed reads, and keep
+callers' completion, claim and landing rules unchanged. If the replay in
+this slice still leaves the cards read near the limit, apply the same
+sharing to the next measured cost (author walks or profile blob reads)
+within this slice's time, or return the remaining cost for slice 5.
+
+Proof: in the published-story-history specs, compare shared ancestry
+answers with `git merge-base --is-ancestor` on real history, including
+merges, other-branch commits and a shallow graph. Run the slice 3 backend
+proofs. Rerun the slice 3 cold replay at current trunk and record the Git
+process split.
+
+### 5. The complete project cards read answers within the read limit
+
+Type: Behavior
+Status: planned
+Estimate: 10–15 active minutes
+
+Behavior: an opening Recently done GET for the long ledger returns the exact
+matching cards within 30 seconds at current trunk.
+
+Proof: time one cold same-origin GET from the isolated preview, or a cold
+replay of the real reader with verification timed separately, on this
+slice's revision with a copy of the current ledger and Review data fetched to
+current trunk from the local repository. Read-only `git ls-remote` against
+origin is allowed for verification. Compare exact cards with the fcdb333
+resolver on the same pin using a longer deadline only for that control.
+Record revision and fixture size, load, status, card count, elapsed time,
+and the split between verification and Git history. A failed deadline or
+different cards leaves the slice open. Slice 6 handles the observed
+contention on a Board opening between this GET and the stream lookup.
+
+### 6. Opening the Board shares the cards lookup with its stream
 
 Type: Behavior
 Status: planned
@@ -168,7 +221,7 @@ opted-in stream overlap. Observe one history lookup and verify that both
 callers can get their own answers, including a changed retained outcome
 with the same published identities. Exercise one waiter leaving with the
 other still waiting. Replay a cold normal Board opening against the isolated
-preview and large ledger used in slice 3. Record both answer times and
+preview and large ledger used in slice 5. Record both answer times and
 whether the visible Done story displays its card. A deadline hit or a
 different card set leaves this slice open.
 
@@ -204,5 +257,5 @@ measured overlap on Board opening. The former yields a usable GET and its
 exact-card proof. The latter owns the interim contention, shared
 cancellation, and the whole-opening proof. The failure cue has its own
 rendered proof loop, and the bulk Git read prepares the following
-single-request Behavior. The four slices use the same published evidence
+single-request Behavior. The six slices use the same published evidence
 rule. No slice-specific concern remains after the replay and proof mapping.

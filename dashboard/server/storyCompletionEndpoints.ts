@@ -2,7 +2,10 @@
 // project wrapper and validated retained captures share this complete owner;
 // claim validation stays part of recovery, including for a common Git directory.
 import path from "node:path";
-import { publishedStoryHistory } from "./publishedStoryHistory.ts";
+import {
+  publishedStoryHistory,
+  type PublishedStoryHistory,
+} from "./publishedStoryHistory.ts";
 import {
   doneRecordFileName,
   parseDoneRecordFile,
@@ -76,11 +79,11 @@ export async function storyCompletionEndpoints(
   at: string,
   call: GitCall,
   namedCompletion?: string,
+  history: PublishedStoryHistory = publishedStoryHistory(call),
 ): Promise<PublishedStoryEndpoints> {
   const git = async (...args: string[]) =>
     (await runGit(args, call)).stdout.trim();
   try {
-    const history = publishedStoryHistory(call);
     const fileName = doneRecordFileName(identity);
     const file = path.posix.join(doneRecordDirectoryOf(source), fileName);
     const listed = await git("ls-tree", "--name-only", at, "--", file);
