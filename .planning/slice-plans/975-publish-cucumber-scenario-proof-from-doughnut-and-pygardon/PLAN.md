@@ -134,7 +134,7 @@ returned all 9 tests to green. The change is confined to the subject spec.
 
 ### 3. Publish the tagged Open Dough collector
 Type: Behavior
-Status: planned
+Status: done
 
 After slices 1–2 are accepted on `main`, publish the next Open Dough patch
 with the collector and the corresponding CI setup guidance in the tagged
@@ -152,6 +152,16 @@ directory and run the smoke there. Verify that after the ordinary update
 both installed native roots omit the relocated guides and retain a usable
 collector. Complete the release workflow's payload and self-installation
 verification and reuse the verified tag on resume.
+
+Execution evidence: [`v0.3.121`](https://github.com/terryyin/open-dough/tree/v0.3.121)
+peels to `8adac201028d6e83558077c6a9500307723081f9` on `origin/main`.
+Release-source and self-installation checks passed. The tagged collector and
+its isolated nine-module copy both emitted and summarized line 7 as passed
+in 1,200 ms and line 11 as failed in 2,300 ms. The full release retained
+its host entry points under ADR 0005. The ordinary update in
+`17320565ec9dad58c63d56fb70b4c9d8f1f7d1f7` refreshed both native roots,
+removed their relocated setup guides, and passed payload comparison and
+collector checks. A repeat update reported current without writes.
 
 ### 4. Publish Doughnut's scenario outcomes and times
 Type: Behavior
