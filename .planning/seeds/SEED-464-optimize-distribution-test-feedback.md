@@ -28,6 +28,9 @@ as starting evidence. Establish a comparable baseline for each selected scope.
 ### Speed up Git-heavy Distribution checks
 
 **Identity:** SEED-464#speed-up-git-heavy-distribution-checks
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"a1337d5fb5714c6526f1c357ed79d1eb3abe4e95d4e42b08cfd7b9c8193ed203","plan":"ce96ebf7adff49deff675e17c3571a16eaf1bbf7090dc1cdaed5e0c6555588c3"}}
+```
 
 #### Goal
 
