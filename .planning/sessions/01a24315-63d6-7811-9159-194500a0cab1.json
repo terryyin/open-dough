@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "01a24315-63d6-7811-9159-194500a0cab1",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T22:23:47.769Z",
+  "story": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
+  "ranges": [
+    {
+      "base": "8583c1a9249484af260ebac42fa3daca5391a701",
+      "candidate": "e6c9fec988363d00b6604367b39557b74adcb5c5"
+    }
+  ]
+}
