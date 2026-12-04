@@ -23,47 +23,6 @@ largest group of summed file durations. Use the retained
 and [CI step timings](https://github.com/terryyin/open-dough/actions/runs/47230974916)
 as starting evidence. Establish a comparable baseline for each selected scope.
 
-<a id="speed-up-git-heavy-distribution-checks"></a>
-
-### Speed up Git-heavy Distribution checks
-
-**Identity:** SEED-464#speed-up-git-heavy-distribution-checks
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"a1337d5fb5714c6526f1c357ed79d1eb3abe4e95d4e42b08cfd7b9c8193ed203","plan":"ce96ebf7adff49deff675e17c3571a16eaf1bbf7090dc1cdaed5e0c6555588c3"}}
-```
-
-#### Goal
-
-Maintainers get measurably faster CI feedback from the slowest Git-heavy
-Distribution checks while retaining proof of distinct Git and product behavior.
-
-#### Scope
-
-- Start from CI timings and identify repeated repository, worktree,
-  installation, and history setup in the slowest Git-heavy families.
-  Review what each case protects. Remove overlapping cases when surviving
-  proof detects the same regression, then shrink the retained examples to
-  the fewest meaningful files, commits, refs, and records.
-- Apply the approaches measured in the
-  [backend optimization record](https://github.com/terryyin/open-dough/blob/56794aae0c51f37f81e9d37e2d22df5870d014d1/.planning/slice-plans/969-speed-up-dashboard-backend-tests/PLAN.md#learnings).
-  Exercise decisions directly over small prepared state when possible.
-  Keep representative real Git checks for behavior such as actual history,
-  ref updates, worktree isolation, and transport.
-- Evaluate reuse of immutable starting history or fixture data as a measured
-  experiment. Give mutating cases private writable state and keep reuse only
-  when repeat and parallel runs demonstrate independence and a timing gain.
-  Prefer the existing MakeMe convention where selected.
-
-#### Key examples
-
-- Baseline-comparison decision variants use the smallest sufficient saved
-  evidence. A distinct real-history example still catches a Git regression.
-- Two concurrent cases can start from the same immutable fixture and mutate
-  their own state. Neither case changes the other's refs, files, or results.
-- Comparable CI timings show lower elapsed time for the targeted checks.
-  The comparison identifies the cases removed and the proof that covers
-  their behavior.
-
 <a id="run-distribution-tests-in-one-fast-ci-job"></a>
 
 ### Run Distribution tests in one fast CI job

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_speed-up-git-heavy-distribution-checks.json",
+      "identity": "SEED-464#speed-up-git-heavy-distribution-checks",
+      "completedAt": "2026-12-04T12:21:54.412Z",
+      "blob": "c8c287b4e26d6116bbc0af5f22b89c856604b99d"
+    },
+    {
       "fileName": "SEED-458_close-a-running-git-check-without-an-uncaught-eperm.json",
       "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
       "completedAt": "2026-12-04T10:17:41.997Z",
