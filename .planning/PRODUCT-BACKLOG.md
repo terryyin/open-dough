@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [I use the test optimization skill to opt…](seeds/SEED-462-ad-hoc-work.md#ad-hoc-work) — SEED-462#ad-hoc-work ([plan](slice-plans/969-speed-up-dashboard-backend-tests/PLAN.md))
-- [Recover expired session reviews from Git history](seeds/SEED-418-review-published-session-changes.md#recover-expired-session-reviews) — SEED-418#recover-expired-session-reviews ([plan](slice-plans/968-recover-expired-session-reviews/PLAN.md))
 
 ## Backlog list
 
