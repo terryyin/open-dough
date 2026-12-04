@@ -149,7 +149,7 @@ title (`scripts/ci-repeat.sh` still parses them). The proof record's
 
 ### 3. Three workflows share one step library and CI collects them
 Type: Behavior
-Status: planned
+Status: done
 Proof: Convert `e2e/navigation/story-url-history.spec.ts` and
 `e2e/configuration/system-settings-usage-period.spec.ts`, reusing step
 wording across features where the meaning matches. Their page objects stay the
@@ -177,6 +177,12 @@ global setup and the reporter. Now bddgen's load (`OPEN_DOUGH_E2E_BDDGEN`) only
 declares the features. The local check after slice 1 had skipped the
 Distribution group, and `lint --authored` does not typecheck e2e step files.
 The commit hook does.
+Hosted proof: CI run 47248350090 on `b95abf0ff` succeeded with
+`e2e=6:case`. Its `ci-proof` summary lists all three `.feature` files under
+`e2e` with 1 passed each and no `.features-gen` path. The dashboard's
+`owningEntryOf` and `unitResultsAt` (`dashboard/src/ciScopeProof.ts`), run on
+that summary, give each feature 1 passed in the `e2e` entry. The rendered
+dashboard follows trunk, so it shows them after landing.
 
 ## Verification and delivery
 
