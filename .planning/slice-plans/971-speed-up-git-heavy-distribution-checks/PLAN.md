@@ -173,7 +173,7 @@ comparison files and the slice-1 test, three times and once in parallel.
 
 ### 6. Compare CI timings for the comparison family
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: comparable CI timings show lower elapsed time for the comparison
 family, and the comparison names each removed case and the proof that
@@ -247,6 +247,30 @@ Proof: the recorded table, citing the CI run IDs.
   same ~5 s build. Only a cache surviving across runs could win, which is
   outside this slice. Without the change, the seven files one at a time took
   346 s at load about 5.4; the ceiling was about 30 s (6 × 5 s).
+- Slice 6: CI means over attempts 1–3 of
+  [47324861062](https://github.com/terryyin/open-dough/actions/runs/47324861062)
+  at `0de17354c` (this story's final code merged with trunk), from
+  `files[].durationMs`:
+
+  | File | Baseline s | Final s |
+  | --- | --- | --- |
+  | `native-comparison-baseline-misses.sh` | 56.8 | 24.9 |
+  | `native-comparison-baseline-reuse.sh` | 54.5 | 46.4 |
+  | `native-comparison-baselines.sh` | 40.9 | 25.7 |
+  | `native-comparison-incomplete.sh` | 23.5 | 27.4 |
+  | `native-comparison-refresh.sh` | 19.6 | 24.3 |
+  | `native-comparison-pairs.sh` | 18.7 | 23.6 |
+  | `native-comparison-baseline-applicability.test.mjs` | — | 0.3 |
+  | Family total | 214.0 | 172.6 |
+
+  The unchanged `-incomplete.sh` and `-refresh.sh` ran 1.20× their baseline,
+  so these runners were slower than the baseline's; scaled to the baseline's
+  runner speed the family is about 144 s. Removed cases and their covering
+  proof are listed under slices 2–4 above. Attempt 2 of the earlier run
+  [47270951223](https://github.com/terryyin/open-dough/actions/runs/47270951223)
+  failed `e2e/intent/intent-scope-collected-file-timing-gaps.spec.ts`, a
+  launch-record race trunk fixed in `81a1d9333`; merging trunk (`0de17354c`)
+  repaired it, and all three attempts above passed.
 
 ## Concern evidence
 
