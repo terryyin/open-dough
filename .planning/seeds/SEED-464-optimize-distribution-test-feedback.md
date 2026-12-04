@@ -4,7 +4,7 @@ status: active
 planted: 2026-12-04
 planted_during: Terry requested faster, browser-free Distribution tests with selective E2E coverage
 trigger_when: selected from the product backlog
-scope: three stories covering Git-heavy checks, browser removal, and one fast CI job
+scope: stories covering Git-heavy checks, browser removal, family test-time cuts, and one fast CI job
 ---
 
 # SEED-464 — Optimize Distribution test feedback
@@ -22,12 +22,85 @@ largest group of summed file durations. Use the retained
 [test timing artifacts](https://github.com/terryyin/open-dough/actions/runs/47235990611#artifacts)
 and [CI step timings](https://github.com/terryyin/open-dough/actions/runs/47230974916)
 as starting evidence. Establish a comparable baseline for each selected scope.
+The closed Git-heavy story found that fixture reuse pays only when
+`scripts/test.sh` gives its jobs a shared run directory or a cache survives
+across runs. Each of the nine users of `native-comparison-pair-fixture.sh`
+builds it once (about 5 s), so a once-per-run template cannot beat one build
+per file.
+
+Three-shard baseline after the two closed stories (main, 2026-12-04):
+
+- Six successful runs from 47272002424 to 47334311132: the slowest
+  Distribution job took 209–297 s (median about 270 s). Job setup before
+  the suite step takes about 20 s.
+- Run 47334311132 (`e6e0399a4`) timed 648 files whose durations sum to
+  2,376 s (shards 1,019 s, 805 s, 553 s). With four job slots, each
+  suite step took about a quarter of its shard's sum. The largest
+  groups are `tests/skills/dough-execute-plan` (826 s),
+  `native-guidance-checks` (211 s), `delivery-evidence` (192 s),
+  `dough-story-wrap-up` (185 s), and `git-publication` (159 s). Within
+  `dough-execute-plan`, `execution-increment-managed-delivery*` files sum
+  to 147 s and `workspace-publication-startup*` files to 95 s.
+- One four-vCPU job running that suite needs about 600 s for its test
+  step. Three sampled heavy `.test.mjs` files used 40–70 % of their wall
+  time as CPU locally (load about 12), so extra job slots recover only
+  part of it. One job beats the three shards only once the summed file
+  time falls to about 800 s.
 
 <a id="run-distribution-tests-in-one-fast-ci-job"></a>
 
-### Run Distribution tests in one fast CI job
+### Cut managed delivery test time
 
 **Identity:** SEED-464#run-distribution-tests-in-one-fast-ci-job
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/978-cut-managed-delivery-test-time/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"871ceb76a34696d36cc54b0385c93d890a54c5df23fd882e211c9a6afca7dd81","plan":"f7471f1b1aa18989bd6cea4e6b034bb614a42aeb8e727106c54e39848af12a1a"}}
+```
+
+#### Goal
+
+Maintainers get faster Distribution feedback from the managed
+execution-increment delivery tests, the largest family in the suite, while
+every distinct delivery behavior keeps its proof. The saving moves the
+suite toward one fast CI job.
+
+#### Scope
+
+- Cover the `execution-increment-managed-delivery*` tests: 20 files
+  whose summed time averaged 109 s over main runs 47352509136,
+  47334311132 and 47319107104 (91–147 s). Review what each case protects.
+- Prove observer and session selection decisions directly at their owning
+  production code over small prepared state. These include ownership
+  gaps, Codex streams, explicit versus ambient sessions, and resume
+  adoption. Follow the
+  [shared test boundary rule](../../.agents/skills/dough-post-change-refactor/references/refactor-checks.md#choose-the-test-boundary)
+  and the MakeMe convention where selected.
+- Keep representative real journeys through the installed `deliver` and
+  resume commands: Trunk Mode and Story Branch delivery with a delayed CI
+  failure, a reconciled push, transport stalls and lost-push recovery, and
+  one ownership gap end to end. Remove a case only after surviving proof
+  catches the same regression.
+- Leave other test families and the CI job layout to later stories.
+
+#### Key examples
+
+- A coordinator that owns two live observers of its target gets an
+  ambiguous ownership gap. A direct test over two claimed observers
+  proves it without a Git repository or a delivery.
+- The installed `deliver` command in Trunk Mode still publishes, attaches
+  the accepted SHA, and passes a delayed CI failure to its coordinator
+  through a real worker.
+- Comparable CI timings show the family's mean summed file time at most
+  half of its 109 s baseline. The change names each removed case and the
+  proof that now covers its behavior.
+
+<a id="merge-distribution-tests-into-one-ci-job"></a>
+
+### Run Distribution tests in one fast CI job
+
+**Identity:** SEED-464#merge-distribution-tests-into-one-ci-job
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
 
 #### Goal
 
@@ -37,10 +110,9 @@ with reliable headroom below its deadline.
 
 #### Scope
 
-- Measure the remaining browser-free suite. Reduce the biggest remaining
-  costs, such as repeated process startup, fixture setup, or duplicated
-  coverage. Favor direct unit tests, small examples, and isolated fixture
-  reuse where the measurements and behavior support them.
+- Reduce the remaining largest costs until one job can win, about 800 s of
+  summed file time. That needs further stories split from this one at
+  refinement, each cutting one test family.
 - Replace the three-way Distribution matrix with one CI job that runs
   the full selection. Keep outcomes and timings available to CI proof.
   Compare repeated runs on equivalent hosted runners, including job setup,
@@ -52,15 +124,3 @@ with reliable headroom below its deadline.
   passes consistently, and publishes complete proof for the suite.
 - Repeated runs show the single job delivers faster feedback than the
   three-shard baseline, with enough headroom for ordinary CI variation.
-
-#### Starting evidence
-
-From the closed Git-heavy story (recoverable from its plan in Git history):
-
-- Fixture reuse pays only when `scripts/test.sh` gives its jobs a shared
-  run directory or a cache survives across runs. Each of the nine users of
-  `native-comparison-pair-fixture.sh` builds it once (about 5 s), so a
-  once-per-run template cannot beat one build per file.
-- After that story, the native-comparison family averaged 172.6 s over
-  three CI attempts of run 47324861062 (from 214.0 s);
-  `native-comparison-baseline-reuse.sh` is its largest file at 46 s.
