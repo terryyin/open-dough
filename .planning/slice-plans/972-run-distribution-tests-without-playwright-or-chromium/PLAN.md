@@ -230,7 +230,7 @@ with credential prompts disabled. See `slice-3-replacement-normalized.log.run.js
 ### 4. Carry forward the macOS sandbox proof
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Given the macOS participant sandbox on an awake Mac, the E2E
 browser evaluation exercises the actual protected environment and preserves
 the starting and protective launch outcomes, including teardown.
@@ -248,6 +248,27 @@ expected browser and backend results, and teardown with no skip, flake
 or global error in the historical reports. Run the surviving portable
 checks without Playwright. Confirm default discovery reaches none of the
 historical Playwright calls.
+
+`npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- distribution/`
+passed both cases on an awake Mac on AC. The macOS case exercised the native
+sandbox with a short temporary alias, verified the non-setuid process tool's
+signature, wrote inside the arm, and observed denial at a protected sibling.
+The two starting groups exited 0 and 1, and both protective groups exited 0.
+All eight historical reports match the starting 28/0 and 0/4 and protective
+28/0 and 4/0 outcomes, with zero skips, flakes, and global errors. The sandbox
+case confirmed removal of the temporary alias and process tool after teardown.
+After separating the ordinary and macOS report steps, the same command again
+strictly passed both cases. See `slice-4-refactor.log`,
+`slice-4-refactor-proof.json`, and `slice-4-refactor-proof-historical-reports/`.
+
+The browser-free environment check still observes failure rollback, successful
+cleanup, protected write denial, original process-tool denial, and socket-path
+length limits. It passed with the source, assessor, and probes in the package,
+CLI, and browser absence profile. Both Distribution selectors retained those
+four checks and excluded the retired launch files. Both E2E listings on macOS
+selected two cases. The sandbox comparison registers on macOS, leaving the
+ordinary comparison available in hosted Linux. See
+`slice-4-portable.log.run.json` and `slice-4-selectors.log.run.json`.
 
 ### 5. Use a browser-free Distribution diagnostic image
 

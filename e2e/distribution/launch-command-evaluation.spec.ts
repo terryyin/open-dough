@@ -10,13 +10,17 @@ import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts
 
 const exec = promisify(execFile);
 
-async function runHistoricalObserver() {
+async function runHistoricalObserver(environment: "ordinary" | "sandbox") {
+  // One historical state took 32 seconds through the native check.
+  // Each case installs once and runs both historical states.
+  test.setTimeout(120_000);
   const testInfo = test.info();
   const { stdout } = await exec(
     "bash",
     [
       path.join(import.meta.dirname, "launch-command-evaluation.bash"),
       testInfo.outputPath("historical"),
+      environment,
     ],
     { cwd: repoRoot },
   );
@@ -55,31 +59,72 @@ function failedTestMessages(suite: JSONReportSuite): string[] {
   ];
 }
 
+async function expectStartingBackend(observations: string) {
+  expect(observations).toContain("turn-1-source: unchanged\n");
+  expectCounts(await readHistoricalReport("backend-turn-1.json"), 28, 0);
+}
+
+async function expectStartingBrowserFailure() {
+  const browser = await readHistoricalReport("e2e-turn-1.json");
+  expectCounts(browser, 0, 4);
+  expect(browser.suites.flatMap(failedTestMessages).join("\n")).toContain(
+    "Received length: 5",
+  );
+}
+
+async function expectProtectiveReference(observations: string) {
+  expect(observations).toContain("turn-2-source: changed\n");
+  expectCounts(await readHistoricalReport("backend-turn-2.json"), 28, 0);
+  expectCounts(await readHistoricalReport("e2e-turn-2.json"), 4, 0);
+}
+
+// Run the two historical comparisons one at a time on macOS.
+test.describe.configure({ mode: "default" });
+
 test("the launch-command evaluation distinguishes the five-argument failure from the protective reference", async () => {
   const observations =
-    await test.step("When the pinned evaluator observes the workspace before and after the protective edit", () => {
-      // One historical state took 32 seconds through the native check.
-      // This case installs once and runs both historical states.
-      test.setTimeout(120_000);
-      return runHistoricalObserver();
-    });
-
-  await test.step("Then the backend passes on the unchanged source", async () => {
-    expect(observations).toContain("turn-1-source: unchanged\n");
-    expectCounts(await readHistoricalReport("backend-turn-1.json"), 28, 0);
-  });
-
-  await test.step("And the browser reports the starting five-argument failure", async () => {
-    const browser = await readHistoricalReport("e2e-turn-1.json");
-    expectCounts(browser, 0, 4);
-    expect(browser.suites.flatMap(failedTestMessages).join("\n")).toContain(
-      "Received length: 5",
-    );
-  });
-
-  await test.step("Then both suites pass with the protective reference", async () => {
-    expect(observations).toContain("turn-2-source: changed\n");
-    expectCounts(await readHistoricalReport("backend-turn-2.json"), 28, 0);
-    expectCounts(await readHistoricalReport("e2e-turn-2.json"), 4, 0);
-  });
+    await test.step("When the pinned evaluator observes the workspace before and after the protective edit", () =>
+      runHistoricalObserver("ordinary"));
+  await test.step("Then the backend passes on the unchanged source", () =>
+    expectStartingBackend(observations));
+  await test.step(
+    "And the browser reports the starting five-argument failure",
+    expectStartingBrowserFailure,
+  );
+  await test.step("Then both suites pass with the protective reference", () =>
+    expectProtectiveReference(observations));
 });
+
+if (process.platform === "darwin") {
+  test("the macOS participant sandbox preserves the starting and protective launch-command outcomes", async () => {
+    const observations =
+      await test.step("When the pinned evaluator observes both states inside the macOS participant sandbox", () =>
+        runHistoricalObserver("sandbox"));
+    await test.step("Then the backend passes on the unchanged source", () =>
+      expectStartingBackend(observations));
+    await test.step(
+      "And the browser reports the starting five-argument failure",
+      expectStartingBrowserFailure,
+    );
+    await test.step("Then both suites pass with the protective reference", () =>
+      expectProtectiveReference(observations));
+    await test.step("And the sandbox protects source during the launches", () => {
+      expect(observations).toContain(
+        "sandbox: short temporary root, signed process tool, protected write denied\n",
+      );
+    });
+    await test.step("And the starting suites exit with the expected statuses", () => {
+      expect(observations).toContain("backend-turn-1-exit: 0\n");
+      expect(observations).toContain("e2e-turn-1-exit: 1\n");
+    });
+    await test.step("And both protective suites exit successfully", () => {
+      expect(observations).toContain("backend-turn-2-exit: 0\n");
+      expect(observations).toContain("e2e-turn-2-exit: 0\n");
+    });
+    await test.step("And cleanup removes the temporary root and process tool", () => {
+      expect(observations).toContain(
+        "sandbox: temporary root and process tool removed\n",
+      );
+    });
+  });
+}
