@@ -38,6 +38,9 @@ export function recordScopeHistoryLandings(
     title: string;
   }[],
 ) {
+  // Each session is marked Done as it is recorded, so the done-session
+  // retention window keeps it whatever dates its landing carries.
+  const doneAt = new Date().toISOString();
   return keepMoreLaunchRecordsBesideServer(
     dashboard,
     recorded.map(({ base, revision, at, workflow, receipt, title }) => {
@@ -56,7 +59,7 @@ export function recordScopeHistoryLandings(
         .inClaudeSession({ sessionId: receipt })
         .launchedAt(at)
         .completedWith({ message: "", receivedAt: at })
-        .markedDoneAt(at)
+        .markedDoneAt(doneAt)
         .withLanding(landing)
         .please();
     }),
