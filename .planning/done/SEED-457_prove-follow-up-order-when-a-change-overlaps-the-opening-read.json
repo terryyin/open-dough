@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read",
+  "title": "Prove follow-up order when a change overlaps the opening read",
+  "completedAt": "2026-12-04T12:09:56.024Z",
+  "developer": "Terry Yin",
+  "agent": "Nao-chan",
+  "host": "codex",
+  "model": "gpt-6.2-astra",
+  "intentCoverage": {
+    "report": "**Caught.** The wire-order assertion in `dashboard/backend-tests/observation/authenticated-read-revision-stream-ci-follow-ups.spec.ts:173` failed when an update overtook a viewer's opening snapshot. Checked `SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read`, plan 954, at `82e2db4da2fe4318dd791548cc4e548d57975a8a`.\n\nIn a clean detached checkout, I changed only the wait in `CiFollowUpChanges.subscribe` from `opening.then(...)` to `Promise.resolve().then(...)`. The fixture held the first viewer's read until the second viewer received recovery. An independent trace of writes to the two HTTP responses recorded recovered then unverified for the held viewer, and unverified then recovered for the second viewer. All four frames carried published revision `c62854ce199a519e590c194d136925fef3590840`. The maintained reader decoded the held viewer's two named events and its ordered-pair assertion caught the reversal.\n\nThe command `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- authenticated-read-revision-stream-ci-follow-ups.spec.ts` passed all five baseline cases. With the fault, only the overlap case failed. After restoring the original file byte-for-byte, all five passed again. Git status matched the clean pre-probe state and the scratch worktree was removed.\n\n**Next proof action.** Retain the ordered-pair assertion. This independently confirms the negative control already planned and delivered in slice 1.\n\n- **Test runtime.** 22.97 seconds measured from Vitest durations of 10.37, 6.47 and 6.13 seconds.\n- **Human effort.** Estimated 0 minutes during this probe. It required no human intervention.\n- **Agent effort.** Unavailable. No separate active-agent time or usage measurement was available.\n\n\n- **Invocation-to-report elapsed.** 98287 ms (measured), from 1796386045035 to 1796386143322 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\n## Wrap-up disposition\n\nChecked `82e2db4da2fe4318dd791548cc4e548d57975a8a`. Caught. Retain the ordered-pair assertion. No follow-up.\n"
+  }
+}
