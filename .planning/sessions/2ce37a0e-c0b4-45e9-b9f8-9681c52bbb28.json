@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "2ce37a0e-c0b4-45e9-b9f8-9681c52bbb28",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T22:29:34.452Z",
+  "story": "SEED-469#inherit-ci-status-through-skipped-commits",
+  "ranges": [
+    {
+      "base": "7cdd13f8fdef9adad243fbe2e09f632384716839",
+      "candidate": "6e8057f239afbb65dc4b17c2bcbd982dd96cf4e1"
+    }
+  ]
+}
