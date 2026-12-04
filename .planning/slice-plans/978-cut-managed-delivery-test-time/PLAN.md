@@ -88,7 +88,7 @@ observed during its slice by a scratch disable.
 ### 1. Classify observers directly in Node
 
 Type: Structure
-Status: planned
+Status: done
 
 Give `classifyOwnedObservation` and `classifyRetainedStream` an optional
 typed `liveness(identity, directory)` input. It defaults to
@@ -232,6 +232,19 @@ Proof: the recorded table, citing the CI run IDs.
   `resume-lifecycle`, `codex` and the base `managed-delivery` file
   (about 24 s together) stay as written. They are the real journeys the
   seed keeps, and their setup is the shared managed fixture.
+
+## Learnings
+
+- `scripts/test.sh` is mode 100644; focused proof runs it as
+  `bash scripts/test.sh` (as `package.json` does).
+- Slice 1: `ci-mailbox-match.test.mjs` (9 cases, about 0.5 s) builds
+  mailboxes through `makeMe.aCiObserverMailbox`
+  (`tests/support/ciObserverMailboxTestData.mjs`). Its worker records pid 0,
+  so only the injected liveness reads a worker as alive. Every scratch
+  disable of a classifier branch (claim filter, one live, ambiguous, ended,
+  lost, unavailable, target match, liveness injection, each retained-stream
+  kind) failed at least one case. `mailboxWorkerLoss` still reads real
+  liveness; the pid-0 worker keeps that off real processes.
 
 ## Concern evidence
 
