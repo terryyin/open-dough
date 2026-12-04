@@ -212,6 +212,15 @@ the baseline table.
 
 Proof: the recorded table, citing the CI run IDs.
 
+## Execution complete
+
+Product advice: no change to priorities. The family's remaining CI time is
+in the wait-bound transport stalls (about 26 s) and the per-host Claude and
+Cursor ownership journeys (about 20 s). The sibling story
+[Run Distribution tests in one fast CI job](../../seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job)
+is the next lever on CI wall time. Shorten the test transport bound only
+with flake evidence under CI load.
+
 ## Proof map
 
 | Promise | Slice |
