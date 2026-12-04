@@ -463,3 +463,9 @@ Disposition: proved by slice 7: `e2e/distribution/page-object-controls.spec.ts` 
 Reported: slice 7 — "That support file imports runtime `expect` from `@playwright/test`; Vitest fails the suite import with ERR_MODULE_NOT_FOUND."
 Story clause: "Maintainers can run the whole Distribution suite locally and in CI without relying on Playwright or Chromium."
 Disposition: proved by slice 7: the real `dashboard-concurrent-runs.sh` passed in the Playwright-free clone with the file observation in `serverTimeControls.ts`. The affected E2E launch-wait cases also passed. See `slice-7-browser-free-concurrency-outcomes.tsv` and `slice-7-e2e-controls-and-launch-waits.log`.
+
+## Execution complete
+
+Product advice: Keep the current order for the related Distribution performance
+stories. The browser-free suite and retained timing artifacts give the queued
+CI consolidation its current starting point.
