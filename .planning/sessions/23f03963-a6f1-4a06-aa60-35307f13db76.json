@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "23f03963-a6f1-4a06-aa60-35307f13db76",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T23:58:32.120Z",
+  "story": "SEED-423#trim-skills-to-what-the-agent-does",
+  "ranges": [
+    {
+      "base": "2f02b4576a663edb2336e7caf707acd1948ab99b",
+      "candidate": "5d4b353a52d658cb2fa36b3620cd17598b4ae4ea"
+    },
+    {
+      "base": "5d4b353a52d658cb2fa36b3620cd17598b4ae4ea",
+      "candidate": "433664f98bb873d91ef16f05a2ba8787323c7997"
+    },
+    {
+      "base": "433664f98bb873d91ef16f05a2ba8787323c7997",
+      "candidate": "c19adac9b2a93d9d558ca277a5f2c4968436bf03"
+    },
+    {
+      "base": "c19adac9b2a93d9d558ca277a5f2c4968436bf03",
+      "candidate": "2c73f47d4e5993f0031a3173915d6b247e0aeb08"
+    },
+    {
+      "base": "2c73f47d4e5993f0031a3173915d6b247e0aeb08",
+      "candidate": "8a06c24e24958d7f2b7e3a6882a223f8f9519bde"
+    },
+    {
+      "base": "8a06c24e24958d7f2b7e3a6882a223f8f9519bde",
+      "candidate": "98e76fbba85b76c6350892336bf96aaa123ec0ad"
+    },
+    {
+      "base": "98e76fbba85b76c6350892336bf96aaa123ec0ad",
+      "candidate": "2f75b8b1cf9e05151b79058eb78af12f3951e983"
+    },
+    {
+      "base": "2f75b8b1cf9e05151b79058eb78af12f3951e983",
+      "candidate": "80047c7bd1195f51c7586f70d3c46e22a5bb1de7"
+    },
+    {
+      "base": "80047c7bd1195f51c7586f70d3c46e22a5bb1de7",
+      "candidate": "61ff5dda3254bb6bd5a631cb145b7d141b494d3b"
+    }
+  ]
+}
