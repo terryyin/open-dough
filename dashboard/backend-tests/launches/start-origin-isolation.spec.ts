@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
+import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
 import { requestRunArtifact } from "../../test-support/support/runArtifacts.ts";
 import {
   startOrigin,
@@ -98,6 +99,25 @@ test("successive preparations install current working-tree source without a pers
   expect(existsSync(path.join(fresh.project, installedMarker))).toBe(false);
   await fresh.takenByAnotherAgent();
   expect(await fresh.takenProfiles()).toHaveLength(1);
+});
+
+test("the shared Codex queued origin installs current working-tree skills without a release version", async () => {
+  const origins = cleanUpOrigins();
+  const origin = await startOrigin(queuedReadyRepository().please(), {
+    host: "codex",
+  });
+  origins.push(origin);
+
+  const installedSkills = path.join(origin.project, ".agents", "skills");
+  const preparationSkill = path.join("dough-story-refinement", "SKILL.md");
+  expect(
+    existsSync(path.join(installedSkills, "dough-update", "VERSION")),
+  ).toBe(false);
+  expect(readFileSync(path.join(installedSkills, preparationSkill))).toEqual(
+    readFileSync(
+      path.join(repoRoot, "Distribution/src/skills", preparationSkill),
+    ),
+  );
 });
 
 test("failed preparation and initialization remove only owned state and retain unexpected errors", async () => {

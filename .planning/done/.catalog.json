@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-334_prove-working-tree-origins-hold-no-release.json",
+      "identity": "SEED-334#prove-working-tree-origins-hold-no-release",
+      "completedAt": "2026-12-04T04:59:28.460Z",
+      "blob": "e33e400ceb202adf10aab579c9571bb1cc039f90"
+    },
+    {
       "fileName": "SEED-413_lock-launch-store-writes-beside-server.json",
       "identity": "SEED-413#lock-launch-store-writes-beside-server",
       "completedAt": "2026-12-04T04:41:38.636Z",
@@ -3738,12 +3744,6 @@
       "identity": "SEED-192#read-pytest-proof",
       "completedAt": "2026-11-04T05:57:46.601Z",
       "blob": "58534dd2d3e1ee0669de2abc339d123a474c1ccf"
-    },
-    {
-      "fileName": "SEED-228_compact-selected-story-intent.json",
-      "identity": "SEED-228#compact-selected-story-intent",
-      "completedAt": "2026-11-04T04:51:26.712Z",
-      "blob": "07ec51883063627cc28f31f1bc17ff6f70cec324"
     }
   ],
   "unreadable": []
