@@ -196,7 +196,7 @@ and head with Git on complete and shallow graphs. The cold replay at
 ### 5. The complete project cards read answers within the read limit
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: an opening Recently done GET for the long ledger returns the exact
@@ -212,6 +212,16 @@ Record revision and fixture size, load, status, card count, elapsed time,
 and the split between verification and Git history. A failed deadline or
 different cards leaves the slice open. Slice 6 handles the observed
 contention on a Board opening between this GET and the stream lookup.
+
+Result (4 December 2026): a cold replay of the real reader at `6600890`,
+pin `efa616319` (current origin/main, not shallow), with a 141.8 MB ledger
+copy of 2,118 landings and 170 candidates, answered 200 with 170 cards in
+12,986 ms at load 2.2 (ledger 697 ms, Git history 12,289 ms). A separate
+`git ls-remote` verification took 711 ms. The `fcdb333` control answered
+the same pin in 113,043 ms; both serialized answers are byte-identical
+(SHA-256 `03ff53c28958a5486f3144a49724cf1391e076325551dda1c6efcb319d669794`).
+The mounted server's HTTP and refresh overhead stays unmeasured until
+slice 6's Board-opening replay.
 
 ### 6. Opening the Board shares the cards lookup with its stream
 
