@@ -8,6 +8,7 @@ import {
   type GitCall,
   type GitOutput,
 } from "./gitRunner.ts";
+import { sharedReachableHistory } from "./sharedReachableHistory.ts";
 import {
   publishedProfileHistory,
   type PublishedProfileHistory,
@@ -61,8 +62,11 @@ export function publishedStoryHistory(
   call: GitCall,
   pin?: string,
 ): PublishedStoryHistory {
-  // Only immutable object queries belong to this recovery's reuse. Include
-  // stdin: identical cat-file argv can ask for entirely different objects.
+  // Only immutable object queries belong to this recovery's reuse: full object
+  // IDs on a call still running.
+  const immutable = (revisions: readonly string[]) =>
+    !call.signal?.aborted && revisions.every(isFullObjectId);
+  // Include stdin: identical cat-file argv can ask for different objects.
   const reads = new Map<string, Promise<GitOutput>>();
   const readAt = (
     revisions: readonly string[],
@@ -70,8 +74,7 @@ export function publishedStoryHistory(
     input = call.input,
   ): Promise<GitOutput> => {
     const options = input === undefined ? call : { ...call, input };
-    if (call.signal?.aborted || !revisions.every(isFullObjectId))
-      return runGit(args, options);
+    if (!immutable(revisions)) return runGit(args, options);
     const key = JSON.stringify([args, input]);
     const existing = reads.get(key);
     if (existing !== undefined) return existing;
@@ -104,6 +107,15 @@ export function publishedStoryHistory(
     revisions: readonly string[],
     args: readonly string[],
   ) => ((await complete()) ? readAt(revisions, args) : runGit(args, call));
+  // A complete graph answers each head's pairs from one shared parent read.
+  const shared = sharedReachableHistory({
+    read: (input) =>
+      runGit(
+        ["rev-list", "--topo-order", "--parents", "--format=%ae", "--stdin"],
+        { ...call, input },
+      ),
+    orderedAt: (head) => history.orderedAt(head),
+  });
   // Ancestry between full object IDs is immutable, so a positive is kept, and
   // a negative once the graph is complete; a failed check reads as false.
   const ancestry = new Map<string, Promise<boolean>>();
@@ -111,7 +123,11 @@ export function publishedStoryHistory(
     const key = `${ancestor} ${descendant}`;
     const existing = ancestry.get(key);
     if (existing !== undefined) return existing;
-    const pending = checkAncestry(ancestor, descendant, call).then(
+    const answer = async () =>
+      ((await complete())
+        ? await shared.isAncestor(ancestor, descendant)
+        : undefined) ?? checkAncestry(ancestor, descendant, call);
+    const pending = answer().then(
       async (is) => {
         if (!is && !(await complete())) ancestry.delete(key);
         return is;
@@ -138,6 +154,11 @@ export function publishedStoryHistory(
         ? profiles.matchingProfilePaths(head, directory, identity)
         : profiles.profilePathsWithin(pin, head, directory, identity),
     async authoredAt(head, email) {
+      const found =
+        immutable([head]) && (await complete())
+          ? await shared.authoredAt(head, email)
+          : undefined;
+      if (found !== undefined) return found;
       return rows(
         (
           await graphAt(
@@ -178,9 +199,9 @@ export function publishedStoryHistory(
       );
     },
     isAncestor: (ancestor, descendant) =>
-      call.signal?.aborted || ![ancestor, descendant].every(isFullObjectId)
-        ? isAncestor(ancestor, descendant, call)
-        : knownAncestry(ancestor, descendant),
+      immutable([ancestor, descendant])
+        ? knownAncestry(ancestor, descendant)
+        : isAncestor(ancestor, descendant, call),
     async worktreeConfig(key) {
       try {
         return (

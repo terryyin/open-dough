@@ -2,7 +2,11 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { publishedStoryHistory } from "../../server/publishedStoryHistory.ts";
+import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
+import {
+  publishedStoryHistory,
+  type PublishedStoryHistory,
+} from "../../server/publishedStoryHistory.ts";
 import { storyCompletionEndpoints } from "../../server/storyCompletionEndpoints.ts";
 import { expect, test } from "vitest";
 import {
@@ -46,13 +50,11 @@ test("one completion recovery reuses immutable claim history and ancestry withou
       claim: { claims: [r.claim], storyStart: r.start },
     });
     const calls = await gitTrace2Starts(trace);
-    const authored = calls.filter(
-      (args) => args[0] === "rev-list" && args.includes("--fixed-strings"),
-    );
-    expect(authored.length).toBeGreaterThan(0);
-    expect(new Set(authored.map((args) => JSON.stringify(args))).size).toBe(
-      authored.length,
-    );
+    expect(
+      calls.filter(
+        (args) => args[0] === "rev-list" && args.includes("--fixed-strings"),
+      ),
+    ).toEqual([]);
     const agents = calls.filter(
       (args) => args[0] === "log" && args.includes("--full-history"),
     );
@@ -60,16 +62,91 @@ test("one completion recovery reuses immutable claim history and ancestry withou
     expect(new Set(agents.map((args) => JSON.stringify(args))).size).toBe(
       agents.length,
     );
-    const ancestry = (await gitTrace2Starts(trace, true)).filter(
-      (args) => args[0] === "merge-base" && args[1] === "--is-ancestor",
-    );
-    expect(ancestry.length).toBeGreaterThan(0);
-    expect(ancestry.map((args) => JSON.stringify(args))).toEqual([
-      ...new Set(ancestry.map((args) => JSON.stringify(args))),
-    ]);
+    expect(calls.filter((args) => args[0] === "merge-base")).toEqual([]);
+    expect(
+      calls.filter((args) => args[0] === "rev-list" && args.includes("--stdin"))
+        .length,
+    ).toBeGreaterThan(0);
   } finally {
     await repository.cleanup();
   }
+});
+
+// Observes a fresh history on the complete graph, then on one shallow at `done`.
+async function onCompleteThenShallow<T>(
+  observe: (
+    history: PublishedStoryHistory,
+    revisions: readonly string[],
+    cwd: string,
+  ) => Promise<T>,
+): Promise<[T, T]> {
+  const repository = await materializeRepository(historyFacts);
+  try {
+    const call = { cwd: repository.integration, maxBuffer: 1024 * 1024 };
+    const revisions = Object.values<string>(repository.revisions);
+    const complete = await observe(
+      publishedStoryHistory(call),
+      revisions,
+      call.cwd,
+    );
+    await writeFile(
+      path.join(call.cwd, ".git", "shallow"),
+      `${repository.revisions.done}\n`,
+    );
+    return [
+      complete,
+      await observe(publishedStoryHistory(call), revisions, call.cwd),
+    ];
+  } finally {
+    await repository.cleanup();
+  }
+}
+
+test("shared ancestry answers as Git does on complete and shallow graphs", async () => {
+  const [complete, shallow] = await onCompleteThenShallow(
+    async (history, revisions, cwd) => {
+      const pairs = revisions.flatMap((a) =>
+        revisions.map((d) => [a, d] as const),
+      );
+      const shared = await Promise.all(
+        pairs.map(([a, d]) => history.isAncestor(a, d)),
+      );
+      const native = await Promise.all(
+        pairs.map(([a, d]) =>
+          git(cwd, "merge-base", "--is-ancestor", a, d).then(
+            () => true,
+            () => false,
+          ),
+        ),
+      );
+      expect(shared).toEqual(native);
+      return native.filter(Boolean).length;
+    },
+  );
+  expect(shallow).toBeLessThan(complete);
+});
+
+test("shared author walks answer as Git does on complete and shallow graphs", async () => {
+  await onCompleteThenShallow(async (history, revisions, cwd) => {
+    for (const head of revisions)
+      expect(
+        (await history.authoredAt(head, endpointAuthor.email))
+          .map(({ commit, parents }) => [commit, ...parents].join(" "))
+          .join("\n"),
+      ).toBe(
+        (
+          await git(
+            cwd,
+            "rev-list",
+            "--topo-order",
+            "--parents",
+            "--fixed-strings",
+            `--author=<${endpointAuthor.email}>`,
+            head,
+          )
+        ).stdout.trim(),
+      );
+  });
 });
 
 test("profile batches distinguish their revision input and path while concurrent fixed reads share their native work", async () => {

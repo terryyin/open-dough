@@ -15,7 +15,7 @@ Keep the same exact story completion and landing eligibility, read-only CI
 boundary, and original ledger bytes. This plan covers the project cards GET,
 its use by Recently done, and the shared snapshot computation. The retained
 detail contract, CI collection, ledger cleanup, and the stream ordering
-correction in [plan 954](../954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md)
+correction in [plan 954](https://github.com/terryyin/open-dough/blob/f8c591825127357ff8b9d8cc57a079b2ca8a0ff7/.planning/slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md)
 are outside this plan.
 
 ## Current decisions
@@ -164,7 +164,7 @@ answer, so the timing moved to slice 5.
 ### 4. Answer published ancestry from shared reachable history
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Structure: within one request-shared published history, answer ancestry
@@ -181,6 +181,17 @@ answers with `git merge-base --is-ancestor` on real history, including
 merges, other-branch commits and a shallow graph. Run the slice 3 backend
 proofs. Rerun the slice 3 cold replay at current trunk and record the Git
 process split.
+
+Result: `sharedReachableHistory.ts` loads one parent graph per request with
+`rev-list --topo-order --parents --format=%ae --stdin`, excluding heads
+already loaded, and answers full-ID ancestry and author walks from it;
+shallow graphs, mutable refs and aborted calls keep `merge-base` and
+`rev-list --author`. `published-story-history.spec.ts` compares every pair
+and head with Git on complete and shallow graphs. The cold replay at
+`e6e0399a4` with 170 candidates answered 170 cards in 17,224 ms at load
+8.3; `merge-base` fell from 2,322 processes to 2 and `rev-list` to 503 /
+13.3 s. Remaining costs: 170 `log -1 --diff-filter=A` Done-addition lookups
+(27.7 s cumulative) and `cat-file` (1,076 / 14.9 s).
 
 ### 5. The complete project cards read answers within the read limit
 
