@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f0bcd6e6-d514-4555-944f-9097247188b4",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T15:03:27.270Z",
+  "story": "SEED-464#run-distribution-tests-in-one-fast-ci-job",
+  "ranges": [
+    {
+      "base": "9bd8f9bb7d878031ecff9a27193161e600afd860",
+      "candidate": "8b53cb54b1390e7d852f9c434ae95691b8258507"
+    }
+  ]
+}
