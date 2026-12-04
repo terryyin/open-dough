@@ -11,15 +11,16 @@ import {
   jobs,
   root,
   steps,
+  workflow,
 } from "./ci-proof-action-fixtures.mjs";
 
 test("backend CI skips Chromium and E2E CI runs the Playwright runner checks once", () => {
-  const backend = browserGroupConfigs.find(
-    ({ job }) => job === backendGroup.job,
-  );
+  const backend = jobs(workflow).get(backendGroup.job).join("\n");
   const e2e = browserGroupConfigs.find(({ job }) => job === e2eGroup.job);
-  assert.equal(backend?.inputs.chromium, "false");
-  assert.equal(backend?.inputs["runner-checks-command"], undefined);
+  assert.doesNotMatch(
+    backend,
+    /browser-test-group\.yml|chromium|playwright|steps\.browser|test:e2e:runner/i,
+  );
   assert.notEqual(e2e?.inputs.chromium, "false");
   assert.equal(
     e2e?.inputs["runner-checks-command"],

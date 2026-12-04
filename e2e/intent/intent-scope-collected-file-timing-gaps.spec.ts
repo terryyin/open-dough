@@ -72,7 +72,7 @@ test("a collected file explains breakdown and partial gaps and keeps earlier fil
     completion,
     { base: latest.revision, revision: newest.revision },
   ];
-  recordScopeHistoryLandings(
+  await recordScopeHistoryLandings(
     dashboard,
     origin,
     setup.identity,

@@ -193,7 +193,6 @@ export function landedCiPassInputs(
   const pass = landedCiPass({ ...answers, builds, trunk, home });
   return {
     ...pass,
-    skippedRunAt,
     asked: {
       get runsAt() {
         return runsAt;

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "a0efbf7e-1673-4deb-99ef-ea40a5033872",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T04:48:11.614Z",
+  "story": "SEED-423#decide-borrowed-checkout-refresh-rule",
+  "ranges": [
+    {
+      "base": "15a75e1398d7ed1ad23a464a00c24c8b5558130a",
+      "candidate": "f6bff5f8910d7348737d1aa4132cabf097b1b199"
+    },
+    {
+      "base": "f6bff5f8910d7348737d1aa4132cabf097b1b199",
+      "candidate": "c895a41d1c34b8e336f17ade068e2ca50b38c60c"
+    },
+    {
+      "base": "c895a41d1c34b8e336f17ade068e2ca50b38c60c",
+      "candidate": "8f914cd7a6705d54d5aec1107168f42d754dc8b5"
+    }
+  ]
+}

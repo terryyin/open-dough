@@ -10,7 +10,12 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import {
+  backendGroup,
+  e2eGroup,
+} from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { groupRunSettings } from "../../../dashboard/test-support/support/runnerSettings.mjs";
 import {
   fixture,
   gateRef,
@@ -200,18 +205,12 @@ test("only unfiltered test-group arguments take admission, including explicit wo
     );
 });
 
-for (const [ownSplit, otherSplit] of [
-  ["OPEN_DOUGH_E2E_SPLIT", "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT"],
-  ["OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT", "OPEN_DOUGH_E2E_SPLIT"],
-]) {
-  test(`only ${ownSplit} makes its test-group run focused`, () => {
-    assert.equal(
-      fullGroupSuite(["test"], { [ownSplit]: "1/2" }, ownSplit),
-      false,
-    );
-    assert.equal(
-      fullGroupSuite(["test"], { [otherSplit]: "1/2" }, ownSplit),
-      true,
-    );
-  });
-}
+test("only the E2E run's own split makes an unfiltered run focused", () => {
+  const e2eSplit = { OPEN_DOUGH_E2E_SPLIT: "1/6" };
+  const backendSplit = { OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT: "1/3" };
+  const isFullRun = (group, env) =>
+    fullGroupSuite(["test"], env, groupRunSettings(group, env).names.split);
+  assert.equal(isFullRun(e2eGroup, e2eSplit), false);
+  assert.equal(isFullRun(e2eGroup, backendSplit), true);
+  assert.equal(isFullRun(backendGroup, { ...backendSplit, ...e2eSplit }), true);
+});

@@ -128,15 +128,13 @@ test("a spec in a new E2E folder runs once, in the last E2E shard", () => {
   });
 });
 
-test("a new backend spec under a named folder runs once, in the shard naming that folder", () => {
-  const added = "dashboard/backend-tests/launches/new-case.spec.ts";
+test("a new E2E spec under a named folder runs once, in the shard naming that folder", () => {
+  const added = "e2e/configuration/new-case.spec.ts";
   const naming = ciText
     .split("\n")
-    .map((line) =>
-      /^ +(\d+): .*dashboard\/backend-tests\/launches\/\*\*/.exec(line),
-    )
+    .map((line) => /^ +(\d+): .*e2e\/configuration\/\*\*/.exec(line))
     .find(Boolean)[1];
-  withScratchGroup("dashboard-backend", { added: [added] }, ({ shardOf }) => {
+  withScratchGroup("e2e", { added: [added] }, ({ shardOf }) => {
     assert.deepEqual(shardOf(added), [Number(naming)]);
   });
 });
@@ -170,23 +168,23 @@ test("overlapping E2E patterns fail every shard and the unsplit run before any t
   );
 });
 
-test("a backend pattern matching no spec fails the configuration naming it", () => {
+test("an E2E pattern matching no spec fails the configuration naming it", () => {
   const workflowWithRetiredPattern = `jobs:
-  dashboard-backend:
+  e2e:
     with:
       shards: "[1, 2]"
       specs: |
-        1: dashboard/backend-tests/retired/**
+        1: e2e/retired/**
 `;
   withScratchGroup(
-    "dashboard-backend",
+    "e2e",
     { edit: () => workflowWithRetiredPattern },
     ({ testDir, selection }) => {
       for (const split of [undefined, "1/2", "2/2"])
         assert.throws(
           () => groupTestMatch(testDir, split, selection),
           new Error(
-            `FAIL: ${workflowFile}: pattern dashboard/backend-tests/retired/** of share 1 matches no check.`,
+            `FAIL: ${workflowFile}: pattern e2e/retired/** of share 1 matches no check.`,
           ),
         );
     },

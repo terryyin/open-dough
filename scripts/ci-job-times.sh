@@ -3,9 +3,9 @@
 #   bash scripts/ci-job-times.sh
 # Reads the jobs of the last 10 successful ci.yml runs on main through `gh`
 # (read-only; it starts no run). A group job is a job with a step whose name
-# ends `deadlines` and a test step (`Run the group's browser tests` or
-# `Run Distribution Tests`); its group is its name without the trailing
-# ` / shard i/n` or ` (i/n)`, and its deadline is the last `(<n> seconds)` in
+# ends `deadlines` and a test step (`Run the group's browser tests`,
+# `Run Dashboard Backend Tests` or `Run Distribution Tests`); its group is its
+# name without the trailing ` / shard i/n` or ` (i/n)`, and its deadline is the last `(<n> seconds)` in
 # that step name. A job's seconds run from its start to the end of its test
 # step. A run where a group job's test step did not finish is not counted for
 # that group, and each group is judged only over runs at its newest job count.
@@ -44,6 +44,7 @@ job_filter='.jobs[]
   | (.steps // []) as $steps
   | ($steps | map(select(.name | endswith("deadlines"))) | first) as $deadline
   | ($steps | map(select(.name == "Run the group'"'"'s browser tests"
+      or .name == "Run Dashboard Backend Tests"
       or .name == "Run Distribution Tests")) | first) as $test
   | select($deadline != null and $test != null)
   | [.name, (.started_at | fromdateiso8601),

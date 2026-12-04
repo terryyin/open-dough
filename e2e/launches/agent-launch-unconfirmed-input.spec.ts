@@ -11,7 +11,7 @@ import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import { changeLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
+import { changeKeptSessionsBesideServer } from "../../dashboard/test-support/support/launchStore.ts";
 
 const request = makeMe.aLaunchRequest
   .adHoc({ instruction: "why is the CI slow on main?" })
@@ -29,20 +29,14 @@ test("a launch matching a kept conversation with unconfirmed first input starts 
   expect(JSON.parse((await launch(dashboard, request)).body)).toMatchObject({
     kind: "launched",
   });
-  changeLaunchStore(dashboard, (document) => {
-    const [kept] = document["open-dough"] ?? [];
-    if (kept === undefined || !("session" in kept))
-      throw new Error("Missing saved Claude record.");
-    return {
-      ...document,
-      "open-dough": [
-        {
+  await changeKeptSessionsBesideServer(dashboard, (kept) =>
+    kept.request.instruction === request.instruction
+      ? {
           ...kept,
           firstInput: { state: "uncertain", instruction: request.instruction },
-        },
-      ],
-    };
-  });
+        }
+      : kept,
+  );
 
   expect(JSON.parse((await launch(dashboard, request)).body)).toEqual({
     kind: "uncertain",

@@ -14,6 +14,7 @@ import {
 import {
   forgetLaunchSession,
   keepLaunchRecords,
+  keptLaunchRecords,
 } from "../../test-support/support/launchStore.ts";
 import {
   trunkThroughInterleaving,
@@ -83,10 +84,15 @@ test("Start combines selected published and local facts, and Continue keeps that
   const retainedOnly = await startWith(missing.sessionId);
   expect(retainedOnly.kind, JSON.stringify(retainedOnly)).toBe("accepted");
   expect((await keptAttempts()) ?? []).toHaveLength(2);
-  forgetLaunchSession(home, local.sessionId);
+  await forgetLaunchSession(home, local.sessionId);
   const resumed = await start.continueAttempt(saved?.id ?? "");
   expect(resumed.kind, JSON.stringify(resumed)).toBe("accepted");
   expect((await keptAttempts()) ?? []).toHaveLength(2);
+  const keptSessions = keptLaunchRecords(home).flatMap((record) =>
+    "session" in record ? [record.session.sessionId] : [],
+  );
+  expect(keptSessions).not.toContain(local.sessionId);
+  expect(keptSessions).toContain(fallback.sessionId);
 
   const [combined, degraded, continuedInput] = received.map(
     ({ input }) => input,

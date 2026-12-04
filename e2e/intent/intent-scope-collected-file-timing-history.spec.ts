@@ -69,7 +69,7 @@ test("a Done folder and file keep their collected history through Proof and Purp
     declaredSummaryComparisonCapturesIn(origin);
   const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});
   const newest = await resultToLand(dashboard, "later-folder-history.txt");
-  recordScopeHistoryLandings(dashboard, origin, setup.identity, [
+  await recordScopeHistoryLandings(dashboard, origin, setup.identity, [
     {
       ...baseline,
       at: "2026-11-08T10:10:00.000Z",

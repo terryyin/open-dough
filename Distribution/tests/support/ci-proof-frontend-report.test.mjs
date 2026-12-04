@@ -27,7 +27,7 @@ function writeProof(path, record) {
 
 test("with frontend-entry the summarize action writes the upload-named report for frontend only", (t) => {
   const run = runAttempt(t);
-  // The frontend job and one shard from each of the other two groups.
+  // The standalone dashboard jobs and one E2E shard.
   const records = {
     "dashboard-frontend": [
       [`${cwd}/dashboard/frontend-tests/pass.spec.ts`, "expected", [0]],

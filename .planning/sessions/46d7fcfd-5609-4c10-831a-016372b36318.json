@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "46d7fcfd-5609-4c10-831a-016372b36318",
+  "workflow": "ad-hoc",
+  "closedAt": "2026-12-04T05:28:12.627Z",
+  "story": "SEED-418#recover-expired-session-reviews",
+  "ranges": [
+    {
+      "base": "4386a215b1f8dd71852d6f37c035bf2932e3f0f5",
+      "candidate": "5e93e12a5977d8040ae358e31c6b1feb0aa727dd"
+    }
+  ]
+}

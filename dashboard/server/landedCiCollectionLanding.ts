@@ -1,9 +1,9 @@
 // One landing's resolve, retain, and optional proof or measure backfill during
 // a collection pass (`./landedCiCollection.ts`). A landing resolves again while
-// it has no observation, a pending one, or a legacy skip kept without the
-// provider's skipped run (`skipWithoutProviderEvidence`); once kept with that
-// run, a provider skip stays final. Measured builds may backfill proof or CI
-// time without runner waits when the same write did not already retain them.
+// it has no observation or a pending one; a kept final, including a provider
+// skip kept with its skipped run, stays final. Measured builds may backfill
+// proof or CI time without runner waits when the same write did not already
+// retain them.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
@@ -19,7 +19,6 @@ import {
 } from "./landedCiHistoryStore.ts";
 import { keepLandedCiCollectedEvidence } from "./landedCiKeepEvidence.ts";
 import { hasLandingOrder, measuredBuildOf } from "./landedCiMeasuredBuilds.ts";
-import { skipWithoutProviderEvidence } from "./landedCiProviderSkip.ts";
 import { landingResolution, type TrunkRead } from "./landedCiResolution.ts";
 import { collectRetainedAttemptTiming } from "./landedCiAttemptTiming.ts";
 import {
@@ -58,11 +57,7 @@ export async function collectLandingResolution(args: {
   if (ended()) return { kind: "ended", history };
   const held = history.landings[landing.receipt]?.observed;
   let retainedProofWithResolution = false;
-  if (
-    held === undefined ||
-    held.kind === "pending" ||
-    skipWithoutProviderEvidence(held)
-  ) {
+  if (held === undefined || held.kind === "pending") {
     if (!hasLandingOrder(history, landing.revision, order)) {
       history = await keepLandedCiResolution(
         source.id,

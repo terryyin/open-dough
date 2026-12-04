@@ -99,6 +99,8 @@ group() {
     for ((i = 1; i <= n; i++)); do
       if [[ ${name} == 'Distribution Tests' ]]; then
         job_name="${name} (${i}/${n})" test_step='Run Distribution Tests'
+      elif [[ ${name} == dashboard-backend && ${n} == 1 ]]; then
+        job_name="${name}" test_step='Run Dashboard Backend Tests'
       else
         job_name="${name} / shard ${i}/${n}" test_step="Run the group's browser tests"
       fi
@@ -112,7 +114,7 @@ group() {
 group 'Distribution Tests' 3 120 100 110 105 115 100
 group thin 6 240 200 220 230 210 5:290
 group late 2 160 170 180 165 175 160
-group single 1 200 150 unfinished 170 180 190
+group dashboard-backend 1 200 150 unfinished 170 180 3:190
 group sparse 2 60 50 55 52 - -
 start=$(at 0)
 proved=$(at 20)
@@ -150,8 +152,8 @@ Seconds run from job start to the end of the test step. A group could drop one
 job only over at least 5 runs at its job count, with the projection's headroom
 at least its spread, the reserve for runner-speed variation.
 Distribution Tests: 3 jobs over 6 runs, slowest job 100-120 s, deadline 300 s, headroom 180; 2 jobs would take 145-175 s, headroom 125, spread 30, could drop one
+dashboard-backend: 1 job over 4 runs, slowest job 150-200 s, deadline 300 s, headroom 100, keep
 late: 2 jobs over 6 runs, slowest job 160-180 s, deadline 300 s, headroom 120; 1 job would take 310-350 s, headroom -50, spread 40, keep
-single: 1 job over 5 runs, slowest job 150-200 s, deadline 300 s, headroom 100, keep
 sparse: 2 jobs over 4 runs, slowest job 50-60 s, deadline 300 s, headroom 240; 1 job would take 90-110 s, headroom 190, spread 20, keep
 thin: 6 jobs over 5 runs, slowest job 200-240 s, deadline 300 s, headroom 60; 5 jobs would take 238-286 s, headroom 14, spread 48, keep
 Runner wait (longest job creation to start) 0-0 s, verdict time (first job creation to last job end) 600-600 s over 6 runs

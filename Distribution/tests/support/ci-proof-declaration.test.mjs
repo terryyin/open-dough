@@ -1,6 +1,6 @@
 // ci.yml's ci-proof job declares the proof entries, parts and units that its
 // producers write, after the proof jobs settle however they ended: the
-// standalone frontend job, npm test's shares and the sharded browser groups.
+// standalone dashboard jobs, npm test's shares and the sharded browser groups.
 // The two local CI
 // proof actions replayed with what the workflows give them:
 // ./ci-proof-actions.test.mjs. Each group's own inputs:

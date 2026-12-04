@@ -84,7 +84,7 @@ test("missing registration, incomplete coverage, unavailable observation, and ex
   });
 });
 
-test("a discovery advisory is nonterminal, while stopped observation and timeout return their own bounded outcomes", async (t) => {
+test("a discovery advisory is nonterminal, while stopped observation returns its own bounded outcome", async (t) => {
   await t.test("discovery advisory and observation cancellation", async (t) => {
     const fixture = await setupProcessMailbox(t);
     await register(fixture.env, fixture.mailbox);
@@ -105,54 +105,6 @@ test("a discovery advisory is nonterminal, while stopped observation and timeout
     const result = parseReceipt((await waiting.completed).stdout);
     assert.equal(result.unresolvedReason, "observation_cancelled");
   });
-
-  await t.test(
-    "an earlier observer's not_required record over a successful basis times out as a missing exact run",
-    async (t) => {
-      const storage = mkdtempSync(join(tmpdir(), "ci-await-timeout-"));
-      t.after(() => rmSync(storage, { recursive: true, force: true }));
-      const directory = createMailbox(
-        {
-          mode: "execution",
-          repo: "owner/repo",
-          branch: "main",
-          maxDurationMs: 60_000,
-        },
-        { storage },
-      );
-      registerPushedRevision(directory, sha);
-      publishRevisionRecord(
-        directory,
-        makeMe.aRevisionCoverage
-          .with({
-            sha,
-            state: "not_required",
-            basis: { sha: "b".repeat(40), state: "success" },
-          })
-          .please(),
-      );
-      let time = 0;
-      const result = await awaitRevision(directory, sha, {
-        storage,
-        deadlineMs: 20,
-        now: () => time,
-        sleep: async (duration) => {
-          time += duration;
-        },
-        workerLiveness: () => "alive",
-      });
-      assert.equal(result.unresolvedReason, "timeout");
-      assert.deepEqual(result, {
-        requestedSha: sha,
-        target: { repo: "owner/repo", branch: "main" },
-        effectiveEvidence: {
-          source: "exact",
-          revision: { sha, state: "undiscovered" },
-        },
-        unresolvedReason: "timeout",
-      });
-    },
-  );
 });
 
 function pendingMailbox(t) {

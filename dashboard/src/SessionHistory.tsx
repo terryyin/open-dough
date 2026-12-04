@@ -10,8 +10,10 @@
 import { History } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Icon } from "./Icon.tsx";
-import { useSessionHistoryReads } from "./pageReads.tsx";
-import type { SessionHistoryPage } from "./sessionHistoryReadSource.ts";
+import {
+  readSessionHistoryPage,
+  type SessionHistoryPage,
+} from "./sessionHistoryReadSource.ts";
 import {
   PublishedSessionFacts,
   publishedSessionName,
@@ -53,7 +55,6 @@ export function SessionHistory({
 }: {
   readonly source: PublishedSource;
 }) {
-  const reads = useSessionHistoryReads();
   const regionId = useId();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState<Shown>({ sessions: [], next: undefined });
@@ -64,7 +65,7 @@ export function SessionHistory({
     if (asking === undefined) return;
     const { page } = asking;
     const controller = new AbortController();
-    reads.readPage(source, page, controller.signal).then(
+    readSessionHistoryPage(source, page, controller.signal).then(
       (answer) => {
         if (controller.signal.aborted) return;
         if (answer.kind === "unavailable") {
@@ -95,7 +96,7 @@ export function SessionHistory({
     return () => {
       controller.abort();
     };
-  }, [asking, reads, source]);
+  }, [asking, source]);
   const toggle = () => {
     if (!open && reading === undefined)
       setReading({ status: "reading", page: undefined });

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "85a66f63-04f3-44ee-9d6f-2809fce8508f",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T05:04:34.597Z",
+  "story": "SEED-463#show-intent-proof-for-cucumber-scenarios",
+  "ranges": [
+    {
+      "base": "9374d70536afcc7676f772975a420c3fd90c35b7",
+      "candidate": "0277e806b6f28ecaf0b9bcedb15a0671ca0cd278"
+    }
+  ]
+}

@@ -250,18 +250,55 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
   dashboard-backend:
-    uses: ./.github/workflows/browser-test-group.yml
-    with:
-      group: dashboard-backend
-      command: test:dashboard:backend
-      settings: OPEN_DOUGH_DASHBOARD_BACKEND
-      root: dashboard/backend-tests
-      html-report: true
-      chromium: false
-      shards: "[1, 2, 3]"
-      specs: |
-        1: dashboard/backend-tests/launches/** dashboard/backend-tests/runtime/**
-        2: dashboard/backend-tests/sessions/** dashboard/backend-tests/observation/** dashboard/backend-tests/terminals/** dashboard/backend-tests/configuration/** dashboard/backend-tests/review/**
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Start prerequisite acquisition (180 seconds) and backend test run (450 seconds) deadlines
+        run: |
+          started=$(( $(date +%s) * 1000 ))
+          echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( started + 180000 ))" >> "$GITHUB_ENV"
+          echo "OPEN_DOUGH_DASHBOARD_BACKEND_DEADLINE_MS=$(( started + 450000 ))" >> "$GITHUB_ENV"
+      - *node-deadline
+      - *npm-cache
+      - *setup-node
+      - *diagnose-node-and-cache
+      - *install-npm
+      - name: Run Dashboard Backend Tests
+        if: ${{ success() && steps.npm.outcome == 'success' }}
+        id: suite
+        env:
+          OPEN_DOUGH_DASHBOARD_BACKEND_TIMES: ${{ runner.temp }}/backend-times.txt
+          OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD: ${{ runner.temp }}/backend-proof.json
+        run: exec npm run test:dashboard:backend
+      - name: Keep per-spec times
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-backend-times
+          path: ${{ runner.temp }}/backend-times.txt
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Keep the CI proof fragments
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: ./.github/actions/ci-proof-fragments
+        with:
+          producer: dashboard-backend
+          part: 1
+          parts: 1
+          entries: dashboard/backend-tests
+          report-format: browser-record
+          report: ${{ runner.temp }}/backend-proof.json
+      - name: Keep backend failure output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-backend-failure-output
+          path: dashboard/backend-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   # One CI proof summary per run attempt once the proof jobs settle, however they
   # ended, against declared Intent locations, parts and units their reports give.
@@ -285,5 +322,5 @@ jobs:
       - name: Summarize CI proof
         uses: ./.github/actions/ci-proof-summary
         with:
-          expect: e2e=6:case dashboard/frontend-tests=1:case dashboard/backend-tests=3:case Distribution=3:case Distribution=3:file
+          expect: e2e=6:case dashboard/frontend-tests=1:case dashboard/backend-tests=1:case Distribution=3:case Distribution=3:file
           frontend-entry: dashboard/frontend-tests

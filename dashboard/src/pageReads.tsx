@@ -1,5 +1,5 @@
 // The page's reads of Intent, its CI, the story review, done records, story
-// notes, CI follow-up, session history, story review states, the published observation, the
+// notes, CI follow-up, story review states, the published observation, the
 // machine's held automatic start messages, and the
 // machine's sessions and agent acceptance; its read marks of those messages; its calls for a shown session and
 // instruction transcription; and
@@ -62,10 +62,6 @@ import {
   type SessionServices,
 } from "./sessionServices.ts";
 import {
-  authenticatedSessionHistoryReads,
-  type SessionHistoryReadSource,
-} from "./sessionHistoryReadSource.ts";
-import {
   authenticatedStoryNotesReads,
   type StoryNotesReadSource,
 } from "./storyNotesReadSource.ts";
@@ -84,7 +80,6 @@ export type PageReads = {
   readonly done: DoneRecordReadSource;
   readonly storyNotes: StoryNotesReadSource;
   readonly ciFollowUp: CiFollowUpReadSource;
-  readonly sessionHistory: SessionHistoryReadSource;
   readonly reviewStates: StoryReviewStatesReadSource;
   readonly observation: PublishedObservationReadSource;
   readonly machine: MachineReadSource;
@@ -103,7 +98,6 @@ export const authenticatedPageReads: PageReads = {
   done: authenticatedDoneRecordReads,
   storyNotes: authenticatedStoryNotesReads,
   ciFollowUp: authenticatedCiFollowUpReads,
-  sessionHistory: authenticatedSessionHistoryReads,
   reviewStates: authenticatedStoryReviewStatesReads,
   observation: authenticatedPublishedObservationReads,
   machine: authenticatedMachineReads,
@@ -197,8 +191,6 @@ export const useSessionAssignmentReads = (): Pick<
 > => usePageReads().observation;
 export const useCiFollowUpReads = (): CiFollowUpReadSource =>
   usePageReads().ciFollowUp;
-export const useSessionHistoryReads = (): SessionHistoryReadSource =>
-  usePageReads().sessionHistory;
 export const useAutomaticStartMessagesReads =
   (): AutomaticStartMessagesReadSource => usePageReads().messages;
 export const useAutomaticStartMessageReadMarks =

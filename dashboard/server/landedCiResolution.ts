@@ -147,8 +147,7 @@ export async function landedSlotResolution(
 }
 
 // A final resolution resting on a skip the CI provider reported at
-// `revision`, with that skipped run as its evidence; history keeps it so a
-// skip kept without it is observed again (`./landedCiProviderSkip.ts`).
+// `revision`, with that skipped run as its evidence, which history keeps.
 async function withProviderSkip(
   resolved: LandedResolution,
   revision: string,
