@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Correct stalled cards reads and history reader seams](seeds/SEED-457-dashboard-traffic-follow-ups.md#correct-stalled-cards-reads-and-history-reader-seams) — SEED-457#correct-stalled-cards-reads-and-history-reader-seams ([plan](slice-plans/977-correct-stalled-cards-reads-and-history-reader-seams/PLAN.md))
-
 ## Backlog list
 
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon
