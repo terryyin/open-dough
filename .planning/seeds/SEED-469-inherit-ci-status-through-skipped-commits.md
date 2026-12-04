@@ -15,17 +15,65 @@ scope: one story
 
 **Identity:** SEED-469#inherit-ci-status-through-skipped-commits
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4fc5d58647101192138fc9a3c9721803faa2efd09e5019f157a08bc81a7fdad4","plan":"f5acd24f0002a2203363e53368953a97047f5cba7bea9e9c9c3b14f5bc23a4e0"}}
 ```
 
 #### Goal
 
-A developer or agent completing execution or wrap-up gets the applicable CI
-status immediately when GitHub Actions excludes a published commit and its
-parent's effective status is already known. This works across a chain of
-planning, review, session, or closure commits and through completion recovery.
-The receipt identifies both the revision being completed and the actual run
-that supplies its status.
+A developer or agent can ask for CI status at the published revision they
+are completing. A commit excluded from CI inherits its parent's **effective
+CI status** for the same check and target. The rule composes through any
+number of proven exclusions. Once the source run has finished, its verdict
+settles the CI question immediately.
+
+#### Scope
+
+The existing observation and completion commands answer for the requested
+SHA. Execution handoff, Story Branch integration, final closure and recovery
+all consume that answer. Scripts and agents give the command their usual
+inputs and act on its receipt. The observer owns skip detection and waiting.
+There is no need to find a parent, poll for a skipped build, or push again.
+
+An exact attempt has its usual authority. Inheritance requires positive
+evidence that the published push policy excludes the relevant changes.
+Trace the target's first-parent history to the applicable current run,
+including across other writers' excluded publications. Check the whole push
+range, which can contain several commits. A missing run alone cannot
+distinguish exclusion from delayed discovery. An uncertain range, unreadable
+policy or provider, or a change requiring the check preserves ordinary
+handling and its reason. Once exclusion is proven, an unavailable source
+produces an explained gap without waiting for a run at the skipped SHA.
+Custom CI needs its own affirmative evidence.
+[GitHub Actions push filter semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#git-diff-comparisons).
+
+The receipt keeps the requested SHA, target, exclusion evidence and actual
+source SHA, workflow, run and current attempt. Pending means the source run
+is still pending. Failure identifies the failing source and preserves repair
+ownership and acknowledgement. A later successful integrated result remains
+eligible under the project's existing policy. Shutdown and retirement use
+their existing gates. Test results and timing belong to the run that produced
+them. Dashboard measurement changes, new provider protocols and workflow
+trigger changes are outside this story.
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#domain-concepts-and-relationships).
+
+#### Key examples
+
+- CI passed at A. Three planning-only publications B, C and D follow with
+  the same push policy. Asking for D returns success from A, even with
+  integrated-state completion enabled and no later candidate. Handoff and
+  wrap-up agree. Resuming an already published D returns the same basis and
+  permits retirement after shutdown is confirmed.
+- A is running when B and C are skipped. The observer follows A. If A
+  fails, C reports A's failure. If A is rerun, the current attempt replaces
+  the prior result. A failure owned by another writer remains visible with
+  its source. Existing unread owned failures still require handling.
+- A batch changes product code and ends in a planning-only commit. While
+  its run is undiscovered, the tip cannot inherit an earlier green. A change
+  to the selected check or trigger also invalidates incompatible evidence.
+  An exact failure at the tip wins over an ancestor's green.
+- A skipped commit has no test execution of its own. The receipt lets a caller
+  complete on inherited success while showing that a proof obligation
+  requiring a test at that exact SHA is unfulfilled.
 
 #### Current behavior and cause
 
@@ -54,45 +102,3 @@ failure routing. [SEED-466](https://github.com/terryyin/open-dough/commit/a66fd1
 then restored a direct-parent success case for Trunk Mode final closure.
 [DD-684](../../DearDough.md#dd-684) records repeat timeouts for plan-only
 execution-complete records, including Story Branch Mode.
-
-#### Proposed behavior
-
-- Put skip inheritance in the shared CI completion decision, including
-  execution handoff, final wrap-up, and resumed completion. For a revision
-  proved excluded by the published push policy, its effective status comes
-  from its parent's effective status. Continue on the target's first-parent
-  history through proven exclusions to the applicable current attempt. Use
-  the existing push policy reader and validate the relevant change range,
-  check, event, and target. An unproven edge stops inheritance. Push filters
-  apply to the published push range, which can contain more than one commit.
-  [GitHub Actions push filter semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#git-diff-comparisons).
-- Keep exact attempts authoritative. A known green basis settles completion
-  without a discovery wait, while a running basis supplies the real pending
-  work and a failed basis supplies its source revision and verdict. Preserve
-  actionable-failure ownership and acknowledgement, including when the basis
-  belongs to another writer. A qualifying later integrated result can still
-  supply its distinct evidence under the project's declared rules.
-- Keep lookup and eligibility explicit. A missing run alone proves no skip.
-  Unreadable history or policy, ambiguous push ranges, provider errors, and
-  changes that require the check get the existing applicable result or a
-  specific unresolved reason. Other providers need affirmative skip evidence
-  before any inheritance.
-- Retain the requested SHA, effective source SHA, workflow, run, current
-  attempt, and exclusion evidence. Keep test and timing measurements attached
-  to the run's own revision, consistent with
-  [ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#domain-concepts-and-relationships).
-
-#### Acceptance examples
-
-- On a target with integrated-state completion enabled, a green product push
-  followed by several excluded pushes settles the last tip without another
-  push or a ten-minute wait. Handoff and wrap-up agree, and recovery of an
-  already published closure records the same source and retires the worktree
-  once shutdown is confirmed.
-- With a pending or failed current basis, a skipped tip reflects that
-  attempt's state. A superseding rerun withdraws stale evidence, and a failure
-  at the excluded tip itself remains actionable.
-- A CI-covered intervening change or a config or workflow change that makes the
-  basis inapplicable prevents borrowing an older green run. The receipt
-  explains what evidence is missing. An actual later successful descendant
-  remains eligible under the separate integrated-state policy.
