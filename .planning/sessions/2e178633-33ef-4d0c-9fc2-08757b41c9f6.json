@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "2e178633-33ef-4d0c-9fc2-08757b41c9f6",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T12:35:12.016Z",
+  "story": "SEED-464#speed-up-git-heavy-distribution-checks",
+  "ranges": [
+    {
+      "base": "765d200e699d7a10df3c79a283205465d94b905c",
+      "candidate": "8c725cc4432814eaf5b7b093337cc81835c62f12"
+    },
+    {
+      "base": "8c725cc4432814eaf5b7b093337cc81835c62f12",
+      "candidate": "3d76cb185ca1f7e9f8864e4797f93f7a6567d3df"
+    },
+    {
+      "base": "3d76cb185ca1f7e9f8864e4797f93f7a6567d3df",
+      "candidate": "1f8be8c56a5b8f65522c6594d956e6484271bd0d"
+    },
+    {
+      "base": "1f8be8c56a5b8f65522c6594d956e6484271bd0d",
+      "candidate": "90dc9c363797547442497cc100ae0050226147bc"
+    },
+    {
+      "base": "90dc9c363797547442497cc100ae0050226147bc",
+      "candidate": "0f957f4e26cf122ed001b2254da5f42c73f5b19e"
+    },
+    {
+      "base": "0f957f4e26cf122ed001b2254da5f42c73f5b19e",
+      "candidate": "0de17354c590f54ebf2a83bda284fbe9e4931931"
+    },
+    {
+      "base": "0de17354c590f54ebf2a83bda284fbe9e4931931",
+      "candidate": "307869ffcd2d17183a5781cbe895ec52c1ca05ae"
+    },
+    {
+      "base": "307869ffcd2d17183a5781cbe895ec52c1ca05ae",
+      "candidate": "63a03032c840ccb699b0c2129743f5a9d7b9b86e"
+    },
+    {
+      "base": "63a03032c840ccb699b0c2129743f5a9d7b9b86e",
+      "candidate": "1f15e26e68745b61bda43629837d43b60a59a8a5"
+    },
+    {
+      "base": "1f15e26e68745b61bda43629837d43b60a59a8a5",
+      "candidate": "632d36ec57550f28d586f7bce96d6cc6339164cd"
+    }
+  ]
+}
