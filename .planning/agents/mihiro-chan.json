@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Mihiro-chan",
-  "email": "mihiro-chan@example.org",
-  "identity": "SEED-457#correct-stalled-cards-reads-and-history-reader-seams",
-  "mode": "story-branch",
-  "branch": "claude/correct-stalled-cards-reads-and-history-reader-s",
-  "host": "claude"
-}

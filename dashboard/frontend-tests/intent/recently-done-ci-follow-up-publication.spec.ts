@@ -120,7 +120,9 @@ test("a new published revision brings its Done story's follow-up with one read o
     board.revisionChanged(revision);
     await vi.advanceTimersByTimeAsync(checkIntervalMs);
   }
-  expect(readCards).toHaveBeenCalledExactlyOnceWith(before.source.id);
+  expect(readCards.mock.calls.map(([project]) => project)).toEqual([
+    before.source.id,
+  ]);
   expect(board.subscriptionCount()).toBe(1);
   expect(board.ciFollowUpStream()).toBe(stream);
 });

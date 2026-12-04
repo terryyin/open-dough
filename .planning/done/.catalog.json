@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-457_correct-stalled-cards-reads-and-history-reader-seams.json",
+      "identity": "SEED-457#correct-stalled-cards-reads-and-history-reader-seams",
+      "completedAt": "2026-12-04T15:37:22.296Z",
+      "blob": "394837fd8b5cfbd037aeab534afbc710d2facabf"
+    },
+    {
       "fileName": "SEED-467_ad-hoc-work.json",
       "identity": "SEED-467#ad-hoc-work",
       "completedAt": "2026-12-04T15:21:53.558Z",

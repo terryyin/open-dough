@@ -20,14 +20,6 @@ export type RevisionParents = {
 };
 
 export type PublishedStoryHistory = PublishedProfileHistory & {
-  // Profile paths at `head` mentioning `identity`: a history built at a pin,
-  // the verified full trunk ID of a multi-story read, answers every head
-  // through that pin's one profile read; otherwise the head's own query.
-  readonly storyProfilePaths: (
-    head: string,
-    directory: string,
-    identity: string,
-  ) => Promise<readonly string[]>;
   readonly authoredAt: (
     head: string,
     email: string,
@@ -141,6 +133,7 @@ export function publishedStoryHistory(
     return pending;
   };
   const profiles = publishedProfileHistory({
+    pin,
     read: readAt,
     graphAt,
     complete,
@@ -149,10 +142,6 @@ export function publishedStoryHistory(
   });
   const history: PublishedStoryHistory = {
     ...profiles,
-    storyProfilePaths: (head, directory, identity) =>
-      pin === undefined
-        ? profiles.matchingProfilePaths(head, directory, identity)
-        : profiles.profilePathsWithin(pin, head, directory, identity),
     async authoredAt(head, email) {
       const found =
         immutable([head]) && (await complete())

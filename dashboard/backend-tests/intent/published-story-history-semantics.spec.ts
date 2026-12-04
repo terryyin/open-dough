@@ -199,7 +199,7 @@ test("successful graph walks observe history deepened past their shallow boundar
         history.orderedAt(r.landing),
         history.authoredAt(r.landing, endpointAuthor.email),
         history.mergesBetween(r.landing, r.start),
-        history.matchingProfilePaths(
+        history.storyProfilePaths(
           r.landing,
           ".planning/agents",
           endpointIdentity,

@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { CiFollowUpAnswer } from "./ciFollowUp.ts";
 import { useCiFollowUpReads } from "./pageReads.tsx";
+import { withinReadWait } from "./readWaitBound.ts";
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 
 type CardSnapshot = {
@@ -20,7 +21,28 @@ type CardSnapshot = {
   readonly failed: boolean;
 };
 
-type ReadCards = () => Promise<CiFollowUpAnswer>;
+type ReadCards = (signal: AbortSignal) => Promise<CiFollowUpAnswer>;
+
+// The page's cards reads never depart; only the shared wait bound ends them.
+const pageStaysOpen = new AbortController().signal;
+
+// A read still unanswered at the shared wait bound fails, even when its
+// source ignores the aborted signal.
+const boundedRead = (readCards: ReadCards) =>
+  withinReadWait(
+    pageStaysOpen,
+    (bound) =>
+      new Promise<CiFollowUpAnswer>((resolve, reject) => {
+        bound.addEventListener(
+          "abort",
+          () => {
+            reject(new Error("The cards read passed its wait bound."));
+          },
+          { once: true },
+        );
+        readCards(bound).then(resolve, reject);
+      }),
+  );
 
 function projectCards() {
   let shown: CardSnapshot = { held: false, answer: undefined, failed: false };
@@ -46,7 +68,7 @@ function projectCards() {
       if (pending?.sequence === sequence) pending = undefined;
       return sequence === readSequence;
     };
-    void readCards().then(
+    void boundedRead(readCards).then(
       (answer) => {
         if (settle() && !superseded(answer)) {
           show({ ...shown, answer, failed: false });
@@ -139,7 +161,7 @@ export function useCiFollowUps(
     cards.snapshot,
   );
   const readCards = useCallback(
-    () => reads.readCards(project),
+    (signal: AbortSignal) => reads.readCards(project, signal),
     [project, reads],
   );
   const readWhileReleased = useCallback(() => {

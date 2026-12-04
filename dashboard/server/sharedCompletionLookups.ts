@@ -77,18 +77,3 @@ export class CompletionLookups {
     );
   }
 }
-
-const mounted = new WeakMap<object, CompletionLookups>();
-
-// The lookups bound to one mounted reader (its project refresh); `lookups`
-// mounts a given set the first time.
-export function completionLookupsOf(
-  reader: object,
-  lookups?: CompletionLookups,
-): CompletionLookups {
-  const known = mounted.get(reader);
-  if (known !== undefined) return known;
-  const mounting = lookups ?? new CompletionLookups();
-  mounted.set(reader, mounting);
-  return mounting;
-}

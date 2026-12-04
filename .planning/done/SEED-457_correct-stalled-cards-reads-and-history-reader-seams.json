@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-457#correct-stalled-cards-reads-and-history-reader-seams",
+  "title": "Correct stalled cards reads and history reader seams",
+  "completedAt": "2026-12-04T15:37:22.296Z",
+  "developer": "Terry Yin",
+  "agent": "Mihiro-chan",
+  "host": "claude"
+}

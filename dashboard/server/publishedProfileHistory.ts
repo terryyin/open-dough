@@ -8,14 +8,10 @@ export type PublishedProfileHistory = {
     path: string,
     revisions: readonly string[],
   ) => Promise<ReadonlyMap<string, string>>;
-  readonly matchingProfilePaths: (
-    head: string,
-    directory: string,
-    identity: string,
-  ) => Promise<readonly string[]>;
-  // Distinct matching paths at `head`, served by one profile read at `pin`.
-  readonly profilePathsWithin: (
-    pin: string,
+  // Profile paths at `head` mentioning `identity`: a pinned history answers
+  // every head through the pin's one profile read; otherwise the head's own
+  // query.
+  readonly storyProfilePaths: (
     head: string,
     directory: string,
     identity: string,
@@ -23,6 +19,8 @@ export type PublishedProfileHistory = {
 };
 
 export type ProfileHistorySources = {
+  // The verified full trunk ID of a multi-story read.
+  readonly pin?: string | undefined;
   // Reuses a read at full object IDs; stdin tells batch queries apart.
   readonly read: (
     revisions: readonly string[],
@@ -129,7 +127,58 @@ export function publishedProfileHistory(
     parsed.set(key, pending);
     return pending;
   };
-  const profiles: PublishedProfileHistory = {
+  const matchingProfilePaths = async (
+    head: string,
+    directory: string,
+    identity: string,
+  ) => {
+    const escaped = identity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return (
+      await sources.graphAt(
+        [head],
+        [
+          "log",
+          "--full-history",
+          "--format=",
+          "--name-only",
+          `-G${escaped}`,
+          head,
+          "--",
+          directory,
+        ],
+      )
+    ).stdout.split("\n");
+  };
+  // Distinct matching paths at `head`. The pin's read serves a head only on a
+  // complete graph that reaches it from the immutable pin; otherwise the
+  // head's own `-G` query answers.
+  const profilePathsWithin = async (
+    pin: string,
+    head: string,
+    directory: string,
+    identity: string,
+  ) => {
+    const served =
+      [pin, head].every(isFullObjectId) &&
+      (await sources.complete()) &&
+      (head === pin || (await sources.isAncestor(head, pin)));
+    if (!served) {
+      const own = await matchingProfilePaths(head, directory, identity);
+      return [...new Set(own.filter(Boolean))];
+    }
+    const [changes, reachable] = await Promise.all([
+      changesAt(pin, directory),
+      head === pin
+        ? undefined
+        : sources.orderedAt(head).then((c) => new Set(c)),
+    ]);
+    const paths = changes
+      .filter(({ commit }) => reachable?.has(commit) ?? true)
+      .filter(({ changed }) => changed.some((line) => line.includes(identity)))
+      .map(({ path }) => path);
+    return [...new Set(paths)];
+  };
+  return {
     async profileTextsAt(path, revisions) {
       const checked = (
         await sources.read(
@@ -163,53 +212,9 @@ export function publishedProfileHistory(
         ]),
       );
     },
-    async matchingProfilePaths(head, directory, identity) {
-      const escaped = identity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return (
-        await sources.graphAt(
-          [head],
-          [
-            "log",
-            "--full-history",
-            "--format=",
-            "--name-only",
-            `-G${escaped}`,
-            head,
-            "--",
-            directory,
-          ],
-        )
-      ).stdout.split("\n");
-    },
-    // The pin's read serves a head only on a complete graph that reaches it
-    // from the immutable pin; otherwise the head's own `-G` query answers.
-    async profilePathsWithin(pin, head, directory, identity) {
-      const served =
-        [pin, head].every(isFullObjectId) &&
-        (await sources.complete()) &&
-        (head === pin || (await sources.isAncestor(head, pin)));
-      if (!served) {
-        const own = await profiles.matchingProfilePaths(
-          head,
-          directory,
-          identity,
-        );
-        return [...new Set(own.filter(Boolean))];
-      }
-      const [changes, reachable] = await Promise.all([
-        changesAt(pin, directory),
-        head === pin
-          ? undefined
-          : sources.orderedAt(head).then((c) => new Set(c)),
-      ]);
-      const paths = changes
-        .filter(({ commit }) => reachable?.has(commit) ?? true)
-        .filter(({ changed }) =>
-          changed.some((line) => line.includes(identity)),
-        )
-        .map(({ path }) => path);
-      return [...new Set(paths)];
-    },
+    storyProfilePaths: (head, directory, identity) =>
+      sources.pin === undefined
+        ? matchingProfilePaths(head, directory, identity)
+        : profilePathsWithin(sources.pin, head, directory, identity),
   };
-  return profiles;
 }

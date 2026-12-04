@@ -69,18 +69,12 @@ test("one read at the pin answers the pin and an earlier completion with their o
     const r = repository.revisions;
     const cwd = repository.integration;
     const trace = path.join(repository.fixture, "profile-trace.json");
-    const history = publishedStoryHistory({
-      cwd,
-      maxBuffer: 1024 * 1024,
-      env: { GIT_TRACE2_EVENT: trace },
-    });
+    const history = publishedStoryHistory(
+      { cwd, maxBuffer: 1024 * 1024, env: { GIT_TRACE2_EVENT: trace } },
+      r.landing,
+    );
     const within = (head: string) =>
-      history.profilePathsWithin(
-        r.landing,
-        head,
-        ".planning/agents",
-        endpointIdentity,
-      );
+      history.storyProfilePaths(head, ".planning/agents", endpointIdentity);
     const [atPin, atCompletion, atOther] = await Promise.all([
       within(r.landing),
       within(r.done),
@@ -116,11 +110,14 @@ const fallbackAt = async (
   head: string,
 ) => {
   const trace = path.join(repository.fixture, "fallback-trace.json");
-  const paths = await publishedStoryHistory({
-    cwd: repository.integration,
-    maxBuffer: 1024 * 1024,
-    env: { GIT_TRACE2_EVENT: trace },
-  }).profilePathsWithin(pin, head, ".planning/agents", endpointIdentity);
+  const paths = await publishedStoryHistory(
+    {
+      cwd: repository.integration,
+      maxBuffer: 1024 * 1024,
+      env: { GIT_TRACE2_EVENT: trace },
+    },
+    pin,
+  ).storyProfilePaths(head, ".planning/agents", endpointIdentity);
   const patchReads = (await gitTrace2Starts(trace)).filter(
     (args) => args[0] === "log" && args.includes("-p"),
   );
@@ -168,11 +165,13 @@ test("the published completion history's removed claim profile matches its Git q
   try {
     const r = repository.revisions;
     const cwd = repository.integration;
-    const history = publishedStoryHistory({ cwd, maxBuffer: 1024 * 1024 });
+    const history = publishedStoryHistory(
+      { cwd, maxBuffer: 1024 * 1024 },
+      r.landing,
+    );
     for (const head of [r.landing, r.done, r.trunk])
       expect(
-        await history.profilePathsWithin(
-          r.landing,
+        await history.storyProfilePaths(
           head,
           ".planning/agents",
           endpointIdentity,
