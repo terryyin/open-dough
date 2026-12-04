@@ -47,6 +47,9 @@ Dashboard and installed scripts share.
 ### Trim agent skills to what the executing agent does
 
 **Identity:** SEED-423#trim-skills-to-what-the-agent-does
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/981-trim-skills-to-what-the-agent-does/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"b9856fa20e3b4bf38a99758076cc7f74e68111b0af3d338b6b2fc08de634d41a","plan":"380f3daf4cb1748fcd3ca900f6891b37caca0776b7d646231aedab0d0efc8991"}}
+```
 
 #### Goal
 
@@ -84,6 +87,11 @@ across the places listed under Scope.
   text.
 - Notes on what the dashboard shows, in `dough-land/references/completion-attention.md`,
   `dough-product-backlog/SKILL.md` and `record-preparation.md`.
+- Scope limits: the survey's 23–25 KB is an estimate, not an acceptance
+  bar, and no story-level size target is set. Guidance an agent follows to
+  do the job stays, even when it is long. No paid comparison run: the trim
+  is judged by deterministic checks now and by the next real use of each
+  trimmed skill.
 
 #### Key examples
 
@@ -92,6 +100,10 @@ across the places listed under Scope.
 - An agent offered an Open Dough update still reports a refused downgrade or
   a collision from the helper's own output, without the skill listing them.
 - A refused `resolve-dependency` names what to fix in its own message.
+- A developer wiring `integratedStateCompletion` or tuning the CI observer
+  finds the declaration and the tuning variables in `docs/`, while an agent
+  starting an execution follows the shorter `runtime-setup.md` unchanged in
+  what it runs.
 
 ## Ordering and scope reduction
 
