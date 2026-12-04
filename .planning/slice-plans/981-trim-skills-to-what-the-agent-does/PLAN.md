@@ -97,8 +97,8 @@ write order.
 
 ### 4. CI wait, monitor and fresh-increment references drop script internals
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh` on `Distribution/tests/skills/dough-execute-plan/` `ci-monitor-unavailable.test.mjs`, `ci-github-acquisition.test.mjs`, `ci-mailbox-complete.test.mjs` and `execution-increment-fresh.test.mjs`, each extended with an assertion for any usage or refusal line the slice adds; behavior review of the three references.
+Status: done
+Proof: `bash scripts/test.sh` on `Distribution/tests/skills/dough-execute-plan/` `ci-monitor-unavailable.test.mjs`, `ci-github-acquisition.test.mjs`, `ci-mailbox-complete.test.mjs` and `execution-increment-fresh.test.mjs` passed all 38 cases. Behavior review traced each needed action to existing usage, refusal or receipt output, so no new script messages or assertions were needed. All 41 incoming heading links resolve. Terminal evidence: `slice4.log.run.json` and `slice4-report.md` in the checkout's Git evidence directory.
 
 Behavior: an agent waiting for CI, monitoring a run or refreshing an
 increment → runs the command and acts on its receipt and printed usage or
