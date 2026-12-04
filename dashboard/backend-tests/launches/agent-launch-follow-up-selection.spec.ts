@@ -14,6 +14,7 @@ import {
 import {
   forgetLaunchSession,
   keepLaunchRecords,
+  keptLaunchSessionIds,
 } from "../../test-support/support/launchStore.ts";
 import {
   aDoneStoryStart,
@@ -72,7 +73,7 @@ test("Start sends only selected sessions of this story, and Continue retains the
   expect(clear.kind, JSON.stringify(clear)).toBe("accepted");
   expect((await keptAttempts()) ?? []).toHaveLength(3);
 
-  forgetLaunchSession(home, refinement.session.sessionId);
+  await forgetLaunchSession(home, refinement.session.sessionId);
   const resumed = await continueAttempt(saved?.id ?? "");
   expect(resumed.kind, JSON.stringify(resumed)).toBe("accepted");
   const kept = (await keptAttempts()) ?? [];
@@ -80,6 +81,9 @@ test("Start sends only selected sessions of this story, and Continue retains the
   expect(kept.find(({ id }) => id === saved?.id)?.outcome?.kind).toBe(
     "launched",
   );
+  const keptSessions = keptLaunchSessionIds(home);
+  expect(keptSessions).not.toContain(refinement.session.sessionId);
+  expect(keptSessions).toContain(execution.session.sessionId);
 
   const inputs = received.map(({ input }) => input);
   expect(inputs).toHaveLength(4);

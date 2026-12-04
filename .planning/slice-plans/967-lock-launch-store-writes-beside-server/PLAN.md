@@ -135,7 +135,7 @@ operation.
 
 ### 3. Keep backend Continue fixtures' removals through settlement
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a backend journey starts a follow-up, then its fixture removes a
 selected session from the real launch store. After any pending settlement,
@@ -156,6 +156,16 @@ write, plus the original Continue input and accepted outcome in both
 follow-up journeys. Include any changed backend consumers from the audit.
 Use the controlled storage ordering if a removal call would otherwise have
 only a passing non-overlap proof.
+
+Learnings: `forgetLaunchSession` now removes under the lock and both
+follow-up specs await it and read the removed session absent and the
+neighbor kept (`keptLaunchSessionIds`). The scratch check showed the
+unlocked removal resurrected by the held writer and the locked removal
+keeping both changes. The Codex terminal, retained-landing, token-index and
+`landingRecordPersistence` writes have no write in flight, so they stay
+unlocked. The refactor folded the three locked helpers onto one private
+`changeLaunchStoreBesideServer`. The unlocked `changeLaunchStore` remains for
+pre-launch seeding.
 
 ## Focused gates
 
