@@ -361,7 +361,7 @@ case for `e2e/distribution/launch-command-evaluation.spec.ts`.
 ### 7. Run every Distribution share without Chromium
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: With no usable Playwright package, CLI or Chromium, the complete
 Distribution run passes. Hosted Distribution shares no longer acquire or
 cache Chromium and still publish file and case proof. The E2E producer
@@ -418,6 +418,17 @@ automatic Distribution discovery. The pinned source check is new in
 Distribution, and the original environment check is still selected. The E2E
 feature preserves ordinary and sandbox launch outcomes plus both page-object
 controls. The explicit control paths still select as Node checks.
+
+The exact [hosted attempt](https://github.com/terryyin/open-dough/actions/runs/47285731501/attempts/1)
+at `d3d9fd54c925bf285b6c896405ee3ba65646e96e` passed. Job metadata shows no
+Chromium cache or install step on any Distribution share. All three ran the
+Distribution suite and report actions. They uploaded 262, 264 and 119 timing
+rows and all three parts of both file and case proof. Dashboard Frontend and
+all six E2E shards still ran Chromium setup. The Linux shard 6 fragment
+names one passing launch-command comparison and two passing page-object
+controls. The ordinary and shard 6 macOS listings both select the two
+historical comparisons and two browser controls. Both controls passed through
+their original explicit entry points and through E2E after refactoring.
 
 ## Outside-in proof ownership
 
