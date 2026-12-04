@@ -171,6 +171,12 @@ pattern matches `.features-gen`; selection does not fail, so `ci.yml` stays
 unchanged. Named follow-up from the refactor pass: about ten E2E files repeat
 `remoteBranchHead(gitHubRepositoryUrl(repo), "refs/heads/main", …)` and could
 share one routed-trunk reader in `dashboard/test-support`.
+CI run 47242320136 failed in two Distribution local-suite tests: bddgen's load
+of the config prepared a whole run, which took repository admission and resolved
+global setup and the reporter. Now bddgen's load (`OPEN_DOUGH_E2E_BDDGEN`) only
+declares the features. The local check after slice 1 had skipped the
+Distribution group, and `lint --authored` does not typecheck e2e step files.
+The commit hook does.
 
 ## Verification and delivery
 

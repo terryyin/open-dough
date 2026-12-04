@@ -23,20 +23,20 @@ import { prepareFocusedRun } from "../dashboard/test-support/support/runnerConfi
 // library in steps/. Loading this configuration in the main process
 // generates their Playwright tests into the git-ignored `.features-gen/`
 // before the spec listing reads it; workers reuse what the main process
-// generated, and bddgen's own load of this file (OPEN_DOUGH_E2E_BDDGEN)
-// does not recurse. Each project gains a `-bdd` copy that runs the generated tests,
+// generated. bddgen's own load of this file (OPEN_DOUGH_E2E_BDDGEN) only
+// declares the features: it neither recurses nor prepares a run, so
+// generation takes no repository admission and resolves no setup or reporter.
+// Each project gains a `-bdd` copy that runs the generated tests,
 // which the base project ignores.
 const here = fileURLToPath(new URL(".", import.meta.url));
+const generating = process.env["OPEN_DOUGH_E2E_BDDGEN"] !== undefined;
 const generated = defineBddConfig({
   features: "**/*.feature",
   steps: "steps/**/*.ts",
   outputDir: ".features-gen",
   featuresRoot: ".",
 });
-if (
-  process.env["TEST_WORKER_INDEX"] === undefined &&
-  process.env["OPEN_DOUGH_E2E_BDDGEN"] === undefined
-) {
+if (!generating && process.env["TEST_WORKER_INDEX"] === undefined) {
   execFileSync(
     process.execPath,
     [bddgen(), "test", "--config", fileURLToPath(import.meta.url)],
@@ -59,17 +59,23 @@ function bddgen() {
   return path.join(path.dirname(manifest), bin.bddgen);
 }
 
-const run = await prepareFocusedRun(e2eGroup);
-
 export default defineConfig({
-  ...run.options,
   testDir: ".",
-  projects: run.projects.flatMap((project) => {
-    const browser = { ...project, use: { ...devices["Desktop Chrome"] } };
-    return [
-      { ...browser, testIgnore: [`${generated}/**`] },
-      { ...browser, name: `${project.name}-bdd`, testDir: generated },
-    ];
-  }),
-  globalSetup: "../dashboard/test-support/support/e2eGlobalSetup.ts",
+  ...(generating ? {} : await runSettings()),
 });
+
+// A run's admission, options, projects and setup (generation takes none).
+async function runSettings() {
+  const run = await prepareFocusedRun(e2eGroup);
+  return {
+    ...run.options,
+    projects: run.projects.flatMap((project) => {
+      const browser = { ...project, use: { ...devices["Desktop Chrome"] } };
+      return [
+        { ...browser, testIgnore: [`${generated}/**`] },
+        { ...browser, name: `${project.name}-bdd`, testDir: generated },
+      ];
+    }),
+    globalSetup: "../dashboard/test-support/support/e2eGlobalSetup.ts",
+  };
+}
