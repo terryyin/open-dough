@@ -1,0 +1,238 @@
+# Run Distribution tests without Playwright or Chromium
+
+**Identity:** SEED-464#run-distribution-tests-without-playwright-or-chromium
+**Source:** [Story](../../seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-without-playwright-or-chromium)
+
+## Goal and scope
+
+Make the ordinary `npm test` path work for both Distribution roots without
+Playwright packages, a Playwright command, or Chromium available to any
+check. Move the representative launch-command evaluation to
+`e2e/distribution/` and retain the native sandbox observations. Keep the
+E2E runner's own admission integration in its existing runner-check command.
+The shared npm lockfile, paid native evaluation, pinned evaluation inputs,
+Git-heavy case optimization, and CI job consolidation are outside this change.
+
+## Current decisions
+
+- Use the existing [E2E entry](../../../e2e/README.md), the
+  [E2E runner checks](../../../dashboard/runner.vitest.config.mts), and the
+  [Distribution job selector](../../../scripts/test-jobs.sh). Reuse the
+  launch-command case's materializer, observer, sandbox and reference patch.
+  That case proves the historical evaluator can witness a product regression
+  and its repair. Replaying a different dashboard revision would change the
+  behavior under assessment. Keep its explicit native invocation available.
+- Follow [Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+  and [Plain Vitest for unit tests, Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e).
+  Test runner choices directly over argv, split settings, and the real selection
+  functions. The actual Playwright config-to-admission contract belongs to the
+  E2E runner checks. Launch-command browser outcomes use the E2E folder.
+  No new wrappers in shared test support.
+- Apply [ADR 0002, Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
+  to the unit and E2E boundary and [ADR 0005, Native validation and A/B testing](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
+  to keep deterministic evaluation evidence available apart from native-host acceptance.
+- Apply [MakeMe](../../../.agents/skills/dough-makeme/SKILL.md) and the
+  [page-object convention](../../../.agents/skills/dough-page-objects/SKILL.md)
+  using [Intent source selection](../../open-dough.json). The historical
+  browser child already operates the pinned UI through its own specs and page
+  objects. The outer E2E case drives the evaluator and reads its results.
+
+## Baseline and decisive premises
+
+Observations here used revision `6472294ce` in this preparation worktree on
+2026-12-04, with Node 24.21.0, Homebrew Bash 5 and the pinned npm dependencies.
+
+| Premise | Consuming operation and observed result |
+| --- | --- |
+| The ordinary Distribution run covers both test roots; its selectors also own hosted membership. | `OPEN_DOUGH_TEST_DIR=Distribution/tests bash scripts/test-jobs.sh` produced 650 labels (572 ordinary checks, 77 evaluation checks, one self-installation check). The same command with `OPEN_DOUGH_TEST_SPLIT=1/3`, `2/3`, and `3/3` produced 262, 269, and 119 labels. Share 2 selected the runner checks and seven launch-command checks. Share 3 selected the container and native setup checks. |
+| The runner admission integration invokes Playwright without launching Chromium. | `PLAYWRIGHT_BROWSERS_PATH=<empty-dir> npm test -- Distribution/tests/support/local-test-suite.test.mjs Distribution/tests/support/local-test-suite-focused-runners.test.mjs Distribution/tests/ci/ci-container-workflow.sh Distribution/tests/native-harness/native-setup.sh` exited 0. The runner cases executed the real Playwright CLI and held a second Distribution run until the full owner released it. Focused, listing, worker override and CI worker observations already exist in those cases. |
+| The pinned observer really distinguishes the starting fault from missing infrastructure. | `caffeinate -s -i npm test -- Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests.sh` exited 0. Its executed report asserted backend 28/0 and E2E 0/4 with the specific five-argument diagnostic. The check also observed clean and edited source states and participant isolation. |
+| The historical checks reach the actual macOS sandbox. | `OPEN_DOUGH_TEST_JOBS=1 caffeinate -s -i npm test -- Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-launch-command-tests-environment*.sh` reported all four named checks passed. The starting backend and E2E checks observed 28/0 and 0/4. The protective checks observed 28/0 and 4/0. These are separate from the unsandboxed witness. |
+| The standard E2E CLI consumes its ordinary config, including generated cases. | `node node_modules/playwright/cli.js test --config e2e/playwright.config.ts --list --reporter=line` listed 797 cases in 439 files and exited 0. The new folder will be verified through the ordinary npm command and the configured share in slices 3 and 7. |
+| Browser setup has browser consumers besides Distribution. | The focused run above passed both workflow guards. The native setup guard consumes browser-cache recovery settings, and the container workflow check consumes the browser-group roster. Slice 5 preserves the container browser mode. Slice 6 preserves the hosted contracts before slice 7 changes Distribution's hosted setup. |
+
+## Execution gates
+
+Every failure follows the [shared failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+As required in [AGENTS.md](../../../AGENTS.md), a delegated focused proof
+command begins with `npm run --silent lint -- --authored &&` before its runner.
+Apply the [test boundary and file-size checks](../../../.agents/skills/dough-post-change-refactor/references/refactor-checks.md)
+and the normal execution refactor and formatting gates. Keep the default test
+timeout except where an observed need justifies an individual case override.
+
+**Local gate.** Use an awake Mac on AC power (`pmset -g batt`) and
+`caffeinate -s -i` for long local checks. Before starting, check recent load
+and concurrent runs. Reserve the full package-absence run for slice 7, where
+child processes across both roots are the effect under test. Sequence it
+apart from nested browser qualification and retain literal commands,
+selection, terminal outcomes, and relevant reports in the plan.
+
+## Ordered slices
+
+### 1. Keep runner admission verifiable without Playwright in Distribution
+
+Type: Behavior
+Status: planned
+Behavior: With Playwright unavailable, Distribution verifies its own
+admission, focus, split, concurrency and release rules. The real Playwright
+runner integration remains available via `npm run test:e2e:runner`.
+
+Use the existing Node boundary `fullGroupSuite(argv, env, splitVariable)`
+for typed arguments and environment choices (unfiltered, focused, listing,
+own split and other split). Keep representative real Git worktree and Node
+runner admission cases for lease and process lifecycle. Move the genuine
+Playwright config-to-admission coverage into the existing E2E runner-check
+suite. Consolidate the two overlapping real checks only after the retained
+case demonstrates a competing Distribution run waits and resumes, focused
+and listing runs stay independent, and explicit and CI workers are observed.
+Keep the Vitest backend runner and its distinct evidence in Distribution.
+Remove the Playwright fixture paths from the shared Distribution layers.
+
+Proof: Run the affected `local-test-suite*.test.mjs` checks and the
+`suiteRunnerLayer` consumers (deadline continuation and Distribution CI
+proof) with the Playwright CLI and packages absent. Run the relocated case
+via `npm run test:e2e:runner` and show the actual child config uses admission
+and releases it. Check both directories' selectors for the old and new names.
+
+### 2. Evaluate fixture setup and source changes without a browser
+
+Type: Structure
+Status: planned
+Structure: Separate the case's pinned source/payload materialization and
+change observation from acquisition and execution of its historical browser
+specs, immediately enabling slice 3. Keep the native entry point's
+materialization, proof, and teardown order. Preserve the participant-input
+firewall and the existing assessor/probe tests.
+
+Proof: With the pinned Git revision and payload as inputs and real Git as
+collaborator, exercise the existing source observation for clean and edited
+trees. Verify the final diff and that participant material omits controller
+inputs. Run the named launch-command check before and after the seam,
+including its existing observer output, and run the assessor/probe checks.
+Keep the portable checks scheduled while the browser check moves in slice 3.
+
+### 3. Report the launch-command browser proof under E2E
+
+Type: Behavior
+Status: planned
+Behavior: Given the pinned reference fixture, an ordinary E2E run reports the
+launch-command evaluation under `e2e/distribution/`, observing the original
+five-argument failure and the protective outcome.
+
+Reuse the historical observer and protective fixture, keeping the locked
+revision and its real backend, browser, and dashboard consumers. Put the
+browser witness in the E2E folder and remove its scheduling from the old
+unsandboxed Distribution check only after replacement proof. Retain the
+portable assertions from slice 2 in the default Distribution selection.
+Use the existing last E2E shard's unassigned-file selection unless measured
+load requires choosing an explicit existing share. Keep native evaluation
+and its reference qualification on their current entry points.
+
+Proof: `npm run test:e2e -- distribution/` executes the replacement case
+with terminal counts and captured reports. Observe starting backend 28/0
+and E2E 0/4 with the specific diagnostic, then protective backend 28/0 and
+E2E 4/0. Match the ordinary and configured shard listings to the new path.
+Run the browser-free source/assessor/probe checks with Playwright unavailable.
+
+### 4. Carry forward the macOS sandbox proof
+
+Type: Behavior
+Status: planned
+Behavior: Given the macOS participant sandbox on an awake Mac, the E2E
+browser evaluation exercises the actual protected environment and preserves
+the starting and protective launch outcomes, including teardown.
+
+Keep portable environment lifecycle and protection checks where they need
+only the sandbox/fixture. Move the launches from the four
+`native-guidance-check-launch-command-tests-environment*.sh` checks into
+the E2E feature's macOS cases, reusing the existing wrapper and environment.
+The portable E2E journey still runs on hosted Linux.
+
+Proof: On the specified Mac, run the feature through
+`caffeinate -s -i npm run test:e2e -- distribution/` and observe the short
+temporary-root/signed process-tool environment, denied protected write,
+expected browser and backend results, and teardown with no skip, flake
+or global error in the historical reports. Run the surviving portable
+checks without Playwright. Confirm default discovery reaches none of the
+historical Playwright calls.
+
+### 5. Use a browser-free Distribution diagnostic image
+
+Type: Behavior
+Status: planned
+Behavior: The normal `scripts/ci-container.sh` mode runs the Distribution
+entry on CI's platform without a Chromium bootstrap or browser cache.
+`--browser-groups` still prepares the pinned browser and runs its roster.
+
+Use the existing generated Docker recipe and append the browser provisioning
+only for the browser-groups mode. Keep checkout and common-Git mounts,
+package-volume isolation, Ubuntu font prerequisites, and local admission
+semantics.
+
+Proof: Run the existing container recipe, workflow and admission checks.
+Observe the default build request lacks the browser layer, and browser mode
+actually requests the locked Chromium and retains its roster. Where Docker
+is used for the final absence test, run the Distribution image from slice 7.
+
+### 6. Give Chromium setup and Distribution reporting their own CI steps
+
+Type: Structure
+Status: planned
+Structure: Shorten the 289-line `.github/workflows/ci.yml` along its
+Chromium acquisition and Distribution report-retention boundaries immediately
+before slice 7. Share the existing browser-enabled cache, fallback, locked
+install and outcome across its current Chromium callers, using a local
+composite action. Move Distribution's timing and proof-fragment uploads into
+their own local action. Keep job ids, deadlines, artifact names, proof
+producer inputs and failure gates. Keep the shard selector inputs in
+`ci.yml`. Keep the touched files within the repo's 250-line policy.
+
+Proof: Run the native workflow-cache, diagnostic-container workflow and
+Distribution CI proof checks against the jobs/actions they consume.
+Exercise the Chromium cache-failure fallback and check retained timing,
+file and case proof paths. Use the existing workflow validation and
+published artifacts to verify action wiring. Preserve all current browser
+prerequisites in this slice.
+
+### 7. Run every Distribution share without Chromium
+
+Type: Behavior
+Status: planned
+Behavior: With no usable Playwright package, CLI or Chromium, the complete
+Distribution run passes. Hosted Distribution shares no longer acquire or
+cache Chromium and still publish file and case proof. The E2E producer
+reports the browser journey.
+
+Remove the Distribution job's Chromium-only action and references. Keep the
+shared lockfile and Node prerequisites. Verify absence in an isolated
+checkout outside any ancestor `node_modules`, or the browser-free
+Distribution container. Use the locked Node dependencies, remove Playwright
+packages and executables from that disposable install, and use an empty
+browser cache. Verify module resolution (`@playwright/test`, `playwright`,
+`playwright-core`, `playwright-bdd`), executable absence and the empty
+browser location before the run. Inspect child commands and outcomes for any
+implicit acquisitions. Keep native browser caches and the regular install
+available for E2E.
+
+Proof: On the local gate above (or isolated Linux without Chromium for the
+portable profile), run `npm test` with a complete outcomes report. Compare
+all labels against unsplit discovery and the disjoint union of the three
+current share listings. Account for moved or retired cases with their
+replacement proof. Observe hosted Distribution passes with no browser
+step or cache, plus an E2E proof fragment naming the new folder. Verify
+the ordinary and selected E2E listings and preserve the existing Chromium
+setup proof for browser consumers.
+
+## Outside-in proof ownership
+
+| Story promise | Owning slices and result |
+| --- | --- |
+| Complete Distribution suite succeeds without Playwright or Chromium | 1–5 retire the real dependencies and retain focused checks. 7 observes every retained label and its outcome in the absence profile. |
+| No Distribution Chromium setup in hosted CI or diagnostic container | 5 observes the generated default Docker recipe. 6 preserves browser consumers and reports. 7 observes all hosted Distribution shares and their fragments. |
+| Representative evaluation discoverable and reported in E2E | 3 observes the ordinary E2E command and its report. 4 observes the macOS boundary. 7 observes hosted E2E selection and proof. |
+| Deterministic details and native acceptance remain covered | 1 owns direct runner choices and one genuine admission journey. 2 and 3 own portable evaluation checks and the pinned observer. 4 owns the retained sandbox contract. |
+
+Refinement pass was unnecessary after construction split the runnable
+browser journey, the host-specific sandbox, and the CI acquisition boundary
+into separate proof loops. No unresolved slice boundary or coverage concern
+was identified.
