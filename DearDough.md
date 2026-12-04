@@ -312,6 +312,12 @@ Former local code: DD-594.
 - Execution: SEED-413#published-review-comparisons-via-vitest (plan 863, first implementation `5877072a4`)
 - Execution: SEED-413#shared-github-reads-and-revision-stream-via-vitest (plan 936, first implementation `00c1a79ab`); 2026-12-01, Claude Code, claude-opus-5-5, release 0.3.117. Slice 5 `90d624534` moved the Vite preview stream case to Node with the preview's startup (about 4 s under load) inside the case; slice 6's whole-spec baseline timed it out at 5004 ms. `e3cec9d2b` moved startup into the describe's setup hook (0.5–1.1 s over five runs).
 
+- Execution: SEED-464#run-distribution-tests-without-playwright-or-chromium (plan 972, first implementation `8fa4f38ce`).
+  - Timestamp: 2026-12-04T04:51:41.278Z
+  - Tool: Codex. Open Dough release unknown.
+  - Evidence: `d6e4c4361:.planning/slice-plans/972-run-distribution-tests-without-playwright-or-chromium/PLAN.md`, slice 1. The relocated runner-admission case hit Vitest's 5 s default during its real nested Playwright CLI sequence.
+  - Observed effect: The focused run failed at 5.122 s. The rerun with a case-local timeout passed in 7.25 s and retained the admission and release assertions. The aggregate runner configuration kept its default.
+
 [Account and evidence at ODF-588](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-588.md#evidence-2026-11-30-open-dough-dd-594).
 
 ## ODF-507 — A sibling story's trunk landing on shared test support parks mid-slice work outside Git <a id="dd-595"></a>
