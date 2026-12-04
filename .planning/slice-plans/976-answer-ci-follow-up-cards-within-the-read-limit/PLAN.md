@@ -226,7 +226,7 @@ slice 6's Board-opening replay.
 ### 6. Opening the Board shares the cards lookup with its stream
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: when opening the Board starts a cards GET and a stream snapshot with the same candidate identities
@@ -245,6 +245,20 @@ other still waiting. Replay a cold normal Board opening against the isolated
 preview and large ledger used in slice 5. Record both answer times and
 whether the visible Done story displays its card. A deadline hit or a
 different card set leaves this slice open.
+
+Result: `sharedCompletionLookups.ts` joins readers on one mounted refresh to
+one `OutstandingReads` lookup keyed by project, Review repository, pin and
+sorted identities; each reader applies its own ledger.
+`landed-ci-follow-up-shared-lookup.spec.ts` observes one held lookup serving
+both readers with a changed retained outcome, survival after one departure
+and a fresh lookup after failure. A cold replay at `efa616319` drove
+`answerCiFollowUp` and `CiFollowUpChanges.subscribe` together on one refresh
+with verification stubbed: one history lookup, both answers 170 cards at
+10,625 ms (load about 3), byte-identical to slice 5, and
+`SEED-329#guard-scheduled-test-makeme-selection` shows its card in both.
+The HTTP and mounted refresh overhead is unmeasured; `ls-remote` took 711 ms
+in slice 5. A lookup now finishes every identity before a reader fails for
+an unavailable one.
 
 ## Story obligations
 
