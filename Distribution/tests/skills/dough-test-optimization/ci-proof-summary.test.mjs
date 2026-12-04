@@ -239,6 +239,7 @@ test("the command line's usage names the unit of each report and declaration", (
     "--expect <entry>=<parts>:case|file",
     "A Playwright record's tests are test cases.",
     "Outcomes reports require --unit.",
+    "one <status><TAB><path> line per result",
   ]) {
     assert.ok(usage.includes(named), named);
   }

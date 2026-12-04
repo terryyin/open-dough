@@ -28,15 +28,6 @@ write_skip_true_unknown() {
 EOF
 }
 
-assert_custom_ci_manual() {
-  local target=$1
-  local root manual
-  for root in .agents/skills .claude/skills; do
-    manual="${target}/${root}/dough-execute-plan/manuals/custom-ci.md"
-    [[ -f "${manual}" ]]
-  done
-}
-
 assert_not_managed() {
   local managed_file
   for managed_file in "${managed_files[@]}"; do
@@ -98,7 +89,6 @@ absent_cursor="${temporary_dir}/absent cursor"
 prepare_target "${absent_cursor}"
 install_current "${absent_cursor}" cursor > /dev/null
 assert_config_absent "${absent_cursor}" 'cursor first install'
-assert_custom_ci_manual "${absent_cursor}"
 assert_sentinels "${absent_cursor}"
 
 # Existing true + unknown keys survive install and --force.
@@ -114,7 +104,6 @@ assert_sentinels "${present_cursor}"
 install_current "${present_cursor}" cursor --force > /dev/null
 assert_config_bytes "${present_cursor}" "${expected_present}" \
   'cursor --force with existing config'
-assert_custom_ci_manual "${present_cursor}"
 assert_sentinels "${present_cursor}"
 
 # Ordinary no-URL update and supported force replacement from recorded SOURCE.
@@ -153,7 +142,6 @@ for root in .agents/skills .claude/skills; do
 done
 assert_config_bytes "${force_present}" "${expected_present}" \
   'force update from an older release with existing config'
-assert_custom_ci_manual "${force_present}"
 assert_sentinels "${force_present}"
 
 update_absent="${temporary_dir}/update absent"

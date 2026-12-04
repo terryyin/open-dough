@@ -55,7 +55,12 @@ const USAGE = `usage: ci-proof-summary.mjs fragment
        ci-proof-summary.mjs summarize --fragments <dir> --expect <entry>=<parts>:case|file...
          --repository <owner/repo> (--run-id <run id> --attempt <run attempt> | --attempt-id <attempt id>)
          --revision <revision> --out <summary file>
-A Playwright record's tests are test cases. --unit file counts each outcomes line as one
+An outcomes report has one <status><TAB><path> line per result (passed, failed, anything else
+is other); --times one <seconds><TAB><path> line per result. Each result counts toward the
+longest --entry containing its path. A Playwright record is JSON {"schemaVersion":1,
+"phase":"completed","run":{"cwd"},"tests":[{"location":{"file","line"},"executions":[{"outcome"}],
+"attempts":[{"durationMs"}]}]}; a test passes when every outcome is expected and fails when any
+is unexpected or flaky. A Playwright record's tests are test cases. --unit file counts each outcomes line as one
 test file's aggregate outcome, however many cases the file holds; --unit case as one test
 case. Outcomes reports require --unit. --by-case implies --by-file and names each case by its
 line: a record test's location.line, an outcomes label's <path>:<line>. Every --expect declares one entry, its part count

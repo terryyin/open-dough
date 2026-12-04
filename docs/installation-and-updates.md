@@ -20,10 +20,10 @@ workflow and verify host-bridge readiness; execute-plan starts and stops the
 observer without writing host settings. Missing readiness is reported as
 unavailable coverage and does not authorize settings changes.
 
-Projects using another CI service can optionally read the installed standalone
-manual at `.agents/skills/dough-execute-plan/manuals/custom-ci.md` or
-`.claude/skills/dough-execute-plan/manuals/custom-ci.md`. Skills do not load or
-link to this human-facing adapter-authoring guide during ordinary execution.
+Projects using another CI service can write a CI command adapter by
+following [custom CI](custom-ci/custom-ci.md). To show CI proof in the
+dashboard, follow [CI proof setup](ci-proof-setup.md). Neither guide is
+installed.
 
 ## Optional process-review preference
 

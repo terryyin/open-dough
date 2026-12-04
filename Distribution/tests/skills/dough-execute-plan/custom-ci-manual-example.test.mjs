@@ -7,10 +7,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const manual = fileURLToPath(
-  new URL(
-    "../../../src/skills/dough-execute-plan/manuals/custom-ci.md",
-    import.meta.url,
-  ),
+  new URL("../../../../docs/custom-ci/custom-ci.md", import.meta.url),
 );
 const check = { repo: "owner/repo", branch: "feature" };
 const attempt = {

@@ -42,6 +42,57 @@ Dashboard and installed scripts share.
 
 ## Story decomposition
 
+<a id="trim-skills-to-what-the-agent-does"></a>
+
+### Trim agent skills to what the executing agent does
+
+**Identity:** SEED-423#trim-skills-to-what-the-agent-does
+
+#### Goal
+
+Agents in an installed project read only what they need to do the skill's
+job, so the installed guidance shrinks. Text that explains how the
+dashboard, the CI observer, hooks, the installer or a script behave inside
+leaves the skills. Setup material for people goes to `docs/`, and script
+behavior goes into the script's own usage, refusal or `recovery` text.
+Removing `ci-proof-summary.md` and the `custom-ci*` manuals from the install
+(5 Dec 2026) set the pattern. A 5 Dec survey estimated about 23–25 KB more
+across the places listed under Scope.
+
+#### Scope
+
+- `dough-land/references/dashboard-completion.md`: the receiver's own
+  checks, how it keeps evidence and retries, and pin and retention details.
+  Keep: pass the flag, wait for the matching receipt, run the printed retry,
+  and act on `landing.state`.
+- `dough-execute-plan/references/runtime-setup.md`: how to declare
+  `integratedStateCompletion`, observer timeouts, polling and discovery
+  limits, installer hook registration, the tuning-variable table, and how
+  checkout identity is derived.
+- `dough-execute-plan/references/ci-notify-hosts.md`: host hook contracts,
+  hook delivery and claim internals, and how `stop` escalates. Keep the
+  `--session-json` rule.
+- `dough-update/SKILL.md` step 6 and its `SOURCE`/`VERSION` write notes: the
+  update helper's policy restated. Keep: report the helper's refusal or
+  outcome, and offer `--force` only when the user authorizes it.
+- Script internals restated in prose: `ci-completion-wait.md`
+  (`complete-revision` deadline, how the observer judges and fetches),
+  `supplier-dependencies.md` (`resolve-dependency` and `visit-consumers`
+  mechanics), `test-entry-rules.md` (selection semantics), `fresh-increment.md`
+  (the `fresh` command's internal order) and `ci-monitor.md` (discovery
+  internals). Move what the agent needs into each script's usage or refusal
+  text.
+- Notes on what the dashboard shows, in `dough-land/references/completion-attention.md`,
+  `dough-product-backlog/SKILL.md` and `record-preparation.md`.
+
+#### Key examples
+
+- An agent landing a story still reports completion correctly from
+  `dashboard-completion.md` without reading how the receiver pins commits.
+- An agent offered an Open Dough update still reports a refused downgrade or
+  a collision from the helper's own output, without the skill listing them.
+- A refused `resolve-dependency` names what to fix in its own message.
+
 ## Ordering and scope reduction
 
 Sharing setup, observation and completion logic across the three hosts

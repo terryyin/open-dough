@@ -1,8 +1,7 @@
 # Custom CI proof reads
 
 The Open Dough dashboard's Intent **CI status** and story comparison can show
-the CI proof summary that a completed attempt's own CI job wrote
-([CI proof summary](../../dough-test-optimization/references/ci-proof-summary.md#publish-through-a-ci-adapter)).
+the CI proof summary that a completed attempt's own CI job wrote.
 The dashboard asks the configured [command adapter](custom-ci.md) for it
 through the shared contract's [`proof`](custom-ci.md#proof) operation, started
 from this project's folder.
