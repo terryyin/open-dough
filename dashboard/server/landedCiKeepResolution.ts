@@ -1,13 +1,11 @@
 // Decide which observation and optional build `keepLandedCiResolution`
 // writes: pending-order demotion when a would-measure build lacks order,
-// and whether a held final stays or a pending observation, or one resting on
-// a skip without provider evidence, may be replaced.
+// and whether a held final stays or a pending observation may be replaced.
 
 import { isDeepStrictEqual } from "node:util";
 import { withRefreshedAttemptTiming } from "./landedCiTimingBasis.ts";
 import type { ProjectHistory } from "./landedCiHistoryStore.ts";
 import { hasLandingOrder, measuredBuildOf } from "./landedCiMeasuredBuilds.ts";
-import { skipWithoutProviderEvidence } from "./landedCiProviderSkip.ts";
 import type { KeptBuild, Observation } from "./landedCiObservation.ts";
 
 export type KeepResolutionDecision =
@@ -53,11 +51,9 @@ export function keepResolutionDecision(
           build: undefined,
         }
       : kept;
-  // Pending observations and skips without provider evidence may change;
-  // other held finals stay as they were.
+  // Pending observations may change; held finals stay as they were.
   if (
     held !== undefined &&
-    !skipWithoutProviderEvidence(held) &&
     (held.kind !== "pending" || isDeepStrictEqual(held, observed))
   )
     return { kind: "hold" };

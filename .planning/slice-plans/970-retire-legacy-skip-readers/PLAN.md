@@ -77,7 +77,7 @@ removes an unread legacy reader, its subject cases and their guidance.
 
 ### 2. Keep every final landed CI observation final
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a landing kept with any final observation stays as kept through
 the next collection pass. A landing with no observation or a pending one
@@ -95,6 +95,13 @@ Proof: `git grep -n -i "skipWithoutProviderEvidence\|landedCiProviderSkip\|legac
 returns nothing, so no selector names the deleted spec. Then run
 `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npx vitest run --config dashboard/backend.vitest.config.mts dashboard/backend-tests/intent/landed-ci-history-collection.spec.ts dashboard/backend-tests/intent/landed-ci-history-lifecycle.spec.ts dashboard/backend-tests/intent/landed-ci-scope-build-provenance.spec.ts`.
 These are the collection, kept-observation and provider-skip readers.
+
+Delivered proof: the planned command passed (3 files, 5 tests), and
+`ci-comparison-memory-final.spec.ts` (2/2) observes kept finals across
+repeated reads. The deletion also retired the `skippedRunAt` return of
+`landedCiPassInputs` and repointed a `landedCiObservation.ts` comment to
+`withProviderSkip`. Refactor pass skipped: the change removes an unread
+legacy reader, its subject spec and the comments that named it.
 
 ## Proof map
 
