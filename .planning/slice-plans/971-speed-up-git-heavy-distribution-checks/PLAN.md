@@ -154,7 +154,7 @@ after.
 
 ### 5. Reuse one immutable pair fixture across cases (measured experiment)
 Type: Structure
-Status: planned
+Status: done
 
 Build the harness copy and payload repository once per test run, keyed by
 the digest of the copied inputs, and give each case a private writable
@@ -239,6 +239,14 @@ Proof: the recorded table, citing the CI run IDs.
   `-incomplete.sh` and `-refresh.sh` had no overlap and are unchanged.
   `baselines.sh` alone 34–38 s → 20–21 s at load 4.6–10.3; `pairs.sh`
   unchanged in time.
+- Slice 5: reverted without a product change. Each of the nine fixture users
+  calls `native_comparison_pair_fixture` once, and `scripts/test.sh` runs each
+  file as its own job without exporting a shared run directory, so a
+  once-per-run template cannot beat one build per file: sequential runs still
+  build once each, and parallel files start together and would wait on the
+  same ~5 s build. Only a cache surviving across runs could win, which is
+  outside this slice. Without the change, the seven files one at a time took
+  346 s at load about 5.4; the ceiling was about 30 s (6 × 5 s).
 
 ## Concern evidence
 
