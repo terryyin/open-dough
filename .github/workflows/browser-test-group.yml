@@ -28,6 +28,14 @@ on:
         description: Whether the group's runner produces a Playwright HTML report.
         type: boolean
         default: false
+      chromium:
+        description: Whether to acquire Chromium for the group's tests.
+        type: boolean
+        default: true
+      runner-checks-command:
+        description: Additional npm script to run after the first shard's suite and reports.
+        type: string
+        default: ""
       shards:
         description: The group's shard matrix, a JSON array such as `[1, 2, 3]`.
         type: string
@@ -94,7 +102,7 @@ jobs:
         id: npm
         run: node scripts/setup-native.mjs npm
       - name: Cache Playwright Chromium
-        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        if: ${{ inputs.chromium && !cancelled() && steps.npm.outcome == 'success' }}
         uses: actions/cache@v6
         id: playwright-cache
         timeout-minutes: 1
@@ -105,12 +113,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - name: Use a clean browser directory after cache failure
-        if: ${{ !cancelled() && steps.playwright-cache.outcome == 'failure' }}
+        if: ${{ inputs.chromium && !cancelled() && steps.playwright-cache.outcome == 'failure' }}
         run: |
           echo '::warning::Chromium cache restore failed. Installing the locked browser directly.'
           echo "PLAYWRIGHT_BROWSERS_PATH=${RUNNER_TEMP}/playwright-chromium" >> "$GITHUB_ENV"
       - name: Install Playwright Chromium
-        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        if: ${{ inputs.chromium && !cancelled() && steps.npm.outcome == 'success' }}
         id: browser
         run: node scripts/setup-native.mjs browser
       - name: Select the production watcher prerequisite
@@ -142,7 +150,7 @@ jobs:
       # fails instead of being cancelled and the reports below are kept.
       # `exec` makes npm the step's process, which cancellation signals.
       - name: Run the group's browser tests
-        if: ${{ success() && steps.npm.outcome == 'success' && steps.browser.outcome == 'success' }}
+        if: ${{ success() && steps.npm.outcome == 'success' && (!inputs.chromium || steps.browser.outcome == 'success') }}
         id: suite
         env:
           SETTINGS: ${{ inputs.settings }}
@@ -188,3 +196,9 @@ jobs:
             ${{ inputs.root }}/test-results/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Run Playwright runner integration checks
+        if: ${{ success() && inputs.runner-checks-command != '' && matrix.shard == 1 }}
+        env:
+          COMMAND: ${{ inputs.runner-checks-command }}
+          SETTINGS: ${{ inputs.settings }}
+        run: exec env -u "${SETTINGS}_DEADLINE_MS" npm run "${COMMAND}"

@@ -28,12 +28,12 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [I use the test optimization skill to opt…](seeds/SEED-462-ad-hoc-work.md#ad-hoc-work) — SEED-462#ad-hoc-work ([plan](slice-plans/969-speed-up-dashboard-backend-tests/PLAN.md))
-- [Recover expired session reviews from Git history](seeds/SEED-418-review-published-session-changes.md#recover-expired-session-reviews) — SEED-418#recover-expired-session-reviews ([plan](slice-plans/968-recover-expired-session-reviews/PLAN.md))
 - [Record default-checkout closes under their own session](seeds/SEED-418-review-published-session-changes.md#record-default-checkout-closes-under-their-own-session) — SEED-418#record-default-checkout-closes-under-their-own-session ([plan](slice-plans/971-record-default-checkout-closes-under-their-own-session/PLAN.md))
+- [Introduce Cucumber to E2E Test](seeds/SEED-405-introduce-cucumber-to-e2e-test.md#introduce-cucumber-to-e2e-test) — SEED-405#introduce-cucumber-to-e2e-test ([plan](slice-plans/972-introduce-cucumber-to-e2e-test/PLAN.md))
 
 ## Backlog list
 
+- [Show Intent proof for Cucumber scenarios](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios) — SEED-463#show-intent-proof-for-cucumber-scenarios
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
@@ -41,7 +41,6 @@ intent introduced or affected by a newly developed story.
 - [Run Open Dough tasks in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Reorder backlog stories in the dashboard](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard) — SEED-386#reorder-backlog-stories-in-the-dashboard
-- [Introduce Cucumber to E2E Test](seeds/SEED-405-introduce-cucumber-to-e2e-test.md#introduce-cucumber-to-e2e-test) — SEED-405#introduce-cucumber-to-e2e-test
 - [Decide whether claim closure needs its own borrowed-checkout refresh rule](seeds/SEED-423-shrink-the-installed-distribution.md#decide-borrowed-checkout-refresh-rule) — SEED-423#decide-borrowed-checkout-refresh-rule
 - [Change launch records beside a running server under its lock](seeds/SEED-413-renovate-dashboard-unit-tests.md#lock-launch-store-writes-beside-server) — SEED-413#lock-launch-store-writes-beside-server
 - [Prove working-tree preparation origins hold no released installation](seeds/SEED-334-product-wide-end-to-end-tests.md#prove-working-tree-origins-hold-no-release) — SEED-334#prove-working-tree-origins-hold-no-release

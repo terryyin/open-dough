@@ -95,6 +95,7 @@ export default defineConfig(
       "dashboard/test-support/**/*.{ts,mts,tsx}",
       "dashboard/frontend-tests/**/*.{ts,mts,tsx}",
       "dashboard/backend-tests/**/*.{ts,mts,tsx}",
+      "dashboard/runner-tests/**/*.{ts,mts,tsx}",
       "e2e/**/*.{ts,mts,tsx}",
     ],
     ignores: [
@@ -133,8 +134,7 @@ export default defineConfig(
           paths: [
             {
               name: "@playwright/test",
-              message:
-                "Frontend specs run on Vitest; Playwright serves E2E and backend specs.",
+              message: "Frontend specs take their test API from Vitest.",
             },
           ],
           patterns: [
@@ -168,6 +168,7 @@ export default defineConfig(
       "dashboard/test-support/**",
       "dashboard/frontend-tests/**",
       "dashboard/backend-tests/**",
+      "dashboard/runner-tests/**",
       "e2e/**",
       "tests/**",
       "Distribution/tests/skills/**",

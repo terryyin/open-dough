@@ -1,7 +1,11 @@
 # Optional restores use exact platform and input keys. All acquisition and
 # validation steps retain their ordinary failure gate.
 native_workflow_cache_guard() {
-  awk '
+  local browser_gate=''
+  if [[ ${1##*/} == browser-test-group.yml ]]; then
+    browser_gate='inputs.chromium && '
+  fi
+  awk -v browser_gate="${browser_gate}" '
     function finish() {
       if (cache) {
         caches++
@@ -16,7 +20,7 @@ native_workflow_cache_guard() {
         expected_id = "id: playwright-cache"
         expected_path = "path: ~/.cache/ms-playwright"
         expected_key = "key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(\047package-lock.json\047) }}"
-        expected_gate = "if: ${{ !cancelled() && steps.npm.outcome == \047success\047 }}"
+        expected_gate = "if: ${{ " browser_gate "!cancelled() && steps.npm.outcome == \047success\047 }}"
       } else if (cache) {
         expected_id = "id: watcher-codex-cache"
         expected_path = "path: ${{ runner.temp }}/watcher-codex-npm/_cacache"

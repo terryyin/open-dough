@@ -19,6 +19,13 @@ export const listedReadParameters: string[] = Object.values(
   listedReadParameterNames,
 );
 
+// Whether a listing named by `parameter` also names a path, a revision
+// check, a committed change, a file or another listing.
+export const namesAnotherRead = (params: URLSearchParams, parameter: string) =>
+  ["path", "since", "committed", "file", ...listedReadParameters].some(
+    (name) => name !== parameter && params.get(name) !== null,
+  );
+
 // A listing named by one parameter's one value that names nothing else but
 // a pinned revision: the revision it pins, undefined when the parameter is
 // absent, and refused with its own refusal when it names anything else. The
@@ -34,19 +41,7 @@ export function parsePinnedListing(
 ): { readonly revision: string } | RefusedParameters | undefined {
   const named = params.get(listing.parameter);
   if (named === null) return undefined;
-  const others = [
-    "path",
-    "since",
-    "committed",
-    "file",
-    ...listedReadParameters,
-  ];
-  if (
-    named !== listing.value ||
-    others.some(
-      (name) => name !== listing.parameter && params.get(name) !== null,
-    )
-  ) {
+  if (named !== listing.value || namesAnotherRead(params, listing.parameter)) {
     return refused(listing.refusal);
   }
   const revision = params.get("revision");

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "2c7bb854-de51-43df-8889-96d77f8b9911",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T23:41:33.751Z",
+  "story": "SEED-405#introduce-cucumber-to-e2e-test",
+  "ranges": [
+    {
+      "base": "36e595efa3df48f7b784c222514b2c5a39fbf9ae",
+      "candidate": "bbb5509295bd4d82fd574c732143e3e93c643ac5"
+    }
+  ]
+}

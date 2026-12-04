@@ -39,11 +39,13 @@ if [[ ${1:-} == --browser-groups ]]; then
     printf 'ci-container.sh: --browser-groups runs every browser test group whole and takes no paths.\n' >&2
     exit 2
   fi
-  # The type-check, then each browser test group's command from the roster.
+  # The type-check, then each group's suite and runner checks from the roster.
   # shellcheck disable=SC2016 # JavaScript.
   browser_group_steps=$(cd -- "${source_dir}" && node --input-type=module -e '
     const { browserTestGroups } = await import("./dashboard/test-support/support/browserTestGroups.mjs");
-    console.log(["typecheck:dashboard", ...browserTestGroups.map((group) => group.command)].map((command) => `npm run ${command}`).join("\n"));
+    const commands = browserTestGroups.flatMap(({ command, runnerChecksCommand }) =>
+      runnerChecksCommand ? [command, runnerChecksCommand] : [command]);
+    console.log(["typecheck:dashboard", ...commands].map((command) => `npm run ${command}`).join("\n"));
   ')
 fi
 

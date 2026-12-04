@@ -10,6 +10,7 @@ import {
   readingLastCommitAt,
   readingPathAt,
   readingRefOf,
+  readingSessionHistoryOf,
 } from "../src/authenticatedReadRules.ts";
 import { readingDoneCatalogOf } from "./doneCatalogRead.ts";
 import { readingIntentCandidatesOf } from "./intentCandidatesRead.ts";
@@ -44,6 +45,8 @@ export function readingOf(
       return readingListedRecordsOf(source, read);
     case "published-sessions-at":
       return readingPublishedSessionsOf(source.backlogPath, read);
+    case "published-session-history":
+      return readingSessionHistoryOf(source);
     case "done-catalog-at":
     case "done-bodies-at":
       return readingDoneCatalogOf(source, read);

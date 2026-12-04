@@ -2,6 +2,8 @@
 // Refusals of that shape answer here; the kept records decide the rest in the
 // handler (`storyReview` in `./storyReview.ts`).
 import type {
+  HistoricalSessionReviewRead,
+  HistoricalSessionScope,
   PublishedSessionReviewRead,
   StoryReviewRead,
 } from "../src/storyReviewRead.ts";
@@ -14,12 +16,50 @@ import {
   queriedSubjectKeys,
 } from "./reviewedWorkSubjectAdmission.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
+import { isSessionId } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 
 export interface AdmittedStoryReview {
   readonly kind: "story-review";
   readonly read:
     | (StoryReviewRead & { readonly subject: ReviewedStorySubject })
-    | PublishedSessionReviewRead;
+    | PublishedSessionReviewRead
+    | HistoricalSessionReviewRead;
+}
+
+// A range position, when named, is spelled canonically.
+function requireCanonicalRun(run: string | null) {
+  if (run !== null && !/^(0|[1-9]\d*)$/.test(run))
+    throw new RefusedRequest(400, "The review run is malformed.");
+}
+
+// A historical read names only the project, the recovered UUID, the history's
+// pin and a range position; any other scope is refused by the exact query.
+function historicalSessionReviewRead(url: URL): HistoricalSessionReviewRead {
+  const params = url.searchParams;
+  const run = params.get("run");
+  requireExactQuery(
+    url,
+    ["source", "recovered", "pin", ...(run === null ? [] : ["run"])],
+    "review",
+  );
+  requireCanonicalRun(run);
+  return {
+    ...historicalSessionScope(params),
+    ...(run === null ? {} : { run }),
+  };
+}
+
+// The recovered session a historical review or file read names: the project,
+// a well-formed UUID and the history's commit pin.
+export function historicalSessionScope(
+  params: URLSearchParams,
+): HistoricalSessionScope {
+  const source = params.get("source") ?? "";
+  const recovered = params.get("recovered") ?? "";
+  const pin = params.get("pin") ?? "";
+  if (!isSessionId(recovered) || !commitIdSchema.safeParse(pin).success)
+    throw new RefusedRequest(400, "The historical session read is malformed.");
+  return { source, recovered, pin };
 }
 
 function identityReviewRead(
@@ -87,6 +127,8 @@ function identityReviewRead(
 }
 
 export function storyReviewRequest(url: URL): AdmittedStoryReview {
+  if (url.searchParams.has("recovered"))
+    return { kind: "story-review", read: historicalSessionReviewRead(url) };
   if (url.searchParams.has("published")) {
     // Only a single published session chooses one of its ranges; sessions
     // chosen together always read every selected range.
@@ -98,8 +140,7 @@ export function storyReviewRequest(url: URL): AdmittedStoryReview {
       [...queriedSubjectKeys(url), ...(run === null ? [] : ["run"])],
       "review",
     );
-    if (run !== null && !/^(0|[1-9]\d*)$/.test(run))
-      throw new RefusedRequest(400, "The review run is malformed.");
+    requireCanonicalRun(run);
     return {
       kind: "story-review",
       read: {

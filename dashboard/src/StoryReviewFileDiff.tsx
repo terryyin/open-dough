@@ -12,13 +12,9 @@ import {
   StoryLineFollowUp,
 } from "./StoryAnchoredFollowUp.tsx";
 import { StyledFileDiff } from "./StyledFileDiff.tsx";
-import {
-  type ReviewedFile,
-  type ReviewedFileDiff,
-  type ReviewedFileText,
-} from "./storyReviewContract.ts";
+import type { ReviewedFile } from "./storyReviewContract.ts";
 import { reviewedFileQuery, type ReviewedWork } from "./reviewedFileRead.ts";
-import { useReviewRead } from "./useReviewRead.ts";
+import { useReviewedFileReads } from "./useReviewedFileReads.tsx";
 import { reviewedFilePaths } from "./reviewedFileContext.ts";
 
 function reviewFileQuery(
@@ -34,9 +30,6 @@ function reviewFileQuery(
     ...reviewedFilePaths(file),
   });
 }
-
-const diffFixed = (answer: ReviewedFileDiff) => answer.kind === "diff";
-const textFixed = (answer: ReviewedFileText) => answer.kind === "text";
 
 // The selected file's diff from its *from* tree in the comparison shown to
 // the snapshot's tree.
@@ -58,10 +51,8 @@ export function FileDiff({
 }) {
   const note = useDiffStoryNote(reviewed, from, tree, file);
   const query = reviewFileQuery(reviewed, from, tree, file);
-  const { answer, problem, reading } = useReviewRead("fileDiff", query, {
-    fixed: diffFixed,
-  });
-  const [textRound, setTextRound] = useState(0);
+  const { diff, status, text, textProblem, ...texts } =
+    useReviewedFileReads(query);
   const [lineFollow, setLineFollow] = useState<{
     readonly line: number;
     readonly side: DiffLineSide;
@@ -71,40 +62,20 @@ export function FileDiff({
   const canLineFollow =
     done !== undefined &&
     reviewedFollowUpFile(reviewed, from, tree, file) !== undefined;
-  const textEnabled = answer?.kind === "diff";
-  const textRead = useReviewRead("fileText", query, {
-    round: textRound,
-    enabled: textEnabled,
-    fixed: textFixed,
-  });
-  const text = textRead.answer?.kind === "text" ? textRead.answer : undefined;
-  const textProblem =
-    textRead.problem ??
-    (textRead.answer?.kind === "unavailable"
-      ? textRead.answer.explanation
-      : undefined);
 
   return (
     <>
-      <div role="status">
-        {reading && <p>Reading the file&apos;s diff…</p>}
-        {problem !== undefined && (
-          <p>The file&apos;s diff could not be read: {problem}</p>
-        )}
-        {answer?.kind === "unavailable" && <p>{answer.explanation}</p>}
-      </div>
-      {answer?.kind === "diff" && (
+      {status}
+      {diff !== undefined && (
         <StyledFileDiff
           path={file.path}
-          printed={answer.printed}
+          printed={diff.printed}
           {...(text === undefined ? {} : { text })}
           {...(syntaxHint === undefined ? {} : { syntaxHint })}
           {...(textProblem === undefined ? {} : { textProblem })}
           readingArea={readingArea}
-          contextReading={textRead.reading}
-          onRetryText={() => {
-            setTextRound((round) => round + 1);
-          }}
+          contextReading={texts.contextReading}
+          onRetryText={texts.retryText}
           {...(note.available
             ? {
                 onLineAddNote: (

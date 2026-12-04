@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-462#ad-hoc-work",
+  "title": "I use the test optimization skill to opt…",
+  "completedAt": "2026-12-03T23:49:03.240Z",
+  "developer": "Terry Yin",
+  "agent": "Airi-chan",
+  "host": "codex",
+  "intentCoverage": {
+    "report": "**Caught.** The relocated runner spec detects when the run-level sweep omits its report for a single orphan after the worker times out.\n\nFor SEED-462#ad-hoc-work, slice 5, at `36e595efa3df48f7b784c222514b2c5a39fbf9ae`, I listed and ran the single orphan-teardown case through `npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e:runner -- dashboard/runner-tests/observation/run-processes.spec.ts -t 'run.s own teardown'`.\n\nIn a detached scratch worktree, I changed only the reporting threshold in `dashboard/test-support/support/runLifecycle.ts:39` from `> 0` to `> 1`, leaving the sweep active. The actual nested Playwright transcript showed the intentionally orphaning fixture's expected 3 s afterEach timeout and omitted the run-level error. The maintained assertion for `ERROR outside a test:` failed at `dashboard/runner-tests/observation/run-processes.spec.ts:157`. The unmodified case passed before the fault and after byte-for-byte restoration, including its assertions for the named PID and process and an empty process list. The restored Git status matched the pre-probe status and I removed the scratch worktree.\n\n**Next proof action.** Keep the existing assertion and its E2E CI routing. This check covers the single-orphan report path.\n\n- **Test runtime.** 55.85 s measured from three Vitest durations, 29.98 s baseline, 12.85 s faulted, and 13.02 s restored.\n- **Human effort.** Unavailable. This check recorded no measure of human time.\n- **Agent effort.** Unavailable as a separate measure of active work. The elapsed measure includes dependency setup and runner waits.\n\n\n- **Invocation-to-report elapsed.** 161573 ms (measured), from 1796341238106 to 1796341399679 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition for 36e595efa3df48f7b784c222514b2c5a39fbf9ae. Caught. Retain the relocated run-level orphan assertion and E2E CI routing. No follow-up.\n"
+  }
+}

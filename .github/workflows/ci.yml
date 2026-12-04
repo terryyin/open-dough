@@ -187,6 +187,7 @@ jobs:
       settings: OPEN_DOUGH_E2E
       root: e2e
       html-report: true
+      runner-checks-command: test:e2e:runner
       # Job-count rule: .agents/skills/rebalance-ci-shards/SKILL.md.
       shards: "[1, 2, 3, 4, 5, 6]"
       specs: |
@@ -256,6 +257,7 @@ jobs:
       settings: OPEN_DOUGH_DASHBOARD_BACKEND
       root: dashboard/backend-tests
       html-report: true
+      chromium: false
       shards: "[1, 2, 3]"
       specs: |
         1: dashboard/backend-tests/launches/** dashboard/backend-tests/runtime/**

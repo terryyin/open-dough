@@ -38,6 +38,13 @@ export interface PublishedSessionSource {
 export const unknownSession = () =>
   new RefusedRequest(404, "This project published no such session.");
 
+// A file or pair outside the session's recorded ranges.
+export const foreignSessionFile = () =>
+  new RefusedRequest(
+    409,
+    "The file or comparison does not belong to this session's published changes.",
+  );
+
 // A session open whose sync failed before its record reached the last sync.
 export const unsyncedSessionReview = (
   failure: ReviewSyncFailure,
@@ -88,14 +95,10 @@ export async function publishedSessionRecord(
 
 // The files of one recorded pair, read from the Review repository's objects.
 const recordedPairFiles = (
-  source: PublishedSessionSource,
+  repository: string,
   { base, candidate }: PublishedSessionRecord["ranges"][number],
   signal: AbortSignal,
-) =>
-  retainedCommitPairFiles(
-    { repository: source.repository, base, revision: candidate },
-    signal,
-  );
+) => retainedCommitPairFiles({ repository, base, revision: candidate }, signal);
 
 // The recorded range a review selects by position; the first unless named.
 function selectedRange(
@@ -142,14 +145,26 @@ export async function publishedSessionReview(
 ): Promise<StoryReview> {
   const record = await publishedSessionRecord(source, session, now, signal);
   requireStoryMembership(record, identity);
+  return recordedRangeReview(source.repository, record, run, signal);
+}
+
+// The comparison of the recorded range a review selects, read from the Review
+// repository's objects, with the record's story when it carries one. Current
+// and recovered session reviews share it.
+export async function recordedRangeReview(
+  repository: string,
+  record: PublishedSessionRecord,
+  run: string | undefined,
+  signal: AbortSignal,
+): Promise<StoryReview> {
   const range = selectedRange(record, run);
-  const read = await recordedPairFiles(source, range, signal);
+  const read = await recordedPairFiles(repository, range, signal);
   if ("missing" in read) return unreadPublishedChanges(read.missing);
   return {
     kind: "published-session",
     session: {
       closedAt: record.closedAt,
-      story: identity,
+      ...(record.story === undefined ? {} : { story: record.story }),
       ...(range.uncertainty === sharedCheckoutUncertainty && { shared: true }),
     },
     ...(record.ranges.length === 1
@@ -187,17 +202,25 @@ export async function admitPublishedSessionFile(
 ): Promise<AdmittedReviewedFile> {
   const record = await publishedSessionRecord(source, session, now, signal);
   requireStoryMembership(record, expectedStory);
+  return admitRecordedFile(source.repository, record, file, signal);
+}
+
+// The one file admission over a session record, current or recovered: only
+// the literal path of one of its recorded pairs.
+export async function admitRecordedFile(
+  repository: string,
+  record: PublishedSessionRecord,
+  file: HistoricalReviewedFileFields,
+  signal: AbortSignal,
+): Promise<AdmittedReviewedFile> {
   const range = record.ranges.find(
     ({ base, candidate }) => base === file.baseline && candidate === file.tree,
   );
   const read =
     range !== undefined &&
-    (await recordedPairFiles(source, range, admissionBound(signal)));
+    (await recordedPairFiles(repository, range, admissionBound(signal)));
   throwIfRequestAborted(signal);
   if (!read || "missing" in read || !belongsOnRetainedPair(read.files, file))
-    throw new RefusedRequest(
-      409,
-      "The file or comparison does not belong to this session's published changes.",
-    );
-  return { repository: source.repository, ...file };
+    throw foreignSessionFile();
+  return { repository, ...file };
 }

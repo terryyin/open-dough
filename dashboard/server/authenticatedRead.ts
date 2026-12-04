@@ -149,6 +149,7 @@ export function installAuthenticatedReadMiddleware(
     tracked,
     pinned: refresh.pinned,
     trunks: refresh.trunks,
+    refresh,
     branches: new BranchHeads(),
     avatars: new AvatarImages(),
   };

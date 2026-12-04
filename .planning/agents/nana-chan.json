@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Nana-chan",
+  "email": "nana-chan@example.org",
+  "identity": "SEED-405#introduce-cucumber-to-e2e-test",
+  "mode": "story-branch",
+  "branch": "claude/introduce-cucumber-to-e2e-test",
+  "host": "claude"
+}
