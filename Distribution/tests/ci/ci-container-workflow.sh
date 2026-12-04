@@ -54,8 +54,9 @@ fi
 # The diagnostic image bootstraps system libraries on bare Ubuntu; native CI
 # uses the runner's libraries and the locked local Playwright package. The
 # diagnostic runs the workflow's type-check, suites and runner checks
-# together. CI type-checks once in ci.yml's lint job. Browser-enabled
-# jobs install Chromium before they run their suites.
+# together. CI type-checks once in ci.yml's lint job. The standalone dashboard
+# jobs install npm dependencies before running their suites. Frontend and E2E
+# also install Chromium.
 # The diagnostic lists type-check first, independently of CI's acquisition
 # order. A substitute `docker` accepts every call and keeps the steps the
 # script hands to its container.

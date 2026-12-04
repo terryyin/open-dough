@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "45d5de43-8370-4418-a3cc-b08468759372",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T06:57:42.968Z",
+  "story": "SEED-466#finish-wrap-up-after-ci-skips-bookkeeping",
+  "ranges": [
+    {
+      "base": "20ce57b6044a609feaa8fb03a07cc3cda6502710",
+      "candidate": "8559a5fdded7d6faee4fb6385c35251fa9ce945c"
+    }
+  ]
+}

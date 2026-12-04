@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "4ad9fa74-3f87-43c8-a2f5-6bb3633d9592",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T06:05:23.682Z",
+  "story": "SEED-423#retire-legacy-skip-readers",
+  "ranges": [
+    {
+      "base": "d4f0ede8ce1f9bbf35c35240cc3a0d10397ae18a",
+      "candidate": "7c3a32150c61dea8298a1f2710c27008b8541d2c"
+    },
+    {
+      "base": "7c3a32150c61dea8298a1f2710c27008b8541d2c",
+      "candidate": "c9029daf568617df26ecf8bdf0538e02dce117a4"
+    },
+    {
+      "base": "c9029daf568617df26ecf8bdf0538e02dce117a4",
+      "candidate": "2e723195a33b9b0cb89eba98eab8556819cc38cf"
+    },
+    {
+      "base": "edd35a7e1a51eec3afaea35463e159fb33c7cfe3",
+      "candidate": "d0dd392810f3eed29c68d1ee15b2361e3f42193c"
+    }
+  ]
+}
