@@ -103,7 +103,7 @@ writer's title and the other project.
 
 ### 2. Install intentional post-launch snapshots under the lock
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: after the page starts a session, a fixture deliberately replaces
 the store's snapshot. The write waits for an in-flight server write and a
@@ -121,6 +121,17 @@ reload. Preserve the held-revision assertions if its writer changes.
 Use the controlled writer ordering from slice 1 for
 one migrated snapshot call to check that the replacement wins after the
 server write and the reader sees a complete document.
+
+Learnings: post-launch snapshots moved to `keepMachineDocument` in the
+story-card, ad hoc Codex recovery, Claude own-record verification and
+terminal avatar journeys. Own-record verification still compares exact bytes
+because they equal `JSON.stringify(document)`. Held-revision, the 11
+`retainedReport.save` callers and `saveObservations` seed without a live
+launch, so they stay unlocked. The scratch check showed unlocked
+`keepLaunchStore` replaced by the held server write, the locked snapshot
+winning after it, and 389 complete reads across release. Refactor pass
+skipped: the edits stayed in the subject specs using the plan's chosen
+operation.
 
 ### 3. Keep backend Continue fixtures' removals through settlement
 Type: Behavior

@@ -5,10 +5,8 @@ import path from "node:path";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import { recheckStartup } from "../../dashboard/test-support/responsiveRecovery.ts";
 import type { LaunchAttemptRecord } from "../../dashboard/src/agentLaunch.ts";
-import {
-  keepLaunchStore,
-  launchStoreFile,
-} from "../../dashboard/test-support/support/launchStore.ts";
+import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
+import { keepMachineDocument } from "../../dashboard/test-support/support/machineDocument.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { readyStory } from "../../dashboard/test-support/launchJourney.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
@@ -70,9 +68,9 @@ for (const count of [1, 2]) {
     );
     const latest = records.at(-1);
     // Deliberately newest first: selection depends on time, not file order.
-    const stored = keepLaunchStore(dashboard, {
-      "open-dough": records.toReversed(),
-    });
+    const document = { "open-dough": records.toReversed() };
+    await keepMachineDocument(launchStoreFile(dashboard), document);
+    const stored = JSON.stringify(document);
     expect(dashboard.claudeListing()).toEqual([]);
     // Page session reads use HOME; verification reads in the execution checkout.
     const verificationListings = () =>

@@ -26,7 +26,8 @@ import {
   sessionNamedBy,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { sessionOpenExplanation } from "../../dashboard/src/launchOutcome.ts";
-import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
+import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
+import { keepMachineDocument } from "../../dashboard/test-support/support/machineDocument.ts";
 import {
   notRefinedStory,
   readyStory,
@@ -98,7 +99,7 @@ test.describe("a story's card while its session is open", () => {
 
     await test.step("Delete record on a Cursor session returns both Starts without a reload", async () => {
       const cursorSession = "cccccccc-0000-4000-8000-0000000000c1";
-      keepLaunchStore(dashboard, {
+      await keepMachineDocument(launchStoreFile(dashboard), {
         "open-dough": [
           makeMe.aLaunchRecord
             .executing({ identity: identityB, title: readyStory })
@@ -145,7 +146,7 @@ test.describe("a story's card while its session is open", () => {
           },
         }),
       );
-      keepLaunchStore(dashboard, {
+      await keepMachineDocument(launchStoreFile(dashboard), {
         "open-dough": [
           makeMe.aLaunchRecord
             .refining({ identity: identityB, title: readyStory })

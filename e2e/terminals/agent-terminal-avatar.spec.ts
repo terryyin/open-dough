@@ -37,9 +37,10 @@ import {
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
-  keepLaunchRecords,
   keptLaunchStore,
+  launchStoreFile,
 } from "../../dashboard/test-support/support/launchStore.ts";
+import { keepMachineDocument } from "../../dashboard/test-support/support/machineDocument.ts";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { sidePanelNamesOf } from "../../dashboard/test-support/sidePanelFrame.ts";
@@ -98,7 +99,9 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
 
   // Keep the story launch and reopen its Claude session on the reloaded page.
   const reopen = async (record: LaunchRecord) => {
-    keepLaunchRecords(dashboard, [record]);
+    await keepMachineDocument(launchStoreFile(dashboard), {
+      "open-dough": [record],
+    });
     await expect
       .poll(() => recordsOf(dashboard, "open-dough"))
       .toEqual([expect.objectContaining(record)]);
