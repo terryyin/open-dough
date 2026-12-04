@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "888f15ee-4d2a-4455-83ec-ce80e13ae7ec",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T05:09:32.805Z",
+  "story": "SEED-334#prove-working-tree-origins-hold-no-release",
+  "ranges": [
+    {
+      "base": "bdaaaa47dda771fdef4796feeaaa77df6de5d19c",
+      "candidate": "477e876a419e2073cc02f4b0f791afbc79c7a339"
+    },
+    {
+      "base": "477e876a419e2073cc02f4b0f791afbc79c7a339",
+      "candidate": "9ac4c53c01dfd1001df043edf6018cb5ba21bc2c"
+    },
+    {
+      "base": "9ac4c53c01dfd1001df043edf6018cb5ba21bc2c",
+      "candidate": "7e64f0d157a5b371e2606c59561a99d08a115fa8"
+    }
+  ]
+}
