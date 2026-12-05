@@ -2,6 +2,13 @@
 // Outcome precedes effort. The judge uses only the pair's retained observations.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { keptOutcome, pairOutcomes } from "./native-comparison-outcome.mjs";
+import {
+  reportPair,
+  stoppedDetail,
+  unknownLines,
+} from "./native-comparison-verdict-report.mjs";
+export { reportPair };
 
 /** @typedef {"baseline" | "candidate"} Arm */
 /** @typedef {"host" | "settings" | "events"} Condition */
@@ -12,10 +19,24 @@ import { fileURLToPath } from "node:url";
  * @property {string} assessment
  * @property {string} stopped
  * @property {string} commands
+ * @property {string} unobservedTurns
+ * @property {string} sessionRecord
+ * @property {string} turns
+ * @property {string} wakes
+ * @property {string} emptyWakes
+ * @property {string} emptyWakeCommands
+ * @property {string} emptyWakeSeconds
+ * @property {string} seconds
+ * @property {string} preparationSeconds
+ * @property {string} workers
+ * @property {string} recoveries
+ * @property {string} interventions
+ * @property {string} nativeUsage
  */
 /** @typedef {{ match: string, detail: string }} ConditionObservation */
 /**
  * @typedef {object} PairObservation
+ * @property {string} caseName
  * @property {ArmObservation} baseline
  * @property {ArmObservation} candidate
  * @property {string} basis
@@ -23,7 +44,7 @@ import { fileURLToPath } from "node:url";
  * @property {Record<Condition, ConditionObservation>} conditions
  * @property {string} criteria
  */
-/** @typedef {"preserved" | "improved" | "regressed" | "neither-passed" | "incomplete" | "not-comparable"} PairOutcome */
+/** @typedef {import("./native-comparison-outcome.mjs").PairOutcome} PairOutcome */
 /** @typedef {{ outcome: PairOutcome, status: "pass" | "fail", reason: string }} PairVerdict */
 
 /**
@@ -53,6 +74,19 @@ export function pairObservation(text) {
     assessment: field(`${arm}-assessment`),
     stopped: value(`${arm}-stopped`),
     commands: field(`${arm}-commands`),
+    unobservedTurns: value(`${arm}-unobserved-turns`),
+    sessionRecord: field(`${arm}-session-record`),
+    turns: field(`${arm}-turns`),
+    wakes: field(`${arm}-wakes`),
+    emptyWakes: field(`${arm}-empty-wakes`),
+    emptyWakeCommands: field(`${arm}-empty-wake-commands`),
+    emptyWakeSeconds: field(`${arm}-empty-wake-seconds`),
+    seconds: field(`${arm}-seconds`),
+    preparationSeconds: field(`${arm}-preparation-seconds`),
+    workers: field(`${arm}-workers`),
+    recoveries: field(`${arm}-recoveries`),
+    interventions: field(`${arm}-interventions`),
+    nativeUsage: value(`${arm}-native-usage`),
   });
   /** @param {Condition} condition */
   const observeCondition = (condition) => ({
@@ -60,6 +94,7 @@ export function pairObservation(text) {
     detail: value(condition),
   });
   return {
+    caseName: value("case"),
     baseline: observeArm("baseline"),
     candidate: observeArm("candidate"),
     basis: field("basis"),
@@ -81,7 +116,7 @@ export function pairObservation(text) {
 function verdict(outcome, reason) {
   return {
     outcome,
-    status: outcome === "preserved" || outcome === "improved" ? "pass" : "fail",
+    status: keptOutcome(outcome) ? "pass" : "fail",
     reason,
   };
 }
@@ -112,7 +147,7 @@ export function judgePair(observation) {
   for (const arm of /** @type {const} */ (["baseline", "candidate"])) {
     const { complete, stopped } = observation[arm];
     if (complete !== "yes") {
-      const stop = stopped && stopped !== "none" ? ` (${stopped})` : "";
+      const stop = stoppedDetail(stopped);
       return verdict(
         "incomplete",
         `the ${arm} arm did not complete its journey${stop}; no outcome or effort comparison is claimed`,
@@ -170,8 +205,25 @@ export function judgePair(observation) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2];
   if (!file) throw new Error("pair observations are required");
-  const { status, outcome, reason } = judgePair(
-    pairObservation(readFileSync(file, "utf8")),
-  );
-  console.log(`${status}\n${outcome}\n${reason}`);
+  const pair = pairObservation(readFileSync(file, "utf8"));
+  const section = process.argv[3];
+  if (!section) {
+    const { status, outcome, reason } = judgePair(pair);
+    console.log(`${status}\n${outcome}\n${reason}`);
+  } else if (section === "unknowns") {
+    const unknowns = unknownLines(pair);
+    if (unknowns.length) console.log(unknowns.join("\n"));
+  } else {
+    const outcome = pairOutcomes.find((value) => value === process.argv[4]);
+    if (!outcome) throw new Error("report requires a judged pair outcome");
+    const report = reportPair(pair, outcome);
+    const lines =
+      section === "report"
+        ? [...report.effort, ...report.unknowns, ...report.recovery]
+        : section === "effort" || section === "recovery"
+          ? report[section]
+          : undefined;
+    if (!lines) throw new Error(`unknown pair report section: ${section}`);
+    if (lines.length) console.log(lines.join("\n"));
+  }
 }

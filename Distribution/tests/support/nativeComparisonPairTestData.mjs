@@ -4,23 +4,36 @@
 /** @typedef {import("../../evaluation/src/native-comparison-verdict.mjs").Arm} Arm */
 /** @typedef {import("../../evaluation/src/native-comparison-verdict.mjs").Condition} Condition */
 
+/** @param {string} payload @returns {ArmObservation} */
+function observedArm(payload) {
+  return {
+    payload,
+    complete: "yes",
+    stopped: "none",
+    assessment: "passed",
+    commands: "3",
+    unobservedTurns: "none",
+    sessionRecord: "present",
+    turns: "4",
+    wakes: "3",
+    emptyWakes: "2",
+    emptyWakeCommands: "2",
+    emptyWakeSeconds: "1.0",
+    seconds: "5.0",
+    preparationSeconds: "1.0",
+    workers: "0",
+    recoveries: "0",
+    interventions: "0",
+    nativeUsage: "unknown",
+  };
+}
+
 export class NativeComparisonPairBuilder {
   /** @type {PairObservation} */
   #pair = {
-    baseline: {
-      payload: "a".repeat(40),
-      complete: "yes",
-      stopped: "none",
-      assessment: "passed",
-      commands: "3",
-    },
-    candidate: {
-      payload: "b".repeat(40),
-      complete: "yes",
-      stopped: "none",
-      assessment: "passed",
-      commands: "3",
-    },
+    caseName: "paused-supplier",
+    baseline: observedArm("a".repeat(40)),
+    candidate: observedArm("b".repeat(40)),
     basis: "same",
     projectBasis: "same",
     conditions: {

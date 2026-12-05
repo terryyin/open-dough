@@ -7,6 +7,9 @@
   },
   "files": [
     "src/native-comparison-verdict.mjs",
+    "src/native-comparison-verdict-report.mjs",
+    "src/native-comparison-outcome.mjs",
+    "tests/native-guidance-checks/native-comparison-verdict-report.test.mjs",
     "tests/native-guidance-checks/native-comparison-verdict.test.mjs",
     "src/native-comparison-baseline-finish.mjs",
     "src/native-comparison-baseline-prepare.mjs",

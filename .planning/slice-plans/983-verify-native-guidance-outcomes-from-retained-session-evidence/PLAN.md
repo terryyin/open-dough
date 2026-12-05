@@ -117,7 +117,7 @@ counterexample navigation references when retiring the launched pairs.
 ### 2. Report effort, unknowns and recovery guidance from the same operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move `native_comparison_verdict_effort`, `_unknowns` and `_recovery` behind
 the slice 1 module with the same printed lines. Cases: an incomplete pair
@@ -127,6 +127,19 @@ effort is `not a gain`; a preserved pair reports the command difference.
 
 Proof: the report cases, and `native-comparison-pairs.sh` and
 `native-comparison-incomplete.sh` unchanged and green.
+
+Accepted proof: seven direct checked report cases cover incomplete partial
+effort, one/range unobserved turns and recovery, unknown settings/workers,
+regressed lower effort, preserved delta, and complete/unavailable native
+accounting. Seventeen verdict cases, unchanged launched pairs and incomplete
+journeys, saved-baseline judgement and Distribution typecheck passed.
+Byte parity of prior shell and new individual/combined adapters across all
+six outcomes passed. Refactor unified the kept/comparable outcome semantics
+and added the shared module to the retained basis; reran five-file focused
+authored-lint + runner, typecheck and parity, 33.472 s. No gap or retired
+checks in this slice. Evidence: checkout Git evidence slice2-return.md,
+slice2-refactor-return.md, and corresponding retained run records.
+
 
 ### 3. Observe an arm from retained evidence
 
@@ -289,3 +302,5 @@ CI: GitHub Actions terryyin/open-dough, workflow `ci.yml` (CI), execution
 branch target. Coordinator `shunka-983`; observer
 `/tmp/dough-ci-501/watch-UpLsW0`, PID 59419, host session 46821, yielded
 cell g141:8.
+
+Slice 1 accepted on execution branch: 8bd4bca20dcacdb6b123e097ee48e8d6a607a31a; observer reused.

@@ -35,6 +35,8 @@ native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-pair-observe.sh
   Distribution/evaluation/src/native-comparison-verdict.sh
   Distribution/evaluation/src/native-comparison-verdict.mjs
+  Distribution/evaluation/src/native-comparison-verdict-report.mjs
+  Distribution/evaluation/src/native-comparison-outcome.mjs
   Distribution/evaluation/src/native-comparison-basis.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs
@@ -231,9 +233,7 @@ native_comparison_pair_report() {
   fi
   printf 'verdict: %s\nverdict-reason: %s\n' "${native_comparison_verdict_outcome}" "${native_comparison_verdict_reason}"
   grep -E '^(basis|project-basis|host|settings|events|criteria): ' "${observations}" | sed 's/^/condition-/'
-  native_comparison_verdict_effort "${observations}"
-  native_comparison_verdict_unknowns "${observations}"
-  native_comparison_verdict_recovery "${observations}"
+  native_comparison_verdict_report "${observations}" || return
   printf 'measurement-limit: %s\n' \
     'one pair of stochastic sessions supports its observed comparison only' \
     'wall-clock seconds include host load and service latency; see each arm'"'"'s load' \
