@@ -96,11 +96,19 @@ Result:
 ### 6. A one-shot result can claim only the landing its authority allowed
 
 Type: Behavior
-Status: planned
+Status: done
 
 For the result, queued, escalation and workspace journeys, drive the verdict with the selected policy, actual target or retained result, observed recheck and CI receipt as applicable. A blocked automatic landing and a permitted landing have different expected remote states. Use the existing stream reader for flags and receipts. Preserve installed start, admission, retirement and delivery interactions whose faults an observation supplied by a test cannot expose.
 
 Proof: run the scheduled one-shot workspaces and results groups; contrast a permitted landing with a failed ownership recheck, and observed CI coverage with a matching unobserved receipt. Keep host cases for distinct evidence encodings. Name the surviving test for each removed full setup.
+
+Result: these one-shot verdicts are now `// @ts-check` modules: established, escalation, auto-land-blocked, default-main, refinement-auto-land and result. The result verdict absorbs the queued closure and the retained/unobserved retention rules; their shell functions are deleted, and nothing else consumed them. The result verdict reads some fields only in certain cases. To keep the old order, it reports the fields it actually read through an optional `fieldsRead`, which `runVerdictCli` prints, so replay keeps that order. Shared rules each have one home. `disturbedSession` and `incompleteStream` live in the verdict CLI. The auto-landing start and the Taken push live in the result verdict. The planning-record rule lives in the review verdict, and the queue and sibling reasons live in the refinement verdict. Typed builders are split by journey family: retained, escalation and landing.
+
+There are 29 Node cases, each under 0.5 ms. Bypassing the ownership recheck together with the blocked-landing remote guard failed exactly two cases: "a refinement landed without its ownership recheck fails" and "a landing that moved the remote after a competing Take fails". Bypassing the observed-CI rule failed only "a workspace kept though CI observed the landed revision fails"; its counterpart, a reported unobserved receipt, passes.
+
+No full shell setup was retired. Each remaining row changes real Git state, transcripts or report text, or exercises installed start, admission or retirement.
+
+Runs at load ~5–6 passed: workspaces 41.4 s, results 36.4 s, reviews 25.8 s, owned-context 34.6 s, `git-publication-native.sh` 31.9 s, substitutes 23.1 s, replay 8.8 s and identity 21.3 s.
 
 ### 7. An admission verdict identifies whose claim reached trunk
 

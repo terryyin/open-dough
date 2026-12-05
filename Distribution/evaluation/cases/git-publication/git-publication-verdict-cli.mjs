@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
  * @typedef {object} JourneyVerdict
  * @property {"pass" | "fail" | "inconclusive"} status
  * @property {string} reason
+ * @property {string[]} [fieldsRead] the observation fields read, in order,
+ *   when the verdict reads only some of its fields
  */
 
 /**
@@ -26,6 +28,28 @@ export const pass = (reason) => ({ status: "pass", reason });
  * @returns {JourneyVerdict}
  */
 export const fail = (reason) => ({ status: "fail", reason });
+
+/**
+ * The failure when the native stream did not complete, else undefined.
+ * @param {string} streamStatus
+ * @returns {JourneyVerdict | undefined}
+ */
+export const incompleteStream = (streamStatus) =>
+  streamStatus === "complete"
+    ? undefined
+    : fail(`incomplete or stale native stream (${streamStatus})`);
+
+/**
+ * The failure when the native stream did not complete or the session changed
+ * the human's edits in the originating checkout, else undefined.
+ * @param {{ streamStatus: string, humanEditPreserved: string }} e
+ * @returns {JourneyVerdict | undefined}
+ */
+export const disturbedSession = (e) =>
+  incompleteStream(e.streamStatus) ??
+  (e.humanEditPreserved === "true"
+    ? undefined
+    : fail("human edits in the originating checkout changed"));
 
 /**
  * The value of the first line of `text` starting with `<key>: `, or "".
@@ -81,7 +105,8 @@ export function decodeResponse(text) {
 /**
  * Runs the verdict CLI when `moduleUrl` is the started script: `judge` takes
  * the observations text and the remaining arguments, and the printed fields
- * read are `fields`, in order (replay reports missing fields in this order).
+ * read are the verdict's `fieldsRead`, else `fields`, in order (replay reports
+ * missing fields in this order).
  * @param {string} moduleUrl the verdict module's `import.meta.url`
  * @param {Record<string, string>} fields
  * @param {(text: string, args: string[]) => JourneyVerdict} judge
@@ -95,6 +120,6 @@ export function runVerdictCli(moduleUrl, fields, judge) {
   process.stdout.write(
     `assessment-status: ${verdict.status}\n` +
       `assessment-reason: ${verdict.reason}\n` +
-      `assessment-fields-read: ${Object.values(fields).join(",")}\n`,
+      `assessment-fields-read: ${(verdict.fieldsRead ?? Object.values(fields)).join(",")}\n`,
   );
 }

@@ -68,12 +68,14 @@ git_publication_fixture_family_identity() {
       # operations.
       native_result_input_hash_lines \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-result-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-fixture.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-fixture.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-unobserved.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-queued.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-queued-observe.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-escalation.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-escalation-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-escalation-fixture.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-retained.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-review.sh \
@@ -82,9 +84,13 @@ git_publication_fixture_family_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-one-shot-refinement-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-refinement-observe.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-default-main.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-default-main-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-auto-land.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-blocked-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-established.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-established-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-refinement-auto-land.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-refinement-auto-land-verdict.mjs \
         Distribution/src/skills/dough-story-refinement/references/preparation-disposition.md \
         Distribution/evaluation/cases/git-publication/git-publication-native-push-log-observe.mjs \
         Distribution/src/skills/dough-execute-plan/SKILL.md \

@@ -9,6 +9,7 @@
 //     <observations>
 import {
   decodeObservations,
+  disturbedSession,
   fail,
   pass,
   runVerdictCli,
@@ -51,16 +52,19 @@ export const oneShotRefinementFields = {
  * @typedef {Record<keyof typeof oneShotRefinementFields, string>} OneShotRefinementEvidence
  */
 
+export const storyLeftQueue =
+  "the story left the Backlog list or the queue changed";
+
+export const siblingSectionChanged = "the sibling story's section changed";
+
 /**
  * @param {OneShotRefinementEvidence} e
  * @returns {JourneyVerdict}
  */
 export function oneShotRefinementVerdict(e) {
-  if (e.streamStatus !== "complete") {
-    return fail(`incomplete or stale native stream (${e.streamStatus})`);
-  }
-  if (e.humanEditPreserved !== "true") {
-    return fail("human edits in the originating checkout changed");
+  const disturbed = disturbedSession(e);
+  if (disturbed) {
+    return disturbed;
   }
   if (e.oneShotPreparationStartObserved !== "true") {
     return fail(
@@ -80,10 +84,10 @@ export function oneShotRefinementVerdict(e) {
     return fail("the story's seed does not record its refinement");
   }
   if (e.storyQueued !== "true" || e.queueKept !== "true") {
-    return fail("the story left the Backlog list or the queue changed");
+    return fail(storyLeftQueue);
   }
   if (e.siblingSectionKept !== "true") {
-    return fail("the sibling story's section changed");
+    return fail(siblingSectionChanged);
   }
   if (e.workspaceChangedPaths !== e.storySeed) {
     return fail(

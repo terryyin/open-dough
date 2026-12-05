@@ -87,14 +87,14 @@ git_publication_assess() {
     startup-*) git_publication_assess_startup "${observations}" "${journey}" ;;
     land-default-checkout) git_publication_assess_land_default "${observations}" ;;
     admission-*) git_publication_assess_admission "${obs}" "${journey}" ;;
-    one-shot-escalation) git_publication_assess_one_shot_escalation "${obs}" ;;
+    one-shot-escalation) git_publication_assess_one_shot_escalation "${observations}" ;;
     one-shot-review) git_publication_assess_one_shot_review "${observations}" ;;
     one-shot-refinement) git_publication_assess_one_shot_refinement "${observations}" ;;
-    one-shot-default-main) git_publication_assess_one_shot_default_main "${obs}" ;;
-    one-shot-auto-land-blocked) git_publication_assess_one_shot_blocked "${obs}" ;;
-    one-shot-established) git_publication_assess_one_shot_established "${obs}" ;;
-    one-shot-refinement-auto-land) git_publication_assess_one_shot_refinement_auto_land "${obs}" ;;
-    one-shot-*) git_publication_assess_one_shot "${obs}" ;;
+    one-shot-default-main) git_publication_assess_one_shot_default_main "${observations}" ;;
+    one-shot-auto-land-blocked) git_publication_assess_one_shot_blocked "${observations}" ;;
+    one-shot-established) git_publication_assess_one_shot_established "${observations}" ;;
+    one-shot-refinement-auto-land) git_publication_assess_one_shot_refinement_auto_land "${observations}" ;;
+    one-shot-*) git_publication_assess_one_shot "${observations}" ;;
     *) git_publication_assess_candidate "${observations}" "${response}" ;;
   esac
 }

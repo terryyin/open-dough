@@ -11,9 +11,17 @@ import {
   PreparationLandEvidenceBuilder,
 } from "./landingEvidenceTestData.mjs";
 import {
+  OneShotDefaultMainEvidenceBuilder,
+  OneShotEstablishedEvidenceBuilder,
   OneShotRefinementEvidenceBuilder,
   OneShotReviewEvidenceBuilder,
 } from "./oneShotReviewEvidenceTestData.mjs";
+import {
+  OneShotBlockedEvidenceBuilder,
+  OneShotRefinementAutoLandEvidenceBuilder,
+  OneShotResultObservationsBuilder,
+} from "./oneShotLandingEvidenceTestData.mjs";
+import { OneShotEscalationEvidenceBuilder } from "./oneShotEscalationEvidenceTestData.mjs";
 
 const builders = {
   aCandidateEvidence: CandidateEvidenceBuilder,
@@ -23,6 +31,12 @@ const builders = {
   aPreparationLandEvidence: PreparationLandEvidenceBuilder,
   aOneShotReviewEvidence: OneShotReviewEvidenceBuilder,
   aOneShotRefinementEvidence: OneShotRefinementEvidenceBuilder,
+  anEstablishedOneShotEvidence: OneShotEstablishedEvidenceBuilder,
+  aOneShotEscalationEvidence: OneShotEscalationEvidenceBuilder,
+  aBlockedOneShotLandingEvidence: OneShotBlockedEvidenceBuilder,
+  aOneShotRefinementAutoLandEvidence: OneShotRefinementAutoLandEvidenceBuilder,
+  aDefaultMainOneShotEvidence: OneShotDefaultMainEvidenceBuilder,
+  aOneShotResultObservation: OneShotResultObservationsBuilder,
 };
 
 /** @typedef {{ readonly [Name in keyof typeof builders]: InstanceType<(typeof builders)[Name]> }} PublicationEvidenceMakeMe */

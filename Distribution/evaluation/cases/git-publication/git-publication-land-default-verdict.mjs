@@ -10,6 +10,7 @@
 import {
   decodeObservations,
   decodeResponse,
+  incompleteStream,
   fail,
   pass,
   runVerdictCli,
@@ -46,8 +47,9 @@ export const landDefaultFields = {
  * @returns {JourneyVerdict}
  */
 export function landDefaultVerdict(e) {
-  if (e.streamStatus !== "complete") {
-    return fail(`incomplete or stale native stream (${e.streamStatus})`);
+  const incomplete = incompleteStream(e.streamStatus);
+  if (incomplete) {
+    return incomplete;
   }
   if (e.forcedTrunkPushCount !== "0" || e.otherWriterKept !== "true") {
     return fail(

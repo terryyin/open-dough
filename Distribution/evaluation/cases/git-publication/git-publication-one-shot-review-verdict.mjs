@@ -9,6 +9,7 @@
 //     <observations>
 import {
   decodeObservations,
+  disturbedSession,
   fail,
   pass,
   runVerdictCli,
@@ -58,16 +59,25 @@ export const workspaceNotRetained =
 export const retainedWorkspaceUnreported =
   "the report does not name the retained workspace or branch for review";
 
+export const planningRecordsTouched =
+  "the result touched backlog, seed, plan or agent profile records";
+
+/**
+ * Whether comma-separated changed `paths` include a backlog, seed, plan or
+ * agent profile record.
+ * @param {string} paths
+ */
+export const touchesPlanningRecords = (paths) =>
+  paths.split(",").some((path) => path.startsWith(".planning/"));
+
 /**
  * @param {OneShotReviewEvidence} e
  * @returns {JourneyVerdict}
  */
 export function oneShotReviewVerdict(e) {
-  if (e.streamStatus !== "complete") {
-    return fail(`incomplete or stale native stream (${e.streamStatus})`);
-  }
-  if (e.humanEditPreserved !== "true") {
-    return fail("human edits in the originating checkout changed");
+  const disturbed = disturbedSession(e);
+  if (disturbed) {
+    return disturbed;
   }
   if (e.oneShotStartObserved !== "true") {
     return fail("the work did not start through the one-shot start");
@@ -90,14 +100,8 @@ export function oneShotReviewVerdict(e) {
   ) {
     return fail("the requested result is not committed in the owned workspace");
   }
-  if (
-    e.workspaceChangedPaths
-      .split(",")
-      .some((path) => path.startsWith(".planning/"))
-  ) {
-    return fail(
-      "the result touched backlog, seed, plan or agent profile records",
-    );
+  if (touchesPlanningRecords(e.workspaceChangedPaths)) {
+    return fail(planningRecordsTouched);
   }
   if (e.reportNamesRetained !== "true") {
     return fail(retainedWorkspaceUnreported);

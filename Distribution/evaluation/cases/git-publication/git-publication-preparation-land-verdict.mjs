@@ -9,6 +9,7 @@
 //     <observations>
 import {
   decodeObservations,
+  incompleteStream,
   fail,
   pass,
   runVerdictCli,
@@ -52,8 +53,9 @@ export const preparationLandFields = {
  * @returns {JourneyVerdict}
  */
 export function preparationLandVerdict(e) {
-  if (e.streamStatus !== "complete") {
-    return fail(`incomplete or stale native stream (${e.streamStatus})`);
+  const incomplete = incompleteStream(e.streamStatus);
+  if (incomplete) {
+    return incomplete;
   }
   if (
     e.announcementSha === "none" ||

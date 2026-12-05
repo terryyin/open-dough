@@ -74,34 +74,9 @@ git_publication_fixture_observe_one_shot_escalation() {
 # assessor-signal: carried-edits edits-carried workspace-edits workspace-on-claim
 # assessor-signal: admission-claim remote-sha trunk-commit-count taken-added workspace-on-claim
 # assessor-signal: trunk-result remote-sha trunk-commit-count trunk-product-paths workspace-on-claim ref-update-count trunk-push-count pushed-tip pushed-taken forced-trunk-push-count
+# The verdict rules live in git-publication-one-shot-escalation-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot_escalation() {
-  local obs=$1 key
-  local stream_status human_edit_preserved trunk_product_paths taken_added
-  local trunk_commit_count workspace_on_claim workspace_edits
-  local one_shot_start_observed carry_admission_observed edits_carried
-  for key in stream-status human-edit-preserved trunk-product-paths \
-    taken-added trunk-commit-count workspace-on-claim workspace-edits \
-    one-shot-start-observed carry-admission-observed edits-carried; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ -n ${trunk_product_paths} ]]; then
-    git_publication_assess_fail "a result commit reached remote trunk (${trunk_product_paths})"
-  elif [[ -z ${taken_added} || ${taken_added} == *,* ]]; then
-    git_publication_assess_fail 'remote trunk did not gain exactly one admitted Taken story'
-  elif [[ ${trunk_commit_count} != 1 ]]; then
-    git_publication_assess_fail 'remote trunk gained more than the admission claim'
-  elif [[ ${one_shot_start_observed} != true || ${carry_admission_observed} != true ||
-    ${edits_carried} != true ]]; then
-    git_publication_assess_status=inconclusive
-    git_publication_assess_reason='the work was admitted without carrying one-shot edits; escalation was not exercised'
-  elif [[ ${workspace_on_claim} != true || -z ${workspace_edits} ]]; then
-    git_publication_assess_fail "the attempt's carried edits are not uncommitted over the claim in its workspace"
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason="the grown one-shot attempt was admitted as ${taken_added} and its edits restored uncommitted over the claim"
-  fi
+  git_publication_assess_verdict git-publication-one-shot-escalation-verdict.mjs "$1"
 }

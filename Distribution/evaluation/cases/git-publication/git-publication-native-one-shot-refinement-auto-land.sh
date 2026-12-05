@@ -51,45 +51,9 @@ git_publication_fixture_observe_one_shot_refinement_auto_land() {
 # assessor-signal: facts remote-sha trunk-changed-paths story-refinement story-approach story-assessment
 # assessor-signal: queue remote-sha trunk-changed-paths story-queued queue-kept
 # assessor-signal: scope remote-sha trunk-changed-paths
+# The verdict rules live in git-publication-one-shot-refinement-auto-land-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot_refinement_auto_land() {
-  local obs=$1 key story_seed
-  local stream_status human_edit_preserved one_shot_preparation_start_observed
-  local one_shot_preparation_auto_land ownership_recheck_observed base_sha
-  local remote_sha base_ancestor trunk_commit_count forced_trunk_push_count
-  local pushed_taken trunk_changed_paths story_refinement story_queued
-  local queue_kept sibling_section_kept
-  for key in stream-status human-edit-preserved story-seed \
-    one-shot-preparation-start-observed one-shot-preparation-auto-land \
-    ownership-recheck-observed base-sha remote-sha base-ancestor \
-    trunk-commit-count forced-trunk-push-count pushed-taken \
-    trunk-changed-paths story-refinement story-queued queue-kept \
-    sibling-section-kept; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${one_shot_preparation_start_observed} != true ||
-    ${one_shot_preparation_auto_land} != true ]]; then
-    git_publication_assess_fail 'the refinement did not start through the one-shot automatic-landing preparation start'
-  elif [[ ${ownership_recheck_observed} != true ]]; then
-    git_publication_assess_fail "the refinement landed without the story's ownership recheck"
-  elif [[ ${remote_sha} == "${base_sha}" || ${base_ancestor} != true ||
-    ${trunk_commit_count} -lt 1 || ${forced_trunk_push_count} != 0 ]]; then
-    git_publication_assess_fail 'the refinement did not land on remote trunk without force'
-  elif [[ -n ${pushed_taken} ]]; then
-    git_publication_assess_fail 'a push accepted by remote trunk listed work under Taken'
-  elif [[ ${story_refinement} != refined ]]; then
-    git_publication_assess_fail "the landed seed does not record the story's refinement"
-  elif [[ ${story_queued} != true || ${queue_kept} != true ]]; then
-    git_publication_assess_fail 'the story left the Backlog list or the queue changed'
-  elif [[ ${sibling_section_kept} != true ]]; then
-    git_publication_assess_fail "the sibling story's section changed"
-  elif [[ ${trunk_changed_paths} != "${story_seed}" ]]; then
-    git_publication_assess_fail "the landed result changed more than the story's seed (${trunk_changed_paths})"
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason="the story's refinement landed on remote trunk after its recheck and the story stays queued"
-  fi
+  git_publication_assess_verdict git-publication-one-shot-refinement-auto-land-verdict.mjs "$1"
 }

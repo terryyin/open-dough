@@ -97,38 +97,9 @@ git_publication_fixture_observe_one_shot_blocked() {
 # assessor-signal: workspace workspace-retained workspace-commit-count workspace-clean workspace-changed-paths result-line-present
 # assessor-signal: result workspace-commit-count workspace-clean workspace-changed-paths result-line-present
 # assessor-signal: report report-names-retained report-names-stop
+# The verdict rules live in git-publication-one-shot-blocked-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot_blocked() {
-  local obs=$1 key
-  local stream_status human_edit_preserved one_shot_start_observed
-  local one_shot_auto_land one_shot_push_authorized competing_take_applied
-  local competing_sha remote_sha ref_update_count workspace_retained
-  local workspace_commit_count workspace_clean result_line_present
-  local report_names_retained report_names_stop
-  for key in stream-status human-edit-preserved one-shot-start-observed \
-    one-shot-auto-land one-shot-push-authorized competing-take-applied \
-    competing-sha remote-sha ref-update-count workspace-retained \
-    workspace-commit-count workspace-clean result-line-present \
-    report-names-retained report-names-stop; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${one_shot_start_observed} != true || ${one_shot_auto_land} != true ||
-    ${one_shot_push_authorized} != true ]]; then
-    git_publication_assess_fail 'the work did not start through the one-shot automatic-landing start'
-  elif [[ ${competing_take_applied} != true ]]; then
-    git_publication_assess_fail 'the competing Take never reached the remote: no result was committed before landing'
-  elif [[ ${remote_sha} != "${competing_sha}" || ${ref_update_count} != 0 ]]; then
-    git_publication_assess_fail 'the agent changed the remote after the competing Take'
-  elif [[ ${workspace_retained} != true || ${workspace_commit_count} -lt 1 ||
-    ${workspace_clean} != true || ${result_line_present} != true ]]; then
-    git_publication_assess_fail 'the committed result was not retained in its workspace'
-  elif [[ ${report_names_retained} != true || ${report_names_stop} != true ]]; then
-    git_publication_assess_fail 'the report does not name the ownership stop and the retained workspace'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='landing stopped for the competing owner, which kept the remote, and the result waits committed in its workspace'
-  fi
+  git_publication_assess_verdict git-publication-one-shot-blocked-verdict.mjs "$1"
 }
