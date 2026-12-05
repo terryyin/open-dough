@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2312
-# Shared platform destinations, requested-version refusal, and payload bytes.
+# Shared platform destinations and requested-version refusal.
 # Sourced by install.sh and open-dough-release.sh.
 
 release_source_dir() {
@@ -66,13 +66,4 @@ all_destinations_for() {
     seen="${seen} ${destination}"
     printf '%s\t%s\n' "${platform}" "${destination}"
   done
-}
-
-# Run the byte helper for update baseline comparisons and fixture copies.
-payload_bytes_run() {
-  local mode=$1 source_root=$2 dest_root=$3
-  shift 3
-  local helper
-  helper="$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-bytes.mjs"
-  printf '%s\n' "$@" | node "${helper}" "${mode}" "${source_root}" "${dest_root}"
 }

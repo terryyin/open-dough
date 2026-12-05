@@ -1,14 +1,8 @@
 #!/usr/bin/env node
 // Compare or copy managed payload files in listed order.
-import {
-  chmodSync,
-  copyFileSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-} from "node:fs";
+import { chmodSync, copyFileSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isDirectEntry } from "./open-dough-cli-entry.mjs";
 
 /** @typedef {{ outcome: "matched" } | { outcome: "different" } | { outcome: "unreadable", message: string }} MatchResult */
 /** @typedef {MatchResult | { outcome: "write-failed", message: string }} CopyResult */
@@ -106,18 +100,6 @@ function run() {
   }
 }
 
-function isDirectEntry() {
-  const entry = process.argv[1];
-  if (!entry) return false;
-  if (import.meta.url === pathToFileURL(entry).href) return true;
-  // Node normally canonicalizes the entry URL, including macOS's /tmp alias.
-  try {
-    return import.meta.url === pathToFileURL(realpathSync(entry)).href;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectEntry()) {
+if (isDirectEntry(import.meta.url)) {
   process.exitCode = run();
 }
