@@ -105,9 +105,10 @@ git_publication_fixture_family_identity() {
 }
 
 # One input-hash line per input a fresh `install.sh --source source_dir` run
-# reads from that working tree: the entry and the install, release-check and
-# hook-registration helpers it sources or runs, VERSION and CHANGELOG.md, and
-# every payload file its payload inventory delivers, hook fragments included.
+# reads from that working tree: the entry and the install, release-check,
+# update-decision and hook-registration helpers it sources or runs, VERSION
+# and CHANGELOG.md, and every payload file its payload inventory delivers,
+# hook fragments included.
 git_publication_installer_input_hash_lines() {
   local declared tracked
   local -a payload installer_shells
@@ -125,6 +126,7 @@ git_publication_installer_input_hash_lines() {
     "${installer_shells[@]}" || return
   native_import_closure_input_hash_lines \
     Distribution/src/install/open-dough-installation-cli.mjs \
+    Distribution/src/install/open-dough-update-decision-cli.mjs \
     Distribution/src/install/open-dough-register-hooks.mjs || return
   native_result_input_hash_lines "${payload[@]/#/Distribution/src/skills/}"
 }
