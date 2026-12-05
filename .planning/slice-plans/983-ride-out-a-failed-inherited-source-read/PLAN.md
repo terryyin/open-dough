@@ -156,7 +156,7 @@ unavailable", so no second row was added. The installed case passed 12 of 12
 runs at four in parallel (load average about 8).
 
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-source-read.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-coverage.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-failures.test.mjs Distribution/tests/skills/dough-execute-plan/ci-mailbox-completion-unavailable.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-source-read.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-coverage.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-failures.test.mjs Distribution/tests/skills/dough-execute-plan/ci-mailbox-completion-unavailable.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs
 ```
 
 ### 2. A saved inherited success keeps one identity whoever registered its source
@@ -229,7 +229,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 4. The trunk finish tests carry the name of the inherited completion they cover
 
 Type: Structure
-Status: planned
+Status: done
 
 Weakness removed: a test file named after a deleted script, and installed
 finish journeys repeating coverage-boundary proof. External behavior is
@@ -252,6 +252,12 @@ unchanged; no production file changes.
 Expected saving: three installed finish journeys.
 
 Proof: the renamed file and the range cases pass.
+
+Delivered as the rename alone: the table already held exactly the three kept
+rows, and no header or test name mentioned the deleted script. The renamed
+file runs 10 cases. CI shards it by the directory glob, so its shard is
+unchanged. The refactor pass was skipped: a rename of this slice's subject
+specs.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs

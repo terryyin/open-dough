@@ -31,7 +31,7 @@ import {
   finishBounded,
   green,
   main,
-} from "./trunk-closure-path-exclusion-test-fixtures.mjs";
+} from "./trunk-closure-inherited-completion-test-fixtures.mjs";
 import {
   branchSha,
   commitFinalClosure,
