@@ -84,33 +84,50 @@ follows [ADR 0005](../../docs/adrs/0005-cross-tool-validation-accepted.md).
 
 **Identity:** SEED-464#prove-saved-baseline-reuse-once
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/981-prove-saved-baseline-reuse-once/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"a8e20ee6f04b33a1f22484ad8fe1263b5bfe02e068155e9ab9e40c1e91cfe71d","plan":"84b114e1ee531f17eadaac79a3aa7b1a316eb8d877ce558f6e454364cd4f7f5b"}}
 ```
 
-As a maintainer, I want to know that a saved baseline can drive a new comparison
-and retain its provenance, with rapid feedback for each decision about reuse.
+#### Goal
 
-- **Research.** `native-comparison-baseline-reuse.sh` took 66.5 s. It captures two
-  baselines, runs four candidate-only comparisons and two fresh pairs. All ten
-  sessions use a scripted host, but each enters the real Git-backed case and
-  evidence pipeline. Its distinctive assertion counts launches after reuse.
-  Existing `native-comparison-baseline-applicability.test.mjs` covers revision,
-  material inputs, changed assessor and explicit fresh requests. Its 11 cases
-  took 0.8–5.5 ms each locally on Node 24.21.0 (one file worker, December 5).
-- **Implement.** Make the acquisition operation behind
-  `native-comparison-baseline-acquisition.mjs` callable with checked inputs and
-  a result that identifies the required arms. Exercise its real applicability,
-  projection and report code on small archives and private files. Reuse the
-  current baseline builder. Give this operation ownership of selecting one or
-  both arms, deciding from the applied settings and recording provenance.
-- **Acceptance.** A valid archived failure and a successful candidate can show
-  improvement. Incompatible applied settings prevent a comparison. A missing
-  required observation selects both arms. The input archive stays byte-identical
-  and a reassessment is retained separately. Cover each rule once at its owner.
-  In the family’s one E2E, supply a genuine saved capture, invoke the public
-  comparison command and observe exactly one new candidate session and the
-  historical baseline in the resulting record. Retire the ten-session matrix
-  after equivalent proof. Apply the [family timing criteria](#family-timing).
+Maintainers can change the baseline comparison harness and get rapid feedback
+on which sessions it launches, how it judges the candidate, and where the
+historical evidence came from. A single public-command journey proves that
+those decisions reach the launcher and the comparison record.
+
+#### Scope
+
+Cover the acquisition operation used by the public command with a statically
+checked input and result identifying the required arms. Exercise the real
+applicability, reassessment, projection and reporting code on small archives
+and private files, using the existing baseline builder. Keep the pair runner
+responsible for launching sessions and the existing judge responsible for
+outcome and effort. Cover each decision at its owner.
+
+Replace the ten-session reuse matrix (two captures, four candidate-only
+comparisons and two fresh pairs, 66.5 s in the reference CI run) once each
+removed assertion has a discriminating successor. Retain one scripted-host
+Distribution E2E with a genuine saved capture. Apply the
+[family timing criteria](#family-timing), including capture setup and E2E
+cost. Long local macOS runs require an awake machine on AC power.
+Other native-guidance families, CI sharding and live host acceptance have
+separate owners.
+
+#### Key examples
+
+- A passing capture has all observations the current assessor requires.
+  Comparing it with a shortcut candidate launches exactly one new candidate
+  session. Its record identifies the historical source, observation time and
+  conditions. The verdict is regressed and lower effort earns no gain.
+- A complete saved failure followed by a successful, comparable candidate
+  gives improved. A matching pass gives preserved. Reassessment under a
+  changed assessor is saved separately and the source archive retains its
+  original bytes and assessment.
+- The archive matches the requested settings, but the candidate session
+  records a different applied model. The candidate has already launched.
+  The pair reports not-comparable and omits the effort delta.
+- A valid archive lacks a currently required observation, or the maintainer
+  explicitly requests a fresh pair. Acquisition selects baseline and candidate,
+  reports the reason and saves the fresh observation separately.
 
 <a id="verify-installation-at-the-payload-boundary"></a>
 

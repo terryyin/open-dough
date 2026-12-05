@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yuma-chan",
-  "email": "yuma-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-464#prove-saved-baseline-reuse-once",
-  "host": "codex",
-  "model": "gpt-6.2-astra"
-}
