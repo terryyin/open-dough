@@ -1,5 +1,6 @@
 // @ts-check
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   mkdtempSync,
@@ -197,10 +198,13 @@ test(
     const { claude, decide } = recordedAt(t, "0.1.9");
     const version = join(claude.destination, "VERSION");
     chmodSync(version, 0o000);
+    // The host's own reader words and quotes the path (GNU and BSD differ).
+    const hostReader = spawnSync("cat", [version], { encoding: "utf8" });
+    assert.match(hostReader.stderr, /Permission denied/);
     assert.deepEqual(
       decide("0.1.10", "0.1.9"),
       refused(
-        `cat: ${version}: Permission denied\nMalformed installed record: ${version}\nclaude: missing or malformed VERSION; ordinary all-tool update refuses without writes.`,
+        `${hostReader.stderr}Malformed installed record: ${version}\nclaude: missing or malformed VERSION; ordinary all-tool update refuses without writes.`,
       ),
     );
   },
