@@ -290,3 +290,16 @@ runner wall 28 s.
   (28 files at base, 32 after), load 3–8: runner wall 27 → 17 s, 33 → 23 s,
   28 → 18 s; in the third pair cases 108 → 141, summed 102.8 → 64.9 s,
   cases over 1 s 46 → 25.
+
+## Execution complete
+
+Product advice: Keep SEED-464 "Run Distribution tests in one fast CI job"
+next in the queue as it stands. Across both slices the targeted journeys
+moved their rule variants to direct module cases; the full local suite
+dropped from 766 s to 695 s at eight jobs, a comparison made under
+different load. The live remaining leads are the recorded
+`distribution-observer-and-race-journeys` candidate, small enough for a
+later optimization pass rather than a queued story. CI keeps no per-case
+durations, so every test-time story needs a local profiling run first;
+recording case durations in CI proof stays a hypothesis to weigh, not a
+queued story.
