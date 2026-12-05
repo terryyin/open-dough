@@ -15,9 +15,7 @@ obtain records: `native-comparison-incomplete.sh`, `native-comparison-refresh.sh
 journeys of `native-guidance-check-supplier-watch.sh`.
 
 Excluded: arm selection, `native-comparison-baseline-reuse.sh` and
-`native-comparison-baseline-misses.sh` (the
-[baseline story](../../seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once)
-and its [plan](../981-prove-saved-baseline-reuse-once/PLAN.md)), the folder's
+`native-comparison-baseline-misses.sh` (the landed baseline story, plan 981), the folder's
 other files, and the CI job layout. Retained records, archives
 and the maintainer entry's output keep their formats.
 
@@ -66,7 +64,7 @@ each observation below.
 | Recovery works on a tiny hand-built history and record. | A scratch repository with three one-line inputs, a record naming their hashes, a rename of the case directory and a later edit of one input: `native-guidance-check.sh --recover <record> --payload-repo <tiny>` with a stub `codex` on `PATH` exited 0 in 1.0 s, searched 2 commits and named the earlier directory `cases/comparison/tiny`. With the record's verdict line edited it exited 1 in 0.26 s with `record-history: edited since … (2 versions)`. On the 837-file fixture copy with 68 inputs the observer alone took 4.7 s. |
 | A JSDoc contract can be checked statically and rejects a wrong shape. | `tsc --noEmit --allowJs --checkJs --strict --module nodenext --target es2022 --skipLibCheck` (TypeScript from the repository's locked dependencies) on a scratch `// @ts-check` operation and caller reported TS2322 for a wrong argument type and TS2339 for a wrong result property. The same command on `native-comparison-archive-assessment.mjs` reports implicit-any errors in `native-host-stream.mjs`, so a checked contract lists its own modules. No CI step checks Distribution `.mjs` files today: `npm run typecheck:dashboard` is the only type check. |
 | Only `native-comparison-incomplete.sh` proves that the runner never resubmits a stopped turn. | `grep -rl 'resubmit\|neither retried\|never retries'` over `Distribution/evaluation/tests` and `src` names that check and the two production files alone. Slice 4 keeps a launching check for it. |
-| The baseline story's journey and static check exist when this plan starts. | Planned, unlanded: [plan 981](../981-prove-saved-baseline-reuse-once/PLAN.md) at `origin/main` on 2026-12-05 adds the E2E in its slice 3 and a scoped no-emit check in the normal verification path in its slice 1, and keeps the fresh pair of `native-comparison-baseline-misses.sh`. The recorded dependency holds this plan's start until that story lands. Slice 1 extends that check and slice 4 names that journey as the wiring owner. |
+| The baseline story's journey and static check exist when this plan starts. | Planned, unlanded: plan 981 at `origin/main` on 2026-12-05 adds the E2E in its slice 3 and a scoped no-emit check in the normal verification path in its slice 1, and keeps the fresh pair of `native-comparison-baseline-misses.sh`. The recorded dependency holds this plan's start until that story lands. Slice 1 extends that check and slice 4 names that journey as the wiring owner. |
 
 ## Ordered slices
 

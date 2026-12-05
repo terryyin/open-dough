@@ -37,6 +37,8 @@ native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-basis.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs
+  Distribution/evaluation/src/native-comparison-baseline-prepare.mjs
+  Distribution/evaluation/src/native-comparison-baseline-finish.mjs
   Distribution/evaluation/src/native-comparison-baseline-applicability.mjs
   Distribution/evaluation/src/native-comparison-baseline-projection.mjs
   Distribution/evaluation/src/native-comparison-settings.mjs
@@ -103,8 +105,8 @@ native_comparison_pair_start_arm() {
 }
 
 native_comparison_pair() {
-  local case_name=$1 source_dir=$2 work=$3 results_dir=$4 arm condition case_files events empty_events
-  local case_path="${source_dir}/Distribution/evaluation/cases/guidance-checks/${case_name}" observations dest
+  local case_name=$1 source_dir=$2 work=$3 results_dir=$4 arm case_files events empty_events
+  local case_path="${source_dir}/Distribution/evaluation/cases/guidance-checks/${case_name}" dest
   native_comparison_pair_attempt=
   # The case basis both arms must run: its files and the runner's inputs,
   # committed, so the record can name the commit that holds them.
@@ -131,7 +133,7 @@ native_comparison_pair() {
   (cd -- "${source_dir}" && tar -cf - "${case_files[@]}") | tar -xf - -C "${dest}/case-basis"
   native_comparison_pair_declare "${case_name}" "${source_dir}" "${work}" > "${dest}/record"
   native_comparison_baseline_acquire "${case_name}" "${source_dir}" "${work}" "${dest}"
-  if [[ ${native_comparison_baseline_reused} == true ]]; then
+  if [[ ${native_comparison_baseline_sessions} == candidate ]]; then
     native_comparison_pair_start_arm "${case_name}" "${source_dir}" "${work}" "${results_dir}" candidate
   else
     native_comparison_pair_freeze baseline "${native_comparison_pair_baseline}" "${work}" || return
@@ -146,11 +148,19 @@ native_comparison_pair() {
     fi
   fi
   native_guidance_check_wait_arms || true
-  observations="${dest}/pair-observations.txt"
+  native_comparison_pair_conclude "${case_name}" "${source_dir}" "${work}" "${results_dir}" \
+    "$((${#events[@]} + 1))" "${empty_events}"
+}
+
+# Observes both arms under WORK, finishes the baseline acquisition, judges the
+# pair and appends its report to the retained record. Launches nothing.
+native_comparison_pair_conclude() {
+  local case_name=$1 source_dir=$2 work=$3 results_dir=$4 turns=$5 empty_events=$6 arm condition
+  local dest=${native_comparison_pair_attempt} observations="${native_comparison_pair_attempt}/pair-observations.txt"
   {
     printf 'case: %s\n' "${case_name}"
     for arm in baseline candidate; do
-      native_comparison_pair_observe_arm "${work}" "${arm}" "$((${#events[@]} + 1))" "${empty_events}"
+      native_comparison_pair_observe_arm "${work}" "${arm}" "${turns}" "${empty_events}"
     done
     printf 'basis: %s\n' "$(native_comparison_pair_match "${work}" basis)"
     for condition in project-basis host settings events; do

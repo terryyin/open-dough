@@ -11,9 +11,8 @@ native_comparison_baseline_acquire() {
   native_comparison_acquisition_arguments=("${work}" "${dest}" "${source_dir}" "${reuse_baseline:-}"
     "${case_name}" "${revision}" "${model}" "${effort}" "$(codex --version | head -n 1)"
     "${route}" "${machine}" "${require_usage:-false}" "${fresh_pair:-false}" "$(command -v codex)")
-  node "${source_dir}/Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs" prepare \
-    "${native_comparison_acquisition_arguments[@]}"
-  native_comparison_baseline_reused=$(jq -r .reused "${work}/baseline-acquisition.json")
+  native_comparison_baseline_sessions=$(node "${source_dir}/Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs" prepare \
+    "${native_comparison_acquisition_arguments[@]}")
 }
 
 native_comparison_baseline_finish() {

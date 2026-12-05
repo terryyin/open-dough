@@ -30,9 +30,17 @@ export class NativeComparisonBaselineBuilder {
   /** @type {{ path: string, sha256: string }[]} */
   #inputs = [{ path: "Distribution/src/rule.md", sha256: "b".repeat(64) }];
   /** @type {Record<string, string>} */
-  #observations = { "turn-1-commands": "3", "turn-1-seconds": "12.5" };
+  #observations = {
+    "turn-1-status": "completed",
+    "turn-1-commands": "3",
+    "turn-1-seconds": "12.5",
+    "preparation-seconds": "1.5",
+    "total-seconds": "14.0",
+  };
   /** @type {string} */
   #usage = "complete";
+  /** @type {"pass" | "fail"} */
+  #originalAssessment = "pass";
 
   /** @param {string} name */
   forCase(name) {
@@ -83,6 +91,12 @@ export class NativeComparisonBaselineBuilder {
     return this;
   }
 
+  /** The capture's own assessor judged the observed task a failure. */
+  originallyAssessedAsFailed() {
+    this.#originalAssessment = "fail";
+    return this;
+  }
+
   please() {
     const archive = {
       schema: "native-comparison-baseline/v1",
@@ -96,7 +110,7 @@ export class NativeComparisonBaselineBuilder {
       capture: {
         complete: true,
         observedAt: "2026-01-01T00:00:00.000Z",
-        originalAssessment: "pass",
+        originalAssessment: this.#originalAssessment,
       },
       evidence: {
         turns: [

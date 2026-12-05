@@ -13,10 +13,13 @@ export const required = land("{ worktree, identity }");
 const consumer =
   'import { land } from "./fixture.mjs";\n\nexport const landed = land({ worktree: "w" });\n';
 
+const program = (include) =>
+  `{"compilerOptions":{"strict":true,"module":"esnext","target":"esnext","moduleResolution":"bundler","allowJs":true,"checkJs":false,"noEmit":true},"include":["${include}"]}\n`;
+
 // A committed repository with this repository's lint runner, configs, and
-// tracked hook, and its own small program behind `typecheck:dashboard`; the
-// fixture sets core.hooksPath directly. Without linked dependencies it has no
-// node_modules, like a fresh worktree.
+// tracked hook, and its own small programs behind `typecheck:dashboard` and
+// `typecheck:distribution`; the fixture sets core.hooksPath directly. Without
+// linked dependencies it has no node_modules, like a fresh worktree.
 export async function hookFixture(
   t,
   { dependencies = true, install = false } = {},
@@ -28,9 +31,10 @@ export async function hookFixture(
         backlog: null,
         files: {
           "package.json":
-            '{"private":true,"type":"module","scripts":{"lint":"node scripts/lint.mjs","typecheck:dashboard":"tsc -p tsconfig.json","prepare":"node scripts/install-hooks.mjs"}}\n',
-          "tsconfig.json":
-            '{"compilerOptions":{"strict":true,"module":"esnext","target":"esnext","moduleResolution":"bundler","allowJs":true,"checkJs":false,"noEmit":true},"include":["src"]}\n',
+            '{"private":true,"type":"module","scripts":{"lint":"node scripts/lint.mjs","typecheck:dashboard":"tsc -p tsconfig.json","typecheck:distribution":"tsc -p evaluation/tsconfig.json","prepare":"node scripts/install-hooks.mjs"}}\n',
+          "tsconfig.json": program("src"),
+          "evaluation/tsconfig.json": program("."),
+          "evaluation/ok.mjs": "export const ok = 1;\n",
           "src/ok.mjs": "export const ok = 1;\n",
           [fixtureModule]: defaulted,
           "src/consumer.ts": consumer,

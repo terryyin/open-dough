@@ -176,7 +176,7 @@ if [[ -n ${host} ]]; then
   cat -- "${native_comparison_pair_attempt}/record"
   printf 'result-path: %s\n' "${native_comparison_pair_attempt}"
   if [[ -n ${save_baseline} ]]; then
-    if [[ ${native_comparison_baseline_reused} == true && ${baseline_arm} == baseline ]]; then
+    if [[ ${native_comparison_baseline_sessions} == candidate && ${baseline_arm} == baseline ]]; then
       node -e 'const f=require("node:fs");f.copyFileSync(process.argv[1],process.argv[2],f.constants.COPYFILE_EXCL)' "${reuse_baseline}" "${save_baseline}"
       printf 'saved-baseline: %s\n' "${save_baseline}"
     else

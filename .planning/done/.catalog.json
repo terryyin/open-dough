@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_prove-saved-baseline-reuse-once.json",
+      "identity": "SEED-464#prove-saved-baseline-reuse-once",
+      "completedAt": "2026-12-05T12:59:05.583Z",
+      "blob": "13753d7ba484eb1830627fc2ca6a02b6fb2e2124"
+    },
+    {
       "fileName": "SEED-464_verify-installation-at-the-payload-boundary.json",
       "identity": "SEED-464#verify-installation-at-the-payload-boundary",
       "completedAt": "2026-12-05T12:56:01.691Z",

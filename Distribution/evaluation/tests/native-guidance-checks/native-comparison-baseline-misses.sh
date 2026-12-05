@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Purpose: from one frozen capture of the fixture baseline, a changed payload
 # revision and a committed task change, each resolved through real Git
-# history, acquire two fresh arms without changing the supplied record. The
+# history, and an explicit fresh pair over the still matching capture,
+# acquire two fresh arms without changing the supplied record. The
 # changed-payload evidence is reusable by the next matching comparison, and
 # the fresh task pair under a required-usage criterion is not comparable
 # rather than inventing complete native usage. The task change commits to the
@@ -38,6 +39,15 @@ grep -Fqx 'condition-criteria: sufficient' "${record}"
 grep -Fqx 'effort-native-usage-baseline: {"input_tokens":4,"cached_input_tokens":0,"output_tokens":4,"total_tokens":8}' "${record}"
 grep -Fqx 'effort-native-usage-difference: candidate 0 processed tokens against baseline' "${record}"
 
+[[ ${original} == "$(shasum -a 256 "${work}/baseline.json")" ]]
+
+# An explicit fresh pair launches both arms although the supplied capture
+# matches, and retains its own observation beside the record.
+before=$(native_comparison_fixture_sessions "${work}")
+record=$(native_comparison_fixture_record "${work}" "${baseline}" "${baseline}" concurrent fresh --reuse-baseline "${work}/baseline.json" --fresh-pair)
+[[ $(native_comparison_fixture_sessions "${work}") -eq $((before + 2)) ]]
+grep -Fqx 'baseline-acquisition-reason: explicit fresh pair' "${record}"
+[[ -s $(dirname -- "${record}")/baseline.json ]]
 [[ ${original} == "$(shasum -a 256 "${work}/baseline.json")" ]]
 
 # A changed task/setup input is material even when an old verdict still passes.
