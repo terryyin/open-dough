@@ -194,6 +194,19 @@ small source; force now also proves no configuration is created. Disabling
 the tag version check failed the mismatch case; an installer writing
 `.planning/open-dough.json` failed both configuration files.
 
+## Execution complete
+
+Product advice: no change to this story's outcome. For the siblings: plan
+989's "version ordering has one owner" should adopt the private
+`compareVersions` in `open-dough-update-decision.mjs` rather than add a second
+Node ordering; the shell `compare_versions` keeps its remaining callers in
+`open-dough-release-resolve.sh`, `open-dough-release-leftovers.sh` and
+`open-dough-release-version.sh`. Plan 987 should leave one first-mismatch
+walk when it moves `managed_payload_unchanged` (Node `firstMismatch` already
+reads the shared `managed_payload_entries`). Both can reuse the small shared
+sources in `Distribution/tests/support/release-sources.mjs`. Process review
+is deferred into wrap-up with its Intent Coverage check.
+
 ## Verification and measurement
 
 Use the [shared timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
