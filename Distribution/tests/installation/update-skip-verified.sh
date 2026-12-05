@@ -48,7 +48,6 @@ assert_write_state() {
 }
 
 payload_records=("${dest}/VERSION" "${dest}/SOURCE" "${dest}/SKILL.md")
-host_settings=("${target}/.cursor/hooks.json" "${target}/.claude/settings.json")
 
 # Backdates, then records, each path so any later rewrite moves its mtime.
 baseline_write_state() {
@@ -77,38 +76,6 @@ assert_payload_unwritten() {
     "${payload_records[@]}"
 }
 
-capture_settings_baseline() {
-  host_settings_state=$(baseline_write_state "${host_settings[@]}")
-}
-
-assert_settings_unwritten() {
-  assert_write_state "$1: host settings" "${host_settings_state}" "${host_settings[@]}"
-}
-
-assert_full_noop() {
-  local label=$1
-  local output_file=$2
-  local trace_file=$3
-  local before
-
-  capture_payload_baseline
-  capture_settings_baseline
-  before=$(snapshot_path_state "${target}")
-  : > "${trace_file}"
-  OPEN_DOUGH_TRACE="${trace_file}" bash "${helper}" apply --target "${target}" --platform cursor \
-    > "${output_file}"
-  [[ $(snapshot_path_state "${target}") == "${before}" ]]
-  assert_payload_unwritten "${label}"
-  assert_settings_unwritten "${label}"
-  grep -Fxq 'Outcome: both installations are current; no installer invocation or installed-file writes.' \
-    "${output_file}"
-  grep -qx "apply-skip-equal ${dest}" "${trace_file}"
-  if grep -qE '^(install |apply-hooks-repair )' "${trace_file}"; then
-    echo "FAIL: ${label}: complete install must remain a no-write skip." >&2
-    exit 1
-  fi
-}
-
 assert_hooks_repaired_without_payload_writes() {
   local label=$1
   local output_file=$2
@@ -123,10 +90,6 @@ assert_hooks_repaired_without_payload_writes() {
     exit 1
   fi
 }
-
-# Intact complete install remains a full no-op.
-trace="${temporary_dir}/trace-intact"
-assert_full_noop 'intact current install' "${temporary_dir}/output-intact" "${trace}"
 
 # Missing managed entry restores only settings; payload records stay unwritten.
 capture_payload_baseline

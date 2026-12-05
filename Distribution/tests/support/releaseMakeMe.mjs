@@ -3,11 +3,20 @@ import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ReleaseBuilder } from "./releaseTestData.mjs";
 
+const releaseVersion = "1.2.3";
+
 /** A complete hookless release and the request for its two native roots. */
 class InstallReleaseBuilder {
-  current = false;
+  /** @type {string | undefined} */
+  recordedVersion;
   withCurrentRoots() {
-    this.current = true;
+    return this.withRootsRecordedAt(releaseVersion);
+  }
+
+  /** Both roots hold the release's skills and records naming this version.
+   * @param {string} version */
+  withRootsRecordedAt(version) {
+    this.recordedVersion = version;
     return this;
   }
 
@@ -21,7 +30,7 @@ class InstallReleaseBuilder {
     const release = join(directory, "release");
     const target = join(directory, "client project");
     const skills = join(release, "Distribution/src/skills");
-    const version = "1.2.3";
+    const version = releaseVersion;
     const files = {
       "dough-guide/SKILL.md": "The published guide.\n",
       "dough-guide/references/notes.md": "Published reference.\n",
@@ -52,10 +61,13 @@ class InstallReleaseBuilder {
     ].map(({ platform, host }) => {
       const root = join(target, host, "skills");
       const destination = join(root, "dough-update");
-      if (this.current) {
+      if (this.recordedVersion) {
         cpSync(skills, root, { recursive: true });
         writeFileSync(join(destination, "SOURCE"), `${release}\n`);
-        writeFileSync(join(destination, "VERSION"), `${version}\n`);
+        writeFileSync(
+          join(destination, "VERSION"),
+          `${this.recordedVersion}\n`,
+        );
       }
       return { platform, root, destination };
     });
