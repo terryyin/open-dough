@@ -3,6 +3,24 @@
 
 snapshot_path_state() {
   local root=$1
+  # Include the root itself, mode and mtime when observing that an operation
+  # made no writes. Unlike the default content snapshot, this is the whole tree.
+  if [[ ${2:-} == --with-metadata ]]; then
+    node - "${root}" << 'NODE'
+const fs = require("node:fs");
+const { join } = require("node:path");
+const root = process.argv[2];
+for (const path of [".", ...fs.readdirSync(root, { recursive: true })].sort()) {
+  const file = join(root, path);
+  const state = fs.lstatSync(file);
+  const bytes = state.isFile() ? fs.readFileSync(file).toString("base64")
+    : state.isSymbolicLink() ? fs.readlinkSync(file) : null;
+  console.log(JSON.stringify([path, state.mode, state.mtimeMs, bytes]));
+}
+NODE
+    return
+  fi
+
   local path relative symlink_target hash_output hash_line digest snapshot_digest kind
   local index=0 offset=0 batch_index entry_index batch_size expected
   local -a paths=() kinds=() details=() regular_paths=() regular_indices=()

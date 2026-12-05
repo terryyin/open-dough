@@ -530,7 +530,7 @@ Slice 5 implementation proof:
 ### 6. Update across payload formats with the public command
 
 Type: Behavior
-Status: planned
+Status: done
 
 A list-era installation updates through `open-dough-release.sh apply` to a
 minimal local tagged directory release: new nested files arrive, known
@@ -552,6 +552,40 @@ journey before retiring the predecessor (DD-636). Keep this thin actual
 command proof even if direct operations already pass; it does not take over
 the sibling's eventual whole-payload E2E. Verify small fixtures include real
 installer modules at their own tagged revisions.
+
+Slice 6 implementation proof:
+- Two existing shell subject checks now build tiny explicit MakeMe
+  release-source tagged list/directory sources; fetched peeled SHA and
+  actual installer module bytes diff against current checkout. Actual
+  /bin/bash installer and apply run from their own tag/candidate source,
+  not full checkout implicit inventory. No product edit or new E2E.
+- Original 3 + 3 public scenarios retained: complete and absent Claude
+  succeed; collision in present Claude refuses without changing either
+  root; grouped-to-directory success with nested exact bytes and
+  retired legacy/empty-dir gone, Proposed not installed; equal repeat
+  whole target unchanged; invalid incoming test material refuses.
+  Independent expected literal bytes and both SOURCE/VERSION records,
+  configuration/other sentinels, full target paths/bytes/modes/mtimes
+  on refusal and repeat. No expectation sourced from production reader.
+- DD-636 scratch removed nested path in actual incoming inventory module
+  copied into tagged release; observed missing directory-only nested
+  reference assertion fail, restored byte-identical. Both subject
+  files plus tiny dropped-file public journey 3/3, shellcheck and discovery
+  passed. s6-return.md, s6-final.log.run.json and s6-final-{outcomes,times}.
+  No changed checked JS contract; no repeated typecheck needed.
+- One diagnostic phase timing under AC, 4 slots (2 jobs selected), load
+  4.21/6.55/8.64: adds file 3.1s, formats 3.3s; source setup .534s
+  adds and .534/.474s valid/invalid format; baseline install ~.09s;
+  apply .431 collision/.901 complete/.825 absent, 1.034 success/
+  .281 equal/.427 invalid; cleanup .098/.133s. Restored timing markers.
+  Final 3-job times 6.7/7.0/9.4s, varied load not comparable family
+  measurement. Retained old and new scenario counts in s6-return.md.
+- Independent refactor consolidates duplicate whole-target metadata
+  observations in existing snapshot_path_state ROOT --with-metadata;
+  default content-only and .git exclusion unchanged. Three actual
+  public journeys, existing default pin drift caller, direct exact/default
+  snapshot probe, authored lint/shellcheck passed, s6-refactor-outcomes.tsv
+  and probe. No new helper wrapper or production change.
 
 ### 7. Check shared self-installation records
 

@@ -63,20 +63,6 @@ done
 cp -R -- "${ordinary}" "${edited}"
 cp -R -- "${ordinary}" "${failure}"
 
-# Full path/byte/mode/mtime snapshot, independent of release inventory.
-snapshot() {
-  node - "$1" << 'NODE'
-const fs = require("node:fs");
-const {join} = require("node:path");
-const root = process.argv[2];
-for (const path of [".", ...fs.readdirSync(root,{recursive:true})].sort()) {
-  const file = join(root,path);
-  const state = fs.lstatSync(file);
-  console.log(JSON.stringify([path,state.mode,state.mtimeMs,state.isFile() ? fs.readFileSync(file).toString("base64") : null]));
-}
-NODE
-}
-
 helper="${fixture}/Distribution/src/install/open-dough-release.sh"
 apply() {
   local target=$1
@@ -123,7 +109,7 @@ assert_replaced() {
 printf '%s' 'edited shared leftover' > "${edited}/.agents/skills/${dropped}"
 printf '%s' 'edited directory leftover' > "${edited}/.claude/skills/${directory_only}"
 printf '%s' 'edited Claude leftover' > "${edited}/.claude/skills/${dropped}"
-before=$(snapshot "${edited}")
+before=$(snapshot_path_state "${edited}" --with-metadata)
 if refusal=$(apply "${edited}" 2>&1); then
   echo 'FAIL: edited leftovers were accepted' >&2
   exit 1
@@ -135,7 +121,7 @@ claude: edited files at paths 0.1.2 no longer delivers in ${edited}/.claude/skil
   ${dropped}
 Ordinary update refuses without writes. Use --force to explicitly reinstall and remove them."
 [[ "${refusal}" == *"${expected_refusal}"* && "${refusal}" == *'Outcome: refused; preserved the selected installation.'* ]]
-[[ $(snapshot "${edited}") == "${before}" ]]
+[[ $(snapshot_path_state "${edited}" --with-metadata) == "${before}" ]]
 forced=$(apply "${edited}" --force 2>&1)
 [[ "${forced}" == *'by explicit force.'* ]]
 assert_replaced "${edited}" "${forced}"
