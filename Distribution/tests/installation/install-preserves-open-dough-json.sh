@@ -72,40 +72,13 @@ assert_config_bytes() {
   fi
 }
 
-install_current() {
-  local target=$1
-  local platform=$2
-  shift 2
-  bash "${source_dir}/install.sh" --target "${target}" \
-    --source "${source_dir}" --platform "${platform}" "$@"
-}
-
 assert_not_managed
 
-# Every entry hint installs the same two roots and leaves the project's
-# .planning/open-dough.json alone, so the cursor hint represents them.
-# First install must not create a default file.
-absent_cursor="${temporary_dir}/absent cursor"
-prepare_target "${absent_cursor}"
-install_current "${absent_cursor}" cursor > /dev/null
-assert_config_absent "${absent_cursor}" 'cursor first install'
-assert_sentinels "${absent_cursor}"
-
-# Existing true + unknown keys survive install.
-present_cursor="${temporary_dir}/present cursor"
-prepare_target "${present_cursor}"
-write_skip_true_unknown "${present_cursor}/${config_rel}"
-expected_present="${temporary_dir}/expected-present.json"
-cp -- "${present_cursor}/${config_rel}" "${expected_present}"
-install_current "${present_cursor}" cursor > /dev/null
-assert_config_bytes "${present_cursor}" "${expected_present}" \
-  'cursor first install with existing config'
-assert_sentinels "${present_cursor}"
-
-# Ordinary no-URL update from recorded SOURCE.
+# A first install from the tagged release and the ordinary no-URL update from
+# its recorded SOURCE each keep the configuration's bytes or absence.
 fixture="${temporary_dir}/fixture.git"
-# The shared "latest" release source in Distribution/tests/support/release-sources.mjs.
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" latest
+# The shared "small" release source in Distribution/tests/support/release-sources.mjs.
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" small
 old_checkout="${temporary_dir}/release-0.1.2"
 checkout_tagged_release "${fixture}" "${old_checkout}" 0.1.2
 helper="${source_dir}/Distribution/src/install/open-dough-release.sh"
@@ -114,6 +87,8 @@ update_present="${temporary_dir}/update present"
 prepare_target "${update_present}"
 seed_empty_host_settings "${update_present}"
 write_skip_true_unknown "${update_present}/${config_rel}"
+expected_present="${temporary_dir}/expected-present.json"
+cp -- "${update_present}/${config_rel}" "${expected_present}"
 bash "${old_checkout}/install.sh" --target "${update_present}" \
   --source "${fixture}" --platform cursor > /dev/null
 assert_config_bytes "${update_present}" "${expected_present}" \

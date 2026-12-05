@@ -14,19 +14,16 @@ cd -- "${temporary_dir}"
 
 helper="${source_dir}/Distribution/src/install/open-dough-release.sh"
 fixture="${temporary_dir}/fixture.git"
-# The shared "latest" release source in Distribution/tests/support/release-sources.mjs.
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" latest
+# The shared "small" release source in Distribution/tests/support/release-sources.mjs.
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" small
 fixture=$(cd -- "${fixture}" && pwd -P)
 expected_source=${fixture}
 
-# The project's own origin remote: a release source whose 9.9.9 must never be
-# read in place of the recorded source.
+# The project's own origin remote: the shared "client origin" release source,
+# whose 9.9.9 must never be read in place of the recorded source.
 decoy="${temporary_dir}/client-origin.git"
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" << 'JSON'
-{"revisions": [{"name": "client remote decoy", "release": {
-  "version": "9.9.9", "taggedAt": "2026-09-08T00:00:00",
-  "marker": "payload-client-remote"}}]}
-JSON
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" \
+  'client origin'
 
 trace_file="${temporary_dir}/trace.log"
 rm -f -- "${trace_file}"
@@ -45,8 +42,10 @@ prepare_recorded_latest() {
 assert_complete_latest() {
   local dest=$1
   local source=$2
-  local recorded
-  assert_payload "${dest}" 0.1.10 payload-0.1.10
+  local recorded installed_version
+  installed_version=$(cat -- "${dest}/VERSION")
+  [[ "${installed_version}" == '0.1.10' ]]
+  grep -Fq 'open-dough-payload payload-0.1.10' "${dest}/SKILL.md"
   recorded=$(cat "${dest}/SOURCE")
   if [[ "${recorded}" != "${source}" ]]; then
     echo "FAIL: SOURCE is ${recorded}, expected ${source}" >&2
@@ -127,6 +126,9 @@ if [[ "${output}" == *': already current; left unwritten.'* ]]; then
   printf '%s\n' "${output}" >&2
   exit 1
 fi
+# Force creates no project configuration where none existed.
+created_configs=$(find "${equal_target}" -name 'open-dough.json' -print)
+[[ -z "${created_configs}" ]]
 
 # The pinned installer's failure propagates through apply without a success outcome.
 chmod a-w "${equal_dest}/VERSION"

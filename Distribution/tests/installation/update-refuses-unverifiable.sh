@@ -15,20 +15,17 @@ cd -- "${temporary_dir}"
 
 helper="${source_dir}/Distribution/src/install/open-dough-release.sh"
 fixture="${temporary_dir}/fixture.git"
-# The shared "latest" release source in Distribution/tests/support/release-sources.mjs.
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" latest
+# The shared "small" release source in Distribution/tests/support/release-sources.mjs.
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" small
 expected_source=$(cd -- "${fixture}" && pwd -P)
 older_checkout="${temporary_dir}/release-0.1.2"
 checkout_tagged_release "${fixture}" "${older_checkout}" 0.1.2
 
-# The project's own origin remote: a release source whose 9.9.9 must never be
-# read in place of the recorded source.
+# The project's own origin remote: the shared "client origin" release source,
+# whose 9.9.9 must never be read in place of the recorded source.
 decoy="${temporary_dir}/client-origin.git"
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" << 'JSON'
-{"revisions": [{"name": "client remote decoy", "release": {
-  "version": "9.9.9", "taggedAt": "2026-09-08T00:00:00",
-  "marker": "payload-client-remote"}}]}
-JSON
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" \
+  'client origin'
 
 trace_file="${temporary_dir}/trace.log"
 rm -f -- "${trace_file}"
@@ -117,6 +114,18 @@ cp -a -- "${unverifiable}" "${clean_older_template}"
 
 unverifiable_claude_dest="${unverifiable}/.claude/skills/dough-update"
 
+# The clean older installation updates both roots to the latest release.
+restore_clean_older_cursor
+update_output=$(bash "${helper}" apply --target "${unverifiable}" \
+  --platform cursor 2>&1)
+[[ "${update_output}" == *'Outcome: installed or updated the shared Codex/Cursor root and Claude Code to 0.1.10.'* ]]
+for updated_dest in "${unverifiable_dest}" "${unverifiable_claude_dest}"; do
+  updated_version=$(cat -- "${updated_dest}/VERSION")
+  [[ "${updated_version}" == '0.1.10' ]]
+  grep -Fq 'payload-0.1.10' "${updated_dest}/SKILL.md"
+done
+assert_sentinels "${unverifiable}"
+
 restore_clean_older_cursor
 rm -f -- "${unverifiable_dest}/SOURCE"
 assert_ordinary_update_refuses_unwritten \
@@ -153,16 +162,8 @@ assert_ordinary_update_refuses_unwritten \
 
 # The recorded 0.1.2 is tagged on a payload whose VERSION says 0.1.8.
 mismatch="${temporary_dir}/mismatch.git"
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${mismatch}" << 'JSON'
-{"revisions": [
-  {"name": "tagged 0.1.2 with mismatched VERSION", "release": {
-    "version": "0.1.2", "taggedAt": "2026-06-01T00:00:00",
-    "marker": "payload-0.1.2"}, "files": {"VERSION": "0.1.8\n"}},
-  {"name": "release 0.1.10", "release": {
-    "version": "0.1.10", "taggedAt": "2020-01-01T00:00:00",
-    "marker": "payload-0.1.10"}}
-]}
-JSON
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${mismatch}" \
+  'small mismatch'
 restore_clean_older_cursor
 mismatch_source=$(cd -- "${mismatch}" && pwd -P)
 printf '%s\n' "${mismatch_source}" > "${unverifiable_dest}/SOURCE"

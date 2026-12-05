@@ -171,7 +171,7 @@ other check makes (see G2).
 ### 4. Keep the Git-dependent refusals on a small tagged source
 
 Type: Behavior
-Status: planned
+Status: done
 
 Through the public `apply` on a small tagged source, an ordinary update of a
 clean older installation reaches the latest release, and an unavailable source,
@@ -183,6 +183,16 @@ Proof: rewrite `update-refuses-unverifiable.sh` on the small tagged source and
 observe each refusal. Break `resolve_tagged_release`'s version check in a
 scratch edit and observe the mismatch case fail. Run the installation
 directory.
+
+Delivered: `release-sources.mjs` gains small shared sources (`small`,
+`small mismatch`, `client origin`) through `makeMe.aRelease` with `removed`
+facts, since `makeMe.anInstallRelease` builds no Git history. The refusal file
+adds the ordinary update to 0.1.10 and keeps the entry root's `SOURCE`,
+unavailable source and tag, version mismatch, single-release window and
+no-fetch older sibling. The two force and configuration files moved onto the
+small source; force now also proves no configuration is created. Disabling
+the tag version check failed the mismatch case; an installer writing
+`.planning/open-dough.json` failed both configuration files.
 
 ## Verification and measurement
 
@@ -210,6 +220,18 @@ npm run --silent lint -- --authored && npm run --silent typecheck:distribution \
   && bash scripts/test.sh Distribution/tests/installation/*.sh \
   Distribution/tests/installation/*.test.mjs
 ```
+
+After slice 4 (4 jobs, load about 4, so lighter than before):
+`update-refuses-unverifiable.sh` 5.6 s, `update-skip-verified.sh` 5.1 s,
+`install-preserves-open-dough-json.sh` 3.2 s,
+`update-force-restores-latest.sh` 2.9 s; 16.8 s summed against 232.1 s.
+Node: 15 cases in two files (10 record and baseline, 5 force), median about
+13 ms, maximum 21 ms, none over 100 ms; file startup 0.1–0.2 s. Scenarios:
+the refusal file went from 12 to 8 (record, window and edited-root refusals
+moved to Node), the force file from 6 to 2, the configuration file from 5 to
+3, and `update-skip-verified.sh` lost its intact no-op case to Node. The
+hosted CI comparison with run 47464691067 (86.9 s) is pending until CI runs
+the final revision.
 
 Add the new case file and the scoped typecheck. The installation directory
 takes a few minutes: per AGENTS.md run it on AC power under
@@ -240,7 +262,7 @@ Disposition: proved by slice 2: "an unreadable VERSION keeps the host reader's d
 ### G2. Two shell files survive with public-command checks (first reported in slice 3)
 Reported: slice 3 — "I did not delete the two shell files as the plan asks; I shrank them. The remaining `update-force-restores-latest.sh` checks the recorded Source line against an origin decoy, the explicit-force outcome and trace lines, an empty owned temp directory after force and a record-write failure passing through `apply --force`; `install-preserves-open-dough-json.sh` checks that the payload never lists `open-dough.json` and that a first install and an ordinary update keep a configuration's bytes or absence. No Node case shows force creating no configuration where none existed."
 Story clause: "deliberate fault shows the surviving case catches the regression"
-Disposition: receiving slice 4
+Disposition: no user cost "fast, specific feedback when an updater change could": slice 4 moved every remaining check onto the small tagged source, so each file runs in about 3 s, and force now also proves no configuration is created; the checks are public-command and configuration observations no other check makes
 
 ## Concern evidence
 
