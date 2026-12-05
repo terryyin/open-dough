@@ -1,7 +1,7 @@
 // A resumed claim's agent is the one its claim commit's execution profile
 // names, whoever authored that commit, and the reused workspace authors as
 // that agent again. Resumed starts are proved through the real startup command
-// in workspace-publication-startup-agent-resume.test.mjs.
+// in workspace-publication-startup-recovery.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

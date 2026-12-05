@@ -113,40 +113,6 @@ test("a preparation announcement landing only before the retry push stops before
   await deliverRacingFirstPush(trunk, rivalPreparation);
 });
 
-test("a Take landing after the retry's reconciliation is refused by the remote", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  const { started, fixture } = await startAndCommit(trunk);
-  let take;
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: started.receipt.startingRevision,
-    targetRef: trunkTarget,
-    repo,
-    validate: async () => ({ ok: true }),
-    oneShotIdentity: identityB,
-    beforePush: async ({ attempt }) => {
-      if (attempt === 0)
-        await git(
-          trunk.integration,
-          "commit",
-          "-q",
-          "--allow-empty",
-          "-m",
-          "unrelated",
-        ).then(() => git(trunk.integration, "push", "-q", "origin", "main"));
-      if (attempt === 1) take = await rivalTake(trunk);
-    },
-  });
-  assert.equal(delivered.status, "persistent-contention");
-  assert.equal(await lsRemoteSha(trunk.origin, trunkTarget), take);
-  assert.deepEqual((await remoteLists(trunk)).taken, [identityB]);
-});
-
 test("resuming a guarded delivery refuses to push over a holder its candidate was reconciled onto", async (t) => {
   const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
   t.after(trunk.cleanup);

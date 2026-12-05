@@ -180,7 +180,7 @@ Proof: the method's records, then
 ### 7. One owner for workspace start, one-shot and auto-land recovery rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Candidates:
 
@@ -258,6 +258,8 @@ Proof: the method's records, then
   ends the tree inside the timing window.
 - Check each scratch fault's printed diff before reading its run; a quoting
   slip applied no fault and every case passed.
+- A status literal shared by several resume paths does not reach them all;
+  fault the path the candidate drives.
 - After a merge, rerun the fault: a survivor that never drives the candidate's
   interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
@@ -305,6 +307,15 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 6 | `github-request-login.test.mjs:42` and `:68` | Removed; two logins getting two owners stays in `login:18` and `login:120` | `github-request-login.test.mjs:18` (and `:120` for `:42`) | each login has its own owner endpoint | `github-request-owner-endpoint.mjs:142` empty login token |
 | 6 | `github-requests.test.mjs:155` | Removed; `owner:122` makes every assertion it made | `github-request-owner.test.mjs:122` | a limited login holds requests back | `github-request-admission.mjs:82` held-back condition false |
 | 6 | `github-request-login.test.mjs:151` | Removed | `github-request-core-cooldown.test.mjs:144` (`kept-admissions:59` stayed green) | the request resource selects its cooldown | `github-request-calls.mjs:44` resource always `"core"` |
+| 7 | `one-shot-queued-races.test.mjs:116` | Removed | `md-reconciliation-stops.test.mjs` "second push rejection…" | persistent contention stops reconciliation | `execution-increment-publication.mjs:180` literal |
+| 7 | `lightweight-auto-land.test.mjs:109` | Removed | `md-resume.test.mjs:51` (slice 5 removed `fresh-recovery:79`) | a lost push response resumes as published | `publication-resume.mjs:94` already-published `false` |
+| 7 | `workspace-publication-startup-admission-recovery.test.mjs:133` | Removed; its resumed-receipt `plan` check stays on the admission continuation and sections receipts | `workspace-publication-admission-owned-draft.test.mjs:105`, `workspace-publication-startup-recovery.test.mjs:102` | an accepted admission resumes as owned | `workspace-publication-push.mjs:225` `"resumed"` literal |
+| 7 | `one-shot-escalation-queued.test.mjs:92` | Removed | `workspace-publication-startup-readiness-cases.mjs:24`, `execution-source-eligibility.test.mjs:204` | readiness changes are reported on the receipt | `execution-start-receipt.mjs:14` returns `{}` |
+| 7 | `one-shot-escalation-recovery.test.mjs:96` | Removed; `killAfterPush` lost its last caller and is deleted | `workspace-publication-startup-recovery.test.mjs:102` | a start killed after its claim resumes | `execution-start-operation.mjs:130` `"resumed"` literal |
+| 7 | `workspace-publication-startup-admission-recovery.test.mjs:175` | Merged into `workspace-publication-startup-agent-race.test.mjs:125`: the rival publishes a same-name profile and a sibling section; parent and anchor checks moved | `startup-agent-race:125` (failed after the merge) | an admission replays over a rival's publication | `execution-start-operation.mjs:175` skips admission |
+| 7 | `workspace-publication-startup-agent-resume.test.mjs:43` and `:71` | Merged into `workspace-publication-startup-recovery.test.mjs:28` and `:102` | those cases (failed after the merge) | a resumed start configures agent authorship | `execution-start-agent.mjs:89` skips authorship |
+| 7 | `workspace-publication-startup-admission-recovery.test.mjs:38` | Folded: first-draft numbering into `workspace-publication-owned-admission-retry.test.mjs:57` | `owned-admission-retry:57` (failed after the fold) | the first admitted draft is numbered `SEED-001` | `execution-owned-admission.mjs:113` |
+| 7 | `workspace-publication-startup-journey-cases.mjs:31` story-branch variant | Kept: it failed under neither mode fault, because delivery pushes the branch itself | — | Story Branch start mode | skipped `publishStoryBranch`; inverted target-ref check |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -328,6 +339,11 @@ change shows above the noise.
 
 Slice 6 family (`github-request*.test.mjs`): 76 → 71 cases; 11.41/11.16/11.17 s
 at load 3.3–3.9 before, 10.66 (with lint)/10.02/10.01 s at load 2.5–3.0 after.
+
+Slice 7 family (`workspace-publication*`, `one-shot*`, `lightweight-auto-land*`
+and four named survivors): 127 → 118 cases. Interleaved base/after pairs at load
+9.8–17.9 measured 121.92/66.60, 50.21/41.04 and 55.65/114.06 s, so no wall-time
+change shows above the noise.
 
 ## Concern evidence
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { makeMe } from "../../support/makeMe.mjs";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import {
@@ -12,11 +13,12 @@ import {
   lsRemoteSha,
   revParse,
 } from "./publication-test-fixtures.mjs";
-import { identityA } from "./workspace-publication-fixtures.mjs";
+import { identityA, identityB } from "./workspace-publication-fixtures.mjs";
 import { busyCheckout } from "./default-checkout-test-fixtures.mjs";
 import { takenIdentities } from "../../../src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 import {
   advanceRemote,
+  assertPublishedAgent,
   interruptFirstPush,
   lostPushResponse,
   profilePath,
@@ -25,8 +27,30 @@ import {
   startProcess,
 } from "./workspace-publication-startup-test-fixtures.mjs";
 
-test("a pre-push interruption in a busy checkout returns compact recovery that resumes without another Take", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
+const akiho = "Akiho-chan <akiho-chan@example.org>";
+
+// Another agent already holds Yui-chan, so the claim under test is Akiho's.
+function repositoryHoldingYui() {
+  return queuedReadyRepository().withRevision("hold Yui", {
+    agentProfiles: [
+      makeMe.anAgentProfile
+        .executing({ name: "Yui", identity: identityB })
+        .please(),
+    ],
+  });
+}
+
+async function workspaceCommitAuthor(workspace) {
+  writeFileSync(join(workspace, "slice.txt"), "slice\n");
+  await git(workspace, "add", "slice.txt");
+  await git(workspace, "commit", "--quiet", "-m", "slice after resume");
+  return (
+    await git(workspace, "log", "-1", "--format=%an <%ae>")
+  ).stdout.trim();
+}
+
+test("a pre-push interruption in a busy checkout returns compact recovery that resumes without another Take and restores its agent's authorship", async (t) => {
+  const trunk = await materializeRepository(repositoryHoldingYui().please());
   t.after(trunk.cleanup);
   await busyCheckout(trunk, 1);
   await interruptFirstPush(trunk);
@@ -55,6 +79,9 @@ test("a pre-push interruption in a busy checkout returns compact recovery that r
     recovery.candidateSha,
     await revParse(interrupted.workspace, "HEAD"),
   );
+  const { workspace } = interrupted;
+  await git(workspace, "config", "--worktree", "--unset", "author.name");
+  await git(workspace, "config", "--worktree", "--unset", "author.email");
   const resumed = await startProcess(
     trunk,
     "a",
@@ -63,6 +90,7 @@ test("a pre-push interruption in a busy checkout returns compact recovery that r
   ).result;
   assert.equal(resumed.receipt.ok, true, JSON.stringify(resumed));
   assert.equal(resumed.receipt.created, false);
+  assert.equal(resumed.receipt.agent, "Akiho-chan");
   assert.equal(resumed.receipt.publishedSha, recovery.candidateSha);
   assert.equal(
     await lsRemoteSha(trunk.origin, "refs/heads/main"),
@@ -73,6 +101,13 @@ test("a pre-push interruption in a busy checkout returns compact recovery that r
   ).stdout;
   assert.equal((log.match(/Claim-Publisher: publisher-a/g) ?? []).length, 1);
   assertCheckoutUnchanged(before, await captureCheckout(trunk.integration));
+  await git(workspace, "fetch", "origin");
+  assert.deepEqual(await remoteProfiles(workspace), [
+    ".planning/agents/akiho-chan.json",
+    ".planning/agents/yui-chan.json",
+  ]);
+  await assertPublishedAgent(workspace, "Akiho", identityA);
+  assert.equal(await workspaceCommitAuthor(workspace), akiho);
 });
 
 test("a claim made without a profile resumes without naming an agent", async (t) => {
@@ -99,8 +134,8 @@ test("a claim made without a profile resumes without naming an agent", async (t)
   assert.deepEqual(await remoteProfiles(workspace), [""]);
 });
 
-test("lost push response and later remote descendant resume as owned without another push", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
+test("lost push response and later remote descendant resume as owned without another push, naming its agent and restoring missing worktree config", async (t) => {
+  const trunk = await materializeRepository(repositoryHoldingYui().please());
   t.after(trunk.cleanup);
   const first = await startProcess(
     trunk,
@@ -111,11 +146,18 @@ test("lost push response and later remote descendant resume as owned without ano
   ).result;
   assert.equal(first.receipt.ok, true, JSON.stringify(first));
   assert.equal(first.receipt.status, "resumed");
+  assert.equal(first.receipt.agent, "Akiho-chan");
   const accepted = first.receipt.publishedSha;
   await git(trunk.integration, "fetch", "origin");
   await git(trunk.integration, "merge", "--ff-only", "origin/main");
   await advanceRemote(trunk, "later.txt");
   const descendant = await lsRemoteSha(trunk.origin, "refs/heads/main");
+  await git(
+    trunk.integration,
+    "config",
+    "--unset",
+    "extensions.worktreeConfig",
+  );
   const resumed = await startProcess(
     trunk,
     "a",
@@ -125,7 +167,15 @@ test("lost push response and later remote descendant resume as owned without ano
   assert.equal(resumed.receipt.ok, true, JSON.stringify(resumed));
   assert.equal(resumed.receipt.status, "resumed");
   assert.equal(resumed.receipt.publishedSha, accepted);
+  assert.equal(resumed.receipt.agent, "Akiho-chan");
   assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), descendant);
+  assert.equal(
+    (
+      await git(trunk.integration, "config", "extensions.worktreeConfig")
+    ).stdout.trim(),
+    "true",
+  );
+  assert.equal(await workspaceCommitAuthor(first.workspace), akiho);
   const log = (
     await git(trunk.integration, "log", "--format=%B", "origin/main")
   ).stdout;

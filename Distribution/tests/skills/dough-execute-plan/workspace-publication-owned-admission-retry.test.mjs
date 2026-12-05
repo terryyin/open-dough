@@ -59,6 +59,7 @@ test("owned admission retry keeps a losing candidate recoverable and preserves d
   t.after(repo.cleanup);
   const first = await draft(repo, "First admission");
   const second = await draft(repo, "Second admission");
+  assert.equal(first.identity, "SEED-001#ad-hoc-work");
   assert.equal(first.identity, second.identity);
   const hold = await holdFirstPush(repo);
   const contender = admit(repo, "a", first);
