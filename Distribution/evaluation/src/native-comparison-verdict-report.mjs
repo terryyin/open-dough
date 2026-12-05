@@ -4,6 +4,7 @@ import {
   comparableOutcome,
   keptOutcome,
 } from "./native-comparison-outcome.mjs";
+import { observedNumber } from "./native-comparison-turn-observations.mjs";
 
 /** @typedef {import("./native-comparison-verdict.mjs").Arm} Arm */
 /** @typedef {import("./native-comparison-verdict.mjs").ArmObservation} ArmObservation */
@@ -32,11 +33,6 @@ function armEffort(arm, facts) {
       ? ""
       : `partial, ${unobserved ? `${unobserved} unobserved, ` : ""}counts cover observed turns only: `;
   return `effort-${arm}: ${partial}${facts.turns} turns, ${facts.wakes} wakes (${facts.emptyWakes} empty: ${facts.emptyWakeCommands} commands, ${facts.emptyWakeSeconds} s), ${facts.commands} commands, ${facts.seconds} s with preparation ${facts.preparationSeconds} s, ${facts.workers} workers, ${facts.recoveries} recoveries, ${facts.interventions} interventions`;
-}
-
-/** @param {string} value */
-function observedNumber(value) {
-  return Number.parseFloat(value) || 0;
 }
 
 /** @param {number} number @param {number} decimals */

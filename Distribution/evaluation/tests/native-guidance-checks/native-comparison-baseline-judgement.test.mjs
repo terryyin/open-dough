@@ -129,6 +129,18 @@ test("a failed judge process prevents reporting an unjudged pair", (t) => {
   assert.ok(!existsSync(join(pair.request.destination, "record")));
 });
 
+for (const operation of ["observe", "match"]) {
+  test(`a failed pair ${operation} process prevents an unobserved pair report`, (t) => {
+    const pair = preparedPair(t, "pass", requested);
+    const concluded = runConclusion(
+      pair,
+      `node() { if [[ "$1" == */native-comparison-pair-observe.mjs && "$2" == ${operation} ]]; then return 23; fi; command node "$@"; }`,
+    );
+    assert.equal(concluded.status, 23, concluded.stderr);
+    assert.ok(!existsSync(join(pair.request.destination, "record")));
+  });
+}
+
 test("a saved failure and a passing comparable candidate are judged improved", (t) => {
   const pair = concludedPair(
     t,

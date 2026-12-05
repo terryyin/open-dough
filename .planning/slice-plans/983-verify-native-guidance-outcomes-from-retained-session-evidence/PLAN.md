@@ -144,7 +144,7 @@ slice2-refactor-return.md, and corresponding retained run records.
 ### 3. Observe an arm from retained evidence
 
 Type: Behavior
-Status: planned
+Status: done
 
 Add a MakeMe builder that writes one retained attempt (record, observations,
 turn streams, session copy, proof receipts) into a private directory, shaped
@@ -158,6 +158,27 @@ differ between arms; a payload label instead of a frozen commit.
 Proof: the observation cases feeding slice 1's judge give `incomplete` and
 `not-comparable` for the two stopped arms, with the launched checks still
 green.
+
+Accepted proof: eight retained-evidence cases passed, including interrupted,
+silent and stale reported stops, missing session/unknown worker settings,
+differing events and label rejection. They feed the production observer,
+matcher, serializer, judge and report. Median 8.095 ms, p95/max 9.784 ms,
+none over 100 ms; includes private setup and cleanup. All 13 old/new
+observer parity scenarios matched bytes in rows and five compare facts.
+Unchanged launched pairs/incomplete, baseline acquisition and judgement,
+verdict/report and scoped typecheck green. Delegated observer or matcher
+failure retains nonzero/no appended report. Refactor shared numeric effort
+parsing and repeated focused runner, static check, observer and report byte
+parity (37.511 s). Builder produces a four-turn archive-ready attempt with
+relative names and executed proof; shared factory partition preserves all
+accessors. Evidence: slice3-return.md, slice3-refactor-return.md and retained
+run records in checkout Git evidence. Commit hook exposed a Prettier-moved
+const assertion (TS2345); moved the typed facts list outside interpolation,
+formatted, and reran authored lint, direct observer cases and scoped typecheck
+with exit 0. Slice 4 must map classified stop facts
+separately from raw stream classification: retain no-resubmit launch and
+prove unique runner behavior through surviving runner checks before removal.
+
 
 ### 4. Retire the launched pair journeys
 
@@ -304,3 +325,5 @@ branch target. Coordinator `shunka-983`; observer
 cell g141:8.
 
 Slice 1 accepted on execution branch: 8bd4bca20dcacdb6b123e097ee48e8d6a607a31a; observer reused.
+
+Slice 2 accepted on execution branch: 02ee072646220d81f15e547690095fab77ff2b6a; observer reused. Slice 1 CI run 47531248592 cancelled by superseding run 47532377668 (cancel-in-progress configured; new queued at 14:46:05Z, old cancelled 14:46:22Z, 10 jobs success, 2 cancelled, no failed steps). Proven supersession, not a failure.

@@ -6,6 +6,10 @@
     "checkJs": false
   },
   "files": [
+    "src/native-comparison-pair-observe.mjs",
+    "src/native-comparison-turn-observations.mjs",
+    "src/native-comparison-settings.mjs",
+    "tests/native-guidance-checks/native-comparison-pair-observe.test.mjs",
     "src/native-comparison-verdict.mjs",
     "src/native-comparison-verdict-report.mjs",
     "src/native-comparison-outcome.mjs",
