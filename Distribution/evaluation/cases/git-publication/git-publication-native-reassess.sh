@@ -20,8 +20,8 @@ source "${source_dir}/Distribution/evaluation/cases/git-publication/git-publicat
 reads=$(mktemp)
 trap 'rm -f -- "${reads}"' EXIT
 
-# Assessors read fields in command substitutions, so each read is recorded in
-# a file rather than a variable.
+# The assessor reads the journey field in a command substitution, so each read
+# is recorded in a file rather than a variable.
 eval "git_publication_reassess_$(declare -f git_publication_assess_field)"
 git_publication_assess_field() {
   printf '%s\n' "$2" >> "${reads}"

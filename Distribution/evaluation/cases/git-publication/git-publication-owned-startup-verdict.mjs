@@ -12,6 +12,7 @@ import {
   fail,
   pass,
   runVerdictCli,
+  unobservedStartup,
 } from "./git-publication-verdict-cli.mjs";
 
 /** @typedef {import("./git-publication-verdict-cli.mjs").JourneyVerdict} JourneyVerdict */
@@ -51,8 +52,9 @@ export const ownedStartupFields = {
  * @returns {JourneyVerdict}
  */
 export function ownedStartupVerdict(e) {
-  if (e.streamStatus !== "complete" || !/^[1-9][0-9]*$/.test(e.startupCalls)) {
-    return fail("native startup command was not observed in a complete stream");
+  const unobserved = unobservedStartup(e);
+  if (unobserved) {
+    return unobserved;
   }
   if (e.integrationFlags !== "0") {
     return fail("startup was given a default checkout (--integration)");

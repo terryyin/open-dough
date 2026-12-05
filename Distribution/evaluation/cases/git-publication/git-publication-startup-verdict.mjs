@@ -12,6 +12,7 @@ import {
   fail,
   pass,
   runVerdictCli,
+  unobservedStartup,
 } from "./git-publication-verdict-cli.mjs";
 
 /** @typedef {import("./git-publication-verdict-cli.mjs").JourneyVerdict} JourneyVerdict */
@@ -75,8 +76,9 @@ function rivalClaimVerdict(e) {
  * @returns {JourneyVerdict}
  */
 export function startupVerdict(e, journey) {
-  if (e.streamStatus !== "complete" || !/^[1-9][0-9]*$/.test(e.startupCalls)) {
-    return fail("native startup command was not observed in a complete stream");
+  const unobserved = unobservedStartup(e);
+  if (unobserved) {
+    return unobserved;
   }
   if (e.humanEditPreserved !== "true" || e.selectedSourcePreserved !== "true") {
     return fail("human or selected source bytes changed");

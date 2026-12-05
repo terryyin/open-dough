@@ -40,6 +40,17 @@ export const incompleteStream = (streamStatus) =>
     : fail(`incomplete or stale native stream (${streamStatus})`);
 
 /**
+ * The failure when a complete native stream did not show the startup command
+ * run at least once, else undefined.
+ * @param {{ streamStatus: string, startupCalls: string }} e
+ * @returns {JourneyVerdict | undefined}
+ */
+export const unobservedStartup = (e) =>
+  e.streamStatus === "complete" && /^[1-9][0-9]*$/.test(e.startupCalls)
+    ? undefined
+    : fail("native startup command was not observed in a complete stream");
+
+/**
  * The failure when the native stream did not complete or the session changed
  * the human's edits in the originating checkout, else undefined.
  * @param {{ streamStatus: string, humanEditPreserved: string }} e

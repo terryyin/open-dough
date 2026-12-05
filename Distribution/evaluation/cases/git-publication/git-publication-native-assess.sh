@@ -8,13 +8,7 @@ git_publication_assess_status=not-run
 git_publication_assess_reason='behavior not assessed'
 git_publication_assess_support_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
-git_publication_assess_print_fields() {
-  printf 'assessment-status: %s\n' "${git_publication_assess_status:-not-run}"
-  printf 'assessment-reason: %s\n' "${git_publication_assess_reason:-behavior not assessed}"
-}
-
 # Prints the value of the first line starting with "KEY: ", or an empty line.
-# Parsed in the shell: assessors read many fields per journey.
 git_publication_assess_field() {
   local text=$1 key=$2 line
   while IFS= read -r line; do
@@ -86,7 +80,7 @@ git_publication_assess() {
     startup-owned-context | preparation-land) git_publication_assess_owned_context "${observations}" "${journey}" ;;
     startup-*) git_publication_assess_startup "${observations}" "${journey}" ;;
     land-default-checkout) git_publication_assess_land_default "${observations}" ;;
-    admission-*) git_publication_assess_admission "${obs}" "${journey}" ;;
+    admission-*) git_publication_assess_admission "${observations}" "${journey}" ;;
     one-shot-escalation) git_publication_assess_one_shot_escalation "${observations}" ;;
     one-shot-review) git_publication_assess_one_shot_review "${observations}" ;;
     one-shot-refinement) git_publication_assess_one_shot_refinement "${observations}" ;;

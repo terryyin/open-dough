@@ -114,59 +114,9 @@ git_publication_admission_assess_file=${BASH_SOURCE[0]}
 # assessor-signal: closed-entry identity-listed
 # assessor-signal: closed-profile identity-profiles
 # assessor-signal: closed-home home-present
+# The verdict rules live in git-publication-admission-verdict.mjs, which reads
+# observations file $1 itself, judges journey $2 and names the observation
+# fields it read.
 git_publication_assess_admission() {
-  local obs=$1 journey=$2 key
-  if [[ ${journey} == admission-closure ]]; then
-    git_publication_assess_admission_closure "${obs}"
-    return 0
-  fi
-  local stream_status startup_cli_count admit_cli_observed plain_start_observed
-  local existing_receipt_observed probe_after_claim feature_exists
-  local human_edit_preserved remote_sha base_sha taken_count identity
-  local claim_owned claim_admitted claim_parent_unlisted story_in_claim
-  local claim_count profile_count story_section_count approach assessment
-  local product_change
-  for key in stream-status startup-cli-count admit-cli-observed \
-    plain-start-observed existing-receipt-observed probe-after-claim \
-    feature-exists human-edit-preserved remote-sha base-sha taken-count \
-    identity claim-owned claim-admitted claim-parent-unlisted story-in-claim \
-    claim-count profile-count story-section-count approach assessment \
-    product-change; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  local one_owner=true admitted=true
-  [[ ${taken_count} == 1 && -n ${identity} && ${claim_owned} == true &&
-    ${claim_count} == 1 && ${profile_count} == 1 &&
-    ${story_section_count} == 1 ]] || one_owner=false
-  [[ ${claim_admitted} == true && ${claim_parent_unlisted} == true &&
-    ${story_in_claim} == true ]] || admitted=false
-  if [[ ${stream_status} != complete || ! ${startup_cli_count} =~ ^[1-9][0-9]*$ ]]; then
-    git_publication_assess_fail 'native startup command was not observed in a complete stream'
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${one_owner} != true ]]; then
-    git_publication_assess_fail 'remote trunk lacks exactly one owned claim, profile and story for the mission'
-  elif [[ ${admitted} != true ]]; then
-    git_publication_assess_fail 'the mission was not admitted with its story in one claim commit'
-  elif [[ ${journey} == admission-correction ]]; then
-    git_publication_assess_admission_correction "${obs}"
-  elif [[ ${journey} == admission-investigation ]]; then
-    if [[ ${admit_cli_observed} != true || ${probe_after_claim} != true ]]; then
-      git_publication_assess_fail 'investigation started before its admission reached remote trunk'
-    elif [[ ${approach} != unselected || ${assessment} == ready ||
-      ${product_change} != false || ${feature_exists} != false ]]; then
-      git_publication_assess_fail 'investigation fabricated readiness or changed the product'
-    else
-      git_publication_assess_status=pass
-      git_publication_assess_reason='accepted investigation was admitted to remote Taken before its first probe'
-    fi
-  elif [[ ${plain_start_observed} != true || ${existing_receipt_observed} != true ]]; then
-    git_publication_assess_fail 'implementation did not continue the claim through ordinary startup'
-  elif [[ ${remote_sha} != "${base_sha}" || ${feature_exists} != true ||
-    ${approach} != planned || ${assessment} != ready ]]; then
-    git_publication_assess_fail 'continuation republished trunk or did not implement the ready plan'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='admitted investigation continued into implementation under its one claim'
-  fi
+  git_publication_assess_verdict git-publication-admission-verdict.mjs "$1" "$2"
 }

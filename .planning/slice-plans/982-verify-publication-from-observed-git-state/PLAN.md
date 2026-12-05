@@ -113,11 +113,36 @@ Runs at load ~5–6 passed: workspaces 41.4 s, results 36.4 s, reviews 25.8 s, o
 ### 7. An admission verdict identifies whose claim reached trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Use the same boundary for the remaining publication verdicts, for investigation, continuation, correction and closure. Supply each operation with its own claim, preserved-work, retained outcome or completion evidence. A missing or misattributed claim fails at its owning check. Keep shell checks that independently observe installation, command routing, supervisor failure, fixture identity or real state. Remove repeated publication work only where the surviving check demonstrates the same regression.
 
 Proof: run the admission groups and umbrella consumers affected by the transition, including corpus replay through the shared assessor. Remove one required retained field or change the admitted identity and verify the expected rejection. Re-run the complete family and E2E comparison below. Leave a still-unique predecessor in place if its replacement cannot catch the fault.
+
+Result:
+- **Admission verdicts.** `git-publication-admission-verdict.mjs` holds the admission and closure verdicts. Correction reports its plan fields through `fieldsRead`. The shell assessors for admission, correction and closure are now a single one-line call or are deleted. Every journey in `git_publication_assess` now ends in `git_publication_assess_verdict`.
+- **Shared startup rule.** `unobservedStartup` in the verdict CLI is now the one startup rule used by startup, owned startup and admission.
+- **Node cases.** There are 11, each ≤0.2 ms.
+- **Faults.**
+  - A corpus copy without `probe-after-claim` replays as `not-replayable: probe-after-claim`.
+  - `claim-owned: false` fails at the ownership check: "remote trunk lacks exactly one owned claim, profile and story for the mission".
+- **Nothing retired.** The admission groups observe real fixture Git and the installed admission and startup commands. The counterexample guard requires one field row per declared signal.
+- **Passing runs.** The admission groups, replay, the guard, identity, the umbrella, the substitute and owned-context suites, and the one-shot groups all passed.
+
+Family comparison:
+- **Local runs.** Four jobs, interleaved before/after/before/after, loads 5–9.5. Before is the 15 files at `b175d3fdb`; after is 23 files.
+  - Wall time was 117.6 and 78.0 s before, 81.7 and 91.6 s after.
+  - Summed file seconds were 404.6 and 258.5 before, 270.2 and 309.5 after.
+  - The new E2E costs 15.3 s locally.
+  - The two before runs alone differ by 40 s, more than any difference between the arms.
+- **CI.** The family summed 160.4 file-seconds at `f7fc05d` (run 47535810109) and 161.6 at `f313478`. Trunk's unchanged family summed 153.9 at `a697cdc3c` (run 47527395597). Recent trunk runs range from 153.9 to 266.6 with no change to the family. The plan's 266.6 baseline was a slow run, not a comparable starting point. File by file, the branch matches current trunk within noise. The publication E2E adds 0.6 s in CI.
+- **Counts.**
+  - Node cases went from 10 to 105.
+    - Their median is now 0.075 ms, p95 364.7 ms and maximum 939.3 ms.
+    - Eleven are over 100 ms. Five are real-Git observer cases (365–476 ms). The other six already existed: the stream-reader subtests and the escalation fixture.
+  - Shell journey runs stayed at 14, field-row counterexamples went from 44 to 42, and host launches stayed at 7.
+
+Outcome: the verdicts now fail fast at the point where Git was misread or unsafe evidence was accepted, with 95 sub-millisecond checked cases. The real push is proven once end to end. The family's CI cost is unchanged, not lower: the expensive real-fixture journeys each still guard installed or real-state behavior that no cheap case caught under a deliberate fault, so they stay. Reducing that cost needs a decision outside this plan's authority.
 
 ## Verification and delivery
 

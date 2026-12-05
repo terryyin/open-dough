@@ -28,6 +28,8 @@
     "cases/git-publication/git-publication-one-shot-refinement-auto-land-verdict.mjs",
     "cases/git-publication/git-publication-one-shot-result-verdict.mjs",
     "tests/git-publication/git-publication-one-shot-review-verdict.test.mjs",
-    "tests/git-publication/git-publication-one-shot-landing-verdict.test.mjs"
+    "tests/git-publication/git-publication-one-shot-landing-verdict.test.mjs",
+    "cases/git-publication/git-publication-admission-verdict.mjs",
+    "tests/git-publication/git-publication-admission-verdict.test.mjs"
   ]
 }

@@ -27,6 +27,7 @@ git_publication_fixture_family_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-native-admission.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-admission-closure.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-admission-correction.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-admission-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-admission-fixture.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-admission-observe.mjs || return
       native_import_closure_input_hash_lines \
