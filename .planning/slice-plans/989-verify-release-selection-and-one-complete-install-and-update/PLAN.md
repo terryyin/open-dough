@@ -543,3 +543,35 @@ measurement direction; retain one full E2E and the smaller direct/real
 Git tests. Compare hosted cost with the campaign baseline before treating
 the local gains as hosted throughput. DD-671 remains open under the
 developer's specific exception.
+
+### Hosted completion and cost
+
+Execution record 5bd6015f3443d480b8b9c6cba246fcaf8c85aa30 was accepted;
+completion receipt inherited exact delivered revision 2d813b85021ae315cfa54cde7f110f0d0bdf68d6
+CI run [47583465104](https://github.com/terryyin/open-dough/actions/runs/47583465104),
+attempt 1, success, records-only head undiscovered per paths-ignore.
+Observer shutdown confirmed, unread zero. This is execution-branch
+proof, not trunk integration evidence.
+
+Hosted artifacts downloaded (Distribution test-times and e2e-times).
+Six Node file totals: pinned 2.9 s, apply 2.4, inspected 1.1, preflight
+0.8, resolve 0.5, selection 0.2 = 7.9 s; new E2E 4.7 s. Combined
+scheduled file total 12.6 s versus reference 60.1 s (79% reduction in
+this family; not end-to-end CI wall time). Sibling moves account for
+some previously overlapping hook cases and the before/after uses the
+stated eight files, not a claim of deletion-only cost. One-job story
+still needs its own five comparable trunk runs and reserve screen.
+
+Automatic Intent Coverage at delivered revision 2d813b850: Caught.
+Maintained independently enumerated E2E assertion failed on a single
+ordinary omitted payload file, independent actual install witness
+confirmed omission in both roots despite successful install, restored
+same focused proof passed. No follow-up. Full report retained in
+Done record through complete; temporary probe checkout retired.
+
+Deferred process review applied after coverage: trace missed indirect
+fixture identity consumers at slice 1, matching existing ODF-150;
+recorded one occurrence with exact CI evidence. The intentional
+CI/implementation overlap and the developer-authorized diagnosis
+and scoped exception were not process failures. Bounded log remains
+1,000 physical lines. No further process finding supported.
