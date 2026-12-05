@@ -24,28 +24,6 @@ ${listing}
 EOF
 }
 
-# Fetch the blob ids read from stdin into history in one request. If it fails,
-# later reads still fetch lazily.
-fetch_history_blobs() {
-  git -C "$1" -c fetch.negotiationAlgorithm=noop fetch --quiet --no-tags \
-    --no-write-fetch-head --recurse-submodules=no --filter=blob:none \
-    --stdin origin > /dev/null 2>&1 || true
-}
-
-# A list-format release's data fragments, sourced by its install.sh.
-list_declaration_fragment_pattern='^(Distribution/)?src/install/[a-z0-9-]+-payload[.]sh$'
-
-# Print the blob ids of the installer files under the given tags' trees whose
-# path matches pattern.
-tagged_installer_blobs() {
-  local history=$1 pattern=$2 tag
-  shift 2
-  for tag in "$@"; do
-    git -C "${history}" ls-tree -r "${tag}" -- install.sh src/install Distribution/src/install \
-      | awk -F'\t' -v pattern="${pattern}" '$2 ~ pattern { split($1, meta, " "); print meta[3] }'
-  done
-}
-
 # Fetch the trees of every release tag up to version into history, without
 # file contents, and record "<path>\t<blob>" in history.declared for each path
 # a tag delivered: from its tree for a directory-format tag, else from its
@@ -54,8 +32,8 @@ tagged_installer_blobs() {
 # of the update output.
 prepare_release_history() {
   local url=$1 history=$2 version=$3
-  local listing tag declaration_root path declaration_available
-  local -a tags=() refspecs=() list_tags=()
+  local listing tag
+  local -a tags=() refspecs=()
 
   listing=$(release_tags_up_to "${url}" "${version}") || return 1
   while IFS= read -r tag; do
@@ -76,44 +54,8 @@ EOF
     echo "Failed to fetch release history from ${url}" >&2
     return 1
   fi
-  # Each tag's installer names its format; only list-format tags need their
-  # data fragments.
-  tagged_installer_blobs "${history}" '^install[.]sh$' "${tags[@]}" | fetch_history_blobs "${history}"
-
-  : > "${history}.declared"
-  for tag in "${tags[@]}"; do
-    declaration_root="${history}.declarations/${tag}"
-    mkdir -p -- "${declaration_root}"
-    git -C "${history}" show "${tag}:install.sh" > "${declaration_root}/install.sh" 2> /dev/null || continue
-    if directory_format_installer "${declaration_root}/install.sh"; then
-      read_release_tree_payload "${history}" "${tag}" >> "${history}.declared"
-    else
-      list_tags+=("${tag}")
-    fi
-  done
-  ((${#list_tags[@]} > 0)) || return 0
-  tagged_installer_blobs "${history}" "${list_declaration_fragment_pattern}" "${list_tags[@]}" \
-    | fetch_history_blobs "${history}"
-
-  for tag in "${list_tags[@]}"; do
-    declaration_root="${history}.declarations/${tag}"
-    declaration_available=1
-    while IFS= read -r path; do
-      mkdir -p -- "${declaration_root}/${path%/*}"
-      if ! git -C "${history}" show "${tag}:${path}" > "${declaration_root}/${path}" 2> /dev/null; then
-        declaration_available=0
-        break
-      fi
-    done < <(git -C "${history}" ls-tree -r --name-only "${tag}" -- src/install Distribution/src/install \
-      | awk -v pattern="${list_declaration_fragment_pattern}" '$0 ~ pattern')
-    ((declaration_available)) || continue
-    read_managed_files_declaration "${declaration_root}/install.sh" > "${history}.paths" 2> /dev/null || continue
-    git -C "${history}" ls-tree -r "${tag}" -- src/skills Distribution/src/skills | awk -F'\t' '
-      NR == FNR { declared[$0] = 1; next }
-      { sub(/^(Distribution\/)?src\/skills\//, "", $2) }
-      ($2 in declared) { split($1, meta, " "); print $2 "\t" meta[3] }
-    ' "${history}.paths" - >> "${history}.declared"
-  done
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-release-history.mjs" \
+    "${history}" "${tags[@]}" > "${history}.declared"
 }
 
 # Print "unedited\t<path>" or "edited\t<path>" for each leftover present under

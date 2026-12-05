@@ -20,6 +20,8 @@
     "tests/installation/payload-declaration.test.mjs",
     "tests/installation/payload-inventory.test.mjs",
     "src/install/open-dough-payload-comparison.mjs",
-    "tests/installation/compare-payload.test.mjs"
+    "tests/installation/compare-payload.test.mjs",
+    "src/install/open-dough-release-history.mjs",
+    "tests/installation/release-history.test.mjs"
   ]
 }

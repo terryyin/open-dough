@@ -399,7 +399,7 @@ Slice 3 implementation proof:
 ### 4. Read delivered history from real small tags
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a small actual tagged repository containing an unreadable list-era tag,
 a directory-era tag, a grouped list-era tag, a later list tag and current
@@ -419,6 +419,44 @@ directory-tag contribution fails the new proof. Keep
 `update-removes-dropped-files.sh` until slice 5; run it here to verify that
 history still feeds the actual apply command. This is the real-Git exception
 to the unit-time target, measured separately.
+
+Slice 4 implementation proof:
+- Checked `open-dough-release-history.mjs:readReleaseHistory` receives
+  acquired numeric tags, reads real NUL Git tree records and validated
+  object IDs, batch-prefetches installer then list-fragment blobs, and
+  calls the shared marker/list reader in one process. Preserves filtered
+  shallow Git acquisition and quiet lazy fallback, uses private declaration
+  scratch; directory tags read non-symlink blobs, list tags intersect
+  actual current/former source trees with their own declared paths.
+  Missing/unreadable old declaration contributes none; actual Git read
+  failure throws before returning any facts. No new installed record.
+  Old .declared transport (path/tab/blob) remains for classifier; no
+  classification change. Removes prior private marker/tree shell adapters.
+- `release-history.test.mjs` real tiny MakeMe source repository, six
+  releases + lightweight alias; actual system Bash acquisition selects
+  exactly six eligible refs with peeled SHAs, quiet output. Independent
+  11 tag/path/blob tuples from literal bytes (hash-object) observe earlier
+  directory retired file, grouped former layout, changed B blobs, incoming
+  paths and exclude unreadable/withheld/future. Exact adapter evidence
+  bytes match same independent expected facts. Missing source acquisition,
+  unacquired future read refuse. Old update-removes-dropped-files actual
+  ordinary/edited/force variants unchanged and pass.
+- Deliberate omit directory contribution fails exact successor; bad
+  result/arg TS2322/TS2345 failed; all restored. 17/17 focused files
+  including actual update, identity, inventory/import/current-tree,
+  fixture tests, both typechecks, shellcheck and discovery passed
+  (178.044 s wall, 3 slots, AC caffeinate, concurrent load). Git evidence
+  s4-return.md, s4-focused.log.run.json/outcomes/times/cases,
+  s4-scratch-directory.log and s4-scratch-contract.log.
+- One deliberate real-Git exception; diagnostic sample private fixture
+  506.8ms, acquisition+reader 549.8ms, reader 336.3ms. Runner initially
+  rejected diagnostic stdout (case assertions passed), removed output;
+  final busy combined file 3.5 s. Not comparable family timing, no E2E.
+- Independent refactor removed now-orphaned private directory-format
+  inventory CLI action; shared marker operation remains live. Five
+  renewed inventory/declaration-links/preflight/history/compare checks
+  and scoped typecheck passed under AC caffeinate, 3 slots.
+  s4-refactor-outcomes.tsv, no other candidate/gap.
 
 ### 5. Classify and remove dropped delivered files
 

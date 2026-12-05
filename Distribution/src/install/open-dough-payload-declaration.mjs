@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { isDirectEntry } from "./open-dough-cli-entry.mjs";
 
 const includePrefix = 'source "$(dirname -- "${BASH_SOURCE[0]}")/';
-const fragmentName = /^(Distribution\/)?src\/install\/[a-z0-9-]+-payload\.sh$/;
+export const declarationFragmentPattern =
+  /^(Distribution\/)?src\/install\/[a-z0-9-]+-payload\.sh$/;
 const pathName = /^[A-Za-z0-9_./-]+$/;
 const parentComponent = /(^|\/)\.\.(\/|$)/;
 const whitespace = /[ \t\r\v\f]+/;
@@ -67,7 +68,7 @@ export function readManagedFilesDeclaration(installScript) {
       }
       if (line.startsWith(includePrefix) && line.endsWith('"')) {
         const relative = line.slice(includePrefix.length, -1);
-        if (fragmentName.test(relative)) {
+        if (declarationFragmentPattern.test(relative)) {
           if (
             !initialized ||
             !read(join(dirname(path), relative), true, depth + 1)

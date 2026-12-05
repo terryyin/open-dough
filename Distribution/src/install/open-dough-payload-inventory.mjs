@@ -116,10 +116,6 @@ export function emitInventoryIssues(issues) {
 
 function main() {
   const [, , operation, arg] = process.argv;
-  if (operation === "directory-format") {
-    process.exitCode = directoryFormatInstaller(arg) ? 0 : 1;
-    return;
-  }
   const result =
     operation === "directory"
       ? readShippedDirectory(arg)

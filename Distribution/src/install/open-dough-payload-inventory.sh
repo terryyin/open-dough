@@ -56,23 +56,6 @@ refuse_shipped_drift_from_head() {
   return 1
 }
 
-# Succeeds when the installer file marks its release as directory-format.
-directory_format_installer() {
-  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.mjs" directory-format "$1"
-}
-
-# Prints "<path>\t<blob>" for each file a directory-format tag delivers, read
-# from the tag's Git tree, so a blob-filtered history needs no file contents.
-read_release_tree_payload() {
-  local repository=$1 tag=$2
-  git -C "${repository}" ls-tree -r "${tag}" -- Distribution/src/skills | awk -F'\t' '
-    { split($1, meta, " ") }
-    meta[2] == "blob" && meta[1] != "120000" {
-      sub(/^Distribution\/src\/skills\//, "", $2); print $2 "\t" meta[3]
-    }
-  '
-}
-
 # Prints the payload paths the release at checkout delivers, one per line.
 # A directory-format tree with an invalid entry fails verification.
 read_release_payload() {
