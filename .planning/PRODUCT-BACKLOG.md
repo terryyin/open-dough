@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Verify release selection and one complete install and update](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-release-selection-and-one-complete-update) — SEED-464#verify-release-selection-and-one-complete-update ([plan](slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md))
-
 ## Backlog list
 
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job

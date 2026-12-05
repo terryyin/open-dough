@@ -1,5 +1,6 @@
 // @ts-check
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -185,14 +186,54 @@ function release({
   };
 }
 
+export const markedPayloadPath = "dough-update/SKILL.md";
+
+/** @param {string} bytes @param {string} marker */
+export function markedPayloadBytes(bytes, marker) {
+  return `${bytes}\n<!-- open-dough-payload ${marker} -->\n`;
+}
+
+/** @typedef {Pick<import("../../src/install/open-dough-installation.mjs").InstallRequest, "skills" | "managedFiles">} InstallPayload */
+
+/** The installed fixture's actual payload, with a distinct release marker.
+ * @param {InstallPayload} request @param {string} marker */
+function installPayload({ skills, managedFiles }, marker) {
+  return Object.fromEntries(
+    managedFiles.map((file) => {
+      const bytes = readFileSync(join(skills, file), "utf8");
+      return [
+        file,
+        file === markedPayloadPath ? markedPayloadBytes(bytes, marker) : bytes,
+      ];
+    }),
+  );
+}
+
 // `makeMe.aRelease`: `.with(facts).please()` gives the release of the facts
 // a test states.
 export class ReleaseBuilder {
+  /** @type {InstallPayload | undefined} */
+  installPayload;
+
+  /** @param {InstallPayload} request */
+  withInstallPayload(request) {
+    this.installPayload = request;
+    return this;
+  }
+
   /** @param {ReleaseFacts} facts */
   with(facts) {
     return {
       /** @returns {Release} */
-      please: () => release(facts),
+      please: () =>
+        release(
+          facts.payload === undefined && this.installPayload
+            ? {
+                ...facts,
+                payload: installPayload(this.installPayload, facts.marker),
+              }
+            : facts,
+        ),
     };
   }
 }

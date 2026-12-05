@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2034 # Sourced scenarios consume managed_files and internal_skill_names.
+# shellcheck disable=SC2034 # Sourced scenarios consume managed_files.
 # Client payload expected by current-source install and release-fixture scenarios.
-# Internal maintainer skills that must remain outside that payload.
-
-internal_skill_names=(
-  release-version
-  reconcile-retrospective-findings
-  triage-retrospective-findings
-  author-open-dough-skills
-  rebalance-ci-shards
-)
 
 # The current source's payload inventory is the single source of truth for
 # the current client payload, whatever its release format.

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_verify-release-selection-and-one-complete-update.json",
+      "identity": "SEED-464#verify-release-selection-and-one-complete-update",
+      "completedAt": "2026-12-05T23:48:49.674Z",
+      "blob": "fb4c916549caa067971a3d35afb40bfe9b1adb10"
+    },
+    {
       "fileName": "SEED-464_verify-native-guidance-from-session-evidence.json",
       "identity": "SEED-464#verify-native-guidance-from-session-evidence",
       "completedAt": "2026-12-05T23:17:56.253Z",

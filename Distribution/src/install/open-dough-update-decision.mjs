@@ -3,6 +3,7 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { readInstalledRecord } from "./open-dough-release-records.mjs";
 import { firstBaselineMismatch } from "./open-dough-payload-comparison.mjs";
+import { compareVersions } from "./open-dough-release-selection.mjs";
 
 /** @typedef {import("./open-dough-installation.mjs").NativeRoot} NativeRoot */
 /** @typedef {{roots: readonly NativeRoot[], source: string, latest: string, previous: string, force?: boolean}} RecordRequest */
@@ -17,24 +18,6 @@ import { firstBaselineMismatch } from "./open-dough-payload-comparison.mjs";
 /** @typedef {{native: NativeRoot, recorded: {installed: string, baseline: Baseline} | null}} BaselineRoot */
 /** @typedef {{roots: readonly BaselineRoot[], latest: string}} BaselineRequest */
 /** @typedef {UpdateRefusal | {outcome: "current"} | {outcome: "update"}} BaselineDecision */
-
-/** @param {string} digits */
-function numeric(digits) {
-  return BigInt(digits || "0");
-}
-
-/** @param {string} first @param {string} second @returns {"older" | "equal" | "newer"} */
-function compareVersions(first, second) {
-  if (first === second) return "equal";
-  const a = first.split(".");
-  const b = second.split(".");
-  for (let index = 0; index < 3; index += 1) {
-    const left = numeric(a[index] ?? "");
-    const right = numeric(b[index] ?? "");
-    if (left !== right) return left < right ? "older" : "newer";
-  }
-  return "equal";
-}
 
 /** @param {string} message @returns {UpdateRefusal} */
 function refuse(message) {

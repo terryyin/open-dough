@@ -4,6 +4,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
+  markedPayloadBytes,
+  markedPayloadPath,
   openDoughSource,
   releaseDeclarationFiles,
   shippedPayload,
@@ -12,7 +14,7 @@ import {
 /** @typedef {import("./releaseTestData.mjs").Release} Release */
 
 const skillsPrefix = "Distribution/src/skills/";
-const markedSkill = `${skillsPrefix}dough-update/SKILL.md`;
+const markedSkill = `${skillsPrefix}${markedPayloadPath}`;
 
 /**
  * The release files sourced from the working tree: the installer modules
@@ -90,7 +92,10 @@ export function releaseFiles(files, release) {
     VERSION: `${version}\n`,
     "CHANGELOG.md": `## ${version} - 2026-09-06\n\n${marker}\n`,
     ...(payload === undefined && {
-      [markedSkill]: `${readFileSync(join(openDoughSource, markedSkill), "utf8")}\n<!-- open-dough-payload ${marker} -->\n`,
+      [markedSkill]: markedPayloadBytes(
+        readFileSync(join(openDoughSource, markedSkill), "utf8"),
+        marker,
+      ),
     }),
   };
 }

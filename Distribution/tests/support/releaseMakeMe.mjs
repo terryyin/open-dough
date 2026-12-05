@@ -1,12 +1,22 @@
 // @ts-check
-import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
+import { HOSTS } from "../../src/install/open-dough-register-hooks-fragments.mjs";
 import { ReleaseBuilder } from "./releaseTestData.mjs";
+import { ReleaseListingBuilder } from "./releaseListingTestData.mjs";
 
 const releaseVersion = "1.2.3";
 
-/** A complete hookless release and the request for its two native roots. */
+/** A complete small release and the request for its two native roots. */
 class InstallReleaseBuilder {
+  unrelated = false;
+  hookFragments = false;
   /** @type {string | undefined} */
   recordedVersion;
   withCurrentRoots() {
@@ -17,6 +27,16 @@ class InstallReleaseBuilder {
    * @param {string} version */
   withRootsRecordedAt(version) {
     this.recordedVersion = version;
+    return this;
+  }
+
+  withUnrelatedClientFiles() {
+    this.unrelated = true;
+    return this;
+  }
+
+  withHostHookFragments() {
+    this.hookFragments = true;
     return this;
   }
 
@@ -31,12 +51,35 @@ class InstallReleaseBuilder {
     const target = join(directory, "client project");
     const skills = join(release, "Distribution/src/skills");
     const version = releaseVersion;
+    /** @type {Record<string, string | Buffer>} */
     const files = {
       "dough-guide/SKILL.md": "The published guide.\n",
       "dough-guide/references/notes.md": "Published reference.\n",
       "dough-update/SKILL.md": "The published updater.\n",
     };
+    if (this.hookFragments) {
+      for (const { fragments } of HOSTS)
+        for (const { assetsDir, name } of fragments) {
+          const path = `${assetsDir.replace("Distribution/src/skills/", "")}/${name}`;
+          files[path] = readFileSync(
+            new URL(`../../src/skills/${path}`, import.meta.url),
+          );
+        }
+    }
     mkdirSync(target);
+    if (this.unrelated) {
+      const clientFiles = {
+        ".agents/skills/unrelated/SKILL.md": "Keep this unrelated skill.\n",
+        ".claude/skills/other-skill/SKILL.md": "Keep this Claude sentinel.\n",
+        ".cursor/skills/other-cursor-skill/SKILL.md":
+          "Keep this Cursor sentinel.\n",
+        "keep this file.txt": "Keep this project file.\n",
+      };
+      for (const [path, bytes] of Object.entries(clientFiles)) {
+        mkdirSync(dirname(join(target, path)), { recursive: true });
+        writeFileSync(join(target, path), bytes);
+      }
+    }
     for (const [path, bytes] of Object.entries(files)) {
       mkdirSync(dirname(join(skills, path)), { recursive: true });
       writeFileSync(join(skills, path), bytes);
@@ -87,6 +130,9 @@ class InstallReleaseBuilder {
 // Narrow entry for statically checked installer cases. The shared factory
 // exposes this same getter to its other Node callers.
 export const makeMe = {
+  get aReleaseListing() {
+    return new ReleaseListingBuilder();
+  },
   get aRelease() {
     return new ReleaseBuilder();
   },
