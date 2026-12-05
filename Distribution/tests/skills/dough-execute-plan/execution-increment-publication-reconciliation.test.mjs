@@ -1,13 +1,11 @@
-// Git mechanics: reconciled Trunk Mode increment requires applicable proof
-// before push; validated reconciled candidates publish the rewritten SHA.
+// Git mechanics: Trunk Mode reconciliation that leaves the pre-rebase SHA as
+// the candidate refuses before any push.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { publishExecutionIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-publication.mjs";
 import {
   advanceOriginFromAnotherWriter,
-  assertCheckoutUnchanged,
-  captureCheckout,
   git,
   lsRemoteSha,
   revParse,
@@ -15,157 +13,16 @@ import {
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 const trunkTarget = "refs/heads/main";
-const recordedStoryBranch = "refs/heads/cursor/story-execution";
 
 // One trunk commit, and a workspace on exec/story one unpublished
 // increment.txt commit ahead.
-const trunkWithIncrement = makeMe.aRepository
+const trunkWithOneIncrement = makeMe.aRepository
   .withRevision("trunk")
   .withWorkspace("exec/story", { from: "trunk" })
   .withUnpublishedRevision("increment", {
     files: { "increment.txt": "increment\n" },
-  });
-const trunkWithOneIncrement = trunkWithIncrement.please();
-
-async function ancestor(workspace, ancestorSha, descendant) {
-  try {
-    await git(
-      workspace,
-      "merge-base",
-      "--is-ancestor",
-      ancestorSha,
-      descendant,
-    );
-    return true;
-  } catch (error) {
-    if (error.code === 1) return false;
-    throw error;
-  }
-}
-
-test("Trunk Mode increment returns needs-validation when another writer advances and proof is unconfirmed", async (t) => {
-  const { origin, integration, execution, trunkSha, candidateSha, cleanup } =
-    await materializeRepository(trunkWithOneIncrement);
-  t.after(cleanup);
-
-  const disjointSha = await advanceOriginFromAnotherWriter(origin);
-  const before = await captureCheckout(integration);
-
-  const published = await publishExecutionIncrement({
-    workspace: execution,
-    ...makeMe.anIncrementPublication
-      .with({
-        branch: "exec/story",
-        previouslyPublishedBase: trunkSha,
-        targetRef: trunkTarget,
-      })
-      .please(),
-  });
-
-  assert.equal(published.ok, false);
-  assert.equal(published.publication, "reconciled");
-  assert.equal(published.status, "needs-validation");
-  assert.equal(published.remoteTip, disjointSha);
-  assert.equal(published.preRebaseSha, candidateSha);
-  assert.notEqual(published.candidate, candidateSha);
-  assert.equal(await lsRemoteSha(origin, trunkTarget), disjointSha);
-  assert.equal(
-    (
-      await git(execution, "log", "--format=%P", "-1", published.candidate)
-    ).stdout.trim(),
-    disjointSha,
-  );
-  assertCheckoutUnchanged(before, await captureCheckout(integration));
-});
-
-test("Trunk Mode retains a multi-commit comparison before publishing its validated reconciled candidate", async (t) => {
-  const {
-    origin,
-    integration,
-    execution,
-    trunkSha,
-    revisions: { increment: candidateSha },
-    candidateSha: multiCommitCandidate,
-    cleanup,
-  } = await materializeRepository(
-    trunkWithIncrement
-      .withUnpublishedRevision("second increment", {
-        files: { "second-increment.txt": "second increment\n" },
-      })
-      .please(),
-  );
-  t.after(cleanup);
-
-  const disjointSha = await advanceOriginFromAnotherWriter(origin);
-  const before = await captureCheckout(integration);
-  const validated = [];
-  const retained = [];
-
-  const published = await publishExecutionIncrement({
-    workspace: execution,
-    ...makeMe.anIncrementPublication
-      .with({
-        branch: "exec/story",
-        previouslyPublishedBase: trunkSha,
-        targetRef: trunkTarget,
-      })
-      .please(),
-    validate: async (candidate, context) => {
-      validated.push({ candidate, ...context });
-      return { ok: true };
-    },
-    beforePush: async (comparison) => {
-      retained.push(comparison);
-      assert.equal(await lsRemoteSha(origin, trunkTarget), disjointSha);
-      assert.deepEqual(
-        (
-          await git(
-            execution,
-            "diff",
-            "--name-only",
-            comparison.suffixBase,
-            comparison.candidate,
-          )
-        ).stdout
-          .trim()
-          .split("\n"),
-        ["increment.txt", "second-increment.txt"],
-      );
-    },
-  });
-
-  assert.equal(published.ok, true);
-  assert.notEqual(published.receipt.sha, candidateSha);
-  assert.equal(published.preRebaseSha, multiCommitCandidate);
-  assert.equal(published.suffixBase, disjointSha);
-  assert.deepEqual(retained, [
-    {
-      attempt: 0,
-      candidate: published.receipt.sha,
-      suffixBase: disjointSha,
-    },
-  ]);
-  assert.equal(validated[0].candidate, published.receipt.sha);
-  assert.equal(validated[0].remoteTip, disjointSha);
-  assert.deepEqual(published.receipt, {
-    sha: published.receipt.sha,
-    target: trunkTarget,
-  });
-  assert.equal(await lsRemoteSha(origin, trunkTarget), published.receipt.sha);
-  assert.equal(await lsRemoteSha(origin, "refs/heads/exec/story"), "");
-  assert.equal(await lsRemoteSha(origin, recordedStoryBranch), "");
-  assert.equal(
-    await revParse(execution, `${published.receipt.sha}~2`),
-    disjointSha,
-  );
-  assert.notEqual(
-    await revParse(execution, `${published.receipt.sha}^`),
-    disjointSha,
-  );
-  assert.equal(await ancestor(execution, candidateSha, "origin/main"), false);
-  assert.equal(await revParse(execution, "--show-toplevel"), execution);
-  assertCheckoutUnchanged(before, await captureCheckout(integration));
-});
+  })
+  .please();
 
 test("an unpublished candidate already on the advanced target refuses a no-op rebase and pushes nothing", async (t) => {
   const { origin, execution, trunkSha, cleanup } = await materializeRepository(

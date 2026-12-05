@@ -143,7 +143,7 @@ Proof: the method's records, then
 ### 5. One owner for increment publication and fresh recovery rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Candidates:
 
@@ -256,6 +256,8 @@ Proof: the method's records, then
   story's families; Story Wrap Up settles it as a follow-up.
 - A process-tree fault must also remove the SIGKILL fallback, which otherwise
   ends the tree inside the timing window.
+- Check each scratch fault's printed diff before reading its run; a quoting
+  slip applied no fault and every case passed.
 - After a merge, rerun the fault: a survivor that never drives the candidate's
   interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
@@ -291,6 +293,14 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 4 | `publication-transport-bound.test.mjs:137` | Removed | `md-transport.test.mjs:146` | the transport bound | `publication-git-process.mjs:73` bound ÷ 20 |
 | 4 | `publication-misplaced-agent-profile.test.mjs:36` history and resume variants | Removed; the execution variant stays | `publication-completed-identity.test.mjs:39` history and resume | a done record stops publication | `history-preserving-publish.mjs:104`, `publication-resume.mjs:111` skip `doneRecordsStop` |
 | 4 | `publication-completed-identity.test.mjs:65` execution and resume publishers | Merged into the history publisher, the only one given a `./`-relative backlog path (failed again after the merge) | the history publisher | backlog validation holds a completed identity | `publication-backlog-validation.mjs:69` holds every candidate |
+| 5 | `execution-increment-publication.test.mjs:44` | Removed | `md.test.mjs:77` | delivery targets the authorized ref | `execution-increment-publication.mjs:130` pins `refs/heads/main` |
+| 5 | `execution-increment-publication.test.mjs:74` | Removed | `md-transport-push.test.mjs:55`, `md-transport.test.mjs:165` | an already published candidate reports so | `execution-increment-publication.mjs:191` literal |
+| 5 | `execution-increment-publication.test.mjs:186` both cases | Removed | `md-gaps.test.mjs:147` both cases | an unpublished base refuses | `execution-increment-publication.mjs:105` literal |
+| 5 | `execution-increment-publication-reconciliation.test.mjs:46` | Removed | `md-reconciliation.test.mjs:25` | needs-validation status | Decisive premises |
+| 5 | `execution-increment-publication-reconciliation.test.mjs:81` | Removed | `md-resume.test.mjs:51` | resume keeps the retained suffix base | `execution-increment-publication.mjs:160` base from `previouslyPublishedBase` |
+| 5 | `execution-increment-fresh-recovery.test.mjs:79` | Removed | `md-resume.test.mjs:51` | a lost acceptance resumes as published | `publication-resume.mjs:94` already-published `false` |
+| 5 | `execution-increment-fresh-publication.test.mjs:60` | Removed | `execution-increment-fresh-commit.test.mjs:87` | a failed commit names its operation | `execution-increment-preparation.mjs:196` |
+| 5 | `execution-increment-fresh-commit.test.mjs:50` | Merged: staged-index and operations-log assertions into `:87` (failed after the merge) | `execution-increment-fresh-commit.test.mjs:87` | preparation stages before commit | index reset after `execution-increment-preparation.mjs:212` |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -306,6 +316,11 @@ base/after pairs at load 5.9–8.3: 49.69/44.36, 29.40/24.48 and 34.13/24.02 s.
 Slice 4 family (`publication*.test.mjs` and the `md-resume`, `md-resume-transport`
 and `md-transport` survivors): 54 → 44 cases; 18.13/17.46/16.96 s at load
 4.9–5.8 before, 14.51/13.39/13.37 s at load 4.7–5.5 after.
+
+Slice 5 family (`execution-increment-fresh*`, `execution-increment-publication*`
+and the named `md-*` survivors): 116 → 107 cases. Interleaved base/after pairs
+at load 4.7–7.2: 22.34/23.56, 21.15/29.96 and 26.42/19.32 s, so no wall-time
+change shows above the noise.
 
 ## Concern evidence
 
