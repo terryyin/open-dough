@@ -53,7 +53,7 @@ and Homebrew Bash. Temporary specimens were removed.
 ### 1. Know which sessions a saved observation requires
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a sufficient archive, prepare returns candidate only and projects the
 historical arm. An explicit fresh request or an integrity-valid archive missing
@@ -142,6 +142,36 @@ with `OPEN_DOUGH_TEST_DIR=Distribution/tests bash scripts/test-jobs.sh` and E2E 
 Apply post-change refactoring before commit, rerun affected proof, and follow
 the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 for local and hosted failures.
+
+## Execution record
+
+Story Branch Mode in `.worktrees/verify-saved-baseline-reuse-with-one-real-candid`
+on `claude/verify-saved-baseline-reuse-with-one-real-candid`. The Take
+`9c5e3b420` was accepted on `origin/main`. CI source: GitHub Actions `ci.yml`
+(display name CI), observed on the execution branch by managed delivery.
+
+Before-baseline at `9c5e3b420`, macOS on AC under `caffeinate -s -i`, load
+average 5 to 6: `native-comparison-baseline-reuse.sh` ran 47.60 s and 43.00 s
+alone. The 11 applicability cases took 78 ms and 109 ms per file run, each
+case under 1 ms.
+
+### Slice 1 learnings
+
+- `prepareBaselineAcquisition` in `native-comparison-baseline-prepare.mjs`
+  returns `{ arms, reason }`. The CLI's `prepare` prints the arms and the
+  shell keeps them in `native_comparison_baseline_sessions`.
+  `baseline-acquisition.json` stays the applicability decision that `finish`
+  reads.
+- The scoped check is `npm run typecheck:evaluation` over the `files` list in
+  `Distribution/evaluation/tsconfig.json`. It extends
+  `dashboard/tsconfig.base.json` because the test caller imports the checked
+  `makeMe.mjs`, which reaches dashboard TypeScript. The bare flag form from
+  preparation fails there with TS5097. The CI lint job and the pre-commit
+  hook both run it (about 2.4 s).
+- On the delivered code an invalid arm and a string `requireUsage` both report
+  TS2322, since the operation takes one request object.
+- Four acquisition cases take 2 to 13 ms each, 87 ms for the file.
+  Discovery schedules the file through `scripts/test-jobs.sh`.
 
 ## Plan review
 

@@ -1,0 +1,12 @@
+{
+  "extends": "../../dashboard/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false
+  },
+  "files": [
+    "src/native-comparison-baseline-prepare.mjs",
+    "tests/native-guidance-checks/native-comparison-baseline-acquisition.test.mjs"
+  ]
+}

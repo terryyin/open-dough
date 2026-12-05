@@ -37,6 +37,7 @@ native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-basis.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs
+  Distribution/evaluation/src/native-comparison-baseline-prepare.mjs
   Distribution/evaluation/src/native-comparison-baseline-applicability.mjs
   Distribution/evaluation/src/native-comparison-baseline-projection.mjs
   Distribution/evaluation/src/native-comparison-settings.mjs
@@ -131,7 +132,7 @@ native_comparison_pair() {
   (cd -- "${source_dir}" && tar -cf - "${case_files[@]}") | tar -xf - -C "${dest}/case-basis"
   native_comparison_pair_declare "${case_name}" "${source_dir}" "${work}" > "${dest}/record"
   native_comparison_baseline_acquire "${case_name}" "${source_dir}" "${work}" "${dest}"
-  if [[ ${native_comparison_baseline_reused} == true ]]; then
+  if [[ ${native_comparison_baseline_sessions} == candidate ]]; then
     native_comparison_pair_start_arm "${case_name}" "${source_dir}" "${work}" "${results_dir}" candidate
   else
     native_comparison_pair_freeze baseline "${native_comparison_pair_baseline}" "${work}" || return

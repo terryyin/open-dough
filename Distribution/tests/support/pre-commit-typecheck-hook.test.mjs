@@ -63,3 +63,22 @@ test("a staged TypeScript file with a wrong argument type is refused with its di
   );
   assert.equal(head(fixture), before);
 });
+
+test("a staged checked evaluation caller with a wrong argument type is refused with its diagnostic", async (t) => {
+  const fixture = await hookFixture(t);
+  const before = head(fixture);
+  stage(
+    fixture,
+    "evaluation/caller.mjs",
+    '// @ts-check\n/** @param {boolean} fresh */\nconst sessions = (fresh) => (fresh ? 2 : 1);\n\nexport const wrong = sessions("true");\n',
+  );
+
+  const commit = git(fixture, "commit", "-m", "wrong evaluation argument");
+
+  assert.notEqual(commit.status, 0, commit.output);
+  assert.match(
+    commit.output,
+    /evaluation\/caller\.mjs\(\d+,\d+\): error TS2345[\s\S]*'string' is not assignable to parameter of type 'boolean'/,
+  );
+  assert.equal(head(fixture), before);
+});

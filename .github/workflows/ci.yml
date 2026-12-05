@@ -133,6 +133,10 @@ jobs:
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
         id: typecheck
         run: npm run typecheck:dashboard
+      - name: Type-check the checked evaluation operations
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        id: typecheck-evaluation
+        run: npm run typecheck:evaluation
 
   # Sharded browser producers use browser-test-group.yml. Shard selection:
   # dashboard/test-support/support/testFiles.mjs.

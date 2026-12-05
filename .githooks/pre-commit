@@ -1,8 +1,10 @@
 #!/bin/sh
 # Refuse a commit whose staged files fail lint, then one that stages a script
-# file while the dashboard typecheck fails. Check-only: never builds, formats,
-# restages, or stashes.
+# file while the dashboard typecheck or the scoped evaluation typecheck fails.
+# Check-only: never builds, formats, restages, or stashes.
 npm run --silent lint -- --staged || exit
 staged_scripts=$(git diff --cached --name-only --diff-filter=ACMR -- \
   '*.js' '*.cjs' '*.mjs' '*.jsx' '*.ts' '*.mts' '*.tsx') || exit
-[ -z "${staged_scripts}" ] || exec npm run --silent typecheck:dashboard
+[ -n "${staged_scripts}" ] || exit 0
+npm run --silent typecheck:dashboard || exit
+exec npm run --silent typecheck:evaluation

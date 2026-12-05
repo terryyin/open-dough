@@ -1,12 +1,11 @@
 // Acquisition/report adapter around archive applicability and the existing judge.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { baselineApplicability } from "./native-comparison-baseline-applicability.mjs";
+import { prepareBaselineAcquisition } from "./native-comparison-baseline-prepare.mjs";
 import {
   appliedSettings,
   expectedSettings,
 } from "./native-comparison-settings.mjs";
-import { projectBaseline } from "./native-comparison-baseline-projection.mjs";
 import { exportBaseline } from "./native-comparison-archive.mjs";
 import { parseFields } from "./native-comparison-archive-evidence.mjs";
 import { retainedUsage } from "./native-comparison-archive-usage.mjs";
@@ -30,8 +29,11 @@ const [
 ] = process.argv.slice(2);
 const decisionFile = join(work, "baseline-acquisition.json");
 if (operation === "prepare") {
-  const current = {
+  const { arms } = prepareBaselineAcquisition({
+    work,
+    destination,
     source,
+    file,
     caseName,
     revision,
     model,
@@ -41,12 +43,9 @@ if (operation === "prepare") {
     machine,
     requireUsage: requireUsage === "true",
     fresh: fresh === "true",
-    basis: join(work, "basis"),
-    temporary: join(work, "baseline-current-observations.txt"),
-  };
-  const decision = baselineApplicability(file, current);
-  writeFileSync(decisionFile, JSON.stringify(decision));
-  if (decision.reused) projectBaseline(decision, work, destination, executable);
+    executable,
+  });
+  process.stdout.write(`${arms.join(" ")}\n`);
 } else if (operation === "finish") {
   const decision = JSON.parse(readFileSync(decisionFile, "utf8"));
   const lines = [
