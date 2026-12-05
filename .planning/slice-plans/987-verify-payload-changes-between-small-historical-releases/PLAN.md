@@ -812,8 +812,32 @@ private setup/cleanup phases documented at owning slices; no added
 or reused E2E time, actual whole current-source link and self-check
 remain separately required. Raw retained comparable file samples and
 individual case timings under proof/replacement-{1,2}-times.tsv and
-proof/replacement-case-times.tsv. Hosted timing awaits the final
-CI attempt; no hosted improvement claimed from local values.
+proof/replacement-case-times.tsv. Hosted file samples:
+[baseline CI run 47464691067/1](https://github.com/terryyin/open-dough/actions/runs/47464691067)
+at 0be138bf42586b2dccdee4af248400e2198e08f4 and
+[final CI run 47534793189/1](https://github.com/terryyin/open-dough/actions/runs/47534793189)
+at 789dee797af3870711c997bf34818f89ec7b442a confirmed successful
+`ci.yml` pushes, attempt 1. Downloaded three test-times artifacts for
+each, exact old 8/new 11 path membership once each; same three-shard
+Distribution test selection and configured CI runner (only new check
+types/paths and separate typecheck step). Original file sum 112.4s,
+replacement 15.5s (86.2% lower; file sum, not elapsed parallel step).
+Full current-tree self-check separately 3.0s → 0.9s, not counted in
+family. Retained exact family rows proof/hosted-{baseline,replacement}-times.tsv.
+This is combined before/after product evidence with concurrent installer
+sibling gains, not isolated attribution. No E2E seconds added.
+
+Completion observation: records-only 9e0b01ed1519cb3d6c9a9a2e33c9426ca072f3e5
+published; old start runtime (before 0.3.122) did not identify excluded
+path-only revision, timed out undiscovered with confirmed shutdown
+and no unread failure; final implementation CI was success.
+One managed completion recovery with current installed runtime, same
+coordinator kaoru-4933e65b, new yielded cell g112:251, directory
+/tmp/dough-ci-501/watch-gy24Ni, PID 3786, received verdict success
+with shutdown confirmed, effectiveEvidence inherited from
+789dee797 run 47534793189/1. Exclusion edges exact .planning plan-only
+change under CI paths-ignore. No CI ran on 9e0b01ed itself; inherited
+validation, not a claim of exact pass.
 
 ## Proof map
 
@@ -900,3 +924,23 @@ release selection/full-payload and further Distribution optimization
 stories in their accepted order; the measured local savings support
 the strategy, with existing deterministic public command boundaries
 and current-source checks retained. No correction plan or new priority.
+
+## Wrap-up evidence and disposition
+
+Intent Coverage at implementation SHA 789dee797: Caught, no follow-up.
+Scratch independent tiny tag witness showed wrong list membership and
+classification of source-only bytes, exact maintained history tuples
+and real force removal list failed, restored both checks green and
+scratch retired. Report retained verbatim plus disposition in durable
+Done record (reporting context file also survives checkout). Test wall
+31.040s, invocation-to-report 196.808s, human/active agent effort not
+separately available. No broader coverage claim. Deferred process
+review complete from observed conversation, command receipts, and
+coverage result. DearDough records three compact occurrences:
+ODF-150 indirect native fixture identity missed, ODF-368 malformed
+coordinator plan heading, DD-684 old observer runtime timeout with
+successful current-runtime recovery. Intentional CI overlap not a
+finding; no unverified agent/process cost claims. Existing 1000-line
+retention ceiling preserved, whitespace only recovered via HEAD.
+No correction or new priority. Keep both North Star topics active
+because other stories still consume them; no direction retirement.
