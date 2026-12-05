@@ -92,24 +92,7 @@ test("one failed read of A's run delays completion of D to the next clean poll: 
   assert.deepEqual(readMailboxEvents(directory), []);
 });
 
-test("a replacement observer resumes the already completed D on A's run, with no run or push for D", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, ran(journey));
-  const directory = await journey.observe(chain.d);
-  journey.claim(directory);
-  await journey.completeRevision(directory, chain.d);
-
-  const resumed = await journey.recoverCompletion(chain.d);
-
-  assert.notEqual(resumed.observation.directory, directory);
-  assert.equal(resumed.receipt.verdict, "success");
-  assertInheritedFromA(resumed.receipt, chain);
-  assert.equal(resumed.receipt.shutdown.status, "confirmed");
-  assert.equal(liveness(resumed.observation.directory), "dead");
-  await assertNoRunOrPushForD(journey, chain);
-});
-
-test("a running source hands completion of D off as pending, and after the observer is interrupted a replacement completes D on A's result within the original deadline", async (t) => {
+test("a running source hands completion of D off as pending, and after the observer is interrupted a replacement completes D on A's result within the original deadline, with no run or push for D", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
   const chain = await publishThreeExcludedPushes(journey, running);
   const directory = await journey.observe(chain.d);
@@ -151,6 +134,8 @@ test("a running source hands completion of D off as pending, and after the obser
   assert.equal(resumed.receipt.verdict, "success");
   assertInheritedFromA(resumed.receipt, chain);
   assert.equal(resumed.receipt.shutdown.status, "confirmed");
+  assert.equal(liveness(replacement), "dead");
+  await assertNoRunOrPushForD(journey, chain);
   const handoff = JSON.parse(
     readFileSync(join(replacement, "completion", `${chain.d}.json`), "utf8"),
   );

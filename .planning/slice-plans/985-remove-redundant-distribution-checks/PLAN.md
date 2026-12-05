@@ -108,7 +108,7 @@ Proof: the method's records, then
 ### 3. One owner for excluded-revision inheritance journeys
 
 Type: Structure
-Status: planned
+Status: done
 
 Each journey case builds origin and execution checkouts, four publishes and a
 detached observer (1.5–3.6 s). Candidates:
@@ -247,6 +247,13 @@ Proof: the method's records, then
 - `scripts/test.sh` prints nothing on success. Take case counts from
   `OPEN_DOUGH_TEST_CASE_OUTCOMES` and wall time from the slice clock's
   `run.json`.
+- A fault that breaks a journey's awaited outcome can hang the file to the
+  runner's 180 s deadline with no case list; run fault trials with
+  `node --test --test-timeout=25000` on the case files.
+- `Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs`
+  has the same with/without pair through a defaulting fixture parameter, so its
+  "without" variant probably repeats the declared journey. It is outside this
+  story's families; Story Wrap Up settles it as a follow-up.
 - After a merge, rerun the fault: a survivor that never drives the candidate's
   interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
@@ -271,6 +278,9 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 2 | `ci-mailbox-launch.test.mjs` `cursor` success variant | Removed; the Claude success variant stays as one test | the Claude success variant | success adds no hook context | `ci-host-hook.mjs:158` empty selection becomes `"{}"` |
 | 2 | `ci-mailbox-worker-loss.test.mjs` "a normally stopped detached observer keeps ended coverage…" | Merged: the launcher stop case attaches through the Claude hook and asserts empty delivery and an unchanged ended `result.json` after stop | `ci-mailbox-launch.test.mjs` "launcher retains its exact worker…" (failed under the fault after the merge) | a normal stop is ended, not lost | `ci-mailbox-worker-process.mjs:165` normal result falls through to loss detection |
 | 2 | `ci-mailbox-removed-worktree.test.mjs` "…path is recreated empty" | Removed | "a different repository created at the removed worktree's path…" | the recorded identity wins over the path | `ci-mailbox-location.mjs:57` identity from the path only |
+| 3 | `ci-excluded-revision-journey-cases.mjs` "…answer for D from A's run" two variants | Merged into one test: the fixture's `declared = policy` default made the "without" variant declare the policy too, so both ran the same journey | the kept variant and `ci-excluded-revision-completion-cases.mjs:50` | a later green snapshot completes an excluded revision | `ci-mailbox-effective-coverage.mjs:65` inheritance only when not integrated |
+| 3 | `ci-excluded-revision-journey-cases.mjs` "a running source is followed to its failure without notifying its unregistered owner" | Kept: `completion-cases.mjs:163` stayed green; the plan's pending-to-failure fault failed no case | — | an unregistered source's failure notifies no one | `watch-ci-execution.mjs:146` every matching run actionable |
+| 3 | `ci-excluded-revision-completion-cases.mjs` "a replacement observer resumes the already completed D…" | Merged: the dead replacement check and `assertNoRunOrPushForD` into `:112` | `ci-excluded-revision-completion-cases.mjs:112` (failed again after the merge) | recovery of an already completed revision | `execution-completion-recovery.mjs:157` drops `registerPushedRevision` |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -279,6 +289,9 @@ at load 2.9–4.3 after (mean −0.55 s, within noise).
 Slice 2 family (`ci-mailbox-*.test.mjs`, `ci-claude-lifecycle.test.mjs`): 98 →
 93 cases. Interleaved base/after pairs at load 5–15 measured 11.99/11.95,
 38.33/54.28 and 24.24/17.57 s: external load swamps any wall-time change.
+
+Slice 3 family (`ci-excluded-revision.test.mjs`): 33 → 31 cases. Interleaved
+base/after pairs at load 5.9–8.3: 49.69/44.36, 29.40/24.48 and 34.13/24.02 s.
 
 ## Concern evidence
 
