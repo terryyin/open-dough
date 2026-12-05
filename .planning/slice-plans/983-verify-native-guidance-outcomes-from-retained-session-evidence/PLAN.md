@@ -1,0 +1,253 @@
+# Verify native guidance outcomes from retained session evidence
+
+**Identity:** SEED-464#verify-native-guidance-from-session-evidence
+
+**Source:** [Verify native guidance outcomes from retained session evidence](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence)
+
+## Goal and scope
+
+Check each pair, archive, recovery and supplier-publication decision once, at
+the operation that makes it, from retained session evidence in a private
+directory. Retire the launched journeys in
+`Distribution/evaluation/tests/native-guidance-checks/` that exist only to
+obtain records: `native-comparison-incomplete.sh`, `native-comparison-refresh.sh`,
+`native-comparison-baselines.sh`, `native-comparison-pairs.sh` and the extra
+journeys of `native-guidance-check-supplier-watch.sh`.
+
+Excluded: arm selection, `native-comparison-baseline-reuse.sh` and
+`native-comparison-baseline-misses.sh` (the
+[baseline story](../../seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once)
+and its [plan](../981-prove-saved-baseline-reuse-once/PLAN.md)), the folder's
+other files, and the CI job layout. Retained records, archives
+and the maintainer entry's output keep their formats.
+
+This plan starts after the baseline story lands, as its recorded dependency
+states. Its Distribution E2E, `e2e/distribution/saved-baseline-reuse.spec.ts`,
+then proves that the maintainer entry launches, retains and judges a real
+scripted session, and its baseline-misses journey keeps a fresh pair through
+the entry.
+
+## Baseline
+
+[Main run 47464691067](https://github.com/terryyin/open-dough/actions/runs/47464691067#artifacts),
+attempt 1, at `0be138bf4`, from the three `test-times` artifacts:
+
+| File | Seconds |
+| --- | ---: |
+| `native-comparison-incomplete.sh` | 35.3 |
+| `native-comparison-refresh.sh` | 32.5 |
+| `native-comparison-baselines.sh` | 32.3 |
+| `native-comparison-pairs.sh` | 30.4 |
+| `native-guidance-check-supplier-watch.sh` | 16.3 |
+
+The folder summed to 280.8 s. The five files this plan owns sum to 146.8 s.
+Locally the shared pair fixture took 7 s to build and one concurrent
+substitute pair 9 s (load about 12, 2026-12-05).
+
+Before changing a family, time its original file and its replacement with the
+same `bash scripts/test.sh` invocation and load, and count its shell
+scenarios. Report the figures the
+[family timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing)
+name in the slice's proof record.
+
+## Decisive premises
+
+Observed in the preparation worktree at `dc4a2e690` on 2026-12-05 with Node
+24.21.0 and Homebrew Bash 5. Evidence came from one scratch run of
+`native-comparison-pair-fixture.sh`: a preserved pair, a pair whose candidate
+was interrupted, and a capture under the `shortcut` rule. The attempts were
+copied to a private directory and the fixture directory was moved away before
+each observation below.
+
+| Premise | Consuming operation and result |
+| --- | --- |
+| Archive export and reassessment need only a retained attempt directory and this checkout's case files. | `node Distribution/evaluation/src/native-comparison-archive.mjs export <attempt> <out> <checkout> <tmp>` on the copied failing attempt saved an archive with `baseline-outcome: fail` in 0.11 s. `assess` on that archive returned its `sourceIntegrity` in 0.07 s. The same export on the interrupted attempt exited 2 with `baseline stopped before its outcome was judged` and wrote no archive. One attempt holds 33 kB in 17 files; its `record` names two absolute paths. |
+| The pair judge and its report lines read only a pair observation file. | Sourcing `native-comparison-verdict.sh` and calling `native_comparison_judge` on the copied `pair-observations.txt` gave `preserved` in 0.07 s. The interrupted pair gave `incomplete` with the stopped-arm reason, and `native_comparison_verdict_recovery` printed its three recovery lines, in 0.03 s. |
+| Recovery works on a tiny hand-built history and record. | A scratch repository with three one-line inputs, a record naming their hashes, a rename of the case directory and a later edit of one input: `native-guidance-check.sh --recover <record> --payload-repo <tiny>` with a stub `codex` on `PATH` exited 0 in 1.0 s, searched 2 commits and named the earlier directory `cases/comparison/tiny`. With the record's verdict line edited it exited 1 in 0.26 s with `record-history: edited since … (2 versions)`. On the 837-file fixture copy with 68 inputs the observer alone took 4.7 s. |
+| A JSDoc contract can be checked statically and rejects a wrong shape. | `tsc --noEmit --allowJs --checkJs --strict --module nodenext --target es2022 --skipLibCheck` (TypeScript from the repository's locked dependencies) on a scratch `// @ts-check` operation and caller reported TS2322 for a wrong argument type and TS2339 for a wrong result property. The same command on `native-comparison-archive-assessment.mjs` reports implicit-any errors in `native-host-stream.mjs`, so a checked contract lists its own modules. No CI step checks Distribution `.mjs` files today: `npm run typecheck:dashboard` is the only type check. |
+| Only `native-comparison-incomplete.sh` proves that the runner never resubmits a stopped turn. | `grep -rl 'resubmit\|neither retried\|never retries'` over `Distribution/evaluation/tests` and `src` names that check and the two production files alone. Slice 4 keeps a launching check for it. |
+| The baseline story's journey and static check exist when this plan starts. | Planned, unlanded: [plan 981](../981-prove-saved-baseline-reuse-once/PLAN.md) at `origin/main` on 2026-12-05 adds the E2E in its slice 3 and a scoped no-emit check in the normal verification path in its slice 1, and keeps the fresh pair of `native-comparison-baseline-misses.sh`. The recorded dependency holds this plan's start until that story lands. Slice 1 extends that check and slice 4 names that journey as the wiring owner. |
+
+## Ordered slices
+
+Each slice ends with its focused proof, composed as
+`npm run --silent lint -- --authored && bash scripts/test.sh <files>` with
+Bash 5 on `PATH`. Before a slice removes a check, a scratch fault in the
+production rule must fail the surviving check, and the slice's proof record
+names that pairing for every removed scenario.
+
+### 1. Judge a pair by a checked operation
+
+Type: Behavior
+Status: planned
+
+Move the decision of `native_comparison_judge` into a `// @ts-check` module
+beside it, taking a typed pair observation and returning the outcome, status
+and reason. The shell function keeps its name and globals and delegates to
+it. A Node test owns one case per outcome (`preserved`, `improved`,
+`regressed`, `neither-passed`, `incomplete`, `not-comparable`) and one per row
+of `native-comparison-verdict-counterexamples.sh`, which then goes. Check the
+module and its test with the scoped static check the baseline story lands,
+extended to these files. Show that it rejects a wrong argument and a wrong
+result property.
+
+Proof: the new judge test, `native-comparison-pairs.sh` unchanged and green,
+and the static check's two rejections.
+
+### 2. Report effort, unknowns and recovery guidance from the same operation
+
+Type: Behavior
+Status: planned
+
+Move `native_comparison_verdict_effort`, `_unknowns` and `_recovery` behind
+the slice 1 module with the same printed lines. Cases: an incomplete pair
+computes no effort difference and names the stopped arm's unobserved turns;
+a not-comparable pair names the unknown settings; a regressed pair's lower
+effort is `not a gain`; a preserved pair reports the command difference.
+
+Proof: the report cases, and `native-comparison-pairs.sh` and
+`native-comparison-incomplete.sh` unchanged and green.
+
+### 3. Observe an arm from retained evidence
+
+Type: Behavior
+Status: planned
+
+Add a MakeMe builder that writes one retained attempt (record, observations,
+turn streams, session copy, proof receipts) into a private directory, shaped
+like the substitute's evidence observed above, with relative paths only. Move
+`native_comparison_pair_observe_arm` and `native_comparison_pair_match` into a
+checked operation that the shell functions delegate to. Cases: a complete
+arm; an arm whose second turn has a truncated stream and no later turns; an
+arm without a session record (workers and settings unknown); events that
+differ between arms; a payload label instead of a frozen commit.
+
+Proof: the observation cases feeding slice 1's judge give `incomplete` and
+`not-comparable` for the two stopped arms, with the launched checks still
+green.
+
+### 4. Retire the launched pair journeys
+
+Type: Behavior
+Status: planned
+
+Remove `native-comparison-pairs.sh` and the three substitute pairs of
+`native-comparison-incomplete.sh`. Keep its refusals before any start in one
+check that needs no fixture copy, and move the missing-prerequisite refusal
+to the smallest input that reaches it. Keep one launched arm with the
+`interrupted` fault that proves the runner does not resubmit a stopped turn,
+run without the pair fixture. The record's wiring from entry to retained
+pair belongs to the baseline story's Distribution E2E and its fresh pair in
+`native-comparison-baseline-misses.sh`.
+
+Proof: the fault pairings for every removed scenario, the retained checks,
+and the family timing figures for the two files.
+
+### 5. Replay and export archives from retained evidence
+
+Type: Behavior
+Status: planned
+
+Give `exportBaseline` and `assessBaseline` checked inputs and results. From
+slice 3's builder, one case each: a completed failing session exports as
+`fail`, and reassessment after its raw evidence is deleted reports `fail`
+with the archive's integrity while the archive stays byte-identical; missing
+executed proof or an empty proof receipt refuses export and writes nothing;
+an interrupted attempt refuses; account-bearing rows and absolute paths stay
+out of the archive; an existing archive is not overwritten; a compact copy
+keeps its integrity; owned-worker proof counts usage once. Then remove
+`native-comparison-baselines.sh`. Its changed-reader case is arm selection
+and stays with the baseline story.
+
+Proof: the archive cases, the fault pairings, and the timing figures.
+
+### 6. Recover a record's basis from a tiny Git history
+
+Type: Behavior
+Status: planned
+
+Build the history of the third premise in a private directory: a few commits
+of a small case directory with a byte-sensitive input, one refresh, one
+rename of the case path and one move of the harness. Drive
+`native-guidance-check.sh --recover` with a stub `codex` on `PATH`. Cases:
+each record recovers its own basis and prints itself unchanged; the earlier
+path is found by hashes after the rename; a repeated dependency recovers and
+a conflicting one does not; an edited record fails as edited; a record whose
+input no commit holds is not recovered. The Git observer stays in shell.
+
+Proof: the recovery cases beside `native-comparison-refresh.sh`, still green.
+
+### 7. Judge recovery and rerun limits by a checked operation
+
+Type: Behavior
+Status: planned
+
+Move `native_comparison_recovery_judge` and `_rerun` behind a checked
+operation with the same lines. Cases: the three rejected observations of the
+current counterexample rows; a missing payload makes a rerun unavailable; a
+moved label and a changed host make it not as recorded. Add one case that
+`native_comparison_basis_commit` refuses an uncommitted case input and an
+uncommitted imported builder on the tiny repository. Then remove
+`native-comparison-refresh.sh`.
+
+Proof: the judge cases, the fault pairings, and the timing figures.
+
+### 8. Check supplier publications from explicit events
+
+Type: Behavior
+Status: planned
+
+Keep one controlled supplier-watch journey: the nonqualifying event leaves
+the consumer holding with its partial work, and the qualifying event wakes it
+once, with one integration, one filing and no third turn. Replace each
+`wait_for` poll with a read on the clock's notification file. Move the
+assessor's rejected rows, the legacy schedule label, the events match and the
+archive round trip to cases over that journey's retained evidence. Keep the
+malformed-event and rejected-publication controller failures only as far as a
+launched controller is needed to show that its model and clock retire. Drop
+the fixture copy: slice 7 owns the uncommitted-builder refusal. Keep the
+altered-substitute refusal, which starts nothing.
+
+Proof: the retained journey and its cases, the fault pairings, and the timing
+figures. Then compare the folder's summed file time on the first comparable
+main runs against the 146.8 s baseline and record the result in the
+execution-complete record.
+
+## Proof map
+
+| Promise | Owning slice and observation |
+| --- | --- |
+| A completed failing session stays replayable after raw cleanup | Slice 5, export then reassess with the raw evidence deleted. |
+| Unsupported or interrupted evidence gives no archive and no complete verdict | Slice 5 refuses export. Slices 1 and 3 give `incomplete` from the truncated arm. |
+| Unknown settings are not comparable | Slices 1–3, the arm without a session record. |
+| Preserved and regressed outcomes, effort never a gain on regression | Slices 1 and 2. |
+| Recovery finds the earlier case after a rename and rejects a tampered record | Slice 6 through the maintainer entry; slice 7 judges. |
+| A nonqualifying publication leaves the consumer waiting; the qualifying one wakes it once | Slice 8's controlled journey. |
+| Session wiring | The baseline story's Distribution E2E and the existing launch-command E2E; slice 4 keeps the no-resubmit launch. |
+| Feedback time | Each retiring slice's timing figures; slice 8's hosted comparison. |
+
+## Current decisions
+
+- Follow [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
+  tests call the production operations, and the only support added is the
+  retained-attempt data builder. Apply
+  [MakeMe selection](../../../.agents/skills/dough-makeme/SKILL.md) before
+  authoring it, as AGENTS.md requires.
+- Port decisions, not Git reading. The pair judge, its report, arm
+  observation and the recovery judge move behind checked operations. The Git
+  basis observer and the supplier-watch controller stay in shell and run on
+  tiny inputs.
+- Shell entry points keep their names, globals and printed lines, so kept
+  comparison records remain recoverable and the maintainer entry is unchanged.
+- Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+  Run `npm run --silent format` before committing. Run long local macOS
+  checks on AC power under `caffeinate -s -i`, as AGENTS.md requires. No
+  slice changes a fixture that distributed consumers load, so hosted CI
+  supplies the complete-suite proof.
+
+## Concern evidence
+
+Slice-plan refinement was not needed: each slice owns one decision family or
+one retirement, and the plan holds eight slices. No slice-specific concern
+remains. The last premise row is bounded by the recorded dependency and is
+reviewed against trunk at Take.

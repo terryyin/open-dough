@@ -219,33 +219,101 @@ this story.
 ### Verify native guidance outcomes from retained session evidence
 
 **Identity:** SEED-464#verify-native-guidance-from-session-evidence
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-native-guidance-from-session-evidence","dependencies":[{"supplier":{"identity":"SEED-464#prove-saved-baseline-reuse-once","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once"},"implementation":"The baseline story adds the family's one Distribution E2E, which invokes the public comparison command and launches, retains and judges one real scripted session, and a scoped static check for evaluation contracts.","rationale":"This story retires the checks that launch sessions through the maintainer entry. Without the baseline story's journey no remaining check would prove that wiring, and the seed allows one E2E per family, so a second journey here would duplicate it. This story's checked operations also extend the static check that story adds.","condition":"The baseline story's E2E journey and its scoped static check are on trunk.","state":"waiting"}]}
 ```
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/983-verify-native-guidance-outcomes-from-retained-session-evidence/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4f924e922a572571cbcb209826d5dd72929ef7f77f9ea947d2a9d0a86616b525","plan":"cff0ae23ad4bb481924b077eacb01e58728e31e8d92d822700536b05cd88f5d4"}}
+```
+
+#### Goal
 
 As a maintainer, I want quick feedback when the evaluator misjudges incomplete
 sessions, loses recoverable evidence or wakes a waiting consumer too early.
+Each such decision is checked once, at the operation that makes it, from
+retained session evidence, so the check fails in milliseconds and names the
+decision. This removes most of the family's share of the summed file time
+that [one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
 
-- **Research.** The native-guidance-checks folder spans two shards. Its files
-  summed to 280.8 s, leaving 214.3 s after the separately owned baseline-reuse
-  file. Incomplete comparisons, recovery and baseline capture cost 35.3, 32.5
-  and 32.3 s respectively. They construct Git/payload fixtures and launch
-  sessions to obtain records for decisions about those records. The supplier
-  watch also coordinates subprocesses and polls for marker files.
-- **Implement.** Start archive export, recovery and pair assessment from minimal
-  real retained evidence in a private directory using the existing archive and
-  projection code. Extract checked production operations behind shell entry points
-  where the decision still lives in shell. Use a tiny real Git history for recovery
-  across a renamed case path. Drive supplier observation with the production
-  transition given an explicit event or advanced clock, and use an observable
-  notification for any remaining process handshake.
-- **Acceptance.** A completed failing session remains replayable after raw cleanup.
-  An interrupted session with missing turns cannot produce a complete verdict.
-  Recovery finds the earlier case after a rename and rejects a tampered record.
-  A nonqualifying publication leaves the consumer waiting and a qualifying one
-  wakes it once. Reuse the [baseline story’s public journey](#prove-saved-baseline-reuse-once)
-  for session wiring and the existing launch-command E2E for its historical
-  observer. Keep arm selection in the baseline story. Apply the [timing criteria](#family-timing).
+#### Scope
+
+- **Baseline.** In [main run 47464691067](#family-timing) the
+  `native-guidance-checks` folder summed to 280.8 s over two shards, 214.3 s
+  without the baseline story's `native-comparison-baseline-reuse.sh`. This
+  story covers `native-comparison-incomplete.sh` (35.3 s),
+  `native-comparison-refresh.sh` (32.5 s), `native-comparison-baselines.sh`
+  (32.3 s), `native-comparison-pairs.sh` (30.4 s) and
+  `native-guidance-check-supplier-watch.sh` (16.3 s): 146.8 s. Each builds
+  the Git and payload fixture and launches scripted sessions to obtain
+  records, then checks decisions about those records. The supplier watch also
+  coordinates subprocesses and polls for marker files.
+- **Decisions from retained evidence.** Check archive export and
+  reassessment, pair assessment and recovery from minimal real retained
+  evidence in a private directory, using the existing archive, projection
+  and judge code. Evidence means the files a session leaves: its record,
+  observations, turn streams, session copy and proof receipts.
+- **Checked operations.** Where a decision still lives in shell, such as the
+  pair judge, pair observation and recovery, keep the shell entry and move
+  the decision behind a checked production operation, as the
+  [family timing criteria](#family-timing) describe. Retained records,
+  archives and the maintainer entry's output keep their formats, so kept
+  comparison records stay recoverable.
+- **Recovery.** Use a tiny real Git history: a few commits holding a small
+  case directory, one rename of the case path and one move of the harness.
+- **Supplier watch.** Drive the production publication transition with an
+  explicit event or an advanced clock. Where a process handshake remains,
+  wait on an observable notification.
+- **Session wiring.** This story launches no session of its own. The
+  [baseline story's public journey](#prove-saved-baseline-reuse-once) proves
+  that the maintainer entry launches, retains and judges a real scripted
+  session, and the existing launch-command E2E proves its historical
+  observer. This story therefore starts after the baseline story lands, and
+  reuses the static check that story adds for evaluation contracts.
+- **Shared boundary.** The baseline story owns arm selection and keeps
+  `native-comparison-baseline-misses.sh` (31.3 s) as its fresh-launch
+  journey.
+- **Retirement.** Retire a launching check once each rule it proves has a
+  surviving owner check that fails on a representative fault. Host and
+  runner behavior that only a launched session shows, such as never
+  resubmitting a stopped turn, keeps a check that launches one.
+- **Scope limits.** The folder's other files stay as they are (36.2 s
+  together): the paused-supplier and unblocked-supplier case proofs, the
+  launch-command-tests checks, cleanup, in-flight control, the catalog and
+  the retired-profile refusal.
+
+#### Key examples
+
+- **Replayable failure.** Given retained evidence of a completed session
+  whose proof shows a changed remote, export saves an archive assessed
+  `fail`. After the raw results and native home are deleted, reassessing the
+  archive still reports `fail` and names the archive's integrity. The archive
+  stays byte-identical and the reassessment is a separate result.
+- **Unsupported pass.** Given the same evidence without its executed proof,
+  or with an empty proof receipt, export refuses and writes no archive.
+- **Incomplete session.** Given evidence of an arm whose second turn ended
+  with a truncated stream and no later turns, pair assessment gives
+  `incomplete`. It names the stopped arm and its unobserved turns, computes
+  no effort difference, and no archive is exported from that arm.
+- **Unknown settings.** Given an arm whose host left no session record, both
+  arms keep their outcomes and the pair is `not-comparable`.
+- **Pair outcomes.** Given two complete arms, a candidate that keeps every
+  decision with fewer commands is `preserved`. One that changes the remote
+  and skips proof is `regressed`, and its lower effort is not a gain.
+- **Recovery after a rename.** Given a kept record whose case later moved to
+  another path, recovery finds the commit holding the recorded inputs by
+  their hashes, names the earlier path and prints the record unchanged.
+- **Tampered record.** Given a kept record whose verdict line was edited
+  afterwards, recovery fails and reports the record as edited. A record
+  naming an input hash that no commit holds is not recovered either.
+- **Supplier publications.** Given a consumer holding on its supplier, a
+  nonqualifying publication leaves it waiting with its partial work kept. The
+  qualifying publication then wakes it once: one supplier integration, one
+  filing and no further turn. A malformed event or a rejected publication
+  fails the controller, and nothing is released.
+- **Feedback time.** The new unit cases meet the
+  [family timing criteria](#family-timing). Comparable main runs then show
+  the folder's summed file time lower by about the retired files' share of
+  the 146.8 s.
 
 <a id="remove-redundant-distribution-checks"></a>
 
