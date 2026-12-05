@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import {
   existsSync,
+  lstatSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
+  readlinkSync,
   rmSync,
-  statSync,
   utimesSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -66,14 +68,66 @@ export function seedSettings(target, settingsFor) {
   for (const host of hosts) writeSettings(target, host, settingsFor(host));
 }
 
+/** @typedef {{path: string, mtimeMs: number} & ({type: "file", bytes: Buffer} | {type: "link", destination: string} | {type: "directory"})} EntryState */
+
+/** Traverse only directory entries in the private fixture, never follow links.
+ * @param {string} path
+ * @returns {Generator<{path: string, stat: import("node:fs").Stats}>}
+ */
+function* treeEntries(path) {
+  const stat = lstatSync(path);
+  yield { path, stat };
+  if (stat.isDirectory()) {
+    for (const child of readdirSync(path).sort()) {
+      yield* treeEntries(join(path, child));
+    }
+  }
+}
+
+/** @param {string} path */
+function backdateFile(path) {
+  assert.ok(lstatSync(path).isFile());
+  utimesSync(path, 1577836800, 1577836800);
+}
+
+/** @param {string} path */
+function regularFileState(path) {
+  const stat = lstatSync(path);
+  assert.ok(stat.isFile());
+  return { bytes: readFileSync(path), mtimeMs: stat.mtimeMs };
+}
+
+/** @param {string} root */
+export function backdateTree(root) {
+  for (const { path, stat } of treeEntries(root)) {
+    if (stat.isFile()) backdateFile(path);
+  }
+}
+
+/** @param {string} root @returns {EntryState[]} */
+export function snapshotTree(root) {
+  return Array.from(treeEntries(root), ({ path, stat }) => {
+    if (stat.isSymbolicLink()) {
+      return {
+        path,
+        mtimeMs: stat.mtimeMs,
+        type: "link",
+        destination: readlinkSync(path),
+      };
+    }
+    if (stat.isDirectory()) {
+      return { path, mtimeMs: stat.mtimeMs, type: "directory" };
+    }
+    return { path, type: "file", ...regularFileState(path) };
+  });
+}
+
 /** @param {string} target @returns {Record<Host, FileState>} */
 export function snapshotSettings(target) {
   /** @param {Host} host */
   function state(host) {
     const path = settingsPath(target, host);
-    return existsSync(path)
-      ? { bytes: readFileSync(path), mtimeMs: statSync(path).mtimeMs }
-      : null;
+    return existsSync(path) ? regularFileState(path) : null;
   }
   return {
     codex: state("codex"),
@@ -86,7 +140,7 @@ export function snapshotSettings(target) {
 export function backdateSettings(target) {
   for (const host of hosts) {
     const path = settingsPath(target, host);
-    if (existsSync(path)) utimesSync(path, 1577836800, 1577836800);
+    if (existsSync(path)) backdateFile(path);
   }
 }
 

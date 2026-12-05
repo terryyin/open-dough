@@ -73,21 +73,6 @@ for entry in cursor claude; do
   assert_no_git_commit "${target}" "${head_before}"
 done
 
-# Preflight malformed or unsafe settings before writes.
-malformed_target="${temporary_dir}/malformed"
-prepare_target "${malformed_target}"
-mkdir -p -- "${malformed_target}/.cursor"
-printf '%s\n' 'not-json' > "${malformed_target}/.cursor/hooks.json"
-before=$(snapshot_path_state "${malformed_target}")
-if output=$(bash "${source_dir}/install.sh" --target "${malformed_target}" --source "${source_dir}" 2>&1); then
-  echo 'FAIL: malformed hooks settings must refuse before writes.' >&2
-  exit 1
-fi
-[[ "${output}" == *'malformed-hooks-settings'* ]]
-[[ $(snapshot_path_state "${malformed_target}") == "${before}" ]]
-[[ ! -e "${malformed_target}/.agents/skills/dough-update" ]]
-[[ ! -e "${malformed_target}/.claude/skills/dough-update" ]]
-
 # Current payload roots do not bypass malformed settings preflight.
 current_malformed_target="${temporary_dir}/current-malformed"
 prepare_target "${current_malformed_target}"
@@ -108,43 +93,6 @@ fi
 [[ $(snapshot_payload_mtimes "${current_malformed_target}") == "${current_malformed_mtimes}" ]]
 [[ $(file_mtime "${current_malformed_target}/.cursor/hooks.json") == "${current_malformed_settings_mtime}" ]]
 
-# Current payload roots also retain the managed-registration conflict policy.
-current_conflict_target="${temporary_dir}/current-conflict"
-prepare_target "${current_conflict_target}"
-seed_empty_host_settings "${current_conflict_target}"
-bash "${source_dir}/install.sh" --target "${current_conflict_target}" \
-  --source "${source_dir}" > /dev/null
-seed_edited_managed_timeout "${current_conflict_target}"
-current_conflict_before=$(snapshot_path_state "${current_conflict_target}")
-current_conflict_mtimes=$(snapshot_payload_mtimes "${current_conflict_target}")
-current_conflict_cursor_mtime=$(file_mtime "${current_conflict_target}/.cursor/hooks.json")
-current_conflict_claude_mtime=$(file_mtime "${current_conflict_target}/.claude/settings.json")
-if output=$(bash "${source_dir}/install.sh" --target "${current_conflict_target}" \
-  --source "${source_dir}" 2>&1); then
-  echo 'FAIL: current roots must not skip conflicting hooks preflight.' >&2
-  exit 1
-fi
-[[ "${output}" == *'conflicting-managed-hooks'* ]]
-[[ $(snapshot_path_state "${current_conflict_target}") == "${current_conflict_before}" ]]
-[[ $(snapshot_payload_mtimes "${current_conflict_target}") == "${current_conflict_mtimes}" ]]
-[[ $(file_mtime "${current_conflict_target}/.cursor/hooks.json") == "${current_conflict_cursor_mtime}" ]]
-[[ $(file_mtime "${current_conflict_target}/.claude/settings.json") == "${current_conflict_claude_mtime}" ]]
-
-unsafe_target="${temporary_dir}/unsafe"
-prepare_target "${unsafe_target}"
-outside="${temporary_dir}/unsafe-outside"
-mkdir -p -- "${outside}" "${unsafe_target}/.cursor" "${unsafe_target}/.claude"
-printf '%s\n' '{"hooks":{}}' > "${outside}/hooks.json"
-ln -s -- "${outside}/hooks.json" "${unsafe_target}/.cursor/hooks.json"
-printf '%s\n' '{"hooks":{},"sentinel":"keep Claude settings"}' > "${unsafe_target}/.claude/settings.json"
-before=$(snapshot_path_state "${unsafe_target}")
-if output=$(bash "${source_dir}/install.sh" --target "${unsafe_target}" --source "${source_dir}" 2>&1); then
-  echo 'FAIL: unsafe hooks destination must refuse before writes.' >&2
-  exit 1
-fi
-[[ "${output}" == *'unsafe-hooks-destination'* ]]
-[[ $(snapshot_path_state "${unsafe_target}") == "${before}" ]]
-[[ ! -e "${unsafe_target}/.agents/skills/dough-update" ]]
 # A no-URL update from one old root restores missing shared integrations.
 fixture="${temporary_dir}/fixture.git"
 # The shared "latest" release source in Distribution/tests/support/release-sources.mjs.

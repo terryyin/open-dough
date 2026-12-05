@@ -42,21 +42,6 @@ function unrelated(target) {
   );
 }
 
-// Deliberately weaker: absent settings-file repair has no unrelated sentinel.
-function cursorCommands(target, root) {
-  const cursor = readSettings(target, "cursor");
-  for (const fragment of readFragments(root).cursor.filter(Boolean)) {
-    for (const [event, entries] of Object.entries(fragment.hooks)) {
-      assert.ok(
-        cursor.hooks?.[event]?.some(
-          (entry) => entry.command === entries[0].command,
-        ),
-        `Cursor managed command missing for ${event}`,
-      );
-    }
-  }
-}
-
 function managed(target, root) {
   const fragments = readFragments(root);
   for (const [host, label] of [
@@ -98,6 +83,6 @@ function managed(target, root) {
   }
 }
 
-const assertions = { unrelated, cursorCommands, managed };
+const assertions = { unrelated, managed };
 const [operation, ...args] = process.argv.slice(2);
 assertions[operation](...args);

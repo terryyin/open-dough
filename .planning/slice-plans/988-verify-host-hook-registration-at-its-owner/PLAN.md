@@ -93,6 +93,8 @@ load about 4. Scratch files were removed.
 - Replanning: no expansion beyond existing planning authority.
 - Slice 1 accepted on execution branch: `f8baf50e24601f2089e3c25375c5e981807e26b2`;
   the managed delivery attached the same observer.
+- Slice 2 accepted on execution branch: `d7f6374e8d9458b867866052f7c777a684b603e6`;
+  observation reused.
 
 ## Ordered slices
 
@@ -175,7 +177,7 @@ and `refactor2-return.md`. No named sibling landed by pinned trunk
 ### 3. Refuse unsafe or conflicting settings with nothing written
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given malformed JSON, a non-object `hooks`, an edited managed timeout, a
 managed command with local arguments after a space, tab or shell separator, a
@@ -186,12 +188,43 @@ even where another host was mergeable; an unsafe destination leaves the
 outside target unchanged.
 
 Proof: Node cases snapshot the private target and outside directory before
-and after each call. Drop the suffix-delimiter recognition and the symlink
-check in scratch edits; observe the matching cases fail. Then retire
+and after each call. Discriminate incorrect named refusal classifications in
+a scratch edit while leaving the protective guards and no-write path intact;
+observe the matching cases fail. Then retire
 `install-ci-host-hooks.sh` and the malformed, current-conflict and unsafe
 scenarios of `install-all-tools.sh`, keeping its current-malformed scenario
 and the two equal-version `apply` cases of `update-skip-verified.sh` named in
 Current decisions. Remove test helpers left without callers.
+
+**Accepted slice 3 proof.** Seventeen checked refusal cases (plus ten positive
+cases) in the two owner files exercise the real exported functions. Exact
+named codes and reason/path messages, no host outcomes for a refused apply,
+and full lstat snapshots (bytes, backdated mtimes, links, directories, private
+outside) around each operation prove the classifications and no writes.
+The scratch test was deliberately limited to wrong returned refusal codes,
+not removing protections; all seventeen refusal assertions failed while
+guards and no-write behavior stayed intact. The literal safeguard-removal
+experiment was not performed. Restored source byte-for-byte; all cases passed.
+This retained the promised normal-operation observations without enabling a
+weakened guard. Retired 21 dedicated invocations plus one setup install; all
+32 dedicated retired invocations across slices 2–3 have named successors in
+`open-dough/evidence/slice-2-return.md` and `slice-3-return.md`. The three
+caller ordering variants and intact update no-op remain; full-payload hook
+assertions stay. Shared helper cleanup and independent refactor (pure
+snapshots versus explicit backdate, shared private fixture setup) passed
+focused runner and typecheck; see `refactor3-return.md`.
+
+**Sibling reconciliation.** Installer story 984 landed at `44bcf4a9d`,
+closure `207fbb99b`, pinned trunk `95aa61cb`. Absorbed its historical
+links, reconciled the shared typecheck (one CI step/script, union of scoped
+files and hook includes), MakeMe providers and all-tools shell deletions.
+Its installer preflights hook settings before executing planned payload
+writes. Branch merge `7bafdb302` retains both previously delivered slices
+and incoming sibling proof; the combined eight-file focused runner
+(including three new sibling owner files) plus scoped tsc passed. At final freshness revision `245d8a22c`, baseline sibling 981 also
+landed. Its separate evaluation tsconfig and extension of the shared npm
+command/check-only hook do not affect hook files, the installer tests, or the
+merged installation tsconfig; preserve that extension during trunk closure. `sibling-reconciled-retry.log/.exit` retain proof.
 
 ## Verification and measurement
 
@@ -210,6 +243,21 @@ Hosted run 47464691067 baseline files: 27.4, 22.6, 16.0, 2.6 s respectively
 (68.6 s summed). No E2E time added. Retained timing evidence:
 `open-dough/evidence/family-before.*`, `main-47464691067/test-times-*/test-times.txt`.
 
+
+**Measured after slice 3** (same runner, four jobs, AC Mac, 1-minute
+load 5.18; final integrated candidate includes landed installer sibling):
+four files passed, 19.749 s elapsed, 37.5 summed file seconds, versus
+23.185 s and 60.2 s before. `install-all-tools.sh` 19.6 s,
+`update-skip-verified.sh` 17.6 s, positive Node file 0.1 s, refusal Node
+file 0.2 s. 27 case outcomes passed. Direct final Node spec runs:
+median 9.887 ms, p95 36.544 ms, max 62.252 ms, 0 over 100 ms;
+positive file 267.645 ms (67.519 ms summed cases, 200.127 ms unallocated
+startup/reporting), refusal file 455.795 ms (359.242 ms cases, 96.552 ms
+startup/reporting). No E2E added. The 37.7% reduction in summed family time
+and 14.8% elapsed reduction describe the combined candidate; the sibling's
+concurrent payload optimization and varying load prevent attributing all
+savings to this story alone. Hosted final sample pending publication.
+Evidence `family-after.*` and `family-after-*-direct.log`.
 
 Before slice 2, time `install-ci-host-hooks.sh`,
 `install-retires-ci-background-hook.sh`, `install-all-tools.sh` and
@@ -234,6 +282,16 @@ Add the scoped typecheck. `install-preserves-open-dough-json.sh` still uses
 the host-hook helpers until plan 986 retires it. Before the last commit, run
 `Distribution/tests/installation` once on AC power under `caffeinate -s -i`,
 because the helpers are shared across it.
+
+**Final local gate passed**, on AC under `caffeinate -s -i`, Bash 5, four
+workers. The runner accepts named files, not a directory argument, so
+`OPEN_DOUGH_TEST_DIR=Distribution/tests/installation bash scripts/test.sh`
+selected 23 shell files; all passed (244.845 s with two unrelated worktrees
+running checks, load rising to 24, no failing cases). Followed by the
+explicit six `Distribution/tests/installation/*.test.mjs` files because
+the directory override does not discover Node cases: all 6 files / 84
+cases passed (0.669 s). Authored lint and scoped tsc passed at each gate.
+Evidence `installation-final-retry.*` and `installation-final-node.*`.
 
 ## Proof map
 

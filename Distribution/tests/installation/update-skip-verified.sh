@@ -145,10 +145,6 @@ cursor_repaired_digest=$(shasum -a 256 "${target}/.cursor/hooks.json")
 assert_managed_host_hooks "${target}"
 assert_unrelated_preserved "${target}"
 
-# Re-run repaired target proves a full no-op.
-trace="${temporary_dir}/trace-repaired-noop"
-assert_full_noop 'repaired then complete' "${temporary_dir}/output-repaired-noop" "${trace}"
-
 # Conflicting modified managed entry refuses without writes.
 seed_edited_managed_timeout "${target}"
 capture_payload_baseline
@@ -174,7 +170,3 @@ fi
 assert_payload_unwritten 'conflicting managed hooks'
 [[ $(shasum -a 256 "${target}/.cursor/hooks.json") == "${cursor_conflict_bytes}" ]]
 [[ $(shasum -a 256 "${target}/.claude/settings.json") == "${claude_conflict_bytes}" ]]
-
-# A tab-suffixed managed command is classified as this same conflict (R6);
-# install-ci-host-hooks.sh observes that classification, and the conflict
-# path above observes the equal-version refusal.
