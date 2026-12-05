@@ -76,7 +76,7 @@ load about 5. Scratch files were removed.
 ### 1. Check the byte copier's contract statically
 
 Type: Structure
-Status: planned
+Status: done
 
 Export match and copy-then-match from `open-dough-payload-bytes.mjs` with
 checked inputs and a result that names the outcome (matched, different, write
@@ -170,7 +170,7 @@ Focused proof for slices 2–4, with Bash 5 on `PATH`:
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh \
-  Distribution/tests/installation \
+  Distribution/tests/installation/*.sh Distribution/tests/installation/*.test.mjs \
   Distribution/tests/support/product-backlog-native-checks.sh \
   Distribution/tests/support/test-entry-rules-standalone.test.mjs
 ```
@@ -199,3 +199,49 @@ Slice-plan refinement was not needed: the story was resplit before planning,
 and the four slices each own one decision with its own proof. Slices 2 and 4
 each port shell and retire files; if either passes 15 active minutes, split
 it at the retirement. This review found no other slice-specific concern.
+
+## Execution
+
+Story Branch Mode, Yumi-chan, publisher `dashboard-territory.local-open-dough`.
+Execution checkout `/Users/terryyin/git/open-dough/.worktrees/verify-installation-and-update-rules-on-small-re`,
+branch `codex/verify-installation-and-update-rules-on-small-re`, integration checkout
+`/Users/terryyin/git/open-dough`, target `origin/main`. Established start
+`21c91487bfdfb889e195fe7d17a60a90ffda9977`, Take accepted on trunk and
+story branch at `2762405333404d34db58c0044a426faf25ad51df`.
+GitHub Actions `ci.yml` push observer for the story branch, coordinator
+`yumi-984`, directory `/tmp/dough-ci-501/watch-OPAgTs`, PID 74883,
+session 77484, cell g102:12. Trunk Take CI unobserved.
+
+### Original family measurement
+
+At the Take revision, in a private clean worktree on AC with Bash 5,
+one worker and a one-minute load of 6.17, the six files passed in 33.14 s.
+The runner was `caffeinate -s -i /usr/bin/time -p bash scripts/test.sh` with
+`OPEN_DOUGH_TEST_JOBS=1` and `OPEN_DOUGH_TEST_TIMES` set. File totals
+and counts (authored scenarios / loop-expanded variants, excluding setup):
+
+| Distribution/tests/installation file | Seconds | Cases |
+| --- | ---: | ---: |
+| install.sh | 4.0 | 10 / 10 |
+| install-repeat-force-public-payload.sh | 1.2 | 3 / 3 |
+| install-refuses-unsafe-topology.sh | 3.9 | 3 / 24 |
+| install-reports-real-copy-failure.sh | 1.9 | 3 / 3 |
+| update-reports-replacement-failure.sh | 5.4 | 3 / 3 |
+| install-all-tools.sh | 16.6 | 10 / 13 |
+
+Original total 32 / 56. The planned cuts replace 21 / 43 and retain 11 / 13.
+The update failure variant also observes propagation from the pinned installer
+through `apply --force`. Retain one focused check of that shell boundary while
+moving the individual copy and record failure cases to the operation.
+
+### Byte copier proof
+
+`matchPayload` and `copyThenMatchPayload` return discriminated outcomes.
+`npm run --silent typecheck:distribution` rejected a numeric root (TS2345)
+and an unknown outcome (TS2322), then passed after restoration. The independent
+refactor preserved CLI use through a symlink, including Node's
+`--preserve-symlinks-main`. Imported calls and CLI exit codes, diagnostics,
+file bytes and modes passed the retained private probe. The public comparison
+and partial-copy/record checks passed with the CI workflow check:
+
+`npm run --silent lint -- --authored && npm run --silent typecheck:distribution && bash scripts/test.sh Distribution/tests/installation/compare-payload.sh Distribution/tests/installation/install-reports-real-copy-failure.sh Distribution/tests/support/ci-lint-job.test.mjs`.
