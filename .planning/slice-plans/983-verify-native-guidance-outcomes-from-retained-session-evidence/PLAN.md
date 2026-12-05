@@ -175,7 +175,13 @@ accessors. Evidence: slice3-return.md, slice3-refactor-return.md and retained
 run records in checkout Git evidence. Commit hook exposed a Prettier-moved
 const assertion (TS2345); moved the typed facts list outside interpolation,
 formatted, and reran authored lint, direct observer cases and scoped typecheck
-with exit 0. Slice 4 must map classified stop facts
+with exit 0. Registered CI at efd87758e (run 47533881992, attempt 1) failed only
+native-stream-replay: retained builder omitted from exact shape writer map.
+Exact guard reproduced locally; registered builder as writer only, no reader
+restriction change. Authored lint, replay guard counterexamples, retained
+observer test and scoped typecheck passed. Independent refactor no changes.
+Complete failed-attempt inventory accounted for the sole failure. Evidence
+repair3-return.md and CI diagnostics in checkout Git evidence. Slice 4 must map classified stop facts
 separately from raw stream classification: retain no-resubmit launch and
 prove unique runner behavior through surviving runner checks before removal.
 
@@ -327,3 +333,5 @@ cell g141:8.
 Slice 1 accepted on execution branch: 8bd4bca20dcacdb6b123e097ee48e8d6a607a31a; observer reused.
 
 Slice 2 accepted on execution branch: 02ee072646220d81f15e547690095fab77ff2b6a; observer reused. Slice 1 CI run 47531248592 cancelled by superseding run 47532377668 (cancel-in-progress configured; new queued at 14:46:05Z, old cancelled 14:46:22Z, 10 jobs success, 2 cancelled, no failed steps). Proven supersession, not a failure.
+
+Slice 3 accepted on execution branch: efd87758e88bb0828f33543c5c3428935332f166; observer reused.
