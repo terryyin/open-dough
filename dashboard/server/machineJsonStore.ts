@@ -191,7 +191,7 @@ export async function replaceMachineJson<T>(
   change: (
     stored: T,
   ) => T | typeof leaveMachineJson | Promise<T | typeof leaveMachineJson>,
-  afterWrite?: () => Promise<void>,
+  afterWrite?: () => void | Promise<void>,
 ): Promise<void> {
   const { file } = store;
   await mkdir(path.dirname(file), { recursive: true });

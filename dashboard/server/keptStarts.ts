@@ -41,19 +41,27 @@ export async function keepIn<Start>(
 }
 
 // Replaces the start `key` keeps with `change` of it; nothing when none is
-// kept any more.
+// kept any more. `changed` runs as soon as the change is written.
 export async function changeKept<Start>(
   store: StartsStore<Start>,
   sourceId: string,
   key: string,
   change: (kept: Start) => Start,
+  changed?: () => void,
 ): Promise<void> {
-  await replaceMachineJson(store, (stored) => {
-    const kept = stored[sourceId]?.[key];
-    return kept === undefined
-      ? leaveMachineJson
-      : { ...stored, [sourceId]: { ...stored[sourceId], [key]: change(kept) } };
-  });
+  await replaceMachineJson(
+    store,
+    (stored) => {
+      const kept = stored[sourceId]?.[key];
+      return kept === undefined
+        ? leaveMachineJson
+        : {
+            ...stored,
+            [sourceId]: { ...stored[sourceId], [key]: change(kept) },
+          };
+    },
+    changed,
+  );
 }
 
 // Removes the start `key` keeps, leaving the project's others.
