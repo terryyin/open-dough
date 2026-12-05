@@ -185,7 +185,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 3. The older missing-run tests state when no parent answers
 
 Type: Structure
-Status: planned
+Status: done
 
 Weakness removed: the suite documents two opposite rules, and the
 precondition that separates them is invisible. External behavior is
@@ -215,6 +215,12 @@ Expected saving: two cases, about 2.7 s of summed case time in
 `slice3-proof-6.log` of the reviewed execution.
 
 Proof: the edited files and the survivors pass.
+
+Delivered as planned; the four edited files run 26 cases. The refactor pass
+was skipped: the change is confined to this slice's subject specs.
+`ci-command-adapter-history-coverage.test.mjs` and
+`docs/custom-ci/custom-ci.md` keep their unconditional wording, which holds
+for a custom adapter because it publishes no exclusion.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-mailbox-await.test.mjs Distribution/tests/skills/dough-execute-plan/ci-revision-coverage-missing-exact-run.test.mjs Distribution/tests/skills/dough-execute-plan/ci-revision-coverage-unregistered-parent-failure.test.mjs Distribution/tests/skills/dough-execute-plan/ci-integrated-state-unproved-basis.test.mjs Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs

@@ -1,8 +1,8 @@
 // A docs-only accepted B with no exact run, whose parent A failed or was
-// replaced (cancelled). A's run never decides B: B completes only once its
-// same-target descendant C ran green under the declared policy, while the
-// poll's discovery still holds; a failure of A registered by this execution
-// stays A's own verdict beside B's.
+// replaced (cancelled). With no published push exclusion, A's run does not
+// answer for B: B completes only once its same-target descendant C ran green
+// under the declared policy, while the poll's discovery still holds; a failure
+// of A registered by this execution stays A's own verdict beside B's.
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -101,7 +101,7 @@ async function complete(
 }
 
 for (const parent of ["failure", "cancelled"])
-  test(`docs-only B on an unregistered ${parent} parent completes from a validated descendant`, async (t) => {
+  test(`with no published push exclusion, docs-only B on an unregistered ${parent} parent completes from a validated descendant`, async (t) => {
     const { repo, a, b, c } = await unprovedBasisHistory(t);
     const { completion, own } = await complete(t, repo, b, [
       run(c, 3, "success"),
@@ -118,13 +118,7 @@ for (const parent of ["failure", "cancelled"])
     );
   });
 
-test("docs-only B on a failed unregistered parent stays without a verdict while no descendant validates it", async (t) => {
-  const { repo, a, b } = await unprovedBasisHistory(t);
-  const { completion } = await complete(t, repo, b, [run(a, 1, "failure")]);
-  assert.equal(completion.verdict, undefined);
-});
-
-test("without a declared policy, C's green leaves docs-only B on a replaced parent without a verdict", async (t) => {
+test("with no published push exclusion and no declared policy, C's green leaves docs-only B on a replaced parent without a verdict", async (t) => {
   const { repo, a, b, c } = await unprovedBasisHistory(t);
   const { completion } = await complete(
     t,
@@ -139,7 +133,7 @@ test("without a declared policy, C's green leaves docs-only B on a replaced pare
   assert.equal(completion.effectiveEvidence.revision.state, "undiscovered");
 });
 
-test("a failed discovery withdraws C's green, so B stays without a verdict", async (t) => {
+test("with no published push exclusion, a failed discovery withdraws C's green, so B stays without a verdict", async (t) => {
   const { repo, a, b, c } = await unprovedBasisHistory(t);
   const { completion } = await complete(
     t,
@@ -160,7 +154,7 @@ test("a failed discovery withdraws C's green, so B stays without a verdict", asy
   });
 });
 
-test("a separately registered failed parent keeps its own failure while B completes from the validated descendant", async (t) => {
+test("with no published push exclusion, a separately registered failed parent keeps its own failure while B completes from the validated descendant", async (t) => {
   const { repo, a, b, c } = await unprovedBasisHistory(t);
   const { completion, own } = await complete(
     t,
