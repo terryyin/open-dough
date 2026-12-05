@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Airi-chan",
+  "email": "airi-chan@example.org",
+  "identity": "SEED-464#verify-publication-from-observed-git-state",
+  "mode": "story-branch",
+  "branch": "claude/verify-publication-decisions-from-observed-git-s",
+  "host": "claude"
+}

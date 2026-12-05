@@ -54,21 +54,6 @@ snapshot_payload_mtimes() {
   done
 }
 
-assert_payload_unchanged() {
-  local target=$1 agents_state_before=$2 claude_state_before=$3
-  local mtimes_before=$4 label=$5 mtimes_after
-  if [[ $(snapshot_path_state "${target}/.agents/skills") != "${agents_state_before}" ]] \
-    || [[ $(snapshot_path_state "${target}/.claude/skills") != "${claude_state_before}" ]]; then
-    echo "FAIL: ${label}: managed payload bytes changed." >&2
-    exit 1
-  fi
-  mtimes_after=$(snapshot_payload_mtimes "${target}")
-  if [[ "${mtimes_after}" != "${mtimes_before}" ]]; then
-    echo "FAIL: ${label}: managed payload mtimes changed." >&2
-    exit 1
-  fi
-}
-
 # Entry contexts share both skill roots and native registrations, including
 # paths with spaces. Cursor covers shared .agents; default Codex installs below.
 for entry in cursor claude; do
@@ -86,66 +71,7 @@ for entry in cursor claude; do
   assert_all_roots "${target}" "$(cat "${source_dir}/VERSION")" '' "$(cd "${source_dir}" && pwd -P)"
   assert_managed_host_hooks "${target}"
   assert_no_git_commit "${target}" "${head_before}"
-
-  agents_payload_state=$(snapshot_path_state "${target}/.agents/skills")
-  claude_payload_state=$(snapshot_path_state "${target}/.claude/skills")
-  payload_mtimes=$(snapshot_payload_mtimes "${target}")
-  if [[ "${entry}" == claude ]]; then
-    rm -- "${target}/.cursor/hooks.json"
-  else
-    remove_one_cursor_managed_entry "${target}"
-  fi
-
-  # Representative missing-entry repair and Claude's missing-file repair do
-  # not rewrite the shared payload.
-  repeat_output=$(bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform "${entry}")
-  [[ "${repeat_output}" == *'already current; left unwritten.'* ]]
-  [[ "${repeat_output}" == *'hooks: registered Open Dough entries in .cursor/hooks.json.'* ]]
-  assert_payload_unchanged "${target}" "${agents_payload_state}" "${claude_payload_state}" \
-    "${payload_mtimes}" \
-    "${entry} repeat-install hook repair"
-  if [[ "${entry}" == claude ]]; then
-    [[ $(node "${source_dir}/Distribution/src/install/open-dough-register-hooks.mjs" status \
-      "${target}" "${source_dir}") == complete ]]
-    assert_cursor_managed_commands "${target}"
-  else
-    assert_managed_host_hooks "${target}"
-  fi
-  assert_no_git_commit "${target}" "${head_before}"
-
-  if [[ "${entry}" == cursor ]]; then
-    # Once repaired, another installation is a full no-op, including mtimes.
-    target_before=$(snapshot_path_state "${target}")
-    payload_mtimes=$(snapshot_payload_mtimes "${target}")
-    cursor_mtime=$(file_mtime "${target}/.cursor/hooks.json")
-    claude_mtime=$(file_mtime "${target}/.claude/settings.json")
-    final_output=$(bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform "${entry}")
-    [[ "${final_output}" == *'already current; left unwritten.'* ]]
-    [[ "${final_output}" == *'hooks: all host registrations already current; left unwritten.'* ]]
-    [[ $(snapshot_path_state "${target}") == "${target_before}" ]]
-    assert_payload_unchanged "${target}" "${agents_payload_state}" "${claude_payload_state}" \
-      "${payload_mtimes}" \
-      "${entry} final repeat-install no-op"
-    [[ $(file_mtime "${target}/.cursor/hooks.json") == "${cursor_mtime}" ]]
-    [[ $(file_mtime "${target}/.claude/settings.json") == "${claude_mtime}" ]]
-    assert_no_git_commit "${target}" "${head_before}"
-  fi
 done
-
-# Preflight malformed or unsafe settings before writes.
-malformed_target="${temporary_dir}/malformed"
-prepare_target "${malformed_target}"
-mkdir -p -- "${malformed_target}/.cursor"
-printf '%s\n' 'not-json' > "${malformed_target}/.cursor/hooks.json"
-before=$(snapshot_path_state "${malformed_target}")
-if output=$(bash "${source_dir}/install.sh" --target "${malformed_target}" --source "${source_dir}" 2>&1); then
-  echo 'FAIL: malformed hooks settings must refuse before writes.' >&2
-  exit 1
-fi
-[[ "${output}" == *'malformed-hooks-settings'* ]]
-[[ $(snapshot_path_state "${malformed_target}") == "${before}" ]]
-[[ ! -e "${malformed_target}/.agents/skills/dough-update" ]]
-[[ ! -e "${malformed_target}/.claude/skills/dough-update" ]]
 
 # Current payload roots do not bypass malformed settings preflight.
 current_malformed_target="${temporary_dir}/current-malformed"
@@ -167,43 +93,6 @@ fi
 [[ $(snapshot_payload_mtimes "${current_malformed_target}") == "${current_malformed_mtimes}" ]]
 [[ $(file_mtime "${current_malformed_target}/.cursor/hooks.json") == "${current_malformed_settings_mtime}" ]]
 
-# Current payload roots also retain the managed-registration conflict policy.
-current_conflict_target="${temporary_dir}/current-conflict"
-prepare_target "${current_conflict_target}"
-seed_empty_host_settings "${current_conflict_target}"
-bash "${source_dir}/install.sh" --target "${current_conflict_target}" \
-  --source "${source_dir}" > /dev/null
-seed_edited_managed_timeout "${current_conflict_target}"
-current_conflict_before=$(snapshot_path_state "${current_conflict_target}")
-current_conflict_mtimes=$(snapshot_payload_mtimes "${current_conflict_target}")
-current_conflict_cursor_mtime=$(file_mtime "${current_conflict_target}/.cursor/hooks.json")
-current_conflict_claude_mtime=$(file_mtime "${current_conflict_target}/.claude/settings.json")
-if output=$(bash "${source_dir}/install.sh" --target "${current_conflict_target}" \
-  --source "${source_dir}" 2>&1); then
-  echo 'FAIL: current roots must not skip conflicting hooks preflight.' >&2
-  exit 1
-fi
-[[ "${output}" == *'conflicting-managed-hooks'* ]]
-[[ $(snapshot_path_state "${current_conflict_target}") == "${current_conflict_before}" ]]
-[[ $(snapshot_payload_mtimes "${current_conflict_target}") == "${current_conflict_mtimes}" ]]
-[[ $(file_mtime "${current_conflict_target}/.cursor/hooks.json") == "${current_conflict_cursor_mtime}" ]]
-[[ $(file_mtime "${current_conflict_target}/.claude/settings.json") == "${current_conflict_claude_mtime}" ]]
-
-unsafe_target="${temporary_dir}/unsafe"
-prepare_target "${unsafe_target}"
-outside="${temporary_dir}/unsafe-outside"
-mkdir -p -- "${outside}" "${unsafe_target}/.cursor" "${unsafe_target}/.claude"
-printf '%s\n' '{"hooks":{}}' > "${outside}/hooks.json"
-ln -s -- "${outside}/hooks.json" "${unsafe_target}/.cursor/hooks.json"
-printf '%s\n' '{"hooks":{},"sentinel":"keep Claude settings"}' > "${unsafe_target}/.claude/settings.json"
-before=$(snapshot_path_state "${unsafe_target}")
-if output=$(bash "${source_dir}/install.sh" --target "${unsafe_target}" --source "${source_dir}" 2>&1); then
-  echo 'FAIL: unsafe hooks destination must refuse before writes.' >&2
-  exit 1
-fi
-[[ "${output}" == *'unsafe-hooks-destination'* ]]
-[[ $(snapshot_path_state "${unsafe_target}") == "${before}" ]]
-[[ ! -e "${unsafe_target}/.agents/skills/dough-update" ]]
 # A no-URL update from one old root restores missing shared integrations.
 fixture="${temporary_dir}/fixture.git"
 # The shared "latest" release source in Distribution/tests/support/release-sources.mjs.

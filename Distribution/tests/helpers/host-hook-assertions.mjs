@@ -42,22 +42,6 @@ function unrelated(target) {
   );
 }
 
-// Deliberately weaker: absent settings-file repair has no unrelated sentinel.
-function cursorCommands(target, root) {
-  const cursor = readSettings(target, "cursor");
-  const { cursor: cursorFragment, cursorGuard } = readFragments(root);
-  for (const fragment of [cursorFragment, cursorGuard].filter(Boolean)) {
-    for (const [event, entries] of Object.entries(fragment.hooks)) {
-      assert.ok(
-        cursor.hooks?.[event]?.some(
-          (entry) => entry.command === entries[0].command,
-        ),
-        `Cursor managed command missing for ${event}`,
-      );
-    }
-  }
-}
-
 function managed(target, root) {
   const fragments = readFragments(root);
   for (const [host, label] of [
@@ -67,18 +51,10 @@ function managed(target, root) {
   ]) {
     const settings = readSettings(target, host);
     assert.equal(settings.sentinel, `keep ${label} settings`);
-    const expectedHooks =
-      host === "codex"
-        ? (fragments.codexGuard?.hooks ?? {})
-        : host === "cursor"
-          ? {
-              ...fragments.cursor.hooks,
-              ...(fragments.cursorGuard?.hooks ?? {}),
-            }
-          : {
-              ...fragments.claude.hooks,
-              ...(fragments.claudeGuard?.hooks ?? {}),
-            };
+    const expectedHooks = Object.assign(
+      {},
+      ...fragments[host].map((fragment) => fragment?.hooks ?? {}),
+    );
     for (const [event, entries] of Object.entries(expectedHooks)) {
       assert.ok(
         Array.isArray(settings.hooks?.[event]),
@@ -107,6 +83,6 @@ function managed(target, root) {
   }
 }
 
-const assertions = { unrelated, cursorCommands, managed };
+const assertions = { unrelated, managed };
 const [operation, ...args] = process.argv.slice(2);
 assertions[operation](...args);

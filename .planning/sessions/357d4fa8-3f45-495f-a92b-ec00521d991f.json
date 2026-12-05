@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "357d4fa8-3f45-495f-a92b-ec00521d991f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T13:59:17.313Z",
+  "story": "SEED-464#verify-host-hook-registration-at-its-owner",
+  "ranges": [
+    {
+      "base": "e1f33da0369689e0e0d337602f5dbf28d375e986",
+      "candidate": "f8baf50e24601f2089e3c25375c5e981807e26b2"
+    },
+    {
+      "base": "f8baf50e24601f2089e3c25375c5e981807e26b2",
+      "candidate": "d7f6374e8d9458b867866052f7c777a684b603e6"
+    },
+    {
+      "base": "d7f6374e8d9458b867866052f7c777a684b603e6",
+      "candidate": "475a92943c68978cf9949b042454306aa4c4916b"
+    },
+    {
+      "base": "475a92943c68978cf9949b042454306aa4c4916b",
+      "candidate": "038085546169ff3d0430e65b2798bb8da3186639"
+    },
+    {
+      "base": "038085546169ff3d0430e65b2798bb8da3186639",
+      "candidate": "f2d0c52c0abc2d1af33b79905845ffa207ff158e"
+    }
+  ]
+}
