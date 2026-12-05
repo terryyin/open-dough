@@ -114,4 +114,10 @@ Separate zero-matching-case controls (only a synthetic file event) took
 102 ms for action, 64 ms for destination and 61 ms for certification. These
 wall times include Node startup, imports, registration, reporter and shutdown.
 The historically comparable hosted sums were 63.4 s and 79.8 s including the
-update owner. Hosted candidate artifacts are pending publication.
+update owner. [Hosted push CI on the implementation](https://github.com/terryyin/open-dough/actions/runs/47520728661)
+passed at `e7643fba2`. The retained file times were 17.4 s for install-all-tools,
+1.0 s for install, 0.4 s for destination, 0.3 s for action and 0.2 s for
+certification. The family sum fell from 63.4 s to 19.3 s (69.6%). Including
+update-force-restores-latest (14.3 s), the sum fell from 79.8 s to 33.6 s
+(57.9%). These are summed hosted file times; the local figures above are
+serial elapsed measurements.
