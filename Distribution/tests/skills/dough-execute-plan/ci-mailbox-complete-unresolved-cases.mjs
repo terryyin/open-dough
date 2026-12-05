@@ -9,7 +9,6 @@ import {
   readRevisionCoverage,
   registerPushedRevision,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
-import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import {
@@ -103,36 +102,6 @@ for (const [exiting, command] of [
     );
   });
 }
-
-test("await-revision remains read-only while complete-revision owns shutdown", async (t) => {
-  const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
-  releaseRun(fixture.directory, { conclusion: "success" });
-  await awaitWorkerState(
-    fixture.mailbox,
-    () => readRevisionCoverage(fixture.mailbox)[0]?.state === "success",
-    "success coverage",
-  );
-  const awaited = parseReceipt(
-    (
-      await exec(
-        process.execPath,
-        [launcher, "await-revision", fixture.mailbox, sha],
-        { env: fixture.env },
-      )
-    ).stdout,
-  );
-  assert.equal(awaited.verdict, "success");
-  assert.equal(awaited.shutdown, undefined);
-  assert.equal(existsSync(join(fixture.mailbox, "result.json")), false);
-  assertWorkerAlive(fixture);
-
-  const completed = await awaitRevision(fixture.mailbox, sha, {
-    storage: fixture.env.DOUGH_CI_MAILBOX_ROOT,
-  });
-  assert.equal(completed.verdict, "success");
-  assert.equal(existsSync(join(fixture.mailbox, "result.json")), false);
-});
 
 test("unreadable and unavailable outcomes stay unresolved and still shut down", async (t) => {
   await t.test("evidence_unreadable", async (t) => {

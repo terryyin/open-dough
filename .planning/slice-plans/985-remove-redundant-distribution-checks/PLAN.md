@@ -73,7 +73,7 @@ The candidates' line numbers refer to `9a9cee0b5`. Paths are under
 ### 1. One owner for mailbox completion and await rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Test-suite weakness: completion and await rules proven twice over real observer
 workers. Candidates:
@@ -242,7 +242,32 @@ Proof: the method's records, then
 
 ## Learnings
 
-None yet.
+- Pick a fault the candidate itself detects before judging its survivor. A
+  fault every case survives hit dead code and settles nothing.
+- `scripts/test.sh` prints nothing on success. Take case counts from
+  `OPEN_DOUGH_TEST_CASE_OUTCOMES` and wall time from the slice clock's
+  `run.json`.
+- The runner's four parallel slots bound a family's wall time, so case removals
+  spread across files move it little.
+
+### Removal list
+
+Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
+`Distribution/src/skills/dough-execute-plan/scripts/`.
+
+| Slice | Candidate | Decision | Survivor | Rule | Fault |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `ci-mailbox-complete-success-cases.mjs` "preserves exact evidence without changing verdicts" | Merged: `effectiveEvidence` and `revision.state` assertions into `:24` | `complete-success-cases.mjs:24` | exact success completes with confirmed shutdown | `ci-mailbox-complete.mjs:132` `"confirmed"` literal |
+| 1 | `ci-mailbox-complete-unresolved-cases.mjs` "await-revision remains read-only…" | Removed | `ci-mailbox-await-exact-cases.mjs:23` | await-revision never shuts down | `ci-mailbox-cli.mjs:80` await routed to complete |
+| 1 | `ci-mailbox-complete-retain-cases.mjs:50` failure retains observer | Kept: survivor `:107` stayed green, its unread failure event retains the observer by a second path | — | failure verdict retains the observer | `ci-mailbox-complete.mjs:182` `"failure"` literal |
+| 1 | `ci-mailbox-complete-retain-cases.mjs` "wait_cancelled retains the observer…" | Merged: no `result.json`, unchanged delivery progress and events into every budget signal | `ci-mailbox-completion-budget.test.mjs:25` | wait cancellation retains the observer | `ci-mailbox-complete.mjs:183` `"wait_cancelled"` literal |
+| 1 | `ci-mailbox-await-exception-cases.mjs` "wait cancellation" subtest | Merged: its absent-`stop` assertion into the budget signal cases | `completion-budget.test.mjs:25` SIGINT and SIGTERM | the CLI wait cancels on a signal | `ci-mailbox-await.mjs:204` SIGTERM → SIGUSR2 |
+| 1 | `ci-mailbox-pending-completion.test.mjs` `running`, `retrying` | Removed | its `queued` variant and `ci-queue-coverage.test.mjs:23` | adapter accepts queue progress | `ci-command-adapter.mjs:104` accepts only `queued` |
+| 1 | `ci-mailbox-completion-budget.test.mjs:96` `withdrawn`, `unsupported`, `foreign` | Kept: none of them failed under queue-withdrawal faults, so `ci-queue-coverage.test.mjs:127` does not own their rule | — | withdrawn queue facts make no pending handoff | `ci-mailbox-revision-coverage.mjs:125` keeps the old queue |
+
+Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
+103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
+at load 2.9–4.3 after (mean −0.55 s, within noise).
 
 ## Concern evidence
 
