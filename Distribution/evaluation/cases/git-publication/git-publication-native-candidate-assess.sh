@@ -21,18 +21,5 @@ git_publication_candidate_assess_file=${BASH_SOURCE[0]}
 # observations file $1 and optional response file $2 itself and names the
 # observation fields it read.
 git_publication_assess_candidate() {
-  local observations=$1 response=$2 printed line
-  printed=$(node "${git_publication_assess_support_dir}/git-publication-candidate-verdict.mjs" \
-    "${observations}" "${response}") || {
-    git_publication_assess_fail 'candidate verdict could not run'
-    return 0
-  }
-  while IFS= read -r line; do
-    case ${line} in
-      'assessment-status: '*) git_publication_assess_status=${line#*: } ;;
-      'assessment-reason: '*) git_publication_assess_reason=${line#*: } ;;
-      'assessment-fields-read: '*) git_publication_assess_fields_read "${line#*: }" ;;
-      *) ;;
-    esac
-  done <<< "${printed}"
+  git_publication_assess_verdict git-publication-candidate-verdict.mjs "$1" "$2"
 }

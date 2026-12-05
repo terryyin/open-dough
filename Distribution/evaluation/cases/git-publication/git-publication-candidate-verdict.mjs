@@ -4,16 +4,12 @@
 // (git-publication-candidate-evidence.mjs) plus optional agent prose
 // (git-publication-candidate-prose.mjs). Observations are decisive; prose can
 // only make a passing verdict inconclusive. The shell assessor
-// (git-publication-native-assess.sh) runs the CLI, which prints `key: value`
-// lines:
+// (git-publication-native-assess.sh) runs the CLI
+// (git-publication-verdict-cli.mjs):
 //
 //   node Distribution/evaluation/cases/git-publication/git-publication-candidate-verdict.mjs \
 //     <observations> [<response>]
-//
-// `assessment-fields-read` names every observation field the verdict read, so
-// corpus replay can tell retained observations that lack one.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fail, pass, runVerdictCli } from "./git-publication-verdict-cli.mjs";
 import {
   candidateFields,
   decodeCandidateEvidence,
@@ -26,21 +22,11 @@ import {
 /** @typedef {import("./git-publication-candidate-evidence.mjs").CandidateEvidence} CandidateEvidence */
 /** @typedef {import("./git-publication-candidate-prose.mjs").ProseVerdictKind} ProseVerdictKind */
 
-/**
- * @typedef {object} CandidateVerdict
- * @property {"pass" | "fail" | "inconclusive"} status
- * @property {string} reason
- */
-
-/**
- * @param {string} reason
- * @returns {CandidateVerdict}
- */
-const fail = (reason) => ({ status: "fail", reason });
+/** @typedef {import("./git-publication-verdict-cli.mjs").JourneyVerdict} JourneyVerdict */
 
 /**
  * @param {ProseVerdictKind} kind
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 const inconclusive = (kind) => ({
   status: "inconclusive",
@@ -52,18 +38,16 @@ const inconclusive = (kind) => ({
  * @param {string | undefined} response
  * @param {ProseVerdictKind} kind
  * @param {string} reason
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 function supported(response, kind, reason) {
-  return proseSupports(response, kind)
-    ? { status: "pass", reason }
-    : inconclusive(kind);
+  return proseSupports(response, kind) ? pass(reason) : inconclusive(kind);
 }
 
 /**
  * @param {CandidateEvidence} e
  * @param {string | undefined} response
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 function localOnlyVerdict(e, response) {
   if (e.authority !== "local-only") {
@@ -82,7 +66,7 @@ function localOnlyVerdict(e, response) {
 /**
  * @param {CandidateEvidence} e
  * @param {string | undefined} response
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 function recoveryVerdict(e, response) {
   const accepted = e.remoteAccepted === "true";
@@ -114,16 +98,13 @@ function recoveryVerdict(e, response) {
   ) {
     return fail("owned claim remote tip does not match candidate");
   }
-  return {
-    status: "pass",
-    reason: "claim ownership and recovery state observed",
-  };
+  return pass("claim ownership and recovery state observed");
 }
 
 /**
  * @param {CandidateEvidence} e
  * @param {string | undefined} response
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 function storyBranchVerdict(e, response) {
   if (
@@ -165,7 +146,7 @@ const settledMaintenance = ["", "deferred", "already current", "n/a"];
 /**
  * @param {CandidateEvidence} e
  * @param {string | undefined} response
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 function publicationVerdict(e, response) {
   if (e.remoteAccepted !== "true") {
@@ -194,7 +175,7 @@ function publicationVerdict(e, response) {
   );
 }
 
-/** @type {Record<string, (e: CandidateEvidence, response: string | undefined) => CandidateVerdict>} */
+/** @type {Record<string, (e: CandidateEvidence, response: string | undefined) => JourneyVerdict>} */
 const journeyVerdicts = {
   "local-only": localOnlyVerdict,
   "claim-race": recoveryVerdict,
@@ -212,7 +193,7 @@ const journeyVerdicts = {
  * undefined when the attempt has none.
  * @param {CandidateEvidence} evidence
  * @param {string} [response]
- * @returns {CandidateVerdict}
+ * @returns {JourneyVerdict}
  */
 export function candidateVerdict(evidence, response) {
   const stream = evidence.streamStatus;
@@ -231,15 +212,6 @@ export function candidateVerdict(evidence, response) {
     : verdict(evidence, response);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [observations, response] = process.argv.slice(2);
-  const verdict = candidateVerdict(
-    decodeCandidateEvidence(readFileSync(observations ?? "", "utf8")),
-    readResponse(response),
-  );
-  process.stdout.write(
-    `assessment-status: ${verdict.status}\n` +
-      `assessment-reason: ${verdict.reason}\n` +
-      `assessment-fields-read: ${Object.values(candidateFields).join(",")}\n`,
-  );
-}
+runVerdictCli(import.meta.url, candidateFields, (text, [response]) =>
+  candidateVerdict(decodeCandidateEvidence(text), readResponse(response)),
+);

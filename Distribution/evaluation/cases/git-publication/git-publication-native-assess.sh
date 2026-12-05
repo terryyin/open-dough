@@ -37,6 +37,25 @@ git_publication_assess_fail() {
   git_publication_assess_reason=$1
 }
 
+# Runs checked verdict CLI $1 (a module beside this file) with arguments $2...
+# and adopts the status, reason and observation fields read that it prints.
+git_publication_assess_verdict() {
+  local module=$1 printed line
+  shift
+  printed=$(node "${git_publication_assess_support_dir}/${module}" "$@") || {
+    git_publication_assess_fail "${module%.mjs} could not run"
+    return 0
+  }
+  while IFS= read -r line; do
+    case ${line} in
+      'assessment-status: '*) git_publication_assess_status=${line#*: } ;;
+      'assessment-reason: '*) git_publication_assess_reason=${line#*: } ;;
+      'assessment-fields-read: '*) git_publication_assess_fields_read "${line#*: }" ;;
+      *) ;;
+    esac
+  done <<< "${printed}"
+}
+
 # shellcheck source=Distribution/evaluation/cases/git-publication/git-publication-native-startup-assess.sh
 # shellcheck disable=SC1091
 source "${git_publication_assess_support_dir}/git-publication-native-startup-assess.sh"
@@ -64,9 +83,9 @@ git_publication_assess() {
 
   journey=$(git_publication_assess_field "${obs}" journey)
   case ${journey} in
-    startup-owned-context | preparation-land) git_publication_assess_owned_context "${obs}" "${journey}" ;;
-    startup-*) git_publication_assess_startup "${obs}" "${journey}" ;;
-    land-default-checkout) git_publication_assess_land_default "${obs}" ;;
+    startup-owned-context | preparation-land) git_publication_assess_owned_context "${observations}" "${journey}" ;;
+    startup-*) git_publication_assess_startup "${observations}" "${journey}" ;;
+    land-default-checkout) git_publication_assess_land_default "${observations}" ;;
     admission-*) git_publication_assess_admission "${obs}" "${journey}" ;;
     one-shot-escalation) git_publication_assess_one_shot_escalation "${obs}" ;;
     one-shot-review) git_publication_assess_one_shot_review "${obs}" ;;

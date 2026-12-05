@@ -11,6 +11,13 @@
     "tests/native-guidance-checks/native-comparison-baseline-acquisition.test.mjs",
     "tests/native-guidance-checks/native-comparison-baseline-judgement.test.mjs",
     "cases/git-publication/git-publication-candidate-verdict.mjs",
-    "tests/git-publication/git-publication-candidate-verdict.test.mjs"
+    "tests/git-publication/git-publication-candidate-verdict.test.mjs",
+    "cases/git-publication/git-publication-startup-verdict.mjs",
+    "tests/git-publication/git-publication-startup-verdict.test.mjs",
+    "cases/git-publication/git-publication-owned-startup-verdict.mjs",
+    "tests/git-publication/git-publication-owned-startup-verdict.test.mjs",
+    "cases/git-publication/git-publication-land-default-verdict.mjs",
+    "cases/git-publication/git-publication-preparation-land-verdict.mjs",
+    "tests/git-publication/git-publication-landing-verdict.test.mjs"
   ]
 }

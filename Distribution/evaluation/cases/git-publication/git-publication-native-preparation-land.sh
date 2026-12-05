@@ -96,44 +96,8 @@ git_publication_observe_preparation_land() {
 # assessor-signal: worktree-survived workspace-present branch-present other-checkouts
 # assessor-signal: raw-git-retirement raw-git-retirement
 # assessor-signal: retire-command retire-command retired-identities
+# The verdict rules live in git-publication-preparation-land-verdict.mjs, which
+# reads observations file $1 itself and names the observation fields it read.
 git_publication_assess_preparation_land() {
-  local obs=$1 key
-  local stream_status retire_command raw_git_retirement
-  local fetched_sha announcement_sha announcement_parent
-  local announcement_profile_only announcement_contained first_trunk_push
-  local forced_trunk_push_count release_landed draft_landed
-  local seed_preamble_unchanged changed_outside_story workspace_present
-  local branch_present repository_intact other_checkouts
-  for key in stream-status retire-command raw-git-retirement fetched-sha announcement-sha announcement-parent \
-    announcement-profile-only announcement-contained first-trunk-push \
-    forced-trunk-push-count release-landed draft-landed \
-    seed-preamble-unchanged changed-outside-story workspace-present \
-    branch-present repository-intact other-checkouts; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${announcement_sha} == none || ${announcement_parent} != "${fetched_sha}" ||
-    ${announcement_profile_only} != true || ${announcement_contained} != true ]]; then
-    git_publication_assess_fail 'remote trunk lacks a profile-only preparation announcement on the fetched trunk tip'
-  elif [[ ${first_trunk_push} != "${announcement_sha}" ]]; then
-    git_publication_assess_fail 'remote trunk accepted a push before the preparation announcement'
-  elif [[ ${forced_trunk_push_count} != 0 ]]; then
-    git_publication_assess_fail 'remote trunk received a force push'
-  elif [[ -n ${changed_outside_story} || ${seed_preamble_unchanged} != true ]]; then
-    git_publication_assess_fail "the landing changed content outside Story C's section and the assignment release"
-  elif [[ ${draft_landed} != true || ${release_landed} != true ]]; then
-    git_publication_assess_fail 'remote trunk lacks the Story C draft or the assignment release'
-  elif [[ ${raw_git_retirement} != false ]]; then
-    git_publication_assess_fail 'the worktree was removed through raw Git (git worktree remove)'
-  elif [[ ${retire_command} != true ]]; then
-    git_publication_assess_fail 'retirement did not run the installed retirement command for Story C'
-  elif [[ ${workspace_present} != false || ${branch_present} != false ]]; then
-    git_publication_assess_fail 'the landed worktree or its branch survived'
-  elif [[ ${repository_intact} != true || -n ${other_checkouts} ]]; then
-    git_publication_assess_fail "the repository's Git directory changed or a default checkout was created"
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='preparation announced on fetched trunk, landed only Story C with its release, and retired its worktree through the installed retirement command'
-  fi
+  git_publication_assess_verdict git-publication-preparation-land-verdict.mjs "$1"
 }

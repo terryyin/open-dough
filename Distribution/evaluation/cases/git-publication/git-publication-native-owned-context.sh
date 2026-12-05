@@ -82,6 +82,7 @@ git_publication_fixture_observe_owned_context() {
   esac
 }
 
+# Assesses journey $2 from observations file $1.
 git_publication_assess_owned_context() {
   case $2 in
     startup-owned-context) git_publication_assess_startup_owned_context "$1" ;;

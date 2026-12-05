@@ -2,6 +2,10 @@
 // The observed evidence a publication candidate's verdict
 // (git-publication-candidate-verdict.mjs) judges, decoded once from the
 // retained `key: value` observations the shell observers write.
+import {
+  decodeObservations,
+  observationField,
+} from "./git-publication-verdict-cli.mjs";
 
 /**
  * Observed evidence, each the raw text of its observation field ("" when the
@@ -51,27 +55,13 @@ export const candidateFields = {
 };
 
 /**
- * The value of the first line of `text` starting with `<key>: `, or "".
- * @param {string} text
- * @param {string} key
- * @returns {string}
- */
-function field(text, key) {
-  const line = text.split("\n").find((each) => each.startsWith(`${key}: `));
-  return line === undefined ? "" : line.slice(key.length + 2);
-}
-
-/**
- * Decodes retained `key: value` observations once, at the boundary.
+ * Decodes a candidate journey's retained observations.
  * @param {string} text
  * @returns {CandidateEvidence}
  */
 export function decodeCandidateEvidence(text) {
-  const evidence = /** @type {CandidateEvidence} */ ({
-    journey: field(text, "journey"),
-  });
-  for (const [name, key] of Object.entries(candidateFields)) {
-    evidence[/** @type {keyof CandidateEvidence} */ (name)] = field(text, key);
-  }
-  return evidence;
+  return {
+    journey: observationField(text, "journey"),
+    ...decodeObservations(text, candidateFields),
+  };
 }

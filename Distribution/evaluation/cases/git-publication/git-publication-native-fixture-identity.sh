@@ -43,7 +43,9 @@ git_publication_fixture_family_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-native-owned-context.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-owned-context-fixture.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-startup-owned-context.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-owned-startup-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-preparation-land.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-preparation-land-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-push-log-observe.mjs \
         Distribution/evaluation/src/native-harness-observation.sh \
         Distribution/evaluation/src/native-harness-login-shell.sh \
