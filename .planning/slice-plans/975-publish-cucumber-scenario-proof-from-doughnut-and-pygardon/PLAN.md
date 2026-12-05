@@ -208,7 +208,7 @@ two other scenarios.
 
 ### 5. Publish Pygardon's scenario outcomes and times
 Type: Behavior
-Status: planned
+Status: done
 
 Refresh Pygardon's whole installation with ordinary `dough-update`. Sync the
 collector and its complete runtime module set in `infrastructure/ci/` to
@@ -243,21 +243,36 @@ and confirm the reported case has figures while a scenario excluded by
 and response byte size.
 
 Execution evidence: The ordinary updater refused without writes because both
-Pygardon roots record `0.3.118`, while `v0.3.121` requires at least the previous
-release, `0.3.120`. Both roots were separately compared to the verified
-`v0.3.118` payload and matched. No forced installation has been authorized.
+Pygardon roots recorded `0.3.118` and `v0.3.121` requires at least
+`0.3.120`. Both roots matched the released `v0.3.118` payload byte for
+byte. The developer approved the forced update for Pygardon. The pinned
+`v0.3.121` updater refreshed both roots, which then matched the released
+payload. The installation was committed separately at `bcdaf5772`.
 
-The producer is retained locally at
-`004b90caf5482baa3cb981aa22b21ca904f46359` on
-`codex/seed-463-pygardon-scenario-proof` in
-`/Users/terryyin/git/pygardon/.worktrees/seed-463-pygardon-scenario-proof`.
-All nine collector modules match `v0.3.121`. Five Python and eleven Node
-checks passed, as did the scripts typecheck and commit hook. The actual
-Cucumber formatter labeled selected cases with source lines and respected
-the tag filter. The emitter retained the completed line and timing from an
-interrupted run. The adapter emitted exact-attempt v2 evidence and continued
-to read retained v1 summaries. Installation, publication, and live attempt
-and Intent verification remain required.
+Producer `004b90caf5482baa3cb981aa22b21ca904f46359` synced all nine
+collector modules with `v0.3.121`. Five Python and eleven Node checks
+passed. They verified selected case lines and tag filtering, retained line
+evidence after interruption, exact-attempt schema-v2 proof and retained
+schema-v1 reads.
+
+Hosted attempt `8783e766-271b-4c32-8108-6a12d5428d85` exposed four Python
+tests that expected the old observer to report `not_required` for revisions
+without an exact attempt. Repair `94e32a158` aligned the tests with the
+installed exact-attempt contract while retaining their service path exclusion
+and basis assertions. It also verified completion with a later validated
+trunk revision. The focused repair checks passed (27 Python and 20 Node), as
+did Ruff, Biome and the scripts typecheck.
+
+Hosted attempt `76e27f34-1047-488b-9a0e-0efd957b4ca9` passed on `main`
+at `94e32a1588e0694b6cb477e0e8a5a098ec3d0fc5`. The read-only adapter
+returned the complete schema-v2 summary for that exact attempt and revision
+in 215,472 bytes including the envelope. The Cucumber breakdown reported one
+passing case on line 4 of
+`e2e_test/features/media/video_clip_local_file_load.feature` at 45.426108 ms.
+Vitest, Node and pytest reported file figures. The mounted production Intent
+page in Chromium read the exact hosted summary and matching feature source.
+It showed “1 passed test case” and “45 ms” for the reported scenario and
+“Not reported by this CI result” for all four `@codec-gap` scenarios.
 
 ## Proof ownership
 
