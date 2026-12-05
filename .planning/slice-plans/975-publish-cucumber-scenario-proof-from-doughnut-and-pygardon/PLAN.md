@@ -242,6 +242,23 @@ and confirm the reported case has figures while a scenario excluded by
 `@codec-gap` says “Not reported by this CI result.” Record the attempt ID
 and response byte size.
 
+Execution evidence: The ordinary updater refused without writes because both
+Pygardon roots record `0.3.118`, while `v0.3.121` requires at least the previous
+release, `0.3.120`. Both roots were separately compared to the verified
+`v0.3.118` payload and matched. No forced installation has been authorized.
+
+The producer is retained locally at
+`004b90caf5482baa3cb981aa22b21ca904f46359` on
+`codex/seed-463-pygardon-scenario-proof` in
+`/Users/terryyin/git/pygardon/.worktrees/seed-463-pygardon-scenario-proof`.
+All nine collector modules match `v0.3.121`. Five Python and eleven Node
+checks passed, as did the scripts typecheck and commit hook. The actual
+Cucumber formatter labeled selected cases with source lines and respected
+the tag filter. The emitter retained the completed line and timing from an
+interrupted run. The adapter emitted exact-attempt v2 evidence and continued
+to read retained v1 summaries. Installation, publication, and live attempt
+and Intent verification remain required.
+
 ## Proof ownership
 
 | Final promise | Slice and observation |
