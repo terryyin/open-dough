@@ -152,30 +152,6 @@ test("a failed answer settles the request and is told once, naming the owner it 
   });
 });
 
-test("a directed rate limit holds back the next request unasked, for the wait left", async (t) => {
-  const gh = syntheticGh(t);
-  const { github, failed } = requests();
-  const limited = await github.request(
-    ["api", "repos/o/limited-as-directed"],
-    never(),
-  );
-  assert.deepEqual(limited.failure, {
-    kind: "rate-limited",
-    status: 429,
-    waitSeconds: 40,
-  });
-  const held = await github.request(["api", "repos/o/r"], never());
-  assert.equal(held.status, undefined);
-  assert.equal(held.failure.kind, "held-back");
-  assert.ok(held.failure.waitSeconds > 38 && held.failure.waitSeconds <= 40);
-  assert.deepEqual(gh.calls(), ["api --include repos/o/limited-as-directed"]);
-  // Only the call GitHub refused is a failed call; a held-back one is not.
-  assert.deepEqual(
-    failed.map(({ cause }) => cause),
-    ["rate-limited"],
-  );
-});
-
 test("a rate limit that directs no wait is given this process's own backoff", async (t) => {
   syntheticGh(t);
   const { github } = requests({ backoffBaseMs: 7_000 });

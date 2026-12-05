@@ -164,7 +164,7 @@ and the named `md-*` survivors.
 ### 6. One owner for GitHub request sharing rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Candidates:
 
@@ -301,6 +301,10 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 5 | `execution-increment-fresh-recovery.test.mjs:79` | Removed | `md-resume.test.mjs:51` | a lost acceptance resumes as published | `publication-resume.mjs:94` already-published `false` |
 | 5 | `execution-increment-fresh-publication.test.mjs:60` | Removed | `execution-increment-fresh-commit.test.mjs:87` | a failed commit names its operation | `execution-increment-preparation.mjs:196` |
 | 5 | `execution-increment-fresh-commit.test.mjs:50` | Merged: staged-index and operations-log assertions into `:87` (failed after the merge) | `execution-increment-fresh-commit.test.mjs:87` | preparation stages before commit | index reset after `execution-increment-preparation.mjs:212` |
+| 6 | `github-request-owner-replacement.test.mjs:118` | Removed | `github-request-kept-admissions.test.mjs:85`, `owner-replacement:89` | a replacement owner resumes kept admissions | `github-request-admission.mjs:58` kept `resuming` false |
+| 6 | `github-request-login.test.mjs:42` and `:68` | Removed; two logins getting two owners stays in `login:18` and `login:120` | `github-request-login.test.mjs:18` (and `:120` for `:42`) | each login has its own owner endpoint | `github-request-owner-endpoint.mjs:142` empty login token |
+| 6 | `github-requests.test.mjs:155` | Removed; `owner:122` makes every assertion it made | `github-request-owner.test.mjs:122` | a limited login holds requests back | `github-request-admission.mjs:82` held-back condition false |
+| 6 | `github-request-login.test.mjs:151` | Removed | `github-request-core-cooldown.test.mjs:144` (`kept-admissions:59` stayed green) | the request resource selects its cooldown | `github-request-calls.mjs:44` resource always `"core"` |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -321,6 +325,9 @@ Slice 5 family (`execution-increment-fresh*`, `execution-increment-publication*`
 and the named `md-*` survivors): 116 → 107 cases. Interleaved base/after pairs
 at load 4.7–7.2: 22.34/23.56, 21.15/29.96 and 26.42/19.32 s, so no wall-time
 change shows above the noise.
+
+Slice 6 family (`github-request*.test.mjs`): 76 → 71 cases; 11.41/11.16/11.17 s
+at load 3.3–3.9 before, 10.66 (with lint)/10.02/10.01 s at load 2.5–3.0 after.
 
 ## Concern evidence
 
