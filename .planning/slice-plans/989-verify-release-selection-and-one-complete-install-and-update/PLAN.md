@@ -390,3 +390,17 @@ gate to this branch's push. Stop after one hosted attempt, classify
 paired upgrades/prepare/renderer evidence, remove capture before landing.
 A passing run is not a repair. Prior reviewed capture is kept verbatim
 except branch gate; no durable product refactoring in this probe.
+
+Hosted capture accepted at 9da212865ca7ff2c5a1e6fa18c95391fe9141634,
+run 47532027610 attempt 1. Frontend job passed; capture artifact retained
+3,467 records / 724,029 bytes, all 383 paired handshakes 101, all 377
+tester identities acknowledged and prepared successfully, all 23 resets
+after prepare. One unnamed spec path, identity still matched. No timeout
+or capture error; 0/1 hosted matching recurrence. Full workflow remained
+pending after await timeout (all Distribution jobs, frontend, backend,
+lint/types and four E2E shards passed). No cause confirmation or waiver.
+Cleanup restores four diagnostic paths byte-identically to the pre-capture
+base ec53968a; guarded exact chart-marks case passed after removal.
+Three authorized diagnosis rounds exhausted; await a maintainer decision
+on the unresolved CI failure (targeted patch from local reproduction,
+additional diagnosis authority, or an explicit scoped exception).
