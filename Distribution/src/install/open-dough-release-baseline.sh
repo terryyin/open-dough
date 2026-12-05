@@ -37,37 +37,14 @@ recorded_baseline_unchanged() {
 # Read every existing root before fetching any recorded baseline.
 release_baseline_candidates() {
   local target=$1 url=$2 latest_version=$3 previous_version=$4
-  local minimum_version=${previous_version:-"${latest_version}"}
-  local current_platform current_dest installed
+  local current_platform current_dest
+  local -a native_roots=()
 
   while IFS=$'\t' read -r current_platform current_dest; do
-    if [[ ! -d "${current_dest}" ]]; then
-      continue
-    fi
-    if [[ $(read_source_record "${current_dest}/SOURCE" 2> /dev/null || true) != "${url}" ]]; then
-      echo "${current_platform}: SOURCE conflicts with the shared installation; ordinary update refuses without writes." >&2
-      return 1
-    fi
-    installed=$(read_record "${current_dest}/VERSION") || {
-      echo "${current_platform}: missing or malformed VERSION; ordinary all-tool update refuses without writes." >&2
-      return 1
-    }
-    if [[ -z "${installed}" ]]; then
-      echo "Missing installed version record: ${current_dest}/VERSION" >&2
-      echo "${current_platform}: missing or malformed VERSION; ordinary all-tool update refuses without writes." >&2
-      return 1
-    fi
-    if [[ $(compare_versions "${installed}" "${latest_version}") == newer ]]; then
-      echo "${current_platform}: installed ${installed} is newer than source ${latest_version}; ordinary all-tool update refuses without a downgrade." >&2
-      return 1
-    fi
-    if [[ $(compare_versions "${installed}" "${minimum_version}") == older ]]; then
-      echo "${current_platform}: installed ${installed} is older than the supported update baseline (previous ${previous_version:-none}, latest ${latest_version}). Use --force to explicitly reinstall latest." >&2
-      return 1
-    fi
-    # The last read field preserves tabs inside the destination path.
-    printf '%s\t%s\t%s\n' "${current_platform}" "${installed}" "${current_dest}"
+    native_roots+=("${current_platform}" "${current_dest}")
   done < <(all_destinations_for "${target}")
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-update-decision-cli.mjs" records \
+    "${url}" "${latest_version}" "${previous_version}" "${native_roots[@]}"
 }
 
 # A fetched latest checkout is clean and can serve as its recorded baseline.

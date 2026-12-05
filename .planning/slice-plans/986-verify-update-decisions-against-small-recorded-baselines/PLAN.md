@@ -85,7 +85,7 @@ request model, builder and scoped check, and adjust names here to match them.
 ### 1. Refuse an unverifiable record before any baseline is requested
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given two roots and the source's URL, latest and previous versions, the first
 phase refuses a missing or malformed `SOURCE` or `VERSION`, a `SOURCE` that
@@ -102,6 +102,17 @@ observe a wrong request field and an unknown result rejected in a scratch
 edit. Retire the missing and malformed record and the newer-than-source cases
 of `update-refuses-unverifiable.sh` after the fault is observed; run the rest
 of that file.
+
+Delivered: `decideFromRecords` in `open-dough-update-decision.mjs` returns a
+refusal or `baselines-needed` (roots with installed versions, one baseline per
+distinct version); `release_baseline_candidates` calls it through
+`open-dough-update-decision-cli.mjs records`. Cases in
+`update-record-decision.test.mjs` use `makeMe.anInstallRelease.withRootsRecordedAt`.
+The lower-bound fault failed the window case; the typecheck rejected a
+`previos` field (TS2561) and an `"unknown"` outcome (TS2367). All 30
+installation files passed. The entry root's missing and malformed `SOURCE`
+cases stay in the shell file: `apply_release` reads that record before the
+decision, so slice 4 keeps them on the small tagged source.
 
 ### 2. Verify each root against its recorded baseline
 
@@ -166,11 +177,18 @@ pays for, file startup, the shrunk shell file and the remaining
 cannot pass as a saving. Compare retained CI file totals with that run and
 report a missing hosted sample as pending.
 
-Focused proof, with Bash 5 on `PATH`:
+Before slice 1 (4 jobs, load 10→19): `update-refuses-unverifiable.sh`
+128.0 s, `update-force-restores-latest.sh` 37.3 s,
+`install-preserves-open-dough-json.sh` 34.5 s, `update-skip-verified.sh`
+32.3 s; 232.1 s summed.
+
+Focused proof, with Bash 5 on `PATH` (`scripts/test.sh` takes files, not
+directories):
 
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh \
-  Distribution/tests/installation
+npm run --silent lint -- --authored && npm run --silent typecheck:distribution \
+  && bash scripts/test.sh Distribution/tests/installation/*.sh \
+  Distribution/tests/installation/*.test.mjs
 ```
 
 Add the new case file and the scoped typecheck. The installation directory
@@ -191,6 +209,13 @@ takes a few minutes: per AGENTS.md run it on AC power under
 | A wrong request or result shape fails the static check | Slice 1 |
 | Each retired case has a surviving case that failed under a deliberate fault | Slices 1–4 |
 | Family timing meets the shared criteria | Verification and measurement, after slice 4 |
+
+## Story obligations
+
+### G1. Unreadable VERSION loses the host diagnostic
+Reported: slice 1 — "If `VERSION` exists but can't be read, the old shell `read_record` let bash print its own \"Permission denied\" line on stderr before \"Malformed installed record: <path>\". The new `readOneLine` returns `malformed` without that line."
+Story clause: "refused with the existing message"
+Disposition: receiving slice 2
 
 ## Concern evidence
 

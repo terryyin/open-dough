@@ -12,8 +12,10 @@
   "files": [
     "src/install/open-dough-payload-bytes.mjs",
     "src/install/open-dough-installation-cli.mjs",
+    "src/install/open-dough-update-decision-cli.mjs",
     "tests/installation/install-payload.test.mjs",
     "tests/installation/install-certification.test.mjs",
-    "tests/installation/installation-destinations.test.mjs"
+    "tests/installation/installation-destinations.test.mjs",
+    "tests/installation/update-record-decision.test.mjs"
   ]
 }

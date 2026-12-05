@@ -151,22 +151,6 @@ assert_ordinary_update_refuses_unwritten \
   "${unverifiable_tmp}"
 
 restore_clean_older_cursor
-rm -f -- "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'missing version record' \
-  'Missing installed version record' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
-
-restore_clean_older_cursor
-printf '%s\n' 'v0.1.1' > "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'malformed version record' \
-  'Malformed installed record' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
-
-restore_clean_older_cursor
 printf '%s\n' "${temporary_dir}/missing-source.git" > \
   "${unverifiable_dest}/SOURCE"
 assert_ordinary_update_refuses_unwritten \
@@ -182,13 +166,6 @@ assert_ordinary_update_refuses_unwritten \
   'No numeric release tag v0.1.3' \
   "${unverifiable_dest}" \
   "${unverifiable_tmp}"
-
-restore_clean_older_cursor
-printf '%s\n' '0.2.0' > "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'recorded installation newer than the source' \
-  'installed 0.2.0 is newer than source 0.1.10' \
-  "${unverifiable_dest}" "${unverifiable_tmp}"
 
 # The recorded 0.1.2 is tagged on a payload whose VERSION says 0.1.8.
 mismatch="${temporary_dir}/mismatch.git"

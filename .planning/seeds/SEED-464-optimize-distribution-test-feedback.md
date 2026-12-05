@@ -125,7 +125,7 @@ operation the previous story introduces.
   edited-root refusals of `update-refuses-unverifiable.sh` go once a
   deliberate fault shows the surviving case catches the regression. The
   intact no-op case of `update-skip-verified.sh` moves; its hook cases stay
-  for the [host hook story](#verify-host-hook-registration-at-its-owner).
+  for the [host hook story](https://github.com/terryyin/open-dough/blob/8b809b41b4bb69ab1aefa99301086ca4e33166f2/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-host-hook-registration-at-its-owner).
   The Git-dependent refusals (unavailable source or tag, a tag whose
   `VERSION` disagrees, a single-release window and no fetch before an older
   sibling refuses) keep a public-command check on a small tagged source.
