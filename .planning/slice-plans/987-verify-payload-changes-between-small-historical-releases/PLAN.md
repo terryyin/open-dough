@@ -209,7 +209,7 @@ the CI lint job runs it alongside dashboard typecheck.
   landed; do not duplicate them after integration. The config's file set
   and shared factory must reconcile with accepted incoming sibling work.
 
-### CI repair and installer sibling reconciliation
+**CI repair and installer sibling reconciliation**
 
 Published slice 1 at 7b873092825a00d685f82a8c914a3d3b10a62ace, attached
 to the same observer. CI attempt [47522626652/1](https://github.com/terryyin/open-dough/actions/runs/47522626652)
