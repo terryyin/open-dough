@@ -24,6 +24,8 @@
     "src/native-comparison-archive-types.mjs",
     "tests/native-guidance-checks/native-comparison-archive.test.mjs",
     "tests/native-guidance-checks/native-comparison-archive-owned-proof.test.mjs",
-    "tests/native-guidance-checks/native-comparison-archive-entry.test.mjs"
+    "tests/native-guidance-checks/native-comparison-archive-entry.test.mjs",
+    "src/native-comparison-basis-verdict.mjs",
+    "tests/native-guidance-checks/native-comparison-recovery-judge.test.mjs"
   ]
 }

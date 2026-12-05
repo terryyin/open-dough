@@ -2,6 +2,7 @@
 // Outcome precedes effort. The judge uses only the pair's retained observations.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { observationReader } from "./native-observation.mjs";
 import { keptOutcome, pairOutcomes } from "./native-comparison-outcome.mjs";
 import {
   reportPair,
@@ -55,18 +56,7 @@ export { reportPair };
  * @returns {PairObservation}
  */
 export function pairObservation(text) {
-  const lines = text.split("\n");
-  /** @param {string} key */
-  const field = (key) =>
-    lines
-      .filter((line) => line.startsWith(`${key}:`))
-      .map((line) => line.split(/[ \t]+/)[1] ?? "")
-      .join("\n")
-      .replace(/\n+$/, "");
-  /** @param {string} key */
-  const value = (key) =>
-    lines.find((line) => line.startsWith(`${key}: `))?.slice(key.length + 2) ??
-    "";
+  const { field, value } = observationReader(text);
   /** @param {Arm} arm */
   const observeArm = (arm) => ({
     payload: field(`${arm}-payload`),

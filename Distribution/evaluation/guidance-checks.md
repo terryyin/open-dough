@@ -149,8 +149,9 @@ recover earlier cases through Git rather than a separate registry.
 (`native-guidance-check-<case>.sh`), retained pair observation, report and judge
 cases (`native-comparison-*.test.mjs`), fresh pair wiring
 (`native-comparison-baseline-misses.sh`), refusals and an interrupted arm
-(`native-comparison-incomplete.sh`) and refresh and recovery
-(`native-comparison-refresh.sh`) and early cleanup
+(`native-comparison-incomplete.sh`), retained recovery and committed-basis checks
+(`native-comparison-recovery*.test.mjs`, `native-comparison-basis-commit.test.mjs`),
+and early cleanup
 (`native-guidance-check-cleanup.sh`). Substitute hosts prove the runner,
 observer, assessors and judge; they never stand in for native behavior.
 Retained archive cases (`native-comparison-archive*.test.mjs`) exercise

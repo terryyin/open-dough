@@ -33,25 +33,26 @@ async function keptHistory(t) {
     join(bin, "codex"),
     [
       "#!/usr/bin/env bash",
-      'if [[ "$*" == --version ]]; then echo "codex-cli retained-fixture"; exit 0; fi',
+      'if [[ "$*" == --version ]]; then echo "codex-cli ${RECOVERY_VERSION:-retained-fixture}"; exit 0; fi',
       'touch "$RECOVERY_TRIPWIRE"',
       "exit 77",
       "",
     ].join("\n"),
     { mode: 0o755 },
   );
-  const recover = (name) => {
+  const recover = (name, payloadRepo = repo, version = "retained-fixture") => {
     const file = join(records, name);
     const bytes = readFileSync(file);
     const result = spawnSync(
       "bash",
-      [entry, "--recover", file, "--payload-repo", repo],
+      [entry, "--recover", file, "--payload-repo", payloadRepo],
       {
         env: {
           ...process.env,
           PATH: `${bin}:${process.env.PATH}`,
           CODEX_HOME: join(bin, "codex-home"),
           RECOVERY_TRIPWIRE: tripwire,
+          RECOVERY_VERSION: version,
         },
       },
     );
@@ -91,9 +92,7 @@ function observed(result, field) {
     ?.slice(field.length + 2);
 }
 
-// A refreshed assessment or a later move must never invent a new basis for a
-// record. By including a mixed-byte file the observation also detects hashing
-// text rather than the original blob bytes (and batch frame misalignment).
+// A mixed-byte input catches text hashing and Git batch frame misalignment.
 for (const [name, revision] of [
   ["first.txt", "original"],
   ["refreshed.txt", "refreshed"],
@@ -204,4 +203,48 @@ test("a record naming an input whose bytes no commit holds cannot recover its ba
     observed(recovered, "recovery-reason") ?? "",
     /no commit of this repository holds the recorded inputs/,
   );
+});
+
+test("moved or deleted payload label and host drift limit reruns, not recovery", async (t) => {
+  const f = await keptHistory(t);
+  await git(f.repo, "tag", "-f", "v-fixture", f.original);
+  const labelLimit =
+    /^rerun-limit: v-fixture no longer names the frozen commit; a rerun must name the commit$/m;
+  const moved = f.recover("first.txt", f.repo, "9.9.9");
+  assert.equal(
+    observed(moved, "baseline-requested-now"),
+    `v-fixture now names ${f.original}`,
+  );
+  assert.match(moved.observation, labelLimit);
+  assert.match(
+    moved.observation,
+    /^rerun-limit: the host is now codex-cli 9\.9\.9; the arms ran codex-cli retained-fixture$/m,
+  );
+  assert.match(moved.observation, /^rerun: not as recorded; /m);
+  assert.equal(moved.status, 0);
+  assert.equal(observed(moved, "case-basis-revision"), f.original);
+  await git(f.repo, "tag", "-d", "v-fixture");
+  const deleted = f.recover("first.txt", f.repo, "9.9.9");
+  assert.equal(
+    observed(deleted, "baseline-requested-now"),
+    "v-fixture names no commit",
+  );
+  assert.match(deleted.observation, labelLimit);
+});
+
+test("a missing frozen payload limits rerun availability but preserves recovered basis", async (t) => {
+  const f = await keptHistory(t);
+  const absent = join(f.root, "absent-payload");
+  mkdirSync(absent);
+  await git(absent, "init", "--quiet");
+  const unavailable = f.recover("first.txt", absent);
+  assert.match(
+    unavailable.observation,
+    new RegExp(
+      `rerun-limit: the candidate payload ${f.original} is not in the payload repository`,
+    ),
+  );
+  assert.match(unavailable.observation, /^rerun: unavailable; /m);
+  assert.equal(unavailable.status, 0);
+  assert.equal(observed(unavailable, "recovery"), "pass");
 });

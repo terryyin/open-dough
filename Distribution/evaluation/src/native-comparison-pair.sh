@@ -37,6 +37,7 @@ native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-turn-observations.mjs
   Distribution/evaluation/src/native-comparison-verdict.sh
   Distribution/evaluation/src/native-comparison-verdict.mjs
+  Distribution/evaluation/src/native-observation.mjs
   Distribution/evaluation/src/native-comparison-verdict-report.mjs
   Distribution/evaluation/src/native-comparison-outcome.mjs
   Distribution/evaluation/src/native-comparison-basis.sh

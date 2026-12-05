@@ -314,7 +314,7 @@ evidence. Slice 7 owns matched comparison and fault map prior to retirement.
 ### 7. Judge recovery and rerun limits by a checked operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move `native_comparison_recovery_judge` and `_rerun` behind a checked
 operation with the same lines. Cases: the three rejected observations of the
@@ -325,6 +325,29 @@ uncommitted imported builder on the tiny repository. Then remove
 `native-comparison-refresh.sh`.
 
 Proof: the judge cases, the fault pairings, and the timing figures.
+
+Accepted proof: checked recovery judge/rerun, 19 direct and tiny-history
+cases, including all three rejected rows, missing payload, moved/deleted
+label and host drift, real dirty case and transitive imported builder
+preflight, actual distinct allocation, refreshed hashes/reason and immutable
+first record. All 15 original scenario groups plus builder refusal have
+surviving owners; 20 distinct scratch faults caught named assertions before
+retirement. Four deliberate input/result type failures, current baseline
+misses, supplier-watch, retained baseline judgement, replay guard, scoped
+typecheck and existing one E2E 10.5 s (zero added launches) green. Refactor
+shares checked first-word/full-value parser with pair verdict and adds
+runtime input to pair basis; nine focused files and typecheck green.
+
+Same runner/default four slots comparable low-load original 21.3 s file /
+21.747 s wall; final replacement 6.9/6.4 s file sum / 6.564/5.736 s wall,
+67.6%/70.0% file sum reduction. Original shared fixture 3.653 s setup and
+0.139 s cleanup, replacement none. Original 15 scenario groups, replacement
+19 cases, median 504.985 ms, p95/max 774.750 ms, 12 >100 ms for real tiny Git
+history, CLI or declaration/retention, none >=1 s. Separate startup
+~0.177 s across three files. Detailed fault map, exact timings, outliers
+and commands in slice7-return.md (FINAL timing appendix),
+slice7-refactor-return.md and run records in checkout Git evidence.
+
 
 ### 8. Check supplier publications from explicit events
 
@@ -415,3 +438,5 @@ CI repair accepted on execution branch: a550544efa322a9bdf6243112215336c32932f50
 Slice 4 accepted on execution branch: ae81d35fcc13a6111ae194b223f80f591ec9d8e7; observer reused.
 
 Slice 5 accepted on execution branch: 48183c1ff4fbd48b92ae6b39ff4444d8ce0df31c; observer reused.
+
+Slice 6 accepted on execution branch: d472b5f23123426c122f26ecb0057b488ae6cbcc; observer reused.

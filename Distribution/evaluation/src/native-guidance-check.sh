@@ -60,7 +60,8 @@
 # verdict and reporting cases are in Distribution/evaluation/tests/native-guidance-checks/
 # native-comparison-*.test.mjs. Refusals and the interrupted arm are in
 # native-comparison-incomplete.sh, fresh pair wiring in native-comparison-baseline-misses.sh,
-# refresh and recovery in native-comparison-refresh.sh, and each case's own
+# recovery and committed-basis checks in native-comparison-recovery*.test.mjs
+# and native-comparison-basis-commit.test.mjs, and each case's own
 # credential-free proof Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-<case>.sh.
 # Early arm cleanup and interrupts are exercised by native-guidance-check-cleanup.sh
 # in the same directory.

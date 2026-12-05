@@ -15,60 +15,18 @@
 #     recorded, or possible), from the recovered case basis, with what
 #     recovery never rechecks.
 # shellcheck disable=SC2034,SC2312 # Verdict globals are read by the caller; fields print as observed.
-#
-# assessor-signal: inputs recorded-inputs
-# assessor-signal: basis case-basis-revision
-# assessor-signal: record record-history
 
 native_comparison_recovery_status=
 native_comparison_recovery_reason=
-
-native_comparison_recovery_fail() {
-  native_comparison_recovery_status=fail
-  native_comparison_recovery_reason=$1
-}
+native_comparison_basis_verdict_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 native_comparison_recovery_judge() {
-  local observations=$1 history basis
-  basis=$(native_observation_field "${observations}" case-basis-revision)
-  history=$(native_observation_value "${observations}" record-history)
-  if [[ ! $(native_observation_field "${observations}" recorded-inputs) =~ ^[1-9][0-9]*$ ]]; then
-    native_comparison_recovery_fail 'the record names no input hashes, so no basis can be identified'
-  elif [[ ! ${basis} =~ ^[0-9a-f]{40}$ ]]; then
-    native_comparison_recovery_fail "no commit of this repository holds the recorded inputs ($(native_observation_value "${observations}" case-basis-searched) searched): the basis is not recoverable from Git"
-  elif [[ ${history} != 'unchanged since '* && ${history} != untracked ]]; then
-    native_comparison_recovery_fail "the record changed after it was added (${history}): it no longer reports the observation made on its basis"
-  else
-    native_comparison_recovery_status=pass
-    native_comparison_recovery_reason="the recorded inputs are byte-identical at ${basis}"
-  fi
+  local judged
+  judged=$(node "${native_comparison_basis_verdict_dir}/native-comparison-basis-verdict.mjs" judge "$1") || return
+  native_comparison_recovery_status=${judged%%$'\n'*}
+  native_comparison_recovery_reason=${judged#*$'\n'}
 }
 
 native_comparison_recovery_rerun() {
-  local observations=$1 field value rerun=possible recorded now
-  while IFS= read -r field; do
-    value=${field#*: }
-    case ${field} in
-      *-payload-now:*' missing')
-        printf 'rerun-limit: the %s payload %s is not in the payload repository\n' "${field%%-*}" "${value% *}"
-        rerun=unavailable
-        ;;
-      *-requested-now:*' names no commit' | *-requested-now:*' now names '*)
-        printf 'rerun-limit: %s no longer names the frozen commit; a rerun must name the commit\n' "${value%% *}"
-        ;;
-      *) ;;
-    esac
-  done < <(grep -E '^(baseline|candidate)-(payload|requested)-now: ' "${observations}")
-  recorded=$(native_observation_value "${observations}" host-recorded)
-  now=$(native_observation_value "${observations}" host-now)
-  if [[ ${now} == unavailable ]]; then
-    printf 'rerun-limit: no codex is on PATH; the arms ran %s\n' "${recorded}"
-    rerun=unavailable
-  elif [[ ${now} != "${recorded}" ]]; then
-    printf 'rerun-limit: the host is now %s; the arms ran %s\n' "${now}" "${recorded}"
-    [[ ${rerun} == unavailable ]] || rerun='not as recorded'
-  fi
-  printf 'rerun: %s; from case basis %s, not the case as later refreshed; recovery never rematerializes the project basis or its services (%s)\n' \
-    "${rerun}" "$(native_observation_value "${observations}" case-basis-revision)" \
-    "$(native_observation_value "${observations}" project-basis-recorded)"
+  node "${native_comparison_basis_verdict_dir}/native-comparison-basis-verdict.mjs" rerun "$1"
 }
