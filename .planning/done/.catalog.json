@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_verify-native-guidance-from-session-evidence.json",
+      "identity": "SEED-464#verify-native-guidance-from-session-evidence",
+      "completedAt": "2026-12-05T23:17:56.253Z",
+      "blob": "a25064e7e981b596852a797d5a985ade648f2223"
+    },
+    {
       "fileName": "SEED-464_verify-publication-from-observed-git-state.json",
       "identity": "SEED-464#verify-publication-from-observed-git-state",
       "completedAt": "2026-12-05T23:07:46.312Z",
