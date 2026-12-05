@@ -31,7 +31,6 @@ intent introduced or affected by a newly developed story.
 - [Verify saved baseline reuse with one real candidate launch](seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once) — SEED-464#prove-saved-baseline-reuse-once ([plan](slice-plans/981-prove-saved-baseline-reuse-once/PLAN.md))
 - [Remove redundant Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks) — SEED-464#remove-redundant-distribution-checks ([plan](slice-plans/985-remove-redundant-distribution-checks/PLAN.md))
 - [Verify payload changes between small historical releases](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-payload-changes-between-small-releases) — SEED-464#verify-payload-changes-between-small-releases ([plan](slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md))
-- [Verify host hook registration at its owner](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-host-hook-registration-at-its-owner) — SEED-464#verify-host-hook-registration-at-its-owner ([plan](slice-plans/988-verify-host-hook-registration-at-its-owner/PLAN.md))
 
 ## Backlog list
 
