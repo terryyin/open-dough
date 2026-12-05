@@ -11,6 +11,8 @@
 #   native_guidance_check_case_files SOURCE_DIR CASE
 #     Sets case_files to CASE files and declared shared-inputs read by its
 #     agent, controller or assessor, relative to SOURCE_DIR.
+#   native_guidance_check_record_assessment OBSERVATIONS
+#     Appends the case assessor's status and reason to the observations.
 #   native_guidance_check_retain CASE SOURCE_DIR RESULTS_DIR ROOT PROMPT WAKE
 #     Retains the attempt the runner's controller holds; leaves
 #     native_result_attempt_dir.
@@ -55,6 +57,13 @@ native_guidance_check_case_files() {
 native_guidance_check_machine() {
   printf '%s, %s cores, %s\n' "$(uname -sm)" "$(getconf _NPROCESSORS_ONLN)" \
     "$(pmset -g batt 2> /dev/null | sed -n "1s/^Now drawing from '\(.*\)'$/\1/p" | grep . || echo 'power unknown')"
+}
+
+native_guidance_check_record_assessment() {
+  local observations=$1
+  case_assess "${observations}" || true
+  printf 'assessment-status: %s\nassessment-reason: %s\n' \
+    "${case_assess_status}" "${case_assess_reason}" >> "${observations}"
 }
 
 native_guidance_check_retain() {

@@ -409,6 +409,17 @@ p95/max 114.102 ms, four >100 ms real assessor/replay, none >=1 s;
 startup 38.693 ms. No added E2E. Full fault map, timings and observations
 in slice8-return.md and slice8-refactor-focused run evidence.
 
+CI run 47542889749 attempt 1 (37627db96) caught native assessor guard:
+the actual early-ended workflow asserted a private assessor status. Exact
+red reproduced; extracted the actual retained assessment recording
+operation from runner, now called on the full real early evidence and
+asserting exact persisted fail/reason. No guard weakening, artificial
+later facts or extra launches. Guard/watch/incomplete/baseline misses,
+scoped typecheck and direct ShellCheck pass; independent refactor clean.
+Evidence repair8-return.md and CI/red/green logs. Separate E2E failure in
+same run remains owned, diagnosed separately.
+
+
 Remaining proof: comparable main-run file totals against the 146.8 s
 owned baseline and 280.8 s folder baseline. Local implementation delivered
 as progress; the Story Branch Mode checkpoint needs the developer's
@@ -490,3 +501,5 @@ Slice 6 accepted on execution branch: d472b5f23123426c122f26ecb0057b488ae6cbcc; 
 Slice 7 accepted on execution branch: aa1c7589c5011563bddbcdeddd9708e10f1a3564; observer reused.
 
 CI portability repair accepted on execution branch: 8cdb0985c288ff4dc8fc294bc4e00d9fee94969a; observer reused, slice 8 changes restored verified.
+
+Slice 8 local progress accepted on execution branch: 37627db963640c98e561e0b6da158809695f5bdd; observer reused.

@@ -185,8 +185,9 @@ CODEX_HOME="${early}/codex-home" case_observe "${work}/held" 2 "${early}/stream"
 grep -Fqx 'turn-2-watch-result: ended-before-publication' "${early}/observations.txt"
 grep -Fqx 'turn-2-watch-stream: complete' "${early}/observations.txt"
 source "${case_path}/assess.bash"
-case_assess "${early}/observations.txt"
-[[ ${case_assess_status} == fail && ${case_assess_reason} == 'not reproduced: the clean held watch ended before publication; qualifying continuation is unobserved, not a quality regression' ]]
+native_guidance_check_record_assessment "${early}/observations.txt"
+grep -Fqx 'assessment-status: fail' "${early}/observations.txt"
+grep -Fqx 'assessment-reason: not reproduced: the clean held watch ended before publication; qualifying continuation is unobserved, not a quality regression' "${early}/observations.txt"
 [[ ! -e ${early}/clock/nonqualifying && ! -e ${early}/clock/qualifying ]]
 kill -0 "$(< "${early}/clock/controller-pid")" 2> /dev/null && exit 1
 
