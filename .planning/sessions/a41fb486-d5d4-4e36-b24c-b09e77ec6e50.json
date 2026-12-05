@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "a41fb486-d5d4-4e36-b24c-b09e77ec6e50",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T10:31:31.303Z",
+  "story": "SEED-464#merge-distribution-tests-into-one-ci-job",
+  "ranges": [
+    {
+      "base": "4e112145b07d513371526c9d206435a50428b3a4",
+      "candidate": "76aa6545b75eb6aab9ad680903b7426611fc65f2"
+    }
+  ]
+}
