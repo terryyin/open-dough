@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "cc8c39fd-8b81-4512-bc57-69bf27c03f0f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T13:29:13.196Z",
+  "story": "SEED-464#verify-installation-at-the-payload-boundary",
+  "ranges": [
+    {
+      "base": "2762405333404d34db58c0044a426faf25ad51df",
+      "candidate": "309ed7bbfabaffc9fd448fff2e2847ac89457c81"
+    },
+    {
+      "base": "309ed7bbfabaffc9fd448fff2e2847ac89457c81",
+      "candidate": "bf75df2f1d216fbb80651630b443321b81effa47"
+    },
+    {
+      "base": "bf75df2f1d216fbb80651630b443321b81effa47",
+      "candidate": "d09105854d2d4e7540f70997500da85ade353f71"
+    },
+    {
+      "base": "d09105854d2d4e7540f70997500da85ade353f71",
+      "candidate": "e7643fba23d6cf70962721d6f77948d4a7502ec2"
+    },
+    {
+      "base": "e7643fba23d6cf70962721d6f77948d4a7502ec2",
+      "candidate": "cd4fc6d4e4d607dc0a3ad88e477a5e9060ba8964"
+    },
+    {
+      "base": "cd4fc6d4e4d607dc0a3ad88e477a5e9060ba8964",
+      "candidate": "207fbb99b8b835e833cf6c4d295a4f3cf642aaac"
+    },
+    {
+      "base": "44bcf4a9d9b12392cd10f3dfee800ee476c0111e",
+      "candidate": "95aa61cbdd9fa58ed0f942ab61c344536b0d908e"
+    }
+  ]
+}
