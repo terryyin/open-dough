@@ -7,7 +7,7 @@ import type { PageAttempt } from "./pageAttempt.ts";
 type AttemptRead = {
   readonly afterAsk: number;
   readonly controller: AbortController;
-  pending: boolean;
+  state: "pending" | "retryable" | "settled";
 };
 
 // Read only a page-owned accepted attempt a subsequent overview omits.
@@ -53,18 +53,26 @@ export function useFollowedAttempts(
     for (const id of wanted) {
       const previous = reads.current.get(id);
       if (
-        previous?.pending ||
-        previous?.afterAsk === answeredAsk ||
-        values.get(id)?.outcome !== undefined
+        previous !== undefined &&
+        (previous.state !== "retryable" || previous.afterAsk === answeredAsk)
       )
         continue;
       const controller = new AbortController();
-      const read = { afterAsk: answeredAsk, controller, pending: true };
+      const read: AttemptRead = {
+        afterAsk: answeredAsk,
+        controller,
+        state: "pending",
+      };
       reads.current.set(id, read);
       void readRetained(id, controller.signal).then((answer) => {
-        read.pending = false;
-        if (!controller.signal.aborted && answer?.kind === "found")
-          set(id, answer.attempt);
+        if (controller.signal.aborted) return;
+        // The outcome is settled before the React state that presents it.
+        // Another answered overview can run its effect with the former state.
+        read.state =
+          answer?.kind === "found" && answer.attempt.outcome !== undefined
+            ? "settled"
+            : "retryable";
+        if (answer?.kind === "found") set(id, answer.attempt);
       });
     }
   }, [pages, observed, answeredAsk, readRetained, set, values]);

@@ -417,7 +417,16 @@ asserting exact persisted fail/reason. No guard weakening, artificial
 later facts or extra launches. Guard/watch/incomplete/baseline misses,
 scoped typecheck and direct ShellCheck pass; independent refactor clean.
 Evidence repair8-return.md and CI/red/green logs. Separate E2E failure in
-same run remains owned, diagnosed separately.
+same run, e2e shard 1/6, reproduced deterministically from exact CI
+trace: terminal retained answer settles before React presentation while a
+newer omitted overview schedules a duplicate read. Fix transport lifecycle
+pending/retryable/settled synchronously; mounted frontend regression red on
+the same duplicate ID and green after fix. Eight focused frontend tests,
+unchanged failed E2E, Dashboard typecheck and authored lint green. Independent
+refactor clean. One diagnosis round 2.9 active minutes, fix 1.2 active minutes;
+details in diagnosis-retained-attempt-duplicate.md and checkout Git evidence
+repair-e2e-return.md. Complete failed-run inventory accounts for both failures;
+prior basis portability run has only the one repaired failure.
 
 
 Remaining proof: comparable main-run file totals against the 146.8 s
@@ -503,3 +512,5 @@ Slice 7 accepted on execution branch: aa1c7589c5011563bddbcdeddd9708e10f1a3564; 
 CI portability repair accepted on execution branch: 8cdb0985c288ff4dc8fc294bc4e00d9fee94969a; observer reused, slice 8 changes restored verified.
 
 Slice 8 local progress accepted on execution branch: 37627db963640c98e561e0b6da158809695f5bdd; observer reused.
+
+Supplier-watch guard repair accepted on execution branch: b025b4edbf040b1beb08d2ff0f0ace39a81de2e9; observer reused.
