@@ -60,22 +60,23 @@ install_payload() {
   elif [[ ${replace_verified} -eq 1 ]]; then
     mode=replace-verified
   fi
+  local action_plan
+  local -a native_roots=()
   platforms=() destinations=() roots=() actions=()
   while IFS=$'\t' read -r selected_platform destination; do
     root=$(dirname -- "${destination}")
     platforms+=("${selected_platform}")
     destinations+=("${destination}")
     roots+=("${root}")
-    assert_safe_destination_root "${selected_platform}" "${root}" || exit 1
-    for managed_file in "${managed_files[@]}"; do
-      assert_no_managed_collision "${root}" "${managed_file}" || exit 1
-    done
-    # Keep each root's safety and currency refusals in native order.
-    action=$(printf '%s\n' "${managed_files[@]}" | node "${source_dir}/Distribution/src/install/open-dough-installation-cli.mjs" \
-      "${mode}" "${source_dir}/Distribution/src/skills" "${version}" "${recorded_source}" \
-      "${selected_platform}" "${root}" "${destination}") || exit $?
-    actions+=("${action}")
+    native_roots+=("${selected_platform}" "${root}" "${destination}")
   done < <(all_destinations_for "${target}")
+
+  action_plan=$(printf '%s\n' "${managed_files[@]}" | node "${source_dir}/Distribution/src/install/open-dough-installation-cli.mjs" \
+    "${mode}" "${source_dir}/Distribution/src/skills" "${version}" "${recorded_source}" \
+    "${native_roots[@]}") || exit $?
+  while IFS= read -r action; do
+    actions+=("${action}")
+  done <<< "${action_plan}"
 
   needs_payload_writes=0
   for action in "${actions[@]}"; do [[ "${action}" == skip ]] || needs_payload_writes=1; done

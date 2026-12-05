@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { unsafeDestination } from "./open-dough-destination.mjs";
 import { matchPayload } from "./open-dough-payload-bytes.mjs";
 
 /** @typedef {{platform: string, root: string, destination: string}} NativeRoot */
@@ -44,6 +45,8 @@ function recordMatches(path, expected, diagnostics) {
 
 /** @param {InstallRequest} request @param {NativeRoot} native @param {string[]} diagnostics @returns {InstallAction | InstallRefusal} */
 function decideRoot(request, native, diagnostics) {
+  const unsafe = unsafeDestination(native, request.managedFiles);
+  if (unsafe) return { outcome: "refused", status: 1, message: unsafe };
   if (request.mode === "forced") return "replace";
   const { root, destination, platform } = native;
   const sourceRecord = join(destination, "SOURCE");

@@ -204,19 +204,6 @@ fi
 [[ "${output}" == *'unsafe-hooks-destination'* ]]
 [[ $(snapshot_path_state "${unsafe_target}") == "${before}" ]]
 [[ ! -e "${unsafe_target}/.agents/skills/dough-update" ]]
-# Force still preflights symlinks at managed file and directory paths.
-for managed_path in dough-update dough-adr-awareness/SKILL.md; do
-  collision_target="${temporary_dir}/collision-${managed_path%%/*}"
-  prepare_target "${collision_target}"
-  collision="$(cd -- "${collision_target}" && pwd -P)/.claude/skills/${managed_path}"
-  mkdir -p -- "$(dirname -- "${collision}")"
-  ln -s -- "${collision_target}/keep this file.txt" "${collision}"
-  before=$(snapshot_path_state "${collision_target}")
-  output=$(bash "${source_dir}/install.sh" --target "${collision_target}" --source "${source_dir}" --force 2>&1) && exit 1
-  [[ "${output}" == *'Unsafe destination collision:'*" at ${collision}. Move the conflicting entry aside, then retry."* ]]
-  [[ $(snapshot_path_state "${collision_target}") == "${before}" ]]
-done
-
 # A no-URL update from one old root restores missing shared integrations.
 fixture="${temporary_dir}/fixture.git"
 # The shared "latest" release source in Distribution/tests/support/release-sources.mjs.

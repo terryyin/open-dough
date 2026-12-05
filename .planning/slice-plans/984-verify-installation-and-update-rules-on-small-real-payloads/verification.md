@@ -50,3 +50,26 @@ additional consumers selected through `workspace-publication.test.mjs`,
 fixture identity and repository-release tests passed separately. Retained
 run records and literal commands are in `s2-report.md` under the checkout's
 Git evidence directory.
+
+## Destination preflight proof
+
+The 36 ordinary and forced cases in `installation-destinations.test.mjs`
+compare target entries, links and outside contents across both roots. An
+isolated wrong classification of a file at a managed directory made four
+read-only decision cases fail. With the check restored, all 38 focused files
+and both typechecks passed. The public Bash 3.2 probe saw one planner call
+with both roots and refusal of a late collision before writes. The native
+fixture identity test passed with the transitive destination module input.
+The full command and selections are in `s3-report.md` in the execution evidence.
+
+Downloaded timing artifacts from main run 47464691067 show 27.4 s for
+install-all-tools, 10.9 s for unsafe topology, 9.4 s for update replacement
+failure, 8.9 s for install, 3.9 s for real copy failure, and 2.9 s for
+repeat/force. Their summed file time was 63.4 s.
+
+The independent refactor kept all 36 destination cases and removed duplicate
+interpretation of their scenario definitions. The Node file, authored lint
+and scoped typecheck passed again. As a second baseline, adding the existing
+update-force-restores-latest file (which will retain the apply-adapter check)
+gave 39.79 s elapsed across seven files, with one worker, load 3.71.
+That file took 10.1 s locally and 16.4 s in the historical hosted run.

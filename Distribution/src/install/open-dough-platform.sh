@@ -96,52 +96,6 @@ all_destinations_for() {
   done
 }
 
-# Refuses a skill root (or its parent) that is a symlink or a non-directory
-# path component, before any managed file is written under it.
-assert_safe_destination_root() {
-  local selected_platform=$1
-  local root=$2
-  local path
-
-  for path in "$(dirname -- "${root}")" "${root}"; do
-    [[ ! -L "${path}" ]] || {
-      echo "Unsafe destination: ${selected_platform} skill root ${root} uses a symlink at ${path}." >&2
-      return 1
-    }
-    [[ ! -e "${path}" || -d "${path}" ]] || {
-      echo "Unsafe destination: ${selected_platform} skill root ${root} has a non-directory path component at ${path}." >&2
-      return 1
-    }
-  done
-}
-
-# Refuses a managed file's directory chain or final path when an existing,
-# unmanaged entry (a symlink, or a non-directory/non-file) would collide with
-# it, before any managed file is written under root.
-assert_no_managed_collision() {
-  local root=$1
-  local managed_file=$2
-  local recovery='Move the conflicting entry aside, then retry.'
-  local path directory component
-
-  path="${root}"
-  directory=${managed_file%/*}
-  while [[ -n "${directory}" ]]; do
-    component=${directory%%/*}
-    path="${path}/${component}"
-    [[ ! -L "${path}" && (! -e "${path}" || -d "${path}") ]] || {
-      echo "Unsafe destination collision: expected a managed directory at ${path}. ${recovery}" >&2
-      return 1
-    }
-    if [[ "${directory}" == */* ]]; then directory=${directory#*/}; else directory=''; fi
-  done
-  path="${root}/${managed_file}"
-  [[ ! -L "${path}" && (! -e "${path}" || -f "${path}") ]] || {
-    echo "Unsafe destination collision: expected a managed file at ${path}. ${recovery}" >&2
-    return 1
-  }
-}
-
 # Run match or copy-then-match for the listed files from source_root to
 # dest_root in one Node process. match exits 1 on a missing or different file
 # and 2 on an unexpected read. copy-then-match exits 1 on a write failure,

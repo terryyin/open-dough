@@ -120,7 +120,7 @@ owners move. Run the other suites that install the current source.
 ### 3. Refuse an unsafe destination before any write
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a symlinked skill root or parent, a regular file at a managed skill
 directory, or a symlink at a managed directory or file, the operation refuses
@@ -222,7 +222,7 @@ root decisions into the checked planner.
 ### G1. Pass both native roots in one checked request
 Reported: slice 2 — "The shell still checks each root's safety before asking the planner about that root."
 Story clause: "the decisions one installer run makes over both native roots"
-Disposition: interim until slices 3
+Disposition: proved by slice 3: s3-public-probe.mjs observed one Bash 3.2 planner invocation with both ordered roots and refusal before either root changed.
 
 ### G2. Exercise writes directly in the fast cases
 Reported: slice 2 — "The small-release skip, refusal and force cases still launch the public shell entry to observe its writes."
