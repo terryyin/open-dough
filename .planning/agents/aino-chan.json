@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "identity": "SEED-464#verify-update-decisions-against-recorded-baselines",
+  "mode": "story-branch",
+  "branch": "claude/verify-update-decisions-against-small-recorded-b",
+  "host": "claude"
+}
