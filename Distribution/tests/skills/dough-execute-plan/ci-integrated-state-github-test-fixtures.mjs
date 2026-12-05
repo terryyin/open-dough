@@ -4,6 +4,7 @@
 // commands; they never carry a completion verdict.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { makeMe } from "../../support/makeMe.mjs";
 import { apiJob, apiRun } from "./github-actions-api-test-fixtures.mjs";
 import { instrumentedGithubFixture } from "./ci-github-test-fixtures.mjs";
@@ -124,6 +125,20 @@ export function integratedStateGithub(t) {
     listings: () =>
       github.asked().filter((call) => call.includes("/runs?")).length,
   };
+}
+
+// Resolves true once GitHub has answered a dozen more run listings (see
+// `listings`) after `began()` first held, or false once `settled` aborts
+// first. A dozen is several polls in which every recorded run was readable,
+// so a wait still open by then awaits a run GitHub never started.
+export async function listedADozenMore(listings, settled, began = () => true) {
+  let from;
+  while (!settled.aborted) {
+    if (began()) from ??= listings();
+    if (listings() >= from + 12) return true;
+    await pause(25);
+  }
+  return false;
 }
 
 // The integrated-state journey provider (see createIntegratedStateJourney)

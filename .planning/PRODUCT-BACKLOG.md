@@ -28,12 +28,12 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Inherit CI status through commits excluded from CI](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits) — SEED-469#inherit-ci-status-through-skipped-commits ([plan](slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md))
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon ([plan](slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md))
 - [Cut the slowest Distribution test cases' time](seeds/SEED-470-ad-hoc-work.md#ad-hoc-work) — SEED-470#ad-hoc-work ([plan](slice-plans/982-cut-slowest-distribution-case-time/PLAN.md))
 
 ## Backlog list
 
+- [Ride out a failed read of the inherited CI source](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read) — SEED-469#ride-out-a-failed-inherited-source-read
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

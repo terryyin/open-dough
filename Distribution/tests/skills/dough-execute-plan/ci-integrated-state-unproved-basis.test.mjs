@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 import {
   observeRevisionCoverage,
-  withdrawIntegratedState,
+  withdrawPollEvidence,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-coverage.mjs";
 import {
   readRevisionCoverage,
@@ -148,7 +148,7 @@ test("a failed discovery withdraws C's green, so B stays without a verdict", asy
     [run(c, 3, "success"), run(a, 1, "cancelled")],
     {
       afterPoll: (directory) =>
-        withdrawIntegratedState(directory, new Error("discovery failed")),
+        withdrawPollEvidence(directory, new Error("discovery failed")),
     },
   );
   assert.equal(completion.verdict, undefined);

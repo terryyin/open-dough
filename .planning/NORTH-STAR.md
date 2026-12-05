@@ -76,4 +76,4 @@ status on the same target. The observer verifies the exclusion and identifies
 the actual run. Progress reads, completion and recovery consume that result
 through the existing mailbox. A closure-only parent lookup left ordinary
 handoff and chains of excluded commits waiting for a run.
-[CI status for excluded commits](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits).
+[CI status for excluded commits](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read).

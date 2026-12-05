@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-469_inherit-ci-status-through-skipped-commits.json",
+      "identity": "SEED-469#inherit-ci-status-through-skipped-commits",
+      "completedAt": "2026-12-05T00:42:38.073Z",
+      "blob": "1d66c7ea8b4f89c66ac2b0db2da5d5f9900c78af"
+    },
+    {
       "fileName": "SEED-423_trim-skills-to-what-the-agent-does.json",
       "identity": "SEED-423#trim-skills-to-what-the-agent-does",
       "completedAt": "2026-12-04T23:47:56.852Z",

@@ -109,7 +109,7 @@ until that missing history is accounted for.
    server caused a test failure; report lost coverage once and continue.
    For `CI_MONITOR_THROTTLED`, let the observer resume at `resumesAt`. For
    `CI_DISCOVERY_DELAYED`, continue observation. Both are informational. An
-   undiscovered exact run supplies no verdict.
+   undiscovered exact run alone supplies no verdict.
    Act only on a failure delivered for a registered revision.
    `CI_INCOMPLETE` needs a bounded inspection of cancellation/skipping; ignore
    proven supersession, not an unexplained missing result. If a failed run's

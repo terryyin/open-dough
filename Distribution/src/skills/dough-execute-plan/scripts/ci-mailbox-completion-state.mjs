@@ -23,6 +23,13 @@ function successfulEvidenceIdentity({ revision, accepted, ...evidence }) {
     delete value.queue;
     return value;
   };
+  // An inherited success is its source attempt behind the proven exclusion.
+  // The unresolved integrated judgement beside it changes from poll to poll.
+  if (evidence.source === "inherited") {
+    const inherited = { ...evidence, requested: facts(evidence.requested) };
+    delete inherited.integrated;
+    return inherited;
+  }
   return {
     ...evidence,
     ...(revision ? { revision: facts(revision) } : {}),
