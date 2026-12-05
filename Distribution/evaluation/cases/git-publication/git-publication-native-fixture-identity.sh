@@ -110,7 +110,7 @@ git_publication_fixture_family_identity() {
 # every payload file its payload inventory delivers, hook fragments included.
 git_publication_installer_input_hash_lines() {
   local declared tracked
-  local -a payload installer_shells
+  local -a payload installer_shells installer_modules
   declared=$(
     # shellcheck source=Distribution/src/install/open-dough-release-version.sh
     # shellcheck disable=SC1091
@@ -120,11 +120,11 @@ git_publication_installer_input_hash_lines() {
   mapfile -t payload <<< "${declared}"
   tracked=$(git -C "${source_dir}" ls-files -- 'Distribution/src/install/*.sh') || return
   mapfile -t installer_shells <<< "${tracked}"
+  tracked=$(git -C "${source_dir}" ls-files -- 'Distribution/src/install/*.mjs') || return
+  mapfile -t installer_modules <<< "${tracked}"
   native_result_input_hash_lines \
     install.sh VERSION CHANGELOG.md \
     "${installer_shells[@]}" || return
-  native_import_closure_input_hash_lines \
-    Distribution/src/install/open-dough-installation-cli.mjs \
-    Distribution/src/install/open-dough-register-hooks.mjs || return
+  native_import_closure_input_hash_lines "${installer_modules[@]}" || return
   native_result_input_hash_lines "${payload[@]/#/Distribution/src/skills/}"
 }
