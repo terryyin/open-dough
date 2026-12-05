@@ -93,8 +93,7 @@ jobs:
           shares: ${{ strategy.job-total }}
           suite-outcome: ${{ steps.suite.outcome }}
 
-  # Lint and the dashboard type-check, each with its own step outcome, in a job
-  # of their own so no browser test group's deadline pays for them.
+  # Keep lint and type-checks outside the browser test groups' deadlines.
   lint:
     name: Lint and type-check
     runs-on: ubuntu-24.04
@@ -136,6 +135,7 @@ jobs:
       - name: Type-check Distribution
         if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
         run: npm run typecheck:distribution
+
   # Sharded browser producers use browser-test-group.yml. Shard selection:
   # dashboard/test-support/support/testFiles.mjs.
   e2e:

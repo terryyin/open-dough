@@ -1,0 +1,193 @@
+# Verify host hook registration at its owner
+
+**Identity:** SEED-464#verify-host-hook-registration-at-its-owner
+
+**Source:** [Verify host hook registration at its owner](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-host-hook-registration-at-its-owner)
+
+## Goal and scope
+
+Give maintainers fast, specific feedback when a change to host hook
+registration could clobber a client's host settings, adopt an edited managed
+entry or leave Open Dough hooks unregistered. Export the hook owner's
+preflight, status and apply as statically checked functions behind the
+unchanged command line, prove each classification with Node cases on small
+settings files, keep one ordering case per caller, and retire the
+full-install shell variants each case replaces.
+
+The fragments' contents, what the hooks do when a host runs them, the payload
+installer's and update decision's own rules, and the full-payload journeys'
+managed-hook assertions stay with their owners. No live-host acceptance.
+
+## Current decisions
+
+- **Owner functions, unchanged entry.** `open-dough-register-hooks.mjs`
+  exports `preflightDestinations`, `preflight`, `status` and `apply`, each
+  taking `{ targetRoot, sourceRoot }` and returning a named outcome: per-host
+  `written` or `skipped`, `complete` or `repair`, or a refusal carrying the
+  existing code and message. The command line keeps its usage, stdout lines,
+  stderr messages and exit codes, and runs only when the module is the invoked
+  script. Importing the module today runs the CLI and exits 1 with usage, so
+  the guard is required. Use a real-path comparison like
+  `Distribution/src/skills/dough-execute-plan/scripts/ci-direct-entry.mjs`,
+  kept local to `Distribution/src/install/` rather than importing a skill's
+  script; `import.meta.main` is unavailable on the Node 22.13 the engines
+  range allows. `open-dough-register-hooks.sh` is unchanged.
+- **Scoped static check.** The four hook modules and their test callers join
+  the scoped no-emit `tsc` check that
+  [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
+  slice 1 adds, with their 91 diagnostics cleared. If neither 984 nor
+  [plan 981](../981-prove-saved-baseline-reuse-once/PLAN.md) has landed its
+  check when slice 1 starts, slice 1 adds it under the same rule they
+  follow (scoped, in the normal verification path), and they extend it.
+- **Cases on real fragments.** Node cases under `Distribution/tests/installation/`
+  build small settings files in a private target and pass the repository root
+  as `sourceRoot`, so the shipped fragments are the input. Expected managed
+  entries are read from the fragment files, not from the merge code. Apply
+  [MakeMe selection](../../../.agents/skills/dough-makeme/SKILL.md) before
+  authoring; the existing `host-hook-scenarios.mjs` and
+  `host-hook-settings.mjs` shapes are the starting point for a settings
+  builder, per
+  [North Star, "Make production code directly testable instead of growing test support"](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+  and ["Plain Vitest for unit tests; Playwright only for E2E"](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
+  (Distribution unit cases stay on its `node --test` runner).
+- **Caller ordering stays public.** `install-all-tools.sh` keeps its
+  current-malformed scenario: malformed Cursor settings beside a current
+  payload refuse before any payload write. `update-skip-verified.sh` keeps one
+  equal-version `apply` case restoring a missing Cursor entry without payload
+  writes and one refusing a conflict with nothing written.
+  [Plan 986](../986-verify-update-decisions-against-small-recorded-baselines/PLAN.md)
+  moves that file's intact no-op case; whichever lands second rebases onto
+  the other's edit.
+- **ADRs.** The public entries keep their behavior under
+  [ADR 0004](../../../docs/adrs/0004-client-installation-and-update-accepted.md).
+  Deterministic checks carry this change under
+  [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md).
+- Run `npm run --silent format` before committing and follow the
+  [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Decisive premises
+
+Observed in the preparation worktree at `69566995e` on macOS, Node 24.21.0,
+load about 4. Scratch files were removed.
+
+| Premise | Consuming operation and result |
+| --- | --- |
+| The hook command classifies a small target quickly. | `node Distribution/src/install/open-dough-register-hooks.mjs status <empty-target> .` printed `repair`; `apply` registered `.codex/hooks.json`, `.cursor/hooks.json` and `.claude/settings.json`; `status` then printed `complete`. The three calls took 0.12 s together. |
+| Importing the module today runs its CLI. | `node --input-type=module -e 'await import("./Distribution/src/install/open-dough-register-hooks.mjs")'` printed the usage line and exited 1. |
+| The compiler rejects the modules' current state. | `npx tsc --noEmit --allowJs --checkJs --module nodenext --moduleResolution nodenext --target es2023 --types node --skipLibCheck Distribution/src/install/open-dough-register-hook*.mjs` reported 91 errors. Plan 984 observed the same count at `cec6936a3`. |
+| New Node cases in the installation directory run through the runner and fail on a failing assertion. | A scratch `Distribution/tests/installation/zz-scratch-route.test.mjs` asserting `1 === 2` run by `env -u NO_COLOR -u FORCE_COLOR bash scripts/test.sh <file>` exited 1 with `ERR_ASSERTION`; `Distribution/tests/node-test-files` globs `Distribution/tests/*/*.test.mjs`. |
+| The classifications live only in the hook modules. | Preflight, status and apply all pass through `planAll`, which calls `isSafePath`, `readJsonFile` and `mergeDocument` for each host and refuses on the first error before `apply` writes. The shell wrappers forward mode, target and source unchanged. |
+
+## Ordered slices
+
+### 1. Check the hook owner's contract statically
+
+Type: Structure
+Status: planned
+
+Export preflight of destinations, preflight, status and apply from
+`open-dough-register-hooks.mjs` with checked inputs and named outcomes, guard
+the CLI, and clear the four modules' diagnostics under the scoped check. The
+command line, its output and exit codes stay. This enables slice 2, whose
+cases import those functions.
+
+Proof: existing behavior stays green through the hook shell journeys. Pass a
+wrong argument shape and return an unknown outcome in a scratch edit, observe
+both diagnostics, restore and rerun.
+
+```sh
+npm run --silent lint -- --authored && bash scripts/test.sh \
+  Distribution/tests/installation/install-ci-host-hooks.sh \
+  Distribution/tests/installation/install-retires-ci-background-hook.sh \
+  Distribution/tests/installation/update-skip-verified.sh
+```
+
+Then run the scoped typecheck.
+
+### 2. Register and repair managed entries beside client handlers
+
+Type: Behavior
+Status: planned
+
+Given an empty target, settings with unrelated handlers and matcher siblings,
+compact reordered managed entries, an exact manual registration, a missing
+Cursor entry or file, a similarly named unmanaged script, or the former Claude
+wake Stop entry unchanged or edited, `status` reports `repair` or `complete`
+and `apply` writes only the hosts that change: managed entries appear once,
+unrelated handlers stay, the unchanged former wake entry goes and the edited
+one stays.
+
+Proof: Node cases call the exported functions and compare settings bytes and
+mtimes. Skip the retired-entry removal and make the merge duplicate an
+adopted entry in scratch edits; observe the matching cases fail. Then retire
+`install-retires-ci-background-hook.sh`, the repeat-install hook repair and
+final no-op part of the entry-context loop in `install-all-tools.sh`, the
+similarly-named and adoption scenarios of `install-ci-host-hooks.sh`, and the
+semantic no-op and missing-file cases of `update-skip-verified.sh`.
+
+### 3. Refuse unsafe or conflicting settings with nothing written
+
+Type: Behavior
+Status: planned
+
+Given malformed JSON, a non-object `hooks`, an edited managed timeout, a
+managed command with local arguments after a space, tab or shell separator, a
+duplicate managed entry, a managed Claude handler under a narrower matcher, a
+symlinked or dangling settings file or a dangling settings parent, preflight,
+status and apply refuse with the named code and no host's settings change,
+even where another host was mergeable; an unsafe destination leaves the
+outside target unchanged.
+
+Proof: Node cases snapshot the private target and outside directory before
+and after each call. Drop the suffix-delimiter recognition and the symlink
+check in scratch edits; observe the matching cases fail. Then retire
+`install-ci-host-hooks.sh` and the malformed, current-conflict and unsafe
+scenarios of `install-all-tools.sh`, keeping its current-malformed scenario
+and the two equal-version `apply` cases of `update-skip-verified.sh` named in
+Current decisions. Remove test helpers left without callers.
+
+## Verification and measurement
+
+Use the [shared timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
+Before slice 2, time `install-ci-host-hooks.sh`,
+`install-retires-ci-background-hook.sh`, `install-all-tools.sh` and
+`update-skip-verified.sh` under one runner and worker count, and count their
+hook scenarios. After slice 3, repeat under comparable load and report Node
+case count, median, p95, maximum, cases over 100 ms with what each pays for,
+file startup and full family elapsed. Compare retained CI file totals with
+[run 47464691067](https://github.com/terryyin/open-dough/actions/runs/47464691067#artifacts)
+and report a missing hosted sample as pending.
+
+Focused proof for slices 2 and 3, with Bash 5 on `PATH`:
+
+```sh
+npm run --silent lint -- --authored && bash scripts/test.sh \
+  Distribution/tests/installation/<new hook case file> \
+  Distribution/tests/installation/install-all-tools.sh \
+  Distribution/tests/installation/update-skip-verified.sh \
+  Distribution/tests/installation/install-preserves-open-dough-json.sh
+```
+
+Add the scoped typecheck. `install-preserves-open-dough-json.sh` still uses
+the host-hook helpers until plan 986 retires it. Before the last commit, run
+`Distribution/tests/installation` once on AC power under `caffeinate -s -i`,
+because the helpers are shared across it.
+
+## Proof map
+
+| Promise | Owning slice and observation |
+| --- | --- |
+| A wrong argument or result shape fails the static check | Slice 1 |
+| Missing entries are restored, unrelated handlers kept, current settings left unwritten | Slice 2 |
+| A retired entry is removed only when unedited | Slice 2 |
+| Malformed, edited, duplicate, narrower-matcher and unsafe settings refuse with nothing written | Slice 3 |
+| The installer refuses a hook conflict before any payload write | Slice 3, kept `install-all-tools.sh` scenario |
+| Equal-version update repairs without payload writes and refuses a conflict | Slice 3, kept `update-skip-verified.sh` cases |
+| Each retired variant has a surviving case that failed under a deliberate fault | Slices 2 and 3 |
+| Family timing meets the shared criteria | Verification and measurement, after slice 3 |
+
+## Concern evidence
+
+Slice-plan refinement was not needed: the story was split from the installer
+family before refinement, and the three slices each own one change with its
+own proof. This review identified no remaining slice-specific concern.

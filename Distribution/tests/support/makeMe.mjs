@@ -56,6 +56,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 
 /**
  * @typedef {object} CoreMakeMe
+ * @property {typeof releaseMakeMe.anInstallRelease} anInstallRelease
  * @property {NativeEvidenceRecordBuilder} aNativeEvidenceRecord
  * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
@@ -145,12 +146,7 @@ export const makeMe = Object.defineProperties(
         return new StoryPreparationBuilder();
       },
     },
-    aRelease: {
-      enumerable: true,
-      get() {
-        return releaseMakeMe.aRelease;
-      },
-    },
+    ...Object.getOwnPropertyDescriptors(releaseMakeMe),
     aDoneRecord: {
       enumerable: true,
       get() {

@@ -109,8 +109,8 @@ git_publication_fixture_family_identity() {
 # hook-registration helpers it sources or runs, VERSION and CHANGELOG.md, and
 # every payload file its payload inventory delivers, hook fragments included.
 git_publication_installer_input_hash_lines() {
-  local declared tracked
-  local -a payload installer_shells
+  local declared tracked input
+  local -a payload installer_inputs=() installer_modules=()
   declared=$(
     # shellcheck source=Distribution/src/install/open-dough-release-version.sh
     # shellcheck disable=SC1091
@@ -118,13 +118,21 @@ git_publication_installer_input_hash_lines() {
       && read_release_payload "${source_dir}"
   ) || return
   mapfile -t payload <<< "${declared}"
-  tracked=$(git -C "${source_dir}" ls-files -- 'Distribution/src/install/*.sh') || return
-  mapfile -t installer_shells <<< "${tracked}"
+  # All tracked installer inputs are shipped with the fixture. Discover the
+  # Node entry roots here too: a shell helper may invoke a new module directly.
+  tracked=$(git -C "${source_dir}" ls-files -- Distribution/src/install) || return
+  while IFS= read -r input; do
+    case ${input} in
+      '') ;;
+      *.mjs) installer_modules+=("${input}") ;;
+      *) installer_inputs+=("${input}") ;;
+    esac
+  done <<< "${tracked}"
   native_result_input_hash_lines \
     install.sh VERSION CHANGELOG.md \
-    "${installer_shells[@]}" || return
-  native_import_closure_input_hash_lines \
-    Distribution/src/install/open-dough-payload-bytes.mjs \
-    Distribution/src/install/open-dough-register-hooks.mjs || return
+    "${installer_inputs[@]}" || return
+  if ((${#installer_modules[@]})); then
+    native_import_closure_input_hash_lines "${installer_modules[@]}" || return
+  fi
   native_result_input_hash_lines "${payload[@]/#/Distribution/src/skills/}"
 }

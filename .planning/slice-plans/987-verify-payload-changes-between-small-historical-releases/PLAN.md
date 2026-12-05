@@ -36,7 +36,7 @@ with their respective stories.
   and native skill root, returning match, mismatch with path, or an
   unreadable release result. Reuse the byte matcher at
   `open-dough-payload-bytes.mjs`; if its export from
-  [plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
+  [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
   is not yet present, expose it there without a competing implementation.
   Keep the shell command's implicit candidate source and existing messages.
 - **History and removal.** `open-dough-release-leftovers.sh` owns both
@@ -208,6 +208,53 @@ the CI lint job runs it alongside dashboard typecheck.
   `Distribution/tsconfig.json` and `releaseMakeMe.mjs` names but is not
   landed; do not duplicate them after integration. The config's file set
   and shared factory must reconcile with accepted incoming sibling work.
+
+### CI repair and installer sibling reconciliation
+
+Published slice 1 at 7b873092825a00d685f82a8c914a3d3b10a62ace, attached
+to the same observer. CI attempt [47522626652/1](https://github.com/terryyin/open-dough/actions/runs/47522626652)
+failed Distribution Tests 3/3 on the four native fixture identities omitting
+the new declaration .mjs. Paused slice 2 after its terminal local proof
+(7.4 active minutes used, 7.6 remaining); managed stash receipt
+`/var/folders/65/16p4k5qj42qg7l46k2j0nhj40000gn/T/dough-ci-repair-stash-iPATyY/record.json`
+holds OID f0c41d64c71d16ef4a3bdf7307934fe2f6a8101f.
+
+One diagnosis round (1.1 min) reproduced the exact owner:
+`git_publication_installer_input_hash_lines` enumerated only tracked shell
+files plus two fixed Node import roots. Repair (2.0 active min) enumerates
+all tracked installer inputs, hashes non-Node inputs and uses the existing
+import closure on every installer .mjs. Red identity test and green identity,
+native-evidence-identity, native-admission-reuse tests passed, including a
+private staged future Node module and transitive companion, changed bytes
+and missing companion refusal. Run records in Git evidence
+`ci-fixture-identity-{before,after}.log.run.json`, report
+`ci-fixture-identity-return.md`; no test change necessary.
+
+While paused, sibling plan 984 landed at integration 44bcf4a9d, closure
+207fbb99b, then trunk 95aa61cbd recorded its fulfilled prerequisites.
+Source freshness amended only archived sibling links; absorbed. Sibling
+changed the shared matcher, install operation, native release factory,
+typecheck config and pinned helper discovery. Reconcile at this boundary:
+one shared `releaseMakeMe.mjs` with both getters; union scoped files;
+one CI typecheck step, and pin inspection dynamically lists every module
+in the tag (supersedes this story's one-path addition). All tracked native
+fixture identity selection includes the new installation CLI and declaration
+reader. Use sibling's exported `matchPayload` and destination/records
+owners in later slices, not a second implementation. Existing explicit
+small payload facts remain independent; integrate both compatible changes
+rather than overwriting either side. No story scope change.
+
+Independent CI repair refactor found no candidate; no new edits. Completed
+attempt inventory confirms the sole failed job was the identity check.
+Combined sibling/repair validation passed 37/37 selected runner jobs
+(all installation files, repository fixture checks, CI lint step guard,
+three native identity checks, actual current-tree self-installation) plus
+both typechecks and private future-module proof. Exact evidence
+merge-combined.log and merge-combined-outcomes.tsv in checkout Git evidence.
+Long macOS validation was on AC with caffeinate, four slots; initial
+load 4.62/4.89/5.18 rose to ~23 during shared work, so not timing evidence.
+Selective format passed, only config whitespace changed. The merge
+retains the published prefix and current trunk's release guidance.
 
 ### 2. Read a directory release and check its dependencies
 

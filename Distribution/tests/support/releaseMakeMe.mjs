@@ -1,9 +1,84 @@
 // @ts-check
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { ReleaseBuilder } from "./releaseTestData.mjs";
 
-// Scoped entry into the shared MakeMe release facts, for checked installer tests.
+/** A complete hookless release and the request for its two native roots. */
+class InstallReleaseBuilder {
+  current = false;
+  withCurrentRoots() {
+    this.current = true;
+    return this;
+  }
+
+  /** @param {string} directory */
+  in(directory) {
+    return { please: () => this.materialize(directory) };
+  }
+
+  /** @param {string} directory */
+  materialize(directory) {
+    const release = join(directory, "release");
+    const target = join(directory, "client project");
+    const skills = join(release, "Distribution/src/skills");
+    const version = "1.2.3";
+    const files = {
+      "dough-guide/SKILL.md": "The published guide.\n",
+      "dough-guide/references/notes.md": "Published reference.\n",
+      "dough-update/SKILL.md": "The published updater.\n",
+    };
+    mkdirSync(target);
+    for (const [path, bytes] of Object.entries(files)) {
+      mkdirSync(dirname(join(skills, path)), { recursive: true });
+      writeFileSync(join(skills, path), bytes);
+    }
+    copyFileSync(
+      new URL("../../../install.sh", import.meta.url),
+      join(release, "install.sh"),
+    );
+    cpSync(
+      new URL("../../src/install", import.meta.url),
+      join(release, "Distribution/src/install"),
+      { recursive: true },
+    );
+    writeFileSync(join(release, "VERSION"), `${version}\n`);
+    writeFileSync(
+      join(release, "CHANGELOG.md"),
+      `## ${version} - 2026-01-01\n`,
+    );
+    const roots = [
+      { platform: "codex", host: ".agents" },
+      { platform: "claude", host: ".claude" },
+    ].map(({ platform, host }) => {
+      const root = join(target, host, "skills");
+      const destination = join(root, "dough-update");
+      if (this.current) {
+        cpSync(skills, root, { recursive: true });
+        writeFileSync(join(destination, "SOURCE"), `${release}\n`);
+        writeFileSync(join(destination, "VERSION"), `${version}\n`);
+      }
+      return { platform, root, destination };
+    });
+    /** @type {import("../../src/install/open-dough-installation.mjs").InstallRequest} */
+    const request = {
+      skills,
+      roots,
+      version,
+      recordedSource: release,
+      managedFiles: Object.keys(files),
+      mode: "ordinary",
+    };
+    return { request, target, release };
+  }
+}
+
+// Narrow entry for statically checked installer cases. The shared factory
+// exposes this same getter to its other Node callers.
 export const makeMe = {
   get aRelease() {
     return new ReleaseBuilder();
+  },
+  get anInstallRelease() {
+    return new InstallReleaseBuilder();
   },
 };

@@ -85,26 +85,10 @@ assert_sentinels "${target}"
 
 pinned_commit=${commit}
 
-# Installer helpers inspected before a direct install (keep in sync with guide/skill).
-inspected_helpers=(
-  install.sh
-  Distribution/src/install/open-dough-payload-declaration.sh
-  Distribution/src/install/open-dough-payload-declaration.mjs
-  Distribution/src/install/open-dough-payload-inventory.sh
-  Distribution/src/install/open-dough-install-payload.sh
-  Distribution/src/install/open-dough-payload-bytes.mjs
-  Distribution/src/install/open-dough-release.sh
-  Distribution/src/install/open-dough-release-apply.sh
-  Distribution/src/install/open-dough-release-baseline.sh
-  Distribution/src/install/open-dough-release-leftovers.sh
-  Distribution/src/install/open-dough-platform.sh
-  Distribution/src/install/open-dough-release-version.sh
-  Distribution/src/install/open-dough-release-resolve.sh
-  Distribution/src/install/open-dough-register-hooks.sh
-  Distribution/src/install/open-dough-register-hooks.mjs
-  Distribution/src/install/open-dough-register-hooks-merge.mjs
-  Distribution/src/install/open-dough-register-hooks-fragments.mjs
-)
+# Inspect the entry and all installer modules shipped by this pinned release.
+helper_paths=$(git -C "${snapshot}" ls-tree -r --name-only "${pinned_commit}" -- \
+  install.sh Distribution/src/install)
+mapfile -t inspected_helpers <<< "${helper_paths}"
 
 # Direct installation follows the public guide after a separate inspection.
 # The fixture knows the peeled commit; native runs prove agent tag selection.
