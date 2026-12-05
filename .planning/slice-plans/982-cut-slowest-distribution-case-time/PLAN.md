@@ -218,3 +218,25 @@ rejected. Then measure and record the remaining live candidates in
   orphaned `ci-background-slow-claim-fixture.mjs` and two unused re-exports
   of `publication-test-fixtures.mjs` were deleted afterwards (consumers
   `publication.test.mjs`, `preparation-publication.test.mjs` pass).
+- Per-family keep rule (a third), summed case seconds before → after in
+  pair 1 and pair 2: wrap-up 206 → 120 and 203 → 95 (met); one-shot and
+  recovery 165 → 89 and 154 → 81 (met); workspace publication 169 → 114
+  and 158 → 123; CI and GitHub request 282 → 193 and 220 → 185; refinement
+  and Dough Land 150 → 98 and 125 → 112; support 88 → 87 and 99 → 61. Only
+  wrap-up and one-shot met the rule in both pairs; the other four met it in
+  at most one, within the spread these files show between loads. Their
+  journey removals stand on reduced journeys and code, and the remaining
+  variants are the recorded `distribution-remaining-journey-variants`
+  candidate.
+
+## Execution complete
+
+Product advice: Keep SEED-464 "Run Distribution tests in one fast CI job"
+next in the queue as it stands; this execution cut the slowest fifth's case
+time by about a third, which lowers the per-job time that story will
+consolidate. Leave the remaining journey variants as the recorded
+`distribution-remaining-journey-variants` candidate rather than queueing a
+story ahead of the intent-protection direction. CI keeps no per-case
+durations, so every test-time story needs a local profiling run first;
+recording case durations in CI proof would make test cost reviewable in
+context, a hypothesis to weigh, not a queued story.
