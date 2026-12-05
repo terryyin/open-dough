@@ -66,7 +66,7 @@ landed, and adjust names here to match.
   scenario still owned by an unlanded sibling stays for that sibling to
   retire, and the file goes with the last one. Plan 988 keeps the
   current-malformed ordering scenario; this story moves it to a small-release
-  `install.sh` case. [Plan 987](../987-verify-payload-changes-between-small-historical-releases/PLAN.md)
+  `install.sh` case. [Plan 987](https://github.com/terryyin/open-dough/blob/6cc737c33a7f56da68178081450a13c6fb5c30f0/.planning/slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md)
   runs `pin-apply-refuses-checkout-drift.sh` and `install-public-payload.sh`;
   whichever lands second rebases onto the other's edit.
 - **North Star.** Follow
