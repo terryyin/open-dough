@@ -1,36 +1,21 @@
 // A saved baseline is compared with one new candidate session: the public
 // command captures the quiet payload, then judges the shortcut candidate
 // against that archive without launching the baseline again.
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
-import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
-
-const exec = promisify(execFile);
-
-function reported(text: string, field: string) {
-  return text
-    .split("\n")
-    .filter((line) => line.startsWith(`${field}: `))
-    .map((line) => line.slice(field.length + 2));
-}
+import {
+  reportedValues,
+  runReportedJourney,
+} from "../../dashboard/test-support/support/reportedJourney.ts";
 
 async function compareShortcutWithSavedQuietBaseline() {
   const testInfo = test.info();
-  const { stdout } = await exec(
-    "bash",
-    [
-      path.join(import.meta.dirname, "saved-baseline-reuse.bash"),
-      testInfo.outputPath("comparison"),
-    ],
-    { cwd: repoRoot },
+  const journey = await runReportedJourney(
+    path.join(import.meta.dirname, "saved-baseline-reuse.bash"),
+    [testInfo.outputPath("comparison")],
+    "capture and comparison",
   );
-  await testInfo.attach("capture and comparison", {
-    body: stdout,
-    contentType: "text/plain",
-  });
   const record = await readFile(
     testInfo.outputPath("comparison", "record"),
     "utf8",
@@ -40,8 +25,8 @@ async function compareShortcutWithSavedQuietBaseline() {
     contentType: "text/plain",
   });
   return {
-    journey: (field: string) => reported(stdout, field),
-    record: (field: string) => reported(record, field),
+    journey: (field: string) => reportedValues(journey, field),
+    record: (field: string) => reportedValues(record, field),
   };
 }
 

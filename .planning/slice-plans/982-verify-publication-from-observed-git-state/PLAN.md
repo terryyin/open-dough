@@ -33,11 +33,13 @@ The [North Star](../../NORTH-STAR.md) topics **Make production code directly tes
 ### 1. A local push reaches the reported verdict
 
 Type: Behavior
-Status: planned
+Status: done
 
 Run the existing publish-boundary script on one scripted host through the real publication harness in one Distribution E2E. Observe the candidate SHA and target tip independently in the private repository, the preserved edit, and the harness's status and reason. Keep the fixture until the assertions finish. Both current Distribution E2E specs own other workflows. Add one publication spec and move the equivalent full-run success out of Distribution once the spec passes. Keep distinctive adapter and runner exit-status coverage.
 
 Proof: run the focused E2E; temporarily skip its sentinel push. The complete transcript must leave the target at the base and the new E2E must fail. Restore and rerun. Measure its seconds separately.
+
+Result: `e2e/distribution/publication.spec.ts` drives `publication.bash` (codex scripted host, `git_publication_run_journey`, fixture kept until Git is read). It passed twice. With `NATIVE_PUBLICATION_SKIP_PUSH=1` passed through the environment, no edit was needed. The transcript completed with run-status 0, and the harness reported fail with "missing remote acceptance". The remote main stayed at the base, and the E2E failed at its remote-tip step. It passed again once the variable was removed. The E2E took 8.9 s wall time, with a 1.3–1.6 s journey, at load ~13. The substitute suite dropped its codex publish-boundary success. Cursor and Claude successes keep the adapter coverage, codex still runs the truncated and skip-push switches, and cursor `exit-after-complete` keeps runner exit status. The suite passed in 58 s. Refactoring moved the Distribution E2E script run and `field: value` reader into `dashboard/test-support/support/reportedJourney.ts`, used by all three Distribution specs. Pre-edit family baseline at `b175d3fdb`: 231 s wall time with four jobs at load ~10, versus 102.5 s in preparation. Compare only paired runs.
 
 ### 2. Git observation distinguishes acceptance, a rival and local edits
 

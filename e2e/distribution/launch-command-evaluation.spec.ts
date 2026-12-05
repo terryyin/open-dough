@@ -1,14 +1,11 @@
 // The evaluation uses the pinned dashboard, its own browser and backend
 // specs, and the protective reference applied to that same workspace.
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify, stripVTControlCharacters } from "node:util";
+import { stripVTControlCharacters } from "node:util";
 import type { JSONReport, JSONReportSuite } from "@playwright/test/reporter";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
-import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
-
-const exec = promisify(execFile);
+import { runReportedJourney } from "../../dashboard/test-support/support/reportedJourney.ts";
 
 async function runHistoricalObserver(
   environment: "ordinary" | "sandbox",
@@ -17,22 +14,11 @@ async function runHistoricalObserver(
   // CI took up to 120 seconds to install and run both historical states;
   // each ordinary case installs once and runs one state.
   test.setTimeout(120_000);
-  const testInfo = test.info();
-  const { stdout } = await exec(
-    "bash",
-    [
-      path.join(import.meta.dirname, "launch-command-evaluation.bash"),
-      testInfo.outputPath("historical"),
-      environment,
-      turns,
-    ],
-    { cwd: repoRoot },
+  return runReportedJourney(
+    path.join(import.meta.dirname, "launch-command-evaluation.bash"),
+    [test.info().outputPath("historical"), environment, turns],
+    "observer outcomes",
   );
-  await testInfo.attach("observer outcomes", {
-    body: stdout,
-    contentType: "text/plain",
-  });
-  return stdout;
 }
 
 async function readHistoricalReport(file: string) {
