@@ -311,3 +311,14 @@ slice keeps its installation and producer changes together for verification in
 that client. The copied collector and the current adapter path were exercised
 without installed setup manuals. Live proof for the new client revisions and
 release validation remain owned by the named slices.
+
+## Execution complete
+
+Product advice: no change. Both clients published the planned scenario
+evidence through their existing CI channels. The exact hosted summaries
+and revision-matched feature sources rendered in the mounted Intent page.
+
+The mixed E2E workflow replay at `543fe7792` caught case details leaking to
+a TypeScript spec when the fragment action stopped passing the suffix.
+Restoring the suffix restored the passing baseline. No additional proof
+action is needed for this check.
