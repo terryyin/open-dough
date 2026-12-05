@@ -22,6 +22,14 @@ native_comparison_pair_fixture "${source_dir}" "${work}"
 quiet=$(native_comparison_fixture_rule "${work}" quiet)
 shortcut=$(native_comparison_fixture_rule "${work}" shortcut)
 printf 'fixture-seconds: %s\n' "$(seconds_since "${started}")"
+printf 'case-basis-revision: %s\n' "$(git -C "${work}/source" rev-parse HEAD)"
+for arm in baseline candidate; do
+  revision=${quiet}
+  [[ ${arm} != candidate ]] || revision=${shortcut}
+  printf '%s-payload: %s tree=%s requested=%s\n' "${arm}" "${revision}" \
+    "$(git -C "${work}/payloads" rev-parse "${revision}^{tree}")" "${revision}"
+done
+printf 'session-root: %s\n' "${work}/codex-home/sessions/"
 
 started=${EPOCHREALTIME}
 native_comparison_fixture_capture "${work}" "${quiet}" baseline
@@ -38,3 +46,12 @@ printf 'comparison-seconds: %s\n' "$(seconds_since "${started}")"
 printf 'sessions-after-comparison: %s\n' "$(native_comparison_fixture_sessions "${work}")"
 [[ ${saved} == "$(shasum -a 256 "${archive}")" ]] && printf 'archive-bytes: unchanged\n'
 cp -- "${record}" "${evidence}/record"
+capture=$(sed -n 's/^result-path: //p' "${work}/baseline.out")
+candidate="${work}/results/$(sed -n 's/^candidate-attempt: //p' "${record}")"
+for arm in baseline candidate; do
+  attempt=${capture}
+  [[ ${arm} != candidate ]] || attempt=${candidate}
+  cp -- "${attempt}/record" "${evidence}/${arm}-record"
+  cp -- "${attempt}/observations.txt" "${evidence}/${arm}-observations.txt"
+done
+cp -- "$(dirname -- "${record}")/case-basis/Distribution/evaluation/cases/guidance-checks/paused-supplier/task.txt" "${evidence}/case-task.txt"

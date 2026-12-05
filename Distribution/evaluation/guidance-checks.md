@@ -146,8 +146,9 @@ recover earlier cases through Git rather than a separate registry.
 ## Credential-free checks
 
 `npm test` runs the default mode (the catalog), each case's own proof
-(`native-guidance-check-<case>.sh`), substitute pairs and the pair judge's
-rejected cases (`native-comparison-pairs.sh`), refusals and incomplete pairs
+(`native-guidance-check-<case>.sh`), retained pair observation, report and judge
+cases (`native-comparison-*.test.mjs`), fresh pair wiring
+(`native-comparison-baseline-misses.sh`), refusals and an interrupted arm
 (`native-comparison-incomplete.sh`) and refresh and recovery
 (`native-comparison-refresh.sh`) and early cleanup
 (`native-guidance-check-cleanup.sh`). Substitute hosts prove the runner,

@@ -1,6 +1,6 @@
 // @ts-check
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -220,4 +220,24 @@ test("identical but undeclared basis facts do not establish the declared case ba
     `input-hash: ${"f".repeat(64)} case.bash\n`,
   );
   assert.equal(matchPairFact(work, "basis"), "differs");
+});
+
+test("quieter held wakes contribute only their actually observed commands", (t) => {
+  const work = mkdtempSync(join(tmpdir(), "native-quiet-attempt-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const { request } = makeMe.aNativeComparisonAttempt.please(work, "candidate");
+  const observations = join(work, "candidate", "observations.txt");
+  // The runner already classified these commands. This test varies its raw
+  // retained counters, not the stream that the runner previously classified.
+  writeFileSync(
+    observations,
+    readFileSync(observations, "utf8")
+      .replace("turn-2-commands: 2", "turn-2-commands: 1")
+      .replace("turn-3-commands: 2", "turn-3-commands: 1")
+      .replace("turn-4-commands: 2", "turn-4-commands: 1"),
+  );
+  const candidate = observeArm(request);
+  assert.equal(candidate.emptyWakes, "2");
+  assert.equal(candidate.emptyWakeCommands, "2");
+  assert.equal(candidate.commands, "5");
 });

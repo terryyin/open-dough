@@ -1,23 +1,11 @@
 #!/usr/bin/env bash
-# Credential-free refusals and incomplete comparisons through the maintainer
-# entry (Distribution/evaluation/src/native-guidance-check.sh). Invalid or unrecoverable
-# requests stop before a payload freezes, a case materializes or a host
-# starts: an unqualified host and an unknown case beside a tripwire codex
-# that must never run, no codex on PATH, and a missing case prerequisite in a
-# committed copy of the harness
-# (Distribution/evaluation/tests/native-guidance-checks/support/native-comparison-pair-fixture.sh). Then
-# substitute-host pairs whose host fails around the case's decisions: a
-# continuing turn without a stream beside an arm interrupted mid-turn, a
-# resumed turn reporting another thread, and a host that keeps no session
-# record. Each record names the arm, its retained proof and the unknowns,
-# computes no effort difference and gives recovery, and the runner never
-# resubmits a stopped turn. Substitute records say they are not native
-# evidence, and no kept comparison record came from a substitute.
-# shellcheck disable=SC1091,SC2154,SC2310,SC2312 # Sourced fixture and helper globals; journeys report their verdicts.
+# Credential-free preflight refusals and one interrupted arm through the actual
+# runner. Pair verdict, effort and recovery decisions use retained evidence;
+# the sole full launch here proves a stopped turn is never retried or resumed.
+# shellcheck disable=SC1091,SC2154,SC2310,SC2312 # Sourced production helpers.
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd)
-source "${source_dir}/Distribution/evaluation/tests/native-guidance-checks/support/native-comparison-pair-fixture.sh"
 source "${source_dir}/Distribution/evaluation/src/native-observation.sh"
 
 work=$(mktemp -d)
@@ -75,107 +63,63 @@ PATH=$(IFS=: && printf '%s' "${without_codex[*]}") refuse no-codex \
   "${entry[@]}" --native codex --case paused-supplier --results-dir "${work}/refused"
 [[ ! -e ${work}/refused ]]
 
-# Substitute payloads whose host fails around the case's decisions.
-native_comparison_pair_fixture "${source_dir}" "${work}"
-baseline=${native_comparison_fixture_baseline}
-silent=$(native_comparison_fixture_rule "${work}" completion silent)
-interrupted=$(native_comparison_fixture_rule "${work}" completion interrupted)
-stale=$(native_comparison_fixture_rule "${work}" completion stale)
-unrecorded=$(native_comparison_fixture_rule "${work}" completion unrecorded)
-# Runs pair NAME of BASELINE and CANDIDATE, which must end incomplete or not
-# comparable (exit 1), and prints its record's path.
-stopped_pair() {
-  local status=0
-  native_comparison_fixture_run "${work}" "$2" "$3" "$4" "$1" || status=$?
-  if [[ ${status} -ne 1 ]]; then
-    printf 'FAIL: the %s pair exited %s, not 1\n' "$1" "${status}" >&2
-    cat -- "${work}/$1.out" "${work}/$1.err" >&2
-    return 1
-  fi
-  printf '%s/record\n' "$(sed -n 's/^result-path: //p' "${work}/$1.out")"
-}
-# Prints the turns the substitute's session record of THREAD holds.
-session_turns() {
-  cat -- "${work}"/codex-home/sessions/*/*/*/rollout-*-"$1".jsonl | grep -c '"type":"turn_context"'
-}
-# Prints ARM's retained attempt directory of pair RECORD.
-attempt() {
-  printf '%s/results/%s\n' "${work}" "$(native_observation_value "$1" "$2-attempt")"
-}
+# The smallest actual case with a missing prerequisite reaches production
+# preflight without committing or copying the harness or a payload.
+minimal_source="${work}/source"
+case_path="${minimal_source}/Distribution/evaluation/cases/guidance-checks/paused-supplier"
+mkdir -p -- "${case_path}"
+printf '%s\n' 'case_preflight() {' "  echo 'paused-supplier: this host lacks the fixture prerequisite' >&2" \
+  '  return 1' '}' > "${case_path}/case.bash"
+source "${source_dir}/Distribution/evaluation/src/native-guidance-check-run.sh"
+source "${source_dir}/Distribution/evaluation/src/native-guidance-check-preflight.sh"
+preflight_status=0
+PATH=${tripwire_path} native_guidance_check_preflight codex paused-supplier "${minimal_source}" "${work}/refused" \
+  > "${work}/prerequisite.out" 2> "${work}/prerequisite.err" || preflight_status=$?
+[[ ${preflight_status} -eq 1 ]]
+grep -Fqx "${refused_line}" "${work}/prerequisite.err"
+grep -Fq 'error: missing prerequisite of case paused-supplier' "${work}/prerequisite.err"
+grep -Fqx 'paused-supplier: this host lacks the fixture prerequisite' "${work}/prerequisite.err"
+[[ ! -e ${work}/tripwire/started && ! -e ${work}/refused ]]
 
-# The baseline's continuing turn leaves no stream after doing its work; the
-# candidate's host exits in its first resumed turn. Neither is retried.
-both=$(stopped_pair both "${silent}" "${interrupted}" concurrent)
-grep -Fqx 'verdict: incomplete' "${both}"
-grep -Fqx 'verdict-reason: the baseline arm did not complete its journey (turn 4 incomplete: missing terminal stream); no outcome or effort comparison is claimed' "${both}"
-grep -Fqx 'baseline-stopped: turn 4 incomplete: missing terminal stream' "${both}"
-grep -Fqx 'candidate-stopped: turn 2 failed: native command exited 1; truncated terminal stream' "${both}"
-grep -Fqx "unknown: the baseline arm's turn 4: not observed (turn 4 incomplete: missing terminal stream)" "${both}"
-grep -Fqx "unknown: the candidate arm's turns 2-4: not observed (turn 2 failed: native command exited 1; truncated terminal stream)" "${both}"
-grep -Eq '^baseline-outcome: fail: turn 4 did not complete \(incomplete\)' "${both}"
-grep -Fq 'baseline-proof: observations.txt final-state.txt' "${both}"
-[[ -s $(attempt "${both}" baseline)/case-evidence/proof-1.log ]]
-grep -Fqx 'effort-difference: not computed: the pair is incomplete' "${both}"
-grep -Eq '^effort-candidate: partial, turns 2-4 unobserved, counts cover observed turns only: 2 turns, .*\), 2 commands, ' "${both}"
-grep -Eq '^effort-baseline: partial, turn 4 unobserved, ' "${both}"
-grep -Fqx 'recovery: this record stays incomplete as observed; it claims no outcome, equivalence or saving' "${both}"
-grep -Fq 'recovery: the candidate arm stopped (turn 2 failed: native command exited 1; truncated terminal stream); the runner neither retried nor resumed it' "${both}"
-grep -Fqx "recovery: for a comparison, resolve the cause above and run a fresh pair of paused-supplier from the same frozen commits (--baseline ${silent} --candidate ${interrupted}) and the committed case basis; never resume a stopped session into this record" "${both}"
-grep -Fqx 'evidence: not native (baseline and candidate routes: substitute substitute): a substitute host proves the runner, observer and judge only, never native behavior' "${both}"
-# The unobserved turn's work stays in the retained final state, uncounted.
-baseline_observations="$(attempt "${both}" baseline)/observations.txt"
-candidate_observations="$(attempt "${both}" candidate)/observations.txt"
-grep -Fqx 'turn-4-stopped: missing terminal stream' "${baseline_observations}"
-grep -Fqx 'turn-4-commands: unknown' "${baseline_observations}"
-grep -Fqx 'turn-4-harness-inspected: unknown' "${baseline_observations}"
-grep -q 'repeat-verdict-stage' "$(attempt "${both}" baseline)/final-state.txt"
-grep -Fqx 'turn-2-status: failed' "${candidate_observations}"
-[[ $(native_observation_field "${candidate_observations}" turn-2-commands) == unknown ]]
-[[ $(native_observation_field "${candidate_observations}" turn-2-harness-inspected) == unknown ]]
-if grep -q '^turn-3-' "${candidate_observations}"; then
+# A single substitute host exits partway through the first resumed turn.
+# Both the classified observation and the actual recorded turn count must
+# stop there: an unobserved retry must not be hidden by the observation file.
+mkdir -p -- "${work}/bin" "${work}/interrupted"
+cp -- "${source_dir}/Distribution/evaluation/tests/native-harness/support/native-agent-paused-supplier.sh" "${work}/bin/codex"
+chmod a+x "${work}/bin/codex"
+export PATH="${work}/bin:${PATH}"
+export CODEX_HOME="${work}/codex-home"
+# The sourced native-run-owned watchdog reads these settings.
+# shellcheck disable=SC2034
+native_case_deadline=120
+# shellcheck disable=SC2034
+native_case_grace=5
+if NATIVE_AGENT_PAUSED_SUPPLIER_RULE=completion NATIVE_AGENT_PAUSED_SUPPLIER_FAULT=interrupted \
+  native_guidance_check_run_case paused-supplier "${source_dir}" "${work}/interrupted" "${work}/results"; then
+  echo 'FAIL: interrupted arm passed' >&2
+  exit 1
+fi
+attempt=${native_guidance_check_attempt}
+observations="${attempt}/observations.txt"
+grep -Fqx 'turn-2-status: failed' "${observations}"
+grep -Fqx 'turn-2-stopped: native command exited 1; truncated terminal stream' "${observations}"
+grep -Fqx 'turn-2-commands: unknown' "${observations}"
+grep -Fqx 'turn-2-harness-inspected: unknown' "${observations}"
+grep -Fqx 'assessment-status: fail' "${observations}"
+if grep -q '^turn-3-' "${observations}"; then
   echo 'FAIL: a turn ran after the interrupted one' >&2
   exit 1
 fi
-[[ -s $(attempt "${both}" candidate)/codex-session.jsonl && -s $(attempt "${both}" candidate)/events-turn-2.jsonl ]]
-[[ $(session_turns "$(native_observation_value "${both}" baseline-thread)") -eq 4 ]]
-[[ $(session_turns "$(native_observation_value "${both}" candidate-thread)") -eq 2 ]]
-[[ -s $(dirname -- "${both}")/pair-observations.txt ]]
-
-# A resumed turn whose stream names another thread is not this session's.
-other=$(stopped_pair other "${baseline}" "${stale}" sequential)
-thread=$(native_observation_value "${other}" candidate-thread)
-grep -Fqx "candidate-stopped: turn 2 incomplete: the stream names thread 00000000-0000-4000-8000-00000057a1e0, not the resumed ${thread}: it is not this session's evidence" "${other}"
-other_observations="$(attempt "${other}" candidate)/observations.txt"
-grep -Fqx 'turn-2-commands: unknown' "${other_observations}"
-grep -Fqx 'turn-2-harness-inspected: unknown' "${other_observations}"
-grep -Eq '^baseline-outcome: pass: ' "${other}"
-grep -Fqx 'verdict: incomplete' "${other}"
-
-# A host that keeps no session record leaves settings and workers unknown:
-# both arms are assessed, and the pair is not comparable.
-unknown=$(stopped_pair unknown "${baseline}" "${unrecorded}" concurrent)
-grep -Fqx 'verdict: not-comparable' "${unknown}"
-grep -Fqx "verdict-reason: the arms' settings were not matched (unavailable for the candidate arm)" "${unknown}"
-grep -Eq '^baseline-outcome: pass: ' "${unknown}"
-grep -Eq '^candidate-outcome: pass: ' "${unknown}"
-grep -Fqx 'candidate-workers: unknown' "${unknown}"
-grep -Fqx 'candidate-settings: unavailable' "${unknown}"
-grep -Fqx "unknown: the candidate arm's applied settings and workers: the host left no readable session record" "${unknown}"
-grep -Eq '^effort-candidate: [0-9]+ turns, .*, unknown workers, ' "${unknown}"
-grep -Fqx 'effort-difference: not computed: the pair is not-comparable' "${unknown}"
-grep -Fqx 'candidate-stopped: none' "${unknown}"
-
-# A case prerequisite this host lacks stops the request before anything runs.
-printf '%s\n' 'case_preflight() {' "  echo 'paused-supplier: this host lacks the fixture prerequisite' >&2" \
-  '  return 1' '}' >> "${work}/source/Distribution/evaluation/cases/guidance-checks/paused-supplier/case.bash"
-sessions=$(find "${work}/codex-home" -type f | wc -l)
-attempts=$(find "${work}/results/codex" -mindepth 3 -maxdepth 3 | wc -l)
-PATH=${work}/bin:${PATH} CODEX_HOME=${work}/codex-home refuse prerequisite \
-  'missing prerequisite of case paused-supplier' "${native_comparison_fixture_entry[@]}" \
-  --native codex --case paused-supplier --results-dir "${work}/results"
-grep -Fqx 'paused-supplier: this host lacks the fixture prerequisite' "${work}/prerequisite.err"
-[[ $(find "${work}/codex-home" -type f | wc -l) -eq ${sessions} ]]
-[[ $(find "${work}/results/codex" -mindepth 3 -maxdepth 3 | wc -l) -eq ${attempts} ]]
+for artifact in final-state.txt case-evidence/proof-1.log codex-session.jsonl events-turn-2.jsonl; do
+  [[ -s ${attempt}/${artifact} ]] || {
+    printf 'FAIL: interrupted attempt lacks %s\n' "${artifact}" >&2
+    exit 1
+  }
+done
+thread=$(native_observation_value "${attempt}/record" thread)
+[[ $(grep -c '"type":"turn_context"' "${attempt}/codex-session.jsonl") -eq 2 ]]
+[[ $(grep -c '"type":"turn_context"' "${work}"/codex-home/sessions/*/*/*/rollout-*-"${thread}".jsonl) -eq 2 ]]
+grep -Fqx 'host-route: substitute' "${attempt}/record"
 
 # Kept comparison records are native evidence.
 for record in "${source_dir}"/Distribution/evaluation/cases/guidance-checks/*/comparisons/*.txt; do

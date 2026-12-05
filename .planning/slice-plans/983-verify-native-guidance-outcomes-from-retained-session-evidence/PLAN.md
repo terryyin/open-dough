@@ -189,7 +189,7 @@ prove unique runner behavior through surviving runner checks before removal.
 ### 4. Retire the launched pair journeys
 
 Type: Behavior
-Status: planned
+Status: done
 
 Remove `native-comparison-pairs.sh` and the three substitute pairs of
 `native-comparison-incomplete.sh`. Keep its refusals before any start in one
@@ -202,6 +202,39 @@ pair belongs to the baseline story's Distribution E2E and its fresh pair in
 
 Proof: the fault pairings for every removed scenario, the retained checks,
 and the family timing figures for the two files.
+
+Accepted proof: all five removed pair scenarios have named surviving owners
+and representative scratch production faults: 10 direct faults failed the
+named assertions, plus a real resubmission fault failed the exact 3-vs-2
+turn count. Quiet effort and regression, both interrupted arms, stale
+thread and unrecorded session facts are checked against retained evidence;
+raw absent/wrong-thread streams go through real supervisor and final-state
+retention. One full interrupted arm retains no-resubmit, refusal tripwire
+and minimal prerequisite checks. The existing baseline-story E2E now
+observes the unique frozen payload/tree/digest, case basis bytes, conditions,
+actual distinct session records, declaration ordering and remote isolation;
+one existing journey, zero added launches. Baseline-misses unchanged and
+green; stream completeness/replay and both scoped typechecks pass.
+Navigation updated. Refactor split E2E observation steps with no added
+launch; authored lint, dashboard typecheck and E2E pass.
+
+Comparable local timing (same runner/default 4 slots, load 3–5, AC):
+original pairs 18.3 s + incomplete 21.5 s = 39.8 s file sum, 23.666 s wall
+with lint. Replacement incomplete 2.6/2.8 s + five Node files 3.5/3.9 s =
+6.1/6.7 s file sum, 5.446/5.193 s wall; 84.7%/83.2% reduction. High-load
+original 76.8 s separately, not compared. Original 12 shell scenario groups
+(5 full pairs = 10 arms); replacement 8 groups (1 full arm) + 39 Node
+cases, no shared pair fixture. Original shared setup 3.195 s + cleanup
+0.450 s per file; Node per-case private setup included; total startup
+~0.47 s. Median 0.127 ms, p95 815.160 ms, max 972.254 ms; six >100 ms pay
+actual shell bridge/supervisor retention, none >=1 s. Existing E2E 10.4 s,
+one reused, none added. Full fault map, individual timing and outliers:
+slice4-return.md, slice4-refactor-return.md and corresponding run records
+in checkout Git evidence. Main timing remains slice 8 obligation. Formatter found SC2034 on the
+sourced watchdog settings; narrow assignment-specific annotations explain
+actual consumer native-run-owned. Authored lint, interrupted-arm + observer
+proof and scoped typecheck pass after the repair.
+
 
 ### 5. Replay and export archives from retained evidence
 
@@ -335,3 +368,5 @@ Slice 1 accepted on execution branch: 8bd4bca20dcacdb6b123e097ee48e8d6a607a31a; 
 Slice 2 accepted on execution branch: 02ee072646220d81f15e547690095fab77ff2b6a; observer reused. Slice 1 CI run 47531248592 cancelled by superseding run 47532377668 (cancel-in-progress configured; new queued at 14:46:05Z, old cancelled 14:46:22Z, 10 jobs success, 2 cancelled, no failed steps). Proven supersession, not a failure.
 
 Slice 3 accepted on execution branch: efd87758e88bb0828f33543c5c3428935332f166; observer reused.
+
+CI repair accepted on execution branch: a550544efa322a9bdf6243112215336c32932f50; observer reused, slice 4 changes restored verified.
