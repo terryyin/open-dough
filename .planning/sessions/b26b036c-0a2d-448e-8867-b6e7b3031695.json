@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b26b036c-0a2d-448e-8867-b6e7b3031695",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T10:54:10.534Z",
+  "story": "SEED-464#prove-saved-baseline-reuse-once",
+  "ranges": [
+    {
+      "base": "dc4a2e690f8fa55574f3299014269cf434c1e1e8",
+      "candidate": "f84e26197794259b0528189eee3088bce11fdcdf"
+    }
+  ]
+}
