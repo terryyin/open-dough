@@ -135,32 +135,191 @@ separate owners.
 
 **Identity:** SEED-464#verify-installation-at-the-payload-boundary
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"917aa9bf2995651cdd7b30a7daef55da4479305be2241d00f9d23d62a05e5f37","plan":"1506b597d6f57c0584d8bb04b026f1e6cab1b21bf3cea2e3157686fde7cacba4"}}
 ```
 
-As a maintainer, I want fast, specific feedback when an installer change could
-overwrite a client edit, misregister hooks or certify an incomplete update.
+#### Goal
 
-- **Research.** Thirty installation files summed to 316.2 s. `install-all-tools.sh`
-  (27.4 s) installs repeatedly and snapshots both native trees. `update-refuses-unverifiable.sh`
-  (26.9 s) already shares an installed template but copies it for each refusal.
-  `compare-payload.sh` (26.5 s) sets up releases to exercise path and byte differences.
-  In a local feasibility probe, the production `open-dough-payload-bytes.mjs copy-then-match`
-  copied and verified one real file in 22–27 ms including Node startup (seven calls).
-- **Implement.** Put ordinary/forced update decisions behind the highest checked
-  install/update operation used by the CLI. Supply a complete *small fixture release*
-  in a private directory. Use real bytes, modes, missing paths and two native roots.
-  Exercise tag selection with a minimal real tagged Git repository only where tag
-  identity changes the result. Reuse the production byte copier and `mergeDocument`
-  hook merge. Give hook variants to the hook owner, payload variants to the updater.
-- **Acceptance.** Editing a managed file in the sibling root causes ordinary update
-  to refuse before either root changes. A verified equal release preserves mtimes.
-  After a failed copy the new version is never certified. Forced replacement preserves
-  unrelated files and client configuration. Use one E2E to install the complete
-  shipped payload and update from a local tagged source through the public command,
-  verifying both layouts and the recorded version. Preserve historical release formats
-  with small real fixtures. Apply the [timing criteria](#family-timing) and
+As a maintainer, I want fast, specific feedback when an installer change could
+overwrite a client edit, write through an unsafe destination or certify an
+incomplete installation. This story delivers it for the decisions one
+installer run makes over both native roots, and gives the installation family
+the small real release and checked operation its later stories reuse.
+
+#### Scope
+
+- **Resplit.** Thirty installation files summed to 316.2 s in
+  [run 47464691067](#family-timing). They hold about 130 scenarios in twelve
+  rule families, more than one eight-slice plan carries. This story keeps the
+  direct-install families (about 60 s). Four stories below own the rest:
+  [update decisions](#verify-update-decisions-against-recorded-baselines),
+  [host hooks](#verify-host-hook-registration-at-its-owner),
+  [payload changes](#verify-payload-changes-between-small-releases) and
+  [release selection with the one E2E](#verify-release-selection-and-one-complete-update).
+- **Checked operation.** `install.sh` stays the public entry and keeps its
+  options, output and exit codes. Its per-root decisions move from
+  `install_payload` in shell to one statically checked production operation:
+  destination safety, managed collisions, install, skip, replace or refuse,
+  the copy and byte verification, and certifying `SOURCE` and `VERSION`. The
+  shell adapter keeps request parsing, the payload inventory, the native
+  layout and host-hook ordering, and hands the operation resolved roots,
+  managed paths and the version. A static check covers the operation and its
+  test callers and rejects a wrong argument or result shape. No check covers
+  `Distribution/src/install/*.mjs` today: a scratch wrong argument passed
+  `npm run lint -- --authored` and `typecheck:dashboard` at `cec6936a3`.
+- **Small real release.** Cases install a complete fixture release of a few
+  payload files with real bytes and modes into two native roots in a private
+  directory, with no Git. The production installer already handles one:
+  `install.sh` installed a three-file release in about 0.1 s, against 1.9 s
+  for the 367-file payload (macOS, Node 24.21.0, load about 5).
+- **Retire with proof.** The replaced variants in `install.sh` (the test),
+  `install-repeat-force-public-payload.sh`, `install-refuses-unsafe-topology.sh`,
+  `install-reports-real-copy-failure.sh`, `update-reports-replacement-failure.sh`
+  and scenarios 4 and 9 of `install-all-tools.sh` go once a deliberate fault
+  shows the surviving case catches the regression. Real unwritable files
+  replace the `OPEN_DOUGH_INSTALL_FAULT` switch, which leaves production.
+- **Node.** Every install then needs Node. The shipped payload carries hook
+  fragments, which already require it, so the `cp` and `cmp` fallback for a
+  hook-less release goes with the shell copy.
+- **Limits.** Full-payload proof stays with `install-all-tools.sh`,
+  `install-public-payload.sh` and `install-omits-internal.sh` until the E2E
+  story. `open-dough-release.sh apply`, baselines, leftovers, hook
+  classification and tag selection keep their shell owners and checks.
+  Apply the [timing criteria](#family-timing) to the moved families and
   [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- A client edited a managed file in the Claude root → ordinary install →
+  refused naming `--force`, with both roots unchanged.
+- A current installation → ordinary install → skipped, managed files keep
+  their mtimes.
+- An edited installation with a client's `LOCAL.md` beside managed files and
+  `.planning/open-dough.json` → `--force` → managed bytes restored in both
+  roots, the sidecar, unrelated skills and configuration kept.
+- The second payload file is unwritable → `--force` → reported incomplete,
+  `SOURCE` and `VERSION` keep their previous values. A read-only `VERSION`
+  leaves no new `SOURCE` behind.
+- A symlink at the skill root or at a managed path → ordinary or forced
+  install → refused before any write, the outside target unchanged.
+- A call that passes the wrong request shape, or an operation that returns an
+  unknown action, fails the static check.
+
+#### Architecture
+
+The installation has two layers today, both shell. `install_payload` installs
+one resolved release directory into both native roots. `apply_release` wraps
+it with the recorded source, tag selection, baselines and leftovers. This
+story types the inner layer first because every install and update passes
+through it and it needs no Git. The operation speaks the domain: a release
+(version, managed paths, bytes), native roots, a request mode (ordinary,
+forced, replace verified) and a per-root action with its outcome. It reuses
+the production byte copier as an imported function. Later stories grow the
+same model outward: update decisions take a latest release and recorded
+baselines as directories, and hook cases call the existing hook modules.
+Layout and inventory keep one owner, shell, until a story needs them typed.
+
+<a id="verify-update-decisions-against-recorded-baselines"></a>
+
+### Verify update decisions against small recorded baselines
+
+**Identity:** SEED-464#verify-update-decisions-against-recorded-baselines
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+As a maintainer, I want fast feedback when an updater change could replace an
+edited installation, rewrite a current one or accept an unverifiable record.
+
+- **Research.** `update-refuses-unverifiable.sh` (26.9 s, 12 refusals),
+  `update-skip-verified.sh` (22.6 s), `update-force-restores-latest.sh`
+  (16.4 s) and `install-preserves-open-dough-json.sh` (21.0 s) each rebuild
+  full-payload tagged sources. Through the public `apply` command a three-file
+  tagged source updated in 0.76 s, skipped in 0.30 s and refused in 0.30 s.
+- **Implement.** Extend the [checked install operation](#verify-installation-at-the-payload-boundary)
+  outward to the update decision: a latest release and each recorded baseline
+  arrive as directories, and Git stays in the adapter. Cover records, the
+  update window, equal versions and force once at that owner.
+- **Acceptance.** Editing a managed file in the sibling root causes ordinary
+  update to refuse before either root changes. A verified equal release
+  preserves mtimes. A malformed or missing record refuses. Forced update
+  ignores the window and keeps client configuration. Apply the
+  [timing criteria](#family-timing).
+
+<a id="verify-host-hook-registration-at-its-owner"></a>
+
+### Verify host hook registration at its owner
+
+**Identity:** SEED-464#verify-host-hook-registration-at-its-owner
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+As a maintainer, I want fast feedback when a hook change could clobber a
+client's host settings or leave Open Dough hooks unregistered.
+
+- **Research.** `install-ci-host-hooks.sh` (16.0 s), `install-retires-ci-background-hook.sh`
+  (2.6 s) and most of `install-all-tools.sh` (27.4 s) and `update-skip-verified.sh`
+  run a full install to reach classifications `open-dough-register-hooks*.mjs`
+  makes. No Node test imports those modules, and they hold about 90 type
+  diagnostics under the compiler.
+- **Implement.** Call the hook owner's preflight, status and apply directly on
+  small settings files, with checked inputs and results. Keep one case for
+  the installer's refuse-before-write ordering.
+- **Acceptance.** Malformed settings, an edited managed entry, a duplicate
+  and an unsafe settings path each refuse with nothing written. A missing
+  entry is restored and unrelated handlers stay. A retired entry is removed
+  only when unedited. Apply the [timing criteria](#family-timing).
+
+<a id="verify-payload-changes-between-small-releases"></a>
+
+### Verify payload changes between small historical releases
+
+**Identity:** SEED-464#verify-payload-changes-between-small-releases
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+As a maintainer, I want fast feedback when a payload reader change could miss
+a client edit, strand a dropped file or misread a historical release.
+
+- **Research.** `compare-payload.sh` (26.5 s), the three payload-change update
+  files (42.3 s), `payload-declaration-links.sh` (7.6 s) and the three
+  self-installation files (36.0 s) build full-payload releases to vary a few
+  paths. Leftover removal reads release history from tags.
+- **Implement.** Give list-format, directory-format and unreadable releases
+  small real fixtures. Compare and inventory on directories. Use a minimal
+  real tagged repository for leftovers, where tag history changes the result.
+- **Acceptance.** An edited, missing or colliding path is a mismatch. A file
+  the new release drops is removed when unedited and refuses when edited. A
+  list-era installation updates to a directory release. The self-installation
+  check reports a record disagreement. Apply the [timing criteria](#family-timing).
+
+<a id="verify-release-selection-and-one-complete-update"></a>
+
+### Verify release selection and one complete install and update
+
+**Identity:** SEED-464#verify-release-selection-and-one-complete-update
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+As a maintainer, I want one real journey proving the shipped payload installs
+and updates, and fast feedback on which release the updater selects.
+
+- **Research.** `install-latest-release.sh`, `pin-and-inspect.sh`,
+  `pin-apply-refuses-checkout-drift.sh`, `apply-temp-cleanup.sh` and
+  `compare-versions.sh` sum to 26.9 s. `install-all-tools.sh`,
+  `install-public-payload.sh` and `install-omits-internal.sh` hold the
+  remaining full-payload proof.
+- **Implement.** Exercise tag selection and pinning on a minimal real tagged
+  repository. Add the family's one E2E under `e2e/distribution/`.
+- **Acceptance.** The highest numeric tag wins over dates and branch heads,
+  and an invalid highest tag refuses without fallback. One E2E installs the
+  complete shipped payload and updates from a local tagged source through the
+  public command, verifying both layouts and the recorded version. Retire the
+  full-payload shell journeys after it catches a deliberate fault. Apply the
+  [timing criteria](#family-timing).
 
 <a id="verify-publication-from-observed-git-state"></a>
 
