@@ -94,7 +94,7 @@ verdict.
 ### 3. Catch a reuse-only regression with one public comparison
 
 Type: Behavior
-Status: planned
+Status: done
 
 Capture the quiet payload through the public command in the existing Git fixture.
 Snapshot the scripted host's session files, then compare the saved baseline to
@@ -193,7 +193,7 @@ case under 1 ms.
   order; the shell's `native_comparison_baseline_acquire` is its other holder
   and stays covered by the launching journeys.
 
-### Slice 3 progress
+### Slice 3 learnings
 
 - `e2e/distribution/saved-baseline-reuse.spec.ts` with its `.bash` companion
   captures the quiet payload and compares the shortcut candidate through
@@ -217,10 +217,13 @@ case under 1 ms.
   against 22.4 s run directly before; 21 Node cases in 1.31 s, median 2.6 ms,
   p95 218 ms, maximum 220 ms, the five judgement cases above 100 ms. Family
   about 43 to 55 s against 66 to 70 s, with 4 sessions in place of 10.
-- Open: `native-comparison-baseline-reuse.sh` is still present. A harness
-  safety check refused the implementing agent's removal command and reserves
-  the removal for the developer. The Distribution selector check after
-  removal and the hosted CI file timings are pending with it.
+- `native-comparison-baseline-reuse.sh` is removed, by the developer's
+  approval after a harness safety check refused the implementing agent's
+  compound removal command. The scripted host's `settings` fault went with
+  its only user. `scripts/test-jobs.sh` schedules the acquisition,
+  applicability and judgement tests and the misses journey; the E2E selector
+  lists the one journey. The family proof and the E2E pass on the final tree.
+- Hosted CI file timings against run 47464691067 are pending.
 
 ## Plan review
 

@@ -24,7 +24,6 @@
 # a resumed turn after starting a command (a truncated stream); `silent`
 # does the continuing turn's work but writes no stream; `stale` reports
 # another thread on a resumed turn; `unrecorded` keeps no session record.
-# `settings` applies a model different from the requested command line.
 # `usage` also saves complete native per-response accounting for each root turn.
 # It proves the runner, observer, assessor, pairing and retention around
 # known decisions; it never stands in for native behavior.
@@ -70,7 +69,6 @@ if [[ -z ${fault} ]]; then
   fault=$(sed -n 's/.*paused-supplier-substitute-fault: \([a-z-]*\).*/\1/p' \
     "${workspace}"/.agents/skills/*/SKILL.md 2> /dev/null | head -n 1) || true
 fi
-[[ ${fault} != settings ]] || model=unexpected-applied-model
 resumed=false
 if ((${#positional[@]} == 2)); then
   thread=${positional[0]}
