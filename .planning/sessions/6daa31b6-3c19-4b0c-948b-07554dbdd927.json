@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "6daa31b6-3c19-4b0c-948b-07554dbdd927",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T01:15:50.782Z",
+  "story": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
+  "ranges": [
+    {
+      "base": "343a4966407b8dac46d50c2b8c69c2ec07cf36e7",
+      "candidate": "b91682df8d690b07e767f52332650c991eca4f12"
+    },
+    {
+      "base": "b91682df8d690b07e767f52332650c991eca4f12",
+      "candidate": "8d91ac6c64b6f1ebb5d4ed4eb43eaf49c25e8fa2"
+    },
+    {
+      "base": "8d91ac6c64b6f1ebb5d4ed4eb43eaf49c25e8fa2",
+      "candidate": "b60c1f259786103adca6abf2de96ac4f29456b6a"
+    },
+    {
+      "base": "17320565ec9dad58c63d56fb70b4c9d8f1f7d1f7",
+      "candidate": "f1d79b5f5834505476140b66e120cb69f236a5d1"
+    },
+    {
+      "base": "6021c2a0bfdf08be72b6f2e40a1615386b13dfa7",
+      "candidate": "ff7178eaec9045284818ac99731c9e4ae4536876"
+    },
+    {
+      "base": "d76d8970abb819c9647d87436efd1f903b9e9476",
+      "candidate": "543fe7792bbcd8aa4a47be337a4a2b9f88ad5ab6"
+    },
+    {
+      "base": "b6118cb8e2f5d518354d177d220eb92ef1618c40",
+      "candidate": "26e9d38e11c40ee28e178e5f8c65101caeb20d78"
+    },
+    {
+      "base": "26e9d38e11c40ee28e178e5f8c65101caeb20d78",
+      "candidate": "9c64b225aac8ab981db035981de7ab3045f8b625"
+    },
+    {
+      "base": "e0a4dc8e842707ae31f8f0550e32582d2cc1e07f",
+      "candidate": "d15439a01de71f0252d7ef4ee8cd03933d1034d8"
+    }
+  ]
+}
