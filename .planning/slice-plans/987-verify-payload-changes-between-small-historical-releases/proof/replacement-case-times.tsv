@@ -1,0 +1,79 @@
+file	case	ms
+compare-payload.test.mjs	grouped historical delivery matches both roots, ignoring retired paths and absent new paths	20.858333
+compare-payload.test.mjs	directory historical delivery matches both roots, ignoring retired paths and absent new paths	19.063250
+compare-payload.test.mjs	grouped historical edit refuses at agents; restored bytes match	20.473667
+compare-payload.test.mjs	inline historical edit refuses at agents; restored bytes match	19.480458
+compare-payload.test.mjs	directory historical edit refuses at claude; restored bytes match	21.037291
+compare-payload.test.mjs	missing file in a delivered Claude path refuses	18.780542
+compare-payload.test.mjs	directory in a delivered Claude path refuses	21.549542
+compare-payload.test.mjs	missing root in a delivered Claude path refuses	20.919792
+compare-payload.test.mjs	a declared path absent from historical source is new: collision refuses, absence matches	19.715333
+compare-payload.test.mjs	inline list withholds present source bytes; absent new path matches	20.441042
+compare-payload.test.mjs	historical bytes withheld by an inline list are still a collision if present locally	22.284084
+compare-payload.test.mjs	reports the first candidate-order mismatch even before a later new-path collision	18.455458
+compare-payload.test.mjs	missing historical declaration refuses even for an empty root	18.894458
+compare-payload.test.mjs	malformed historical declaration refuses even for an empty root	19.548208
+compare-payload.test.mjs	invalid directory candidate names its offending entry	18.049625
+compare-payload.test.mjs	invalid directory historical names its offending entry	16.999125
+compare-payload.test.mjs	public Bash 3.2 comparator uses its tiny candidate source, names root/path and refusal diagnostics, and writes nothing	239.559542
+payload-declaration.test.mjs	reads the complete inline historical path list	8.356416
+payload-declaration.test.mjs	composes the historical inline and appended declarations in order	7.590667
+payload-declaration.test.mjs	reads multiple literal paths grouped on one line	6.110750
+payload-declaration.test.mjs	refuses a missing historical installer	6.081375
+payload-declaration.test.mjs	refuses an unfinished inline declaration	6.711750
+payload-declaration.test.mjs	refuses a declaration without the core update skill	6.194042
+payload-declaration.test.mjs	refuses the whole composed declaration when its fragment is missing	6.681833
+payload-declaration.test.mjs	refuses the whole composed declaration when its fragment is incomplete	6.881333
+payload-declaration.test.mjs	refuses a fragment containing commands without executing them	6.486750
+payload-declaration.test.mjs	reads an installer's declaration without executing its commands	16.933000
+payload-declaration.test.mjs	the Bash declaration adapter runs the reader from an aliased release path	43.493959
+payload-inventory.test.mjs	directory membership includes nested references and runtime files, not Proposed or empty directories	9.412583
+payload-inventory.test.mjs	an unmarked historical release reads declaration order rather than source-tree membership	6.674542
+payload-inventory.test.mjs	release preflight reads a shipped directory independently of the installer marker	6.743250
+payload-inventory.test.mjs	refuses test material at dough-update/update.test.mjs	6.797250
+payload-inventory.test.mjs	refuses test material at dough-update/update.spec.mjs	6.802208
+payload-inventory.test.mjs	refuses test material at dough-update/release-FiXtUrE.json	6.217541
+payload-inventory.test.mjs	names the fixtures directory and the test material it contains	6.854167
+payload-inventory.test.mjs	accepts fixture-builders guidance and an ordinary file named fixtures	6.097000
+payload-inventory.test.mjs	refuses a symlink, including when it targets an otherwise delivered file	6.112375
+payload-inventory.test.mjs	refuses an unsafe path name "dough-update/two\\nlines.md"	6.531458
+payload-inventory.test.mjs	refuses an unsafe path name "dough-update/trailing\\n"	6.067542
+payload-inventory.test.mjs	refuses an unsafe path name "dough-update/-option.md"	6.349041
+payload-inventory.test.mjs	refuses a filesystem entry that is neither directory nor file	8.930916
+payload-inventory.test.mjs	refuses a missing shipped directory	7.012916
+payload-inventory.test.mjs	refuses a symlinked shipped directory	9.579833
+payload-inventory.test.mjs	the Bash 3.2 inventory adapter reads an aliased release directory	41.619208
+payload-inventory.test.mjs	the Bash inventory adapter reports invalid entries without partial paths	44.292667
+release-history.test.mjs	actual acquired tags identify only the paths each release delivered	1678.142417
+release-leftovers.test.mjs	sha1 earlier tag blobs identify dropped files in both native roots without writes	310.632333
+release-leftovers.test.mjs	sha256 earlier tag blobs identify dropped files in both native roots without writes	306.523541
+release-leftovers.test.mjs	invalid facts or a no-longer-regular removal cannot report success	38.319750
+release-leftovers.test.mjs	ordinary cleanup reports only unedited known files; force also removes edited files	35.862750
+release-leftovers.test.mjs	unavailable history fails classification and force discards partial removal lists	96.685000
+self-installation-records.test.mjs	both native destinations agree with their read-only records	17.218709
+self-installation-records.test.mjs	empty trailing lines and a first line without newline are accepted	14.000917
+self-installation-records.test.mjs	a missing native destination is named	13.303500
+self-installation-records.test.mjs	an empty destination inventory is explicitly refused	13.926833
+self-installation-records.test.mjs	record validity precedes disagreement, then VERSION disagreement precedes SOURCE	15.481667
+self-installation-records.test.mjs	different VERSION records name both paths and values	12.560916
+self-installation-records.test.mjs	different SOURCE records name both paths	12.805333
+self-installation-records.test.mjs	missing VERSION is refused at its actual path	12.938334
+self-installation-records.test.mjs	malformed VERSION is refused at its actual path	12.844208
+self-installation-records.test.mjs	nonregular VERSION is refused	13.358000
+self-installation-records.test.mjs	VERSION trailing data with final newline is refused	12.856042
+self-installation-records.test.mjs	VERSION trailing data without final newline is refused	12.726583
+self-installation-records.test.mjs	missing SOURCE is refused at its actual path	16.256333
+self-installation-records.test.mjs	malformed SOURCE is refused at its actual path	12.672500
+self-installation-records.test.mjs	nonregular SOURCE is refused	13.200917
+self-installation-records.test.mjs	SOURCE trailing data with final newline is refused	27.449125
+self-installation-records.test.mjs	SOURCE trailing data without final newline is refused	14.189625
+self-installation-records.test.mjs	record readers retain the update shell's missing, malformed and valid statuses	301.807208
+self-installation-tag.test.mjs	both roots match their current local tag even with unavailable recorded source	416.773000
+self-installation-tag.test.mjs	committed and uncommitted source development never replace the recorded local tag	484.461667
+self-installation-tag.test.mjs	edited delivered bytes in agents name that native root and path	351.711250
+self-installation-tag.test.mjs	edited delivered bytes in claude name that native root and path	351.234667
+self-installation-tag.test.mjs	a candidate-only path collides even when its bytes match current source	400.247375
+self-installation-tag.test.mjs	a missing recorded tag refuses rather than falling back to HEAD or a branch	363.414625
+self-installation-tag.test.mjs	a local tag that cannot be archived names the materialization failure	339.872417
+self-installation-tag.test.mjs	a missing archive extractor refuses and cleans private scratch	341.628041
+self-installation-tag.test.mjs	the copied system Bash checker renders the real agreement, comparison and tag outcomes	668.851916

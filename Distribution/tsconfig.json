@@ -27,6 +27,8 @@
     "tests/installation/release-leftovers.test.mjs",
     "src/install/open-dough-release-records.mjs",
     "../scripts/check-self-installation-records.mjs",
-    "tests/installation/self-installation-records.test.mjs"
+    "tests/installation/self-installation-records.test.mjs",
+    "../scripts/check-self-installation.mjs",
+    "tests/installation/self-installation-tag.test.mjs"
   ]
 }

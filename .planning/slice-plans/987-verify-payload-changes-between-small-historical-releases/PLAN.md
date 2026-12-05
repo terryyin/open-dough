@@ -647,7 +647,7 @@ Slice 7 implementation proof:
 ### 8. Verify the installed bytes against the recorded local tag
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given agreed records and a minimal Git repository, the actual read-only
 checker uses the locally recorded immutable tag, not the current working
@@ -666,6 +666,46 @@ version/source record fixtures only once their observations are accounted
 for; remove the unused self-installation fixture helper, not the actual
 `scripts/check-self-installation.sh` CI job. Check runner discovery and
 full current-tree self-check. This closes the historical-payload family.
+
+Slice 8 implementation proof:
+- Checked `scripts/check-self-installation.mjs:checkSelfInstallation`
+  uses record agreement then actual exact local tag ref/object, Git
+  archive into private temp (GIT_NO_LAZY_FETCH), shared comparator
+  both roots, returns match, different root/path, refusal or unreadable
+  inventory. No fetch or target writes, finally temp cleanup. Bash3.2
+  script keeps usage, canonical target, shell destination owner and
+  shared diagnostic renderers; complete NUL result required. Private
+  record-only CLI no remaining caller.
+- Nine tiny actual Git/CLI cases in `self-installation-tag.test.mjs`:
+  matching both roots despite unavailable SOURCE, committed/uncommitted
+  development and same-name branch, drift agents/Claude, candidate-only
+  collision even identical source bytes, missing recorded tag with
+  branch present, actual invalid archive object, missing extractor,
+  copied public Bash success/refusal/disagreement/missing-tag. Whole
+  target paths/bytes/modes/mtimes/link targets incl .git unchanged,
+  private temp empty. Current tag installer modules actual, independent
+  expected bytes/records. Old baseline/version shell and now-unused
+  fixture helper retired only after red successors; source-record
+  cases remain in slice7 Node file, current actual self-check job remains.
+- Scratch HEAD instead of local tag and ignored comparator both red
+  against actual direct/public proof, restore; wrong arg/result
+  TS2345/2322 red restored. Actual tar spawn failure exposed diagnostic
+  handling, corrected optional stderr and red old TypeError observed,
+  restored. 44/44 final broad gate including current actual checker,
+  all installation/current-source/fixture/runner/native identity, both
+  typechecks, shellcheck/discovery passed; final narrow tag/record/
+  self-check + static after stderr fix passed. s8-return.md and literal
+  run/variant/scratch records in Git evidence; no unresolved behavior gap.
+- Nine real Git/CLI cases median431.37ms, p95/max941.96ms, all >100ms,
+  file4.5s. Actual per-case tags/fixture/install/archive; phase sample
+  setup381–483ms (source235–291, install128–195), checked operation
+ 36–133ms, Bash117–177ms, cleanup17–38ms; scratch markers restored.
+  Local concurrent load not comparable baseline; no E2E added.
+  Final repeated local 11-file replacement family and hosted file
+  totals are completion evidence below.
+- Independent refactor none — already clean. Checked tag materialization
+  and temp lifecycle one owner, shared record/comparator/renderers;
+  distinct complete CLI result shapes. No extra tests.
 
 ## Verification and measurement
 
@@ -729,6 +769,51 @@ a real tagged archive, including system Bash 3.2 adapters. Recheck additional
 consumers of any effects introduced in execution per the
 [executable proof rule](../../../.agents/skills/dough-story-refinement/references/executable-proof.md).
 Hosted checks after publication retain their existing ownership.
+
+### Final local family measurements
+
+Same Mac, Node 24.21.0, Bash 5 first on PATH, 4 runner slots and awake
+AC/caffeinate as original. Two bounded replacement samples run at
+moderate loads 3.25/6.44/7.13 and 3.17/6.21/7.03 (baseline
+5.10/4.14/3.85); short-term load slightly lower but long-term
+higher; shared machine, not identical CPU isolation. Both pass all 11
+files, each 78 Node cases and 17 retained public shell observations
+(links/parity 7, add 3, format 3, removal 4). Original eight files:
+147.2 summed file seconds, about 41 seconds elapsed, 50 shell command/
+reader observations. Replacement: 21.3 s and 22.3 s file sum (85.5%,
+84.9% lower); 7.181 s and 7.377 s wall runner. Sibling installer
+operations also landed during execution, so attribution is family
+before/after at the combined product boundary, not this story alone.
+
+| Replacement file | Sample 1 s | Sample 2 s |
+| --- | ---: | ---: |
+| payload-declaration.test.mjs | 0.2 | 0.2 |
+| payload-inventory.test.mjs | 0.3 | 0.3 |
+| payload-declaration-links.sh | 1.2 | 1.2 |
+| compare-payload.test.mjs | 0.6 | 0.6 |
+| release-history.test.mjs | 1.5 | 1.5 |
+| release-leftovers.test.mjs | 0.7 | 0.7 |
+| update-adds-new-payload-skill.sh | 3.6 | 3.9 |
+| update-list-to-directory-release.sh | 3.8 | 4.2 |
+| update-removes-dropped-files.sh | 5.4 | 5.5 |
+| self-installation-records.test.mjs | 0.5 | 0.5 |
+| self-installation-tag.test.mjs | 3.5 | 3.7 |
+
+Independent case timing via runner with separate TAP reporters, same
+checkout, 3.44/5.98/6.92 load; each file run alone once (case durations
+include private fixture setup/cleanup). 78 cases pass, median 16.59ms,
+nearest-rank p95 416.77ms, max 1678.14ms, 14 >100ms (all real Git/CLI:
+one compare public Bash case 239.56ms, one acquired-tag history
+1678.14ms, SHA1/SHA256 classification 310.63/306.52ms, six-shell
+record status case 301.81ms, nine tag cases 339.87–668.85ms). 64
+of 78 cases <=100ms, including every ordinary unit case. Case sums 7.604s vs isolated file sums 8.4s
+(~0.8s file startup/runner overhead). Real Git/CLI measurements and
+private setup/cleanup phases documented at owning slices; no added
+or reused E2E time, actual whole current-source link and self-check
+remain separately required. Raw retained comparable file samples and
+individual case timings under proof/replacement-{1,2}-times.tsv and
+proof/replacement-case-times.tsv. Hosted timing awaits the final
+CI attempt; no hosted improvement claimed from local values.
 
 ## Proof map
 

@@ -1,0 +1,11 @@
+5.5	Distribution/tests/installation/update-removes-dropped-files.sh
+4.2	Distribution/tests/installation/update-list-to-directory-release.sh
+3.9	Distribution/tests/installation/update-adds-new-payload-skill.sh
+3.7	Distribution/tests/installation/self-installation-tag.test.mjs
+1.5	Distribution/tests/installation/release-history.test.mjs
+1.2	Distribution/tests/installation/payload-declaration-links.sh
+0.7	Distribution/tests/installation/release-leftovers.test.mjs
+0.6	Distribution/tests/installation/compare-payload.test.mjs
+0.5	Distribution/tests/installation/self-installation-records.test.mjs
+0.3	Distribution/tests/installation/payload-inventory.test.mjs
+0.2	Distribution/tests/installation/payload-declaration.test.mjs

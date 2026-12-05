@@ -11,7 +11,9 @@ repo_root=$(cd -- "${script_dir}/.." && pwd)
 # shellcheck source=Distribution/src/install/open-dough-platform.sh
 source "${repo_root}/Distribution/src/install/open-dough-platform.sh"
 
-helper="${repo_root}/Distribution/src/install/open-dough-release.sh"
+# shellcheck disable=SC1091
+# shellcheck source=Distribution/src/install/open-dough-release-version.sh
+source "${repo_root}/Distribution/src/install/open-dough-release-version.sh"
 
 usage() {
   echo "Usage: $0 [target]" >&2
@@ -29,31 +31,26 @@ if [[ ! -d "${target}" ]]; then
 fi
 target=$(cd -- "${target}" && pwd)
 
-if ! git -C "${target}" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-  echo "Target is not a git work tree: ${target}" >&2
-  exit 1
-fi
-
-tagged_tree=$(mktemp -d)
-trap 'rm -rf -- "${tagged_tree}"' EXIT
-
 dests=()
 while IFS=$'\t' read -r _ dest; do
   dests+=("${dest}")
 done < <(all_destinations_for "${target}")
 
-recorded_version=$(node "${script_dir}/check-self-installation-records.mjs" "${target}" ${dests[@]+"${dests[@]}"}) || exit 1
-
-if ! git -C "${target}" rev-parse --verify --quiet "refs/tags/v${recorded_version}" > /dev/null; then
-  echo "No numeric release tag v${recorded_version} in ${target}" >&2
+# The checked result supplies status and facts; Bash owns the public rendering.
+{
+  IFS= read -r -d '' result || exit 1
+  case ${result} in
+    matched) exit 0 ;;
+    different)
+      IFS= read -r -d '' root && IFS= read -r -d '' path || exit 1
+      report_managed_payload_mismatch "${root}" "${path}"
+      ;;
+    refused)
+      IFS= read -r -d '' message || exit 1
+      printf '%s\n' "${message}" >&2
+      ;;
+    unreadable) report_payload_inventory_issues ;;
+    *) exit 1 ;;
+  esac
   exit 1
-fi
-
-if ! git -C "${target}" archive --format=tar "v${recorded_version}" | tar -x -C "${tagged_tree}"; then
-  echo "Failed to materialize local tag v${recorded_version} from ${target}" >&2
-  exit 1
-fi
-
-for dest in "${dests[@]}"; do
-  bash "${helper}" compare-payload "${dest}" "${tagged_tree}"
-done
+} < <(node "${script_dir}/check-self-installation.mjs" "${repo_root}" "${target}" ${dests[@]+"${dests[@]}"})

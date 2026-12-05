@@ -1,7 +1,6 @@
 // @ts-check
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { isDirectEntry } from "../Distribution/src/install/open-dough-cli-entry.mjs";
 import { readInstalledRecord } from "../Distribution/src/install/open-dough-release-records.mjs";
 
 /** @typedef {{outcome: "agreed", version: string, source: string, destinations: readonly string[]} | {outcome: "refused", path: string, message: string}} RecordAgreement */
@@ -67,14 +66,4 @@ export function checkSelfInstallationRecords(target, destinations) {
     source: recorded.source,
     destinations,
   };
-}
-
-if (isDirectEntry(import.meta.url)) {
-  const [, , target, ...destinations] = process.argv;
-  const result = checkSelfInstallationRecords(target, destinations);
-  if (result.outcome === "agreed") console.log(result.version);
-  else {
-    console.error(result.message);
-    process.exitCode = 1;
-  }
 }
