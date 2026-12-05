@@ -30,6 +30,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Remove redundant Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks) — SEED-464#remove-redundant-distribution-checks
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job
 - [Prove the installed agreement-correction refusal](seeds/SEED-470-ad-hoc-work.md#prove-the-installed-agreement-correction-refusal) — SEED-470#prove-the-installed-agreement-correction-refusal
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me

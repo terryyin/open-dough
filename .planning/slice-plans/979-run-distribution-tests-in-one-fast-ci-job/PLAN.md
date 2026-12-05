@@ -49,8 +49,12 @@ suite end against the cutoff. Proceed only when the median projected wall
 time beats 287 s and the slowest projected suite end leaves at least the
 projected suite-end spread below the 320 s cutoff. Cite the run IDs and
 calculations and reassess readiness. Slice 2 measures actual one-shard wall
-time and reserve. The known 1,899–2,608 s workload fails the screen, and the
-current managed-delivery optimization supplies only part of the reduction.
+time and reserve. The known 1,899–2,608 s workload fails the screen. After the
+Git-heavy, browser-free and managed-delivery stories closed, main runs
+47450037321 to 47464691067 still summed 1,766–2,170 s with Distribution wall
+times of 198–272 s.
+[Removing redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks)
+owns the remaining reduction.
 
 ## Decisive premises
 

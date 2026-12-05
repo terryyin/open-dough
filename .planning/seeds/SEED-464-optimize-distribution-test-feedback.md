@@ -47,13 +47,58 @@ Three-shard baseline after the two closed stories (main, 2026-12-04):
   part of it. One job beats the three shards only once the summed file
   time falls to about 800 s.
 
+<a id="remove-redundant-distribution-checks"></a>
+
+### Remove redundant Distribution checks
+
+**Identity:** SEED-464#remove-redundant-distribution-checks
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+```
+
+#### Goal
+
+Maintainers maintain fewer Distribution checks, each rule owned by one
+check, and get the Distribution verdict sooner. This cuts the summed file
+time toward the roughly 800 s that
+[one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
+
+#### Scope
+
+- Start with the largest family, `Distribution/tests/skills/dough-execute-plan`
+  (500–556 s of summed file time in main runs 47450037321 and 47464691067).
+  Continue into the next largest families,
+  `Distribution/evaluation/tests/native-guidance-checks`, `git-publication`,
+  `delivery-evidence`, and `Distribution/tests/installation`, while
+  redundancy remains.
+- Remove or merge checks whose behavior another retained check already
+  proves. For each removal, name the surviving check that proves the same
+  rule. Removing redundancy keeps every protected behavior.
+- Measure the gain on the touched families with focused runs and on hosted
+  CI with summed `files[].durationMs` across comparable main runs. Five
+  successful main runs from 47450037321 to 47464691067 sum to 1,766–2,170 s
+  (median about 2,018 s) over 649–660 files.
+- This story leaves the CI job layout unchanged.
+
+#### Key examples
+
+- Two `dough-execute-plan` files start the same managed delivery and assert
+  the same publication outcome. One retained file owns that outcome, and the
+  other file keeps only the cases it alone proves or is removed.
+- A guidance check repeats what an installation check already asserts on the
+  same installed files. The installation check keeps the assertion, and the
+  guidance check drops it.
+- After the change lands, comparable main runs show lower summed Distribution
+  file time than the recorded baseline. The removal list names a surviving
+  check for every removed one.
+
 <a id="merge-distribution-tests-into-one-ci-job"></a>
 
 ### Run Distribution tests in one fast CI job
 
 **Identity:** SEED-464#merge-distribution-tests-into-one-ci-job
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/979-run-distribution-tests-in-one-fast-ci-job/PLAN.md","assessment":"not-ready","reasons":["The current hosted workload exceeds the one-shard timing budget. Optimized three-shard runs must pass the pre-Take speed and deadline-reserve screen before exercising the full one-shard candidate."],"basis":{"document":"a102e5729c1b8a4f27ae3145eb2eae04d1cc1b570649f06ee7bfa581c9a9b234","plan":"21437d6cdceaca3a14155e35f877ac8af1f6882c198a8d2cc5e31d018396aecc"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/979-run-distribution-tests-in-one-fast-ci-job/PLAN.md","assessment":"not-ready","reasons":["Main runs 47450037321 to 47464691067 sum 1,766–2,170 s of Distribution file time, far above the roughly 800 s one shard needs. Removing redundant Distribution checks must land, and five comparable three-shard runs must pass the plan's pre-Take speed and deadline-reserve screen."],"basis":{"document":"ad884839fedc5d4b982bc22556349a144cf24d974c4ffeb30e82b93ec961154e","plan":"738aae9905b05f628d4083a685f1b6d2fe566f548261009ed75139f95ca7e204"}}
 ```
 
 #### Goal
@@ -65,8 +110,9 @@ ordinary runner variation.
 
 #### Scope
 
-- Keep the three shards while separate optimization work cuts test time and
-  preserves the behaviors those checks protect. Take this story once comparable
+- Keep the three shards while
+  [removing redundant Distribution checks](#remove-redundant-distribution-checks)
+  cuts test time and preserves the behaviors those checks protect. Take this story once comparable
   hosted timings show that the workload can plausibly meet the one-job target.
 - Configure a single Distribution shard on the standard hosted runner. Keep
   the runner's existing CPU-based worker count and its full selection across
