@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6cccf407-3d74-42f6-a825-22ec72f1e469",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T09:12:17.201Z",
+  "story": "SEED-470#prove-the-installed-agreement-correction-refusal",
+  "ranges": [
+    {
+      "base": "2c2b244d537272cc298be1082214e49423cba9a5",
+      "candidate": "316e278ccddfd711fefd12f16bb118b87dcdc41b"
+    }
+  ]
+}
