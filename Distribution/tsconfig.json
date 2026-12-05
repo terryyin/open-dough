@@ -24,6 +24,9 @@
     "src/install/open-dough-release-history.mjs",
     "tests/installation/release-history.test.mjs",
     "src/install/open-dough-release-leftovers.mjs",
-    "tests/installation/release-leftovers.test.mjs"
+    "tests/installation/release-leftovers.test.mjs",
+    "src/install/open-dough-release-records.mjs",
+    "../scripts/check-self-installation-records.mjs",
+    "tests/installation/self-installation-records.test.mjs"
   ]
 }

@@ -10,9 +10,6 @@ repo_root=$(cd -- "${script_dir}/.." && pwd)
 # shellcheck disable=SC1091
 # shellcheck source=Distribution/src/install/open-dough-platform.sh
 source "${repo_root}/Distribution/src/install/open-dough-platform.sh"
-# shellcheck disable=SC1091
-# shellcheck source=Distribution/src/install/open-dough-release-version.sh
-source "${repo_root}/Distribution/src/install/open-dough-release-version.sh"
 
 helper="${repo_root}/Distribution/src/install/open-dough-release.sh"
 
@@ -41,45 +38,11 @@ tagged_tree=$(mktemp -d)
 trap 'rm -rf -- "${tagged_tree}"' EXIT
 
 dests=()
-recorded_dest=
-recorded_version=
-recorded_source=
-
 while IFS=$'\t' read -r _ dest; do
-  if [[ ! -d "${dest}" ]]; then
-    echo "Missing native installation: ${dest}" >&2
-    exit 1
-  fi
-  version=$(read_record "${dest}/VERSION") || exit 1
-  if [[ -z "${version}" ]]; then
-    echo "Missing installed version record: ${dest}/VERSION" >&2
-    exit 1
-  fi
-  source_url=$(read_source_record "${dest}/SOURCE") || exit 1
-  if [[ -z "${recorded_dest}" ]]; then
-    recorded_dest=${dest}
-    recorded_version=${version}
-    recorded_source=${source_url}
-  else
-    if [[ "${version}" != "${recorded_version}" ]]; then
-      printf 'Self-installation record disagreement: %s %s %s %s\n' \
-        "${recorded_dest}/VERSION" "${recorded_version}" \
-        "${dest}/VERSION" "${version}" >&2
-      exit 1
-    fi
-    if [[ "${source_url}" != "${recorded_source}" ]]; then
-      printf 'SOURCE conflicts with the shared installation: %s %s\n' \
-        "${recorded_dest}/SOURCE" "${dest}/SOURCE" >&2
-      exit 1
-    fi
-  fi
   dests+=("${dest}")
 done < <(all_destinations_for "${target}")
 
-if [[ ${#dests[@]} -eq 0 ]]; then
-  echo "No native Open Dough destinations in ${target}" >&2
-  exit 1
-fi
+recorded_version=$(node "${script_dir}/check-self-installation-records.mjs" "${target}" ${dests[@]+"${dests[@]}"}) || exit 1
 
 if ! git -C "${target}" rev-parse --verify --quiet "refs/tags/v${recorded_version}" > /dev/null; then
   echo "No numeric release tag v${recorded_version} in ${target}" >&2

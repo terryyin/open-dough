@@ -72,47 +72,10 @@ validate_checkout() {
   printf '%s\n' "${version}"
 }
 read_record() {
-  local file=$1
-  local version='' extra='' remainder=''
-  if [[ ! -e "${file}" ]]; then
-    return 0
-  fi
-  if [[ ! -f "${file}" ]]; then
-    echo "Malformed installed record: ${file}" >&2
-    return 2
-  fi
-  {
-    IFS= read -r version || true
-    IFS= read -r extra || true
-    remainder=$(cat)
-  } < "${file}"
-  if [[ -n "${extra}" || -n "${remainder}" ]] || ! is_release_version "${version}"; then
-    echo "Malformed installed record: ${file}" >&2
-    return 2
-  fi
-  printf '%s\n' "${version}"
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-release-records.mjs" VERSION "$1"
 }
 read_source_record() {
-  local file=$1
-  local source='' extra='' remainder=''
-  if [[ ! -e "${file}" ]]; then
-    echo "Missing installed source record: ${file}" >&2
-    return 1
-  fi
-  if [[ ! -f "${file}" ]]; then
-    echo "Malformed installed source record: ${file}" >&2
-    return 2
-  fi
-  {
-    IFS= read -r source || true
-    IFS= read -r extra || true
-    remainder=$(cat)
-  } < "${file}"
-  if [[ -z "${source}" || -n "${extra}" || -n "${remainder}" ]]; then
-    echo "Malformed installed source record: ${file}" >&2
-    return 2
-  fi
-  printf '%s\n' "${source}"
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-release-records.mjs" SOURCE "$1"
 }
 strip_leading_zeros() {
   local digits=$1

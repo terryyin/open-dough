@@ -590,7 +590,7 @@ Slice 6 implementation proof:
 ### 7. Check shared self-installation records
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given native roots in a project, the self-check verifies record agreement and
 validity without target writes. Extract the checked self-check operation
@@ -609,6 +609,40 @@ newline; snapshot contents and mtimes. Replace the record scenarios in
 disagreement check fails its successor; preserve the missing-tag scenario
 until slice 8. Run the real checker once on compatible small records to
 prove it consumes the operation.
+
+Slice 7 implementation proof:
+- Checked `open-dough-release-records.mjs:readInstalledRecord` owns
+  actual text record shape/missing/malformed and trailing line handling.
+  Bash read_record/read_source_record preserve status and diagnostic
+  contract (missing VERSION empty success, SOURCE missing refusal,
+  malformed status 2). Checked script-side record agreement receives
+  shell's existing native destination layout, returns common version/
+  source/destinations or precise refusal path/reason. Actual checker
+  adapter consumes it; local tag/archive/compare stay until slice 8.
+  Distinct install record certification writer/decision checks unchanged.
+- 18 direct `self-installation-records.test.mjs` cases: two roots,
+  common records, missing root/record, invalid VERSION/SOURCE,
+  both disagreements and textual trailing data with/without newline,
+  empty trailing lines, precedence, empty destinations, native shell
+  reader status; full read-only snapshots. Median19.43ms, p95/max
+  221.05ms (six-shell CLI case); 17 ordinary cases max51.03ms;
+  file0.7s. No E2E added. No binary-record contract (Bash dialects
+  diverge on embedded NUL); textual contract maintained.
+- Scratch suppress VERSION disagreement failed exact successor before
+  retiring source shell; bad input/result TS2345/2322 failed and restored.
+  Version shell now tiny real tagged /bin/bash checker pass and exact
+  disagreement, missing-tag retained until slice 8. Prior full baseline
+  stays. Actual tiny checker file1s, old baseline19s concurrent.
+- 21/21 affected runtime files passed incl actual tiny and full checker,
+  current-tree self-check, updater callers/native identity, both
+  typechecks, shellcheck/discovery (108.121s AC four slots).
+  Direct precedence and empty-destination cases then renewed 18/18
+  and scoped typecheck. Git evidence s7-return.md, actual literal gates,
+  variant map and scratch/run records therein. All formatted previews
+  <=250; no unresolved proof gaps.
+- Independent refactor: no candidate; strict record reader, installer
+  equality/writer, release-version selection, and platform layout have
+  distinct responsibilities. Accepted proof unchanged, no extra tests.
 
 ### 8. Verify the installed bytes against the recorded local tag
 
