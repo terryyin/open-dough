@@ -256,7 +256,11 @@ startup/reporting), refusal file 455.795 ms (359.242 ms cases, 96.552 ms
 startup/reporting). No E2E added. The 37.7% reduction in summed family time
 and 14.8% elapsed reduction describe the combined candidate; the sibling's
 concurrent payload optimization and varying load prevent attributing all
-savings to this story alone. Hosted final sample pending publication.
+savings to this story alone. Hosted branch implementation run 47524944319 (attempt 1,
+`475a92943`) passed; retained file timings: update-skip-verified 10.3 s,
+install-all-tools 9.7 s, each Node owner file 0.2 s. Total 20.4 s versus
+68.6 s in run 47464691067 (70.3% lower, including sibling contribution).
+The full test run passed; no new E2E was added.
 Evidence `family-after.*` and `family-after-*-direct.log`.
 
 Before slice 2, time `install-ci-host-hooks.sh`,
@@ -329,6 +333,15 @@ boundaries, checked callers and retained real journeys agree with ADR 0004,
 ADR 0005 and the North Star's direct-testability direction. No E2E test
 drove this work; no new E2E needed for owner-local deterministic behavior.
 No supported product correction or refactor residue requiring a follow-up
-was found. Branch CI is pending for `475a92943`; the hosted timing sample is
-not yet available. Process review is selected and deferred until Wrap Up's
-Intent Coverage result (existing tests were relocated/retired).
+was found. Branch CI validated `475a92943` in run 47524944319. The review-only
+`038085546169ff3d0430e65b2798bb8da3186639` was excluded by the published
+path filter; original observer timed out (confirmed shutdown), recovery
+using the updated inherited-evidence runtime succeeded on that exact
+excluded revision with source `475a92943`, attempt 1, confirmed shutdown.
+Hosted timing evidence recorded above. Intent Coverage at `038085546`: Caught (benign unrelated Claude matcher
+sibling omission, independent witness plus maintained comparison; baseline,
+fault and restored observations; scratch retired). No follow-up needed.
+Deferred process review completed: DD-684 recurrence from the old live
+observer and managed new-runtime recovery; retained in DearDough.md.
+The plan's timing sample and full local gate selected every intended case
+after correcting the runner directory invocation. No product advice change.
