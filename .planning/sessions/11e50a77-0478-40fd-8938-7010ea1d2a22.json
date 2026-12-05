@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "11e50a77-0478-40fd-8938-7010ea1d2a22",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T11:02:14.894Z",
+  "story": "SEED-464#verify-installation-at-the-payload-boundary",
+  "ranges": [
+    {
+      "base": "15e3c8a9b506556883ed07b67305565827e67535",
+      "candidate": "f30c617467ca5e315a3c6e4f92ef0f2584098c8e"
+    }
+  ]
+}
