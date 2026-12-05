@@ -346,3 +346,47 @@ install.sh suite passed, retaining independent direct metadata refusal.
 Independent refactor found no changes needed; no further test launch.
 Detailed run records and fault assertions: checkout Git evidence
 s2-return.md, s2-tmpdir-portability.md. No overrun.
+
+### Execution held — CI frontend connection diagnosis
+
+Slices 1 and 2 delivered on the remote story branch: b140e214d,
+af85de4c75d0 (CI evaluation-identity repair), and ec53968aa8f3d60a122b8e886c6b089f77d02660.
+Slice 3 is next; neither it nor slice 4 has started. CI run
+47529939480 attempt 1, job 145704640038, reported the tester startup
+timeout (376/377 files; 1136 passing assertions), then was superseded
+by slice 2 publication. The origin of this failure remains unconfirmed;
+no application assertion failed, but it is not an infrastructure waiver.
+
+Round 1: one instrumented full frontend run under the AC local gate
+passed 377/377 files and 1137/1137 assertions, 216.42 s, 0/1 matching
+reproduction. Round 2 recovered the exact DD-671 finding and previous
+controlled stale-waiter reproduction at edc4fb196: replacement upgrade
+101 despite initial 503, same tester, then 60 s connect timeout. Five
+prior hosted capture runs had no recurrence. The human-owned recurrence
+decision in [DD-671](../../../docs/maintainer/project-test-findings.md#dd-671)
+requires the maintainer to choose another passive capture window versus
+pursuing the deferred Vitest patch on the local reproduction alone.
+No diagnostic code changes or extra hosted run were made. Record
+`open-dough/evidence/frontend-browser-connection-47529939480.md` in
+this checkout's Git directory holds observed logs, hypotheses, commands,
+and the proposed bounded one-attempt capture and cleanup. Await the
+maintainer decision before further dependent execution; retain Taken,
+branch and workspace. Source readiness is unchanged.
+
+Diagnosis paused after round 2, 4.8 cumulative active minutes.
+Observer stop receipt /tmp/dough-ci-501/watch-oE2N1M: stopped,
+recordedThrough 3, deliveredThrough 3, unread 0, pendingCi unobserved;
+PID exit confirmed. Resume with a new stream under the same coordinator
+after the maintainer's decision.
+
+Developer chose the recommended passive capture for a single bounded
+hosted attempt. Resumed round 3; observer coordinator rio-989, directory
+/tmp/dough-ci-501/watch-L7ijvm, PID 30002, session 45753, cell g150:4.
+Round 3 preflight on and off passed the exact chart marks file, one case
+each. Off created no capture; on observed 20 safe records, paired
+browser/server 101 and tester prepare success, artifact survived runner
+cleanup. Restored the exact prior passive modules and narrowed runner
+gate to this branch's push. Stop after one hosted attempt, classify
+paired upgrades/prepare/renderer evidence, remove capture before landing.
+A passing run is not a repair. Prior reviewed capture is kept verbatim
+except branch gate; no durable product refactoring in this probe.
