@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-464#remove-redundant-distribution-checks",
+  "mode": "story-branch",
+  "branch": "claude/remove-redundant-distribution-checks",
+  "host": "claude"
+}
