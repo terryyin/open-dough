@@ -115,16 +115,6 @@ assert_safe_destination_root() {
   done
 }
 
-# True when the managed file's top-level skill directory already exists
-# under root, regardless of whether it is a complete or safe installation.
-destination_has_managed_skill() {
-  local root=$1
-  local managed_file=$2
-  local skill=${managed_file%%/*}
-
-  [[ -e "${root}/${skill}" ]]
-}
-
 # Refuses a managed file's directory chain or final path when an existing,
 # unmanaged entry (a symlink, or a non-directory/non-file) would collide with
 # it, before any managed file is written under root.

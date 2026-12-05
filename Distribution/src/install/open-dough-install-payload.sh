@@ -54,6 +54,12 @@ install_payload() {
     preflight_host_hook_destinations "${source_dir}" "${target}" || exit 1
   fi
 
+  local mode=ordinary
+  if [[ ${force} -eq 1 ]]; then
+    mode=forced
+  elif [[ ${replace_verified} -eq 1 ]]; then
+    mode=replace-verified
+  fi
   platforms=() destinations=() roots=() actions=()
   while IFS=$'\t' read -r selected_platform destination; do
     root=$(dirname -- "${destination}")
@@ -61,38 +67,14 @@ install_payload() {
     destinations+=("${destination}")
     roots+=("${root}")
     assert_safe_destination_root "${selected_platform}" "${root}" || exit 1
-    existing=0
     for managed_file in "${managed_files[@]}"; do
-      ! destination_has_managed_skill "${root}" "${managed_file}" || existing=1
       assert_no_managed_collision "${root}" "${managed_file}" || exit 1
     done
-    current=0
-    # Byte comparison cannot flip a missing or different record back to current,
-    # and force ignores currency, so those installs skip the per-file compares.
-    if [[ ${force} -eq 0 && -f "${destination}/SOURCE" && -f "${destination}/VERSION" ]] \
-      && [[ $(cat "${destination}/SOURCE") == "${recorded_source}" && $(cat "${destination}/VERSION") == "${version}" ]]; then
-      current=1
-      status=0
-      source_payload_bytes match "${root}" || status=$?
-      if [[ ${status} -ne 0 ]]; then
-        [[ ${status} -eq 1 ]] || exit "${status}"
-        current=0
-      fi
-    fi
-    if [[ ${force} -eq 1 ]]; then
-      actions+=(replace)
-    elif [[ ${replace_verified} -eq 1 && ${current} -eq 1 ]]; then
-      actions+=(skip)
-    elif [[ ${replace_verified} -eq 1 ]]; then
-      actions+=(replace)
-    elif [[ ${existing} -eq 0 ]]; then
-      actions+=(install)
-    elif [[ ${current} -eq 1 ]]; then
-      actions+=(skip)
-    else
-      echo "${selected_platform}: existing managed installation is edited, partial, or unverifiable. Use --force to explicitly reinstall." >&2
-      exit 1
-    fi
+    # Keep each root's safety and currency refusals in native order.
+    action=$(printf '%s\n' "${managed_files[@]}" | node "${source_dir}/Distribution/src/install/open-dough-installation-cli.mjs" \
+      "${mode}" "${source_dir}/Distribution/src/skills" "${version}" "${recorded_source}" \
+      "${selected_platform}" "${root}" "${destination}") || exit $?
+    actions+=("${action}")
   done < <(all_destinations_for "${target}")
 
   needs_payload_writes=0

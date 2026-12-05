@@ -132,23 +132,6 @@ for entry in cursor claude; do
   fi
 done
 
-# A sibling edit refuses the complete ordinary operation before any root changes;
-# explicit force is the only recovery path. Exact managed hooks stay unduplicated.
-conflict_target="${temporary_dir}/conflict"
-prepare_target "${conflict_target}"
-seed_empty_host_settings "${conflict_target}"
-bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" > /dev/null
-printf '%s\n' edited > "${conflict_target}/.claude/skills/dough-update/SKILL.md"
-before=$(snapshot_path_state "${conflict_target}")
-if bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" > /dev/null 2>&1; then
-  echo 'FAIL: edited sibling must refuse ordinary all-tool installation.' >&2
-  exit 1
-fi
-[[ $(snapshot_path_state "${conflict_target}") == "${before}" ]]
-bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" --force > /dev/null
-assert_all_roots "${conflict_target}" "$(cat "${source_dir}/VERSION")" '' "$(cd "${source_dir}" && pwd -P)"
-assert_managed_host_hooks "${conflict_target}"
-
 # Preflight malformed or unsafe settings before writes.
 malformed_target="${temporary_dir}/malformed"
 prepare_target "${malformed_target}"

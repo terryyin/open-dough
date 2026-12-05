@@ -124,7 +124,7 @@ git_publication_installer_input_hash_lines() {
     install.sh VERSION CHANGELOG.md \
     "${installer_shells[@]}" || return
   native_import_closure_input_hash_lines \
-    Distribution/src/install/open-dough-payload-bytes.mjs \
+    Distribution/src/install/open-dough-installation-cli.mjs \
     Distribution/src/install/open-dough-register-hooks.mjs || return
   native_result_input_hash_lines "${payload[@]/#/Distribution/src/skills/}"
 }

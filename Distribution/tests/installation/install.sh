@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# The installer puts the shared Codex/Cursor and Claude skills and records in
-# place, rejects unsupported platforms, stops ordinary repeats, replaces by
-# force, and preserves other skills and project files.
+# The public installer finds its release, installs both roots, and rejects
+# unsupported platforms and invalid release metadata before writing.
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
@@ -13,23 +12,6 @@ source "${source_dir}/Distribution/tests/helpers/public-payload-fixture.bash"
 source "${source_dir}/Distribution/tests/helpers/release-fixture.bash"
 temporary_dir=$(mktemp -d)
 trap 'rm -rf -- "${temporary_dir}"' EXIT
-
-# A repeat installation over an edited, partial, or unverifiable managed
-# installation stops without writes and points at --force.
-assert_repeat_install_refused() {
-  local failure=$1
-  local before after
-  shift
-  before=$(snapshot_path_state "${target}")
-  if output=$(bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" "$@" 2>&1); then
-    echo "FAIL: ${failure}" >&2
-    exit 1
-  fi
-  [[ "${output}" == *'existing managed installation is edited, partial, or unverifiable'* ]]
-  [[ "${output}" == *'--force'* ]]
-  after=$(snapshot_path_state "${target}")
-  [[ "${after}" == "${before}" ]]
-}
 
 target="${temporary_dir}/target project"
 mkdir -p -- "${target}/.agents/skills/unrelated" \
@@ -84,54 +66,6 @@ fi
 assert_verified_install "${target}/.claude/skills/dough-update"
 contents=$(cat "${claude_sentinel}")
 [[ "${contents}" == 'Keep this Claude sentinel.' ]]
-
-installed_skill="${target}/.agents/skills/dough-update/SKILL.md"
-installed_record="${target}/.agents/skills/dough-update/VERSION"
-printf '%s\n' 'Keep my local changes.' > "${installed_skill}"
-assert_repeat_install_refused "repeat installation must stop."
-contents=$(cat "${installed_skill}")
-[[ "${contents}" == 'Keep my local changes.' ]]
-cmp "${source_dir}/VERSION" "${installed_record}"
-assert_sentinels
-
-bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --force > /dev/null
-assert_verified_install "${target}/.agents/skills/dough-update"
-contents=$(cat "${sentinel}")
-[[ "${contents}" == 'Keep this unrelated skill.' ]]
-
-# A removed managed file also stops a repeat installation without writes.
-removed_reference=dough-story-refinement/references/planning.md
-removed_file="${target}/.claude/skills/${removed_reference}"
-rm -- "${removed_file}"
-assert_repeat_install_refused "repeat installation must stop on a removed managed file."
-[[ ! -e "${removed_file}" ]]
-
-bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --force > /dev/null
-cmp "${source_dir}/Distribution/src/skills/${removed_reference}" "${removed_file}"
-assert_verified_install "${target}/.claude/skills/dough-update"
-assert_sentinels
-
-# The cursor hint selects the same .agents entry root as the default codex hint
-# above, so the repeat, edited, and forced cases above cover it.
-bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform claude > /dev/null
-claude_skill="${target}/.claude/skills/dough-update/SKILL.md"
-assert_verified_install "${target}/.claude/skills/dough-update"
-assert_verified_install "${target}/.agents/skills/dough-update"
-assert_sentinels
-
-printf '%s\n' 'Keep my Claude edits.' > "${claude_skill}"
-assert_repeat_install_refused "Claude repeat installation must stop." --platform claude
-contents=$(cat "${claude_skill}")
-[[ "${contents}" == 'Keep my Claude edits.' ]]
-cmp "${source_dir}/VERSION" "${target}/.claude/skills/dough-update/VERSION"
-assert_verified_install "${target}/.agents/skills/dough-update"
-contents=$(cat "${claude_sentinel}")
-[[ "${contents}" == 'Keep this Claude sentinel.' ]]
-
-bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform claude --force > /dev/null
-assert_verified_install "${target}/.claude/skills/dough-update"
-assert_verified_install "${target}/.agents/skills/dough-update"
-assert_sentinels
 
 bad_source="${temporary_dir}/bad source"
 mkdir -p -- "${bad_source}/Distribution/src/skills"

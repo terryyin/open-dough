@@ -98,7 +98,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh \
 ### 2. Decide each root's action on a small real release
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a small release and a two-root target, the checked operation returns
 install for an empty root, skip for a current one, replace under force or
@@ -212,36 +212,24 @@ GitHub Actions `ci.yml` push observer for the story branch, coordinator
 `yumi-984`, directory `/tmp/dough-ci-501/watch-OPAgTs`, PID 74883,
 session 77484, cell g102:12. Trunk Take CI unobserved.
 
-### Original family measurement
+The [verification record](verification.md) holds the original 33.14 s baseline,
+scenario counts, compiler counterexamples and focused commands. Slice 1
+proved CLI compatibility and the checked byte copier. Slice 2 moved the
+root decisions into the checked planner.
 
-At the Take revision, in a private clean worktree on AC with Bash 5,
-one worker and a one-minute load of 6.17, the six files passed in 33.14 s.
-The runner was `caffeinate -s -i /usr/bin/time -p bash scripts/test.sh` with
-`OPEN_DOUGH_TEST_JOBS=1` and `OPEN_DOUGH_TEST_TIMES` set. File totals
-and counts (authored scenarios / loop-expanded variants, excluding setup):
+## Story obligations
 
-| Distribution/tests/installation file | Seconds | Cases |
-| --- | ---: | ---: |
-| install.sh | 4.0 | 10 / 10 |
-| install-repeat-force-public-payload.sh | 1.2 | 3 / 3 |
-| install-refuses-unsafe-topology.sh | 3.9 | 3 / 24 |
-| install-reports-real-copy-failure.sh | 1.9 | 3 / 3 |
-| update-reports-replacement-failure.sh | 5.4 | 3 / 3 |
-| install-all-tools.sh | 16.6 | 10 / 13 |
+### G1. Pass both native roots in one checked request
+Reported: slice 2 — "The shell still checks each root's safety before asking the planner about that root."
+Story clause: "the decisions one installer run makes over both native roots"
+Disposition: interim until slices 3
 
-Original total 32 / 56. The planned cuts replace 21 / 43 and retain 11 / 13.
-The update failure variant also observes propagation from the pinned installer
-through `apply --force`. Retain one focused check of that shell boundary while
-moving the individual copy and record failure cases to the operation.
+### G2. Exercise writes directly in the fast cases
+Reported: slice 2 — "The small-release skip, refusal and force cases still launch the public shell entry to observe its writes."
+Story clause: "fast, specific feedback when an installer change could overwrite a client edit"
+Disposition: receiving slice 4
 
-### Byte copier proof
-
-`matchPayload` and `copyThenMatchPayload` return discriminated outcomes.
-`npm run --silent typecheck:distribution` rejected a numeric root (TS2345)
-and an unknown outcome (TS2322), then passed after restoration. The independent
-refactor preserved CLI use through a symlink, including Node's
-`--preserve-symlinks-main`. Imported calls and CLI exit codes, diagnostics,
-file bytes and modes passed the retained private probe. The public comparison
-and partial-copy/record checks passed with the CI workflow check:
-
-`npm run --silent lint -- --authored && npm run --silent typecheck:distribution && bash scripts/test.sh Distribution/tests/installation/compare-payload.sh Distribution/tests/installation/install-reports-real-copy-failure.sh Distribution/tests/support/ci-lint-job.test.mjs`.
+### G3. Preserve the unreadable installation record diagnostic
+Reported: slice 2 — "For a mode-000 SOURCE the original installer prints the path and Permission denied before the ordinary refusal. The candidate omits that diagnostic."
+Story clause: "keeps its options, output and exit codes"
+Disposition: proved by slice 2: the unreadable SOURCE and VERSION cases and s2-g3-public.mjs compared exit status, stdout and stderr with the original public installer under ordinary and verified replacement.

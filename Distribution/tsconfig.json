@@ -9,5 +9,9 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "files": ["src/install/open-dough-payload-bytes.mjs"]
+  "files": [
+    "src/install/open-dough-payload-bytes.mjs",
+    "src/install/open-dough-installation-cli.mjs",
+    "tests/installation/install-payload.test.mjs"
+  ]
 }
