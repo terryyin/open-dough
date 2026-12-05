@@ -239,7 +239,7 @@ proof and scoped typecheck pass after the repair.
 ### 5. Replay and export archives from retained evidence
 
 Type: Behavior
-Status: planned
+Status: done
 
 Give `exportBaseline` and `assessBaseline` checked inputs and results. From
 slice 3's builder, one case each: a completed failing session exports as
@@ -253,6 +253,32 @@ keeps its integrity; owned-worker proof counts usage once. Then remove
 and stays with the baseline story.
 
 Proof: the archive cases, the fault pairings, and the timing figures.
+
+Accepted proof: 13 retained-archive cases and checked exporter/assessor
+contracts passed. Valid archive schema/hash/bytes remain; failing session
+replays after raw cleanup with exact source integrity and unchanged archive.
+Missing executed proof/empty receipt/interrupted evidence refuse export;
+privacy, tamper, immutable target, compact copy, actual pair arm, and owned
+worker deduplicated usage/proof covered. All 16 predecessor scenario groups
+map to surviving owners; 17 isolated faults failed the named assertions
+before retirement, including unchanged changed-reader applicability owner.
+Explicit public preflight/copy/export/assess proof starts no host. Prior
+baseline misses, acquisition/applicability/judgement, archive usage, supplier
+watch roundtrip, native stream replay guard, scoped typecheck and one reused
+E2E 9.4 s (zero added launches) green. Four negative diagnostics reject
+wrong archive input/result shapes. Independent refactor owns field-map
+contracts at producers; six focused archive/baseline files, typecheck and
+identical negative diagnostics passed.
+
+Same runner/default workers comparable low-load original 22.3 s file /
+22.860 s wall; replacement 1.5/1.9 s sum (three files) / 1.325/1.492 s wall,
+93.3%/91.5% file reduction. High-load original exact pre-change 37.7 s
+separate. Original 16 scenario groups and one fixture build (3.446 s setup,
+0.374 s cleanup); 13 new cases, no model launch, no shared fixture; median
+86.072 ms, p95/max 446.565 ms; six >100 ms pay assessor/CLI real work, none
+>=1 s. Individual setup/startup and full fault map in slice5-return.md,
+slice5-refactor-return.md and run records in checkout Git evidence.
+
 
 ### 6. Recover a record's basis from a tiny Git history
 
@@ -370,3 +396,5 @@ Slice 2 accepted on execution branch: 02ee072646220d81f15e547690095fab77ff2b6a; 
 Slice 3 accepted on execution branch: efd87758e88bb0828f33543c5c3428935332f166; observer reused.
 
 CI repair accepted on execution branch: a550544efa322a9bdf6243112215336c32932f50; observer reused, slice 4 changes restored verified.
+
+Slice 4 accepted on execution branch: ae81d35fcc13a6111ae194b223f80f591ec9d8e7; observer reused.

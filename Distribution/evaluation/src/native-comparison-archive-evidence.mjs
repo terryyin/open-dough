@@ -2,7 +2,7 @@
 // commands, outputs, account metadata and local paths never leave the attempt.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { readCodexSession, readHostStream } from "./native-host-stream.mjs";
 import {
   coordinatorProofCalls,
@@ -14,11 +14,29 @@ import {
   watchFields,
 } from "../cases/guidance-checks/supplier-watch/evidence.mjs";
 
+/** @param {string} input @param {"baseline" | "candidate"} arm */
+export function attemptFor(input, arm) {
+  const record = parseFields(readFileSync(join(input, "record"), "utf8"));
+  if (!record.has("comparison")) return input;
+  const relative = record.get(`${arm}-attempt`);
+  if (!relative || relative.includes("..") || relative.startsWith("/"))
+    throw new Error("pair has no retained arm");
+  for (
+    let root = resolve(input);
+    dirname(root) !== root;
+    root = dirname(root)
+  ) {
+    if (existsSync(join(root, relative, "record"))) return join(root, relative);
+  }
+  throw new Error("pair arm's raw evidence is unavailable");
+}
+
 export function retainedWatch(attempt, observations) {
   if (!observations.has("turn-2-producer-schedule")) return null;
   return captureWatch(join(attempt, "codex-session.jsonl"), observations);
 }
 
+/** @param {string} text @returns {Map<string, string>} */
 export const parseFields = (text) =>
   new Map(
     text.split("\n").flatMap((line) => {
@@ -151,6 +169,7 @@ export function retainedTurns(attempt, observations, record) {
   return turns.sort((a, b) => a.number - b.number);
 }
 
+/** @param {string} text @returns {Map<string, string>} */
 export function safeObservations(text) {
   const entries = new Map();
   for (const line of text.split("\n")) {

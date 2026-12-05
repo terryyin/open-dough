@@ -153,5 +153,7 @@ cases (`native-comparison-*.test.mjs`), fresh pair wiring
 (`native-comparison-refresh.sh`) and early cleanup
 (`native-guidance-check-cleanup.sh`). Substitute hosts prove the runner,
 observer, assessors and judge; they never stand in for native behavior.
-`native-comparison-baselines.sh` also exercises frozen capture, export and
-reassessment after raw cleanup, complete failures and insufficient proof.
+Retained archive cases (`native-comparison-archive*.test.mjs`) exercise
+export and reassessment after raw cleanup, complete failures and insufficient
+proof without launching an arm; the existing saved-baseline E2E and fresh pair
+wiring check exercise actual frozen capture.

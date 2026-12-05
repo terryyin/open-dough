@@ -1,3 +1,4 @@
+// @ts-check
 // Immutable, account-free observations. Capture provenance stays distinct from
 // a current assessor's derived judgment and from comparison applicability.
 import {
@@ -7,10 +8,11 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve, basename } from "node:path";
+import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   digest,
+  attemptFor,
   parseFields,
   retainedTurns,
   retainedWatch,
@@ -23,14 +25,21 @@ import { appliedSettings } from "./native-comparison-settings.mjs";
 
 export { assessBaseline } from "./native-comparison-archive-assessment.mjs";
 
+/** @param {unknown} value */
 const safe = (value) =>
   typeof value === "string" && /^[a-zA-Z0-9_ .:=+,-]+$/.test(value)
     ? value
     : "unknown";
+/** @param {string} file */
 const sha = (file) => digest(readFileSync(file));
 
+/** @typedef {import("./native-comparison-archive-types.mjs").BaselineArchive} BaselineArchive */
+
+/** @param {string} file @returns {BaselineArchive} */
 export function readBaseline(file) {
-  const result = JSON.parse(readFileSync(file, "utf8"));
+  const result = /** @type {BaselineArchive} */ (
+    JSON.parse(readFileSync(file, "utf8"))
+  );
   const { integrity, ...value } = result;
   if (
     value.schema !== "native-comparison-baseline/v1" ||
@@ -57,28 +66,21 @@ export function readBaseline(file) {
   return result;
 }
 
+/** @param {string} destination @param {BaselineArchive} archive */
 function writeBaseline(destination, archive) {
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, `${JSON.stringify(archive)}\n`, { flag: "wx" });
   return archive;
 }
 
-function attemptFor(input, arm) {
-  const record = parseFields(readFileSync(join(input, "record"), "utf8"));
-  if (!record.has("comparison")) return input;
-  const relative = record.get(`${arm}-attempt`);
-  if (!relative || relative.includes("..") || relative.startsWith("/"))
-    throw new Error("pair has no retained arm");
-  for (
-    let root = resolve(input);
-    dirname(root) !== root;
-    root = dirname(root)
-  ) {
-    if (existsSync(join(root, relative, "record"))) return join(root, relative);
-  }
-  throw new Error("pair arm's raw evidence is unavailable");
-}
-
+/**
+ * @param {string} input
+ * @param {string} destination
+ * @param {string} source
+ * @param {string} temporary
+ * @param {"baseline" | "candidate"} [arm]
+ * @returns {BaselineArchive}
+ */
 export function exportBaseline(
   input,
   destination,
@@ -91,24 +93,26 @@ export function exportBaseline(
   if (statSync(input).isFile())
     return writeBaseline(destination, readBaseline(input));
   const attempt = attemptFor(input, arm),
-    raw = readFileSync(join(attempt, "record"), "utf8"),
-    record = parseFields(raw);
-  const text = readFileSync(join(attempt, "observations.txt"), "utf8"),
-    observations = safeObservations(text);
-  if (!["pass", "fail"].includes(observations.get("assessment-status")))
+    raw = readFileSync(join(attempt, "record"), "utf8");
+  const record = parseFields(raw);
+  const text = readFileSync(join(attempt, "observations.txt"), "utf8");
+  const observations = safeObservations(text);
+  const originalAssessment = observations.get("assessment-status");
+  if (originalAssessment !== "pass" && originalAssessment !== "fail")
     throw new Error("baseline has no completed original assessment");
   const revision = record.get("payload-revision");
-  if (!/^[0-9a-f]{40}$/.test(revision ?? ""))
+  if (!revision || !/^[0-9a-f]{40}$/.test(revision))
     throw new Error("baseline payload is not a resolved frozen revision");
   if (/^unstarted:|^turn-\d+-stopped:/m.test(text))
     throw new Error("baseline stopped before its outcome was judged");
   const inputs = raw.split("\n").flatMap((line) => {
     const match = /^input-hash: ([0-9a-f]{64}) ([a-zA-Z0-9_./-]+)$/.exec(line);
-    return match ? [{ path: match[2], sha256: match[1] }] : [];
+    return match?.[2] && match[1] ? [{ path: match[2], sha256: match[1] }] : [];
   });
   if (!inputs.length) throw new Error("baseline lacks input provenance");
   const turns = retainedTurns(attempt, observations, record);
   const settings = appliedSettings(raw).map(safe);
+  /** @type {Omit<BaselineArchive, "integrity" | "exportAssessment">} */
   const archive = {
     schema: "native-comparison-baseline/v1",
     case: record.get("case")?.replace(/^native-comparison\//, ""),
@@ -117,12 +121,12 @@ export function exportBaseline(
       observedAt: /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(
         record.get("observed-at") ?? "",
       )
-        ? record.get("observed-at")
+        ? (record.get("observed-at") ?? "unknown")
         : "unknown",
       exportedAt: new Date().toISOString(),
       recordHash: digest(raw),
       observationsHash: digest(text),
-      originalAssessment: observations.get("assessment-status"),
+      originalAssessment,
       sourceRevision: safe(record.get("source-revision")),
       attempt: /^\d{8}T\d{6}-[a-z0-9]+$/.test(basename(attempt))
         ? basename(attempt)
@@ -190,23 +194,40 @@ export function exportBaseline(
       "unknown usage is not zero; worker and response attribution is required for totals",
     ],
   };
-  archive.integrity = digest(JSON.stringify(archive));
-  const derived = assessBaseline(archive, source, temporary);
+  /** @type {Omit<import("./native-comparison-archive-assessment.mjs").BaselineAssessment, "sourceIntegrity"> & {sourceIntegrity?: string}} */
+  const derived = assessBaseline(
+    { ...archive, integrity: digest(JSON.stringify(archive)) },
+    source,
+    temporary,
+  );
   // The immutable observation records the assessment at export separately from
   // original capture. Later reassessments name this archive without changing it.
-  delete archive.integrity;
   delete derived.sourceIntegrity;
-  derived.sourceRecordHash = archive.capture.recordHash;
-  archive.exportAssessment = derived;
-  archive.integrity = digest(JSON.stringify(archive));
-  return writeBaseline(destination, archive);
+  const withAssessment = {
+    ...archive,
+    exportAssessment: {
+      ...derived,
+      sourceRecordHash: archive.capture.recordHash,
+    },
+  };
+  return writeBaseline(destination, {
+    ...withAssessment,
+    integrity: digest(JSON.stringify(withAssessment)),
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [operation, input, output, source, temporary, arm] =
     process.argv.slice(2);
   try {
+    if (!input || !source || !temporary)
+      throw new Error("baseline input, source and temporary path are required");
     if (operation === "export") {
+      if (
+        !output ||
+        (arm !== undefined && arm !== "baseline" && arm !== "candidate")
+      )
+        throw new Error("a baseline destination and valid arm are required");
       const archive = exportBaseline(input, output, source, temporary, arm);
       process.stdout.write(
         `saved-baseline: ${output}\nbaseline-outcome: ${archive.exportAssessment.status}\nbaseline-integrity: ${archive.integrity}\n`,
@@ -217,7 +238,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     } else throw new Error("unknown baseline operation");
   } catch (error) {
-    process.stderr.write(`error: ${error.message}\n`);
+    process.stderr.write(`error: ${/** @type {Error} */ (error).message}\n`);
     process.exitCode = 2;
   }
 }

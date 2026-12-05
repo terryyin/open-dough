@@ -18,6 +18,12 @@
     "src/native-comparison-baseline-finish.mjs",
     "src/native-comparison-baseline-prepare.mjs",
     "tests/native-guidance-checks/native-comparison-baseline-acquisition.test.mjs",
-    "tests/native-guidance-checks/native-comparison-baseline-judgement.test.mjs"
+    "tests/native-guidance-checks/native-comparison-baseline-judgement.test.mjs",
+    "src/native-comparison-archive.mjs",
+    "src/native-comparison-archive-assessment.mjs",
+    "src/native-comparison-archive-types.mjs",
+    "tests/native-guidance-checks/native-comparison-archive.test.mjs",
+    "tests/native-guidance-checks/native-comparison-archive-owned-proof.test.mjs",
+    "tests/native-guidance-checks/native-comparison-archive-entry.test.mjs"
   ]
 }
