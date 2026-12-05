@@ -543,3 +543,31 @@ Supplier-watch guard repair accepted on execution branch: b025b4edbf040b1beb08d2
 E2E race repair accepted on execution branch: 476d13209923cf51852de15f5f0fcfd7e9507834; exact CI run 47544642687 attempt 1 successful. All implementation/focused proof and owned branch CI settled for this candidate; remaining main-only proof and review/wrap-up await checkpoint.
 
 Retained landing accepted on main: fc0cf6fefc4ed45d33447e35d6b73cae3dd4f5a4; Dashboard landing capture recorded. Default checkout refreshed, worktree retained. Resumed branch observer /tmp/dough-ci-501/watch-PsQiMK, coordinator shunka-983, PID 58774, session 24483, cell g180:23.
+
+## Execution complete
+
+Main CI for the retained landing fc0cf6fefc4ed45d33447e35d6b73cae3dd4f5a4,
+run 47580438528 attempt 1, passed all jobs. Main file sum 31.3 s for the
+13 replacement checks, down 115.5 s (78.7%) from the 146.8 s owned baseline;
+the full folder 113.1 s versus 280.8 s. These are summed file times, not CI
+wall time.
+
+Retrospective: the delivered comparison, archive, recovery and supplier
+watch boundaries match the original eight-slice plan. The existing
+saved-baseline E2E was extended for actual record/identity/basis wiring
+without a new launch; independent operation checks and representative
+faults preceded the retirements, with the unique stopped-turn and controlled
+supplier journeys retained. The checked operation static proof rejects
+malformed input/results. Review against ADR 0002 (fast feedback and
+maintainable verification), ADR 0005 (native validation, assessment separated
+from evidence and substitute limitations), ADR 0010 (measured improvement),
+and the direct-production-code and test-boundary North Star topics found
+no supported corrective work. The CI repairs in the manifest are separately
+attributed, including the pre-existing Dashboard read race caught by this
+execution's CI. Process review is selected and deferred into wrap-up to
+include configured Intent Coverage.
+
+Product advice: no change; the time reduction supports the existing
+SEED-464 family direction. Preserve the remaining redundancy work and the
+one-job story's five comparable-main-run readiness/reserve screen; these
+results alone do not establish that gate.
