@@ -109,12 +109,45 @@ small historical fixture would not exercise that condition.
 | Existing assertions establish the variants to preserve. | [Reference main run 47464691067](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing), and the eight shell files listed in the seed. Ran `PATH=/opt/homebrew/bin:$PATH caffeinate -s -i /opt/homebrew/bin/bash Distribution/tests/installation/payload-declaration-links.sh` at ef929cb47: exit 0, covering the grouped data comparison with system Bash and the full shipped links. The selection defect in DD-636 was discriminated by the directory-only reference in the public list-to-directory update; keep that independent fact visible even as the old case retires. |
 | Static check can enforce this module family. | Plan 984 decisive premises at `cec6936a3`: normal lint and dashboard check did not reject a wrong install-module argument; explicit no-emit checked-JS TypeScript did. Scope the check to the new imports and test callers and demonstrate wrong argument/result rejection in slice 1 and at later contracts; no claim those contracts already exist. |
 
+## Execution context
+
+- Story Branch Mode; identity `SEED-464#verify-payload-changes-between-small-releases`; publisher `dashboard-territory.local-open-dough`; agent Kaoru-chan.
+- Workspace `/Users/terryyin/git/open-dough/.worktrees/verify-payload-changes-between-small-historical`; branch `codex/verify-payload-changes-between-small-historical`; target `origin/main`; starting revision `bb352adf49b83bd8e5d469b07b58fd0141f4d5cc`; accepted claim/candidate `a84c33400471adce9797e7113f7064944819bb75` on the story branch.
+- Locked native npm, browser and check stages and dashboard typecheck passed on 2026-12-05 (Node 24.21.0, Chromium 158.0.8127.18). No second Take.
+- GitHub Actions workflow `ci.yml` (CI, ID 351271804); Codex observer coordinator `kaoru-4933e65b`, target story branch, directory `/tmp/dough-ci-501/watch-LNgKs0`, PID 9602, command session 44391, yielded cell g112:19. Claim trunk CI unobserved by this observer.
+- No explicit overrun replanning grant. Keep ordinary in-scope refinements; no scope change.
+
+## Baseline measurement
+
+2026-12-05, local macOS, AC and awake under caffeinate, Node 24.21.0,
+Bash 5 first on PATH, 4 slots, load 5.10/4.14/3.85 at launch.
+Concurrent installer-sibling focused checks observed; not an exclusive host.
+One run of the exact eight-file baseline command below passed; file timing
+sum 147.2 s, observed time span about 41 s (log creation to timing file).
+Retained timing at `proof/baseline-times.tsv`. Local values are not hosted improvements.
+Reconsider heavy proof if power/host load or competing proof changes.
+
+| File | Seconds | Original command/reader scenarios |
+| --- | ---: | ---: |
+| compare-payload.sh | 21.1 | 16 |
+| payload-declaration-links.sh | 5.3 | 11 |
+| update-adds-new-payload-skill.sh | 14.0 | 3 |
+| update-list-to-directory-release.sh | 14.5 | 3 |
+| update-removes-dropped-files.sh | 15.1 | 3 |
+| self-installation-baseline.sh | 26.3 | 4 |
+| self-installation-source-records.sh | 21.0 | 4 |
+| self-installation-version-records.sh | 29.9 | 6 |
+
+Counts are public observations, not assertion counts; the link suite includes
+grouped reader invocations (Bash 5 and system Bash), malformed refusals, and
+current/scratch link checks. No E2E added at baseline.
+
 ## Ordered slices
 
 ### 1. Read historical lists as data on small releases
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given explicit release facts with a few files, the production declaration
 reader gives the same paths for inline and composed historical lists, refuses
@@ -131,6 +164,50 @@ from the facts, retaining all malformed-composition cases in
 incomplete data fails the successor; restore before retiring the declaration
 variants. Prove bad argument and bad result shape are rejected by the scoped
 typecheck, then restore and rerun. Run the shell reader/link check with Bash 5, including its system Bash 3.2 historical-reader invocation.
+
+Slice 1 implementation proof (2026-12-05, base a84c33400):
+`open-dough-payload-declaration.mjs:readManagedFilesDeclaration` returns
+read paths or unreadable diagnostic; the shell function has one Node call.
+The small release builder's `payload` facts are exact independent source
+bytes; full fixture defaults unchanged. Scoped `typecheck:distribution`
+checks the new operation, its test callers and narrow release factory;
+the CI lint job runs it alongside dashboard typecheck.
+
+- Eleven cases in `payload-declaration.test.mjs` passed (0.2 s file,
+  4.652 ms median, 35.748 ms p95/max, none >100 ms; 35.748 ms case
+  includes Bash/Node alias adapter). 82.955 ms summed case duration;
+  file startup/runner/teardown accounts for the remaining time. Per-case
+  setup uses private real files, no Git; no E2E added.
+- Three scratch reader faults each failed the successor: omitted appended
+  path, accepted unfinished inline/fragment, ignored fragment failure.
+  Wrong caller type and wrong result failed TS2345/TS2322; restored all.
+  A real tagged install initially failed on macOS /var alias; new deterministic
+  alias adapter regression failed before canonical direct-entry fix.
+- Broad 39/39 runtime jobs passed (all 31 installation jobs, named runner
+  and native checks, repository-release/revision-files, CI lint and
+  acquisition checks). Following type-only parameter correction, final
+  focused reader/link/compare and both repository checks plus both
+  typechecks passed. Discovery includes the new Node file and retained shell
+  link and self-install jobs; current-tree full link closure retained.
+- Focused command: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/installation/payload-declaration.test.mjs Distribution/tests/installation/payload-declaration-links.sh Distribution/tests/installation/compare-payload.sh Distribution/tests/support/repository-release.test.mjs Distribution/tests/support/repository-revision-files.test.mjs && npm run --silent typecheck:distribution && npm run --silent typecheck:dashboard`.
+  Full command/result records and variant map in checkout Git evidence
+  `s1-return.md`, `s1-broad-alias-fixed-outcomes.tsv`,
+  `s1-final-focused.log.run.json`, and `s1-scratch-*.log.run.json`.
+- Retired shell variants in `payload-declaration-links.sh` after red proof:
+  grouped one-line list → literal paths case; missing fragment → missing
+  composition case; incomplete fragment → incomplete composition case;
+  command-bearing fragment → refuses commands and absent sentinel case.
+  Appended path omission and ignored fragment failures discriminate these.
+  Native grouped Bash 5/system Bash 3.2 parity and current-tree link
+  scenarios remain; compare CLI missing/malformed remains until slice 3.
+- Independent refactor renamed private fixture helper shippedPaths to
+  workingTreePaths to distinguish checkout-derived and explicit files;
+  reader and both repository fixture tests, authored lint and scoped
+  typecheck passed. No remaining candidate or gap.
+- Plan 984's sibling branch uses same `typecheck:distribution`,
+  `Distribution/tsconfig.json` and `releaseMakeMe.mjs` names but is not
+  landed; do not duplicate them after integration. The config's file set
+  and shared factory must reconcile with accepted incoming sibling work.
 
 ### 2. Read a directory release and check its dependencies
 
@@ -340,12 +417,15 @@ every actual install and the shared release fixture model consuming them:
 
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i bash scripts/test.sh \
-  Distribution/tests/installation \
+  Distribution/tests/installation/*.sh Distribution/tests/installation/*.test.mjs \
   Distribution/tests/support/product-backlog-native-checks.sh \
   Distribution/tests/support/test-entry-rules-standalone.test.mjs \
   Distribution/tests/test-runner/test-runner-split.sh \
   Distribution/tests/test-runner/test-runner-bash.sh
 ```
+
+The runner refuses directory arguments (observed before any check in slice 1);
+expand the installation files explicitly as above in Bash.
 
 Also run affected release-fixture consumers (search `releaseFiles`,
 `declaredPayload`, `release-source.mjs`, `makeMe.aRelease` and any changed

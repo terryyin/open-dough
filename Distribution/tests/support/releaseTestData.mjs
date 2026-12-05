@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url";
  * the payload and lists nothing. `withheld` lists managed path prefixes its
  * source tree holds but its list does not declare; `removed` lists payload
  * paths its source tree omits; `added` maps each payload path it ships beyond
- * the current payload, and declares first, to its bytes.
+ * the current payload, and declares first, to its bytes. When supplied, the
+ * explicit `payload` maps the release's source skill paths to their bytes
+ * in place of the current working tree's payload. Its bytes remain exact.
  * @typedef {{
  *   version: string,
  *   taggedAt: string,
@@ -21,6 +23,7 @@ import { fileURLToPath } from "node:url";
  *   withheld: readonly string[],
  *   removed: readonly string[],
  *   added: Readonly<Record<string, string>>,
+ *   payload?: Readonly<Record<string, string>>,
  * }} Release
  */
 
@@ -61,12 +64,17 @@ export function declaredPayload(root = openDoughSource) {
     .split("\n");
 }
 
+/** @param {Release["payload"]} payload */
+function sourcePayloadPaths(payload) {
+  return payload === undefined ? declaredPayload() : Object.keys(payload);
+}
+
 /**
  * The declared payload paths, under `Distribution/src/skills/`, a release ships.
- * @param {Pick<Release, "removed">} release
+ * @param {Pick<Release, "removed" | "payload">} release
  */
-export function shippedPayload({ removed }) {
-  return declaredPayload().filter(
+export function shippedPayload({ removed, payload }) {
+  return sourcePayloadPaths(payload).filter(
     (path) => !removed.some((removedPath) => removes(removedPath, path)),
   );
 }
@@ -84,12 +92,17 @@ const listing = (opening, paths) =>
  * The release's list-era declaration files: its installer's list declares the
  * added paths first and no path under a prefix the release withholds. A
  * grouped declaration appends its second half from a data-only fragment.
- * @param {Pick<Release, "declaration" | "withheld" | "added">} release
+ * @param {Pick<Release, "declaration" | "withheld" | "added" | "payload">} release
  */
-export function releaseDeclarationFiles({ declaration, withheld, added }) {
+export function releaseDeclarationFiles({
+  declaration,
+  withheld,
+  added,
+  payload,
+}) {
   const declared = [
     ...Object.keys(added),
-    ...declaredPayload().filter(
+    ...sourcePayloadPaths(payload).filter(
       (path) => !withheld.some((prefix) => withholds(prefix, path)),
     ),
   ];
@@ -139,9 +152,10 @@ function release({
   withheld = [],
   removed = [],
   added = {},
+  payload,
   ...facts
 }) {
-  const declared = declaredPayload();
+  const declared = sourcePayloadPaths(payload);
   if (declaration === "directory" && withheld.length)
     throw new Error(
       `Directory release ${facts.version} ships its whole tree; it withholds nothing`,
@@ -167,6 +181,7 @@ function release({
     withheld: [...withheld],
     removed: [...removed],
     added: { ...added },
+    ...(payload !== undefined && { payload: { ...payload } }),
   };
 }
 

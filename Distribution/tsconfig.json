@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "module": "NodeNext",
+    "target": "ES2023",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/install/open-dough-payload-declaration.mjs",
+    "tests/installation/payload-declaration.test.mjs"
+  ]
+}

@@ -89,6 +89,7 @@ pinned_commit=${commit}
 inspected_helpers=(
   install.sh
   Distribution/src/install/open-dough-payload-declaration.sh
+  Distribution/src/install/open-dough-payload-declaration.mjs
   Distribution/src/install/open-dough-payload-inventory.sh
   Distribution/src/install/open-dough-install-payload.sh
   Distribution/src/install/open-dough-payload-bytes.mjs

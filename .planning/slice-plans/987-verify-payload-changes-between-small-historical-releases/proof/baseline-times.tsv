@@ -1,0 +1,8 @@
+29.9	Distribution/tests/installation/self-installation-version-records.sh
+26.3	Distribution/tests/installation/self-installation-baseline.sh
+21.1	Distribution/tests/installation/compare-payload.sh
+21.0	Distribution/tests/installation/self-installation-source-records.sh
+15.1	Distribution/tests/installation/update-removes-dropped-files.sh
+14.5	Distribution/tests/installation/update-list-to-directory-release.sh
+14.0	Distribution/tests/installation/update-adds-new-payload-skill.sh
+5.3	Distribution/tests/installation/payload-declaration-links.sh
