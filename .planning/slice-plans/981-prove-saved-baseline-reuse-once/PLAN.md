@@ -74,7 +74,7 @@ observe both diagnostics, restore, and rerun.
 ### 2. Judge a saved observation against the candidate that actually ran
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given an acquired baseline and a private retained candidate record, finish the
 comparison through the production report path. A complete failed baseline and
@@ -172,6 +172,26 @@ case under 1 ms.
   TS2322, since the operation takes one request object.
 - Four acquisition cases take 2 to 13 ms each, 87 ms for the file.
   Discovery schedules the file through `scripts/test-jobs.sh`.
+
+### Slice 2 learnings
+
+- `native_comparison_pair_conclude` in `native-comparison-pair.sh` observes
+  both arms, finishes the acquisition, judges and reports without launching.
+  `native-comparison-baseline-judgement.test.mjs` calls it once per case on
+  private files after the real prepare. `finishBaselineAcquisition` lives in
+  `native-comparison-baseline-finish.mjs` behind the same CLI.
+- Five judgement cases take 218 to 255 ms each, 1.26 s for the file. Each
+  pays for one Bash process sourcing the pair runner, the observer, the
+  finish CLI, the judge and the current assessor.
+- For a reused baseline the pair observer already compares the projected
+  settings with the candidate's applied settings, so reading only requested
+  settings in finish keeps `not-comparable` and loses the reason. The
+  `condition-settings` assertion is the one that fails on that fault.
+- `capture.originalAssessment` is report-only. Applicability and projection
+  decide from the current assessment.
+- `baselineAcquisitionArguments` in the prepare module holds the CLI argument
+  order; the shell's `native_comparison_baseline_acquire` is its other holder
+  and stays covered by the launching journeys.
 
 ## Plan review
 

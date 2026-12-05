@@ -28,6 +28,27 @@ import { projectBaseline } from "./native-comparison-baseline-projection.mjs";
  */
 
 /**
+ * The request's fields in the order the acquisition command takes them.
+ * @type {(keyof BaselineAcquisitionRequest)[]}
+ */
+export const baselineAcquisitionArguments = [
+  "work",
+  "destination",
+  "source",
+  "file",
+  "caseName",
+  "revision",
+  "model",
+  "effort",
+  "version",
+  "route",
+  "machine",
+  "requireUsage",
+  "fresh",
+  "executable",
+];
+
+/**
  * @typedef {object} BaselineAcquisition
  * @property {Arm[]} arms The sessions the pair runner must launch, in order.
  * @property {string} reason
