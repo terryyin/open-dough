@@ -362,7 +362,7 @@ logs in checkout Git evidence. Other jobs observed separately.
 ### 8. Check supplier publications from explicit events
 
 Type: Behavior
-Status: planned
+Status: done
 
 Keep one controlled supplier-watch journey: the nonqualifying event leaves
 the consumer holding with its partial work, and the qualifying event wakes it
@@ -429,12 +429,24 @@ repair-e2e-return.md. Complete failed-run inventory accounts for both failures;
 prior basis portability run has only the one repaired failure.
 
 
-Remaining proof: comparable main-run file totals against the 146.8 s
-owned baseline and 280.8 s folder baseline. Local implementation delivered
-as progress; the Story Branch Mode checkpoint needs the developer's
-go-ahead for Dough Land --keep-worktree before this trunk-only observation.
-Requested go-ahead; do not declare slice done, retire the plan or claim a
-main-run result until the actual measurement.
+Main-run proof: developer authorized retained landing. Exact merged
+candidate fc0cf6fefc4ed45d33447e35d6b73cae3dd4f5a4 accepted on origin/main
+with landing capture recorded (base f9b682550e268ab735e9f2f60542c7cedc2dfde5);
+combined typechecks, authored lint and focused family checks pass. The
+first comparable main push [run 47580438528](https://github.com/terryyin/open-dough/actions/runs/47580438528),
+attempt 1, has all three Distribution shards successful and complete
+test-times artifacts. Same three shard selection, same runner; only the lint
+job added Distribution typecheck. The 13 replacement files total 31.3 s
+versus the owned 146.8 s baseline (-78.7%, 115.5 s saved). Full folder
+29 files sum 113.1 s versus the original 280.8 s (-59.7%; includes
+baseline story savings). Breakdown: supplier watch 8.4, recovery 5.9,
+retained report 4.8, incomplete 3.8, turn evidence 2.0, basis commit 1.9,
+archive 1.7, archive entry 0.9, owned proof 0.6, observe 0.4, recovery judge
+0.3, verdict report 0.3, verdict 0.3 seconds. Nested cases included in
+supplier-watch file time. Branch evidence below is an independent comparable
+sample, not main. Skill-required exact main measurement is satisfied;
+no extra session or workflow launched for timing. Artifacts retained
+in checkout Git evidence main-47580438528-times.
 
 Preliminary hosted evidence (not main): successful exact push attempt 1,
 [run 47544642687](https://github.com/terryyin/open-dough/actions/runs/47544642687)
@@ -529,3 +541,5 @@ Slice 8 local progress accepted on execution branch: 37627db963640c98e561e0b6da1
 Supplier-watch guard repair accepted on execution branch: b025b4edbf040b1beb08d2ff0f0ace39a81de2e9; observer reused.
 
 E2E race repair accepted on execution branch: 476d13209923cf51852de15f5f0fcfd7e9507834; exact CI run 47544642687 attempt 1 successful. All implementation/focused proof and owned branch CI settled for this candidate; remaining main-only proof and review/wrap-up await checkpoint.
+
+Retained landing accepted on main: fc0cf6fefc4ed45d33447e35d6b73cae3dd4f5a4; Dashboard landing capture recorded. Default checkout refreshed, worktree retained. Resumed branch observer /tmp/dough-ci-501/watch-PsQiMK, coordinator shunka-983, PID 58774, session 24483, cell g180:23.
