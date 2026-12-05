@@ -52,9 +52,13 @@ calculations and reassess readiness. Slice 2 measures actual one-shard wall
 time and reserve. The known 1,899–2,608 s workload fails the screen. After the
 Git-heavy, browser-free and managed-delivery stories closed, main runs
 47450037321 to 47464691067 still summed 1,766–2,170 s with Distribution wall
-times of 198–272 s.
-[Removing redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks)
-owns the remaining reduction.
+times of 198–272 s. Main runs 47524350026 and 47527395597 on 2026-12-05,
+after the saved-baseline, payload-installation and hook-registration stories
+closed, summed 1,937 s and 1,909 s over 660 files with Distribution wall
+times of 218 s and 208 s. The remaining reduction belongs to the Taken
+[SEED-464](../../seeds/SEED-464-optimize-distribution-test-feedback.md)
+family stories and to
+[removing redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks).
 
 ## Decisive premises
 

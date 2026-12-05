@@ -543,7 +543,7 @@ outside this story.
 
 **Identity:** SEED-464#merge-distribution-tests-into-one-ci-job
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/979-run-distribution-tests-in-one-fast-ci-job/PLAN.md","assessment":"not-ready","reasons":["Main runs 47450037321 to 47464691067 sum 1,766–2,170 s of Distribution file time, far above the roughly 800 s one shard needs. Removing redundant Distribution checks must land, and five comparable three-shard runs must pass the plan's pre-Take speed and deadline-reserve screen."],"basis":{"document":"ad884839fedc5d4b982bc22556349a144cf24d974c4ffeb30e82b93ec961154e","plan":"738aae9905b05f628d4083a685f1b6d2fe566f548261009ed75139f95ca7e204"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/979-run-distribution-tests-in-one-fast-ci-job/PLAN.md","assessment":"not-ready","reasons":["The one-hosted-runner speed premise is unobserved: main runs 47524350026 and 47527395597 (2026-12-05) still sum 1,937 s and 1,909 s of Distribution file time over 660 files, far above the roughly 800 s one shard needs. The Taken SEED-464 family and redundancy stories must land, and five comparable three-shard runs must pass the plan's pre-Take speed and deadline-reserve screen."],"basis":{"document":"ea729f34ba10c72e8e1a1780d00b826792a4edf68a3dd26cef7ec93390fd6b41","plan":"3187ca8d7f8804b1f9ed03ae93d858a8e58baafb19dc49c160f2dcbe877be4f5"}}
 ```
 
 #### Goal
@@ -555,10 +555,11 @@ ordinary runner variation.
 
 #### Scope
 
-- Keep the three shards while
+- Keep the three shards while the family stories above and
   [removing redundant Distribution checks](#remove-redundant-distribution-checks)
-  cuts test time and preserves the behaviors those checks protect. Take this story once comparable
-  hosted timings show that the workload can plausibly meet the one-job target.
+  cut test time and preserve the behaviors those checks protect. Take this
+  story once comparable hosted timings show that the workload can plausibly
+  meet the one-job target.
 - Configure a single Distribution shard on the standard hosted runner. Keep
   the runner's existing CPU-based worker count and its full selection across
   both Distribution check roots. Preserve file outcomes, Node case outcomes,
