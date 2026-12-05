@@ -161,3 +161,13 @@ Use the installed MakeMe selection for Distribution and E2E test changes and the
 ## Plan review
 
 Slice-plan refinement separated the unexpected remote push during review from the authority and receipt checks on automatic landing. The seven slices share one publication assessment contract and each owns its discriminating proof. This review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice:
+
+- Count this story as faster failure diagnosis, not as a cost reduction. Under ADR 0010, record that the "lower family cost after accounting" criterion was not met: the family's CI cost is unchanged.
+- Recommendation: accept it as delivered with that criterion recorded unmet, and queue no cost correction. No bounded cut was found that keeps the demonstrated protection.
+- Before the other SEED-464 family stories judge gains, amend `#family-timing` to compare against the median of several recent trunk runs per family. Trunk's unchanged publication family varied from 153.9 to 266.6 file-seconds, and the single run 47464691067 was slow.
+- "Run Distribution tests in one fast CI job" stays not ready.
+- Process review is deferred into wrap-up. Intent Coverage applies because existing tests were rewritten and retired.
