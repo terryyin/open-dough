@@ -1,9 +1,9 @@
 // A kept preparation whose landing push is refused, or accepted with its
 // response lost: rerunning the production `release` command reports what
-// trunk actually shows, the assignment is never ended before the result is
-// published, and an accepted landing is never published again. Landing uses
-// the Dough Land Git model, whose own outcomes dough-land*.test.mjs owns;
-// here only the release receipts and remote trunk are observed.
+// trunk actually shows, and the assignment is never ended before the result
+// is published. Landing uses the Dough Land Git model, whose own outcomes,
+// including reruns, dough-land*.test.mjs owns; here only the release
+// receipts and remote trunk are observed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -25,7 +25,6 @@ import {
   releasePreparation,
   remoteChanges,
   remoteFile,
-  remoteProfileNames,
   revParse,
   seedC,
   startPreparation,
@@ -33,12 +32,9 @@ import {
 import {
   loseNextResponse,
   refusePushes,
-  remoteSubjects,
 } from "./preparation-assignment-recovery-fixtures.mjs";
 
 const message = "Keep story C preparation";
-const landings = async (trunk) =>
-  (await remoteSubjects(trunk)).filter((subject) => subject === message);
 
 // A refined story C with its assignment's release staged, ready to land.
 async function readyToLand(t) {
@@ -68,9 +64,9 @@ async function readyToLand(t) {
   return { trunk, workspace, announced, queue, land };
 }
 
-test("a refused landing keeps the assignment published; the rerun reports the committed release and lands result and release once", async (t) => {
-  const { trunk, workspace, announced, queue, land } = await readyToLand(t);
-  const lift = refusePushes(trunk);
+test("a refused landing keeps the assignment published, and the rerun release reports it committed with the result", async (t) => {
+  const { trunk, workspace, announced, land } = await readyToLand(t);
+  refusePushes(trunk);
 
   const refused = await land();
   assert.equal(refused.stopped, "publish", JSON.stringify(refused));
@@ -86,25 +82,9 @@ test("a refused landing keeps the assignment published; the rerun reports the co
   assert.equal(rerun.receipt.status, "release-staged");
   assert.equal(rerun.receipt.staged, "already-committed");
   assert.equal(rerun.receipt.allocation, announced.allocation);
-
-  lift();
-  const landing = await land();
-  assert.equal(landing.stopped, null, JSON.stringify(landing));
-  const landed = await lsRemoteSha(trunk.origin, "refs/heads/main");
-  assert.equal(
-    await revParse(trunk.origin, `${landed}^`),
-    announced.allocation,
-  );
-  assert.deepEqual((await remoteChanges(trunk, landed)).sort(), [
-    `D\t${profileOf("Yui")}`,
-    `M\t${seedC}`,
-  ]);
-  assert.equal(await remoteFile(trunk, landed, backlogFile), queue);
-  assert.deepEqual(await remoteProfileNames(trunk), []);
-  assert.deepEqual(await landings(trunk), [message]);
 });
 
-test("a landing accepted with its response lost is recognized on rerun: the release reports already released and nothing is published again", async (t) => {
+test("a landing accepted with its response lost is recognized on rerun: the release reports already released, even after the story completes", async (t) => {
   const { trunk, workspace, announced, queue, land } = await readyToLand(t);
   const lost = loseNextResponse(trunk);
 
@@ -128,12 +108,7 @@ test("a landing accepted with its response lost is recognized on rerun: the rele
   assert.equal(release.receipt.endedBy, landed);
   assert.equal("successor" in release.receipt, false);
 
-  const rerun = await land({ createdForWork: false });
-  assert.equal(rerun.stopped, null, JSON.stringify(rerun));
-  assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), landed);
-  assert.deepEqual(await landings(trunk), [message]);
   assert.equal(await remoteFile(trunk, landed, backlogFile), queue);
-  assert.deepEqual(await remoteProfileNames(trunk), []);
 
   // A later completion does not turn this already-landed result into a
   // retained-draft stop: its assignment ended with the preparation landing.

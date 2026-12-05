@@ -9,6 +9,7 @@ import { connect } from "node:net";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { until } from "./ci-github-test-fixtures.mjs";
+import { enterEnvironment } from "./fixture-teardown-test-fixtures.mjs";
 import { log } from "./github-request-login-test-fixtures.mjs";
 import { replacementMachine } from "./github-request-owner-replacement-test-fixtures.mjs";
 import { processGone } from "./github-request-owner-test-fixtures.mjs";
@@ -35,6 +36,8 @@ const socketConnects = (path) =>
   });
 
 test("an owner whose socket connects but whose greeting never answers is replaced once for concurrent consumers, and the resumed owner is fenced", async (t) => {
+  // Consumers give up on the stopped owner's greeting after this limit.
+  enterEnvironment(t, { DOUGH_GITHUB_REQUEST_OWNER_GREETING_MS: "1500" });
   const { github, owners, consumer, logsAsked } = replacementMachine(t);
   await consumer().reached();
   const [original, ...others] = owners();

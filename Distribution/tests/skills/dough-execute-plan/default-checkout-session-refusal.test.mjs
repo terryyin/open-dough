@@ -1,9 +1,9 @@
 // Refusals of one-shot work in the default checkout (`--one-shot
 // --default-main`) through both workflows' actual start entry points, against
-// a real bare origin: a checkout on another branch or mid-operation, a
-// mismatched checkout or branch, and tracked work asking for the default
-// checkout are refused without change, and holder checks still read fetched
-// remote trunk rather than the checkout's own content.
+// a real bare origin: the selection's and the request's refusals reach each
+// workflow's receipt without change, and holder checks still read fetched
+// remote trunk rather than the checkout's own content. Each refusal reason is
+// proved at default-checkout-selection.test.mjs.
 import assert from "node:assert/strict";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,10 +28,7 @@ import {
   lsRemoteSha,
   revParse,
 } from "./publication-test-fixtures.mjs";
-import {
-  identityA,
-  startCliResult,
-} from "./workspace-publication-fixtures.mjs";
+import { identityA } from "./workspace-publication-fixtures.mjs";
 import {
   oneShot as oneShotRefinement,
   start as startRefinement,
@@ -40,7 +37,7 @@ import {
 
 useInstalledPayload();
 
-test("a default checkout on another branch or mid-operation, a mismatched checkout, or tracked work refuses --default-main in both workflows without changing anything", async (t) => {
+test("a default checkout that cannot be taken, or a request naming another checkout, refuses --default-main in both workflows without changing anything", async (t) => {
   const trunk = await materializeRepository(
     queuedRepositoryWithRoughStory(roughStoryC).please(),
   );
@@ -48,32 +45,20 @@ test("a default checkout on another branch or mid-operation, a mismatched checko
   const checkout = trunk.integration;
   await occupyDefaultCheckout(checkout);
   const elsewhere = join(trunk.fixture, "elsewhere");
-
-  const attempts = (label) => [
-    [
-      `${label}: execution`,
-      () => startExecutionThere(trunk, ["--default-main"]),
-    ],
-    [
-      `${label}: refinement`,
-      () => oneShotRefinement(trunk, checkout, undefined, ["--default-main"]),
-    ],
-  ];
-  const refuse = async (cases, status, error) => {
-    for (const [label, run] of cases) {
-      const before = await snapshot(checkout, trunk.origin);
-      const refused = await run();
-      assert.equal(refused.code, 1, `${label}: ${JSON.stringify(refused)}`);
-      assert.match(refused.receipt.status, status, label);
-      assert.match(refused.receipt.error, error, label);
-      assert.deepEqual(await snapshot(checkout, trunk.origin), before, label);
-    }
+  const refuse = async (label, run, status, error) => {
+    const before = await snapshot(checkout, trunk.origin);
+    const refused = await run();
+    assert.equal(refused.code, 1, `${label}: ${JSON.stringify(refused)}`);
+    assert.match(refused.receipt.status, status, label);
+    assert.match(refused.receipt.error, error, label);
+    assert.deepEqual(await snapshot(checkout, trunk.origin), before, label);
   };
 
   await git(checkout, "switch", "--quiet", "-c", "topic");
   await refuse(
-    attempts("another branch"),
-    /setup-failed|workspace-selection-failed/,
+    "execution: another branch",
+    () => startExecutionThere(trunk, ["--default-main"]),
+    /^setup-failed$/,
     /on branch topic, not the target branch main/,
   );
   await git(checkout, "switch", "--quiet", "main");
@@ -81,47 +66,25 @@ test("a default checkout on another branch or mid-operation, a mismatched checko
   const lock = await indexLockPath(checkout);
   writeFileSync(lock, "");
   await refuse(
-    attempts("index lock"),
-    /setup-failed|workspace-selection-failed/,
+    "refinement: index lock",
+    () => oneShotRefinement(trunk, checkout, undefined, ["--default-main"]),
+    /^workspace-selection-failed$/,
     /ongoing Git operation \(index\.lock\)/,
   );
   rmSync(lock);
 
   await refuse(
-    [
-      [
-        "execution: another integration checkout",
-        () =>
-          startExecutionThere(trunk, ["--default-main"], {
-            integration: elsewhere,
-          }),
-      ],
-      [
-        "execution: another branch name",
-        () =>
-          startExecutionThere(trunk, ["--default-main"], { branch: "topic" }),
-      ],
-      [
-        "execution: tracked",
-        () =>
-          startCliResult(trunk, "story-branch", ["--default-main"], {
-            workspace: checkout,
-          }),
-      ],
-      [
-        "refinement: missing checkout",
-        () =>
-          startRefinement(trunk, elsewhere, ["--one-shot", "--default-main"]),
-      ],
-      [
-        "refinement: assigned",
-        () =>
-          startRefinement(trunk, checkout, [
-            "--default-main",
-            "--push-authorized",
-          ]),
-      ],
-    ],
+    "execution: another integration checkout",
+    () =>
+      startExecutionThere(trunk, ["--default-main"], {
+        integration: elsewhere,
+      }),
+    /^invalid-request$/,
+    /--default-main/,
+  );
+  await refuse(
+    "refinement: missing checkout",
+    () => startRefinement(trunk, elsewhere, ["--one-shot", "--default-main"]),
     /^invalid-request$/,
     /--default-main/,
   );

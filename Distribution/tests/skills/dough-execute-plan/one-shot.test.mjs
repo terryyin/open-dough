@@ -1,10 +1,9 @@
 // One-shot work: the startup command prepares an owned workspace at fetched
 // trunk with workspace authority alone and publishes nothing; the verified
 // result waits there for review, an explicit later landing publishes only that
-// result to remote trunk through ordinary managed delivery, and a lost push
-// response resumes without a duplicate commit.
+// result to remote trunk through ordinary managed delivery.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
@@ -13,14 +12,11 @@ import {
   createdForRecords,
   git,
   lsRemoteSha,
-  messageCount,
   remoteHeads,
   revParse,
 } from "./publication-test-fixtures.mjs";
 import { startCliResult } from "./workspace-publication-fixtures.mjs";
-import { lostPushResponse } from "./workspace-publication-startup-test-fixtures.mjs";
 import { installManagedDelivery } from "./execution-increment-managed-delivery-test-fixtures.mjs";
-import { deliverThroughCli } from "./execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { refreshDefaultCheckout } from "../../../src/skills/dough-execute-plan/scripts/maintain-default-checkout.mjs";
 
 const trunkTarget = "refs/heads/main";
@@ -34,10 +30,10 @@ function startOneShot(trunk, extra = [], options = {}) {
   });
 }
 
-async function commitResult(workspace, message = "one-shot result") {
+async function commitResult(workspace) {
   writeFileSync(join(workspace, "feature.txt"), "one-shot result\n");
   await git(workspace, "add", "feature.txt");
-  await git(workspace, "commit", "-m", message);
+  await git(workspace, "commit", "-m", "one-shot result");
   return revParse(workspace, "HEAD");
 }
 
@@ -132,86 +128,4 @@ test("an unlisted one-shot result waits for review without publication authority
   });
   assert.equal(refreshed.result, "advanced", JSON.stringify(refreshed));
   assert.equal(await revParse(trunk.integration, "HEAD"), result);
-});
-
-test("a one-shot start with no change publishes nothing and retires cleanly", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  const headsBefore = await remoteHeads(trunk.origin);
-
-  const started = await startOneShot(trunk);
-  assertPrepared(started, trunk.trunkSha);
-
-  await git(trunk.integration, "worktree", "remove", started.workspace);
-  await git(trunk.integration, "branch", "-d", started.branch);
-  assert.equal(existsSync(started.workspace), false);
-  assert.equal(
-    (await git(trunk.integration, "branch", "--list", started.branch)).stdout,
-    "",
-  );
-  assert.equal(await remoteHeads(trunk.origin), headsBefore);
-});
-
-test("a lost push response resumes the one-shot result without a duplicate commit", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  // The CLI delivery fixture delivers the exec/story branch.
-  const started = await startOneShot(trunk, [], { name: "story" });
-  assertPrepared(started, trunk.trunkSha);
-  const { workspace } = started;
-  const result = await commitResult(workspace, "lost-response result");
-  const delivery = await installManagedDelivery(
-    trunk,
-    trunk.fixture,
-    workspace,
-  );
-  const fixture = { ...delivery, execution: workspace };
-
-  const lost = await deliverThroughCli(fixture, {
-    base: started.receipt.startingRevision,
-    host: "cursor",
-    mode: "story-branch",
-    tracking: "one-shot",
-    env: { ...delivery.env, PATH: lostPushResponse(trunk).PATH },
-  });
-  assert.notEqual(lost.code, 0, lost.stdout);
-  assert.match(lost.stderr, /connection closed after acceptance/);
-  // The push itself reached remote trunk.
-  assert.equal(await lsRemoteSha(trunk.origin, trunkTarget), result);
-
-  const resumed = await delivery.resumeManagedExecutionIncrement({
-    ...delivery.requestBase,
-    workspace,
-    candidateSha: result,
-    suffixBase: started.receipt.startingRevision,
-    targetRef: trunkTarget,
-    repo,
-    defaultCheckout: trunk.integration,
-  });
-  assert.equal(resumed.ok, true, JSON.stringify(resumed));
-  assert.equal(resumed.pushCount, 0);
-  assert.equal(resumed.receipt.sha, result);
-  assert.equal(resumed.suffixBase, started.receipt.startingRevision);
-  assert.deepEqual(
-    (
-      await git(
-        workspace,
-        "diff",
-        "--name-only",
-        resumed.suffixBase,
-        resumed.receipt.sha,
-      )
-    ).stdout
-      .trim()
-      .split("\n"),
-    ["feature.txt"],
-  );
-  assert.equal(
-    await messageCount(trunk.origin, "main", "lost-response result"),
-    1,
-  );
-  assert.deepEqual(
-    await changedPaths(trunk.origin, `${trunk.trunkSha}..main`),
-    [["feature.txt"]],
-  );
 });

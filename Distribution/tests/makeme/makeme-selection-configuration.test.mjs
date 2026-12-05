@@ -10,22 +10,32 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 test("omitted, false and non-boolean flags remain off", async (t) => {
-  const valid = makeMe.anIntentLocation
-    .at("checks")
-    .ofKind("javascript")
-    .please();
-  for (const flag of [undefined, false, "true", 1, {}, null]) {
+  const flags = [undefined, false, "true", 1, {}, null];
+  const directories = flags.map((flag) => `checks-${flags.indexOf(flag)}`);
+  const locations = flags.map((flag, index) => {
+    const valid = makeMe.anIntentLocation
+      .at(directories[index])
+      .ofKind("javascript")
+      .please();
     // The flag's exact invalid representation is the input under proof.
-    const entry = flag === undefined ? valid : { ...valid, makeMe: flag };
-    const root = await materializeSelectionProject(
-      t,
-      intentSettingsForLocations(entry),
-    );
-    const { code, answer } = runSourceSelection(root, "checks/a.test.mjs");
-    assert.equal(code, 0);
-    assert.equal(answer.status, "resolved");
-    assert.equal(answer.sources[0].makeMe, false);
-  }
+    return flag === undefined ? valid : { ...valid, makeMe: flag };
+  });
+  const root = await materializeSelectionProject(
+    t,
+    intentSettingsForLocations(...locations),
+  );
+
+  const { code, answer } = runSourceSelection(
+    root,
+    ...directories.map((directory) => `${directory}/a.test.mjs`),
+  );
+
+  assert.equal(code, 0);
+  assert.equal(answer.status, "resolved");
+  assert.deepEqual(
+    answer.sources.map((source) => source.makeMe),
+    flags.map(() => false),
+  );
 });
 
 test("missing configuration is a successful no-opt-in answer", async (t) => {

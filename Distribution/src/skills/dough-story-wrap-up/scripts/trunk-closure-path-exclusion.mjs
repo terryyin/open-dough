@@ -49,8 +49,8 @@ async function excludedRange(inspection, sha, workflowPath) {
   return { parent, pathsIgnore, paths };
 }
 
-async function validatedParent({ repo, branch, workflow, sha, parent }) {
-  const github = createGitHubActions({ repo, workflow });
+async function validatedParent({ repo, gh, branch, workflow, sha, parent }) {
+  const github = createGitHubActions({ repo, gh, workflow });
   const runs = await github.listRuns({ branch, limit: historyLimit });
   const pushes = runs.filter(
     (run) => run.event === "push" && run.headBranch === branch,
@@ -80,10 +80,12 @@ async function validatedParent({ repo, branch, workflow, sha, parent }) {
 }
 
 // The `excluded_closure_parent` evidence for accepted closure `sha`, or null.
+// `gh` answers GitHub Actions requests, by default through the `gh` CLI.
 export async function parentValidatedExclusion({
   inspection,
   sha,
   repo,
+  gh,
   targetRef,
   root,
 }) {
@@ -97,6 +99,7 @@ export async function parentValidatedExclusion({
     const branch = targetBranchName(targetRef);
     const parent = await validatedParent({
       repo,
+      gh,
       branch,
       workflow,
       sha: accepted,

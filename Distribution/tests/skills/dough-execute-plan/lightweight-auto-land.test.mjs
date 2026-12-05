@@ -4,8 +4,8 @@
 // records the selection; the verified result and its queued closure land as
 // one commit without a review stop, the trunk observer covers that SHA while
 // refresh and CI stay separate results, and only then is the created
-// workspace retired. A holder that appears after the start stops the landing
-// with nothing pushed, and a lost push response resumes the same candidate.
+// workspace retired. A lost push response resumes the same candidate. The
+// ownership guard's stop is proven in one-shot-queued-races.test.mjs.
 // The default checkout is in lightweight-auto-land-default-checkout.test.mjs.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -24,7 +24,6 @@ import {
   remoteCommitsSince,
   remoteLists,
   remoteText,
-  rivalTake,
   seedB,
   trunkTarget,
 } from "./one-shot-queued-test-fixtures.mjs";
@@ -105,29 +104,6 @@ test("an auto-landed queued result and its closure land as one observed trunk co
     (await git(trunk.integration, "branch", "--list", started.branch)).stdout,
     "",
   );
-});
-
-test("a Take published between the auto-land start and its landing stops delivery with nothing pushed and the holder intact", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  const { started, result, fixture, base } = await startAndCommit(trunk);
-  const take = await rivalTake(trunk);
-
-  const { delivered, code } = await deliverQueued(fixture, base, [], {
-    session: fixture.session,
-  });
-  assert.equal(code, 1);
-  assert.equal(delivered.status, "ownership-changed");
-  assert.equal(delivered.ownership.identity, identityB);
-  assert.match(delivered.error, /already Taken/);
-  assert.equal(delivered.receipt, null);
-  assert.equal(await lsRemoteSha(trunk.origin, trunkTarget), take);
-  assert.deepEqual((await remoteLists(trunk)).taken, [identityB]);
-  // The verified result stays retained, unchanged, in its workspace.
-  assert.equal(await revParse(started.workspace, "HEAD"), result);
-  assert.equal(existsSync(started.workspace), true);
-  assert.equal((await git(started.workspace, "status", "--short")).stdout, "");
 });
 
 test("a lost push response of an auto-landed result resumes the retained candidate without a second commit", async (t) => {

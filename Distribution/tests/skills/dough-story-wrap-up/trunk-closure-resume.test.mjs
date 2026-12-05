@@ -2,23 +2,19 @@
 // installed command in a child process. Each rerun continues from the first
 // unfinished step: an accepted final closure is not pushed again, completion is
 // reused or repeated on its own observer, and cleanup completes or
-// reports itself already done. An unpublished final closure the target moved
-// past is rebased and published once, keeping the worktree until the receipt.
+// reports itself already done. A final closure the target moved past is
+// rebased during finish in `trunk-closure-integrated-state-cases.mjs`.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { setTimeout as pause } from "node:timers/promises";
 import { promisify } from "node:util";
 import { parseReceipt } from "../dough-execute-plan/ci-mailbox-await-test-fixtures.mjs";
 import { readRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { deliverThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { git } from "../dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
-import {
-  advanceOriginFromAnotherWriter,
-  lsRemoteSha,
-} from "../dough-execute-plan/publication-test-fixtures.mjs";
+import { lsRemoteSha } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
   branchSha,
   commitFinalClosure,
@@ -197,48 +193,4 @@ test("a rerun whose worktree is gone before the final closure was accepted stops
   );
   assert.deepEqual(recorder.pushes(), []);
   assert.equal(await branchSha(fixture), final);
-});
-
-test("a final closure the target moved past is rebased and published once, and the worktree stays until the receipt", async (t) => {
-  const fixture = await createTrunkClosureFixture(t);
-  const { delivered: before } = await deliverThroughCli(fixture, {
-    base: fixture.trunkSha,
-  });
-  const beforeCleanup = before.receipt.sha;
-  const final = await commitFinalClosure(fixture);
-  const theirs = await advanceOriginFromAnotherWriter(fixture.origin);
-  const recorder = recordPushes(fixture);
-
-  const running = finishThroughCli(fixture, {
-    beforeCleanup,
-    final,
-    env: recorder.env,
-    extra: ["--created-for-work"],
-  });
-  let rebased = theirs;
-  for (let tries = 0; rebased === theirs && tries < 200; tries += 1) {
-    await pause(50);
-    rebased = await lsRemoteSha(fixture.origin, main);
-  }
-  assert.notEqual(rebased, theirs);
-  // Published and waiting on CI: the worktree and branch are still there.
-  assert.equal(existsSync(fixture.execution), true);
-  assert.equal(await branchSha(fixture), rebased);
-  releaseCi(fixture, { [beforeCleanup]: "success", [rebased]: "success" });
-  const { result, code, stderr } = await running;
-
-  assert.equal(code, 0, stderr);
-  assert.equal(recorder.pushes().length, 1);
-  assert.equal(result.pushCount, 1);
-  assert.equal(result.acceptedSha, rebased);
-  assert.notEqual(rebased, final);
-  assert.equal(
-    (await git(fixture.origin, "rev-parse", `${rebased}~1`)).stdout.trim(),
-    theirs,
-  );
-  assert.equal(result.completion.requestedSha, rebased);
-  assert.equal(result.completion.shutdown.status, "confirmed");
-  assert.equal(result.cleanup.worktree, "removed");
-  assert.equal(existsSync(fixture.execution), false);
-  assert.ok(await targetHolds(fixture, rebased));
 });

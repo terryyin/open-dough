@@ -38,10 +38,20 @@ async function unchangedState(trunk) {
   };
 }
 
-for (const [label, extra, dirty] of [
-  ["tracked queued Take", [], false],
-  [
-    "admitted carry",
+// Every owned execution start meets the same check first; an admitted carry,
+// with edits to park, is the start with the most to leave untouched.
+test("an admitted carry refuses the main worktree without changing anything", async (t) => {
+  const trunk = await materializeRepository(queuedReadyRepository().please());
+  t.after(trunk.cleanup);
+  writeFileSync(
+    join(trunk.integration, "trunk.txt"),
+    "uncommitted tracked edit\n",
+  );
+  writeFileSync(join(trunk.integration, "untracked.txt"), "untracked edit\n");
+  const before = await unchangedState(trunk);
+  const result = await startCliResult(
+    trunk,
+    "trunk",
     [
       "--admit",
       "--identity",
@@ -52,43 +62,18 @@ for (const [label, extra, dirty] of [
       "Story B",
       "--carry",
     ],
-    true,
-  ],
-  ["isolated one-shot", ["--one-shot"], false],
-]) {
-  test(`${label} refuses the main worktree without changing anything`, async (t) => {
-    const trunk = await materializeRepository(queuedReadyRepository().please());
-    t.after(trunk.cleanup);
-    if (dirty) {
-      writeFileSync(
-        join(trunk.integration, "trunk.txt"),
-        "uncommitted tracked edit\n",
-      );
-      writeFileSync(
-        join(trunk.integration, "untracked.txt"),
-        "untracked edit\n",
-      );
-    }
-    const before = await unchangedState(trunk);
-    const result = await startCliResult(trunk, "trunk", extra, {
-      workspace: trunk.integration,
-      branch: "main",
-      integration: null,
-    });
-    assert.equal(result.code, 1, JSON.stringify(result.receipt));
-    assert.equal(result.receipt.status, "invalid-request");
-    assert.match(
-      result.receipt.error,
-      /main worktree.*separate owned workspace/,
-    );
-    assert.deepEqual(await unchangedState(trunk), before);
-    assert.equal(
-      (await git(trunk.integration, "for-each-ref", "refs/dough/carried/"))
-        .stdout,
-      "",
-    );
-  });
-}
+    { workspace: trunk.integration, branch: "main", integration: null },
+  );
+  assert.equal(result.code, 1, JSON.stringify(result.receipt));
+  assert.equal(result.receipt.status, "invalid-request");
+  assert.match(result.receipt.error, /main worktree.*separate owned workspace/);
+  assert.deepEqual(await unchangedState(trunk), before);
+  assert.equal(
+    (await git(trunk.integration, "for-each-ref", "refs/dough/carried/"))
+      .stdout,
+    "",
+  );
+});
 
 test("assigned preparation refuses the main worktree without changing anything", async (t) => {
   const trunk = await materializeRepository(

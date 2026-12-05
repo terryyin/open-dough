@@ -114,7 +114,7 @@ ${slices.join("\n")}
 None.
 `;
 
-const takenPlan = planOf(slice(1, "A"), slice(2, "B"));
+export const takenPlan = planOf(slice(1, "A"), slice(2, "B"));
 export const branchPlan = planOf(
   slice(1, "A", { status: "done" }),
   slice(2, "B"),
@@ -122,7 +122,7 @@ export const branchPlan = planOf(
 // The branch increment marking slice 1 done, as a repository revision.
 export const sliceOneDone = { files: { [planPath]: branchPlan } };
 
-export function writeTree(checkout, files) {
+function writeTree(checkout, files) {
   for (const [path, body] of Object.entries(files)) {
     const file = join(checkout, path);
     if (body === null) rmSync(file);

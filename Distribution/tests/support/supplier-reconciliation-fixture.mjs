@@ -4,7 +4,6 @@ import { identityLine } from "../../src/skills/dough-product-backlog/scripts/pro
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { admitArgs } from "../skills/dough-execute-plan/workspace-publication-admission-fixtures.mjs";
 import { readState, recordArgs } from "./story-state-fixture.mjs";
 import {
   fixture,
@@ -144,6 +143,3 @@ export function outcome(f, state, summary, extra = {}) {
     ...extra,
   };
 }
-
-export const startArgs = (story) =>
-  admitArgs(story.identity, story.href, story.identity);

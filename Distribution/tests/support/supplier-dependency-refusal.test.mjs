@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { startCliResult } from "../skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import {
   fixture,
   publish,
@@ -42,11 +41,10 @@ test("generic queue complete and absent supplier without recovered outcome relea
   assert.equal(refused.code, 1);
   assert.match(refused.stderr, /completion evidence could not be established/);
   assert.equal(homeBytes(f), before);
-  const pending = await startCliResult(f, "story-branch", f.late.args, {
-    identity: f.sibling.identity,
-  });
-  assert.equal(pending.code, 1);
-  assert.match(pending.receipt.error, /execution is blocked by SEED-B#b/);
-  assert.equal(existsSync(pending.workspace), false);
+  assert.equal(
+    (await readDependencies(f.project, f.sibling)).blocking[0].supplier
+      .identity,
+    supplier.identity,
+  );
   assert.equal((await discover(f)).consumers.length, 2);
 });

@@ -1,17 +1,12 @@
 // Pygardon-shaped ignored-only merge for completion-recovery proofs: L merges
 // trunk tip T with story-side B; M is an older main ancestor. Diffs from both
 // M and B to L are ignored-only, and L itself has no run.
-import { writeFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { hostSessionOwner } from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
 import { discoverAttempt } from "./ci-command-adapter-test-fixtures.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
-import { instrumentedGithubFixture } from "./ci-github-test-fixtures.mjs";
-import { apiRun } from "./github-actions-api-test-fixtures.mjs";
 import { createManagedFixture } from "./execution-increment-managed-delivery-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import { run } from "./watch-ci-test-fixtures.mjs";
 import {
   repo,
   sessionId,
@@ -47,7 +42,7 @@ const mergeLandingDescription = makeMe.aRepository
   })
   .please();
 
-export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
+export async function mergeRecoveryFixture(t) {
   const fixture = await createManagedFixture({
     description: mergeLandingDescription,
     platform: ".claude",
@@ -56,23 +51,22 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
   t.after(fixture.cleanup);
   const { b: shaB, m: shaM, l: shaL } = fixture.revisions;
   const root = fixture.integration;
-  const storage = fixture.storage;
   const session = { session_id: sessionId };
   const env = { ...fixture.env, CLAUDE_CODE_SESSION_ID: sessionId };
-  const owner = hostSessionOwner({ host: "claude", session, root });
   const recoveryScript = join(
     fixture.skill,
     "scripts/execution-completion-recovery.mjs",
   );
 
-  function releaseParentAttempts(outcome = "success") {
+  // Parent B's story attempt succeeded, as did M's older main attempt.
+  function releaseParentAttempts() {
     publishJson(fixture.fixture, "release.json", {
       attempts: [
         discoverAttempt({
           runId: "run:b",
           attemptId: "story",
           sha: shaB,
-          outcome,
+          outcome: "success",
           time: "2026-09-15T12:00:00Z",
         }),
         discoverAttempt({
@@ -98,9 +92,9 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
       repo,
       host: "claude",
       session,
-      env: request.env ?? env,
+      env,
       root,
-      storage,
+      storage: fixture.storage,
       ...request,
     });
     if (
@@ -112,76 +106,5 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
     return result;
   }
 
-  if (provider === "command") {
-    return {
-      fixture,
-      root,
-      storage,
-      env,
-      owner,
-      shaB,
-      shaM,
-      shaL,
-      releaseParentAttempts,
-      recoverMerge,
-    };
-  }
-
-  writeFileSync(
-    join(root, ".planning/open-dough.json"),
-    JSON.stringify(makeMe.projectCiSettings.with({}).please()),
-  );
-  const github = instrumentedGithubFixture(t, { runs: [] });
-  github.releaseRequests();
-
-  function holdGithub({ bOutcome = "success" } = {}) {
-    const bRun = apiRun(
-      run({
-        databaseId: 501,
-        headSha: shaB,
-        headBranch: "story",
-        status: bOutcome === "pending" ? "in_progress" : "completed",
-        conclusion:
-          bOutcome === "pending"
-            ? null
-            : bOutcome === "failure"
-              ? "failure"
-              : "success",
-        url: "https://github.com/owner/project/actions/runs/501",
-      }),
-    );
-    const mRun = apiRun(
-      run({
-        databaseId: 401,
-        headSha: shaM,
-        headBranch: "main",
-        status: "completed",
-        conclusion: "success",
-        url: "https://github.com/owner/project/actions/runs/401",
-      }),
-    );
-    github.set({ runs: [mRun], unlistedRuns: [bRun] });
-  }
-
-  const githubEnv = {
-    ...env,
-    ...github.env,
-    GH_TOKEN: "secret-fixture",
-    PATH: `${github.env.CI_GH_FIXTURE}${delimiter}${env.PATH ?? process.env.PATH}`,
-  };
-
-  return {
-    fixture,
-    root,
-    storage,
-    env: githubEnv,
-    owner,
-    shaB,
-    shaM,
-    shaL,
-    github,
-    holdGithub,
-    recoverMerge: (request = {}) =>
-      recoverMerge({ env: githubEnv, ...request }),
-  };
+  return { shaL, releaseParentAttempts, recoverMerge };
 }

@@ -29,35 +29,36 @@ import { trunkWithOneUnpublishedIncrement } from "./publication-clean-trunk-fixt
 const bothTaken = (file) =>
   trunkWithBacklogAt(file, { backlog: { taken: [storyA, storyB] } });
 
-for (const [file, list] of [
-  [".planning/PRODUCT-BACKLOG.md", "Taken"],
-  ["delivery/custom.md", "Backlog list"],
+// Every publisher, and each backlog location and list, holds the restored
+// identity once; they share one candidate check.
+for (const [publisher, file, list] of [
+  ["history", ".planning/PRODUCT-BACKLOG.md", "Taken"],
+  ["execution", "delivery/custom.md", "Backlog list"],
+  ["resume", ".planning/PRODUCT-BACKLOG.md", "Backlog list"],
 ]) {
-  for (const publisher of ["history", "execution", "resume"]) {
-    test(`${publisher} refuses a completed identity restored in ${list} at ${file}`, async (t) => {
-      const fixture = await manualMerge(t, file, list, {
-        description: bothTaken(file),
-      });
-      const { execution, donePath, record } = fixture;
-      const before = await captureCheckout(execution);
-      const sourceBefore = readFileSync(join(execution, file), "utf8");
-      const doneBefore = readFileSync(join(execution, donePath), "utf8");
-
-      const result = await publish(publisher, fixture);
-
-      const { error } = await assertHeld(
-        result,
-        "completed-identity",
-        fixture,
-        before,
-      );
-      assert.match(error, /A#A/);
-      assert.ok(error.includes(donePath));
-      assert.ok(error.includes(record.completedAt));
-      assert.equal(readFileSync(join(execution, file), "utf8"), sourceBefore);
-      assert.equal(readFileSync(join(execution, donePath), "utf8"), doneBefore);
+  test(`${publisher} refuses a completed identity restored in ${list} at ${file}`, async (t) => {
+    const fixture = await manualMerge(t, file, list, {
+      description: bothTaken(file),
     });
-  }
+    const { execution, donePath, record } = fixture;
+    const before = await captureCheckout(execution);
+    const sourceBefore = readFileSync(join(execution, file), "utf8");
+    const doneBefore = readFileSync(join(execution, donePath), "utf8");
+
+    const result = await publish(publisher, fixture);
+
+    const { error } = await assertHeld(
+      result,
+      "completed-identity",
+      fixture,
+      before,
+    );
+    assert.match(error, /A#A/);
+    assert.ok(error.includes(donePath));
+    assert.ok(error.includes(record.completedAt));
+    assert.equal(readFileSync(join(execution, file), "utf8"), sourceBefore);
+    assert.equal(readFileSync(join(execution, donePath), "utf8"), doneBefore);
+  });
 }
 
 for (const publisher of ["history", "execution", "resume"]) {

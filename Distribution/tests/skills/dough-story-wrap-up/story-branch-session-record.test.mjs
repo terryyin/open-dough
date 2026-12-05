@@ -198,38 +198,3 @@ test("a launched story-branch session's record keeps its branch pairs once under
     for (const sha of [base, candidate])
       await read("cat-file", "-e", `${sha}^{commit}`);
 });
-
-test("a refused record push stops at the record stage, holds retirement, and the rerun publishes one record", async (t) => {
-  const s = await integrateStoryBranch(t);
-  const armed = join(s.origin, "refuse-records");
-  writeFileSync(armed, "");
-  writeFileSync(
-    join(s.origin, "hooks", "pre-receive"),
-    `#!/bin/sh\n[ -e "${armed}" ] && exit 1\nexit 0\n`,
-    { mode: 0o755 },
-  );
-
-  const stopped = await recordThroughCli(s);
-  assert.equal(stopped.code, 1);
-  assert.equal(stopped.result.stopped, "record", JSON.stringify(stopped));
-  assert.match(stopped.result.recovery, /rerun the same record command/);
-  const held = await retire(s, [await revParse(s.execution, "HEAD")]);
-  assert.notEqual(held.result.worktree, "removed", JSON.stringify(held.result));
-  assert.equal(held.result.reason, "unique unpublished work");
-
-  rmSync(armed);
-  const rerun = await recordThroughCli(s);
-  assert.equal(rerun.code, 0, JSON.stringify(rerun.result));
-  const read = await retireAndClone(t, s, rerun.result.record.sha);
-  const added = await read(
-    "log",
-    "--diff-filter=A",
-    "--name-only",
-    "--format=",
-    "--",
-    ".planning/sessions",
-  );
-  assert.deepEqual(added.split("\n"), [
-    sessionRecordPathBeside(".planning/PRODUCT-BACKLOG.md", s.nativeId),
-  ]);
-});

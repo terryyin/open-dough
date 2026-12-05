@@ -71,56 +71,48 @@ async function readyPreparation(t) {
   return { trunk, workspace, announced: announced.publishedSha };
 }
 
-for (const [mode, publishesBranch] of [
-  ["story-branch", true],
-  ["trunk", false],
-]) {
-  test(`a landed preparation worktree continues as the ${mode} execution workspace on its own branch`, async (t) => {
-    const { trunk, workspace, announced } = await readyPreparation(t);
-    const created = await createdForRecords(workspace);
-    assert.equal(created.length, 1, JSON.stringify(created));
+test("a landed preparation worktree continues as the story-branch execution workspace on its own branch", async (t) => {
+  const { trunk, workspace, announced } = await readyPreparation(t);
+  const created = await createdForRecords(workspace);
+  assert.equal(created.length, 1, JSON.stringify(created));
 
-    // The handoff's landing keeps the worktree: no retirement.
-    const landing = await landWorktree({
-      worktree: workspace,
-      branch,
-      defaultCheckout: trunk.integration,
-      createdForWork: false,
-      message: "Keep story C preparation",
-    });
-    assert.equal(landing.stopped, null, JSON.stringify(landing));
-    assert.equal(landing.cleanup.removed, false);
-    const landed = await lsRemoteSha(trunk.origin, "refs/heads/main");
-    assert.equal(await revParse(trunk.origin, `${landed}^`), announced);
-    assert.equal(await revParse(workspace, "HEAD"), landed);
-    assert.equal(await lsRemoteSha(trunk.origin, `refs/heads/${branch}`), "");
-
-    const { receipt } = await startCliResult(
-      trunk,
-      mode,
-      ["--host", "claude"],
-      { name: "c", identity: identityC, workspace, branch },
-    );
-    assert.equal(receipt.ok, true, JSON.stringify(receipt));
-    assert.equal(receipt.status, "published");
-    assert.equal(receipt.created, false);
-    assert.equal(receipt.startingRevision, landed);
-
-    // The Take is the next commit on trunk; only Story Branch Mode publishes
-    // the branch, at that same commit.
-    const taken = receipt.publishedSha;
-    assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), taken);
-    assert.equal(await revParse(trunk.origin, `${taken}^`), landed);
-    assert.equal(
-      await lsRemoteSha(trunk.origin, `refs/heads/${branch}`),
-      publishesBranch ? taken : "",
-    );
-    assert.deepEqual(
-      takenIdentities(await remoteFile(trunk, taken, backlogFile)),
-      [identityC],
-    );
-    assert.deepEqual(await createdForRecords(workspace), created);
-    assert.equal(await revParse(workspace, "HEAD"), taken);
-    assert.equal((await git(workspace, "status", "--porcelain")).stdout, "");
+  // The handoff's landing keeps the worktree: no retirement.
+  const landing = await landWorktree({
+    worktree: workspace,
+    branch,
+    defaultCheckout: trunk.integration,
+    createdForWork: false,
+    message: "Keep story C preparation",
   });
-}
+  assert.equal(landing.stopped, null, JSON.stringify(landing));
+  assert.equal(landing.cleanup.removed, false);
+  const landed = await lsRemoteSha(trunk.origin, "refs/heads/main");
+  assert.equal(await revParse(trunk.origin, `${landed}^`), announced);
+  assert.equal(await revParse(workspace, "HEAD"), landed);
+  assert.equal(await lsRemoteSha(trunk.origin, `refs/heads/${branch}`), "");
+
+  const { receipt } = await startCliResult(
+    trunk,
+    "story-branch",
+    ["--host", "claude"],
+    { name: "c", identity: identityC, workspace, branch },
+  );
+  assert.equal(receipt.ok, true, JSON.stringify(receipt));
+  assert.equal(receipt.status, "published");
+  assert.equal(receipt.created, false);
+  assert.equal(receipt.startingRevision, landed);
+
+  // The Take is the next commit on trunk, and the story branch is
+  // published at that same commit.
+  const taken = receipt.publishedSha;
+  assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), taken);
+  assert.equal(await revParse(trunk.origin, `${taken}^`), landed);
+  assert.equal(await lsRemoteSha(trunk.origin, `refs/heads/${branch}`), taken);
+  assert.deepEqual(
+    takenIdentities(await remoteFile(trunk, taken, backlogFile)),
+    [identityC],
+  );
+  assert.deepEqual(await createdForRecords(workspace), created);
+  assert.equal(await revParse(workspace, "HEAD"), taken);
+  assert.equal((await git(workspace, "status", "--porcelain")).stdout, "");
+});

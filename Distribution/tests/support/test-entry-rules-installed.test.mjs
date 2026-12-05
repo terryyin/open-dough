@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -111,55 +104,17 @@ test("a complete installed update retains standalone independent selection in ev
       sourceUrl,
     );
     const scripts = join(skills, "dough-execute-plan/scripts");
-    const run = () =>
-      spawnSync(
-        process.execPath,
-        [
-          join(scripts, "test-entry-rules.mjs"),
-          "--project",
-          project,
-          ...paths.flatMap((path) => ["--source", path]),
-        ],
-        { cwd: directory, encoding: "utf8" },
-      );
-    const selected = run();
+    const selected = spawnSync(
+      process.execPath,
+      [
+        join(scripts, "test-entry-rules.mjs"),
+        "--project",
+        project,
+        ...paths.flatMap((path) => ["--source", path]),
+      ],
+      { cwd: directory, encoding: "utf8" },
+    );
     assert.equal(selected.status, 0, selected.stderr);
     assert.deepEqual(JSON.parse(selected.stdout), expected);
-    const config = join(project, ".planning/open-dough.json");
-    writeFileSync(config, "{");
-    const malformed = run();
-    assert.equal(malformed.status, 1);
-    assert.deepEqual(JSON.parse(malformed.stdout), {
-      status: "unresolved",
-      problem: "malformed",
-      sources: [],
-    });
-    rmSync(config);
-    const absent = run();
-    assert.equal(absent.status, 0, absent.stderr);
-    assert.deepEqual(JSON.parse(absent.stdout), {
-      status: "resolved",
-      configuration: "absent",
-      sources: paths.map((path) => ({
-        path,
-        makeMe: false,
-        pageObjects: false,
-      })),
-    });
-    mkdirSync(config);
-    const unreadable = run();
-    assert.equal(unreadable.status, 1);
-    assert.deepEqual(JSON.parse(unreadable.stdout), {
-      status: "unresolved",
-      problem: "unreadable",
-      sources: [],
-    });
-    rmSync(config, { recursive: true });
-    writeFileSync(config, configuration);
   }
-  assert.equal(
-    readFileSync(join(project, ".planning/open-dough.json"), "utf8"),
-    configuration,
-  );
-  assert.equal(existsSync(join(project, "node_modules")), false);
 });

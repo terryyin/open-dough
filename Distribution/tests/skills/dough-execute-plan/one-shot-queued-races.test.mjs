@@ -1,7 +1,8 @@
-// Queued one-shot delivery racing another owner: a Take or a preparation
-// announcement published after the start, or a Take that lands only before
-// the retry push, stops publication with that holder intact on remote trunk
-// and the local candidate preserved.
+// Queued one-shot delivery racing another owner: a Take published after the
+// start, or a preparation announcement that lands only before the retry push,
+// stops publication with that holder intact on remote trunk and the local
+// candidate preserved. Which holders stop delivery is proven directly in
+// one-shot-ownership.test.mjs.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { join } from "node:path";
@@ -77,32 +78,6 @@ test("a Take published after the start stops the guarded delivery", async (t) =>
   assert.deepEqual((await remoteLists(trunk)).taken, [identityB]);
 });
 
-test("a preparation announcement published after the start stops the guarded delivery", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  const { started, fixture } = await startAndCommit(trunk);
-  const announced = await rivalPreparation(trunk);
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: started.receipt.startingRevision,
-    targetRef: trunkTarget,
-    repo,
-    validate: async () => ({ ok: true }),
-    oneShotIdentity: identityB,
-  });
-  assert.match(delivered.error, /held on fetched trunk by .* for preparation/);
-  await assertHeld(trunk, fixture, delivered, announced);
-  assert.deepEqual((await remoteLists(trunk)).queued, [
-    "SEED-A#a",
-    identityB,
-    "SEED-B#b2",
-  ]);
-});
-
 // Delivers B's result while `race` publishes a rival holder just before the
 // first push, so that push is rejected and the target fetched again.
 async function deliverRacingFirstPush(trunk, race) {
@@ -136,14 +111,6 @@ test("a preparation announcement landing only before the retry push stops before
   t.after(trunk.cleanup);
   await configureDeveloper(trunk.integration);
   await deliverRacingFirstPush(trunk, rivalPreparation);
-});
-
-test("a Take landing only before the retry push stops before it", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  await deliverRacingFirstPush(trunk, rivalTake);
-  assert.deepEqual((await remoteLists(trunk)).taken, [identityB]);
 });
 
 test("a Take landing after the retry's reconciliation is refused by the remote", async (t) => {

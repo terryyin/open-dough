@@ -1,9 +1,12 @@
-// Real deployed fresh-entry fixture. Each test owns its repository, hook,
-// operation log, remote observations, and cleanup.
+// Fresh-work fixtures. A case that commits through the typed entry without
+// delivery owns a local checkout; a journey through the deployed fresh entry
+// owns its repository, hook, operation log, remote observations and cleanup.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { makeMe } from "../../support/makeMe.mjs";
+import { materializeLocalCheckout } from "../../support/repository-fixture.mjs";
 import { createManagedFixture } from "./execution-increment-managed-delivery-test-fixtures.mjs";
 import {
   exec,
@@ -11,15 +14,32 @@ import {
   revParse,
   remoteHeads,
 } from "./publication-test-fixtures.mjs";
-import { slicePlan } from "./story-obligations-test-fixtures.mjs";
 
-const skipped = {
-  notRequired: "project context establishes no applicable operation",
-};
-const nodeCommand = (source, options = {}) => ({
-  command: [process.execPath, "-e", source],
-  ...options,
-});
+// A local checkout on `main` whose base commits `files`, with owned work on
+// `work.txt`; `request` is the typed commit request short of its preparation.
+export async function ownedWork(t, files = {}) {
+  const { integration, fixture } = await materializeLocalCheckout(
+    t,
+    makeMe.aRepository
+      .withRevision("base", {
+        backlog: null,
+        files: { "work.txt": "base\n", ...files },
+      })
+      .please(),
+    { gitTemplates: false },
+  );
+  writeFileSync(join(integration, "work.txt"), "owned work\n");
+  return {
+    workspace: integration,
+    operations: join(fixture, "operations.log"),
+    head: await revParse(integration, "HEAD"),
+    request: {
+      workspace: integration,
+      branch: "main",
+      message: "Guarded work\n",
+    },
+  };
+}
 
 export async function localFixture(t) {
   const fixture = await createManagedFixture();
@@ -42,20 +62,8 @@ export async function localFixture(t) {
   writeFileSync(join(workspace, "work.txt"), "owned work\n");
   const state = { before: await revParse(workspace, "HEAD") };
   const refs = await remoteHeads(fixture.origin);
-  const preparation = {
-    kind: "quick",
-    commit: "git",
-    generation: skipped,
-    formatting: skipped,
-    summary: skipped,
-    staging: { ownedPaths: ["work.txt"], stagedPaths: [] },
-  };
-  const logged = (name, source = "") =>
-    nodeCommand(
-      `const fs = require('node:fs'); fs.appendFileSync(${JSON.stringify(operations)}, ${JSON.stringify(`${name}\n`)}); ${source}`,
-    );
   const fresh = async (
-    p = preparation,
+    p = makeMe.aFreshPreparation.please(),
     {
       mode = "story-branch",
       branch = "exec/story",
@@ -63,13 +71,15 @@ export async function localFixture(t) {
       args: additionalArgs = [],
       env = fixture.env,
       filtered = false,
-      commitMessage = "Guarded work\n\nCo-Authored-By: Model <model@example.test>\n",
     } = {},
   ) => {
     const config = join(fixture.fixture, "preparation.json");
     const message = join(fixture.fixture, "message.txt");
     writeFileSync(config, JSON.stringify(p));
-    writeFileSync(message, commitMessage);
+    writeFileSync(
+      message,
+      "Guarded work\n\nCo-Authored-By: Model <model@example.test>\n",
+    );
     const args = [
       join(fixture.skill, "scripts/execution-increment-delivery.mjs"),
       "fresh",
@@ -129,24 +139,8 @@ export async function localFixture(t) {
     hook,
     hookLog,
     operations,
-    preparation,
     fresh,
-    logged,
     withheld,
-  };
-}
-
-// Planned work whose committed plan has slices 1–4 planned; the coordinator's
-// own accepted-proof edit is already in the working plan before invocation.
-export const acceptedProof = "\n## Accepted proof\n\naccepted proof\n";
-export async function planned(f, plan = slicePlan("")) {
-  await f.commitPlan(plan);
-  writeFileSync(join(f.workspace, "PLAN.md"), `${plan}${acceptedProof}`);
-  return {
-    ...f.preparation,
-    kind: "planned",
-    plan: { path: "PLAN.md", slice: 4 },
-    staging: { ownedPaths: ["work.txt", "PLAN.md"], stagedPaths: [] },
   };
 }
 
@@ -158,7 +152,7 @@ export async function freshApi(f, overrides = {}, deliver) {
     previouslyPublishedBase: f.trunkSha,
     targetRef: "refs/heads/main",
     repo: "owner/project",
-    preparation: f.preparation,
+    preparation: makeMe.aFreshPreparation.please(),
     message: "Fresh owned repair",
     ...overrides,
   };

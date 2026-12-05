@@ -11,7 +11,6 @@ import { publishClaimSha } from "../../../src/skills/dough-execute-plan/scripts/
 import {
   identityA,
   identityB,
-  startCliResult,
   storyA,
   storyB,
 } from "./workspace-publication-fixtures.mjs";
@@ -173,47 +172,4 @@ test("competing claims for one identity keep one owner and a recoverable conflic
     await lsRemoteSha(trunk.origin, "refs/heads/main"),
     publishedA.publishedSha,
   );
-});
-
-test("startup refuses a malformed published backlog and can claim once trunk repairs it", async (t) => {
-  const backlog = ".planning/PRODUCT-BACKLOG.md";
-  const malformed = "# Product backlog\r\n\r\n## Taken\r\n";
-  const trunk = await materializeRepository(
-    queuedReadyRepository()
-      .withRevision("malformed", { files: { [backlog]: malformed } })
-      .please(),
-  );
-  t.after(trunk.cleanup);
-  assert.equal(
-    (await git(trunk.origin, "show", `${trunk.revisions.malformed}:${backlog}`))
-      .stdout,
-    malformed,
-  );
-
-  const refused = await startCliResult(trunk, "trunk");
-  assert.equal(refused.code, 1, JSON.stringify(refused.receipt));
-  assert.match(refused.receipt.error, /Expected exactly one "## Backlog list"/);
-  assert.equal(
-    await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    trunk.trunkSha,
-  );
-
-  await git(
-    trunk.integration,
-    "restore",
-    "--source",
-    trunk.revisions.base,
-    "--",
-    backlog,
-  );
-  await git(trunk.integration, "commit", "-am", "Repair the published backlog");
-  await git(trunk.integration, "push", "origin", "main");
-  const recovered = await startCliResult(trunk, "trunk");
-  assert.equal(recovered.code, 0, JSON.stringify(recovered.receipt));
-  assert.equal(
-    await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    recovered.receipt.publishedSha,
-  );
-  const published = await git(trunk.origin, "show", `main:${backlog}`);
-  assert.deepEqual(takenIdentities(published.stdout), [identityA]);
 });

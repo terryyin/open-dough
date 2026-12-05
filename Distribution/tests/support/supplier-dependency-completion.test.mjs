@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { makeMe } from "./makeMe.mjs";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { startCliResult } from "../skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import {
   fixture,
   publish,
@@ -60,25 +59,15 @@ test("completed integrated supplier resolves current unqueued sibling independen
     (await readDependencies(f.project, consumer)).blocking.length,
     2,
   );
-  const pending = await startCliResult(f, "story-branch", f.late.args, {
-    identity: f.sibling.identity,
-  });
-  assert.equal(pending.code, 1);
-  assert.match(pending.receipt.error, /execution is blocked/);
-  assert.equal(existsSync(pending.workspace), false);
   const other = await resolveConsumer(f, consumer, evidence, evidence);
   assert.equal(other.code, 0, other.stderr);
   await publish(f, "publish direct consumer resolution");
-  const stillBlocked = await startCliResult(f, "story-branch");
-  assert.equal(stillBlocked.code, 1);
-  assert.match(stillBlocked.receipt.error, /THIRD/);
-  assert.doesNotMatch(stillBlocked.receipt.error, /SEED-B#b/);
-  assert.equal(existsSync(stillBlocked.workspace), false);
-  const complete = await startCliResult(f, "story-branch", f.late.args, {
-    identity: f.sibling.identity,
-  });
-  assert.equal(complete.code, 0, JSON.stringify(complete));
-  assert.equal(complete.receipt.ok, true);
+  assert.deepEqual(
+    (await readDependencies(f.project, consumer)).blocking.map(
+      (entry) => entry.supplier.identity,
+    ),
+    ["THIRD"],
+  );
   const beforeCleanup = homeBytes(f);
   // Queue closure never fulfills another dependency. Remove spent supplier
   // source and plan only after preserving evidence in accepted Git history.

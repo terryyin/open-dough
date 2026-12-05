@@ -38,7 +38,12 @@ test("a reused worker pid is not signaled when it does not belong to the mailbox
 
   await assert.rejects(
     exec(process.execPath, [launcher, "stop", directory], {
-      env: { ...process.env, DOUGH_CI_MAILBOX_ROOT: storage },
+      env: {
+        ...process.env,
+        DOUGH_CI_MAILBOX_ROOT: storage,
+        // The unrelated process never publishes a terminal result.
+        DOUGH_CI_TERMINAL_RESULT_DEADLINE_MS: "300",
+      },
     }),
     /does not match this mailbox/,
   );

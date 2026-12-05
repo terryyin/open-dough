@@ -2,8 +2,7 @@
 // through `publishSelectedSupplier`: once the publication reconciled with a
 // writer that added a consumer on trunk is accepted, the visit discovers it
 // from the landing worktree, with no CI observer; the consumer publication
-// adds no second landing capture; retirement follows. A generic landing
-// carries no visit and changes no consumer agreement.
+// adds no second landing capture; retirement follows.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -163,16 +162,4 @@ test("a selected supplier's landing visits a consumer added during its reconcili
     defaultBefore,
     await captureCheckout(setup.trunk.integration),
   );
-});
-
-test("a generic landing of the same suffix carries no visit and leaves every consumer waiting", async (t) => {
-  const setup = await racedLanding(t);
-  const landed = await publishExecutionIncrement(
-    landing(setup, { previouslyPublishedBase: setup.base }),
-  );
-  assert.equal(landed.ok, true, JSON.stringify(landed));
-  assert.equal(Object.hasOwn(landed, "visit"), false);
-  const view = await finalView(setup);
-  assert.equal(supplierBlocks(await readDependencies(view, consumer)), 1);
-  assert.equal(supplierBlocks(await readDependencies(view, setup.sibling)), 1);
 });

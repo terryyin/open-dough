@@ -34,8 +34,7 @@ import {
   targetRef,
 } from "./preparation-session-record-test-fixtures.mjs";
 
-// Story C prepared natively in a kept workspace, refined, released and landed.
-async function landedNativeRefinement(t) {
+test("a native refinement lands its record under its retained session UUID, and the kept workspace's next preparation is a new session with its own record", async (t) => {
   const trunk = await queuedStoryC(t);
   const preparation = await createWorkspace(trunk, "c");
   const start = () => startPreparation(trunk, preparation.workspace, identityC);
@@ -55,13 +54,6 @@ async function landedNativeRefinement(t) {
     "published",
     JSON.stringify(refinement),
   );
-  return { trunk, preparation, start, sessionId, announcedTip, refinement };
-}
-
-test("a native refinement lands its record under the session UUID its preparation start retained", async (t) => {
-  const { trunk, sessionId, announcedTip, refinement } =
-    await landedNativeRefinement(t);
-
   assert.ok(isSessionId(sessionId), sessionId);
   assert.deepEqual(await publishedRecord(trunk, sessionId), {
     version: 1,
@@ -71,11 +63,6 @@ test("a native refinement lands its record under the session UUID its preparatio
     story: identityC,
     ranges: [{ base: announcedTip, candidate: refinement.work.receipt.sha }],
   });
-});
-
-test("a landed native session is closed: the kept workspace's next preparation is a new session with its own record", async (t) => {
-  const { trunk, preparation, start, sessionId, refinement } =
-    await landedNativeRefinement(t);
 
   const unnamed = await publishSessionClose({
     workspace: preparation.workspace,

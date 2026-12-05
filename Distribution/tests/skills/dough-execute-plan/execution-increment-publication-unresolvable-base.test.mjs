@@ -1,12 +1,13 @@
-// Git mechanics: a previously published base that names no single commit is
-// refused after the fetch, before containment, rewrite, push, or
+// Git mechanics: a previously published base that names no single commit
+// (`resolveCommitId`) is refused after the fetch, before containment, rewrite, push, or
 // registration, naming the supplied input, its problem, and the next step.
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { publishExecutionIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-publication.mjs";
+import { resolveCommitId } from "../../../src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import {
   git,
   lsRemoteSha,
@@ -28,25 +29,16 @@ const trunkWithOneIncrement = makeMe.aRepository
   })
   .please();
 
-// Writes 1,500 blobs with one `git hash-object -w` call and answers a
-// four-character prefix that at least two of them share.
+// Writes two blobs whose SHA-1 object IDs share the prefix `59b7` and
+// answers that prefix.
 async function ambiguousPrefix({ fixture, execution }) {
-  const directory = join(fixture, "blobs");
-  mkdirSync(directory);
-  const paths = [];
-  for (let index = 0; index < 1500; index += 1) {
-    paths.push(join(directory, `blob-${index}`));
-    writeFileSync(paths[index], `blob ${index}\n`);
-  }
-  const ids = (await git(execution, "hash-object", "-w", ...paths)).stdout
-    .split("\n")
-    .filter(Boolean);
-  const seen = new Set();
-  const shared = ids
-    .map((id) => id.slice(0, 4))
-    .find((prefix) => seen.has(prefix) || !seen.add(prefix));
-  assert.ok(shared, "1,500 blobs share no four-character prefix");
-  return shared;
+  const paths = ["blob 96\n", "blob 262\n"].map((content, index) => {
+    const path = join(fixture, `blob-${index}`);
+    writeFileSync(path, content);
+    return path;
+  });
+  await git(execution, "hash-object", "-w", ...paths);
+  return "59b7";
 }
 
 const unresolvableBases = [
@@ -107,35 +99,45 @@ function assertRefusal(result, { problem, supplied, candidate }) {
   assert.match(result.error, /full commit ID from the delivery receipt/);
 }
 
-for (const { name, problem, base } of unresolvableBases) {
-  test(`${name} as the previously published base is refused before anything is compared, rewritten, or pushed`, async (t) => {
-    const fixture = await materializeRepository(trunkWithOneIncrement);
-    t.after(fixture.cleanup);
-    const supplied = await base(fixture);
-    // The refusal follows the publication's own fetch, so start after one.
-    await git(fixture.execution, "fetch", "origin");
-    const before = await refState(fixture);
-    const calls = [];
+test("a previously published base naming no single commit gets its problem", async (t) => {
+  const fixture = await materializeRepository(trunkWithOneIncrement);
+  t.after(fixture.cleanup);
 
-    const result = await publishExecutionIncrement({
-      workspace: fixture.execution,
-      branch: "exec/story",
-      previouslyPublishedBase: supplied,
-      targetRef: trunkTarget,
-      validate: async () => calls.push("validate"),
-      beforePush: async () => calls.push("beforePush"),
-      onFetchedTarget: async () => calls.push("onFetchedTarget"),
-    });
+  for (const { name, problem, base } of unresolvableBases)
+    assert.deepEqual(
+      await resolveCommitId(fixture.execution, await base(fixture)),
+      { problem },
+      name,
+    );
+});
 
-    assertRefusal(result, {
-      problem,
-      supplied,
-      candidate: fixture.candidateSha,
-    });
-    assert.deepEqual(calls, []);
-    assert.deepEqual(await refState(fixture), before);
+test("an unresolvable previously published base is refused before anything is compared, rewritten, or pushed", async (t) => {
+  const fixture = await materializeRepository(trunkWithOneIncrement);
+  t.after(fixture.cleanup);
+  const supplied = await revParse(fixture.execution, "HEAD:increment.txt");
+  // The refusal follows the publication's own fetch, so start after one.
+  await git(fixture.execution, "fetch", "origin");
+  const before = await refState(fixture);
+  const calls = [];
+
+  const result = await publishExecutionIncrement({
+    workspace: fixture.execution,
+    branch: "exec/story",
+    previouslyPublishedBase: supplied,
+    targetRef: trunkTarget,
+    validate: async () => calls.push("validate"),
+    beforePush: async () => calls.push("beforePush"),
+    onFetchedTarget: async () => calls.push("onFetchedTarget"),
   });
-}
+
+  assertRefusal(result, {
+    problem: "not-a-commit",
+    supplied,
+    candidate: fixture.candidateSha,
+  });
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await refState(fixture), before);
+});
 
 test("managed delivery reports an unresolvable base's status, problem, input, and next step", async (t) => {
   const fixture = await createManagedFixture({

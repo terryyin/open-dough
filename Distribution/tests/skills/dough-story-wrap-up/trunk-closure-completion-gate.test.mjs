@@ -1,13 +1,15 @@
-// The completion receipt gate of the installed Trunk Mode `finish`, run as a
-// child process: a receipt other than `success` with confirmed shutdown stops
-// at completion with the accepted final closure, the worktree, and the branch
-// kept.
+// The completion receipt gate of Trunk Mode `finish`: only a `success`
+// receipt with confirmed shutdown permits retirement, and every other receipt
+// names its own recovery while the worktree and branch stay. The installed
+// command, run as a child process, stops at completion on a failed CI
+// receipt with the accepted final closure and both resources kept.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { listRegisteredRevisions } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
-import { awaitWorkerState } from "../dough-execute-plan/watch-ci-test-fixtures.mjs";
-import { lsRemoteSha } from "../dough-execute-plan/publication-test-fixtures.mjs";
+import {
+  completionRecovery,
+  receiptPermitsRetirement,
+} from "../../../src/skills/dough-story-wrap-up/scripts/trunk-closure-completion.mjs";
 import {
   branchSha,
   commitFinalClosure,
@@ -17,76 +19,85 @@ import {
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
 
-const main = "refs/heads/main";
-// A CI failure, or a success whose shutdown is retained by an earlier
-// revision's unread CI failure, never retires.
-for (const [receipt, beforeCi, finalCi, verdict] of [
-  ["a failed CI receipt", "success", "failure", "failure"],
-  ["a success receipt with retained shutdown", "failure", "success", "success"],
-]) {
-  test(`${receipt} stops at completion and preserves the worktree and branch`, async (t) => {
-    const fixture = await createTrunkClosureFixture(t);
-    const before = await deliverBeforeCleanupThroughCli(fixture);
-    const final = await commitFinalClosure(fixture);
-    releaseCi(fixture, { [before.receipt.sha]: beforeCi, [final]: finalCi });
-
-    const { result, code } = await finishThroughCli(fixture, {
-      beforeCleanup: before.receipt.sha,
-      final,
-      extra: ["--created-for-work"],
-    });
-
-    assert.equal(code, 1);
-    assert.equal(result.step, "completion");
-    assert.equal(result.acceptedSha, final);
-    assert.equal(result.completion.verdict, verdict);
-    assert.equal(result.completion.shutdown.status, "retained");
-    assert.equal(result.cleanup, "not-performed");
-    assert.equal(existsSync(fixture.execution), true);
-    assert.equal(await branchSha(fixture), final);
-  });
-}
-
-// CI reports nothing for the final closure when its observer stops,
-// leaving a receipt without a verdict.
-test("a receipt with no CI verdict for the final closure stops at completion, preserves the worktree and branch, and names the rerun or the lost-coverage report", async (t) => {
+test("a failed CI receipt stops finish at completion and preserves the worktree and branch", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
   const before = await deliverBeforeCleanupThroughCli(fixture);
-  const beforeCleanup = before.receipt.sha;
   const final = await commitFinalClosure(fixture);
-  releaseCi(fixture, { [beforeCleanup]: "success" });
+  releaseCi(fixture, { [before.receipt.sha]: "success", [final]: "failure" });
 
-  const directory = before.observation.directory;
-  const finishing = finishThroughCli(fixture, {
-    beforeCleanup,
+  const { result, code } = await finishThroughCli(fixture, {
+    beforeCleanup: before.receipt.sha,
     final,
-    extra: ["--created-for-work", "--default-checkout", fixture.integration],
+    extra: ["--created-for-work"],
   });
-  const [{ result, code }] = await Promise.all([
-    finishing,
-    (async () => {
-      await awaitWorkerState(
-        directory,
-        () => listRegisteredRevisions(directory).includes(final),
-        "the accepted closure was registered",
-      );
-      await fixture.stopObserver(directory);
-    })(),
-  ]);
 
   assert.equal(code, 1);
-  assert.equal(result.ok, false);
   assert.equal(result.step, "completion");
   assert.equal(result.acceptedSha, final);
-  assert.equal(result.completion.requestedSha, final);
-  assert.equal(typeof result.completion.unresolvedReason, "string");
-  assert.equal("verdict" in result.completion, false);
-  assert.match(
-    result.recovery,
-    /no verdict[\s\S]+rerun finish[\s\S]+this coordinator's observer[\s\S]+coverage as lost/,
-  );
+  assert.equal(result.completion.verdict, "failure");
+  assert.match(result.recovery, /report the completion receipt/);
   assert.equal(result.cleanup, "not-performed");
   assert.equal(existsSync(fixture.execution), true);
   assert.equal(await branchSha(fixture), final);
-  assert.equal(await lsRemoteSha(fixture.origin, main), final);
 });
+
+test("a success receipt with confirmed shutdown permits retirement", () => {
+  assert.equal(
+    receiptPermitsRetirement({
+      verdict: "success",
+      shutdown: { status: "confirmed" },
+    }),
+    true,
+  );
+});
+
+const handoff = {
+  command:
+    "node '/retained/ci-mailbox.mjs' complete-revision '/retained/watch-owned' f00d",
+  deadline: 3601000,
+};
+
+for (const [receipt, completion, recovery] of [
+  [
+    "a failed CI receipt",
+    { verdict: "failure", shutdown: { status: "retained" } },
+    /report the completion receipt/,
+  ],
+  [
+    "a success receipt whose shutdown an unread failure retained",
+    {
+      verdict: "success",
+      shutdown: { status: "retained", reason: "unread_actionable_failure" },
+    },
+    /report the completion receipt/,
+  ],
+  [
+    "a receipt with no CI verdict",
+    { unresolvedReason: "observation_cancelled", handoff },
+    /no verdict, rerun finish to repeat completion on this coordinator's observer, or report the closure's coverage as lost/,
+  ],
+  [
+    "a pending receipt",
+    {
+      unresolvedReason: "pending",
+      handoff,
+      shutdown: { status: "retained", reason: "pending_completion" },
+    },
+    /resume with node .+ complete-revision .+, then rerun finish/,
+  ],
+  [
+    "a receipt whose completion deadline expired",
+    {
+      unresolvedReason: "completion_expired",
+      handoff,
+      shutdown: { status: "confirmed" },
+    },
+    /later green cannot reopen this handoff/,
+  ],
+])
+  test(`${receipt} keeps the worktree and branch and names its recovery`, () => {
+    assert.equal(receiptPermitsRetirement(completion), false);
+    const named = completionRecovery(completion);
+    assert.match(named, recovery);
+    assert.match(named, /the worktree and branch stay/);
+  });

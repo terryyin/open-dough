@@ -24,11 +24,6 @@ import {
   recordJudgment,
   satisfied,
 } from "./supplier-integration-visit-fixture.mjs";
-import {
-  createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
-  finishThroughCli,
-} from "../skills/dough-story-wrap-up/trunk-closure-test-fixtures.mjs";
 import { cloneAsAnotherWriter } from "../skills/dough-execute-plan/publication-test-fixtures.mjs";
 import { draftLateStory } from "../skills/dough-execute-plan/workspace-publication-admission-fixtures.mjs";
 
@@ -128,49 +123,3 @@ export const supplierStates = (visit) =>
   Object.fromEntries(
     visit.consumers.map((entry) => [entry.identity, entry.dependency.state]),
   );
-
-// Trunk Mode closure of B up to `finish`'s visit handoff: the before-cleanup
-// commit accepted on the coordinator's observer, a racing writer's late
-// consumer on trunk, and the rebased final closure accepted with its visit.
-export async function handTrunkVisit(t) {
-  const fixture = await createTrunkClosureFixture(t);
-  const project = await commitCompletedSupplier(
-    fixture.execution,
-    fixture.fixture,
-  );
-  const before = await deliverBeforeCleanupThroughCli(fixture);
-  const { sibling } = await raceLateConsumer(
-    fixture.origin,
-    join(fixture.fixture, "another-writer"),
-    fixture.fixture,
-  );
-  const final = await commitSupplierCleanup(project);
-  const handed = await finishThroughCli(fixture, {
-    beforeCleanup: before.receipt.sha,
-    final,
-    extra: selectedTrunkSupplier,
-  });
-  assert.equal(handed.result?.step, "visit", handed.stderr);
-  return {
-    fixture,
-    project,
-    evidence: before.receipt.sha,
-    sibling,
-    final,
-    observer: before.observation.directory,
-    acceptedSha: handed.result.acceptedSha,
-    visit: handed.result.visit,
-    setup: {
-      owned: project,
-      trunk: { fixture: fixture.fixture },
-      evidence: before.receipt.sha,
-      sibling,
-    },
-  };
-}
-
-export const selectedTrunkSupplier = [
-  "--created-for-work",
-  "--supplier-identity",
-  supplier.identity,
-];

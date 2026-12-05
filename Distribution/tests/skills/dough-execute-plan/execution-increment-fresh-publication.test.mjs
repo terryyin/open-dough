@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { readRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { git, lsRemoteSha, revParse } from "./publication-test-fixtures.mjs";
+import { makeMe } from "../../support/makeMe.mjs";
 import { localFixture } from "./execution-increment-fresh-test-fixtures.mjs";
 
 const storyTarget = "refs/heads/exec/story";
@@ -23,82 +24,59 @@ const publishArgs = (f, target = storyTarget) => [
   JSON.stringify(f.session),
 ];
 
-for (const failure of ["preparation", "commit"]) {
-  test(`filtered ${failure} failure cannot deliver the older HEAD or establish observation`, async (t) => {
-    const f = await localFixture(t);
-    if (failure === "preparation")
-      f.preparation.formatting = f.logged("formatting", "process.exit(7);");
-    else
-      writeFileSync(
-        f.hook,
-        `#!/bin/sh\nprintf 'commit\\n' >> '${f.hookLog}'\nexit 1\n`,
-        { mode: 0o755 },
-      );
-    const trace = join(f.fixture, "git-trace.log");
-    const failed = await f.fresh(f.preparation, {
-      authority: "publish",
-      args: publishArgs(f),
-      filtered: true,
-      env: { ...f.env, GIT_TRACE: trace },
-    });
-    assert.equal(failed.code, 0, "cat masks the inner failure");
-    assert.equal(failed.result.ok, false);
-    assert.equal(
-      failed.result.operation,
-      failure === "preparation" ? "formatting" : "commit",
-    );
-    assert.equal(failed.result.commit, null);
-    await f.withheld({ hookCalled: failure === "commit" });
-    assert.doesNotMatch(
-      readFileSync(trace, "utf8"),
-      /built-in: git (fetch|push)/,
-    );
-    assert.notEqual(
-      f.before,
-      f.trunkSha,
-      "an older deliverable HEAD already exists",
-    );
-    assert.equal(existsSync(join(f.fixture, "calls.jsonl")), false);
-  });
+// A filtered publish attempt whose inner command failed at `operation`: no
+// older HEAD was delivered and no observation was established.
+async function assertNothingDelivered(f, failed, trace, operation) {
+  assert.equal(failed.code, 0, "cat masks the inner failure");
+  assert.equal(failed.result.operation, operation);
+  assert.equal(failed.result.commit, null);
+  assert.doesNotMatch(
+    readFileSync(trace, "utf8"),
+    /built-in: git (fetch|push)/,
+  );
+  assert.notEqual(f.before, f.trunkSha, "an older deliverable HEAD exists");
+  assert.equal(existsSync(join(f.fixture, "calls.jsonl")), false);
 }
 
-test("missing publication inputs and a forbidden Story Branch target refuse before preparation or commit", async (t) => {
+const filteredPublish = (f, trace) => ({
+  authority: "publish",
+  args: publishArgs(f),
+  filtered: true,
+  env: { ...f.env, GIT_TRACE: trace },
+});
+
+test("filtered preparation failure cannot deliver the older HEAD or establish observation", async (t) => {
   const f = await localFixture(t);
-  f.preparation.formatting = f.logged("forbidden formatter");
-  for (const field of [
-    "--previously-published-base",
-    "--target-ref",
-    "--repo",
-  ]) {
-    const args = publishArgs(f);
-    args.splice(args.indexOf(field), 2);
-    const failed = await f.fresh(f.preparation, { authority: "publish", args });
-    assert.equal(failed.result.operation, "publication context");
-    assert.match(failed.result.error, /missing/);
-    await f.withheld();
-  }
-  const forbidden = await f.fresh(f.preparation, {
-    authority: "publish",
-    args: publishArgs(f, trunkTarget),
-  });
-  assert.match(forbidden.result.error, /Story Branch Mode delivers only/);
-  assert.equal(existsSync(f.operations), false);
+  const trace = join(f.fixture, "git-trace.log");
+  const failed = await f.fresh(
+    makeMe.aFreshPreparation.running("formatting", "process.exit(7);").please(),
+    filteredPublish(f, trace),
+  );
+  await assertNothingDelivered(f, failed, trace, "formatting");
+  assert.match(failed.result.recovery, /Do not deliver an older HEAD/);
   await f.withheld();
 });
 
-for (const [mode, target, extra] of [
-  ["story-branch", storyTarget, []],
-  ["trunk", trunkTarget, []],
-  ["current-branch", trunkTarget, []],
-  ["story-branch", trunkTarget, ["--tracking", "one-shot"]],
+test("filtered commit failure cannot deliver the older HEAD or establish observation", async (t) => {
+  const f = await localFixture(t);
+  writeFileSync(f.hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  const trace = join(f.fixture, "git-trace.log");
+  const failed = await f.fresh(undefined, filteredPublish(f, trace));
+  await assertNothingDelivered(f, failed, trace, "commit");
+  await f.withheld();
+});
+
+for (const [mode, target] of [
+  ["story-branch", storyTarget],
+  ["trunk", trunkTarget],
 ]) {
   test(`${mode} fresh publication carries its exact successful commit to the authorized ${target}`, async (t) => {
     const f = await localFixture(t);
     writeFileSync(join(f.workspace, "human.txt"), "unrelated human bytes\n");
-    const result = await f.fresh(f.preparation, {
+    const result = await f.fresh(undefined, {
       mode,
       authority: "publish",
-      args: [...publishArgs(f, target), ...extra],
+      args: publishArgs(f, target),
     });
     const d = result.result;
     assert.equal(result.code, 0, JSON.stringify(d));
@@ -132,31 +110,3 @@ for (const [mode, target, extra] of [
     assert.equal(readFileSync(f.hookLog, "utf8"), "commit\n");
   });
 }
-
-test("repairing the failed prerequisite publishes the same owned work through one successful commit", async (t) => {
-  const f = await localFixture(t);
-  const options = { authority: "publish", args: publishArgs(f) };
-  f.preparation.formatting = f.logged(
-    "failed formatter",
-    "fs.writeFileSync('work.txt', 'retained\\n'); process.exit(7);",
-  );
-  assert.equal((await f.fresh(f.preparation, options)).result.ok, false);
-  await f.withheld();
-  f.preparation.formatting = f.logged("repaired formatter");
-  const d = (await f.fresh(f.preparation, options)).result;
-  assert.equal(d.receipt.sha, d.commit.sha);
-  assert.equal(
-    (await git(f.workspace, "show", `${d.receipt.sha}:work.txt`)).stdout,
-    "retained\n",
-  );
-  assert.equal(
-    (
-      await git(f.workspace, "rev-list", "--count", `${f.before}..HEAD`)
-    ).stdout.trim(),
-    "1",
-  );
-  assert.equal(
-    readFileSync(f.operations, "utf8"),
-    "failed formatter\nrepaired formatter\n",
-  );
-});

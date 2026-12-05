@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { GitHubAcquisitionHeld } from "../../../src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import {
   accepted,
@@ -18,6 +18,10 @@ import {
   unresolved,
   validated,
 } from "./ci-integrated-state-judge-test-fixtures.mjs";
+
+// Read-only for the judges that read the writer's full history; each fetching
+// case builds its own observer.
+const shared = await judgeHistory({ after }, { siblings: 4 });
 
 const refs = (repoDir) =>
   execFileSync("git", ["-C", repoDir, "for-each-ref"], { encoding: "utf8" });
@@ -99,8 +103,8 @@ test("at most three lacking candidates are fetched per poll; the next stays ance
   );
 });
 
-test("at most three candidates are read per poll; the next is verification_bound", async (t) => {
-  const { writer, b, descendants } = await judgeHistory(t, { siblings: 4 });
+test("at most three candidates are read per poll; the next is verification_bound", async () => {
+  const { writer, b, descendants } = shared;
   const runs = descendants.map((sha) => listedRun(sha));
   const { judge, reads } = judgePoll({
     repoDir: writer,
@@ -122,8 +126,8 @@ test("at most three candidates are read per poll; the next is verification_bound
   );
 });
 
-test("pending descendants cannot consume a successful candidate's verification opportunity", async (t) => {
-  const { writer, b, descendants } = await judgeHistory(t, { siblings: 4 });
+test("pending descendants cannot consume a successful candidate's verification opportunity", async () => {
+  const { writer, b, descendants } = shared;
   const pending = descendants
     .slice(0, 3)
     .map((sha) => listedRun(sha, { status: "in_progress", conclusion: null }));
@@ -142,8 +146,8 @@ test("pending descendants cannot consume a successful candidate's verification o
   );
 });
 
-test("each run is read once per poll for every revision it is judged for, and afresh the next poll", async (t) => {
-  const { writer, b, c } = await judgeHistory(t);
+test("each run is read once per poll for every revision it is judged for, and afresh the next poll", async () => {
+  const { writer, b, c } = shared;
   const base = execFileSync("git", ["-C", writer, "rev-parse", `${b}^`], {
     encoding: "utf8",
   }).trim();
@@ -167,8 +171,8 @@ test("each run is read once per poll for every revision it is judged for, and af
   assert.equal(failed.reads.length, 1);
 });
 
-test("a directed wait or the end of observation ends the judgement without evidence", async (t) => {
-  const { writer, b, c } = await judgeHistory(t);
+test("a directed wait or the end of observation ends the judgement without evidence", async () => {
+  const { writer, b, c } = shared;
   const held = new GitHubAcquisitionHeld(60);
   const listing = judgePoll({
     repoDir: writer,

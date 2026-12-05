@@ -30,7 +30,7 @@ intent introduced or affected by a newly developed story.
 
 - [Inherit CI status through commits excluded from CI](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits) — SEED-469#inherit-ci-status-through-skipped-commits ([plan](slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md))
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon ([plan](slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md))
-- [Use the test optimization skill to optim…](seeds/SEED-470-ad-hoc-work.md#ad-hoc-work) — SEED-470#ad-hoc-work
+- [Cut the slowest Distribution test cases' time](seeds/SEED-470-ad-hoc-work.md#ad-hoc-work) — SEED-470#ad-hoc-work ([plan](slice-plans/982-cut-slowest-distribution-case-time/PLAN.md))
 
 ## Backlog list
 

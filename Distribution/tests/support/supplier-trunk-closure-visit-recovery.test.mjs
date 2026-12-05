@@ -1,22 +1,15 @@
 // Recovery of Trunk Mode `finish` around a selected supplier's visit: an
 // execution worktree lost before the visit settled keeps the closure at the
-// visit with nothing pushed, completed or retired; a settled SHA whose
-// observer ended recovers completion through `execution-completion-recovery`
-// while the worktree still exists, then retires.
+// visit with nothing pushed; only `--visit-settled` for the clean visit an
+// earlier finish printed lets the rerun retire.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { consumer } from "./supplier-dependency-fixture.mjs";
 import {
   commitCompletedSupplier,
   commitSupplierCleanup,
-  handTrunkVisit,
-  judgeConsumers,
-  selectedTrunkSupplier,
 } from "./supplier-closure-visit-fixture.mjs";
-import { lsRemoteSha } from "../skills/dough-execute-plan/publication-test-fixtures.mjs";
-import { deliverThroughCli } from "../skills/dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { git } from "../skills/dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
 import {
   branchSha,
@@ -28,9 +21,6 @@ import {
   releaseCi,
 } from "../skills/dough-story-wrap-up/trunk-closure-test-fixtures.mjs";
 import { targetHolds } from "../skills/dough-story-wrap-up/trunk-closure-session-record-test-fixtures.mjs";
-
-const main = "refs/heads/main";
-const question = "Does the late story adopt B's contract?";
 
 test("a clean visit printed by finish lets its worktree-absent rerun name --visit-settled and finish retirement", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
@@ -92,76 +82,4 @@ test("a clean visit printed by finish lets its worktree-absent rerun name --visi
   assert.equal(await branchSha(fixture), "");
   assert.deepEqual(recorded.pushes(), []);
   assert.ok(await targetHolds(fixture, final));
-});
-
-test("finish for a selected supplier whose worktree is gone before the visit settled stops at the visit with nothing pushed, completed or retired", async (t) => {
-  const handed = await handTrunkVisit(t);
-  const { fixture, acceptedSha } = handed;
-  installInIntegration(fixture);
-  // The observer's launcher lives in the worktree; stop it before removal.
-  await fixture.stopObserver(handed.observer);
-  const repository = join(fixture.integration, ".git");
-  await git(
-    fixture.integration,
-    "worktree",
-    "remove",
-    "--force",
-    fixture.execution,
-  );
-  const recorded = recordPushes(fixture);
-
-  const { result, code } = await finishThroughCli(fixture, {
-    beforeCleanup: handed.evidence,
-    final: acceptedSha,
-    checkout: fixture.integration,
-    env: recorded.env,
-    extra: [...selectedTrunkSupplier, "--repository", repository],
-  });
-
-  assert.equal(code, 1);
-  assert.equal(result.step, "visit");
-  assert.equal(result.publication, "accepted");
-  assert.equal(result.acceptedSha, acceptedSha);
-  assert.equal(result.pushCount, 0);
-  assert.match(result.reason, /execution worktree is absent/);
-  assert.match(result.recovery, /report the unfinished consumer visit/);
-  assert.equal(Object.hasOwn(result, "visit"), false);
-  assert.equal(Object.hasOwn(result, "completion"), false);
-  assert.equal(result.cleanup, "not-performed");
-  assert.deepEqual(recorded.pushes(), []);
-  assert.equal(await lsRemoteSha(fixture.origin, main), acceptedSha);
-  assert.equal(await branchSha(fixture), acceptedSha);
-});
-
-test("a settled consumer publication whose observer ended recovers completion while the worktree exists, then retires", async (t) => {
-  const handed = await handTrunkVisit(t);
-  const { fixture, acceptedSha, observer } = handed;
-  await judgeConsumers(handed.setup, handed.visit, acceptedSha, question);
-  const { delivered } = await deliverThroughCli(fixture, { base: acceptedSha });
-  assert.equal(delivered.publication, "accepted");
-  assert.equal(delivered.observation.directory, observer);
-  const consumerSha = delivered.receipt.sha;
-  await fixture.stopObserver(observer);
-  releaseCi(fixture, {
-    [handed.evidence]: "success",
-    [acceptedSha]: "success",
-    [consumerSha]: "success",
-  });
-  assert.equal(existsSync(fixture.execution), true);
-
-  const finished = await finishThroughCli(fixture, {
-    beforeCleanup: handed.evidence,
-    final: acceptedSha,
-    extra: [...selectedTrunkSupplier, "--visit-settled", consumerSha],
-  });
-  assert.equal(finished.code, 0, finished.stderr);
-  assert.equal(finished.result.pushCount, 0);
-  assert.notEqual(finished.result.observation.directory, observer);
-  assert.equal(finished.result.completion.requestedSha, consumerSha);
-  assert.equal(finished.result.completion.verdict, "success");
-  assert.equal(finished.result.completion.shutdown.status, "confirmed");
-  assert.equal(finished.result.cleanup.worktree, "removed");
-  assert.equal(existsSync(fixture.execution), false);
-  assert.equal(await branchSha(fixture), "");
-  assert.ok(await targetHolds(fixture, consumerSha));
 });

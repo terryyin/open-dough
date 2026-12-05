@@ -1,10 +1,9 @@
 // Preparation announcement through the production `start` command: what
 // remote trunk holds at the announcement SHA, default-checkout refresh,
-// continuation by a second preparation skill, and shared rotation with
-// execution, including a rival taking the selected name.
+// continuation by a second preparation skill, and a rival taking the
+// selected name. Which name is selected is decided in
+// Distribution/tests/skills/dough-execute-plan/agent-assignments.test.mjs.
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 import {
   queuedRepositoryWithRoughStory,
@@ -12,7 +11,6 @@ import {
 } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { renderAgentProfile } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
-import { startCliResult } from "../dough-execute-plan/workspace-publication-fixtures.mjs";
 import { configureDeveloper } from "../dough-execute-plan/workspace-publication-startup-test-fixtures.mjs";
 import {
   backlogFile,
@@ -32,10 +30,7 @@ import {
   startPreparation,
   yuiCredited,
 } from "./preparation-assignment-test-fixtures.mjs";
-import {
-  raceNextPush,
-  snapshot,
-} from "./preparation-assignment-recovery-fixtures.mjs";
+import { raceNextPush } from "./preparation-assignment-recovery-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 
 test("the announcement publishes only the assignment before draft work, refreshes a clean default checkout, and a later preparation skill continues it", async (t) => {
@@ -97,80 +92,6 @@ test("the announcement publishes only the assignment before draft work, refreshe
   assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), announced);
   assert.equal(read(workspace, seedC), draft);
   assert.doesNotMatch(await remoteFile(trunk, "main", seedC), /C is useful/);
-});
-
-// The refresh taxonomy belongs to publication-checkout-maintenance.test.mjs;
-// here one pending edit shows the announcement leaves it alone.
-test("a dirty default checkout is preserved and its refresh deferred while the announcement stands", async (t) => {
-  const trunk = await materializeRepository(
-    queuedRepositoryWithRoughStory(roughStoryC).please(),
-  );
-  t.after(trunk.cleanup);
-  const { workspace } = await createWorkspace(trunk, "c");
-  writeFileSync(join(trunk.integration, "trunk.txt"), "human edit\n");
-  const before = await snapshot(trunk.integration, ["trunk.txt"]);
-
-  const { code, receipt } = await startPreparation(trunk, workspace, identityC);
-  assert.equal(code, 0, JSON.stringify(receipt));
-  assert.equal(receipt.status, "announced");
-  assert.equal(
-    await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    receipt.publishedSha,
-  );
-  assert.notEqual(receipt.refresh.result, "advanced");
-  assert.equal(receipt.refresh.reason, "pending-edit");
-  assert.deepEqual(await snapshot(trunk.integration, ["trunk.txt"]), before);
-});
-
-test("preparation takes the next free name after execution and preparation assignments, and execution startup then skips it", async (t) => {
-  // Yui executes other work; Akiho, most recently assigned, prepares story B.
-  const trunk = await materializeRepository(
-    queuedRepositoryWithRoughStory(roughStoryC)
-      .withRevision("assign-yui", {
-        message: "assign Yui",
-        agentProfiles: [
-          makeMe.anAgentProfile
-            .executing({ name: "Yui", identity: "SEED-X#x" })
-            .please(),
-        ],
-      })
-      .withRevision("assign-akiho", {
-        message: "assign Akiho",
-        agentProfiles: [
-          makeMe.anAgentProfile
-            .preparing({ name: "Akiho", identity: "SEED-B#b" })
-            .please(),
-        ],
-      })
-      .please(),
-  );
-  t.after(trunk.cleanup);
-  const { workspace } = await createWorkspace(trunk, "c");
-  const { receipt } = await startPreparation(trunk, workspace, identityC);
-  assert.equal(receipt.ok, true, JSON.stringify(receipt));
-  assert.equal(receipt.agent, "Yuma-chan");
-
-  const execution = await startCliResult(trunk, "trunk");
-  assert.equal(execution.receipt.ok, true, JSON.stringify(execution.receipt));
-  assert.equal(execution.receipt.agent, "Sola-chan");
-  assert.deepEqual(await remoteProfileNames(trunk), [
-    ".planning/agents/akiho-chan.json",
-    ".planning/agents/sola-chan.json",
-    ".planning/agents/yui-chan.json",
-    ".planning/agents/yuma-chan.json",
-  ]);
-  assert.equal(
-    JSON.parse(await remoteFile(trunk, "main", profileOf("Yuma"))).activity,
-    "preparation",
-  );
-  assert.equal(
-    await remoteFile(trunk, "main", profileOf("Yuma")),
-    renderAgentProfile({
-      name: "Yuma",
-      activity: "preparation",
-      identity: identityC,
-    }),
-  );
 });
 
 test("when a rival claims the selected name during the push, the announcement is rebuilt on the new trunk under the next free name", async (t) => {

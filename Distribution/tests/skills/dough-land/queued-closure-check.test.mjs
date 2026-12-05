@@ -130,9 +130,9 @@ test("unchanged queued A reports its closure, lands, and retires the retained wo
 });
 
 for (const activity of ["preparation", "execution"]) {
-  test(`rival ${activity} profile stops before caller checks and preserves result and trunk`, async (t) => {
+  test(`the check names a rival ${activity} profile as the story's owner`, async (t) => {
     const fixture = await retainedResult(t);
-    const remoteSha = await rival(fixture, activity);
+    await rival(fixture, activity);
     const checked = await runClosureCheckCommand({
       checkout: fixture.preparation,
     });
@@ -143,21 +143,26 @@ for (const activity of ["preparation", "execution"]) {
       activity,
     });
     assert.match(checked.result.error, new RegExp(`Yui-chan for ${activity}`));
-    let callerChecks = 0;
-    const result = await land(fixture, {
-      onFetchedTarget: () => {
-        callerChecks += 1;
-      },
-    });
-    await assertHeld(fixture, result, remoteSha);
-    assert.equal(callerChecks, 0);
-    assert.match(
-      (await git(fixture.origin, "show", "main:.planning/agents/yui-chan.json"))
-        .stdout,
-      /SEED-001#a/,
-    );
   });
 }
+
+test("a rival profile stops the landing before caller checks and preserves result and trunk", async (t) => {
+  const fixture = await retainedResult(t);
+  const remoteSha = await rival(fixture, "preparation");
+  let callerChecks = 0;
+  const result = await land(fixture, {
+    onFetchedTarget: () => {
+      callerChecks += 1;
+    },
+  });
+  await assertHeld(fixture, result, remoteSha);
+  assert.equal(callerChecks, 0);
+  assert.match(
+    (await git(fixture.origin, "show", "main:.planning/agents/yui-chan.json"))
+      .stdout,
+    /SEED-001#a/,
+  );
+});
 
 test("rival Take stops at the check before the backlog rebase adapter", async (t) => {
   const fixture = await retainedResult(t);
@@ -217,18 +222,11 @@ test("a Take racing a published-story landing stops before recomputing its merge
   assert.equal(existsSync(fixture.preparation), true);
 });
 
-test("an unlisted kept result has no closure check to stop and lands as before", async (t) => {
+test("an unlisted kept result has no closure to check", async (t) => {
   const fixture = await retainedResult(t, { listed: false });
   assert.deepEqual(
     await runClosureCheckCommand({ checkout: fixture.preparation }),
     { code: 0, result: { ok: true, status: "clear", closes: [] } },
-  );
-  const result = await land(fixture);
-  assert.equal(result.stopped, null);
-  assert.equal(result.cleanup.removed, true);
-  assert.equal(
-    (await git(fixture.origin, "show", "main:result.txt")).stdout,
-    "kept result\n",
   );
 });
 

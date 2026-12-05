@@ -1,14 +1,18 @@
-// The freshness command on a Story Branch that shares several best common
-// bases with fetched trunk, as after a sibling import or a contributor merge.
+// The Take the freshness command compares from: the best common base of the
+// Story Branch and fetched trunk that holds the Taken entry, also when they
+// share several, as after a sibling import or a contributor merge; work not
+// Taken there or on fetched trunk is refused.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   executionBranch,
   git,
   porcelainStatus,
+  runScript,
 } from "../dough-story-wrap-up/closure-git-fixtures.mjs";
 import {
   amendTrunk,
+  cli,
   planOf,
   planPath,
   read,
@@ -61,22 +65,6 @@ const foreignMergeBesideTheTake = (t) =>
       }),
   );
 
-test("a Take on one of two shared bases is the base, and an unchanged source proceeds", async (t) => {
-  const fixture = await foreignMergeBesideTheTake(t);
-  const { revisions } = fixture;
-  assert.deepEqual(
-    await sharedBases(fixture),
-    [revisions.take, revisions.foreign].sort(),
-  );
-
-  const report = await run(fixture, "check", 0);
-  assert.equal(report.result, "unchanged");
-  assert.equal(report.base, revisions.take);
-  assert.equal(report.trunkRevision, revisions["trunk merge"]);
-  assert.equal(recordOf(report, "story").state, "unchanged");
-  assert.equal(recordOf(report, "plan").state, "unchanged");
-});
-
 test("a story promise added on trunk beside two shared bases is amended from the Taken base, and absorb writes it", async (t) => {
   const fixture = await foreignMergeBesideTheTake(t);
   const promised = storySection("\n\nPromise two from the owner.");
@@ -114,13 +102,10 @@ test("two shared bases that both predate the Take are refused, naming both", asy
   const bases = [fixture.revisions.left, fixture.revisions.right].sort();
   assert.deepEqual(await sharedBases(fixture), bases);
 
-  for (const command of ["check", "absorb"]) {
-    const refused = await run(fixture, command, 3);
-    assert.equal(refused.result, "refused");
-    assert.equal(refused.reason, "not-taken-at-base");
-    assert.deepEqual([...refused.bases].sort(), bases);
-    for (const base of bases) assert.ok(refused.message.includes(base));
-  }
+  const refused = await run(fixture, "check", 3);
+  assert.equal(refused.reason, "not-taken-at-base");
+  assert.deepEqual([...refused.bases].sort(), bases);
+  for (const base of bases) assert.ok(refused.message.includes(base));
   assert.equal(await porcelainStatus(fixture.execution), "");
 });
 
@@ -161,17 +146,13 @@ for (const { record, path, text } of disagreements)
     const bases = takenBasesOf(fixture);
     assert.deepEqual(await sharedBases(fixture), bases);
 
-    for (const command of ["check", "absorb"]) {
-      const refused = await runWithoutPublishing(fixture, command, 3);
-      assert.equal(refused.result, "refused");
-      assert.equal(refused.reason, "ambiguous-base");
-      assert.deepEqual([...refused.bases].sort(), bases);
-      assert.equal(refused.record, record);
-      assert.equal(refused.path, path);
-      for (const named of [...bases, path])
-        assert.ok(refused.message.includes(named));
-      assert.equal(await porcelainStatus(fixture.execution), "");
-    }
+    const refused = await run(fixture, "check", 3);
+    assert.equal(refused.reason, "ambiguous-base");
+    assert.deepEqual([...refused.bases].sort(), bases);
+    assert.equal(refused.record, record);
+    assert.equal(refused.path, path);
+    for (const named of [...bases, path])
+      assert.ok(refused.message.includes(named));
   });
 
 test("two Taken bases whose story and plan read the same proceed from one of them", async (t) => {
@@ -181,14 +162,11 @@ test("two Taken bases whose story and plan read the same proceed from one of the
   const bases = takenBasesOf(fixture);
   assert.deepEqual(await sharedBases(fixture), bases);
 
-  for (const command of ["check", "absorb"]) {
-    const report = await runWithoutPublishing(fixture, command, 0);
-    assert.equal(report.result, "unchanged");
-    assert.ok(bases.includes(report.base), report.base);
-    assert.equal(recordOf(report, "story").state, "unchanged");
-    assert.equal(recordOf(report, "plan").state, "unchanged");
-    assert.equal(await porcelainStatus(fixture.execution), "");
-  }
+  const report = await run(fixture, "check", 0);
+  assert.equal(report.result, "unchanged");
+  assert.ok(bases.includes(report.base), report.base);
+  assert.equal(recordOf(report, "story").state, "unchanged");
+  assert.equal(recordOf(report, "plan").state, "unchanged");
 });
 
 test("a branch sharing no history with fetched trunk is refused", async (t) => {
@@ -199,4 +177,26 @@ test("a branch sharing no history with fetched trunk is refused", async (t) => {
   const refused = await run(fixture, "check", 3);
   assert.equal(refused.reason, "no-common-base");
   assert.equal(await porcelainStatus(fixture.execution), "");
+});
+
+test("work not Taken on fetched trunk or at the branch's base is refused", async (t) => {
+  const fixture = await takenStoryBranch(t);
+  const missing = await run(fixture, "check", 3, "SEED-900#other");
+  assert.equal(missing.result, "refused");
+  assert.equal(missing.reason, "not-taken");
+
+  // A branch forked before the Take has no Taken entry at its base.
+  await git(fixture.execution, "checkout", "-q", "-b", "early", "HEAD~2");
+  const early = await run(fixture, "absorb", 3);
+  assert.equal(early.reason, "not-taken-at-base");
+  assert.equal(await porcelainStatus(fixture.execution), "");
+
+  const invalid = await runScript(
+    cli,
+    "check",
+    "--workspace",
+    fixture.execution,
+  );
+  assert.equal(invalid.code, 3);
+  assert.equal(JSON.parse(invalid.stdout).reason, "invalid-input");
 });

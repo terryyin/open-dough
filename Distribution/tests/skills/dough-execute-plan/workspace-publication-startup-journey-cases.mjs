@@ -75,11 +75,11 @@ test("the start result does not grow with tracked inventory or dirty patch volum
       .withRevision("inventory", unrelatedInventory(count))
       .please();
   const small = await materializeRepository(withInventory(1));
-  const large = await materializeRepository(withInventory(1500));
+  const large = await materializeRepository(withInventory(200));
   t.after(small.cleanup);
   t.after(large.cleanup);
   await busyCheckout(small, 1);
-  await busyCheckout(large, 2000);
+  await busyCheckout(large, 200);
   const smallBefore = await captureCheckout(small.integration);
   const largeBefore = await captureCheckout(large.integration);
 

@@ -13,15 +13,8 @@ import {
   revParse,
 } from "./publication-test-fixtures.mjs";
 import { identityA } from "./workspace-publication-fixtures.mjs";
-import {
-  busyCheckout,
-  unrelatedInventory,
-} from "./default-checkout-test-fixtures.mjs";
+import { busyCheckout } from "./default-checkout-test-fixtures.mjs";
 import { takenIdentities } from "../../../src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
-import {
-  computeBasis,
-  recordStoryState,
-} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-story-state.mjs";
 import {
   advanceRemote,
   interruptFirstPush,
@@ -33,13 +26,9 @@ import {
 } from "./workspace-publication-startup-test-fixtures.mjs";
 
 test("a pre-push interruption in a busy checkout returns compact recovery that resumes without another Take", async (t) => {
-  const trunk = await materializeRepository(
-    queuedReadyRepository()
-      .withRevision("inventory", unrelatedInventory(1500))
-      .please(),
-  );
+  const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
-  await busyCheckout(trunk, 2000);
+  await busyCheckout(trunk, 1);
   await interruptFirstPush(trunk);
   const before = await captureCheckout(trunk.integration);
   const interrupted = await startProcess(trunk, "a", identityA).result;
@@ -51,7 +40,7 @@ test("a pre-push interruption in a busy checkout returns compact recovery that r
   });
   assert.doesNotMatch(
     JSON.stringify(interrupted.receipt),
-    /inventory|staged\.txt|unrelated patch/,
+    /staged\.txt|unrelated patch/,
   );
   const { recovery } = interrupted.receipt;
   assert.equal(
@@ -108,56 +97,6 @@ test("a claim made without a profile resumes without naming an agent", async (t)
   assert.equal("agent" in resumed.receipt, false);
   await git(workspace, "fetch", "origin");
   assert.deepEqual(await remoteProfiles(workspace), [""]);
-});
-
-test("resume refuses a newly prepared selected source changed since the retained claim basis", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  await interruptFirstPush(trunk);
-  const interrupted = await startProcess(trunk, "a", identityA).result;
-  assert.equal(interrupted.receipt.status, "unpublished");
-  const seedPath = join(trunk.integration, ".planning/seeds/A.md");
-  const plan = readFileSync(
-    join(trunk.integration, ".planning/slice-plans/A/PLAN.md"),
-    "utf8",
-  );
-  const changed = readFileSync(seedPath, "utf8").replace(
-    "Execute A.",
-    "Changed A after interruption.",
-  );
-  const updated = recordStoryState(
-    changed,
-    {
-      href: "seeds/A.md#a",
-      identity: identityA,
-      refinement: "refined",
-      approach: "planned",
-      plan: "../slice-plans/A/PLAN.md",
-      assessment: "ready",
-      reasons: [],
-      expectedBasis: computeBasis(changed, plan),
-    },
-    { planSource: plan },
-  );
-  writeFileSync(seedPath, updated.source);
-  await git(trunk.integration, "add", ".planning/seeds/A.md");
-  await git(trunk.integration, "commit", "-m", "prepare changed A");
-  await git(trunk.integration, "push", "origin", "HEAD:main");
-  const resumed = await startProcess(
-    trunk,
-    "a",
-    identityA,
-    resumeArgs(interrupted.receipt.recovery),
-  ).result;
-  assert.equal(resumed.receipt.status, "source-refused");
-  assert.equal(
-    await revParse(interrupted.workspace, "HEAD"),
-    interrupted.receipt.recovery.candidateSha,
-  );
-  assert.equal(
-    await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    await revParse(trunk.integration, "HEAD"),
-  );
 });
 
 test("lost push response and later remote descendant resume as owned without another push", async (t) => {

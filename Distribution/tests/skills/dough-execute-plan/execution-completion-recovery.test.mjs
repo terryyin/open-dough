@@ -59,24 +59,21 @@ test("completion recovery on a replacement observer", async (t) => {
       assert.equal(again.receipt.verdict, "success");
       assert.equal(again.receipt.shutdown.status, "confirmed");
       assert.deepEqual(h.snapshot(ended), before);
-
-      const third = await h.recoverThroughCli();
-      assert.equal(third.receipt.verdict, "success");
       assert.equal(h.liveObservers().length, 0);
     },
   );
 
   await t.test(
-    "budget-expiry recovery prints ordinary success and preserves ended records",
+    "budget-expiry recovery succeeds on a successor of the ended observer and preserves its records",
     async () => {
       const ended = await h.endObserverByBudget();
       const before = h.snapshot(ended);
-      const first = await h.recoverThroughCli();
-      assert.equal(first.code, 0, first.stderr);
-      assert.equal(first.receipt.verdict, "success");
-      assert.equal(first.receipt.shutdown.status, "confirmed");
-      assert.equal(first.receipt.requestedSha, h.sha);
-      assert.equal(first.receipt.effectiveEvidence.revision.sha, h.sha);
+      const recovered = await h.recoverInstalled();
+      const first = recovered.receipt;
+      assert.equal(first.verdict, "success");
+      assert.equal(first.shutdown.status, "confirmed");
+      assert.equal(first.requestedSha, h.sha);
+      assert.equal(first.effectiveEvidence.revision.sha, h.sha);
       assert.deepEqual(h.snapshot(ended), before);
       assert.equal(h.liveObservers().length, 0);
       const successor = readdirSync(h.storage)

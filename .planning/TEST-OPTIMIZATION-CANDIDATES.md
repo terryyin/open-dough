@@ -185,3 +185,30 @@
 - **Decision or evidence needed:** direct proof that the Claude and Cursor
   hook routes differ only in owner derivation (already covered by
   `ci-host-bridge.test.mjs`), which would let one real journey serve both.
+
+### distribution-remaining-journey-variants
+
+- **Affected test or fixture:** installed-command journeys that still prove
+  one rule's variants: `Distribution/tests/skills/dough-execute-plan/workspace-publication-admission*`,
+  `workspace-publication-admitted-completion.test.mjs`,
+  `workspace-publication-owned-*`, `workspace-publication-startup-agent-race.test.mjs`
+  and `-agent-resume.test.mjs`; `dough-story-refinement/preparation-assignment-continuation.test.mjs`
+  case 1 (five `continue` runs); `dough-story-wrap-up/trunk-closure-owner-ended-record.test.mjs`;
+  `Distribution/tests/support/supplier-dependency-*.test.mjs` and
+  `supplier-reconciliation*.test.mjs`; `ci-mailbox-await-exception-cases.mjs`.
+- **Observed cost and conditions:** local, 2026-12-05, four job slots, load
+  4–16. After plan 982 moved rule variants of six families to their module
+  contracts, these files still run one full journey per variant at 1–8 s a
+  case.
+- **Unique protection:** admission reconciliation and completion, owned-draft
+  and agent-race routes; continuation's agent and allocation mismatch;
+  closure recovery only while the worktree exists; supplier dependency
+  resolution; `awaitRevision` exception handling.
+- **Alternatives tried:** none in these files. The same approach cut its
+  families' summed case time by about a third or more: direct cases on the
+  deciding export (`readAdmissionSource`, reconcile and `commitWorkspaceClaim`,
+  an exported continuation mismatch predicate, `completeFinalClosure`, a
+  `resolve-dependency` module seam, in-process `awaitRevision`), keeping one
+  journey per route.
+- **Decision or evidence needed:** a pass that reshapes those seams and
+  measures each family before and after.

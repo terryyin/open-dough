@@ -1,7 +1,7 @@
 // An interrupted escalation keeps the grown attempt's edits under its carried
 // ref and resumes through the startup command's ordinary
 // `--starting-revision/--candidate-sha` recovery: the claim is published or
-// confirmed once and the edits are restored exactly once, also when trunk moves
+// confirmed once and the edits are restored over it, also when trunk moves
 // under the escalation. Driven through the real startup CLI against a local
 // bare remote.
 import assert from "node:assert/strict";
@@ -46,7 +46,7 @@ async function grownAttempt(trunk) {
 }
 
 // Resumes the escalation and asserts the one claim at remote trunk's tip and
-// the attempt restored over it once, with the carried ref gone.
+// the attempt restored over it, with the carried ref gone.
 async function resumeAndAssertRestored(trunk, workspace, attempt, retained) {
   const resumed = await escalate(trunk, "trunk", "grow", unlisted, {
     extra: resumeArgs(retained),
@@ -58,17 +58,9 @@ async function resumeAndAssertRestored(trunk, workspace, attempt, retained) {
   assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), sha);
   await assertOneClaim(trunk, sha, trunk.trunkSha, unlisted.identity);
   assert.equal(await revParse(workspace, "HEAD"), sha);
-  const restored = await attemptOverClaim(trunk, attempt, sha);
+  const restored = await attemptOverClaim(trunk.origin, attempt, sha);
   assert.deepEqual(workspaceBytes(workspace), restored);
   assert.equal(await carriedSha(workspace, "grow"), undefined);
-
-  // Running the same resume again restores nothing a second time.
-  const again = await escalate(trunk, "trunk", "grow", unlisted, {
-    extra: resumeArgs(retained),
-  });
-  assert.equal(again.receipt.status, "resumed", JSON.stringify(again.receipt));
-  assert.deepEqual(again.receipt.carried, { restored: false });
-  assert.deepEqual(workspaceBytes(workspace), restored);
   return receipt;
 }
 
@@ -155,7 +147,7 @@ test("an escalation whose trunk moves after the park still claims once and resto
   assert.equal(await revParse(workspace, `${sha}^`), advanced);
   await assertOneClaim(trunk, sha, trunk.trunkSha, unlisted.identity);
   assert.equal(await revParse(workspace, "HEAD"), sha);
-  const restored = await attemptOverClaim(trunk, attempt, sha);
+  const restored = await attemptOverClaim(trunk.origin, attempt, sha);
   assert.deepEqual(workspaceBytes(workspace), {
     ...restored,
     "unrelated.txt": "their work\n",

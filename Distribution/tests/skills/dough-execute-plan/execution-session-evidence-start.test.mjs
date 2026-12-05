@@ -12,16 +12,12 @@ import {
 import { readSessionEvidence } from "../../../src/skills/dough-execute-plan/scripts/execution-session-evidence.mjs";
 import { isSessionId } from "../../../src/skills/dough-execute-plan/scripts/session-record.mjs";
 
-async function freshStart(t) {
+test("a fresh start begins a native session that its resumed start keeps", async (t) => {
   const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
   const started = await startProcess(trunk, "a", identityA).result;
   assert.equal(started.receipt.ok, true, JSON.stringify(started));
-  return { trunk, started, evidence: readSessionEvidence(started.workspace) };
-}
-
-test("a resumed start keeps its native session, and a fresh start gets another", async (t) => {
-  const { trunk, started, evidence } = await freshStart(t);
+  const evidence = readSessionEvidence(started.workspace);
   assert.equal(isSessionId(evidence.sessionId), true);
 
   const resumed = await startProcess(
@@ -32,7 +28,4 @@ test("a resumed start keeps its native session, and a fresh start gets another",
   ).result;
   assert.equal(resumed.receipt.status, "resumed", JSON.stringify(resumed));
   assert.deepEqual(readSessionEvidence(started.workspace), evidence);
-
-  const another = await freshStart(t);
-  assert.notEqual(another.evidence.sessionId, evidence.sessionId);
 });

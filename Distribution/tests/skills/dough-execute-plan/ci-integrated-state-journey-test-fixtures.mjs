@@ -27,7 +27,6 @@ import {
   parseReceipt,
 } from "./ci-mailbox-await-test-fixtures.mjs";
 import {
-  assertPendingProgress,
   policy,
   unresolved,
 } from "./ci-integrated-state-judge-test-fixtures.mjs";
@@ -77,22 +76,15 @@ export async function createIntegratedStateJourney(
   // Another writer publishes `file` on top of the remote target; the
   // coordinator's checkout has not fetched it. Its covered command runs in
   // that writer's checkout, failing when `failed`, unless it is still
-  // `waiting` to run. `pushTo` names another repository to push to instead.
+  // `waiting` to run.
   async function publishFromAnotherWriter(
     file,
-    { failed = false, waiting = false, pushTo = "origin" } = {},
+    { failed = false, waiting = false } = {},
   ) {
     const checkout = mkdtempSync(join(tmpdir(), "integrated-writer-"));
     try {
       const clone = join(checkout, "clone");
-      const sha = await publishFileAsAnotherWriter(
-        fixture.origin,
-        clone,
-        file,
-        {
-          pushTo,
-        },
-      );
+      const sha = await publishFileAsAnotherWriter(fixture.origin, clone, file);
       if (waiting) return { sha };
       const [command, ...args] = commands.coveredCommand(sha, failed);
       const result = await exec(command, args, { cwd: clone }).catch(
@@ -211,13 +203,7 @@ export async function publishReplacedBAndValidatedC(journey) {
 
 // The installed completion, cancelled after it kept waiting across polls,
 // reports B's own exact state and why no integrated evidence applies.
-export async function assertStillUnresolved(
-  journey,
-  directory,
-  b,
-  integrated,
-  pendingSha,
-) {
+export async function assertStillUnresolved(journey, directory, b, integrated) {
   const receipt = await journey.completeWhilePending(directory, b);
   assert.equal(receipt.verdict, undefined);
   assert.equal(receipt.unresolvedReason, "wait_cancelled");
@@ -225,21 +211,10 @@ export async function assertStillUnresolved(
   const { source, revision, integrated: observed } = receipt.effectiveEvidence;
   assert.equal(source, "exact");
   assert.equal(revision.sha, b);
-  const { progress, ...judgement } = observed ?? {};
-  assert.deepEqual(pendingSha ? judgement : observed, integrated);
-  if (pendingSha) {
-    assertPendingProgress(progress, b, pendingSha, integrated.policy);
-    assert.ok(Number.isFinite(progress.observedAt));
-  }
+  assert.deepEqual(observed, integrated);
   const { recordedVerdict } = await journey.installedModule(
     "ci-mailbox-await.mjs",
   );
   assert.equal(recordedVerdict(directory, b), undefined);
   return receipt;
 }
-
-// D (replaced) and E (running) are descendants of B awaiting no success.
-export const waitingTips = ({ d, e }) => [
-  { sha: e, reason: "not_current_success" },
-  { sha: d, reason: "not_current_success" },
-];

@@ -71,7 +71,7 @@ test("a grown queued attempt moves its entry to Taken and keeps its edits over t
   );
   assert.equal(entry.plan.target, "slice-plans/B/PLAN.md");
   assert.equal(await revParse(workspace, "HEAD"), sha);
-  const restored = await attemptOverClaim(trunk, attempt, sha);
+  const restored = await attemptOverClaim(trunk.origin, attempt, sha);
   assert.deepEqual(workspaceBytes(workspace), restored);
   assert.equal(await carriedSha(workspace, "story"), undefined);
 

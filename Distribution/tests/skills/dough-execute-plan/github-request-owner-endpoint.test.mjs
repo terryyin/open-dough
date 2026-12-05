@@ -223,6 +223,7 @@ for (const [greeting, cause] of [
   ["unanswered", "unknown"],
 ]) {
   test(`a reader names ${cause} from greeting ${JSON.stringify(greeting)} without asking GitHub`, async (t) => {
+    enterEnvironment(t, { DOUGH_GITHUB_REQUEST_OWNER_GREETING_MS: "1000" });
     const { github, root, requests, failed } = consumer(t);
     await refusingOwner(github, greeting);
     const answer = await requests.request(workflow, never());

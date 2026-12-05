@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { startCliResult } from "../skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import { readState } from "./story-state-fixture.mjs";
 import {
   consumer,
@@ -10,8 +9,6 @@ import {
   readDependencies,
   git,
   supplierPlan,
-  publish,
-  revParse,
 } from "./supplier-dependency-fixture.mjs";
 import {
   reconciliationFixture,
@@ -26,7 +23,6 @@ import {
   textAt,
   writeAt,
   outcome,
-  startArgs,
 } from "./supplier-reconciliation-fixture.mjs";
 
 test("supplier visit reconciles settled assumptions independently and retains evidenced choices after cleanup", async (t) => {
@@ -159,31 +155,4 @@ test("supplier visit reconciles settled assumptions independently and retains ev
   }
   for (const [story, bytes] of beforeRetry)
     assert.equal(textAt(f, `.planning/${story.href.split("#")[0]}`), bytes);
-  await publish(f, "publish independent consumer outcomes");
-  const remoteBefore = await revParse(f.origin, "refs/heads/main");
-  for (const story of [decision, missingCapability, f.sibling]) {
-    const started = await startCliResult(
-      f,
-      "story-branch",
-      story === f.sibling ? [] : startArgs(story),
-      {
-        identity: story.identity,
-        name: story.identity.replace(/[^a-z]/gi, "-"),
-      },
-    );
-    assert.equal(started.code, 1, JSON.stringify({ story, started }));
-    assert.equal(existsSync(started.workspace), false);
-    if (story === f.sibling) {
-      assert.match(started.receipt.error, /preparation is not-ready/);
-      assert.doesNotMatch(started.receipt.error, /execution is blocked/);
-    } else {
-      assert.match(started.receipt.error, /execution is blocked/);
-      assert.ok(
-        started.receipt.error.includes(
-          story === decision ? question : supplierCondition,
-        ),
-      );
-    }
-  }
-  assert.equal(await revParse(f.origin, "refs/heads/main"), remoteBefore);
 });

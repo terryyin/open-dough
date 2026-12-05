@@ -1,7 +1,8 @@
 // Git mechanics (not guidance-following): Dough Land commits everything in a
 // reviewed worktree, publishes it through the shared publisher, refreshes the
-// default checkout when one is supplied and eligible, reporting a deferred
-// refresh separately, and retires the worktree once the remote contains it.
+// default checkout when one is supplied and eligible, and retires the
+// worktree once the remote contains it. Refresh eligibility belongs to
+// Distribution/tests/skills/dough-execute-plan/publication-checkout-maintenance.test.mjs.
 // Missing context stops before any commit. Native agent evidence is not this
 // file.
 import assert from "node:assert/strict";
@@ -99,44 +100,6 @@ test("Dough Land commits every committed and uncommitted edit, publishes over a 
   );
   // Retirement leaves no creation record behind.
   await assert.rejects(git(integration, "rev-parse", "--verify", record));
-});
-
-test("Dough Land reports a deferred refresh when the default checkout holds a pending edit, and still retires the worktree", async (t) => {
-  const {
-    origin,
-    integration,
-    preparation,
-    preparationBranch,
-    trunkSha,
-    cleanup,
-  } = await createPreparationFixture(reviewedSeedDraft);
-  t.after(cleanup);
-
-  planReviewedEdits(preparation);
-  await plantHumanEdit(integration);
-  const before = await captureCheckout(integration);
-  await advanceOriginFromAnotherWriter(origin);
-
-  const landed = await landWorktree({
-    worktree: preparation,
-    branch: preparationBranch,
-    defaultCheckout: integration,
-  });
-
-  assert.equal(landed.stopped, null);
-  assert.equal(landed.publication.publication, "accepted");
-  await assertRemoteCandidate(origin, landed.publication.receipt.sha);
-  assert.equal(
-    await cloneFile(origin, "plan-draft.md"),
-    "PLAN-1: two slices\n",
-  );
-  assert.equal(landed.refresh.result, "deferred");
-  assert.equal(landed.refresh.reason, "pending-edit");
-  const after = await captureCheckout(integration);
-  assertCheckoutUnchanged(before, after);
-  assert.equal(after.head, trunkSha);
-  assert.equal(landed.cleanup.removed, true);
-  assert.equal(existsSync(preparation), false);
 });
 
 test("Dough Land stops before committing when no worktree is in context or the worktree is the default checkout", async (t) => {

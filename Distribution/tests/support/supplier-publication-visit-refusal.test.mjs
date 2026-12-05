@@ -1,7 +1,12 @@
-// Post-acceptance callers retain their receipts when the visit refuses input.
-// The missing backlog directory cannot resolve inside Git; every publication still uses a real remote.
+// Post-acceptance callers retain their receipts when the visit refuses input:
+// Story Branch integration shows it through the installed command; Trunk
+// `finish` stops at any unclean visit (supplier-trunk-closure-visit-settlement)
+// and Land returns the visit beside its receipt (`publishSelectedSupplier`).
+// The missing backlog directory cannot resolve inside Git.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { supplier } from "./supplier-dependency-fixture.mjs";
 import {
@@ -10,20 +15,7 @@ import {
   remoteMain,
   selected,
 } from "./supplier-integration-visit-fixture.mjs";
-import {
-  commitCompletedSupplier,
-  commitSupplierCleanup,
-  selectedTrunkSupplier,
-} from "./supplier-closure-visit-fixture.mjs";
-import { landing, main, racedLanding } from "./supplier-land-visit-fixture.mjs";
-import { publishSelectedSupplier } from "../../src/skills/dough-execute-plan/scripts/supplier-integration.mjs";
-import { lsRemoteSha } from "../skills/dough-execute-plan/publication-test-fixtures.mjs";
-import {
-  branchSha,
-  createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
-  finishThroughCli,
-} from "../skills/dough-story-wrap-up/trunk-closure-test-fixtures.mjs";
+import { visitSelectedSupplier } from "../../src/skills/dough-execute-plan/scripts/supplier-integration.mjs";
 
 const outsideGit = "no-such-dir/PRODUCT-BACKLOG.md";
 function assertRefusedVisit(visit) {
@@ -48,44 +40,15 @@ test("Story Branch integrate retains its accepted receipt when the consumer visi
   assertRefusedVisit(result.json.visit);
 });
 
-test("Trunk finish retains its accepted receipt and observer when the consumer visit refuses the backlog path", async (t) => {
-  const fixture = await createTrunkClosureFixture(t);
-  const project = await commitCompletedSupplier(
-    fixture.execution,
-    fixture.fixture,
-  );
-  const before = await deliverBeforeCleanupThroughCli(fixture);
-  const final = await commitSupplierCleanup(project);
-  const { result, code } = await finishThroughCli(fixture, {
-    beforeCleanup: before.receipt.sha,
-    final,
-    extra: [...selectedTrunkSupplier, "--backlog-path", outsideGit],
+test("a selected supplier's visit refused by its backlog path is a stopped visit, not a thrown one", (t) => {
+  const owned = mkdtempSync(join(tmpdir(), "owned-"));
+  t.after(() => rmSync(owned, { recursive: true, force: true }));
+  const visit = visitSelectedSupplier({
+    supplierIdentity: supplier.identity,
+    ownedWorkspace: owned,
+    acceptedSha: "a".repeat(40),
+    backlogPath: outsideGit,
   });
 
-  assert.equal(code, 1);
-  assert.equal(result.step, "visit");
-  assert.equal(result.publication, "accepted");
-  assert.equal(result.acceptedSha, final);
-  assert.equal(await lsRemoteSha(fixture.origin, main), final);
-  assert.equal(result.observation.directory, before.observation.directory);
-  assertRefusedVisit(result.visit);
-  assert.equal(Object.hasOwn(result, "completion"), false);
-  assert.equal(result.cleanup, "not-performed");
-  assert.equal(existsSync(fixture.execution), true);
-  assert.equal(await branchSha(fixture), final);
-});
-
-test("Land retains its accepted receipt when the consumer visit refuses the backlog path", async (t) => {
-  const setup = await racedLanding(t);
-  const result = await publishSelectedSupplier(
-    landing(setup, {
-      supplierIdentity: supplier.identity,
-      previouslyPublishedBase: setup.base,
-      backlogPath: outsideGit,
-    }),
-  );
-
-  assert.equal(result.ok, true, JSON.stringify(result));
-  assert.equal(await lsRemoteSha(setup.trunk.origin, main), result.receipt.sha);
-  assertRefusedVisit(result.visit);
+  assertRefusedVisit(visit);
 });

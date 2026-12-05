@@ -76,7 +76,7 @@ export function scheduleTargetAttempt(statePath, job) {
 
 // Target `entries` as discovered attempts, newest first, each naming its own
 // target branch, check and context.
-export function discoveredAttempts(entries) {
+function discoveredAttempts(entries) {
   return [...entries]
     .sort((left, right) => right.fact.order - left.fact.order)
     .map(({ attempt, branch, workflow, fact }) => ({

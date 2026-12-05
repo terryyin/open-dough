@@ -1,148 +1,109 @@
-// Settlement of Trunk Mode `finish` around a selected story's visit through the
-// installed `finish` and `deliver`: a clean visit with no consumers completes
-// the accepted final closure and retires in the same call, while a discovery
-// problem still hands the visit over; a `--visit-settled` earlier than a
-// consumer publication this closure's observer registered is refused with
-// everything kept, and naming that publication completes it and retires even
-// after another writer moved the target past it.
+// How Trunk Mode `finish` settles a selected supplier's visit: a clean visit
+// continues, any other stops for the agent's judgment, and `--visit-settled`
+// continues only for an accepted SHA no later publication of this closure's
+// observers follows. The installed journeys live in
+// supplier-trunk-closure-visit.test.mjs and its recovery file.
 import assert from "node:assert/strict";
-import { existsSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { consumer } from "./supplier-dependency-fixture.mjs";
+import { makeMe } from "./makeMe.mjs";
+import { materializeLocalCheckout } from "./repository-fixture.mjs";
+import { consumer, supplier } from "./supplier-dependency-fixture.mjs";
 import {
-  commitCompletedSupplier,
-  commitSupplierCleanup,
-  handTrunkVisit,
-  judgeConsumers,
-  selectedTrunkSupplier,
-} from "./supplier-closure-visit-fixture.mjs";
-import {
-  cloneAsAnotherWriter,
-  lsRemoteSha,
-} from "../skills/dough-execute-plan/publication-test-fixtures.mjs";
-import { deliverThroughCli } from "../skills/dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
-import { git } from "../skills/dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
-import {
-  branchSha,
-  createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
-  finishThroughCli,
-  releaseCi,
-} from "../skills/dough-story-wrap-up/trunk-closure-test-fixtures.mjs";
+  settledVisit,
+  visitOutcome,
+} from "../../src/skills/dough-story-wrap-up/scripts/trunk-closure-visit.mjs";
+import { registerPushedRevision } from "../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 
-const main = "refs/heads/main";
-const question = "Does the late story adopt B's contract?";
-// A completed selected story no current consumer waits on.
-const unconsumed = [
-  "--created-for-work",
-  "--supplier-identity",
-  consumer.identity,
-];
+const acceptedSha = "a".repeat(40);
+const visited = (facts = {}) => ({
+  status: "visited",
+  consumers: [],
+  problems: [],
+  ...facts,
+});
 
-// B's closure up to an accepted-ready final closure in the execution
-// worktree, with CI released for it and the before-cleanup commit; `before`
-// may add files the final closure commits.
-async function closeUnconsumed(t, before = () => {}) {
-  const fixture = await createTrunkClosureFixture(t);
-  const project = await commitCompletedSupplier(
-    fixture.execution,
-    fixture.fixture,
+test("a clean visit with no consumers and no problems continues to completion", () => {
+  const visit = visited();
+  assert.deepEqual(visitOutcome(visit, acceptedSha), { visit });
+});
+
+test("a visit with consumers or a discovery problem stops for judgment before completion", () => {
+  for (const visit of [
+    visited({ consumers: [{ identity: consumer.identity }] }),
+    visited({ problems: [{ path: "stray.md", problem: "unreadable" }] }),
+  ]) {
+    const outcome = visitOutcome(visit, acceptedSha);
+    assert.equal(outcome.stopped, "visit");
+    assert.equal(outcome.visit, visit);
+    assert.match(outcome.recovery, /judge each visited consumer/);
+    assert.match(outcome.recovery, /--visit-settled/);
+  }
+});
+
+test("a stopped visit keeps the closure at the visit and points to its own recovery", () => {
+  const visit = { status: "stopped", reason: "error" };
+  const outcome = visitOutcome(visit, acceptedSha);
+  assert.equal(outcome.stopped, "visit");
+  assert.match(outcome.recovery, /^follow visit\.recovery/);
+});
+
+// Trunk holds a base, the accepted final closure, this closure's consumer
+// publication registered on its observer, then another writer's commit.
+async function settledTrunk(t) {
+  const { integration, revisions } = await materializeLocalCheckout(
+    t,
+    makeMe.aRepository
+      .withRevision("base", { backlog: null })
+      .withRevision("accepted", { files: { "closure.md": "closed\n" } })
+      .withRevision("consumers", { files: { "consumers.md": "judged\n" } })
+      .withRevision("other", { files: { "other.txt": "another writer\n" } })
+      .please(),
   );
-  const evidence = (await deliverBeforeCleanupThroughCli(fixture)).receipt.sha;
-  before(fixture);
-  const final = await commitSupplierCleanup(project);
-  releaseCi(fixture, { [evidence]: "success", [final]: "success" });
-  const finished = await finishThroughCli(fixture, {
-    beforeCleanup: evidence,
-    final,
-    extra: unconsumed,
-  });
-  return { fixture, final, ...finished };
+  const observer = mkdtempSync(join(tmpdir(), "visit-observer-"));
+  registerPushedRevision(observer, revisions.consumers);
+  const settle = (visitSettled) =>
+    settledVisit({
+      workspace: integration,
+      inspection: integration,
+      tracking: "HEAD",
+      acceptedSha: revisions.accepted,
+      supplierIdentity: supplier.identity,
+      visitSettled,
+      observerDirectories: [observer],
+    });
+  return { revisions, settle };
 }
 
-test("finish completes the accepted final closure and retires in one call when the visit finds no consumers and no problems", async (t) => {
-  const { fixture, final, result, code, stderr } = await closeUnconsumed(t);
+test("--visit-settled earlier than this closure's registered consumer publication is refused, naming that publication", async (t) => {
+  const { revisions, settle } = await settledTrunk(t);
 
-  assert.equal(code, 0, stderr);
-  assert.equal(result.ok, true);
-  assert.equal(result.step, "done");
-  assert.equal(result.acceptedSha, final);
-  assert.equal(result.visit.status, "visited");
-  assert.equal(result.visit.supplierIdentity, consumer.identity);
-  assert.deepEqual(result.visit.consumers, []);
-  assert.deepEqual(result.visit.problems, []);
-  assert.equal(result.completion.requestedSha, final);
-  assert.equal(result.completion.verdict, "success");
-  assert.equal(result.cleanup.worktree, "removed");
-  assert.equal(existsSync(fixture.execution), false);
-  assert.equal(await branchSha(fixture), "");
+  const early = await settle(revisions.accepted);
+
+  assert.equal(early.stopped, "visit");
+  assert.ok(early.reason.includes(revisions.consumers));
+  assert.ok(!early.reason.includes(revisions.other));
+  assert.ok(early.recovery.includes(revisions.consumers));
 });
 
-test("finish still hands an empty visit with a discovery problem to the agent with nothing completed or retired", async (t) => {
-  const { fixture, final, result, code } = await closeUnconsumed(t, (fixture) =>
-    writeFileSync(
-      join(fixture.execution, ".planning/stray.md"),
-      "```json dough-story-dependencies\n{}\n```\n",
-    ),
-  );
+test("--visit-settled naming the registered consumer publication settles even after another writer moved trunk past it", async (t) => {
+  const { revisions, settle } = await settledTrunk(t);
 
-  assert.equal(code, 1);
-  assert.equal(result.step, "visit");
-  assert.equal(result.acceptedSha, final);
-  assert.deepEqual(result.visit.consumers, []);
-  assert.equal(result.visit.problems.length, 1);
-  assert.match(result.recovery, /--visit-settled/);
-  assert.equal(Object.hasOwn(result, "completion"), false);
-  assert.equal(result.cleanup, "not-performed");
-  assert.equal(existsSync(fixture.execution), true);
-  assert.equal(await branchSha(fixture), final);
-});
-
-test("finish refuses a --visit-settled earlier than this closure's registered consumer publication, then completes that publication past another writer's commit", async (t) => {
-  const handed = await handTrunkVisit(t);
-  const { fixture, acceptedSha } = handed;
-  await judgeConsumers(handed.setup, handed.visit, acceptedSha, question);
-  const { delivered } = await deliverThroughCli(fixture, { base: acceptedSha });
-  assert.equal(delivered.publication, "accepted");
-  const consumerSha = delivered.receipt.sha;
-  const writer = join(fixture.fixture, "later-writer");
-  await cloneAsAnotherWriter(fixture.origin, writer);
-  writeFileSync(join(writer, "unrelated.txt"), "another writer\n");
-  await git(writer, "add", "unrelated.txt");
-  await git(writer, "commit", "-q", "-m", "unrelated trunk change");
-  await git(writer, "push", "-q", "origin", "HEAD:main");
-  const moved = await lsRemoteSha(fixture.origin, main);
-  assert.notEqual(moved, consumerSha);
-  releaseCi(fixture, {
-    [handed.evidence]: "success",
-    [acceptedSha]: "success",
-    [consumerSha]: "success",
+  assert.deepEqual(await settle(revisions.consumers), {
+    finalSha: revisions.consumers,
   });
-  const settle = (sha) =>
-    finishThroughCli(fixture, {
-      beforeCleanup: handed.evidence,
-      final: acceptedSha,
-      extra: [...selectedTrunkSupplier, "--visit-settled", sha],
-    });
+});
 
-  const early = await settle(acceptedSha);
-  assert.equal(early.code, 1);
-  assert.equal(early.result.step, "visit");
-  assert.match(early.result.reason, new RegExp(consumerSha));
-  assert.doesNotMatch(early.result.reason, new RegExp(moved));
-  assert.match(early.result.recovery, new RegExp(consumerSha));
-  assert.equal(Object.hasOwn(early.result, "completion"), false);
-  assert.equal(early.result.cleanup, "not-performed");
-  assert.equal(existsSync(fixture.execution), true);
-  assert.equal(await branchSha(fixture), consumerSha);
+test("--visit-settled that does not contain the accepted final closure is refused", async (t) => {
+  const { revisions, settle } = await settledTrunk(t);
 
-  const finished = await settle(consumerSha);
-  assert.equal(finished.code, 0, finished.stderr);
-  assert.equal(finished.result.visitSettled, consumerSha);
-  assert.equal(finished.result.completion.requestedSha, consumerSha);
-  assert.equal(finished.result.completion.verdict, "success");
-  assert.equal(finished.result.cleanup.worktree, "removed");
-  assert.equal(existsSync(fixture.execution), false);
-  assert.equal(await branchSha(fixture), "");
+  const before = await settle(revisions.base);
+  const unknown = await settle("1".repeat(40));
+
+  for (const refused of [before, unknown]) {
+    assert.equal(refused.stopped, "visit");
+    assert.match(refused.reason, /contains the accepted final closure/);
+  }
 });

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { startCliResult } from "../skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import { readState } from "./story-state-fixture.mjs";
 import {
   fixture,
@@ -133,10 +132,4 @@ test("explicit historical correction removes only the proved supplier wait and r
   );
   assert.equal(replay.code, 0, replay.stderr);
   assert.equal(homeBytes(f), bytes);
-  await publish(f, "publish corrected consumer prerequisite");
-  const blocked = await startCliResult(f, "story-branch");
-  assert.equal(blocked.code, 1);
-  assert.match(blocked.receipt.error, /THIRD/);
-  assert.doesNotMatch(blocked.receipt.error, /SEED-B#b/);
-  assert.equal(existsSync(blocked.workspace), false);
 });

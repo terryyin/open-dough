@@ -56,11 +56,7 @@ export const createdFor = (identity, sha) => [
   `${createdForRef(identity)} ${sha}`,
 ];
 
-export {
-  maintenanceFromInspection,
-  originTrackingRef,
-  targetBranchName,
-} from "../../../src/skills/dough-execute-plan/scripts/publication-git.mjs";
+export { maintenanceFromInspection } from "../../../src/skills/dough-execute-plan/scripts/publication-git.mjs";
 
 // Push one exact candidate SHA to the caller's authorized target. This does
 // not check out or fast-forward the default checkout, and it does not update
@@ -151,19 +147,19 @@ export async function cloneAsAnotherWriter(origin, checkout) {
 }
 
 // Another writer clones `origin` into `checkout`, which the caller keeps,
-// commits `file` on `branch` and pushes it to `pushTo`. Returns that commit.
+// commits `file` on `branch` and pushes it there. Returns that commit.
 export async function publishFileAsAnotherWriter(
   origin,
   checkout,
   file,
-  { branch = "main", pushTo = "origin" } = {},
+  { branch = "main" } = {},
 ) {
   await cloneAsAnotherWriter(origin, checkout);
   await git(checkout, "checkout", "-q", branch);
   writeFileSync(join(checkout, file), `${file}\n`);
   await git(checkout, "add", file);
   await git(checkout, "commit", "-m", `another writer ${file}`);
-  await git(checkout, "push", "-q", pushTo, `HEAD:refs/heads/${branch}`);
+  await git(checkout, "push", "-q", "origin", `HEAD:refs/heads/${branch}`);
   return revParse(checkout, "HEAD");
 }
 

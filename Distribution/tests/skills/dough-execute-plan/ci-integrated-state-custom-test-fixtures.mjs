@@ -1,11 +1,9 @@
 // The test-owned custom provider (ci-custom-command-adapter.mjs) as the
 // project's command adapter for the integrated-state journey. Its target
 // attempts come from actually executed, counted covered commands. A recording
-// wrapper counts discoveries, fails them while `unavailable` holds, and can
-// shape discovery as a Pygardon-like all-branch history (every target attempt
-// of every branch, newest first) or as a legacy adapter (no branch, check or
-// context). Requests can be held until the journey registers its accepted SHA,
-// so startup history is never diagnosed as an unregistered execution.
+// wrapper counts discoveries. Requests can be held until the journey registers
+// its accepted SHA, so startup history is never diagnosed as an unregistered
+// execution.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -28,17 +26,9 @@ import { publishFileAsAnotherWriter } from "./publication-test-fixtures.mjs";
 
 export const customPolicy = { check: "project-checks", context: "push" };
 
-const wrapperSource = ({
-  adapter,
-  state,
-  requests,
-  unavailable,
-  hold,
-  release,
-  shape,
-}) => `
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { customAdapterResponse, discoveredAttempts } from ${JSON.stringify(adapter)};
+const wrapperSource = ({ adapter, state, requests, hold, release }) => `
+import { appendFileSync, existsSync } from 'node:fs';
+import { customAdapterResponse } from ${JSON.stringify(adapter)};
 import { guardFixtureProcess, waitForFixtureRelease } from ${JSON.stringify(new URL("./ci-process-lifetime-test-fixtures.mjs", import.meta.url).href)};
 guardFixtureProcess(${JSON.stringify(join(state, ".."))});
 let input = '';
@@ -46,29 +36,15 @@ for await (const chunk of process.stdin) input += chunk;
 const request = JSON.parse(input);
 appendFileSync(${JSON.stringify(requests)}, JSON.stringify(request) + '\\n');
 if (existsSync(${JSON.stringify(hold)})) await waitForFixtureRelease(${JSON.stringify(release)});
-if (existsSync(${JSON.stringify(unavailable)})) {
-  process.stderr.write('custom CI service unavailable');
-  process.exit(3);
-}
-const shape = ${JSON.stringify(shape)};
-let response = customAdapterResponse(${JSON.stringify(state)}, request);
-if (request.operation === 'discover' && shape === 'all-branch-history') {
-  const { entries } = JSON.parse(readFileSync(${JSON.stringify(state)}, 'utf8'));
-  response = { attempts: discoveredAttempts(entries
-    .filter((entry) => entry.kind === 'target' && entry.repo === request.check.repo)) };
-}
-if (request.operation === 'discover' && shape === 'legacy')
-  response = { attempts: response.attempts.map(({ branch, check, context, ...attempt }) => attempt) };
+const response = customAdapterResponse(${JSON.stringify(state)}, request);
 process.stdout.write(JSON.stringify(response));
 `;
 
-// A journey provider (see createIntegratedStateJourney) whose discovery has
-// `shape`: "adapter" (the adapter's own), "all-branch-history" or "legacy".
-export function customProvider(shape = "adapter") {
+// A journey provider (see createIntegratedStateJourney).
+export function customProvider() {
   return async (t, fixture, declared) => {
     const provider = await installCustomProvider(fixture);
     const requests = join(fixture.fixture, "adapter-requests.jsonl");
-    const unavailable = join(fixture.fixture, "adapter-unavailable");
     const hold = join(fixture.fixture, "hold-adapter");
     const release = join(fixture.fixture, "release-adapter");
     const wrapper = join(fixture.fixture, "recording-adapter.mjs");
@@ -79,10 +55,8 @@ export function customProvider(shape = "adapter") {
         adapter,
         state: provider.state,
         requests,
-        unavailable,
         hold,
         release,
-        shape,
       }),
     );
     writeFileSync(
@@ -234,10 +208,6 @@ process.exit(result.status ?? 1);
           assert.equal(answered.status, 0, answered.stderr);
           return JSON.parse(answered.stdout);
         },
-        setUnavailable: (value) =>
-          value
-            ? writeFileSync(unavailable, "")
-            : rmSync(unavailable, { force: true }),
       },
     };
   };

@@ -136,40 +136,38 @@ test("retained continuation never recreates a missing workspace or branch", asyn
       "refs/heads/",
     )
   ).stdout;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const stopped = await continuePreparation(trunk, workspace, identityC, [
-      "--branch",
-      branch,
-      "--recover-unannounced",
-      "--expected-allocation",
-      announced.allocation,
-      "--expected-agent",
-      announced.agent,
-    ]);
-    assert.equal(stopped.code, 1);
-    assert.equal(stopped.receipt.status, "continuation-refused");
-    assert.equal(existsSync(workspace), false);
-    assert.equal(
-      (await git(trunk.integration, "worktree", "list", "--porcelain")).stdout,
-      worktrees,
-    );
-    assert.equal(
-      (
-        await git(
-          trunk.integration,
-          "for-each-ref",
-          "--format=%(refname) %(objectname)",
-          "refs/heads/",
-        )
-      ).stdout,
-      branches,
-    );
-    assert.equal(
-      await lsRemoteSha(trunk.origin, "refs/heads/main"),
-      announced.allocation,
-    );
-    assert.equal(await remoteFile(trunk, "main", profile), bytes);
-  }
+  const stopped = await continuePreparation(trunk, workspace, identityC, [
+    "--branch",
+    branch,
+    "--recover-unannounced",
+    "--expected-allocation",
+    announced.allocation,
+    "--expected-agent",
+    announced.agent,
+  ]);
+  assert.equal(stopped.code, 1);
+  assert.equal(stopped.receipt.status, "continuation-refused");
+  assert.equal(existsSync(workspace), false);
+  assert.equal(
+    (await git(trunk.integration, "worktree", "list", "--porcelain")).stdout,
+    worktrees,
+  );
+  assert.equal(
+    (
+      await git(
+        trunk.integration,
+        "for-each-ref",
+        "--format=%(refname) %(objectname)",
+        "refs/heads/",
+      )
+    ).stdout,
+    branches,
+  );
+  assert.equal(
+    await lsRemoteSha(trunk.origin, "refs/heads/main"),
+    announced.allocation,
+  );
+  assert.equal(await remoteFile(trunk, "main", profile), bytes);
 });
 
 test("raw recovery without an allocation cannot announce when origin already holds this story", async (t) => {

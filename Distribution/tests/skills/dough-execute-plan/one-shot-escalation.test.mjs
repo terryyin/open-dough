@@ -58,7 +58,7 @@ test("a grown unlisted attempt is admitted from its own workspace and its edits 
 
   // The workspace is the claim with the attempt's bytes back, uncommitted.
   assert.equal(await revParse(workspace, "HEAD"), sha);
-  const restored = await attemptOverClaim(trunk, attempt, sha);
+  const restored = await attemptOverClaim(trunk.origin, attempt, sha);
   assert.deepEqual(workspaceBytes(workspace), restored);
   assert.deepEqual(
     (await git(workspace, "status", "--porcelain")).stdout.split("\n").sort(),

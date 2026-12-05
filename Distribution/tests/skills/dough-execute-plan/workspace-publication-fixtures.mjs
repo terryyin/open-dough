@@ -25,12 +25,6 @@ export const readyContributing = [
   "",
 ].join("\n");
 
-export const failingContributing = [
-  "Locked setup: `node scripts/setup.js`",
-  "Applicable command: `node scripts/fail.js`",
-  "",
-].join("\n");
-
 const startCli = fileURLToPath(
   new URL(
     "../../../src/skills/dough-execute-plan/scripts/execution-start.mjs",

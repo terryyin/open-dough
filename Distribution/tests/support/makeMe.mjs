@@ -11,6 +11,7 @@ import { projectCiSettingsMakeMeProperties } from "./projectCiSettingsTestData.m
 import { ReleaseBuilder } from "./releaseTestData.mjs";
 import { RepositoryBuilder } from "./repositoryTestData.mjs";
 import { CheckoutWorkBuilder } from "./repositoryCheckoutWorkTestData.mjs";
+import { FreshPreparationBuilder } from "./freshPreparationTestData.mjs";
 import { projectRevisionMakeMeProperties } from "./projectRevisionTestData.mjs";
 import { PlanSliceBuilder, SlicePlanBuilder } from "./slicePlanTestData.mjs";
 import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTestData.mjs";
@@ -59,6 +60,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
  * @property {CheckoutWorkBuilder} aCheckoutWork
+ * @property {FreshPreparationBuilder} aFreshPreparation
  * @property {ConfiguredProjectBuilder} aConfiguredProject
  * @property {FactBuilder<PublishedRevision>} aPublishedRevision
  * @property {StoryPreparationBuilder} aStoryPreparation
@@ -117,6 +119,12 @@ export const makeMe = Object.defineProperties(
       enumerable: true,
       get() {
         return new CheckoutWorkBuilder();
+      },
+    },
+    aFreshPreparation: {
+      enumerable: true,
+      get() {
+        return new FreshPreparationBuilder();
       },
     },
     aConfiguredProject: {

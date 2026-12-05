@@ -3,7 +3,6 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
 import { judgeCommandAdapter } from "../../../dashboard/server/baseCiJudgment.ts";
 import { makeMe } from "./makeMe.mjs";
 
@@ -40,10 +39,17 @@ const attempt = (digit, branch, outcome, time) =>
     })
     .please();
 
-async function judgeAdapterCi(branch, answers, { delayMs = 0, logPath } = {}) {
+// Runs `judgeCommandAdapter` with a discover adapter answering each branch
+// from `answers`: its attempts, "fail" once both discovers started, or
+// "hold" until it is ended. `signal` bounds the whole read.
+async function judgeAdapterCi(
+  branch,
+  answers,
+  signal = AbortSignal.timeout(20_000),
+) {
   const root = mkdtempSync(path.join(tmpdir(), "story-branch-ci-adapter-"));
   try {
-    const log = logPath ?? path.join(root, "asked.log");
+    const log = path.join(root, "asked.log");
     const script = path.join(root, "adapter.mjs");
     writeFileSync(
       script,
@@ -56,14 +62,18 @@ const { operation, check } = JSON.parse(input);
 if (operation !== "discover") process.exit(1);
 appendFileSync(log, "start " + check.branch + "\\n");
 const answer = ${JSON.stringify(answers)}[check.branch] ?? [];
+if (answer === "hold") {
+  setInterval(() => {}, 60_000);
+  await new Promise(() => {});
+}
 if (answer === "fail") {
-  while (!readFileSync(log, "utf8").includes(${JSON.stringify(`start ${branch}\n`)})) {
+  const asked = () => readFileSync(log, "utf8");
+  while (!["main", ${JSON.stringify(branch)}].every((name) => asked().includes("start " + name + "\\n"))) {
     await delay(10);
   }
   process.stderr.write("discover of " + check.branch + " failed");
   process.exit(1);
 }
-await delay(${delayMs});
 appendFileSync(log, "end " + check.branch + "\\n");
 process.stdout.write(JSON.stringify({ attempts: answer }));
 `,
@@ -74,7 +84,7 @@ process.stdout.write(JSON.stringify({ attempts: answer }));
       branch,
       root,
       [process.execPath, script],
-      AbortSignal.timeout(20_000),
+      signal,
     );
     const events = readFileSync(log, "utf8").trim().split("\n");
     return {
@@ -149,24 +159,23 @@ test("a ciAdapter story branch's nearer own failed or running result still decid
 });
 
 test("a ciAdapter story branch whose main discover fails is unread with its reason, never passed, without waiting for its own", async (t) => {
-  const logDir = mkdtempSync(path.join(tmpdir(), "story-branch-ci-events-"));
-  t.after(() => rmSync(logDir, { recursive: true, force: true }));
-  const logPath = path.join(logDir, "asked.log");
-  const delayMs = 5_000;
-  const started = Date.now();
+  // Main fails only once both discovers started, and nothing bounds the held
+  // one, so only asking both at once and ending it lets this file finish.
+  const setting = "DOUGH_CI_ADAPTER_TIMEOUT_MS";
+  const prior = process.env[setting];
+  process.env[setting] = String(2 ** 31 - 1);
+  t.after(() => {
+    if (prior === undefined) delete process.env[setting];
+    else process.env[setting] = prior;
+  });
   const { judgment } = await judgeAdapterCi(
     "codex/x",
-    {
-      main: "fail",
-      "codex/x": [attempt("3", "codex/x", "success", "2026-11-02T00:00:00Z")],
-    },
-    { delayMs, logPath },
+    { main: "fail", "codex/x": "hold" },
+    new AbortController().signal,
   );
+
   assert.equal(judgment.state, "unread");
   assert.match(judgment.reason, /discover of main failed/);
-  assert.ok(Date.now() - started < 4_000);
-  await delay(delayMs + 500);
-  assert.doesNotMatch(readFileSync(logPath, "utf8"), /^end codex\/x$/m);
 });
 
 test("the ciAdapter trunk asks one discover, for main", async () => {
@@ -176,19 +185,6 @@ test("the ciAdapter trunk asks one discover, for main", async () => {
   assert.equal(judgment.state, "pass");
   assert.equal(judgment.runBranch, "main");
   assert.deepEqual(asked, ["main"]);
-});
-
-test("a ciAdapter story branch asks its own and main's discovers at once", async () => {
-  const { judgment, events } = await judgeAdapterCi(
-    "codex/x",
-    { main: [attempt("1", "main", "success", "2026-11-01T00:00:00Z")] },
-    { delayMs: 1_000 },
-  );
-  assert.equal(judgment.state, "pass");
-  assert.deepEqual(
-    events.slice(0, 2).map((event) => event.split(" ")[0]),
-    ["start", "start"],
-  );
 });
 
 test("a ciAdapter result keeps its attempt's identity apart from a GitHub run, and says when another attempt shares its attemptId at its revision", async () => {

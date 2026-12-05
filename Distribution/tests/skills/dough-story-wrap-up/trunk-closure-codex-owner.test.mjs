@@ -25,7 +25,6 @@ import {
 } from "../dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
 import { advanceOriginFromAnotherWriter } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
-  armingCheckouts,
   assertObserverEnded,
   assertUnresolvedCoverage,
   siblingWitness,
@@ -79,76 +78,77 @@ async function closureBesideSiblingStream(t, armedFrom = "publisher") {
   };
 }
 
-for (const [armedFrom, where] of Object.entries(armingCheckouts)) {
-  test(`a Codex coordinator's finish publishes its final closure once, completes it on the stream it retained from ${where}, retires, and a rerun from the management context reuses that ended stream for its coordinator only`, async (t) => {
-    const journey = await closureBesideSiblingStream(t, armedFrom);
-    const { fixture, publisher } = journey;
-    const owner = retained(publisher.coordinator, publisher.directory);
-    const { delivered } = await deliverThroughCli(fixture, {
-      host: "codex",
-      base: fixture.trunkSha,
-      extra: owner,
-    });
-    assert.equal(delivered.observation.directory, publisher.directory);
-    const beforeCleanup = delivered.receipt.sha;
-    const final = await commitFinalClosure(fixture);
-    releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });
-    const pushes = await countClosurePushes(fixture);
-    const repository = join(fixture.integration, ".git");
-
-    const { result, code, stderr } = await journey.finish(
-      { beforeCleanup, final },
-      owner,
-    );
-
-    assert.equal(code, 0, stderr);
-    assert.equal(pushes(), 1);
-    assert.equal(result.acceptedSha, final);
-    assert.equal(result.observation.state, "reused", result.observation.reason);
-    assert.equal(result.observation.directory, publisher.directory);
-    assert.deepEqual(
-      coverage(publisher.directory),
-      revisions(beforeCleanup, final),
-    );
-    assert.equal(result.completion.requestedSha, final);
-    assert.equal(result.completion.verdict, "success");
-    assert.equal(result.completion.shutdown.status, "confirmed");
-    assertObserverEnded(publisher.directory);
-    assert.equal(result.cleanup.worktree, "removed");
-    assert.equal(existsSync(fixture.execution), false);
-    journey.assertSiblingUntouched();
-
-    const rerun = (retainedOwner) =>
-      journey.finish(
-        {
-          beforeCleanup,
-          final,
-          checkout: fixture.integration,
-          extra: ["--repository", repository],
-        },
-        retainedOwner,
-      );
-
-    const stranger = await rerun(retained("another", publisher.directory));
-    assert.equal(stranger.code, 1);
-    assert.equal(stranger.result.step, "observation");
-    assert.equal(stranger.result.observation.ownership, "foreign");
-    assert.equal(stranger.result.completion, null);
-
-    const again = await rerun(owner);
-
-    assert.equal(again.code, 0, again.stderr);
-    assert.equal(again.result.pushCount, 0);
-    assert.equal(again.result.observation.directory, publisher.directory);
-    assert.equal(again.result.completion.shutdown.status, "confirmed");
-    assert.deepEqual(
-      [again.result.cleanup.worktree, again.result.cleanup.branch],
-      ["already-absent", "already-absent"],
-    );
-    assert.equal(pushes(), 1);
-    journey.assertSiblingUntouched();
+// Armed from the default checkout, the stream stays reachable from the
+// management context once the execution worktree is retired; the other
+// journeys arm from the execution worktree.
+test("a Codex coordinator's finish publishes its final closure once, completes it on the stream it retained from the default checkout, retires, and a rerun from the management context reuses that ended stream for its coordinator only", async (t) => {
+  const journey = await closureBesideSiblingStream(t, "sibling");
+  const { fixture, publisher } = journey;
+  const owner = retained(publisher.coordinator, publisher.directory);
+  const { delivered } = await deliverThroughCli(fixture, {
+    host: "codex",
+    base: fixture.trunkSha,
+    extra: owner,
   });
-}
+  assert.equal(delivered.observation.directory, publisher.directory);
+  const beforeCleanup = delivered.receipt.sha;
+  const final = await commitFinalClosure(fixture);
+  releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });
+  const pushes = await countClosurePushes(fixture);
+  const repository = join(fixture.integration, ".git");
+
+  const { result, code, stderr } = await journey.finish(
+    { beforeCleanup, final },
+    owner,
+  );
+
+  assert.equal(code, 0, stderr);
+  assert.equal(pushes(), 1);
+  assert.equal(result.acceptedSha, final);
+  assert.equal(result.observation.state, "reused", result.observation.reason);
+  assert.equal(result.observation.directory, publisher.directory);
+  assert.deepEqual(
+    coverage(publisher.directory),
+    revisions(beforeCleanup, final),
+  );
+  assert.equal(result.completion.requestedSha, final);
+  assert.equal(result.completion.verdict, "success");
+  assert.equal(result.completion.shutdown.status, "confirmed");
+  assertObserverEnded(publisher.directory);
+  assert.equal(result.cleanup.worktree, "removed");
+  assert.equal(existsSync(fixture.execution), false);
+  journey.assertSiblingUntouched();
+
+  const rerun = (retainedOwner) =>
+    journey.finish(
+      {
+        beforeCleanup,
+        final,
+        checkout: fixture.integration,
+        extra: ["--repository", repository],
+      },
+      retainedOwner,
+    );
+
+  const stranger = await rerun(retained("another", publisher.directory));
+  assert.equal(stranger.code, 1);
+  assert.equal(stranger.result.step, "observation");
+  assert.equal(stranger.result.observation.ownership, "foreign");
+  assert.equal(stranger.result.completion, null);
+
+  const again = await rerun(owner);
+
+  assert.equal(again.code, 0, again.stderr);
+  assert.equal(again.result.pushCount, 0);
+  assert.equal(again.result.observation.directory, publisher.directory);
+  assert.equal(again.result.completion.shutdown.status, "confirmed");
+  assert.deepEqual(
+    [again.result.cleanup.worktree, again.result.cleanup.branch],
+    ["already-absent", "already-absent"],
+  );
+  assert.equal(pushes(), 1);
+  journey.assertSiblingUntouched();
+});
 
 test("a Codex finish without its retained stream, or naming a sibling's, reports the accepted closure unobserved and keeps the worktree; its own retained stream then registers it once without pushing", async (t) => {
   const journey = await closureBesideSiblingStream(t);
@@ -168,7 +168,6 @@ test("a Codex finish without its retained stream, or naming a sibling's, reports
       "foreign",
       /belongs to another coordinator/,
     ],
-    [retained("another", publisher.directory), "foreign", /another coordina/],
   ]) {
     const unowned = await journey.finish({ beforeCleanup, final }, owner);
     const { observation } = unowned.result;

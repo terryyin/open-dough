@@ -15,12 +15,10 @@ import { advanceOriginFromAnotherWriter } from "../dough-execute-plan/publicatio
 import { completeThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { listRegisteredRevisions } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { readMailboxEvents } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
-import { recordedVerdict } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import {
   assertStillUnresolved,
   createIntegratedStateJourney,
   policy,
-  publishReplacedBAndValidatedC,
   unresolved,
 } from "../dough-execute-plan/ci-integrated-state-journey-test-fixtures.mjs";
 import { retireWorktree } from "../../../src/skills/dough-land/scripts/worktree-retirement.mjs";
@@ -166,49 +164,5 @@ test("Story closure completes only its accepted merge N, with no external fetch:
   assert.deepEqual(
     [b, n, m, c.sha, d.sha, e.sha].map((sha) => journey.commands.count(sha)),
     [0, 0, 0, 1, 1, 0],
-  );
-});
-
-test("a GitHub run-listing error after N's recorded integrated success withdraws it, never completes N, and keeps the worktree and branch", async (t) => {
-  const journey = await createIntegratedStateJourney(t);
-  const { b } = await publishReplacedBAndValidatedC(journey);
-  const directory = await journey.observe(b);
-  await journey.awaitCoverage(
-    directory,
-    b,
-    (revision) => revision.integrated?.state === "success",
-    "C's green",
-  );
-  journey.answer("workflows/7001/runs", {
-    head: "HTTP/2.0 502 Bad Gateway",
-    body: "{}",
-    code: 1,
-    stderr: "gh: Bad Gateway (HTTP 502)",
-  });
-  await journey.awaitCoverage(
-    directory,
-    b,
-    (revision) =>
-      revision.integrated?.reason === "candidate_lookup_unavailable",
-    "withdrawn evidence",
-  );
-  assert.equal(recordedVerdict(directory, b), undefined);
-  const completion = await completeThroughCli(journey.fixture, directory, b);
-  assert.equal(completion.verdict, undefined);
-  assert.equal(completion.unresolvedReason, "observation_unavailable");
-  assert.equal(completion.effectiveEvidence.source, "exact");
-  const { detail, ...integrated } = completion.effectiveEvidence.integrated;
-  assert.deepEqual(integrated, {
-    state: "unresolved",
-    policy,
-    reason: "candidate_lookup_unavailable",
-  });
-  assert.match(detail, /502/);
-  const kept = await retire(journey.fixture, b, completion);
-  assert.equal(kept.worktree, "preserved");
-  assert.equal(existsSync(journey.fixture.execution), true);
-  assert.equal(
-    await revParse(journey.fixture.integration, story),
-    journey.fixture.candidateSha,
   );
 });

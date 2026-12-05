@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
@@ -22,12 +22,10 @@ import {
   seedBytes,
   selected,
   supplierBlocks,
-  visitConsumers,
 } from "./supplier-integration-visit-fixture.mjs";
 import {
   assertCheckoutUnchanged,
   captureCheckout,
-  cloneAsAnotherWriter,
   plantHumanEdit,
 } from "../skills/dough-execute-plan/publication-test-fixtures.mjs";
 import { retireWorktree } from "../../src/skills/dough-land/scripts/worktree-retirement.mjs";
@@ -150,69 +148,4 @@ test("Story Branch supplier integration visits a consumer added on trunk after b
     defaultBefore,
     await captureCheckout(setup.trunk.integration),
   );
-});
-
-test("a generic integration carries no visit, and the visit only advances a clean owned checkout", async (t) => {
-  const setup = await branchedSupplier(t);
-  const generic = await integrate(setup);
-  assert.equal(generic.code, 0, generic.stderr);
-  assert.equal(generic.json.classification, "published");
-  assert.equal(Object.hasOwn(generic.json, "visit"), false);
-  const { acceptedSha } = generic.json;
-  assert.equal(await revParse(setup.workspace, "HEAD"), setup.closureTip);
-
-  const notes = join(setup.workspace, "notes.txt");
-  writeFileSync(notes, "owner's pending note\n");
-  const dirty = await visitConsumers(setup, acceptedSha);
-  assert.equal(dirty.code, 1);
-  assert.equal(dirty.json.status, "stopped");
-  assert.equal(dirty.json.reason, "local-changes");
-  assert.deepEqual(dirty.json.checkout.changes, ["?? notes.txt"]);
-  assert.match(dirty.json.recovery, /Nothing was changed/);
-  assert.equal(await revParse(setup.workspace, "HEAD"), setup.closureTip);
-  assert.equal(readFileSync(notes, "utf8"), "owner's pending note\n");
-  rmSync(notes);
-
-  const advanced = await visitConsumers(setup, acceptedSha);
-  assert.equal(advanced.code, 0, advanced.stderr);
-  assert.equal(advanced.json.checkout.relation, "fast-forwarded");
-  assert.deepEqual(identities(advanced.json), [
-    consumer.identity,
-    setup.sibling.identity,
-  ]);
-
-  writeFileSync(join(setup.workspace, "local.txt"), "local\n");
-  await git(setup.workspace, "add", "local.txt");
-  await git(setup.workspace, "commit", "-q", "-m", "unpublished local work");
-  const ahead = await visitConsumers(setup, acceptedSha);
-  assert.equal(ahead.json.checkout.relation, "ahead");
-  const writer = join(setup.trunk.fixture, "another-writer");
-  await cloneAsAnotherWriter(setup.trunk.origin, writer);
-  writeFileSync(join(writer, "other.txt"), "other\n");
-  await git(writer, "add", "other.txt");
-  await git(writer, "commit", "-q", "-m", "another writer advances main");
-  await git(writer, "push", "-q", "origin", "main");
-  const local = await revParse(setup.workspace, "HEAD");
-  const divergent = await visitConsumers(setup, acceptedSha);
-  assert.equal(divergent.code, 1);
-  assert.equal(divergent.json.reason, "divergent");
-  assert.equal(await revParse(setup.workspace, "HEAD"), local);
-  const missing = await visitConsumers(
-    setup,
-    "1234567890123456789012345678901234567890",
-  );
-  assert.equal(missing.json.reason, "accepted-not-on-target");
-
-  const unreachable = await visitConsumers(setup, acceptedSha, "nope-remote");
-  assert.equal(unreachable.code, 1);
-  assert.equal(unreachable.json.status, "stopped");
-  assert.equal(unreachable.json.reason, "error");
-  assert.match(unreachable.json.error, /git fetch .*nope-remote/);
-  assert.match(unreachable.json.recovery, /visit-consumers with this accepted/);
-  assert.doesNotMatch(unreachable.stderr, /^\s+at /m);
-  assert.equal(await revParse(setup.workspace, "HEAD"), local);
-  const partial = await visitConsumers(setup, acceptedSha.slice(0, 12));
-  assert.equal(partial.code, 1);
-  assert.equal(partial.json, null);
-  assert.match(partial.stderr, /accepted-revision must be a full Git revision/);
 });

@@ -1,171 +1,174 @@
-// Required local operations are exercised through the installed fresh-work CLI.
-// Real Git, index, hooks and remote state prove dependent mutations were withheld.
+// Required local operations of one fresh commit, through its typed entry in a
+// real checkout: an operation, plan input, obligation or staging step that
+// does not succeed stops before commit, keeps the index and the edits, and
+// runs no later operation.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { git } from "./publication-test-fixtures.mjs";
+import { commitPreparedExecutionIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-preparation.mjs";
+import { makeMe } from "../../support/makeMe.mjs";
+import { git, revParse } from "./publication-test-fixtures.mjs";
+import { ownedWork } from "./execution-increment-fresh-test-fixtures.mjs";
 import {
   holdings,
   obligation,
   slicePlan,
 } from "./story-obligations-test-fixtures.mjs";
-import {
-  localFixture,
-  planned,
-} from "./execution-increment-fresh-test-fixtures.mjs";
 
-for (const [operation, failure, expected] of [
-  ["generation", "nonzero", { code: 7 }],
-  ["formatting", "nonzero", { code: 7 }],
-  ["summary", "nonzero", { code: 7 }],
-  ["generation", "spawn", { code: "ENOENT" }],
-  ["formatting", "signal", { signal: "SIGTERM" }],
-  ["generation", "unterminated", { signal: "SIGTERM", killed: true }],
+const order = ["generation", "formatting", "summary"];
+
+const commitIn = (w, preparation) =>
+  commitPreparedExecutionIncrement({ ...w.request, preparation });
+
+async function assertNothingCommitted(w) {
+  assert.equal(await revParse(w.workspace, "HEAD"), w.head);
+  assert.equal((await git(w.workspace, "diff", "--cached")).stdout, "");
+}
+
+const retained = "fs.writeFileSync('work.txt', 'preparation retained\\n');";
+for (const [operation, failure, source, options, expected] of [
+  [
+    "generation",
+    "exits nonzero",
+    `${retained} process.exit(7);`,
+    {},
+    { code: 7 },
+  ],
+  [
+    "formatting",
+    "exits nonzero",
+    `${retained} process.exit(7);`,
+    {},
+    { code: 7 },
+  ],
+  ["summary", "exits nonzero", `${retained} process.exit(7);`, {}, { code: 7 }],
+  [
+    "formatting",
+    "is killed by a signal",
+    `${retained} process.kill(process.pid, 'SIGTERM');`,
+    {},
+    { signal: "SIGTERM" },
+  ],
+  [
+    "generation",
+    "outlives its timeout",
+    `${retained} setInterval(() => {}, 1000);`,
+    { timeoutMs: 1000 },
+    { signal: "SIGTERM", killed: true },
+  ],
 ]) {
-  test(`${operation} ${failure} stops before staging or commit and retains preparation edits`, async (t) => {
-    const f = await localFixture(t);
-    f.preparation.generation = f.logged("generation");
-    f.preparation.formatting = f.logged("formatting");
-    f.preparation.summary = f.logged("summary");
-    const changed = "fs.writeFileSync('work.txt', 'preparation retained\\n');";
-    f.preparation[operation] =
-      failure === "spawn"
-        ? { command: [join(f.fixture, "absent-tool")] }
-        : failure === "unterminated"
-          ? {
-              ...f.logged(operation, `${changed} setInterval(() => {}, 1000);`),
-              timeoutMs: 1000,
-            }
-          : f.logged(
-              operation,
-              `${changed} ${failure === "signal" ? "process.kill(process.pid, 'SIGTERM');" : "process.exit(7);"}`,
-            );
-    const { code, result } = await f.fresh();
-    assert.equal(code, 1);
-    assert.equal(result.ok, false);
+  test(`${operation} that ${failure} stops before staging, keeps its edits and runs no later operation`, async (t) => {
+    const w = await ownedWork(t);
+    const builder = makeMe.aFreshPreparation.loggingTo(w.operations);
+    for (const name of order) builder.running(name);
+    const result = await commitIn(
+      w,
+      builder.running(operation, source, options).please(),
+    );
+    assert.equal(result.status, "preparation-failed");
     assert.equal(result.operation, operation);
     for (const [key, value] of Object.entries(expected))
       assert.equal(result[key], value);
-    assert.match(result.recovery, /Repair the named operation/);
-    assert.equal((await git(f.workspace, "diff", "--cached")).stdout, "");
-    if (failure !== "spawn")
-      assert.equal(
-        readFileSync(join(f.workspace, "work.txt"), "utf8"),
-        "preparation retained\n",
-      );
-    if (operation !== "summary")
-      assert.doesNotMatch(
-        existsSync(f.operations) ? readFileSync(f.operations, "utf8") : "",
-        /summary/,
-      );
-    await f.withheld();
+    await assertNothingCommitted(w);
+    assert.equal(
+      readFileSync(join(w.workspace, "work.txt"), "utf8"),
+      "preparation retained\n",
+    );
+    const ran = order.slice(0, order.indexOf(operation) + 1);
+    assert.equal(
+      readFileSync(w.operations, "utf8"),
+      ran.map((name) => `${name}\n`).join(""),
+    );
   });
 }
 
-test("missing resolved requirements, planned inputs and ambiguous staging refuse before any project command", async (t) => {
-  const f = await localFixture(t);
-  const cases = [];
-  for (const field of [
-    "commit",
-    "generation",
-    "formatting",
-    "summary",
-    "staging",
-  ]) {
-    const p = structuredClone(f.preparation);
-    delete p[field];
-    cases.push(p);
-  }
-  cases.push({ ...f.preparation, kind: "planned" });
-  cases.push({
-    ...f.preparation,
-    kind: "planned",
-    plan: { path: "PLAN.md", slice: 1 },
-  });
-  cases.push({
-    ...f.preparation,
-    kind: "planned",
-    plan: { path: "PLAN.md", update: f.logged("forbidden plan update") },
-  });
-  cases.push({
-    ...f.preparation,
-    generation: {
-      command: [process.execPath, "-e", "process.exit(0)"],
-      notRequired: "",
-    },
-  });
-  cases.push({
-    ...f.preparation,
-    staging: { ownedPaths: ["."], stagedPaths: [] },
-  });
-  for (const p of cases) {
-    const { code, result } = await f.fresh(p);
-    assert.equal(code, 1);
-    assert.equal(result.operation, "context");
-    await f.withheld();
-  }
-  assert.equal(existsSync(f.operations), false);
-  assert.equal((await git(f.workspace, "diff", "--cached")).stdout, "");
-});
-
-test("missing plan input and failed staging each stop before commit without discarding the index", async (t) => {
-  const f = await localFixture(t);
-  const p = {
-    ...f.preparation,
-    kind: "planned",
-    plan: { path: "missing-PLAN.md", slice: 1 },
-    staging: { ownedPaths: ["work.txt", "missing-PLAN.md"], stagedPaths: [] },
-  };
-  const missing = await f.fresh(p);
-  assert.equal(missing.result.operation, "story obligations");
-  assert.equal(missing.result.code, "ENOENT");
-  assert.equal(existsSync(f.operations), false);
-  await f.withheld();
-  await git(f.workspace, "add", "work.txt");
-  const index = (await git(f.workspace, "ls-files", "--stage")).stdout;
-  f.preparation.staging.ownedPaths.push("absent-product-file.txt");
-  const staging = await f.fresh();
-  assert.equal(staging.result.operation, "staging");
-  assert.equal((await git(f.workspace, "ls-files", "--stage")).stdout, index);
-  await f.withheld();
-});
-
-test("planned obligations refuse before the status step, also when already done, and after it before commit", async (t) => {
-  const f = await localFixture(t);
-  const p = await planned(f);
-  writeFileSync(
-    join(f.workspace, "story.md"),
-    `# Story\n\n<a id="selected"></a>\n\n### Selected\n${holdings.story}\n`,
+test("an operation whose executable is absent stops before staging with its spawn error", async (t) => {
+  const w = await ownedWork(t);
+  const result = await commitIn(
+    w,
+    makeMe.aFreshPreparation
+      .runningCommand("generation", [join(w.workspace, "absent-tool")])
+      .please(),
   );
-  const open = slicePlan(obligation(holdings));
-  for (const done of [[], [4]]) {
-    const plan = slicePlan(obligation(holdings), { done });
-    writeFileSync(join(f.workspace, "PLAN.md"), plan);
-    const attempt = await f.fresh(p);
-    assert.equal(attempt.result.operation, "story obligations");
-    assert.equal(
-      attempt.result.details.problems.some(
+  assert.equal(result.operation, "generation");
+  assert.equal(result.code, "ENOENT");
+  await assertNothingCommitted(w);
+});
+
+test("a missing plan input stops at the story obligations before the summary", async (t) => {
+  const w = await ownedWork(t);
+  const result = await commitIn(
+    w,
+    makeMe.aFreshPreparation
+      .loggingTo(w.operations)
+      .running("summary")
+      .plannedIn("missing-PLAN.md", 1)
+      .please(),
+  );
+  assert.equal(result.operation, "story obligations");
+  assert.equal(result.code, "ENOENT");
+  assert.equal(existsSync(w.operations), false);
+  await assertNothingCommitted(w);
+});
+
+test("failed staging stops before commit without discarding the index", async (t) => {
+  const w = await ownedWork(t);
+  await git(w.workspace, "add", "work.txt");
+  const index = (await git(w.workspace, "ls-files", "--stage")).stdout;
+  const result = await commitIn(
+    w,
+    makeMe.aFreshPreparation
+      .owning("work.txt", "absent-product-file.txt")
+      .please(),
+  );
+  assert.equal(result.operation, "staging");
+  assert.equal((await git(w.workspace, "ls-files", "--stage")).stdout, index);
+  assert.equal(await revParse(w.workspace, "HEAD"), w.head);
+});
+
+// A checkout whose story holds the selected clause, planned with `plan`.
+const storyFiles = (plan) => ({
+  "story.md": `# Story\n\n<a id="selected"></a>\n\n### Selected\n${holdings.story}\n`,
+  "PLAN.md": plan,
+});
+const openObligation = (options) => slicePlan(obligation(holdings), options);
+
+for (const done of [[], [4]])
+  test(`an open obligation refuses before the status step with slices ${JSON.stringify(done)} done`, async (t) => {
+    const plan = openObligation({ done });
+    const w = await ownedWork(t, storyFiles(plan));
+    const result = await commitIn(
+      w,
+      makeMe.aFreshPreparation
+        .loggingTo(w.operations)
+        .running("summary")
+        .plannedIn()
+        .please(),
+    );
+    assert.equal(result.operation, "story obligations");
+    assert.ok(
+      result.details.problems.some(
         ({ reason }) => reason === "open-obligation",
       ),
-      true,
     );
-    assert.equal(
-      readFileSync(join(f.workspace, "PLAN.md"), "utf8"),
-      plan,
-      "no status step when obligations already refuse",
-    );
-    assert.equal(existsSync(f.operations), false);
-    await f.withheld();
-  }
-  writeFileSync(join(f.workspace, "PLAN.md"), slicePlan(""));
-  p.summary = f.logged(
-    "summary",
-    `fs.writeFileSync('PLAN.md', ${JSON.stringify(open)});`,
+    assert.equal(readFileSync(join(w.workspace, "PLAN.md"), "utf8"), plan);
+    assert.equal(existsSync(w.operations), false);
+    await assertNothingCommitted(w);
+  });
+
+test("a summary that reopens an obligation refuses after it, before staging", async (t) => {
+  const w = await ownedWork(t, storyFiles(slicePlan("")));
+  const reopen = `fs.writeFileSync('PLAN.md', ${JSON.stringify(openObligation())});`;
+  const result = await commitIn(
+    w,
+    makeMe.aFreshPreparation
+      .loggingTo(w.operations)
+      .running("summary", reopen)
+      .plannedIn()
+      .please(),
   );
-  const attempt = await f.fresh(p);
-  assert.equal(attempt.result.operation, "story obligations");
-  assert.equal(readFileSync(f.operations, "utf8"), "summary\n");
-  assert.equal((await git(f.workspace, "diff", "--cached")).stdout, "");
-  await f.withheld();
+  assert.equal(result.operation, "story obligations");
+  assert.equal(readFileSync(w.operations, "utf8"), "summary\n");
+  await assertNothingCommitted(w);
 });

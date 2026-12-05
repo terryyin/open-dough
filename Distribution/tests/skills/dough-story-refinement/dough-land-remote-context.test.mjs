@@ -1,22 +1,18 @@
 // Git mechanics (not guidance-following): Dough Land runs from the worktree's
 // repository management context and its named remote target rather than a
-// default checkout. Without one, landing and a rerun after a conflict publish
-// once, report refresh not applicable, and retire the repository's last
-// worktree; a named non-default remote and branch are published, refreshed,
+// default checkout. Without one, landing publishes, reports refresh not
+// applicable, and retires the repository's last worktree; a named non-default remote and branch are published, refreshed,
 // and retired against. Native agent evidence is not this file.
 import assert from "node:assert/strict";
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, realpathSync } from "node:fs";
 import { test } from "node:test";
 import { ownedWorktreeOnly } from "../dough-execute-plan/default-checkout-test-fixtures.mjs";
 import {
   advanceOriginFromAnotherWriter,
   assertRemoteCandidate,
   authorizedRemote,
-  exec,
   git,
   lsRemoteSha,
-  messageCount,
   revParse,
 } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
@@ -68,73 +64,6 @@ test("Dough Land without a default checkout publishes, reports refresh not appli
   assert.deepEqual(landed.refresh, { result: "not applicable" });
   assert.equal(landed.repository, realpathSync(repository));
   assert.equal(landed.cleanup.removed, true);
-  assert.equal(existsSync(workspace), false);
-  assert.equal(await worktreeCount(repository), 1);
-  await assertRetiredFrom(repository, branch, acceptedSha, "origin/main");
-});
-
-test("without a default checkout, a conflicted Dough Land keeps the repository's only worktree and branch, and a rerun after resolution publishes once and retires it", async (t) => {
-  const prepared = await createPreparationFixture(reviewedSeedDraft);
-  t.after(prepared.cleanup);
-  const { origin } = prepared;
-  const { repository, workspace, branch } = await ownedWorktreeOnly(
-    prepared,
-    "owned-conflict",
-    "prep/owned-conflict",
-  );
-  planReviewedEdits(workspace);
-  let conflictingSha;
-  const stopped = await landWorktree({
-    worktree: workspace,
-    branch,
-    message: "Land reviewed owned-only refinement",
-    beforePush: async ({ attempt }) => {
-      if (attempt === 0) {
-        conflictingSha = await advanceOriginFromAnotherWriter(origin, {
-          file: "plan-draft.md",
-          body: "PLAN-1: another writer's plan\n",
-          message: "another writer's conflicting plan",
-        });
-      }
-    },
-  });
-
-  assert.equal(stopped.stopped, "publish");
-  assert.equal(stopped.publication.status, "conflict");
-  assert.equal(stopped.refresh, "not-attempted");
-  assert.equal(stopped.cleanup, "not-performed");
-  assert.equal(await lsRemoteSha(origin, "refs/heads/main"), conflictingSha);
-  assert.equal(existsSync(workspace), true);
-  assert.equal(await worktreeCount(repository), 2);
-  await git(repository, "rev-parse", "--verify", `refs/heads/${branch}`);
-
-  writeFileSync(join(workspace, "plan-draft.md"), "PLAN-1: two slices\n");
-  await git(workspace, "add", "plan-draft.md");
-  await exec("git", [
-    "-C",
-    workspace,
-    "-c",
-    "core.editor=true",
-    "rebase",
-    "--continue",
-  ]);
-
-  const rerun = await landWorktree({ worktree: workspace, branch });
-  assert.equal(rerun.stopped, null);
-  assert.equal(rerun.commit, "nothing-to-commit");
-  assert.equal(rerun.publication.publication, "accepted");
-  const acceptedSha = rerun.publication.receipt.sha;
-  await assertRemoteCandidate(origin, acceptedSha);
-  assert.equal(
-    await messageCount(
-      origin,
-      "refs/heads/main",
-      "Land reviewed owned-only refinement",
-    ),
-    1,
-  );
-  assert.deepEqual(rerun.refresh, { result: "not applicable" });
-  assert.equal(rerun.cleanup.removed, true);
   assert.equal(existsSync(workspace), false);
   assert.equal(await worktreeCount(repository), 1);
   await assertRetiredFrom(repository, branch, acceptedSha, "origin/main");

@@ -3,23 +3,22 @@
 // isolated workspace is one an unlisted one-shot start prepared; a workflow
 // invoked there later hands that workspace and branch to its own start. A
 // tracked start continues there when the workspace is clean, and refuses the
-// conversation's own edits or commits without touching them or creating
-// another workspace; an admission drafted in the default checkout continues
-// there too; a one-shot start reuses it, also when the block spells its path
-// through a symbolic link; and `--default-main` takes the default checkout as
-// it is.
+// conversation's own edits without touching them or creating another
+// workspace (its own commits are refused alike: see
+// workspace-publication-startup-reuse-cases.mjs); an admission drafted in the
+// default checkout continues there too; and a one-shot start reuses it, also
+// when the block spells its path through a symbolic link. `--default-main`
+// taking the default checkout as it is is proved at
+// default-checkout-session.test.mjs.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  occupyDefaultCheckout,
-  snapshot,
-  startExecutionThere,
-  worktreePaths,
-} from "./default-checkout-test-fixtures.mjs";
+import { worktreePaths } from "./default-checkout-test-fixtures.mjs";
+import { selectOwnedWorkspace } from "../../../src/skills/dough-execute-plan/scripts/workspace-publication-select.mjs";
+import { makeMe } from "../../support/makeMe.mjs";
 import {
   git,
   lsRemoteSha,
@@ -124,23 +123,6 @@ test("a tracked start refuses the established workspace holding the conversation
   assert.deepEqual(await worktreePaths(trunk.integration), worktrees);
 });
 
-test("a tracked start refuses the established workspace holding the conversation's commit, leaving it and the remote as they were", async (t) => {
-  const { trunk, workspace } = await establishedSession(t);
-  writeFileSync(join(workspace, "notes.txt"), "the conversation's commit\n");
-  await git(workspace, "add", "notes.txt");
-  await git(workspace, "commit", "--quiet", "-m", "session work");
-  const commit = await revParse(workspace, "HEAD");
-  const heads = await remoteHeads(trunk.origin);
-  const worktrees = await worktreePaths(trunk.integration);
-
-  const started = await trackedStart(trunk, workspace);
-
-  assertRefused(started, workspace, "unpublished-commits");
-  assert.equal(await revParse(workspace, "HEAD"), commit);
-  assert.equal(await remoteHeads(trunk.origin), heads);
-  assert.deepEqual(await worktreePaths(trunk.integration), worktrees);
-});
-
 test("an admission drafted in the default checkout is given the established workspace and continues there", async (t) => {
   const { trunk, workspace } = await establishedSession(t);
   const identity = "SEED-N#slow-start";
@@ -175,12 +157,14 @@ test("an admission drafted in the default checkout is given the established work
   assert.deepEqual(await worktreePaths(trunk.integration), worktrees);
 });
 
-test("a one-shot start given the established workspace and branch reuses it and creates no second workspace", async (t) => {
+test("a one-shot start given the established workspace, spelled through a symbolic link, reuses it and creates no second workspace", async (t) => {
   const { trunk, workspace } = await establishedSession(t);
+  const linked = join(trunk.fixture, "linked-session");
+  symlinkSync(workspace, linked);
   const heads = await remoteHeads(trunk.origin);
   const worktrees = await worktreePaths(trunk.integration);
 
-  const started = await oneShotStart(trunk, workspace);
+  const started = await oneShotStart(trunk, linked);
 
   assert.equal(started.code, 0, started.stdout);
   assert.equal(started.receipt.status, "prepared");
@@ -191,52 +175,36 @@ test("a one-shot start given the established workspace and branch reuses it and 
   assert.equal(await remoteHeads(trunk.origin), heads);
 });
 
-test("a start given the established workspace through a symbolic link reuses that workspace", async (t) => {
-  const { trunk, workspace } = await establishedSession(t);
-  const linked = join(trunk.fixture, "linked-session");
-  symlinkSync(workspace, linked);
-  const worktrees = await worktreePaths(trunk.integration);
+test("a path inside an existing workspace is refused as that workspace", async (t) => {
+  const repository = await materializeRepository(
+    makeMe.aRepository
+      .withRevision("a", { backlog: null, files: { "app.js": "a\n" } })
+      .please(),
+  );
+  t.after(repository.cleanup);
+  const { integration, fixture } = repository;
+  const base = await revParse(integration, "HEAD");
+  const workspace = join(fixture, "session");
+  await git(
+    integration,
+    "worktree",
+    "add",
+    "-q",
+    "-b",
+    sessionBranch,
+    workspace,
+    base,
+  );
+  const inside = join(workspace, "nested");
+  mkdirSync(inside);
 
-  const started = await oneShotStart(trunk, linked);
+  const selected = await selectOwnedWorkspace({
+    repository: integration,
+    workspace: inside,
+    branch: sessionBranch,
+    base,
+  });
 
-  assert.equal(started.code, 0, started.stdout);
-  assert.equal(started.receipt.status, "prepared");
-  assert.equal(started.receipt.created, false);
-  assert.equal(started.receipt.startingRevision, trunk.trunkSha);
-  assert.deepEqual(await worktreePaths(trunk.integration), worktrees);
-});
-
-test("a path inside the established workspace is still refused as its workspace", async (t) => {
-  const { trunk, workspace } = await establishedSession(t);
-  const inside = join(workspace, ".planning");
-  assert.ok(existsSync(inside));
-
-  const started = await oneShotStart(trunk, inside);
-
-  assert.equal(started.code, 1, started.stdout);
-  assert.equal(started.receipt.status, "setup-failed");
-  assert.match(started.receipt.recovery.error, /not-the-workspace-toplevel$/);
-});
-
-test("a default-checkout session's one-shot start takes the default checkout as it is", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  const checkout = trunk.integration;
-  await occupyDefaultCheckout(checkout);
-  const before = await snapshot(checkout, trunk.origin);
-  const worktrees = await worktreePaths(checkout);
-
-  const { code, receipt } = await startExecutionThere(trunk, [
-    "--default-main",
-  ]);
-
-  assert.equal(code, 0, JSON.stringify(receipt));
-  assert.equal(receipt.status, "prepared");
-  assert.equal(receipt.role, "default-checkout");
-  assert.equal(receipt.workspace, checkout);
-  assert.equal(receipt.branch, "main");
-  assert.equal(receipt.startingRevision, before.head);
-  assert.equal(receipt.created, false);
-  assert.deepEqual(await snapshot(checkout, trunk.origin), before);
-  assert.deepEqual(await worktreePaths(checkout), worktrees);
+  assert.equal(selected.status, "setup-failed");
+  assert.match(selected.recovery.error, /not-the-workspace-toplevel$/);
 });

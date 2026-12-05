@@ -10,7 +10,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import { startupCommandFiles } from "../../support/startup-command-files.mjs";
 import {
   advanceOriginFromAnotherWriter,
   captureCheckout,
@@ -19,18 +18,15 @@ import {
   lsRemoteSha,
   revParse,
 } from "./publication-test-fixtures.mjs";
-import {
-  readyContributing,
-  startCliResult,
-} from "./workspace-publication-fixtures.mjs";
+import { startCliResult } from "./workspace-publication-fixtures.mjs";
 import {
   ownedWorktreeOnly,
   startOwned,
 } from "./default-checkout-test-fixtures.mjs";
-import { deliverFirstIncrement } from "./workspace-publication-startup-delivery-test-fixtures.mjs";
 
 // A behind reused workspace continued on the advanced tip: the claim is
-// built on it, the workspace holds the claim, and the first increment follows.
+// built on it and the workspace holds the claim, from which the first
+// increment follows as in workspace-publication-startup-journey-cases.mjs.
 async function assertContinuedOnAdvancedTip(trunk, started, advanced) {
   const { receipt } = started;
   assert.equal(receipt.ok, true, started.stdout);
@@ -46,19 +42,10 @@ async function assertContinuedOnAdvancedTip(trunk, started, advanced) {
     advanced,
   );
   assert.equal(await revParse(started.workspace, "HEAD"), receipt.publishedSha);
-  await deliverFirstIncrement(trunk, {
-    workspace: started.workspace,
-    branch: started.branch,
-    publishedSha: receipt.publishedSha,
-  });
 }
 
-test("a clean owned worktree that trunk moved past, with no default checkout, is fast-forwarded and continues to its first increment", async (t) => {
-  const trunk = await materializeRepository(
-    queuedReadyRepository({
-      files: startupCommandFiles({ contributing: readyContributing }),
-    }).please(),
-  );
+test("a clean owned worktree that trunk moved past, with no default checkout, is fast-forwarded and holds the claim", async (t) => {
+  const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
   const owned = await ownedWorktreeOnly(trunk, "owned-behind", "exec/behind");
   const advanced = await advanceOriginFromAnotherWriter(trunk.origin);
@@ -68,12 +55,8 @@ test("a clean owned worktree that trunk moved past, with no default checkout, is
   await assertContinuedOnAdvancedTip(trunk, started, advanced);
 });
 
-test("a clean host worktree that trunk moved past is fast-forwarded beside a refreshed default checkout and continues to its first increment", async (t) => {
-  const trunk = await materializeRepository(
-    queuedReadyRepository({
-      files: startupCommandFiles({ contributing: readyContributing }),
-    }).please(),
-  );
+test("a clean host worktree that trunk moved past is fast-forwarded beside a refreshed default checkout and holds the claim", async (t) => {
+  const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
   const workspace = join(trunk.fixture, "host-behind");
   await git(

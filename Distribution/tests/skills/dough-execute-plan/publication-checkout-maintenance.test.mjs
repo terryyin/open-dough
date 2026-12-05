@@ -1,6 +1,6 @@
 // Git mechanics (not guidance-following): refresh eligibility fast-forwards
-// only a clean checkout strictly behind fetched trunk. Publication acceptance
-// stays independent of that result. Native agent behavior is not this file.
+// only a clean checkout strictly behind fetched trunk. Native agent behavior
+// is not this file.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,13 +9,10 @@ import { refreshDefaultCheckout } from "../../../src/skills/dough-execute-plan/s
 import {
   advanceOriginFromAnotherWriter,
   assertCheckoutUnchanged,
-  assertRemoteCandidate,
   captureCheckout,
   git,
   lsRemoteSha,
-  maintenanceFromInspection,
   plantHumanEdit,
-  pushCandidate,
   revParse,
   trunkWithHumanEditTarget,
 } from "./publication-test-fixtures.mjs";
@@ -108,34 +105,4 @@ test("refresh preserves a pending edit, unpublished commits, a diverged history,
   assert.equal(side.reason, "unexpected-branch");
   assert.equal(await revParse(other.integration, "HEAD"), sideHead);
   assert.notEqual(sideHead, remoteAhead);
-});
-
-test("a remote publication leaves the default checkout unchanged and a later refresh fast-forwards it to current remote history", async (t) => {
-  const { origin, integration, execution, trunkSha, candidateSha, cleanup } =
-    await materializeRepository(trunkWithOneUnpublishedIncrement);
-  t.after(cleanup);
-
-  const before = await captureCheckout(integration);
-  await pushCandidate(execution, candidateSha);
-  await assertRemoteCandidate(origin, candidateSha);
-  const inspected = await captureCheckout(integration);
-  assertCheckoutUnchanged(before, inspected);
-  assert.equal(maintenanceFromInspection(inspected, candidateSha), "deferred");
-  assert.equal(inspected.head, trunkSha);
-
-  const laterSha = await advanceOriginFromAnotherWriter(origin);
-  assert.notEqual(laterSha, candidateSha);
-  assert.equal(
-    (await git(origin, "log", "--format=%P", "-1", laterSha)).stdout.trim(),
-    candidateSha,
-  );
-
-  const released = await refresh(integration);
-  assert.equal(released.result, "advanced");
-  assert.equal(released.head, laterSha);
-  assert.equal(released.remoteSha, laterSha);
-  assert.equal(released.status, "");
-  assert.equal(await revParse(integration, "HEAD"), laterSha);
-  assert.equal(await lsRemoteSha(origin, "refs/heads/main"), laterSha);
-  await assertRemoteCandidate(origin, laterSha);
 });

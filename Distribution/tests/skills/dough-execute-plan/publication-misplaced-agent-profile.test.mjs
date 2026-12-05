@@ -26,33 +26,37 @@ import {
   trunkWithBacklogAt,
 } from "./publication-done-records-fixture.mjs";
 
-for (const file of [".planning/PRODUCT-BACKLOG.md", "delivery/custom.md"]) {
-  for (const publisher of ["history", "execution", "resume"]) {
-    test(`${publisher} holds a candidate with a live profile under done/ beside ${file}`, async (t) => {
-      const fixture = await manualMerge(t, file, "Taken", {
-        description: trunkWithBacklogAt(file, {
-          backlog: { taken: [storyA, storyB] },
-          agentProfiles: [liveProfileOfC],
-        }),
-        active: false,
-        misplace: true,
-      });
-      const { profile, misplacedPath } = fixture;
-      const before = await captureCheckout(fixture.execution);
-
-      const result = await publish(publisher, fixture);
-
-      const { misplaced, error } = await assertHeld(
-        result,
-        "misplaced-agent-profile",
-        fixture,
-        before,
-      );
-      assert.deepEqual(misplaced, [{ path: misplacedPath, home: profile }]);
-      assert.ok(error.includes(misplacedPath), error);
-      assert.ok(error.includes(profile), error);
+// Every publisher, and each backlog location, holds the candidate once; they
+// share one candidate check.
+for (const [publisher, file] of [
+  ["history", "delivery/custom.md"],
+  ["execution", ".planning/PRODUCT-BACKLOG.md"],
+  ["resume", "delivery/custom.md"],
+]) {
+  test(`${publisher} holds a candidate with a live profile under done/ beside ${file}`, async (t) => {
+    const fixture = await manualMerge(t, file, "Taken", {
+      description: trunkWithBacklogAt(file, {
+        backlog: { taken: [storyA, storyB] },
+        agentProfiles: [liveProfileOfC],
+      }),
+      active: false,
+      misplace: true,
     });
-  }
+    const { profile, misplacedPath } = fixture;
+    const before = await captureCheckout(fixture.execution);
+
+    const result = await publish(publisher, fixture);
+
+    const { misplaced, error } = await assertHeld(
+      result,
+      "misplaced-agent-profile",
+      fixture,
+      before,
+    );
+    assert.deepEqual(misplaced, [{ path: misplacedPath, home: profile }]);
+    assert.ok(error.includes(misplacedPath), error);
+    assert.ok(error.includes(profile), error);
+  });
 }
 
 const home = ".planning/agents/joey-chan.json";

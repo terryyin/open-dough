@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
+import { makeMe } from "../../support/makeMe.mjs";
 import { armStream } from "./execution-increment-managed-delivery-codex-test-fixtures.mjs";
 import {
   freshApi,
@@ -24,8 +25,12 @@ test("a stopped fresh publication resumes its retained candidate without another
   // A withheld proof after a real remote advance produces an existing
   // needs-validation stop, with a rewritten candidate owned by the publisher.
   const other = await advanceOriginFromAnotherWriter(f.origin);
-  f.preparation.formatting = f.logged("formatter");
-  const d = await freshApi(f);
+  const d = await freshApi(f, {
+    preparation: makeMe.aFreshPreparation
+      .loggingTo(f.operations)
+      .running("formatting")
+      .please(),
+  });
   assert.equal(d.status, "needs-validation");
   assert.equal(await lsRemoteSha(f.origin, targetRef), other);
   assert.equal(d.recovery.candidateSha, d.candidate);
@@ -44,7 +49,7 @@ test("a stopped fresh publication resumes its retained candidate without another
   assert.equal(resumed.ok, true);
   assert.equal(resumed.receipt.sha, head);
   assert.equal(await revParse(f.workspace, "HEAD"), head);
-  assert.equal(readFileSync(f.operations, "utf8"), "formatter\n");
+  assert.equal(readFileSync(f.operations, "utf8"), "formatting\n");
   assert.equal(readFileSync(f.hookLog, "utf8"), "commit\n");
   assert.equal(resumed.observation.directory, d.observation.directory);
 });

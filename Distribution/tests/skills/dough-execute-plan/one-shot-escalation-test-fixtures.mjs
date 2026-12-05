@@ -62,16 +62,16 @@ export function workspaceBytes(workspace) {
   return bytes;
 }
 
-// The attempt's bytes over the claim `sha`: each file the claim changed as
-// the claim wrote it, every other file as the attempt left it.
-export async function attemptOverClaim(trunk, attempt, sha) {
+// The attempt's bytes over the claim `sha` in `repository`: each file the
+// claim changed as the claim wrote it, every other file as the attempt left it.
+export async function attemptOverClaim(repository, attempt, sha) {
   const { stdout } = await git(
-    trunk.origin,
+    repository,
     ...["diff", "--name-only", `${sha}^`, sha],
   );
   const bytes = { ...attempt };
   for (const path of stdout.trim().split("\n"))
-    bytes[path] = (await git(trunk.origin, "show", `${sha}:${path}`)).stdout;
+    bytes[path] = (await git(repository, "show", `${sha}:${path}`)).stdout;
   return bytes;
 }
 
@@ -146,25 +146,21 @@ export async function assertOneClaim(trunk, rev, base, identity) {
   assert.deepEqual(log.trim().split("\n").filter(Boolean), [identity]);
 }
 
-// An environment whose Git runs the shell `action` once, at the first Git
-// command whose arguments match the shell `pattern`: right after that command
-// ran, or instead of it when `before`. The action ends with its own `exit`.
-export function onceAtGit(trunk, pattern, action, { before = false } = {}) {
+// An environment whose Git runs the shell `action` once, right after the
+// first Git command whose arguments match the shell `pattern` ran. The action
+// ends with its own `exit`.
+export function onceAtGit(trunk, pattern, action) {
   const bin = join(trunk.fixture, "bin");
   const marker = join(trunk.fixture, "once");
   mkdirSync(bin);
-  const run = before ? "" : '/usr/bin/git "$@" || exit $?\n    ';
   writeFileSync(
     join(bin, "git"),
-    `#!/bin/sh\ncase "$*" in\n  ${pattern})\n    if [ ! -e '${marker}' ]; then\n    touch '${marker}'\n    ${run}${action}\n    fi ;;\nesac\nexec /usr/bin/git "$@"\n`,
+    `#!/bin/sh\ncase "$*" in\n  ${pattern})\n    if [ ! -e '${marker}' ]; then\n    touch '${marker}'\n    /usr/bin/git "$@" || exit $?\n    ${action}\n    fi ;;\nesac\nexec /usr/bin/git "$@"\n`,
     { mode: 0o755 },
   );
   return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
 }
 
-// An environment whose Git kills the startup process once, as `onceAtGit`.
-export const killOnce = (trunk, pattern, options) =>
-  onceAtGit(trunk, pattern, "kill -9 $PPID\n    exit 1", options);
-
 // Kills the startup process right after its first push reaches the remote.
-export const killAfterPush = (trunk) => killOnce(trunk, "push*");
+export const killAfterPush = (trunk) =>
+  onceAtGit(trunk, "push*", "kill -9 $PPID\n    exit 1");
