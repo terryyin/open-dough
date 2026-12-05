@@ -22,6 +22,8 @@
     "src/install/open-dough-payload-comparison.mjs",
     "tests/installation/compare-payload.test.mjs",
     "src/install/open-dough-release-history.mjs",
-    "tests/installation/release-history.test.mjs"
+    "tests/installation/release-history.test.mjs",
+    "src/install/open-dough-release-leftovers.mjs",
+    "tests/installation/release-leftovers.test.mjs"
   ]
 }

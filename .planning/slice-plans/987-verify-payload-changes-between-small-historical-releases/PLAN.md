@@ -461,7 +461,7 @@ Slice 4 implementation proof:
 ### 5. Classify and remove dropped delivered files
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given incoming delivered paths, history path/blob facts and installed native
 roots, the checked owner classifies existing delivered-but-dropped files by
@@ -482,6 +482,50 @@ operation fails; then retire the full `update-removes-dropped-files.sh`
 fixture variants. Independent observations include the whole target snapshot,
 not just version records. Run the existing update and installation failure
 proofs for the before/after ordering.
+
+Slice 5 implementation proof:
+- Checked classifier consumes incoming paths and delivered path/blob
+  facts from actual history; validates shape, unique dropped order,
+  regular file only, real Git hash-object in acquired repo format (any
+  delivering blob matches). Read-only; actual hash/read failure refuses.
+  Checked cleanup validates selected records, unedited-only or all,
+  reports only removed paths, prunes empty ancestors, preserves nonempty
+  client dirs. Current or unrelated/source-only paths never classified.
+  Shell applies per native root before writes, after successful install
+  removes known files, keeps force-unavailable warning/no speculative
+  deletion. Real removal failure propagates, clears apply work root and
+  refuses success even in conditional call context; not a new eligibility
+  or hook decision.
+- Five direct `release-leftovers.test.mjs` cases, SHA1/SHA256 actual
+  Git, both native roots and exact snapshots/records/modes/mtimes,
+  all six original retired wrapper paths, older stranded directory/list
+  paths, two delivering blobs, edited/unedited/current/new/unrelated and
+  symlink leaf, both selections, nonempty client/empty path pruning.
+  Median 111.96ms, p95/max 397.31ms; 3 >100ms actual Git cases
+  (381.96/397.31/111.96), pure removal 41.98ms, other 46.09ms.
+- Retained `update-removes-dropped-files.sh` as tiny real tagged public
+  journey (173 formatted lines), actual Bash 3.2 install/apply ordinary
+  removal, before-write edited refusal both roots, force removal and
+  exact report order, kept W/client dirs/config/records/nested bytes.
+  Added actual conditional failure on protected dropped file (nonzero,
+  file kept, no success or false removed-path report, work root cleaned).
+  Full old variants mapped to direct and public successor in s5-return.md.
+- Before retirement and after final successor shape, scratch accepting
+  edited status and scratch skipping unedited unlink failed both direct
+  and actual apply tests for intended reasons; restored. Wrong result
+  and argument TS2322/TS2345 rejected restored. 14/14 affected runtime
+  jobs, both typechecks passed; style-only shellcheck finding corrected
+  and final focused two files/shellcheck/discovery passed.
+  Git evidence s5-return.md, s5-focused.log.run.json and outcomes,
+  s5-final-focused.log.run.json, s5-final-scratch-{classification,removal}
+  logs, s5-scratch-contract.log, s5-case-durations.tap.
+  Local AC/caffeinate, 2 slots due competing high load; no comparable
+  family improvement claim, no new E2E.
+- Independent refactor shares DeliveryFact (path/blob) and object-ID
+  validation from history, DeliveredBlob adds tag; classifier keeps
+  transport/removal-relative-path validation. Five renewed history,
+  direct cleanup, real apply, import and native identity checks plus
+  scoped typecheck passed, s5-refactor-outcomes.tsv. No other gap.
 
 ### 6. Update across payload formats with the public command
 

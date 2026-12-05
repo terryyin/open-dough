@@ -11,10 +11,14 @@ import {
 import { directoryFormatInstaller } from "./open-dough-payload-inventory.mjs";
 
 /** @typedef {{ path: string, blob: string, mode: string, type: string }} TreeEntry */
-/** @typedef {{ tag: string, path: string, blob: string }} DeliveredBlob */
+/** @typedef {{ path: string, blob: string }} DeliveryFact */
+/** @typedef {DeliveryFact & { tag: string }} DeliveredBlob */
 /** @typedef {{ tag: string, tree: TreeEntry[], installer: string }} TagEvidence */
 
-const hashPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+/** @param {string} id */
+export function isGitObjectId(id) {
+  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(id);
+}
 const listSkills = /^(?:Distribution\/)?src\/skills\//;
 
 /** @param {string} history @param {string[]} args */
@@ -49,7 +53,7 @@ function treeOf(history, tag) {
     .filter(Boolean)
     .map((record) => {
       const match = /^([0-7]+) (\w+) ([0-9a-f]+)\t([\s\S]+)$/.exec(record);
-      if (!match || !hashPattern.test(match[3]))
+      if (!match || !isGitObjectId(match[3]))
         throw new Error(`Cannot read a tree entry of ${tag}`);
       const [, mode, type, blob, path] = match;
       return { mode, type, blob, path };

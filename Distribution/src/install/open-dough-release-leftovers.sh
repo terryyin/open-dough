@@ -64,42 +64,16 @@ EOF
 # release held there.
 release_leftovers() {
   local history=$1 checkout=$2 root=$3
-  local path blob
-
   read_release_payload "${checkout}" > "${history}.current" || return 1
-  awk -F'\t' '
-    NR == FNR { current[$0] = 1; next }
-    !($1 in current) && !seen[$1]++ { print $1 }
-  ' "${history}.current" "${history}.declared" > "${history}.dropped"
-  while IFS= read -r path; do
-    [[ -f "${root}/${path}" && ! -L "${root}/${path}" ]] || continue
-    blob=$(git -C "${history}" hash-object -- "${root}/${path}")
-    if grep -Fxq -- "${path}"$'\t'"${blob}" "${history}.declared"; then
-      printf 'unedited\t%s\n' "${path}"
-    else
-      printf 'edited\t%s\n' "${path}"
-    fi
-  done < "${history}.dropped"
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-release-leftovers.mjs" \
+    classify "${root}" "${history}" "${history}.current" "${history}.declared"
 }
 
-# Remove each leftover listed in leftovers from root (only unedited ones unless
-# statuses is "all"), then every directory that removal left empty below root.
+# Remove each leftover selected by statuses after successful installation.
 # Print the removed paths.
 remove_listed_leftovers() {
-  local root=$1 leftovers=$2 statuses=$3
-  local status path directory
-
-  while IFS=$'\t' read -r status path; do
-    [[ "${status}" == unedited || "${statuses}" == all ]] || continue
-    rm -f -- "${root}/${path}"
-    printf '%s\n' "${path}"
-    directory=${path%/*}
-    while [[ "${directory}" != "${path}" && -n "${directory}" ]]; do
-      rmdir -- "${root}/${directory}" 2> /dev/null || break
-      [[ "${directory}" == */* ]] || break
-      directory=${directory%/*}
-    done
-  done < "${leftovers}"
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-release-leftovers.mjs" \
+    remove "$1" "$2" "$3"
 }
 
 # Record each installed root's leftovers under work_root before any write.
@@ -153,7 +127,7 @@ remove_found_leftovers() {
   while IFS=$'\t' read -r current_platform current_dest; do
     [[ -s "${work_root}/leftovers-${current_platform}" ]] || continue
     root=$(dirname -- "${current_dest}")
-    removed=$(remove_listed_leftovers "${root}" "${work_root}/leftovers-${current_platform}" "${statuses}")
+    removed=$(remove_listed_leftovers "${root}" "${work_root}/leftovers-${current_platform}" "${statuses}") || return 1
     [[ -n "${removed}" ]] || continue
     printf '%s: removed files %s no longer delivers from %s:\n' "${current_platform}" "${version}" "${root}"
     printf '%s\n' "${removed}" | sed 's/^/  /'

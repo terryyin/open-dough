@@ -169,11 +169,11 @@ EOF
   if [[ "${force}" -eq 1 ]]; then
     trace_line "apply-force ${dest}"
     find_release_leftovers_for_force "${target}" "${url}" "${_open_dough_apply_work_root}" "${work}" "${version}"
-    if ! run_installer "${work}" "${target}" "${platform}" 1 "${url}"; then
+    if ! run_installer "${work}" "${target}" "${platform}" 1 "${url}" \
+      || ! remove_found_leftovers "${target}" "${_open_dough_apply_work_root}" "${version}" all; then
       clear_apply_work_root
       return 1
     fi
-    remove_found_leftovers "${target}" "${_open_dough_apply_work_root}" "${version}" all
     printf 'Outcome: installed %s in the shared Codex/Cursor root and Claude Code by explicit force.\n' "${version}"
     printf 'Start fresh sessions before invoking dough-update again.\n'
     clear_apply_work_root
@@ -234,11 +234,11 @@ EOF
     return 1
   fi
   trace_line "apply-reconcile ${dest}"
-  if ! run_installer "${work}" "${target}" "${platform}" 0 "${url}" 1; then
+  if ! run_installer "${work}" "${target}" "${platform}" 0 "${url}" 1 \
+    || ! remove_found_leftovers "${target}" "${_open_dough_apply_work_root}" "${version}"; then
     clear_apply_work_root
     return 1
   fi
-  remove_found_leftovers "${target}" "${_open_dough_apply_work_root}" "${version}"
   printf 'Outcome: installed or updated the shared Codex/Cursor root and Claude Code to %s.\n' "${version}"
   printf 'Start fresh sessions before invoking dough-update again.\n'
   clear_apply_work_root
