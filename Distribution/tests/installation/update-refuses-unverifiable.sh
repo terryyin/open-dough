@@ -115,23 +115,7 @@ bash "${older_checkout}/install.sh" --target "${unverifiable}" \
 clean_older_template="${temporary_dir}/clean older template"
 cp -a -- "${unverifiable}" "${clean_older_template}"
 
-# The Cursor-hinted install also fills the sibling Claude root; an edit there
-# must stop the ordinary update just as an entry-root change does.
 unverifiable_claude_dest="${unverifiable}/.claude/skills/dough-update"
-printf '%s\n' 'local managed edit' >> "${unverifiable_claude_dest}/SKILL.md"
-assert_ordinary_update_refuses_unwritten \
-  'edited managed file in the Claude root' \
-  'ordinary update requires an unchanged installation' \
-  "${unverifiable_claude_dest}" \
-  "${unverifiable_tmp}"
-
-restore_clean_older_cursor
-rm -f -- "$(dirname -- "${unverifiable_dest}")/dough-adr-awareness/SKILL.md"
-assert_ordinary_update_refuses_unwritten \
-  'missing managed file' \
-  'ordinary update requires an unchanged installation' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
 
 restore_clean_older_cursor
 rm -f -- "${unverifiable_dest}/SOURCE"

@@ -83,7 +83,7 @@ apply_release() {
   local checkout=''
   local supplied_url=0
   local work resolved tag commit version previous
-  local dest installed relation
+  local dest decision
   local fetched_checkout=''
   # Non-local: EXIT trap must still see the path if set -e aborts this function
   # before an explicit clear (bash 5 drops locals when the function unwinds).
@@ -204,24 +204,13 @@ EOF
   # A fetched release is a clean tagged tree; a caller's inspected checkout
   # may carry local edits, so it never stands in for a recorded baseline.
   [[ -n "${checkout}" ]] || fetched_checkout=${work}
-  if ! all_roots_verified_for_release "${target}" "${url}" "${_open_dough_apply_work_root}" \
-    "${version}" "${previous}" "${fetched_checkout}"; then
+  if ! decision=$(ordinary_update_decision "${target}" "${url}" "${_open_dough_apply_work_root}" \
+    "${version}" "${previous}" "${fetched_checkout}"); then
     report_unverifiable_installation "${dest}"
     clear_apply_work_root
     return 1
   fi
-
-  needs_replacement=0
-  while IFS=$'\t' read -r _ current_dest; do
-    if [[ ! -d "${current_dest}" ]]; then
-      needs_replacement=1
-    else
-      installed=$(read_record "${current_dest}/VERSION")
-      relation=$(compare_versions "${installed}" "${version}")
-      [[ "${relation}" == equal ]] || needs_replacement=1
-    fi
-  done < <(all_destinations_for "${target}")
-  if [[ ${needs_replacement} -eq 0 ]]; then
+  if [[ "${decision}" == current ]]; then
     finish_equal_version_host_hooks "${work}" "${target}" "${dest}"
     equal_status=$?
     clear_apply_work_root

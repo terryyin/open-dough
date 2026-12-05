@@ -117,7 +117,7 @@ decision, so slice 4 keeps them on the small tagged source.
 ### 2. Verify each root against its recorded baseline
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given each root's baseline directory, the second phase returns a refusal
 naming the recorded release when a managed file in either root is edited or
@@ -131,6 +131,17 @@ verified equal installation returns current with managed mtimes unchanged.
 Skip the sibling root in a scratch edit and observe the Claude-root case fail.
 Then retire the edited and missing cases of `update-refuses-unverifiable.sh`
 and the intact no-op case of `update-skip-verified.sh`.
+
+Delivered: `decideFromBaselines` returns a refusal, `current` or `update`
+through `matchPayload`. `ordinary_update_decision` fetches each distinct
+baseline once, then calls the CLI's `baselines` phase with each root's
+`managed_payload_entries` (delivered or must-be-absent paths, shared with
+`managed_payload_unchanged`, so plan 987's collision and withheld rules keep
+one home). All baselines are now fetched before any root is verified. The
+skipped-sibling fault failed the Claude-root case. Both record readers share
+`readRecordText`. Follow-up for plan 987: the first-mismatch walk exists in
+the shell `managed_payload_unchanged` (for `compare-payload`) and the Node
+`firstMismatch`; moving the shell comparison should leave only one.
 
 ### 3. Replace any installation under force and keep client files
 
@@ -215,7 +226,7 @@ takes a few minutes: per AGENTS.md run it on AC power under
 ### G1. Unreadable VERSION loses the host diagnostic
 Reported: slice 1 — "If `VERSION` exists but can't be read, the old shell `read_record` let bash print its own \"Permission denied\" line on stderr before \"Malformed installed record: <path>\". The new `readOneLine` returns `malformed` without that line."
 Story clause: "refused with the existing message"
-Disposition: receiving slice 2
+Disposition: proved by slice 2: "an unreadable VERSION keeps the host reader's diagnostic" in `Distribution/tests/installation/update-record-decision.test.mjs` asserts the host reader's `<path>: Permission denied` line before the unchanged refusal; only bash's `<script>: line N:` location prefix, which moved with every edit, became `cat:`
 
 ## Concern evidence
 

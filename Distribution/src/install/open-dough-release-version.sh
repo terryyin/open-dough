@@ -7,15 +7,12 @@ report_managed_payload_mismatch() {
 # shellcheck disable=SC1091 # The selective check does not follow companion modules.
 # shellcheck source=Distribution/src/install/open-dough-payload-inventory.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.sh"
-# Read-only dest vs tagged checkout. dest is the dough-update destination;
-# skill_root is its native root. No fetches or writes. Callers with a tagged
-# tree pass it as checkout; ordinary update fetches first.
-managed_payload_unchanged() {
-  local dest=$1
-  local checkout=$2
-  local skill_root managed_file historical_files
-  local self_root source current_payload mismatch=''
-  local -a files=() delivered=()
+# Each current managed path of a tagged checkout, in declaration order, as
+# "delivered<TAB>path" when the checkout delivered it or "absent<TAB>path" when
+# it must be absent from an installed root. No fetches or writes.
+managed_payload_entries() {
+  local checkout=$1
+  local managed_file historical_files self_root source current_payload
 
   # The current side of the comparison is the payload inventory of this
   # file's own source checkout, which ships in the same commit.
@@ -23,21 +20,39 @@ managed_payload_unchanged() {
   if ! current_payload=$(read_release_payload "${self_root}"); then
     return 1
   fi
-  while IFS= read -r managed_file; do
-    files+=("${managed_file}")
-  done <<< "${current_payload}"
-
   if ! historical_files=$(read_release_payload "${checkout}"); then
     return 1
   fi
   source=$(release_source_dir "${checkout}")
-  skill_root=$(dirname -- "${dest}")
-  for managed_file in "${files[@]}"; do
+  while IFS= read -r managed_file; do
     # Source presence does not imply delivery: an older release may have
     # omitted an existing reference from its installer declaration. New paths
     # must still be absent so replacement cannot overwrite unrelated files.
     if [[ ! -e "${source}/skills/${managed_file}" ]] \
       || [[ $'\n'${historical_files}$'\n' != *$'\n'"${managed_file}"$'\n'* ]]; then
+      printf 'absent\t%s\n' "${managed_file}"
+    else
+      printf 'delivered\t%s\n' "${managed_file}"
+    fi
+  done <<< "${current_payload}"
+}
+
+# Read-only dest vs tagged checkout. dest is the dough-update destination;
+# skill_root is its native root. No fetches or writes. Callers with a tagged
+# tree pass it as checkout; ordinary update fetches first.
+managed_payload_unchanged() {
+  local dest=$1
+  local checkout=$2
+  local skill_root managed_file entries kind source mismatch=''
+  local -a delivered=()
+
+  if ! entries=$(managed_payload_entries "${checkout}"); then
+    return 1
+  fi
+  source=$(release_source_dir "${checkout}")
+  skill_root=$(dirname -- "${dest}")
+  while IFS=$'\t' read -r kind managed_file; do
+    if [[ "${kind}" == absent ]]; then
       if [[ -e "${skill_root}/${managed_file}" ]]; then
         mismatch=${managed_file}
         break
@@ -50,7 +65,7 @@ managed_payload_unchanged() {
       break
     fi
     delivered+=("${managed_file}")
-  done
+  done <<< "${entries}"
   # One compare covers every delivered file. A difference, or an unexpected
   # read, walks them with cmp so the first mismatch in declaration order is
   # reported.
