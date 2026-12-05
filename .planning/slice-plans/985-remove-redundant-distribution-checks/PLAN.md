@@ -220,6 +220,16 @@ Proof: the method's records, then
 `npm run --silent lint -- --authored && bash scripts/test.sh` over the touched
 `delivery-evidence` files and named survivors.
 
+## Execution complete
+
+Product advice: no change to priorities. The story removed or merged 47 Node
+cases, one emptied test file and seven inner delivery-evidence runs, each behind
+a survivor that failed under a scratch fault, and kept eight candidates whose
+survivors stayed green. Local wall time fell measurably only for the excluded-revision,
+publication and GitHub request families; external load of 5–18 swamped the
+other comparisons. The one-job story stays not ready until comparable hosted
+runs show the remaining Distribution time can fit one shard.
+
 ## Proof map
 
 | Promise | Owner and observation |
@@ -250,10 +260,6 @@ Proof: the method's records, then
 - A fault that breaks a journey's awaited outcome can hang the file to the
   runner's 180 s deadline with no case list; run fault trials with
   `node --test --test-timeout=25000` on the case files.
-- `Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs`
-  has the same with/without pair through a defaulting fixture parameter, so its
-  "without" variant probably repeats the declared journey. It is outside this
-  story's families; Story Wrap Up settles it as a follow-up.
 - A process-tree fault must also remove the SIGKILL fallback, which otherwise
   ends the tree inside the timing window.
 - Check each scratch fault's printed diff before reading its run; a quoting
