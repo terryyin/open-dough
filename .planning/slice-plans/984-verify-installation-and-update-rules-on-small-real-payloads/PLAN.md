@@ -153,6 +153,12 @@ edit and observe the copy-failure case fail. Then retire
 `Distribution/tests/installation/` files and the other suites that install
 the current source, since every install now passes through the operation.
 
+## Execution complete
+
+Product advice: keep the four existing installation follow-up stories in their
+current order. The checked payload operation now protects direct installs,
+and the release/update and hook boundaries retain their public checks.
+
 ## Verification and measurement
 
 Use the [shared timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
