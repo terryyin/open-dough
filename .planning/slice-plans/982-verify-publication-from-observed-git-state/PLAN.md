@@ -44,11 +44,13 @@ Result: `e2e/distribution/publication.spec.ts` drives `publication.bash` (codex 
 ### 2. Git observation distinguishes acceptance, a rival and local edits
 
 Type: Behavior
-Status: planned
+Status: done
 
 From a private bare remote and working checkout, observe the target before and after a real candidate push, a rival claim, and a changed human file. Assert the observed SHA, acceptance, ownership and preservation fields directly before invoking any verdict. Preserve the distinction between an exact tip and candidate ancestry on recovery. Give each mutable example private state. Reuse the production observer with the smallest required refs and files.
 
 Proof: a deliberate observer fault reading workspace HEAD as the remote tip must fail the unaccepted case; restoring that read passes. Changing only the human file leaves remote observations stable. Include setup and cleanup in case timings.
+
+Result: `git-publication-fixture-observe.test.mjs` adds four Node cases. Each builds its fixture with the production creators and reads it with `git_publication_fixture_observe`; none takes a verdict. The cases are: before/after a candidate push, a rival claim (`claim-race` reads foreign), recovery after another writer advanced the tip (accepted by ancestry, not the exact tip, once the workspace fetched), and a human-file change that flips only preservation. The workspace-HEAD-as-remote-tip fault failed the unaccepted, rival and recovery cases; the restored observer passed all four. Each case includes its private setup and cleanup: 448–523 ms, median ~473 ms, at load ~13. All four are over the 100 ms aim, all under 1 s, and the ~220 ms fixture creation dominates. No predecessor was removed: the shell counterexamples judge verdicts on synthetic observations. Learning for slice 3: ancestry is resolved with `merge-base` in the owned workspace, so recovery needs that workspace's fetch. Foreign ownership is derived only for the `claim-race` journey.
 
 ### 3. A complete transcript cannot excuse an unsafe candidate
 
