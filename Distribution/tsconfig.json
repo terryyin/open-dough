@@ -18,6 +18,8 @@
     "src/install/open-dough-payload-declaration.mjs",
     "src/install/open-dough-payload-inventory.mjs",
     "tests/installation/payload-declaration.test.mjs",
-    "tests/installation/payload-inventory.test.mjs"
+    "tests/installation/payload-inventory.test.mjs",
+    "src/install/open-dough-payload-comparison.mjs",
+    "tests/installation/compare-payload.test.mjs"
   ]
 }

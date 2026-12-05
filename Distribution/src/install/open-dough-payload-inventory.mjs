@@ -101,7 +101,19 @@ export function readReleasePayload(checkout) {
     : { outcome: "unreadable", issues: [unreadable(result.message)] };
 }
 
-// The shell adapter renders invalid path names with that Bash's own %q.
+// The shell adapters render invalid path names with that Bash's own %q.
+/** @param {InventoryIssue[]} issues */
+export function emitInventoryIssues(issues) {
+  process.stdout.write(
+    `unreadable\0${issues
+      .map(
+        (issue) =>
+          `${issue.kind}\0${issue.kind === "message" ? issue.message : issue.path}\0`,
+      )
+      .join("")}`,
+  );
+}
+
 function main() {
   const [, , operation, arg] = process.argv;
   if (operation === "directory-format") {
@@ -118,14 +130,7 @@ function main() {
     );
     return;
   }
-  process.stdout.write(
-    `unreadable\0${result.issues
-      .map(
-        (issue) =>
-          `${issue.kind}\0${issue.kind === "message" ? issue.message : issue.path}\0`,
-      )
-      .join("")}`,
-  );
+  emitInventoryIssues(result.issues);
   process.exitCode = 1;
 }
 

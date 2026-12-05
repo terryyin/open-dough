@@ -335,7 +335,7 @@ Directory source read errors refuse, not return a partial list.
 ### 3. Compare delivered paths against historical bytes
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given candidate and historical directories and an installed native skill root,
 the checked comparator accepts unchanged delivered bytes and an absent new
@@ -354,6 +354,47 @@ and the changed/missing byte comparison in turn and observe successor
 failures before retirement. Run the baseline consumers
 `update-refuses-unverifiable.sh`, `update-skip-verified.sh`,
 `update-adds-new-payload-skill.sh`, and self-installation baseline proof.
+
+Slice 3 implementation proof:
+- Checked `open-dough-payload-comparison.mjs:compareReleasePayload`
+  selects candidate paths, reads historical declared membership, and
+  compares real historical bytes with shared matchPayload in candidate
+  order. Different with path or unreadable with typed issues; no Git/writes.
+  Shell compare and ordinary baseline share single operation, preserve
+  implicit candidate source, exact root/path/unsafe/unreadable messages
+  and Bash 3.2. Shared issue NUL encoding and Bash rendering, no parallel
+  diagnostic decision. Byte matcher's public contract unchanged.
+- 17 Node cases, 22 direct + 4 real CLI invocations, independent explicit
+  small releases and both-root snapshots (paths, bytes, modes, mtimes,
+  unrelated content). Grouped/inline/directory comparisons, historical
+  byte changes/missing path, withheld source-only collision, missing
+  historical file/absent new path, malformed/missing declaration, invalid
+  directory, first candidate-order mismatch; actual copied tiny candidate
+  command matches/refuses with exact diagnostics. No Git, no E2E added.
+  Isolated file 0.5s: median 16.33ms, p95/max 190.64ms (four real Bash
+  CLI calls), one >100ms, 16 ordinary unit cases max 23.58ms.
+- Retired `compare-payload.sh` only after scratch ignoring withheld
+  collision failed both direct and public command successor; scratch
+  skipping delivered mismatches failed grouped/inline/directory, missing
+  file/root/dir and ordering cases. All restored. Bad argument/result
+  rejected TS2345/TS2322 then restored. Retired variants mapped in
+  `s3-return.md` in Git evidence (16 old CLI invocations).
+- Broad 43/43 actual installation/native identity/fixtures/current
+  source/runner + both typechecks and discovery passed (111.269s);
+  final five focused checks (new comparator and baseline consumers) after
+  SC2312 annotation-only correction, including exact shellcheck.
+  `s3-broad-proof.log.run.json`, `s3-final-focused.log.run.json`,
+  `s3-final-scratch-{withheld,bytes}.log`, `s3-scratch-contract.log`.
+  Discovery new Node file and actual self-installation; old shell file
+  retired (no executable selectors depend on it). Existing actual
+  update-adds-new and self-check baseline remain until their slices.
+- Independent refactor found payload_bytes_run only fixture-owned after
+  comparator moved. Relocated unchanged actual Node CLI bridge into the
+  existing payload-bytes.bash fixture; actual platform operations and
+  shared matcher remain. All 16 affected fixture consumers, public
+  comparison and native ADR use cases passed under AC caffeinate (3
+  slots, higher concurrent load); no other candidate/gap.
+  Git evidence s3-refactor-outcomes.tsv. No new support wrapper.
 
 ### 4. Read delivered history from real small tags
 

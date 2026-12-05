@@ -9,10 +9,24 @@
 # shellcheck source=Distribution/src/install/open-dough-payload-declaration.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-declaration.sh"
 
-# The checked reader emits a result followed by paths, or NUL-delimited
-# diagnostic facts. Render the latter with Bash's own path quoting.
+# Render the reader's NUL-delimited diagnostic facts with Bash's own %q.
+report_payload_inventory_issues() {
+  local kind detail
+  while IFS= read -r -d '' kind && IFS= read -r -d '' detail; do
+    case ${kind} in
+      message) printf '%s\n' "${detail}" >&2 ;;
+      symlink) printf 'Unsafe shipped entry (symlink): %q\n' "${detail}" >&2 ;;
+      entry-type) printf 'Unsafe shipped entry (not a file or directory): %q\n' "${detail}" >&2 ;;
+      path-name) printf 'Unsafe shipped entry (path name): %q\n' "${detail}" >&2 ;;
+      test-material) printf 'Test material in shipped directory: %s\n' "${detail}" >&2 ;;
+      *) return 1 ;;
+    esac
+  done
+  return 1
+}
+
 payload_inventory() {
-  local operation=$1 input=$2 result kind detail
+  local operation=$1 input=$2 result detail
   {
     IFS= read -r -d '' result || return 1
     if [[ ${result} == read ]]; then
@@ -20,17 +34,7 @@ payload_inventory() {
       printf '%s' "${detail}"
       return
     fi
-    while IFS= read -r -d '' kind && IFS= read -r -d '' detail; do
-      case ${kind} in
-        message) printf '%s\n' "${detail}" >&2 ;;
-        symlink) printf 'Unsafe shipped entry (symlink): %q\n' "${detail}" >&2 ;;
-        entry-type) printf 'Unsafe shipped entry (not a file or directory): %q\n' "${detail}" >&2 ;;
-        path-name) printf 'Unsafe shipped entry (path name): %q\n' "${detail}" >&2 ;;
-        test-material) printf 'Test material in shipped directory: %s\n' "${detail}" >&2 ;;
-        *) return 1 ;;
-      esac
-    done
-    return 1
+    report_payload_inventory_issues
   } < <(node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.mjs" "${operation}" "${input}")
 }
 

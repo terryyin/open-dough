@@ -11,66 +11,24 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.sh"
 # skill_root is its native root. No fetches or writes. Callers with a tagged
 # tree pass it as checkout; ordinary update fetches first.
 managed_payload_unchanged() {
-  local dest=$1
-  local checkout=$2
-  local skill_root managed_file historical_files
-  local self_root source current_payload mismatch=''
-  local -a files=() delivered=()
-
-  # The current side of the comparison is the payload inventory of this
-  # file's own source checkout, which ships in the same commit.
-  self_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
-  if ! current_payload=$(read_release_payload "${self_root}"); then
+  local dest=$1 checkout=$2
+  local self_root skill_root result path
+  self_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd) || return 1
+  skill_root=$(dirname -- "${dest}") || return 1
+  # shellcheck disable=SC2312 # The complete NUL-delimited comparison result supplies the status.
+  {
+    IFS= read -r -d '' result || return 1
+    case ${result} in
+      matched) return 0 ;;
+      different)
+        IFS= read -r -d '' path || return 1
+        report_managed_payload_mismatch "${skill_root}" "${path}"
+        ;;
+      unreadable) report_payload_inventory_issues ;;
+      *) return 1 ;;
+    esac
     return 1
-  fi
-  while IFS= read -r managed_file; do
-    files+=("${managed_file}")
-  done <<< "${current_payload}"
-
-  if ! historical_files=$(read_release_payload "${checkout}"); then
-    return 1
-  fi
-  source=$(release_source_dir "${checkout}")
-  skill_root=$(dirname -- "${dest}")
-  for managed_file in "${files[@]}"; do
-    # Source presence does not imply delivery: an older release may have
-    # omitted an existing reference from its installer declaration. New paths
-    # must still be absent so replacement cannot overwrite unrelated files.
-    if [[ ! -e "${source}/skills/${managed_file}" ]] \
-      || [[ $'\n'${historical_files}$'\n' != *$'\n'"${managed_file}"$'\n'* ]]; then
-      if [[ -e "${skill_root}/${managed_file}" ]]; then
-        mismatch=${managed_file}
-        break
-      fi
-      continue
-    fi
-    if [[ ! -f "${source}/skills/${managed_file}" ]] \
-      || [[ ! -f "${skill_root}/${managed_file}" ]]; then
-      mismatch=${managed_file}
-      break
-    fi
-    delivered+=("${managed_file}")
-  done
-  # One compare covers every delivered file. A difference, or an unexpected
-  # read, walks them with cmp so the first mismatch in declaration order is
-  # reported.
-  if [[ -z "${mismatch}" ]] && ((${#delivered[@]} > 0)) \
-    && payload_bytes_run match "${source}/skills" "${skill_root}" \
-      "${delivered[@]}" 2> /dev/null; then
-    return 0
-  fi
-  # The guarded expansion keeps an empty list safe under Bash 3.2 set -u.
-  for managed_file in ${delivered[@]+"${delivered[@]}"}; do
-    if ! cmp -s -- "${skill_root}/${managed_file}" \
-      "${source}/skills/${managed_file}"; then
-      report_managed_payload_mismatch "${skill_root}" "${managed_file}"
-      return 1
-    fi
-  done
-  if [[ -n "${mismatch}" ]]; then
-    report_managed_payload_mismatch "${skill_root}" "${mismatch}"
-    return 1
-  fi
+  } < <(node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-comparison.mjs" "${self_root}" "${checkout}" "${skill_root}")
 }
 read_version_file() {
   local file=$1
