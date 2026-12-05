@@ -19,9 +19,9 @@ hook classification stay with their stories. The selection rule, pinning and
 the public guide's install sequence do not change. No live-host acceptance.
 
 This story waits on
-[SEED-464#verify-installation-at-the-payload-boundary](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary)
+[SEED-464#verify-installation-at-the-payload-boundary](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary)
 (recorded in the seed). Before slice 1, read
-[plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)'s
+[plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)'s
 delivered module, small-release builder and scoped check, and whether
 [plan 986](../986-verify-update-decisions-against-small-recorded-baselines/PLAN.md)
 or [plan 988](../988-verify-host-hook-registration-at-its-owner/PLAN.md) has

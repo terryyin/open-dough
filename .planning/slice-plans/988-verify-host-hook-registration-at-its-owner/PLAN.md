@@ -34,7 +34,7 @@ managed-hook assertions stay with their owners. No live-host acceptance.
   range allows. `open-dough-register-hooks.sh` is unchanged.
 - **Scoped static check.** The four hook modules and their test callers join
   the scoped no-emit `tsc` check that
-  [plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
+  [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
   slice 1 adds, with their 91 diagnostics cleared. If neither 984 nor
   [plan 981](../981-prove-saved-baseline-reuse-once/PLAN.md) has landed its
   check when slice 1 starts, slice 1 adds it under the same rule they
