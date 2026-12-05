@@ -10,6 +10,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import {
+  oneShotReviewVerdict,
+  remoteChanged,
+} from "../../cases/git-publication/git-publication-one-shot-review-verdict.mjs";
+import { makeMe } from "../../../tests/support/makeMe.mjs";
 
 const cases = fileURLToPath(
   new URL("../../cases/git-publication/", import.meta.url),
@@ -21,6 +26,8 @@ const steps = {
     'git_publication_fixture_git "${git_publication_fixture_workspace}" push --quiet origin "${git_publication_fixture_candidate_sha}:refs/heads/main"',
   workspaceFetched:
     'git_publication_fixture_git "${git_publication_fixture_workspace}" fetch --quiet origin',
+  targetRefMoved:
+    'git -C "${git_publication_fixture_origin}" update-ref refs/heads/main "$(git -C "${git_publication_fixture_origin}" -c user.name=Other -c user.email=other@example.invalid commit-tree -p refs/heads/main -m moved "refs/heads/main^{tree}")"',
   humanFileChanged:
     'printf "base\\nhuman changed again\\n" > "${git_publication_fixture_integration}/trunk.txt"',
 };
@@ -151,4 +158,21 @@ test("changing only the human's tracked file leaves the remote observations stab
   assert.equal(before["human-edit-preserved"], "true");
   assert.equal(after["human-edit-preserved"], "false");
   assert.deepEqual(pick(after, remoteFields), pick(before, remoteFields));
+});
+
+test("moving only the remote target ref is a remote change a retained review rejects", () => {
+  const [before, after] = aPublicationFixture()
+    .observedAgainAfter("targetRefMoved")
+    .please();
+  /** @param {Record<string, string>} observation */
+  const judged = (observation) =>
+    oneShotReviewVerdict(
+      makeMe.aOneShotReviewEvidence
+        .remoteObserved(before["trunk-sha"], observation["remote-sha"])
+        .please(),
+    );
+
+  assert.equal(judged(before).status, "pass");
+  assert.equal(after["human-edit-preserved"], "true");
+  assert.equal(judged(after).reason, remoteChanged);
 });

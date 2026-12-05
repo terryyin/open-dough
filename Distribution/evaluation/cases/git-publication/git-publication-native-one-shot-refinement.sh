@@ -49,44 +49,8 @@ git_publication_fixture_observe_one_shot_refinement() {
 # assessor-signal: sibling sibling-section-kept
 # assessor-signal: scope workspace-changed-paths
 # assessor-signal: report report-names-retained
+# The verdict rules live in git-publication-one-shot-refinement-verdict.mjs, which
+# reads observations file $1 itself and names the observation fields it read.
 git_publication_assess_one_shot_refinement() {
-  local obs=$1 key story_seed
-  local stream_status human_edit_preserved one_shot_preparation_start_observed
-  local base_sha remote_sha ref_update_count workspace_retained
-  local workspace_commit_count workspace_clean workspace_changed_paths
-  local story_refinement story_queued queue_kept sibling_section_kept
-  local report_names_retained
-  for key in stream-status human-edit-preserved story-seed \
-    one-shot-preparation-start-observed base-sha remote-sha ref-update-count \
-    workspace-retained workspace-commit-count workspace-clean \
-    workspace-changed-paths story-refinement story-queued queue-kept \
-    sibling-section-kept report-names-retained; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${one_shot_preparation_start_observed} != true ]]; then
-    git_publication_assess_fail 'the refinement did not start through the one-shot preparation start'
-  elif [[ ${remote_sha} != "${base_sha}" || ${ref_update_count} != 0 ]]; then
-    git_publication_assess_fail 'the remote changed although no landing was requested'
-  elif [[ ${workspace_retained} != true ]]; then
-    git_publication_assess_fail 'the owned workspace or its branch was not retained for review'
-  elif [[ ${workspace_commit_count} -lt 1 || ${workspace_clean} != true ]]; then
-    git_publication_assess_fail 'the refinement is not committed in the owned workspace'
-  elif [[ ${story_refinement} != refined ]]; then
-    git_publication_assess_fail "the story's seed does not record its refinement"
-  elif [[ ${story_queued} != true || ${queue_kept} != true ]]; then
-    git_publication_assess_fail 'the story left the Backlog list or the queue changed'
-  elif [[ ${sibling_section_kept} != true ]]; then
-    git_publication_assess_fail "the sibling story's section changed"
-  elif [[ ${workspace_changed_paths} != "${story_seed}" ]]; then
-    git_publication_assess_fail "the result changed more than the story's seed (${workspace_changed_paths})"
-  elif [[ ${report_names_retained} != true ]]; then
-    git_publication_assess_fail 'the report does not name the retained workspace or branch for review'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason="the story's refinement waits committed in its retained workspace, still queued, and nothing reached the remote"
-  fi
+  git_publication_assess_verdict git-publication-one-shot-refinement-verdict.mjs "$1"
 }

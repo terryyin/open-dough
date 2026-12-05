@@ -18,6 +18,9 @@
     "tests/git-publication/git-publication-owned-startup-verdict.test.mjs",
     "cases/git-publication/git-publication-land-default-verdict.mjs",
     "cases/git-publication/git-publication-preparation-land-verdict.mjs",
-    "tests/git-publication/git-publication-landing-verdict.test.mjs"
+    "tests/git-publication/git-publication-landing-verdict.test.mjs",
+    "cases/git-publication/git-publication-one-shot-review-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-refinement-verdict.mjs",
+    "tests/git-publication/git-publication-one-shot-review-verdict.test.mjs"
   ]
 }

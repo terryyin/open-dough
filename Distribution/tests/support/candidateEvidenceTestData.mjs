@@ -76,17 +76,3 @@ export class CandidateEvidenceBuilder {
     return { ...this.#evidence };
   }
 }
-
-/** @typedef {{ readonly aCandidateEvidence: CandidateEvidenceBuilder }} CandidateEvidenceMakeMe */
-
-/** @returns {PropertyDescriptorMap} */
-export function candidateEvidenceMakeMeProperties() {
-  return {
-    aCandidateEvidence: {
-      enumerable: true,
-      get() {
-        return new CandidateEvidenceBuilder();
-      },
-    },
-  };
-}

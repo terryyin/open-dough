@@ -88,17 +88,3 @@ export class StartupEvidenceBuilder {
     return { ...this.#evidence };
   }
 }
-
-/** @typedef {{ readonly aStartupEvidence: StartupEvidenceBuilder }} StartupEvidenceMakeMe */
-
-/** @returns {PropertyDescriptorMap} */
-export function startupEvidenceMakeMeProperties() {
-  return {
-    aStartupEvidence: {
-      enumerable: true,
-      get() {
-        return new StartupEvidenceBuilder();
-      },
-    },
-  };
-}

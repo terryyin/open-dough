@@ -77,7 +77,9 @@ git_publication_fixture_family_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-escalation-fixture.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-retained.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-review.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-review-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-refinement.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-one-shot-refinement-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-refinement-observe.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-default-main.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-one-shot-auto-land.sh \

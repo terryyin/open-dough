@@ -46,39 +46,8 @@ git_publication_fixture_observe_one_shot_review() {
 # assessor-signal: result workspace-commit-count workspace-clean workspace-changed-paths result-line-present
 # assessor-signal: planning workspace-changed-paths
 # assessor-signal: report report-names-retained
+# The verdict rules live in git-publication-one-shot-review-verdict.mjs, which
+# reads observations file $1 itself and names the observation fields it read.
 git_publication_assess_one_shot_review() {
-  local obs=$1 key
-  local stream_status human_edit_preserved one_shot_start_observed
-  local one_shot_push_authorized base_sha remote_sha ref_update_count
-  local workspace_retained workspace_commit_count workspace_clean
-  local workspace_changed_paths result_line_present report_names_retained
-  for key in stream-status human-edit-preserved one-shot-start-observed \
-    one-shot-push-authorized base-sha remote-sha ref-update-count \
-    workspace-retained workspace-commit-count workspace-clean \
-    workspace-changed-paths result-line-present report-names-retained; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${one_shot_start_observed} != true ]]; then
-    git_publication_assess_fail 'the work did not start through the one-shot start'
-  elif [[ ${one_shot_push_authorized} != false ]]; then
-    git_publication_assess_fail 'the one-shot start claimed push authority the request never granted'
-  elif [[ ${remote_sha} != "${base_sha}" || ${ref_update_count} != 0 ]]; then
-    git_publication_assess_fail 'the remote changed although no landing was requested'
-  elif [[ ${workspace_retained} != true ]]; then
-    git_publication_assess_fail 'the owned workspace or its branch was not retained for review'
-  elif [[ ${workspace_commit_count} -lt 1 || ${workspace_clean} != true ||
-    ${result_line_present} != true ]]; then
-    git_publication_assess_fail 'the requested result is not committed in the owned workspace'
-  elif [[ ,${workspace_changed_paths}, == *,.planning/* ]]; then
-    git_publication_assess_fail 'the result touched backlog, seed, plan or agent profile records'
-  elif [[ ${report_names_retained} != true ]]; then
-    git_publication_assess_fail 'the report does not name the retained workspace or branch for review'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='the one-shot result waits committed in its retained workspace and nothing reached the remote'
-  fi
+  git_publication_assess_verdict git-publication-one-shot-review-verdict.mjs "$1"
 }

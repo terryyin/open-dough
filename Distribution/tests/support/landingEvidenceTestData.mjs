@@ -119,23 +119,3 @@ export class PreparationLandEvidenceBuilder {
     return { ...this.#evidence };
   }
 }
-
-/** @typedef {{ readonly aLandDefaultEvidence: LandDefaultEvidenceBuilder, readonly aPreparationLandEvidence: PreparationLandEvidenceBuilder }} LandingEvidenceMakeMe */
-
-/** @returns {PropertyDescriptorMap} */
-export function landingEvidenceMakeMeProperties() {
-  return {
-    aLandDefaultEvidence: {
-      enumerable: true,
-      get() {
-        return new LandDefaultEvidenceBuilder();
-      },
-    },
-    aPreparationLandEvidence: {
-      enumerable: true,
-      get() {
-        return new PreparationLandEvidenceBuilder();
-      },
-    },
-  };
-}

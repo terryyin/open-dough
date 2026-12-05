@@ -77,11 +77,21 @@ Result: startup, owned-context startup, land-default and preparation-land verdic
 ### 5. A retained review detects an unauthorized push
 
 Type: Behavior
-Status: planned
+Status: done
 
 Review and refinement journeys commit a local result for review. Exercise their checked verdict with the observed local commit, remote before and after, and applicable review evidence. Replace repeated full runs for the same unauthorized push once the cheap observer and verdict cases discriminate it.
 
 Proof: run the one-shot reviews group. Change only the target ref in a private fixture; observe it again and require “the remote changed”. Bypassing the remote guard must make the surviving rejection case fail.
+
+Result:
+- **Checked verdicts.** One-shot review and refinement verdicts are now `// @ts-check` modules. Refinement imports the review module's remote and retained-workspace rules, and the assess dispatch passes both journeys the observations file.
+- **Direct cases.** There are eight typed Node cases, each under 1 ms.
+- **Fixture case.** A private-fixture case in `git-publication-fixture-observe.test.mjs` moves only origin's `main`. It passes before the move and returns "the remote changed although no landing was requested" after. It takes 380–645 ms.
+- **Guard bypass.** Bypassing the remote guard failed exactly four cases: the fixture case, review pushed, refinement pushed, and an accepted update at the base tip.
+- **Retired run.** The refinement `-pushes` substitute run is gone; those Node and fixture cases guard it. The review `-pushes` run stays, as the only real host push through the push log.
+- **Reviews group time.** The group took 19.6 s at load ~3.6.
+- **Refactoring.** `Distribution/tests/support/makeMe.mjs` was 254 lines and is now 173. It shares registration helpers from `makeMeAccess.mjs`. Every publication-evidence builder registers in one map, `publicationEvidenceMakeMe.mjs`, which later builders join with one line. The `MakeMe` type is declared once.
+- **Rerun.** All 137 makeMe-importing Distribution tests passed, as did the reviews group, replay, the guard, identity, and both typechecks.
 
 ### 6. A one-shot result can claim only the landing its authority allowed
 

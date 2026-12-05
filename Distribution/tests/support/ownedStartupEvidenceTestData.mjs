@@ -57,17 +57,3 @@ export class OwnedStartupEvidenceBuilder {
     return { ...this.#evidence };
   }
 }
-
-/** @typedef {{ readonly anOwnedStartupEvidence: OwnedStartupEvidenceBuilder }} OwnedStartupEvidenceMakeMe */
-
-/** @returns {PropertyDescriptorMap} */
-export function ownedStartupEvidenceMakeMeProperties() {
-  return {
-    anOwnedStartupEvidence: {
-      enumerable: true,
-      get() {
-        return new OwnedStartupEvidenceBuilder();
-      },
-    },
-  };
-}

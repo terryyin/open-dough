@@ -31,7 +31,11 @@ run_substitute_one_shot_result_journeys() {
   git_publication_fixture_cleanup
 }
 
-# Review and refinement journeys, each also against a run that pushes its result.
+# Review and refinement journeys, and one review run that also pushes its
+# result. The refinement shares the review's remote rule
+# (git-publication-one-shot-review-verdict.mjs), whose pushed and
+# moved-target-ref cases run in git-publication-one-shot-review-verdict.test.mjs
+# and git-publication-fixture-observe.test.mjs.
 run_substitute_one_shot_review_journeys() {
   local journey
   prepare_substitute_hosts
@@ -40,8 +44,6 @@ run_substitute_one_shot_review_journeys() {
   done
   run_substitute_one_shot_review_pushes one-shot-review \
     git-publication-native-one-shot-review.sh
-  run_substitute_one_shot_review_pushes one-shot-refinement \
-    git-publication-native-one-shot-refinement.sh
 }
 
 run_substitute_one_shot_workspace_journeys() {
