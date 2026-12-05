@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Ai-chan",
-  "email": "ai-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-464#verify-publication-from-observed-git-state",
-  "host": "codex",
-  "model": "gpt-6.2-astra"
-}

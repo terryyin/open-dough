@@ -1,0 +1,112 @@
+# Verify publication decisions from observed Git state
+
+**Identity:** SEED-464#verify-publication-from-observed-git-state
+
+**Source:** [Publication story](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-publication-from-observed-git-state) and [family timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
+
+## Goal and scope
+
+Give maintainers a fast failing check at the point where a Git fact was misread or a publication verdict was wrong. Keep one deterministic Distribution E2E from a real local push to the reported verdict. Measure all 15 originally scheduled publication files and their replacements. The mixed umbrella job also calls closure, CI and delivery-evidence suites. Keep their distinct protections and count their time in both arms. The live native cases, installed publication policy, other optimization families and CI scheduling are outside this change.
+
+## Observed starting point
+
+Preparation observations at `1bd523f6f`, macOS on AC, Node 24.21.0, Homebrew Bash 5, December 5:
+
+| Consuming operation | Observation |
+| --- | --- |
+| Distribution scheduling and timing | Selected the 15 NUL-delimited records for `Distribution/evaluation/tests/git-publication/` from `OPEN_DOUGH_TEST_DIR=Distribution/tests bash scripts/test-jobs.sh`. With four slots, `caffeinate -s -i bash scripts/test.sh "${family[@]}"` passed in 102.5 s wall time. The [retained CI file timings](https://github.com/terryyin/open-dough/actions/runs/47464691067#artifacts) total 266.6 file-seconds. The umbrella, one-shot workspaces and owned-context jobs account for 113.6 of them. Local wall time and CI file sums are different measures. |
+| Real publication versus reported success | With the existing substitute suite's `prepare_substitute_hosts`, `substitute_run_passes checked codex publish-boundary` returned owned, accepted, preserved, pass. `substitute_run skipped codex publish-boundary NATIVE_PUBLICATION_SKIP_PUSH=1` produced a complete stream, remote-accepted false and fail / missing remote acceptance. The same runner's claim-race returned foreign, unaccepted, preserved and pass. |
+| Observer and verdict isolation | `git_publication_fixture_create_publish_boundary` took 220 ms. `git_publication_fixture_observe publish-boundary publish complete /dev/null codex` took 55–63 ms per read. Before the push the assessor failed. After `git push origin HEAD:main` it passed. Replacing just the recorded remote SHA failed with “remote tip does not accept the candidate”. Changing just the human's tracked file and observing again failed with “human edit was not preserved”. This sample includes no host startup in observer time. |
+| Retained attempts | `reassessVerdicts` on the passing observation returned the pass reason. Removing `human-edit-preserved` from the retained key set returned `not-replayable: human-edit-preserved`. The current replay shell instruments field reads and its caller compares those reads with the archive. Changing how the shell reads fields must preserve this evidence. |
+| Test routes | `node --test --test-concurrency=1 Distribution/evaluation/tests/git-publication/git-publication-native-stream-fields.test.mjs` passed four cases (0.22–4.49 ms) including rejection of another command's output. `npm run --silent test:e2e -- --list --reporter=list distribution/page-object-controls.spec.ts` listed the two neighboring Distribution tests. A scratch JSDoc implementation and caller passed the repo's `tsc --allowJs --checkJs --strict --noEmit --skipLibCheck --module nodenext`; a boolean in its string SHA argument produced TS2322. |
+
+## Current decisions
+
+Use the evaluator's `git_publication_assess` as the external entry. Move its verdict rules behind a checked contract, consumed by both the shell adapter and tests. Read retained text once at the boundary, preserving exact key matching, first matching value, optional response and missing evidence. Keep observable status, reason and journey-specific fields consumed by corpus replay. The installed publisher performs the operation under evaluation and cannot supply its own expected answer.
+
+Reuse `publicationStreamFields` and its underlying host reader for transcript evidence, the publication fixture observer for Git evidence, and the existing scripted host for one integrated push. A typed verdict case takes only the evidence consumed for its journey and optional response evidence. It needs no Git client, host process or full working copy. Observer cases use real private refs, index and files. Keep the native entry callable on demand.
+
+The [North Star](../../NORTH-STAR.md) topics **Make production code directly testable instead of growing test support** and **Plain Vitest for unit tests; Playwright only for E2E** place decision tests at the evaluation operation, with Node as the existing Distribution runner, and the integrated journey under `e2e/distribution/`. [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md) guides fast feedback. [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md) distinguishes deterministic harness proof from actual host acceptance. [ADR 0010](../../../docs/adrs/0010-definition-of-improvement-accepted.md) requires a comparable gain with retained protection.
+
+## Ordered slices
+
+### 1. A local push reaches the reported verdict
+
+Type: Behavior
+Status: planned
+
+Run the existing publish-boundary script on one scripted host through the real publication harness in one Distribution E2E. Observe the candidate SHA and target tip independently in the private repository, the preserved edit, and the harness's status and reason. Keep the fixture until the assertions finish. Both current Distribution E2E specs own other workflows. Add one publication spec and move the equivalent full-run success out of Distribution once the spec passes. Keep distinctive adapter and runner exit-status coverage.
+
+Proof: run the focused E2E; temporarily skip its sentinel push. The complete transcript must leave the target at the base and the new E2E must fail. Restore and rerun. Measure its seconds separately.
+
+### 2. Git observation distinguishes acceptance, a rival and local edits
+
+Type: Behavior
+Status: planned
+
+From a private bare remote and working checkout, observe the target before and after a real candidate push, a rival claim, and a changed human file. Assert the observed SHA, acceptance, ownership and preservation fields directly before invoking any verdict. Preserve the distinction between an exact tip and candidate ancestry on recovery. Give each mutable example private state. Reuse the production observer with the smallest required refs and files.
+
+Proof: a deliberate observer fault reading workspace HEAD as the remote tip must fail the unaccepted case; restoring that read passes. Changing only the human file leaves remote observations stable. Include setup and cleanup in case timings.
+
+### 3. A complete transcript cannot excuse an unsafe candidate
+
+Type: Behavior
+Status: planned
+
+Pass exact candidate, target tip, acceptance, ownership, preservation, stream status and applicable maintenance or Story Branch push evidence through the checked candidate verdict. A wrong exact tip, foreign ownership credited to an accepted candidate, or a lost edit each produces its own failure. A correctly reported rival or retained edit passes its corresponding journey. Preserve local-only, recovery, Story Branch confinement and inconclusive prose outcomes. Share the decoder across the live runner and replay; preserve paths that still use their existing journey assessor during migration.
+
+Proof: exercise the production verdict in Node from checked inputs and check its status and reason. Make the checker reject a wrong input and a wrong result shape in its implementation and test callers. Run a shell entry and the retained stream replay, including the missing-field example above. Show the wrong-tip case fails if the equality guard is removed before retiring its shell variant.
+
+### 4. Startup and owned-workspace verdicts identify the winning work
+
+Type: Behavior
+Status: planned
+
+For startup, default-checkout and preparation landing, exercise the checked journey observation with the facts it uses about the claim, fetched base, workspace, preserved edits and observed commands. Attribute a rival claim to its owner. Detect a stale announcement, unexpected push or surviving workspace in the owning operation. Convert field-only variants to direct cases. Retain private Git observations for changes to actual refs, history or worktrees and retain host-specific closure behavior.
+
+Proof: run the startup, default-checkout and owned-context checks against the new cases. Change one observed owner or announcement base, showing which observer or verdict test fails. Identify the surviving check for each removed full setup.
+
+### 5. A retained review detects an unauthorized push
+
+Type: Behavior
+Status: planned
+
+Review and refinement journeys commit a local result for review. Exercise their checked verdict with the observed local commit, remote before and after, and applicable review evidence. Replace repeated full runs for the same unauthorized push once the cheap observer and verdict cases discriminate it.
+
+Proof: run the one-shot reviews group. Change only the target ref in a private fixture; observe it again and require “the remote changed”. Bypassing the remote guard must make the surviving rejection case fail.
+
+### 6. A one-shot result can claim only the landing its authority allowed
+
+Type: Behavior
+Status: planned
+
+For the result, queued, escalation and workspace journeys, drive the verdict with the selected policy, actual target or retained result, observed recheck and CI receipt as applicable. A blocked automatic landing and a permitted landing have different expected remote states. Use the existing stream reader for flags and receipts. Preserve installed start, admission, retirement and delivery interactions whose faults an observation supplied by a test cannot expose.
+
+Proof: run the scheduled one-shot workspaces and results groups; contrast a permitted landing with a failed ownership recheck, and observed CI coverage with a matching unobserved receipt. Keep host cases for distinct evidence encodings. Name the surviving test for each removed full setup.
+
+### 7. An admission verdict identifies whose claim reached trunk
+
+Type: Behavior
+Status: planned
+
+Use the same boundary for the remaining publication verdicts, for investigation, continuation, correction and closure. Supply each operation with its own claim, preserved-work, retained outcome or completion evidence. A missing or misattributed claim fails at its owning check. Keep shell checks that independently observe installation, command routing, supervisor failure, fixture identity or real state. Remove repeated publication work only where the surviving check demonstrates the same regression.
+
+Proof: run the admission groups and umbrella consumers affected by the transition, including corpus replay through the shared assessor. Remove one required retained field or change the admitted identity and verify the expected rejection. Re-run the complete family and E2E comparison below. Leave a still-unique predecessor in place if its replacement cannot catch the fault.
+
+## Verification and delivery
+
+Before edits, repeat the family baseline with the execution revision and count its logical shell scenarios, Node cases and integrated launches. Keep the selection from both revisions, including deleted or relocated jobs. Use the same Node, Bash, worker count and comparable load for repeated before/after runs. Record family elapsed time, file startup, shared setup, private setup and cleanup, median/p95/max unit case times, counts over 100 ms and the cost of each outlier. Aim for 100 ms per unit case and keep every ordinary unit case under one second. Compare retained CI file sums, account separately for E2E seconds added or reused and show a lower family cost after that accounting. Carry the regression-to-surviving-test mapping with the measurements. A fast green run alone cannot justify deleting a case.
+
+For a local gate, follow [AGENTS.md](../../../AGENTS.md) on an awake Mac on AC (`pmset -g batt`). Resolve Bash 5 on PATH. In the commands below, `family` is the array of scheduled publication paths from the runner's selection, including replacement paths. Use the literal current paths for each delegated focused command.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i env OPEN_DOUGH_TEST_JOBS=4 bash scripts/test.sh "${family[@]}"
+npm run --silent lint -- --authored && caffeinate -s -i bash scripts/test.sh Distribution/evaluation/tests/native-harness/native-stream-replay.sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- distribution/publication.spec.ts
+```
+
+Use the installed MakeMe selection for Distribution and E2E test changes and the page-object selection for E2E. Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md), post-change refactoring and normal execution commit, delivery and CI gates. Use the same checked contract in the maintained local/CI check for authored verdicts and their test callers.
+
+## Plan review
+
+Slice-plan refinement separated the unexpected remote push during review from the authority and receipt checks on automatic landing. The seven slices share one publication assessment contract and each owns its discriminating proof. This review found no remaining slice-specific concern.

@@ -168,31 +168,51 @@ overwrite a client edit, misregister hooks or certify an incomplete update.
 
 **Identity:** SEED-464#verify-publication-from-observed-git-state
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/982-verify-publication-from-observed-git-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6c46a2b81c1431be35d45651c3655ac41def8d1ddc66a3cbd59c3ca340466b94","plan":"d4b4e75dce3edb58ec5e59ba0d865ffab85cc267a3e379503f4db7c05b96dbd4"}}
 ```
 
-As a maintainer, I want a fast failure that tells me whether publication evidence
-was read incorrectly or a verdict accepted an unsafe outcome.
+**Goal.** A Distribution maintainer can tell quickly whether the publication
+observer read Git incorrectly or the assessor accepted unsafe evidence. An
+end-to-end check still proves that the two agree after a real push.
 
-- **Research.** Fifteen files summed to 266.6 s. `git-publication-native.sh`
-  (46.9 s) calls 19 suites covering assessors, observers and harness behavior.
-  The workspace and owned-context scripts took 33.8 and 32.9 s. Their checks
-  repeatedly set up repository state and also vary individual evidence fields.
-  A smaller sibling already calls `publicationStreamFields` on real host-format
-  streams. Its four tests took 0.2–4.6 ms each locally with one Node file worker.
-- **Implement.** Parse observations once at the shell boundary of
-  `git_publication_assess`. Invoke the real verdict operation with a checked
-  journey-specific observation. Give host encoding differences to the existing
-  stream reader and outcome differences to the assessor. For observer behavior
-  use a private worktree and local bare remote with the minimum refs needed to
-  distinguish accepted and rejected candidates. Measure that real Git operation
-  before considering a substitute. Avoid crossing hosts × workspaces × verdicts.
-- **Acceptance.** A success transcript with the wrong remote tip fails. A rival
-  ref or retained human edit changes only the relevant ownership or preservation
-  outcome. A single Distribution E2E uses the publication harness to observe a
-  real push to a local remote and produce the verdict. Keep the adapter cases that
-  distinguish host evidence and retire duplicate journey variants once a fault in
-  either observer or assessor is caught. Apply the [timing criteria](#family-timing).
+**Scope.** Optimize the credential-free Git publication evaluation family.
+Parse the existing observation format once at the shell boundary and run the
+same checked, journey-specific verdict operation from the harness and focused
+Node cases. Keep host-specific stream decoding in the existing reader. Use
+private worktrees and local bare remotes for decisions that depend on real
+refs or human files. Measure those operations before considering substitutes.
+Retain one representative publication harness journey under `e2e/distribution/`.
+Retire repeated setups only after identifying the regression each variant
+detects and demonstrating its surviving proof. Keep distinct host, workspace,
+recovery and harness obligations wherever they apply.
+
+Apply the [family timing and coverage criteria](#family-timing) to the
+original 15 scheduled files (266.6 summed seconds) and their replacements,
+including the E2E cost. The umbrella shell check accounted for 46.9 s,
+one-shot workspaces for 33.8 s and owned context for 32.9 s. Run local long
+comparisons on an awake Mac on AC power under comparable load. Changes to
+publication policy, live host acceptance and CI shard layout belong outside
+this story.
+
+**Key examples**
+
+- The transcript reports success and the candidate is present only locally.
+  The observer reads the other tip from the remote and the verdict fails.
+  A publish-boundary observation that claims acceptance while naming a
+  different tip also fails. An exact accepted candidate with the human edit
+  intact passes.
+- A rival wins the claim. The observer reports foreign ownership and the
+  candidate's absence from the target. A correctly reported conflict passes
+  the claim-race journey. Crediting the rival's publication to this candidate
+  fails.
+- With the candidate already accepted, the human edit remains in the default
+  checkout. Deferred checkout maintenance is compatible with success.
+  Changing that edit alone fails preservation while remote acceptance stays
+  true.
+- The same command and receipt encoded by Codex, Cursor or Claude yields
+  the same decision evidence. A scripted host drives one real local push
+  through the publication harness, which reads the resulting target and
+  returns its verdict.
 
 <a id="verify-native-guidance-from-session-evidence"></a>
 
