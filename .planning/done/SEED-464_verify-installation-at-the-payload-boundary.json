@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-464#verify-installation-at-the-payload-boundary",
+  "title": "Verify installation and update rules on small real payloads",
+  "completedAt": "2026-12-05T12:56:01.691Z",
+  "developer": "Terry Yin",
+  "agent": "Yumi-chan",
+  "host": "codex",
+  "model": "gpt-6.2-astra",
+  "intentCoverage": {
+    "report": "Caught. For SEED-464#verify-installation-at-the-payload-boundary, plan 984 promises an ordinary installation leaves current managed files unwritten. I checked review revision cd4fc6d4e, which contains implementation e7643fba2. In an isolated checkout I removed the skip return in open-dough-install-payload.mjs:21. Both native roots still reported skip and retained the original bytes. An independent three-file fixture showed that the guide's mtime changed from 6000000 ms in both roots. The maintained test “current payload files keep their bytes and mtimes under an ordinary install” caught the rewrite at install-payload.test.mjs:188, where it requires 12345000 ms.\n\nThe same focused command ran before, during and after the fault: npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/installation/install-payload.test.mjs. All ten cases passed before and after restoration. Only the mtime case failed with the fault. I restored the original file, verified the scratch status matched its initial clean state and removed the scratch checkout.\n\nNext proof action: retain the existing mtime assertion. This confirms the existing slice 2 and slice 4 protection. No additional repair is indicated for this promise.\n\nTest runtime: measured runner file times of 0.4 s baseline, 0.2 s faulted and 0.2 s restored.\nHuman effort: 0 minutes of human interaction observed during the probe.\nAgent effort: unavailable as a separate measure. The host supplies elapsed time but no dedicated agent-effort measurement.\n\n\n- **Invocation-to-report elapsed.** 60320 ms (measured), from 1796475179788 to 1796475240108 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition: cd4fc6d4e — Caught. Retain the mtime assertion. No follow-up.\n"
+  }
+}

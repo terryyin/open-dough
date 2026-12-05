@@ -187,3 +187,13 @@ output=$(run_force_apply "${supplied_target}" "${supplied_tmp}" \
   --url "${fixture}")
 assert_force_success "${output}" "${supplied_dest}" "${supplied_target}" \
   "${supplied_tmp}" "${expected_source}"
+
+# The pinned installer's failure propagates through apply without a success outcome.
+chmod a-w "${supplied_dest}/VERSION"
+if failure=$(bash "${helper}" apply --url "${fixture}" --target "${supplied_target}" --platform cursor --force 2>&1); then
+  echo 'FAIL: apply succeeded after the installer could not certify the payload.' >&2
+  exit 1
+fi
+[[ ${failure} == *'Failed to write installation records after replacement started.'* ]]
+[[ ${failure} == *'explicit --force reinstall'* ]]
+[[ ${failure} != *'Outcome: installed'* ]]
