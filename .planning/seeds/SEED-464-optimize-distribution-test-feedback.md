@@ -474,26 +474,90 @@ building and installing the complete current payload.
 ### Verify release selection and one complete install and update
 
 **Identity:** SEED-464#verify-release-selection-and-one-complete-update
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-release-selection-and-one-complete-update","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The checked release selection joins the scoped static check over Distribution/src/install/, and the small tagged sources for the Git-dependent selection and pinning cases tag that story's makeMe small-release builder output.","rationale":"Neither the scoped static check nor the small-release builder exists on trunk yet and plan 984 creates both. Building them here in parallel would fork the check and the release model the installation family shares.","condition":"The scoped static check over Distribution/src/install/ and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"374d1ab67a2f6a0acf66c03a5f5fa25515845333cec0643690420b344541dcd4","plan":"81332fc685a2b4b12debea549d01bf078541adab1360163be92a289d0b870029"}}
 ```
 
-As a maintainer, I want one real journey proving the shipped payload installs
-and updates, and fast feedback on which release the updater selects.
+#### Goal
+
+As a maintainer, I want fast, specific feedback when an updater change could
+select the wrong release, fall back past an invalid one or run unpinned code,
+and one real journey proving the complete shipped payload installs and
+updates. This story closes the installation family: the full-payload shell
+journeys give way to its one Distribution E2E.
+
+#### Scope
 
 - **Research.** `install-latest-release.sh`, `pin-and-inspect.sh`,
   `pin-apply-refuses-checkout-drift.sh`, `apply-temp-cleanup.sh` and
-  `compare-versions.sh` sum to 26.9 s. `install-all-tools.sh`,
+  `compare-versions.sh` sum to 26.9 s; each builds the shared `latest` source,
+  whose `release-source.mjs` revisions ship the working tree's full payload.
+  `install-latest-release.sh` and `apply-temp-cleanup.sh` repeat the
+  fetch-failure and invalid-highest refusals. `install-all-tools.sh`,
   `install-public-payload.sh` and `install-omits-internal.sh` hold the
   remaining full-payload proof.
-- **Implement.** Exercise tag selection and pinning on a minimal real tagged
-  repository. Add the family's one E2E under `e2e/distribution/`.
-- **Acceptance.** The highest numeric tag wins over dates and branch heads,
-  and an invalid highest tag refuses without fallback. One E2E installs the
-  complete shipped payload and updates from a local tagged source through the
-  public command, verifying both layouts and the recorded version. Retire the
-  full-payload shell journeys after it catches a deliberate fault. Apply the
-  [timing criteria](#family-timing).
+- **Checked selection.** `open-dough-release.sh resolve-url` and `apply` stay
+  the public entries with their messages and exit codes. Choosing the release
+  from a source's tag listing becomes a statically checked production
+  operation: numeric ordering of versions, the highest release tag and its
+  tagged commit (the peeled commit for an annotated tag) and the previous
+  release, or a refusal. Version ordering keeps one owner. The shell adapter
+  keeps `git ls-remote`, fetching, checkout validation and pinning, and joins
+  the operation's static check from the
+  [installer story](#verify-installation-at-the-payload-boundary).
+- **Small tagged sources.** Git-dependent cases (the listing adapter, fetch,
+  invalid highest release, `apply --checkout` pinning and drift, the
+  inspected direct install and temporary-directory cleanup) run on a small
+  real tagged source built from that story's small-release builder, not the
+  full payload. Each distinct observation of the five files survives once.
+- **One E2E.** A Distribution journey under `e2e/distribution/` builds a
+  local tagged source of two releases carrying the complete shipped payload,
+  installs the older through `install.sh` and updates through
+  `open-dough-release.sh apply` from the recorded source. It verifies both
+  native layouts, the recorded version and source, host hook registrations,
+  absent internal guidance and kept unrelated files.
+- **Retire with proof.** `install-all-tools.sh`, `install-public-payload.sh`,
+  `install-omits-internal.sh` and the five files above go once a deliberate
+  fault shows the surviving case catches the regression. The malformed
+  settings beside a current payload ordering case that the
+  [host hook story](#verify-host-hook-registration-at-its-owner) leaves in
+  `install-all-tools.sh` moves to a small-release `install.sh` case. Test
+  helpers left without callers go with them.
+- **Limits.** The installer's per-root decisions, update decisions, payload
+  changes and hook classification stay with their stories. No change to the
+  selection rule, pinning or the public guide's install sequence; no
+  live-host acceptance. Apply the [timing criteria](#family-timing),
+  including the E2E's seconds, and
+  [ADR 0003](../../docs/adrs/0003-tagged-release-versioning-accepted.md) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- Tags v0.1.1 (June), v0.1.2 (September) and v0.1.10 (2020) under an untagged
+  head whose `VERSION` is higher → select → v0.1.10 at its tagged commit,
+  previous 0.1.2.
+- v0.08.0 and v0.9.0 → select → v0.9.0; a component beyond 64 bits orders
+  numerically.
+- Only `not-a-release` and `v1.2.3-rc.1` tags → apply → refused naming no
+  numeric release tags, target and temporary directory untouched.
+- The highest tag v0.1.10 holds `VERSION` 0.1.9 beside a valid v0.1.2 →
+  apply → refused as invalid without falling back, nothing written, no
+  temporary directory left. An unreachable source refuses the same way.
+- A clean pinned checkout of the latest tag → `apply --checkout` → installs
+  that release. A checkout at another commit, or with an untracked or edited
+  shipped file → ordinary or forced apply refuses before any write, and the
+  default-branch installer never runs.
+- A newer release tagged after inspection → the inspected direct install →
+  refused as a changed selection, target unchanged, checkout removed.
+- A target with host settings and unrelated skills, an older complete
+  release installed → no-URL `apply` → both roots hold the newer shipped
+  payload byte for byte with its `VERSION` and `SOURCE`, Codex, Cursor and
+  Claude registrations complete, internal skills absent, no commit made.
+- A call with the wrong listing shape, or a selection returning an unknown
+  outcome, fails the static check.
 
 <a id="verify-publication-from-observed-git-state"></a>
 
