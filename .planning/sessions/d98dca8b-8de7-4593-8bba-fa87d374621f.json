@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "d98dca8b-8de7-4593-8bba-fa87d374621f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T13:31:45.893Z",
+  "story": "SEED-464#prove-saved-baseline-reuse-once",
+  "ranges": [
+    {
+      "base": "9c5e3b420ca6061093e955aebf5148364dc18a00",
+      "candidate": "ec929260836026b29111fb92bfff57bf0d0b7c33"
+    },
+    {
+      "base": "ec929260836026b29111fb92bfff57bf0d0b7c33",
+      "candidate": "f0d3120392f6ea382cd98268a330bb203f93c930"
+    },
+    {
+      "base": "f0d3120392f6ea382cd98268a330bb203f93c930",
+      "candidate": "9e6b4779179611a8c3c7710cb664a1b1dd0c834e"
+    },
+    {
+      "base": "9e6b4779179611a8c3c7710cb664a1b1dd0c834e",
+      "candidate": "3b54ec55850df9e81722b50ad91cfa8a0fe7d231"
+    },
+    {
+      "base": "3b54ec55850df9e81722b50ad91cfa8a0fe7d231",
+      "candidate": "2d89a017c3c6a12321b482180d376e23b7f92d69"
+    },
+    {
+      "base": "2d89a017c3c6a12321b482180d376e23b7f92d69",
+      "candidate": "d14f27ab1df6470997c431b73134a1ce4848befd"
+    },
+    {
+      "base": "319ea849bea0395b16c5b50b473e2f8a44df086b",
+      "candidate": "245d8a22cde9ef7b75d72ad0e79dfa1c6d28edd1"
+    }
+  ]
+}
