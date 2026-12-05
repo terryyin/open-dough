@@ -231,3 +231,15 @@ No separate slice-plan refinement was needed. Arm selection, post-run
 comparison and the public launch each have an independent observable result
 and share one acquisition decision. This review found no remaining
 slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to priorities. The replacement keeps a local family
+saving with its E2E counted (about 43 to 55 s against 66 to 70 s, 4 sessions
+for 10), smaller than the matrix's 66.5 s because
+`native-comparison-baseline-misses.sh` now launches the explicit fresh pair.
+[Verify native guidance outcomes from retained session evidence](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence)
+can start from the public journey and `typecheck:evaluation`; its baseline for
+the misses journey is about 8 s higher than the seed records. Hosted file
+timings remain to be read from CI. Process review is deferred into wrap-up
+with its Intent Coverage check.
