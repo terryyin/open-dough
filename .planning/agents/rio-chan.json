@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-464#verify-release-selection-and-one-complete-update",
+  "mode": "story-branch",
+  "branch": "codex/verify-release-selection-and-one-complete-instal",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
