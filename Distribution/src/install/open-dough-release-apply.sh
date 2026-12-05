@@ -140,7 +140,8 @@ apply_release() {
     fi
   fi
 
-  _open_dough_apply_work_root=$(mktemp -d)
+  # BSD mktemp's implicit template ignores TMPDIR; make the owned location explicit.
+  _open_dough_apply_work_root=$(mktemp -d "${TMPDIR:-/tmp}/tmp.XXXXXXXXXX")
   trap 'clear_apply_work_root' EXIT
   if [[ -n "${checkout}" ]]; then
     work=${checkout}

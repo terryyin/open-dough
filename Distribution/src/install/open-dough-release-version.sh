@@ -109,8 +109,8 @@ changelog_has_dated_entry() {
 validate_checkout() {
   local checkout=$1
   local version
-  version=$(read_version_file "${checkout}/VERSION")
-  changelog_has_dated_entry "${checkout}" "${version}"
+  version=$(read_version_file "${checkout}/VERSION") || return 1
+  changelog_has_dated_entry "${checkout}" "${version}" || return 1
   printf '%s\n' "${version}"
 }
 read_record() {

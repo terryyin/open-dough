@@ -130,7 +130,7 @@ retire `compare-versions.sh`. Run the shell callers of `compare_versions`
 ### 2. Install the selected release or refuse without leftovers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given small tagged sources, public `apply --url` installs the selected
 release in both roots, printing `Source:`, `Release: <tag> (commit <sha>)` and
@@ -313,3 +313,36 @@ source at completion; affected focused proof and whitespace passed
 again, hook proof unaffected. Full suite remains deferred to slice 4.
 Detailed pre-refactor observations and clock records are in the
 checkout Git evidence directory, s1-return.md. No overrun.
+
+Slice 1 published at b140e214d. CI run 47528738187, attempt 1,
+Distribution Tests (3/3) detected missing installer selection modules
+in four evaluation fixture identity families. Reproduced eight missing
+input diagnostics; repair uses tracked .mjs discovery and existing import
+closure instead of a hard-coded input list, independently refactored.
+Guarded fixture-identity proof passed. Repair published af85de4c75d0,
+same observer; slice 2's unfinished work was preserved and restored
+by the CI repair stash receipt.
+
+### Slice 2 proof
+
+Eight real small-source cases in release-apply.test.mjs passed: selected
+annotated release installs both roots; direct installation from relative
+source records physical path, unrelated files kept; no numeric tag,
+unreachable source, disagreeing VERSION and changelog and missing
+dated changelog refuse without writes or owned temporary leftovers.
+Scratch invalid-highest fall-back fault failed three cases; skipped
+cleanup failed six cases with actual tmp.* leftovers. The initial
+cleanup fault passed because macOS mktemp ignored TMPDIR without a
+template; production now explicitly uses the private TMPDIR template
+(the unset fallback was also probed). Conditional-errexit previously
+lost the metadata failure under validation, so explicit propagation
+now preserves the intended invalid-highest refusal. Retired
+install-latest-release.sh and apply-temp-cleanup.sh after matching proof.
+
+Guarded focused suite (release-apply, release-selection, resolve-url,
+update-skip-verified, update-refuses-unverifiable, update-removes-dropped-files)
+and scoped typecheck passed. On resuming after CI repair the direct
+install.sh suite passed, retaining independent direct metadata refusal.
+Independent refactor found no changes needed; no further test launch.
+Detailed run records and fault assertions: checkout Git evidence
+s2-return.md, s2-tmpdir-portability.md. No overrun.

@@ -7,8 +7,14 @@ import { ReleaseListingBuilder } from "./releaseListingTestData.mjs";
 /** A complete hookless release and the request for its two native roots. */
 class InstallReleaseBuilder {
   current = false;
+  unrelated = false;
   withCurrentRoots() {
     this.current = true;
+    return this;
+  }
+
+  withUnrelatedClientFiles() {
+    this.unrelated = true;
     return this;
   }
 
@@ -29,6 +35,19 @@ class InstallReleaseBuilder {
       "dough-update/SKILL.md": "The published updater.\n",
     };
     mkdirSync(target);
+    if (this.unrelated) {
+      const clientFiles = {
+        ".agents/skills/unrelated/SKILL.md": "Keep this unrelated skill.\n",
+        ".claude/skills/other-skill/SKILL.md": "Keep this Claude sentinel.\n",
+        ".cursor/skills/other-cursor-skill/SKILL.md":
+          "Keep this Cursor sentinel.\n",
+        "keep this file.txt": "Keep this project file.\n",
+      };
+      for (const [path, bytes] of Object.entries(clientFiles)) {
+        mkdirSync(dirname(join(target, path)), { recursive: true });
+        writeFileSync(join(target, path), bytes);
+      }
+    }
     for (const [path, bytes] of Object.entries(files)) {
       mkdirSync(dirname(join(skills, path)), { recursive: true });
       writeFileSync(join(skills, path), bytes);
