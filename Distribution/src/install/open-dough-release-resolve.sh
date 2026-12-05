@@ -14,102 +14,30 @@ git_url() {
   fi
 }
 
-# Print "<version>\t<sha>" for each numeric release tag ref at url, in
-# ls-remote order. A peeled ref follows its tag, so the last sha listed for a
-# version is the tagged commit.
+# Read the source's tag refs, including the peeled refs of annotated tags.
 list_release_tags() {
   local url=$1
-  local listing sha ref version
-
+  local listing
   if ! listing=$(git ls-remote --tags -- "${url}" 2> /dev/null); then
     echo "Failed to fetch tags from ${url}" >&2
     return 1
   fi
-  while IFS=$'\t' read -r sha ref; do
-    [[ -n "${sha}" && -n "${ref}" ]] || continue
-    case "${ref}" in
-      refs/tags/v*) ;;
-      *) continue ;;
-    esac
-    version=${ref#refs/tags/v}
-    version=${version%'^{}'}
-    if is_release_version "${version}"; then
-      printf '%s\t%s\n' "${version}" "${sha}"
-    fi
-  done << EOF
-${listing}
-EOF
+  printf '%s\n' "${listing}"
 }
 
-upsert_tag_commit() {
-  local version=$1
-  local sha=$2
-  local filtered=''
-  local line
-
-  while IFS= read -r line || [[ -n "${line}" ]]; do
-    [[ -z "${line}" ]] && continue
-    case "${line}" in
-      "${version} "*)
-        continue
-        ;;
-    esac
-    filtered="${filtered}${line}"$'\n'
-  done << EOF
-${tag_commits}
-EOF
-  tag_commits="${filtered}${version} ${sha}"$'\n'
+# Print "<version>\t<sha>" once per numeric release, with its tagged commit.
+numeric_release_tags() {
+  local listing
+  listing=$(list_release_tags "$1") || return 1
+  printf '%s\n' "${listing}" | release_selection_run list
 }
 
 # Resolve the highest numeric tag and the highest version strictly below it.
 resolve_release_window() {
   local url=$1
   local listing
-  local sha version
-  local best='' best_sha='' previous=''
-  local relation
-  local line
-
-  tag_commits=''
   listing=$(list_release_tags "${url}") || return 1
-  while IFS=$'\t' read -r version sha; do
-    [[ -n "${version}" ]] || continue
-    upsert_tag_commit "${version}" "${sha}"
-  done << EOF
-${listing}
-EOF
-
-  while IFS= read -r line || [[ -n "${line}" ]]; do
-    [[ -z "${line}" ]] && continue
-    version="${line%% *}"
-    sha="${line#* }"
-    if [[ -z "${best}" ]]; then
-      best="${version}"
-      best_sha="${sha}"
-      continue
-    fi
-    relation=$(compare_versions "${best}" "${version}")
-    if [[ "${relation}" == older ]]; then
-      previous="${best}"
-      best="${version}"
-      best_sha="${sha}"
-    elif [[ "${relation}" == newer ]]; then
-      if [[ -z "${previous}" ]]; then
-        previous="${version}"
-      else
-        relation=$(compare_versions "${previous}" "${version}")
-        [[ "${relation}" != older ]] || previous="${version}"
-      fi
-    fi
-  done << EOF
-${tag_commits}
-EOF
-
-  if [[ -z "${best}" ]]; then
-    echo "No numeric release tags in ${url}" >&2
-    return 1
-  fi
-  printf 'v%s\t%s\t%s\t%s\n' "${best}" "${best_sha}" "${best}" "${previous}"
+  printf '%s\n' "${listing}" | release_selection_run select "${url}"
 }
 
 resolve_url() {
@@ -144,7 +72,7 @@ resolve_tagged_release() {
     echo "Malformed installed record: ${version}" >&2
     return 1
   fi
-  listing=$(list_release_tags "${url}") || return 1
+  listing=$(numeric_release_tags "${url}") || return 1
   found_sha=$(printf '%s\n' "${listing}" | awk -F'\t' -v version="${version}" '
     $1 == version { sha = $2 }
     END { print sha }

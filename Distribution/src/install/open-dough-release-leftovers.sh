@@ -10,14 +10,12 @@
 # version, once each.
 release_tags_up_to() {
   local url=$1 version=$2
-  local listing tag_version seen=$'\n'
+  local listing tag_version
 
-  listing=$(list_release_tags "${url}") || return 1
+  listing=$(numeric_release_tags "${url}") || return 1
   while IFS=$'\t' read -r tag_version _; do
     [[ -n "${tag_version}" ]] || continue
-    [[ ${seen} != *$'\n'"${tag_version}"$'\n'* ]] || continue
     [[ $(compare_versions "${tag_version}" "${version}") != newer ]] || continue
-    seen="${seen}${tag_version}"$'\n'
     printf 'v%s\n' "${tag_version}"
   done << EOF
 ${listing}

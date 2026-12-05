@@ -66,6 +66,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {FactBuilder<PublishedRevision>} aPublishedRevision
  * @property {StoryPreparationBuilder} aStoryPreparation
  * @property {typeof releaseMakeMe.aRelease} aRelease
+ * @property {typeof releaseMakeMe.aReleaseListing} aReleaseListing
  * @property {DoneRecordBuilder} aDoneRecord
  * @property {FileFollowUpBuilder} aFileFollowUp
  * @property {FollowUpBuilder} aFollowUp

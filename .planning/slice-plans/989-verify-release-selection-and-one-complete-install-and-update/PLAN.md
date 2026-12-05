@@ -109,7 +109,7 @@ the scratch spec was removed.
 ### 1. Select the release from a tag listing
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a tag listing, the checked selection returns the highest numeric
 release with its tagged commit (peeled for an annotated tag) and the previous
@@ -242,3 +242,74 @@ Slice-plan refinement was not needed: each slice owns one selection,
 refusal, pinning or journey outcome with its own proof and retirement. This
 review identified no remaining slice-specific concern; the order of landing
 against plans 986–988 is handled under Current decisions.
+
+## Execution
+
+Story Branch Mode, Rio-chan, publisher `dashboard-territory.local-open-dough`.
+Checkout `/Users/terryyin/git/open-dough/.worktrees/verify-release-selection-and-one-complete-instal`,
+branch `codex/verify-release-selection-and-one-complete-instal`, integration
+checkout `/Users/terryyin/git/open-dough`, target `origin/main`. Established
+start `8bb41b5e99a1f339c3234af87c0ffa39c99a005d`; Take accepted on trunk
+and story branch at `f032f71df22414fe2863fa46771f4af766878322`. Changed
+since readiness review, retained Ready; checkout locked install and authored
+lint succeeded. GitHub Actions `ci.yml` push observer on the story branch:
+coordinator `rio-989`, directory `/tmp/dough-ci-501/watch-oE2N1M`,
+PID 97311, session 8059, cell g132:8. Trunk Take CI unobserved.
+
+### Pre-change measurement
+
+At the Take revision, macOS, Node 24.21.0, Bash 5.3.20, AC power,
+load 10.98; four workers. The eight files passed in 48.04 s elapsed.
+Run: `OPEN_DOUGH_TEST_JOBS=4 caffeinate -s -i bash scripts/test.sh`
+with the eight paths below, with Bash 5 on PATH and runner times
+retained in the checkout's Git evidence directory (`baseline-times.tsv`).
+CI reference artifacts `test-times-1`, `test-times-2`, `test-times-3`
+from run 47464691067 downloaded and inspected successfully.
+
+| Original file | Shell scenarios (operation / distinct assertion group) | Local seconds | CI seconds |
+| --- | ---: | ---: | ---: |
+| install-latest-release.sh | 8 | 21.3 | 9.5 |
+| pin-and-inspect.sh | 5 | 36.8 | 10.2 |
+| pin-apply-refuses-checkout-drift.sh | 5 | 7.7 | 3.3 |
+| apply-temp-cleanup.sh | 2 | 7.5 | 2.2 |
+| compare-versions.sh | 9 | 6.3 | 1.7 |
+| install-all-tools.sh | 10 | 43.7 | 27.4 |
+| install-public-payload.sh | 1 | 3.5 | 2.7 |
+| install-omits-internal.sh | 3 | 4.7 | 3.1 |
+| Total | 43 | 131.5 | 60.1 |
+
+The source dependency is satisfied by plan 984; at the Take plans 986–988
+are still active, and the latter two workspaces contain unlanded code.
+The remaining install-all-tools scenarios at this base are the two fresh
+entry contexts, two repairs, one repeat no-op, four malformed/conflicting/
+unsafe settings refusals and one no-URL update; installer decision scenarios
+are already gone. Reconcile accepted siblings before retiring any further
+cases. No product path or behavior is removed by the test retirements.
+
+### Slice 1 proof
+
+The checked `open-dough-release-selection.mjs` owns numerical ordering
+(BigInt), numeric tag refs, preferred peeled commits and the selection
+result. Its CLI preserves tab-delimited shell output using the same rule
+for recorded-tag listing; Bash 3.2 remains supported. Direct tests
+`release-selection.test.mjs` (eight cases) and public
+`resolve-url.test.mjs` (one real tagged small-source case) passed.
+The small source is supplied through `makeMe.aRelease.with({payloadSource:
+makeMe.anInstallRelease.in(directory).please().release, ...})`, then the
+existing repository builder; full releases retain their default source.
+The two scratch faults (plain before peeled, string comparison) failed
+the corresponding direct cases; TS2353 and TS2322 rejected the wrong
+listing and the unknown outcome. Retired compare-versions.sh.
+
+Plan 988 integrated at a697cdc3c and source freshness exposed amended
+links. Absorbed the links, fast-forwarded to b118a9d82, replayed the
+owned slice patch without conflicts, and renewed proof. Both combined
+hook-registration Node files, selection tests, real resolve-url,
+install-latest-release.sh, update-skip-verified.sh,
+update-refuses-unverifiable.sh, update-removes-dropped-files.sh,
+repository-release.test.mjs and scoped typecheck passed. Independent
+refactor centralized peeled-tag selection and normalized the fixture
+source at completion; affected focused proof and whitespace passed
+again, hook proof unaffected. Full suite remains deferred to slice 4.
+Detailed pre-refactor observations and clock records are in the
+checkout Git evidence directory, s1-return.md. No overrun.

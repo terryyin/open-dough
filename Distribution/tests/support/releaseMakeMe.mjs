@@ -2,6 +2,7 @@
 import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ReleaseBuilder } from "./releaseTestData.mjs";
+import { ReleaseListingBuilder } from "./releaseListingTestData.mjs";
 
 /** A complete hookless release and the request for its two native roots. */
 class InstallReleaseBuilder {
@@ -75,6 +76,9 @@ class InstallReleaseBuilder {
 // Narrow entry for statically checked installer cases. The shared factory
 // exposes this same getter to its other Node callers.
 export const makeMe = {
+  get aReleaseListing() {
+    return new ReleaseListingBuilder();
+  },
   get aRelease() {
     return new ReleaseBuilder();
   },
