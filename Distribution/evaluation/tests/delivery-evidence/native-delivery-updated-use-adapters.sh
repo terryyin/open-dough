@@ -35,15 +35,17 @@ export PATH="${sentinel_bin}:${PATH}"
 # shellcheck disable=SC1091
 source "${source_dir}/Distribution/evaluation/tests/delivery-evidence/support/native-updated-use-adapter-assert.sh"
 
-for host in cursor claude; do
-  success=$(run_selected "${host}" 0)
-  assert_adapter_success "${host}" "${success}"
+# One truncated update stands for every host; native-stream-replay.sh replays
+# real truncated Claude Code streams.
+success=$(run_selected cursor 0)
+assert_adapter_success cursor "${success}"
+truncated=$(
+  NATIVE_AGENT_STREAM=truncated run_selected cursor 1
+)
+assert_adapter_truncated cursor "${truncated}" "${success}"
 
-  truncated=$(
-    NATIVE_AGENT_STREAM=truncated run_selected "${host}" 1
-  )
-  assert_adapter_truncated "${host}" "${truncated}" "${success}"
-done
+success=$(run_selected claude 0)
+assert_adapter_success claude "${success}"
 
 # Claude Code: a completed native update whose installed payload does not match
 # the fixture source must still retain result-path, record, observations,

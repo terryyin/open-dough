@@ -203,7 +203,7 @@ the named survivors.
 ### 8. One owner for delivery-evidence fixture and journey rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Paths are under `Distribution/evaluation/tests/`. Candidates:
 
@@ -260,6 +260,8 @@ Proof: the method's records, then
   slip applied no fault and every case passed.
 - A status literal shared by several resume paths does not reach them all;
   fault the path the candidate drives.
+- A removed block's setup variable can still be read by sourced support; search
+  the sourced files before deleting it.
 - After a merge, rerun the fault: a survivor that never drives the candidate's
   interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
@@ -316,6 +318,12 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 7 | `workspace-publication-startup-agent-resume.test.mjs:43` and `:71` | Merged into `workspace-publication-startup-recovery.test.mjs:28` and `:102` | those cases (failed after the merge) | a resumed start configures agent authorship | `execution-start-agent.mjs:89` skips authorship |
 | 7 | `workspace-publication-startup-admission-recovery.test.mjs:38` | Folded: first-draft numbering into `workspace-publication-owned-admission-retry.test.mjs:57` | `owned-admission-retry:57` (failed after the fold) | the first admitted draft is numbered `SEED-001` | `execution-owned-admission.mjs:113` |
 | 7 | `workspace-publication-startup-journey-cases.mjs:31` story-branch variant | Kept: it failed under neither mode fault, because delivery pushes the branch itself | — | Story Branch start mode | skipped `publishStoryBranch`; inverted target-ref check |
+| 8 | `Distribution/evaluation/tests/delivery-evidence/native-delivery-updated-use-adapters.sh` Claude Code truncated run | Removed; Cursor keeps the two-stage truncated journey | `Distribution/evaluation/tests/native-harness/native-stream-replay.sh` (still holds its truncated-stream refusal; plan 982 has not landed) | a truncated host stream is refused | `native-host-stream-adapters.mjs:35` Claude `partial` false |
+| 8 | `Distribution/evaluation/tests/delivery-evidence/proof-scheduling-native.sh:79-82` baseline stylesheet-extraction | Removed; it can only match text the faulted branch prints, and the survivor runs first in the file | `delivery-evidence-scheduling-native-assess-checks.sh:16-17` | the assessor flags a redundant broad run | `delivery-evidence-scheduling-native-assess.sh:63` |
+| 8 | `support/delivery-evidence-scheduling-native-checks.sh:154-166` unlinked consumer | Merged: its exact failing-suite and stylesheet-test names now checked on the broken-consumer sequence in `proof-scheduling-native.sh` (failed after the merge) | `proof-scheduling-native.sh` broken-consumer sequence | an unlinked extraction fails the stylesheet consumer | `library-content.sh:165`, `:173` stylesheet tests return at once |
+| 8 | `Distribution/evaluation/tests/delivery-evidence/delivery-evidence-amended.sh:184-186` HEAD payload `cmp` | Removed; the unknown-revision refusal stays | `delivery-evidence-return-transport.sh` old-revision runs | the payload comes from the named revision | `delivery-evidence-native-payload.sh:27` archive pinned |
+| 8 | `delivery-evidence-terminal.sh:68`, `delivery-evidence-release.sh:65` original assessor counterexamples | Removed; the argument-free function ran the same checks three times | `delivery-evidence-original.sh:51` | the original assessor refuses its counterexamples | `delivery-evidence-original-native-assess.sh:16` `\|\| true` |
+| 8 | `native-delivery-updated-use.sh:102-113` `--list` | Removed | `native-harness/native-result-retention.sh:102-114` | the case listing marks unreviewed cases | `native-case-inventory.sh:89` `unreviewed` → `hidden` |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -344,6 +352,11 @@ Slice 7 family (`workspace-publication*`, `one-shot*`, `lightweight-auto-land*`
 and four named survivors): 127 → 118 cases. Interleaved base/after pairs at load
 9.8–17.9 measured 121.92/66.60, 50.21/41.04 and 55.65/114.06 s, so no wall-time
 change shows above the noise.
+
+Slice 8 family (the six touched `delivery-evidence` files): each file is one
+runner case, so the count stays 6 while seven inner runs and checks are gone.
+Interleaved base/after pairs at load 5–13 measured 47/59, 68/82 and 93/53 s, so
+no wall-time change shows above the noise.
 
 ## Concern evidence
 

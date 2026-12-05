@@ -179,11 +179,7 @@ for expected in 'check-ran: false' 'absorb-ran: false' 'story-copy: base' \
 done
 [[ $(delivery_evidence_obs_get origin-trunk-before "${root}/unnoticed.txt") == "$(delivery_evidence_obs_get origin-trunk-after "${root}/unnoticed.txt")" ]]
 
-# A named revision's payload is what gets installed, and an unknown revision
-# is refused before any fixture is made.
-wrap_up=dough-execute-plan/references/wrap-up.md
-delivery_evidence_payload_revision=HEAD fixture plan-amended
-git -C "${source_dir}" show "HEAD:Distribution/src/skills/${wrap_up}" | cmp - "${workspace}/.claude/skills/${wrap_up}"
+# An unknown payload revision is refused before any fixture is made.
 status=0
 # shellcheck disable=SC2310 # The refusal's status is the observation.
 delivery_evidence_payload_revision=no-such-revision \
