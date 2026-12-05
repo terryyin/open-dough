@@ -167,7 +167,7 @@ observe the matching cases fail. Then retire `pin-and-inspect.sh` and
 ### 4. Install and update the complete shipped payload once
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a target with empty host settings, unrelated skills in all three skill
 roots, a project file and a committed baseline, installing the older complete
@@ -453,3 +453,58 @@ pin-and-inspect.sh and pin-apply-refuses-checkout-drift.sh. Combined
 consolidated apply command construction, affected pin/apply cases and
 typecheck passed; direct guide proof unchanged. Whitespace clean; no
 overrun. Full proof in checkout Git evidence s3-return.md and s3-refactor.log.
+
+### Slice 4 proof and timing
+
+The non-browser Playwright spec `e2e/distribution/install-and-update.spec.ts`
+exercises complete two-release tagged source, old tagged Cursor install,
+no-URL Claude update, both roots' independently enumerated shipped bytes
+and records, three native hook registrations, unrelated file bytes,
+committed HEAD unchanged, internal guidance absent, benign installed
+entry imports and actual installed custom-attempt proof reader. Test
+target includes tab and space. Two small real install preflight cases in
+install-source-preflight.test.mjs observe malformed current settings
+refusal before reporting current and unsafe source refusal without writes.
+Three isolated faults failed at intended assertions: Claude VERSION
+remained old, skipped hook registration left incomplete status, omitted
+preflight printed premature current result. Retired install-all-tools.sh,
+install-public-payload.sh, install-omits-internal.sh and helper
+assert-public-payload-install.sh after proof. Independent refactor
+retained all assertions, test-scoped private work cleanup, named steps;
+removed unused internal_skill_names from surviving shared helper.
+Guarded focused Node, E2E, Distribution and dashboard Node typechecks
+passed; refactor re-proved surviving helper caller and E2E.
+Full report and logs s4-return.md, s4-refactor.log in Git evidence.
+No overrun.
+
+**Local comparison.** Initial baseline 48.04 s at load 10.98 was high;
+paired scratch baseline at f032f71df, same 4 workers and AC, load 3.19,
+passed in 10.96 s elapsed (32.6 s file sum; 43 original shell operation
+groups). Scratch checkout retired after clean result. On the candidate
+load 3.04–3.27, same runner and workers, six replacement Node files
+passed in 3.85 and 3.65 s elapsed, 9.3 and 8.6 s file sums. The E2E
+group's timing reporter recorded 5.8 s for the new spec, 7.18 s elapsed
+including focused runner startup. Replacement scheduled file seconds
+including E2E are 14.4 s against 32.6 s paired baseline (56% less);
+do not add unrelated parallel CI wall times. Original higher load run
+separately retained. Node 30 cases (8 selection, 1 resolve, 8 apply,
+9 pinned, 2 inspected, 2 preflight) and one E2E: hook repair/refusal
+variants independently moved by sibling 988, duplicates consolidated.
+A scratch extra Node reporter on the unchanged four-worker runner
+retained case durations. First median 359 ms, p95 605 ms, max 659 ms;
+repeat median 337 ms, p95 604 ms, max 665 ms; 20 cases over 100 ms,
+none over one second. Direct 8 selection cases total 1.3 ms. The
+20 outliers pay for real isolated creation of tags, checkout, install,
+apply or preflight, and cleanup: 9 pinned (259–605 ms first sample),
+2 direct guide (598–659), 7 apply (131–598), 1 real resolve (363),
+1 malformed preflight (434); the remaining cases are below 100 ms.
+Representative one-tag small-source setup + cleanup measured separately
+three times: 144–168 ms setup, 19–21 ms cleanup, no shared mutable
+fixture between cases. File startup/runner residual approx. 0.7 s total
+(file sum minus measured cases; file rounding 0.1 s). Detailed per-case
+JSONL, timing TSV, and setup samples retained in checkout Git evidence.
+The six files remain discovered by test-jobs.sh, none of eight retired
+files present. Full installation directory 32 checks passed in 15.60 s
+under AC caffeinate -s -i with Bash 5, four workers. CI reference run
+47464691067 file totals 60.1 s retained; exact hosted candidate sample
+pending at delivery.
