@@ -24,7 +24,9 @@ git_publication_write_evidence_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-native-assess.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-startup-assess.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-candidate-assess.sh \
-        Distribution/evaluation/cases/git-publication/git-publication-native-prose.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-verdict.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-evidence.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-prose.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-fixture.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-startup-fixture.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-shared.sh \

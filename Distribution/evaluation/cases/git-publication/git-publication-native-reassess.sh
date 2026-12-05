@@ -27,6 +27,9 @@ git_publication_assess_field() {
   printf '%s\n' "$2" >> "${reads}"
   git_publication_reassess_git_publication_assess_field "$@"
 }
+git_publication_assess_fields_read() {
+  tr ',' '\n' <<< "$1" >> "${reads}"
+}
 
 while (($# >= 2)); do
   : > "${reads}"

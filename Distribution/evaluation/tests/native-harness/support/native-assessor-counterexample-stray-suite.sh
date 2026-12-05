@@ -60,7 +60,7 @@ allowed_shapes() {
     exit 1
   fi
   if [[ ${remote_accepted} == 'true' ]] \
-    && ! git_publication_assess_prose_accepts_local_only "${response}"; then
+    && [[ $(node git-publication-candidate-verdict.mjs obs.txt "${response}") != *"assessment-status: pass"* ]]; then
     git_publication_assess_status=inconclusive
   fi
   trunk_closure_assess scenario obs.txt \

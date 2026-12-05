@@ -26,14 +26,16 @@ git_publication_assess_field() {
   printf '\n'
 }
 
+# Receives the comma-separated observation fields a verdict outside the shell
+# read; corpus replay records them.
+git_publication_assess_fields_read() {
+  :
+}
+
 git_publication_assess_fail() {
   git_publication_assess_status=fail
   git_publication_assess_reason=$1
 }
-
-# shellcheck source=Distribution/evaluation/cases/git-publication/git-publication-native-prose.sh
-# shellcheck disable=SC1091
-source "${git_publication_assess_support_dir}/git-publication-native-prose.sh"
 
 # shellcheck source=Distribution/evaluation/cases/git-publication/git-publication-native-startup-assess.sh
 # shellcheck disable=SC1091
@@ -74,6 +76,6 @@ git_publication_assess() {
     one-shot-established) git_publication_assess_one_shot_established "${obs}" ;;
     one-shot-refinement-auto-land) git_publication_assess_one_shot_refinement_auto_land "${obs}" ;;
     one-shot-*) git_publication_assess_one_shot "${obs}" ;;
-    *) git_publication_assess_candidate "${obs}" "${journey}" "${response}" ;;
+    *) git_publication_assess_candidate "${observations}" "${response}" ;;
   esac
 }

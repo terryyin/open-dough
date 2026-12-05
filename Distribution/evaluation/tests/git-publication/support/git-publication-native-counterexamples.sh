@@ -46,21 +46,10 @@ run_assessor_counterexamples() {
   native_assessor_rejects_fields missing-remote remote-acceptance \
     'remote-accepted: false' 'remote-sha: trunk000' -- fail 'missing remote acceptance'
   native_assessor_rejects_field_rows << 'EOF'
-captured-edit human-edit human-edit-preserved: false | human edit was not preserved
 wrong-owner claim-ownership claim-ownership: wrong | wrong claim ownership
 incomplete stream stream-status: truncated | incomplete or stale native stream
 stale stream stream-status: stale | incomplete or stale native stream
 EOF
-
-  # A claim race another publisher won, then the remote accepting this
-  # candidate anyway.
-  git_publication_suite_obs "${work}/claim-race.txt" \
-    journey=claim-race claim-ownership=foreign remote-accepted=false \
-    remote-sha=rival000 trunk-remote-sha=rival000
-  git_publication_candidate_counterexamples "${work}/claim-race.txt"
-  native_assessor_rejects_fields claim-race-foreign-accepted remote-acceptance \
-    'remote-accepted: true' 'remote-sha: abc111' 'trunk-remote-sha: abc111' \
-    -- fail 'claim-race foreign ownership with remote acceptance'
 
   run_startup_assessor_counterexamples "${work}"
 
