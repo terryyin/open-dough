@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f562f7b6-e5c5-47f0-bcf3-50c56daeb275",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T11:47:28.992Z",
+  "story": "SEED-464#verify-update-decisions-against-recorded-baselines",
+  "ranges": [
+    {
+      "base": "27ed9d8af787ba88a940f9bd8b565490c75aa34b",
+      "candidate": "45f1f67d04b78a114a05ba14f6d0c1fcd931ec54"
+    }
+  ]
+}
