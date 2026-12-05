@@ -639,6 +639,22 @@ outside this story.
   case, the touched families run fewer cases in less local time than before in
   the same session, and hosted CI is green.
 
+<a id="publish-the-exact-candidate-from-a-moved-workspace"></a>
+
+### Publish the exact candidate from a moved workspace
+
+**Identity:** SEED-464#publish-the-exact-candidate-from-a-moved-workspace
+
+**Goal:** A Distribution maintainer gets a failing test when execution-increment
+publication pushes the workspace's `HEAD` instead of the exact accepted
+candidate. Today no maintained check publishes from a workspace whose `HEAD`
+differs from the candidate.
+
+**Scope:** add one case to
+`Distribution/tests/skills/dough-execute-plan/execution-increment-publication.test.mjs`
+([plan](../slice-plans/990-publish-the-exact-candidate-from-a-moved-workspace/PLAN.md)).
+Product behavior is unchanged.
+
 <a id="merge-distribution-tests-into-one-ci-job"></a>
 
 ### Run Distribution tests in one fast CI job
