@@ -1,5 +1,5 @@
-// A candidate whose integration moved a live agent profile into done/ is held
-// by every publisher, naming the profile and its home in agents/. Real
+// A candidate whose integration moved a live agent profile into done/ is held,
+// naming the profile and its home in agents/. Real
 // completion and manually committed merges against local bare remotes.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -26,38 +26,34 @@ import {
   trunkWithBacklogAt,
 } from "./publication-done-records-fixture.mjs";
 
-// Every publisher, and each backlog location, holds the candidate once; they
-// share one candidate check.
-for (const [publisher, file] of [
-  ["history", "delivery/custom.md"],
-  ["execution", ".planning/PRODUCT-BACKLOG.md"],
-  ["resume", "delivery/custom.md"],
-]) {
-  test(`${publisher} holds a candidate with a live profile under done/ beside ${file}`, async (t) => {
-    const fixture = await manualMerge(t, file, "Taken", {
-      description: trunkWithBacklogAt(file, {
-        backlog: { taken: [storyA, storyB] },
-        agentProfiles: [liveProfileOfC],
-      }),
-      active: false,
-      misplace: true,
-    });
-    const { profile, misplacedPath } = fixture;
-    const before = await captureCheckout(fixture.execution);
-
-    const result = await publish(publisher, fixture);
-
-    const { misplaced, error } = await assertHeld(
-      result,
-      "misplaced-agent-profile",
-      fixture,
-      before,
-    );
-    assert.deepEqual(misplaced, [{ path: misplacedPath, home: profile }]);
-    assert.ok(error.includes(misplacedPath), error);
-    assert.ok(error.includes(profile), error);
+// The execution publisher holds the candidate; the history and resume
+// publishers share its candidate check, which publication-completed-identity
+// drives through each of them.
+test("execution holds a candidate with a live profile under done/ beside .planning/PRODUCT-BACKLOG.md", async (t) => {
+  const file = ".planning/PRODUCT-BACKLOG.md";
+  const fixture = await manualMerge(t, file, "Taken", {
+    description: trunkWithBacklogAt(file, {
+      backlog: { taken: [storyA, storyB] },
+      agentProfiles: [liveProfileOfC],
+    }),
+    active: false,
+    misplace: true,
   });
-}
+  const { profile, misplacedPath } = fixture;
+  const before = await captureCheckout(fixture.execution);
+
+  const result = await publish("execution", fixture);
+
+  const { misplaced, error } = await assertHeld(
+    result,
+    "misplaced-agent-profile",
+    fixture,
+    before,
+  );
+  assert.deepEqual(misplaced, [{ path: misplacedPath, home: profile }]);
+  assert.ok(error.includes(misplacedPath), error);
+  assert.ok(error.includes(profile), error);
+});
 
 const home = ".planning/agents/joey-chan.json";
 const misplacedPath = ".planning/done/joey-chan.json";

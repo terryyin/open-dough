@@ -75,23 +75,6 @@ test("a stalled fetch ends within the bound with its process tree", async (t) =>
   await assertEnded(stall, call.pid);
 });
 
-test("a stalled push ends within the bound with its process tree", async (t) => {
-  const { execution, origin, stall, trunkSha, candidateSha } =
-    await stallFixture(t, standInStallBoundMs);
-  stall.stall({ service: "receive-pack" });
-
-  await assertTransportTimeout(
-    pushExactRef(execution, candidateSha, "origin", "refs/heads/main"),
-    "push",
-    standInStallBoundMs,
-  );
-
-  const [call] = stall.calls();
-  assert.equal(call.service, "receive-pack");
-  await assertEnded(stall, call.pid);
-  assert.equal(await lsRemoteSha(origin, "refs/heads/main"), trunkSha);
-});
-
 test("a push stalled before or after acceptance ends with its hook", async (t) => {
   const { execution, origin, stall, trunkSha, candidateSha } =
     await stallFixture(t, hookStallBoundMs);
@@ -132,26 +115,6 @@ test("an aborted fetch ends promptly with its process tree", async (t) => {
   const [call] = stall.calls();
   assert.equal(call.stalled, true);
   await assertEnded(stall, call.pid);
-});
-
-test("a slow but responsive transport answers within the bound", async (t) => {
-  const { execution, stall, candidateSha } = await stallFixture(t, 5_000);
-  stall.pass({ delayMs: 400 });
-
-  await git(execution, "fetch", "origin", "main");
-  await pushExactRef(execution, candidateSha, "origin", "refs/heads/main");
-  assert.equal(
-    await lsRemoteSha("origin", "refs/heads/main", execution),
-    candidateSha,
-  );
-  assert.deepEqual(
-    stall.calls().map((call) => [call.service, call.stalled]),
-    [
-      ["upload-pack", false],
-      ["receive-pack", false],
-      ["upload-pack", false],
-    ],
-  );
 });
 
 test("the bound is 120 seconds unless the setting names a positive integer", () => {

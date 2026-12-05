@@ -123,7 +123,7 @@ Proof: the method's records, then
 ### 4. One owner for publication rebase, resume and transport rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Candidates:
 
@@ -254,6 +254,8 @@ Proof: the method's records, then
   has the same with/without pair through a defaulting fixture parameter, so its
   "without" variant probably repeats the declared journey. It is outside this
   story's families; Story Wrap Up settles it as a follow-up.
+- A process-tree fault must also remove the SIGKILL fallback, which otherwise
+  ends the tree inside the timing window.
 - After a merge, rerun the fault: a survivor that never drives the candidate's
   interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
@@ -281,6 +283,14 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 3 | `ci-excluded-revision-journey-cases.mjs` "…answer for D from A's run" two variants | Merged into one test: the fixture's `declared = policy` default made the "without" variant declare the policy too, so both ran the same journey | the kept variant and `ci-excluded-revision-completion-cases.mjs:50` | a later green snapshot completes an excluded revision | `ci-mailbox-effective-coverage.mjs:65` inheritance only when not integrated |
 | 3 | `ci-excluded-revision-journey-cases.mjs` "a running source is followed to its failure without notifying its unregistered owner" | Kept: `completion-cases.mjs:163` stayed green; the plan's pending-to-failure fault failed no case | — | an unregistered source's failure notifies no one | `watch-ci-execution.mjs:146` every matching run actionable |
 | 3 | `ci-excluded-revision-completion-cases.mjs` "a replacement observer resumes the already completed D…" | Merged: the dead replacement check and `assertNoRunOrPushForD` into `:112` | `ci-excluded-revision-completion-cases.mjs:112` (failed again after the merge) | recovery of an already completed revision | `execution-completion-recovery.mjs:157` drops `registerPushedRevision` |
+| 4 | `publication.test.mjs:86` | Kept: `publication-racing-suffix.test.mjs:32` plants a human edit, so only `:86` shows a clean checkout behind the accepted SHA is deferred | — | a clean checkout behind the accepted SHA is deferred | `publication-git.mjs:184` skips the HEAD comparison |
+| 4 | `publication.test.mjs:152` and `:120` | Removed; `:120`'s unrelated-commit check observed the test's own exact-SHA push | `publication-racing-suffix.test.mjs:32` | checkout maintenance after an accepted rebase | `publication-git.mjs:187` returns `"already current"` |
+| 4 | `publication-resume.test.mjs:91` | Removed | `md-resume.test.mjs:51`, `publication-resume-story-branch.test.mjs:28` | an already published candidate resumes as published | `publication-resume.mjs:94` |
+| 4 | `publication-resume.test.mjs:33` | Removed; the file had no case left and is deleted | `md-resume-transport.test.mjs:46`, `publication-resume-story-branch.test.mjs:28` | resume classification follows the push count | `publication-resume.mjs:149` |
+| 4 | `publication-transport-bound.test.mjs:78` | Removed | `publication-transport-bound.test.mjs:95` | a bounded push ends its process tree | `publication-git-process.mjs:93`, `:97` skip the push's group signals and SIGKILL fallback |
+| 4 | `publication-transport-bound.test.mjs:137` | Removed | `md-transport.test.mjs:146` | the transport bound | `publication-git-process.mjs:73` bound ÷ 20 |
+| 4 | `publication-misplaced-agent-profile.test.mjs:36` history and resume variants | Removed; the execution variant stays | `publication-completed-identity.test.mjs:39` history and resume | a done record stops publication | `history-preserving-publish.mjs:104`, `publication-resume.mjs:111` skip `doneRecordsStop` |
+| 4 | `publication-completed-identity.test.mjs:65` execution and resume publishers | Merged into the history publisher, the only one given a `./`-relative backlog path (failed again after the merge) | the history publisher | backlog validation holds a completed identity | `publication-backlog-validation.mjs:69` holds every candidate |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
@@ -292,6 +302,10 @@ Slice 2 family (`ci-mailbox-*.test.mjs`, `ci-claude-lifecycle.test.mjs`): 98 →
 
 Slice 3 family (`ci-excluded-revision.test.mjs`): 33 → 31 cases. Interleaved
 base/after pairs at load 5.9–8.3: 49.69/44.36, 29.40/24.48 and 34.13/24.02 s.
+
+Slice 4 family (`publication*.test.mjs` and the `md-resume`, `md-resume-transport`
+and `md-transport` survivors): 54 → 44 cases; 18.13/17.46/16.96 s at load
+4.9–5.8 before, 14.51/13.39/13.37 s at load 4.7–5.5 after.
 
 ## Concern evidence
 

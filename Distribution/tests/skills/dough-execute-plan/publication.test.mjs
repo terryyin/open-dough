@@ -1,8 +1,7 @@
 // Git mechanics (not guidance-following): owned-workspace publication pushes
-// an exact candidate SHA. A pending human edit or unrelated commit on the
-// default checkout does not block that push and is not modified. Remote
-// acceptance and the checkout's maintenance result are separate. Racing
-// retry beyond one existing recovery attempt is not this file.
+// an exact candidate SHA. A pending human edit on the default checkout does
+// not block that push and is not modified. Remote acceptance and the
+// checkout's maintenance result are separate. Racing retry is not this file.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +15,6 @@ import {
   captureCheckout,
   fetchAndAssertOriginMain,
   git,
-  lsRemoteSha,
   maintenanceFromInspection,
   plantHumanEdit,
   pushCandidate,
@@ -107,74 +105,6 @@ test("rebasing an owned suffix onto an advanced remote publishes that SHA and le
   await git(execution, "fetch", "origin");
 
   await assertRemoteCandidate(origin, rewrittenSha);
-  const after = await captureCheckout(integration);
-  assertCheckoutUnchanged(before, after);
-  assert.equal(after.head, trunkSha);
-  assert.equal(maintenanceFromInspection(after, rewrittenSha), "deferred");
-  assert.equal(
-    (await git(origin, "show", `${rewrittenSha}:increment.txt`)).stdout,
-    "increment\n",
-  );
-});
-
-test("a pending human edit and an unrelated local commit do not block or change publication from a separate workspace", async (t) => {
-  const { origin, integration, execution, trunkSha, candidateSha, cleanup } =
-    await materializeRepository(trunkWithOneIncrement);
-  t.after(cleanup);
-
-  writeFileSync(join(integration, "unrelated.txt"), "unrelated local work\n");
-  await git(integration, "add", "unrelated.txt");
-  await git(integration, "commit", "-m", "unrelated local main commit");
-  const unrelatedSha = await revParse(integration, "main");
-  await plantHumanEdit(integration);
-  const before = await captureCheckout(integration);
-
-  await git(execution, "fetch", "origin");
-  assert.equal(await revParse(execution, "origin/main"), trunkSha);
-  await pushCandidate(execution, candidateSha);
-  await git(execution, "fetch", "origin");
-
-  await assertRemoteCandidate(origin, candidateSha);
-  assert.equal(
-    (await git(origin, "log", "--format=%P", "-1", candidateSha)).stdout.trim(),
-    trunkSha,
-  );
-  const after = await captureCheckout(integration);
-  assertCheckoutUnchanged(before, after);
-  assert.equal(after.head, unrelatedSha);
-  assert.equal(maintenanceFromInspection(after, candidateSha), "deferred");
-  assert.doesNotMatch(
-    (await git(origin, "ls-tree", "-r", "--name-only", candidateSha)).stdout,
-    /unrelated\.txt|human-/,
-  );
-});
-
-test("one rejected push is recovered by rebasing the owned branch only, leaving the default checkout's human edit in place", async (t) => {
-  const { origin, integration, execution, trunkSha, candidateSha, cleanup } =
-    await materializeRepository(trunkWithOneIncrement);
-  t.after(cleanup);
-
-  await plantHumanEdit(integration);
-  const before = await captureCheckout(integration);
-
-  const disjointSha = await advanceOriginFromAnotherWriter(origin);
-
-  await assert.rejects(
-    () => pushCandidate(execution, candidateSha),
-    /! \[rejected\]/,
-    "the stale candidate push must be rejected",
-  );
-  assert.equal(await lsRemoteSha(origin, "refs/heads/main"), disjointSha);
-
-  await git(execution, "fetch", "origin");
-  await git(execution, "rebase", "--onto", disjointSha, trunkSha, "exec/story");
-  const rewrittenSha = await revParse(execution, "exec/story");
-  assert.notEqual(rewrittenSha, candidateSha);
-  await pushCandidate(execution, rewrittenSha);
-  await git(execution, "fetch", "origin");
-
-  await assertRemoteCandidate(origin, rewrittenSha);
-  assert.equal(await revParse(execution, "exec/story"), rewrittenSha);
   const after = await captureCheckout(integration);
   assertCheckoutUnchanged(before, after);
   assert.equal(after.head, trunkSha);
