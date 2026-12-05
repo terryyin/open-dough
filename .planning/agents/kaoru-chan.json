@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Kaoru-chan",
+  "email": "kaoru-chan@example.org",
+  "identity": "SEED-464#verify-payload-changes-between-small-releases",
+  "mode": "story-branch",
+  "branch": "codex/verify-payload-changes-between-small-historical",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

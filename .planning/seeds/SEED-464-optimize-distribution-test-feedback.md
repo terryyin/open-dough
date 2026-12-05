@@ -224,27 +224,78 @@ Layout and inventory keep one owner, shell, until a story needs them typed.
 ### Verify update decisions against small recorded baselines
 
 **Identity:** SEED-464#verify-update-decisions-against-recorded-baselines
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-update-decisions-against-recorded-baselines","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The update decision extends the checked install operation under Distribution/src/install/, its scoped static check and its makeMe small-release builder, and hands its update and force outcomes to that operation's install.","rationale":"Those three pieces do not exist on trunk yet and plan 984 creates them. Building the update decision beside them in parallel would fork the operation's request model, the builder and the static check that both stories must share.","condition":"The checked install operation, its scoped static check and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/986-verify-update-decisions-against-small-recorded-baselines/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"008857ac3e88f711bacdd2ca0da8d490f3699033518d064fbfe923dabe10cd0c","plan":"3b28c061b90d04f0bc1d3161574daee3d23f189da580cbd18f8ff8ac53a6e63e"}}
 ```
 
-As a maintainer, I want fast feedback when an updater change could replace an
-edited installation, rewrite a current one or accept an unverifiable record.
+#### Goal
+
+As a maintainer, I want fast, specific feedback when an updater change could
+replace an edited installation, rewrite a current one or accept an
+unverifiable record. This story delivers it for the ordinary and forced
+update decision over both native roots, built on the checked install
+operation the previous story introduces.
+
+#### Scope
 
 - **Research.** `update-refuses-unverifiable.sh` (26.9 s, 12 refusals),
   `update-skip-verified.sh` (22.6 s), `update-force-restores-latest.sh`
   (16.4 s) and `install-preserves-open-dough-json.sh` (21.0 s) each rebuild
   full-payload tagged sources. Through the public `apply` command a three-file
-  tagged source updated in 0.76 s, skipped in 0.30 s and refused in 0.30 s.
-- **Implement.** Extend the [checked install operation](#verify-installation-at-the-payload-boundary)
-  outward to the update decision: a latest release and each recorded baseline
-  arrive as directories, and Git stays in the adapter. Cover records, the
-  update window, equal versions and force once at that owner.
-- **Acceptance.** Editing a managed file in the sibling root causes ordinary
-  update to refuse before either root changes. A verified equal release
-  preserves mtimes. A malformed or missing record refuses. Forced update
-  ignores the window and keeps client configuration. Apply the
-  [timing criteria](#family-timing).
+  tagged source with three releases updated in 0.79 s, skipped an equal
+  release in 0.31 s and refused an edited sibling root in 0.49 s (macOS,
+  load about 5, at `2c49ada77`).
+- **Checked decision.** `open-dough-release.sh apply` stays the public entry
+  with its options, messages and exit codes. The decisions in
+  `release_baseline_candidates`, `all_roots_verified_for_release` and the
+  equal-version and force branches of `apply_release` move into the
+  [checked install operation](#verify-installation-at-the-payload-boundary),
+  extended outward. The update decision reads each root's `SOURCE` and
+  `VERSION` against the latest release, its version and the previous numeric
+  release, and refuses or names the baselines it needs before any is
+  fetched. With each recorded baseline as a directory, it verifies every
+  root's managed bytes and returns current, update or a refusal. Force skips
+  records, the window and the baselines. The shell adapter keeps Git: source
+  and tag resolution, fetching each baseline, leftovers and the equal-version
+  host-hook finish.
+- **Retire with proof.** `update-force-restores-latest.sh`,
+  `install-preserves-open-dough-json.sh` and the record, window and
+  edited-root refusals of `update-refuses-unverifiable.sh` go once a
+  deliberate fault shows the surviving case catches the regression. The
+  intact no-op case of `update-skip-verified.sh` moves; its hook cases stay
+  for the [host hook story](#verify-host-hook-registration-at-its-owner).
+  The Git-dependent refusals (unavailable source or tag, a tag whose
+  `VERSION` disagrees, a single-release window and no fetch before an older
+  sibling refuses) keep a public-command check on a small tagged source.
+- **Limits.** Leftovers, historical release formats and the comparison's
+  new-path and collision rules belong to the
+  [payload-change story](#verify-payload-changes-between-small-releases).
+  Tag selection, pinning and the full-payload journeys belong to the
+  [release-selection story](#verify-release-selection-and-one-complete-update).
+  Apply the [timing criteria](#family-timing) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- A clean 0.1.1 installation in both roots, latest 0.1.2 → ordinary update →
+  both roots hold 0.1.2 and `SOURCE` is unchanged.
+- The same installation with one managed file edited in the Claude root →
+  ordinary update → refused as not matching recorded release 0.1.1, both
+  roots byte-identical.
+- Both roots already at 0.1.2 and verified → ordinary update → current, with
+  managed file mtimes unchanged.
+- A missing or malformed `SOURCE` or `VERSION`, a `SOURCE` differing between
+  roots, an installation newer than the source, or one older than the
+  previous release → ordinary update → refused with the existing message,
+  and no baseline requested.
+- An edited, incomplete, equal or newer installation, or one with no records
+  and a supplied source → forced update → both roots hold the latest release,
+  a `LOCAL.md` sidecar and `.planning/open-dough.json` keep their bytes.
+- A call with the wrong request shape, or a decision returning an unknown
+  outcome, fails the static check.
 
 <a id="verify-host-hook-registration-at-its-owner"></a>
 
@@ -252,24 +303,85 @@ edited installation, rewrite a current one or accept an unverifiable record.
 
 **Identity:** SEED-464#verify-host-hook-registration-at-its-owner
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/988-verify-host-hook-registration-at-its-owner/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d18078d3b6c4c667240771cd21d7b59b4231fdbefd29e44b72f1cc0a20506ca3","plan":"aed7fbb89086b0fa2655700b1bc72107aa6118596f24a89d6795406e7ee51d72"}}
 ```
 
-As a maintainer, I want fast feedback when a hook change could clobber a
-client's host settings or leave Open Dough hooks unregistered.
+#### Goal
 
-- **Research.** `install-ci-host-hooks.sh` (16.0 s), `install-retires-ci-background-hook.sh`
-  (2.6 s) and most of `install-all-tools.sh` (27.4 s) and `update-skip-verified.sh`
-  run a full install to reach classifications `open-dough-register-hooks*.mjs`
-  makes. No Node test imports those modules, and they hold about 90 type
-  diagnostics under the compiler.
-- **Implement.** Call the hook owner's preflight, status and apply directly on
-  small settings files, with checked inputs and results. Keep one case for
-  the installer's refuse-before-write ordering.
-- **Acceptance.** Malformed settings, an edited managed entry, a duplicate
-  and an unsafe settings path each refuse with nothing written. A missing
-  entry is restored and unrelated handlers stay. A retired entry is removed
-  only when unedited. Apply the [timing criteria](#family-timing).
+As a maintainer, I want fast, specific feedback when a change to host hook
+registration could clobber a client's host settings, adopt an entry the
+client edited, or leave Open Dough hooks unregistered. Prove each
+classification at the hook owner on small settings files instead of through
+complete installs and updates.
+
+#### Scope
+
+- **Research.** `install-ci-host-hooks.sh` (16.0 s),
+  `install-retires-ci-background-hook.sh` (2.6 s), the hook scenarios of
+  `install-all-tools.sh` (27.4 s in total) and the hook cases of
+  `update-skip-verified.sh` each run a complete install or update to reach a
+  classification `open-dough-register-hooks*.mjs` makes. No Node test imports
+  those modules. The compiler reports 91 diagnostics across the four modules
+  (at `69566995e`). Calling the hook command directly on an empty private
+  target took about 0.04 s per call (macOS, load about 4).
+- **Checked owner.** `open-dough-register-hooks.mjs` exports preflight of
+  destinations, preflight, status and apply as functions taking a target root
+  and a source root, returning a named outcome (complete, repair, written or
+  skipped per host, or a refusal with its code and message) instead of
+  exiting. Its command line, the shell wrappers in
+  `open-dough-register-hooks.sh`, their messages and exit codes stay. The four
+  modules join the scoped static check that the
+  [installer story](#verify-installation-at-the-payload-boundary) introduces,
+  with their diagnostics cleared; if that check has not landed, this story
+  adds it and later stories extend it. A wrong argument or result shape fails
+  the check.
+- **Cases at the owner.** Node cases call those functions on small settings
+  files in a private target, with the real shipped fragments as source.
+  Expectations come from fixture facts, not the merge code under test.
+- **Callers keep one ordering case each.** One `install.sh` case shows a hook
+  refusal stops the installer before any payload write. One
+  `open-dough-release.sh apply` case at an equal version shows a missing
+  entry restored without payload writes and a conflict refused with nothing
+  written, since the [update-decision story](#verify-update-decisions-against-recorded-baselines)
+  leaves those cases here.
+- **Retire with proof.** `install-ci-host-hooks.sh`,
+  `install-retires-ci-background-hook.sh`, the hook repair, malformed,
+  current-malformed, current-conflict and unsafe-settings scenarios of
+  `install-all-tools.sh` and the hook cases of `update-skip-verified.sh` go
+  once a deliberate fault shows the surviving case catches the regression.
+  Test helpers left without callers go with them.
+- **Limits.** What the hooks do when a host runs them, the fragments'
+  contents, the payload installer's own decisions and the update decision
+  stay with their owners. The full-payload journeys keep asserting managed
+  hooks until the [release-selection story](#verify-release-selection-and-one-complete-update)
+  retires them. No live-host acceptance. Apply the
+  [timing criteria](#family-timing) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- Empty target → status → repair; apply → Codex, Cursor and Claude settings
+  hold every managed entry; status → complete; apply again → nothing written,
+  settings mtimes unchanged.
+- Settings holding unrelated handlers and matcher siblings, or the managed
+  entries in compact JSON with reversed keys → apply → managed entries added
+  once, unrelated handlers kept; an exact manual registration is adopted.
+- One managed Cursor entry removed, or the Cursor file deleted → status →
+  repair; apply → restored, Claude settings bytes unchanged.
+- Malformed JSON, a non-object `hooks`, an edited managed timeout, a managed
+  command with local arguments after a space, tab or shell separator, a
+  duplicate managed entry, or a managed Claude handler under a narrower
+  matcher → preflight, status and apply refuse with the named code, and no
+  host's settings change, even where another host was mergeable.
+- A script that only shares the managed command as a name prefix → apply →
+  treated as unrelated and kept beside the managed entry.
+- A symlinked settings file, a dangling settings link or a dangling settings
+  parent → destination preflight refuses `unsafe-hooks-destination`, the
+  outside target unchanged.
+- The former Claude background wake Stop entry unchanged → apply → removed;
+  with an edited timeout → kept, no conflict.
+- Malformed Cursor settings beside a current payload → `install.sh` → refused
+  before any payload write, payload mtimes unchanged.
 
 <a id="verify-payload-changes-between-small-releases"></a>
 
@@ -277,49 +389,175 @@ client's host settings or leave Open Dough hooks unregistered.
 
 **Identity:** SEED-464#verify-payload-changes-between-small-releases
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"81ec824101d714d875863e3209020c2c8cded597958ff7d2f930cf5c993ee2c9","plan":"2795f55a6d4a1dc861c4cf4c090f183dcd96d422de1b21169f78b903f1e82a8a"}}
 ```
 
-As a maintainer, I want fast feedback when a payload reader change could miss
-a client edit, strand a dropped file or misread a historical release.
+#### Goal
 
-- **Research.** `compare-payload.sh` (26.5 s), the three payload-change update
-  files (42.3 s), `payload-declaration-links.sh` (7.6 s) and the three
-  self-installation files (36.0 s) build full-payload releases to vary a few
-  paths. Leftover removal reads release history from tags.
-- **Implement.** Give list-format, directory-format and unreadable releases
-  small real fixtures. Compare and inventory on directories. Use a minimal
-  real tagged repository for leftovers, where tag history changes the result.
-- **Acceptance.** An edited, missing or colliding path is a mismatch. A file
-  the new release drops is removed when unedited and refuses when edited. A
-  list-era installation updates to a directory release. The self-installation
-  check reports a record disagreement. Apply the [timing criteria](#family-timing).
+Maintainers get fast, discriminating feedback when an installation comparison
+or an update between different release payloads would miss a client edit,
+overwrite an unrelated file, strand a delivered file, or misread a historical
+release. Prove the same decisions on small real releases rather than repeatedly
+building and installing the complete current payload.
+
+#### Scope
+
+- Replace the expensive variations in `compare-payload.sh` (26.5 s),
+  `update-adds-new-payload-skill.sh`, `update-list-to-directory-release.sh`
+  and `update-removes-dropped-files.sh` (42.3 s together),
+  `payload-declaration-links.sh` (7.6 s), and the three
+  `self-installation-*.sh` files (36.0 s), from the
+  [reference CI run](#family-timing). Keep all their distinct observations.
+- Inventory and comparison use explicit small release directories, including
+  inline and grouped historical lists, the marked shipped directory, and
+  unreadable declarations. Read declarations as data. Directory membership,
+  not a stale manifest, determines delivery; reject invalid shipped entries.
+  Keep the real current-tree link/dependency check, but use small trees for
+  its negative examples. Expectations come from fixture facts, not the
+  inventory function being tested.
+- Grow checked production operations at the existing payload reader,
+  comparison and leftover owners, preserving their shell entry points and
+  diagnostics. Compare the candidate's delivered paths against the historical
+  release's delivery and bytes; an absent historical delivery does not give
+  permission to overwrite a local file. The existing high-level update
+  command keeps its responsibility for refusal before writes, replacement, and
+  certification. Use real local Git only where tag history or local tag
+  materialization determines the answer. Keep a small real public update
+  crossing the list-to-directory boundary and a small read-only self-check.
+- Leftover evidence comes from releases up to and including the incoming
+  release: a path once delivered but absent now can be removed if its bytes
+  match any delivering release's blob. Unreadable old declarations contribute
+  no delivery evidence; source-only and unrelated files are not leftovers.
+  Ordinary update refuses edited leftovers before either root changes;
+  explicit force removes known leftovers even when edited. Preserve
+  directories containing client files, prune emptied ones, and preserve
+  configuration and unrelated guidance.
+- The self-installation checker verifies both native roots' records against
+  their common local immutable tag, with no fetch or target writes, ignoring
+  source-only development. Keep the actual repository self-check as a CI job.
+- Reuse the small real release/checked-operation direction of the
+  [installer](#verify-installation-at-the-payload-boundary) and
+  [update-decision](#verify-update-decisions-against-recorded-baselines)
+  stories. No change to release selection, host hooks, update-window policy or
+  the sibling's complete-payload E2E; no new live-host acceptance. Apply
+  [ADR 0003](../../docs/adrs/0003-tagged-release-versioning-accepted.md),
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md)
+  and the [family timing criteria](#family-timing). Long local macOS runs
+  require an awake machine on AC power.
+
+#### Key examples
+
+- A list-era release contains but never declares a future managed file →
+  compare against the candidate → an absent installed file passes, a client
+  file at that path refuses even when its bytes match the historical source.
+  An edited or missing delivered file refuses, naming root and path.
+- An inline list and a composed list declare the same two files → inventory
+  → both return those paths. Missing or incomplete declarations refuse;
+  a marked directory delivers its nested files without a list. Invalid
+  entries and missing relative dependencies fail the corresponding checks.
+- An installation includes unchanged dropped files from both a list-era tag
+  and an older directory tag → ordinary update to the new directory release →
+  both roots gain the new files, lose leftovers and empty directories, retain
+  client files and configuration, and record the new version. A file that
+  no release delivered survives.
+- A dropped file in either root has client edits → ordinary update → refusal
+  naming the edited paths, both roots unchanged; explicit force → removal and
+  successful replacement. An invalid incoming shipped directory also refuses.
+- A local release tag matches both roots → self-installation check → passes
+  even with source-only changes. Disagreeing records, absent or malformed
+  records, absent tag, or mismatched delivered bytes → named failure, no
+  target writes. A wrong checked-operation argument or result shape fails
+  the static check.
 
 <a id="verify-release-selection-and-one-complete-update"></a>
 
 ### Verify release selection and one complete install and update
 
 **Identity:** SEED-464#verify-release-selection-and-one-complete-update
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-release-selection-and-one-complete-update","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The checked release selection joins the scoped static check over Distribution/src/install/, and the small tagged sources for the Git-dependent selection and pinning cases tag that story's makeMe small-release builder output.","rationale":"Neither the scoped static check nor the small-release builder exists on trunk yet and plan 984 creates both. Building them here in parallel would fork the check and the release model the installation family shares.","condition":"The scoped static check over Distribution/src/install/ and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"374d1ab67a2f6a0acf66c03a5f5fa25515845333cec0643690420b344541dcd4","plan":"81332fc685a2b4b12debea549d01bf078541adab1360163be92a289d0b870029"}}
 ```
 
-As a maintainer, I want one real journey proving the shipped payload installs
-and updates, and fast feedback on which release the updater selects.
+#### Goal
+
+As a maintainer, I want fast, specific feedback when an updater change could
+select the wrong release, fall back past an invalid one or run unpinned code,
+and one real journey proving the complete shipped payload installs and
+updates. This story closes the installation family: the full-payload shell
+journeys give way to its one Distribution E2E.
+
+#### Scope
 
 - **Research.** `install-latest-release.sh`, `pin-and-inspect.sh`,
   `pin-apply-refuses-checkout-drift.sh`, `apply-temp-cleanup.sh` and
-  `compare-versions.sh` sum to 26.9 s. `install-all-tools.sh`,
+  `compare-versions.sh` sum to 26.9 s; each builds the shared `latest` source,
+  whose `release-source.mjs` revisions ship the working tree's full payload.
+  `install-latest-release.sh` and `apply-temp-cleanup.sh` repeat the
+  fetch-failure and invalid-highest refusals. `install-all-tools.sh`,
   `install-public-payload.sh` and `install-omits-internal.sh` hold the
   remaining full-payload proof.
-- **Implement.** Exercise tag selection and pinning on a minimal real tagged
-  repository. Add the family's one E2E under `e2e/distribution/`.
-- **Acceptance.** The highest numeric tag wins over dates and branch heads,
-  and an invalid highest tag refuses without fallback. One E2E installs the
-  complete shipped payload and updates from a local tagged source through the
-  public command, verifying both layouts and the recorded version. Retire the
-  full-payload shell journeys after it catches a deliberate fault. Apply the
-  [timing criteria](#family-timing).
+- **Checked selection.** `open-dough-release.sh resolve-url` and `apply` stay
+  the public entries with their messages and exit codes. Choosing the release
+  from a source's tag listing becomes a statically checked production
+  operation: numeric ordering of versions, the highest release tag and its
+  tagged commit (the peeled commit for an annotated tag) and the previous
+  release, or a refusal. Version ordering keeps one owner. The shell adapter
+  keeps `git ls-remote`, fetching, checkout validation and pinning, and joins
+  the operation's static check from the
+  [installer story](#verify-installation-at-the-payload-boundary).
+- **Small tagged sources.** Git-dependent cases (the listing adapter, fetch,
+  invalid highest release, `apply --checkout` pinning and drift, the
+  inspected direct install and temporary-directory cleanup) run on a small
+  real tagged source built from that story's small-release builder, not the
+  full payload. Each distinct observation of the five files survives once.
+- **One E2E.** A Distribution journey under `e2e/distribution/` builds a
+  local tagged source of two releases carrying the complete shipped payload,
+  installs the older through `install.sh` and updates through
+  `open-dough-release.sh apply` from the recorded source. It verifies both
+  native layouts, the recorded version and source, host hook registrations,
+  absent internal guidance and kept unrelated files.
+- **Retire with proof.** `install-all-tools.sh`, `install-public-payload.sh`,
+  `install-omits-internal.sh` and the five files above go once a deliberate
+  fault shows the surviving case catches the regression. The malformed
+  settings beside a current payload ordering case that the
+  [host hook story](#verify-host-hook-registration-at-its-owner) leaves in
+  `install-all-tools.sh` moves to a small-release `install.sh` case. Test
+  helpers left without callers go with them.
+- **Limits.** The installer's per-root decisions, update decisions, payload
+  changes and hook classification stay with their stories. No change to the
+  selection rule, pinning or the public guide's install sequence; no
+  live-host acceptance. Apply the [timing criteria](#family-timing),
+  including the E2E's seconds, and
+  [ADR 0003](../../docs/adrs/0003-tagged-release-versioning-accepted.md) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- Tags v0.1.1 (June), v0.1.2 (September) and v0.1.10 (2020) under an untagged
+  head whose `VERSION` is higher → select → v0.1.10 at its tagged commit,
+  previous 0.1.2.
+- v0.08.0 and v0.9.0 → select → v0.9.0; a component beyond 64 bits orders
+  numerically.
+- Only `not-a-release` and `v1.2.3-rc.1` tags → apply → refused naming no
+  numeric release tags, target and temporary directory untouched.
+- The highest tag v0.1.10 holds `VERSION` 0.1.9 beside a valid v0.1.2 →
+  apply → refused as invalid without falling back, nothing written, no
+  temporary directory left. An unreachable source refuses the same way.
+- A clean pinned checkout of the latest tag → `apply --checkout` → installs
+  that release. A checkout at another commit, or with an untracked or edited
+  shipped file → ordinary or forced apply refuses before any write, and the
+  default-branch installer never runs.
+- A newer release tagged after inspection → the inspected direct install →
+  refused as a changed selection, target unchanged, checkout removed.
+- A target with host settings and unrelated skills, an older complete
+  release installed → no-URL `apply` → both roots hold the newer shipped
+  payload byte for byte with its `VERSION` and `SOURCE`, Codex, Cursor and
+  Claude registrations complete, internal skills absent, no commit made.
+- A call with the wrong listing shape, or a selection returning an unknown
+  outcome, fails the static check.
 
 <a id="verify-publication-from-observed-git-state"></a>
 
@@ -480,41 +718,51 @@ that [one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
 
 **Identity:** SEED-464#remove-redundant-distribution-checks
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/985-remove-redundant-distribution-checks/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"35f6ac20ca8aa2b40598096f3047dcb42dbd584edf5206ccfd68a00fb8f82f0f","plan":"9a2f1905079b4fdda815233cc485e6d738a1ffb996587357e93bfaf14f483f68"}}
 ```
 
 #### Goal
 
 Maintainers maintain fewer Distribution checks, each rule owned by one
-check, and get the Distribution verdict sooner. This cuts the summed file
-time toward the roughly 800 s that
-[one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
+check. Removing pure duplicates also trims Distribution file time a little,
+but most of the reduction toward the roughly 800 s that
+[one fast CI job](#merge-distribution-tests-into-one-ci-job) needs lies
+outside this story.
 
 #### Scope
 
 - Start with the largest family, `Distribution/tests/skills/dough-execute-plan`
-  (500–556 s of summed file time in main runs 47450037321 and 47464691067).
-  Continue into `delivery-evidence` while redundancy remains. Installation,
-  Git publication and native guidance comparisons have dedicated stories above.
+  (500–556 s of summed file time in main runs 47450037321 and 47464691067),
+  then `Distribution/evaluation/tests/delivery-evidence`. The
+  `execution-increment-managed-delivery*` files were already cut down and serve
+  only as surviving checks. Installation, Git publication and native guidance
+  comparisons have dedicated stories above.
 - Remove or merge checks whose behavior another retained check already
   proves. For each removal, name the surviving check that proves the same
-  rule. Removing redundancy keeps every protected behavior.
-- Measure the gain on the touched families with focused runs and on hosted
-  CI with summed `files[].durationMs` across comparable main runs. Five
-  successful main runs from 47450037321 to 47464691067 sum to 1,766–2,170 s
-  (median about 2,018 s) over 649–660 files.
-- This story leaves the CI job layout unchanged.
+  rule, and show it fails under a deliberate fault in that rule before the
+  duplicate goes. Removing redundancy keeps every protected behavior.
+- A read-only inventory on 2026-12-05 found about 30 redundant cases worth
+  roughly 75 s of summed file time. Comparable main runs vary by about 400 s
+  (1,766–2,170 s over 649–660 files), so hosted summed time cannot show the
+  gain. Measure each touched family before and after in the same local
+  session with the load recorded, and count removed cases and files. Hosted
+  CI only has to stay green.
+- This story leaves the CI job layout unchanged. Rewriting heavy setups as
+  unit tests is excluded; the one-job story still needs a further reduction
+  that a later story owns.
 
 #### Key examples
 
-- Two `dough-execute-plan` files start the same managed delivery and assert
-  the same publication outcome. One retained file owns that outcome, and the
-  other file keeps only the cases it alone proves or is removed.
-- A delivery-evidence check and an execution check repeat the same publication
-  assertion. Keep one proof of that outcome and the distinct rules in each family.
-- After the change lands, comparable main runs show lower summed Distribution
-  file time than the recorded baseline. The removal list names a surviving
-  check for every removed one.
+- Two `dough-execute-plan` files start the same reconciled delivery and assert
+  the same `needs-validation` outcome. The managed-delivery case stays as the
+  owner and the publication case goes, after the managed case fails under a
+  deliberate fault in that outcome.
+- A delivery-evidence journey repeats, for a second host, a truncated-stream
+  rule that host-generic checks already prove. One journey stays and the
+  removal names the surviving checks.
+- After the change, the removal list names a surviving check for every removed
+  case, the touched families run fewer cases in less local time than before in
+  the same session, and hosted CI is green.
 
 <a id="merge-distribution-tests-into-one-ci-job"></a>
 

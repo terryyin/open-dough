@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "fb2a65d2-9992-4f16-9d17-0461899887e1",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-05T12:37:03.114Z",
+  "story": "SEED-464#verify-host-hook-registration-at-its-owner",
+  "ranges": [
+    {
+      "base": "69566995e3c7041481742d080b1a09d457c33254",
+      "candidate": "d4b5591834ed52320f0d0fbd121ee995c6c47524"
+    }
+  ]
+}

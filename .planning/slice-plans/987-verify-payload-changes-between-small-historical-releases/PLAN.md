@@ -1,0 +1,388 @@
+# Verify payload changes between small historical releases
+
+**Identity:** SEED-464#verify-payload-changes-between-small-releases
+
+**Source:** [Verify payload changes between small historical releases](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-payload-changes-between-small-releases)
+
+## Goal and boundaries
+
+Give Distribution maintainers fast, discriminating feedback on reading old and
+current payloads, comparison with an installed baseline, identifying and
+removing dropped files from release history, updating between payload formats,
+and self-installation checking. Replace repeated complete-release setup,
+not coverage. The eight original files total about 112.4 s in the
+[reference CI run](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
+Keep the public shell commands and observable results, real filesystem
+operations, real Git where delivery depends on history, and the actual
+current-tree dependency and self-installation checks. Release selection,
+general update decision policy, host hooks and the full-payload E2E stay
+with their respective stories.
+
+## Current decisions
+
+- **One release inventory.** PFE traced `read_release_payload` and
+  `read_managed_files_declaration` to install, compare, history, release
+  fixtures and the dependency check. Extract checked reader operations at
+  that owner, not another test-only inventory. Preserve the shell functions
+  as thin adapters, including historical declaration composition and
+  data-only reading. Git tree evidence is related delivery data, not an
+  installed-file inventory. A marked directory uses its actual nested files;
+  a historical list uses that tag's declaration. Preserve the existing
+  invalid-entry refusals and diagnostics. Do not modify old release tags.
+- **One comparison.** `managed_payload_unchanged` in
+  `open-dough-release-version.sh` already selects current delivered paths,
+  then looks up historical delivery and matches bytes. Expose that decision
+  with explicit candidate release directory, historical release directory
+  and native skill root, returning match, mismatch with path, or an
+  unreadable release result. Reuse the byte matcher at
+  `open-dough-payload-bytes.mjs`; if its export from
+  [plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
+  is not yet present, expose it there without a competing implementation.
+  Keep the shell command's implicit candidate source and existing messages.
+- **History and removal.** `open-dough-release-leftovers.sh` owns both
+  gathering Git delivery evidence and consuming that evidence to classify
+  and remove files. Keep the real filtered Git fetch/tree/blob route; expose
+  checked operations for delivered path/blob facts, classification and
+  removal at their owner. Current-release paths never become leftovers.
+  Preserve the per-root refusal before install and cleanup after successful
+  install; force with unavailable history keeps its existing warning and
+  performs no speculative deletion. Do not introduce another release record.
+- **Fixtures and static check.** The existing MakeMe release/repository
+  model (`Distribution/tests/support/releaseTestData.mjs`,
+  `revision-release-files.mjs`, `repository-fixture.mjs`) currently copies
+  the full working-tree payload in every release. Extend its explicit small
+  payload facts and reuse any delivered small-release builder from plan 984.
+  Existing full-release consumers keep their present default. Generate
+  declarations and expected installed files from fixture facts, never
+  `read_release_payload` for the inventory under test; this addresses the
+  shared-expectation weakness recorded in
+  [ProjectFindings.md (DD-636)](../../../ProjectFindings.md#dd-636).
+  No new test support wrappers. Scope the no-emit Node contract check to
+  changed operations and test callers, extending the existing scoped
+  verification if either sibling has delivered it; do not import unrelated
+  hook modules into that check. Run it through the normal verification path.
+- **No blocking story dependency.** Plan 984 and the update-decision sibling
+  work on adjacent responsibilities. Inspect their landed operations at
+  execution start; reuse/extend the same owner where delivered, otherwise
+  extract only the reader, matcher and record contracts this story needs.
+  The observed small shell route already succeeds without either change;
+  shared code does not require waiting. Leave general update decisions to
+  their owner and reconcile shared edits through integration.
+- Keep system Bash 3.2 public adapters compatible; the Distribution test
+  runner uses Bash 5. Node is required by the current shipped hook-bearing
+  payload; use the same checked Node operation direction as the installer
+  story, not a second shell decision path. No real host integrations change.
+- Follow [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
+  (fast feedback, coherent owners),
+  [ADR 0003](../../../docs/adrs/0003-tagged-release-versioning-accepted.md)
+  (immutable tags and directory/historical declaration distinction),
+  [ADR 0004](../../../docs/adrs/0004-client-installation-and-update-accepted.md)
+  (whole payload, refusal, force and preservation), and
+  [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
+  (deterministic proof at the affected boundary).
+  Follow North Star
+  [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+  via production operations and data builders only, and
+  [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e):
+  the Distribution Node runner remains browser-free. Apply
+  [MakeMe selection](../../../.agents/skills/dough-makeme/SKILL.md) before
+  writing/changing tests per AGENTS.md; no browser tests here.
+- Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+  for each slice and repair. Format authored changes before lint/proof.
+  Retain only actual, affected proof.
+
+## Decisive premises
+
+Preparation at `ef929cb47` (2026-12-05, macOS, Node 24.21.0,
+load about 4.6). Scratch release directories were private and removed.
+The small observation used the **same** installer/release modules copied
+unchanged into the small source, so the comparator's implicit self-root
+inventory was small too; calling the full checkout's helper with only a
+small historical fixture would not exercise that condition.
+
+| Premise | Consuming observation and result |
+| --- | --- |
+| Real historical releases and roots need not have the full payload. | Python temporary directory with current install modules; a two-file inline list release (`dough-update/SKILL.md`, `legacy/SKILL.md`) tagged v0.1.1; current directory marker, changed core and new skill, tagged v0.1.2. `bash source/install.sh --target client --source file://source --platform codex` (at v0.1.1) installed both roots in 0.101 s. `bash source/Distribution/src/install/open-dough-release.sh compare-payload client/.agents/skills/dough-update old` accepted in 0.052 s. |
+| Actual Git history determines dropped-file behavior even for two tiny tags. | With the above source, `bash source/Distribution/src/install/open-dough-release.sh apply --target client --platform codex` refused with the edited Claude legacy path and old shared-root version (0.768 s). Restoring that legacy file's bytes then running the same command installed v0.1.2, named and removed the legacy path in both roots, and added the new skill (0.742 s). No Git stub. The original `update-removes-dropped-files.sh` covers older-than-baseline and mixed history variants in reference CI; slice 4 preserves these with explicit tag facts. |
+| A tiny local source can also own its self-check. | In that tagged source installed into itself via `bash source/install.sh --target source --source file://source --platform codex`, a copy of the unchanged `scripts/check-self-installation.sh` ran `bash source/scripts/check-self-installation.sh source` (0.171 s, pass). Changing Claude VERSION to 0.1.1 returned the disagreement with both paths/versions (0.037 s). The source's actual tag archive, not HEAD, supplied evidence. |
+| Focused existing shell proof is selectable. | `PATH=/opt/homebrew/bin:$PATH OPEN_DOUGH_TEST_DIR=Distribution/tests bash scripts/test-jobs.sh` with the eight exact original paths printed eight shell jobs. The execution must repeat discovery for replacement files and any moved selector before retiring old proof. |
+| Existing assertions establish the variants to preserve. | [Reference main run 47464691067](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing), and the eight shell files listed in the seed. Ran `PATH=/opt/homebrew/bin:$PATH caffeinate -s -i /opt/homebrew/bin/bash Distribution/tests/installation/payload-declaration-links.sh` at ef929cb47: exit 0, covering the grouped data comparison with system Bash and the full shipped links. The selection defect in DD-636 was discriminated by the directory-only reference in the public list-to-directory update; keep that independent fact visible even as the old case retires. |
+| Static check can enforce this module family. | Plan 984 decisive premises at `cec6936a3`: normal lint and dashboard check did not reject a wrong install-module argument; explicit no-emit checked-JS TypeScript did. Scope the check to the new imports and test callers and demonstrate wrong argument/result rejection in slice 1 and at later contracts; no claim those contracts already exist. |
+
+## Ordered slices
+
+### 1. Read historical lists as data on small releases
+
+Type: Behavior
+Status: planned
+
+Given explicit release facts with a few files, the production declaration
+reader gives the same paths for inline and composed historical lists, refuses
+unreadable/malformed or incomplete declarations, and never evaluates installer
+commands. Grow the existing release data builder only as needed to express
+small trees without copying the complete payload. Expose a checked production
+reader with a release/installer input and paths-or-failure result; keep the
+shell entry/dialect and diagnostic contract used by inventory and history.
+
+Proof: Node cases use the actual files and independent expected paths
+from the facts, retaining all malformed-composition cases in
+`payload-declaration-links.sh` and missing/malformed comparisons in
+`compare-payload.sh`. Show that dropping an appended path or accepting
+incomplete data fails the successor; restore before retiring the declaration
+variants. Prove bad argument and bad result shape are rejected by the scoped
+typecheck, then restore and rerun. Run the shell reader/link check with Bash 5, including its system Bash 3.2 historical-reader invocation.
+
+### 2. Read a directory release and check its dependencies
+
+Type: Behavior
+Status: planned
+
+Given a marked small release, inventory returns its complete shipped file set
+including nested references, not Proposed or test material. Invalid directory
+entries still fail with the offending path. Extend the same checked reader
+at the inventory owner; preserve the separate pinned-drift Git check.
+
+Proof: small real directory cases with independently enumerated expected paths;
+cover the existing invalid-entry cases at the reader and keep the public
+invalid incoming release assertion until slice 6. A scratch omission of a
+nested reference fails the inventory case. In the current link check keep
+one real whole shipped-tree link closure pass (it is a product invariant);
+make its missing-link, resolved-link, multiple-links-per-line and nonexecuted
+installer counterexamples operate on small explicit trees without a full
+copy. No new production link parser solely to test the test. Run
+`payload-declaration-links.sh`, `release-source-preflight.sh`,
+`install-public-payload.sh`, and `pin-apply-refuses-checkout-drift.sh`
+with the changed inventory.
+
+### 3. Compare delivered paths against historical bytes
+
+Type: Behavior
+Status: planned
+
+Given candidate and historical directories and an installed native skill root,
+the checked comparator accepts unchanged delivered bytes and an absent new
+path, refuses edited/missing files or a client file at a newly managed path
+(even if the historical tree contained it but withheld it). Unreadable
+historical inventory refuses. Report root/path and preserve the target; the
+public `compare-payload` shell and ordinary update baseline proof call the
+same comparison operation. Use the real byte matcher and no Git.
+
+Proof: Node cases replace `compare-payload.sh`'s two-root, directory/list,
+new/withheld and mismatch variants, counting their assertions. Preserve
+the public command smoke on a small candidate source (or retain one original
+CLI case until slice 6); explicit candidate input must not accidentally
+substitute the historical set. Scratch-ignore the withheld-path collision
+and the changed/missing byte comparison in turn and observe successor
+failures before retirement. Run the baseline consumers
+`update-refuses-unverifiable.sh`, `update-skip-verified.sh`,
+`update-adds-new-payload-skill.sh`, and self-installation baseline proof.
+
+### 4. Read delivered history from real small tags
+
+Type: Behavior
+Status: planned
+
+Given a small actual tagged repository containing an unreadable list-era tag,
+a directory-era tag, a grouped list-era tag, a later list tag and current
+directory tag, the existing history owner yields real path/blob delivery
+facts for the tags through the incoming version only, excluding undelivered
+tree entries and unreadable declarations. Keep the Git adapter's fetch and
+tree/blob path, and validate the resulting delivery input in the checked
+production boundary. Reuse the MakeMe repository materializer and explicit
+payload facts, not the current full payload. Preserve annotated/local tag
+handling and quiet filtered-fetch output.
+
+Proof: on real tags, observe the path and blob belonging to each delivering
+release, including a path dropped before the recorded baseline, and exclude
+one present only in old list source. Compare expected facts independently
+against the chosen fixture bytes and tag ids. A deliberately omitted
+directory-tag contribution fails the new proof. Keep
+`update-removes-dropped-files.sh` until slice 5; run it here to verify that
+history still feeds the actual apply command. This is the real-Git exception
+to the unit-time target, measured separately.
+
+### 5. Classify and remove dropped delivered files
+
+Type: Behavior
+Status: planned
+
+Given incoming delivered paths, history path/blob facts and installed native
+roots, the checked owner classifies existing delivered-but-dropped files by
+their actual Git blob matches. Unchanged leftovers are removed and reported
+after successful ordinary installation, edited ones refuse before any write
+to either root. Force removes known edited and unedited leftovers, not
+unrelated/source-only files; nonempty client directories remain and empty
+ones are pruned. Keep current history-unavailable handling. No new update
+window or hook decisions.
+
+Proof: small real filesystem and tag facts; cases cover both native roots,
+older stranded paths, edited and unchanged bytes, force, a directory with
+client data, and unchanged records on refusal. Break the classifier and the
+successful removal in separate scratch edits, observe corresponding failure,
+restore. Keep one real small `apply` case covering refusal, forced removal,
+and reporting order at the public command so a disconnected production
+operation fails; then retire the full `update-removes-dropped-files.sh`
+fixture variants. Independent observations include the whole target snapshot,
+not just version records. Run the existing update and installation failure
+proofs for the before/after ordering.
+
+### 6. Update across payload formats with the public command
+
+Type: Behavior
+Status: planned
+
+A list-era installation updates through `open-dough-release.sh apply` to a
+minimal local tagged directory release: new nested files arrive, known
+dropped files disappear, both records advance only on success, client
+configuration and unrelated/Proposed separation hold. A previously absent
+Claude root is populated; a client collision in it when present refuses both
+roots. Repeat at equal version without writes. An invalid directory release
+refuses. The test drives real source tags, that source's installer and the
+actual current update command copied unchanged into a small candidate
+source. No hook fragments or unrelated service setup.
+
+Proof: replace repeated full fixtures in
+`update-adds-new-payload-skill.sh` and `update-list-to-directory-release.sh`
+with small public-command variants. Independently assert the added nested
+file's bytes in both roots, prior/next SOURCE and VERSION, snapshots/mtimes
+on refusal and repeat, configuration and unrelated files. Scratch omission
+of nested inventory in the actual incoming installer must fail the command
+journey before retiring the predecessor (DD-636). Keep this thin actual
+command proof even if direct operations already pass; it does not take over
+the sibling's eventual whole-payload E2E. Verify small fixtures include real
+installer modules at their own tagged revisions.
+
+### 7. Check shared self-installation records
+
+Type: Behavior
+Status: planned
+
+Given native roots in a project, the self-check verifies record agreement and
+validity without target writes. Extract the checked self-check operation
+at `scripts/check-self-installation.sh`'s owner, reusing record-reading and
+root-layout concepts of the update-decision/installer siblings when
+delivered. Use real record files and a discriminated result giving the
+failing path/reason or common source/version; keep the script's public
+diagnostics. Local tag resolution and comparison stay in the script until
+slice 8.
+
+Proof: small two-root targets with missing root/record, malformed VERSION,
+SOURCE conflict, VERSION disagreement and trailing data with and without
+newline; snapshot contents and mtimes. Replace the record scenarios in
+`self-installation-source-records.sh` and
+`self-installation-version-records.sh` after scratch suppression of the
+disagreement check fails its successor; preserve the missing-tag scenario
+until slice 8. Run the real checker once on compatible small records to
+prove it consumes the operation.
+
+### 8. Verify the installed bytes against the recorded local tag
+
+Type: Behavior
+Status: planned
+
+Given agreed records and a minimal Git repository, the actual read-only
+checker uses the locally recorded immutable tag, not the current working
+tree or remote source; reports missing tag or a delivered-byte
+mismatch/candidate collision and keeps source-only development harmless.
+Use the comparison operation from slice 3. Make the shell checker thin over
+the shared checked operation, with real Git archive at the tag; no fetch.
+
+Proof: small real tagged repository where both roots match despite source
+changes; missing tag, drift in either root, candidate-path collision,
+unchanged target snapshots. At least one public checker case runs the real
+script rather than a test wrapper. Scratch selection of HEAD instead of the
+recorded tag fails the source-only example; scratch bypass of comparator
+fails drift. Retire remaining `self-installation-baseline.sh` and
+version/source record fixtures only once their observations are accounted
+for; remove the unused self-installation fixture helper, not the actual
+`scripts/check-self-installation.sh` CI job. Check runner discovery and
+full current-tree self-check. This closes the historical-payload family.
+
+## Verification and measurement
+
+Before changing code, time the eight original files selected below with the
+same worker count, runner, and comparable load to the replacement. The
+reference CI data is the file sum, not wall time. Count shell scenarios and
+record per-file elapsed. Apply the seed's
+[family timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing)
+including median, p95, max, >100 ms outliers and setup/cleanup/startup
+(including real Git where used). Aim for ordinary unit cases under one second
+and 100 ms typical; report the actual long Git/CLI cases and why necessary.
+Retain case counts, full family elapsed, and added/reused E2E seconds (no
+new E2E in this story). Compare comparable runs and hosted CI file totals;
+do not report a missing hosted sample as measured improvement.
+
+For long local macOS checks, inspect `pmset -g ps`, load and competing work;
+AGENTS.md requires awake machine on AC power under `caffeinate -s -i`.
+Baseline command (Bash 5 on PATH; choose and record the same runner slots
+for both samples):
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i bash scripts/test.sh \
+  Distribution/tests/installation/compare-payload.sh \
+  Distribution/tests/installation/payload-declaration-links.sh \
+  Distribution/tests/installation/update-adds-new-payload-skill.sh \
+  Distribution/tests/installation/update-list-to-directory-release.sh \
+  Distribution/tests/installation/update-removes-dropped-files.sh \
+  Distribution/tests/installation/self-installation-baseline.sh \
+  Distribution/tests/installation/self-installation-source-records.sh \
+  Distribution/tests/installation/self-installation-version-records.sh
+```
+
+At each slice use `npm run --silent lint -- --authored && bash scripts/test.sh`
+with the new and affected existing checks named above (carry literal composed
+commands in delegation/returns), and the scoped typecheck. For replacement
+tests record the actual file names and selector results; retain a table of
+each retired variant, regression it catches, successor location and scratch
+failure result. Run the installation directory and current-source consumers
+after changing the common reader/comparator; this broad gate is justified by
+every actual install and the shared release fixture model consuming them:
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i bash scripts/test.sh \
+  Distribution/tests/installation \
+  Distribution/tests/support/product-backlog-native-checks.sh \
+  Distribution/tests/support/test-entry-rules-standalone.test.mjs \
+  Distribution/tests/test-runner/test-runner-split.sh \
+  Distribution/tests/test-runner/test-runner-bash.sh
+```
+
+Also run affected release-fixture consumers (search `releaseFiles`,
+`declaredPayload`, `release-source.mjs`, `makeMe.aRelease` and any changed
+result/selector). Confirm `OPEN_DOUGH_TEST_DIR=Distribution/tests bash
+scripts/test-jobs.sh` lists each new Node/shell file and the still-owned
+`scripts/check-self-installation.sh` job; update selectors and the tests README
+if a file moves. Observe both the normal typecheck path and CLI imports from
+a real tagged archive, including system Bash 3.2 adapters. Recheck additional
+consumers of any effects introduced in execution per the
+[executable proof rule](../../../.agents/skills/dough-story-refinement/references/executable-proof.md).
+Hosted checks after publication retain their existing ownership.
+
+## Proof map
+
+| Promise | Owning slices / observation |
+| --- | --- |
+| Inline/composed inventories, unreadable data refusal, no installer evaluation | 1, independent expected paths, public adapter |
+| Directory membership, rejected entries and complete current shipped link closure | 2, small inventory and link negatives, real current tree |
+| Mismatch for edited/missing/new collision, no writes | 3, checked comparator and command smoke; 6 public sibling-root refusal |
+| History reflects list and directory tags including older stranded paths, not source-only contents | 4 real tag evidence, 5 public consumption |
+| Removal, refusal before either root writes, force and client preservation | 5, classification plus real apply |
+| Old-to-new full small payload, nested files, absent sibling, equal skip, invalid incoming refusal | 6 public command |
+| Self-check record disagreements and malformed/missing records, local-tag and source-only distinction | 7–8 operations and actual checker |
+| Contract check rejects wrong input/result, public adapters consume it | 1 and each changed operation |
+| Retired variants discriminate the same regressions; comparable timing | Each owning slice, verification and measurement |
+
+## Concern evidence
+
+Slice-plan refinement was not needed: the eight slices separate inventory
+formats, comparison, Git delivery evidence, removal, cross-format command
+wiring, shared records and local-tag verification. The shared model is
+delivered paths and historical byte evidence; no separate rules for each
+fixture. Git acquisition is separated from classification because only the
+former needs tag fetches, and record validation from archive comparison
+because record failure must precede tag work. The public-command variants
+remain small and distinct from the future complete-payload E2E. No remaining
+slice-specific concern identified; execute in the recorded order and apply
+the 15-active-minute sizing/escalation rule if extraction or retirement
+exceeds that bound. Reinspect sibling changes at start, without treating
+their completion as a prerequisite.

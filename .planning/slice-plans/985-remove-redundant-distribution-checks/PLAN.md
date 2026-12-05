@@ -1,0 +1,253 @@
+# Remove redundant Distribution checks
+
+**Identity:** SEED-464#remove-redundant-distribution-checks
+
+**Source:** [Remove redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks)
+
+## Goal and scope
+
+Remove or merge `dough-execute-plan` and `delivery-evidence` checks whose rule
+another retained check already proves, so each rule has one owning check. Each
+slice owns one subfamily's candidates from the inventory below. It removes a
+candidate only after the named surviving check fails under a deliberate fault in
+that rule. A candidate whose survivor stays green is kept, and the slice records
+why. Moving an assertion that only the candidate makes into its survivor is a
+merge, not a loss.
+
+Excluded: the `execution-increment-managed-delivery*` files, which plan 978
+already reduced and which serve here only as survivors; rewriting heavy setups as
+unit tests; the installation, Git publication, native guidance and baseline-reuse
+families that sibling SEED-464 stories own; and CI job layout. No product code
+changes.
+
+Acceptance, as the seed records it: a removal list naming a surviving check for
+every removed case; fewer cases and lower local wall time for each touched family
+in the same session; hosted CI green. Hosted summed file time is not a measure:
+comparable main runs span 1,766–2,170 s, and the whole inventory is worth about
+75 s.
+
+Gates: apply the
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+to every failure. Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md)
+when a merge edits a Node test (`.planning/open-dough.json` selects it for
+`tests/skills/*/*.test.mjs`). Every focused proof command starts with
+`npm run --silent lint -- --authored &&` (AGENTS.md). Run `npm run --silent format`
+before each commit. Run Playwright-free Node and shell checks through
+`bash scripts/test.sh` with Homebrew Bash 5 on `PATH`. No full local suite is
+required because no shared path changes; hosted CI runs the rest.
+
+## Method for every slice
+
+1. Before any edit, run the slice's family file list three times through
+   `bash scripts/test.sh <files>` and record each wall time, case count from the
+   runner summary, and `uptime` load.
+2. For each candidate, apply one scratch fault to the production rule it names
+   (for example a changed status literal). Run the candidate file and its
+   survivor's file. Record which cases fail, then revert the scratch fault and
+   confirm `git status` shows only intended test edits.
+3. Remove the candidate or merge its unique assertions into the survivor when
+   the survivor failed. Otherwise keep the candidate and record the survivor that
+   stayed green.
+4. Delete fixtures and `*-cases.mjs` exports that no longer have a caller.
+   Search the removed titles and file stems in `scripts/`, `.github/workflows/`
+   and `Distribution/tests` selectors, and run any selector found.
+5. Repeat step 1 after the edits in the same session. Add the slice's rows to
+   the removal list under Learnings: removed or merged case, survivor, rule,
+   fault used, and case count and wall time before and after.
+
+The candidates' line numbers refer to `9a9cee0b5`. Paths are under
+`Distribution/tests/skills/dough-execute-plan/` unless named otherwise.
+`md-` means `execution-increment-managed-delivery-`.
+
+## Decisive premises
+
+| Premise | Consuming operation and observation | Result |
+| --- | --- | --- |
+| A scratch fault in a shared rule separates the survivor from the candidate. | 2026-12-05, this workspace at `9a9cee0b5`, Node 24.21.0, load 4.1. Changed `needsValidation`'s status literal in `Distribution/src/skills/dough-execute-plan/scripts/applicable-candidate-proof.mjs:51`, then ran `node --test --test-reporter=tap` on `md-reconciliation.test.mjs` and `execution-increment-publication-reconciliation.test.mjs`. Reverted. | Under the fault, `md-reconciliation` cases 1–2 and the candidate (`execution-increment-publication-reconciliation.test.mjs:46`) failed. All 6 passed after the revert, and `git status` was clean. The slice 5 removal of `:46` is settled. The method reaches each candidate's own decision in its slice. |
+| The candidates are duplicates. | A read-only inventory on 2026-12-05 at `9a9cee0b5` read each candidate, its survivor, and the production path both reach. | Presence only. Step 2 of the method settles each candidate before its removal. A green survivor keeps the case, so no slice's approach or size depends on a single candidate. |
+| Hosted summed time cannot show the gain. | Main runs 47450037321–47464691067 summed 1,766–2,170 s; the inventory totals about 75 s. | Local, same-session family timing replaces the hosted comparison (seed decision, 2026-12-05). |
+| Plan 982 restructures the umbrella `git-publication-native.sh` that `delivery-evidence-return-transport.sh` runs through. | Read `.planning/slice-plans/982-verify-publication-from-observed-git-state/PLAN.md` on `origin/main` at `21c91487b`. | Slice 8 excludes the return-transport candidates. Slice 8 also rechecks that `native-stream-replay.sh` still holds its truncated-stream case after 982. |
+
+## Ordered slices
+
+### 1. One owner for mailbox completion and await rules
+
+Type: Structure
+Status: planned
+
+Test-suite weakness: completion and await rules proven twice over real observer
+workers. Candidates:
+
+- `ci-mailbox-complete-success-cases.mjs:49`: merge its `effectiveEvidence` assertions into `:24`.
+- `ci-mailbox-complete-unresolved-cases.mjs:107`: survivors `ci-mailbox-await-exact-cases.mjs:23` and `complete-success-cases.mjs:24` (await is read-only; complete owns shutdown).
+- `ci-mailbox-complete-retain-cases.mjs:50`: merge into `:107` (failure retains the observer and acknowledges no events).
+- `ci-mailbox-complete-retain-cases.mjs:154`: survivor `ci-mailbox-completion-budget.test.mjs:25` SIGTERM; move its result, delivery and events assertions.
+- `ci-mailbox-await-exception-cases.mjs:63`, the wait-cancellation subtest: survivor `completion-budget:25` SIGINT and SIGTERM.
+- `ci-mailbox-pending-completion.test.mjs:24`, the `running` and `retrying` variants: survivors are its `queued` variant and `ci-queue-coverage.test.mjs:23`.
+- `ci-mailbox-completion-budget.test.mjs:96`, keep one of `withdrawn`, `unsupported` and `foreign`: survivor `ci-queue-coverage.test.mjs:127`.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-mailbox-*.test.mjs Distribution/tests/skills/dough-execute-plan/ci-queue-coverage.test.mjs`.
+
+### 2. One owner for mailbox launch, loss and location rules
+
+Type: Structure
+Status: planned
+
+Candidates:
+
+- `ci-mailbox-launch.test.mjs:121` `cursor: failure`: survivor `launch:77`.
+- `ci-mailbox-launch.test.mjs:121` `claude: failure`: survivors `launch:77` and `ci-claude-lifecycle.test.mjs:21`.
+- `ci-mailbox-launch.test.mjs:121`, one of the two `success` variants: survivor is the other.
+- `ci-mailbox-worker-loss.test.mjs:178`: merge into `launch:141` (a normal stop is ended, not lost).
+- `ci-mailbox-removed-worktree.test.mjs:97`: survivor `:105` with its stop at `:117` (the recorded identity wins over the path).
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-mailbox-*.test.mjs Distribution/tests/skills/dough-execute-plan/ci-claude-lifecycle.test.mjs`.
+
+### 3. One owner for excluded-revision inheritance journeys
+
+Type: Structure
+Status: planned
+
+Each journey case builds origin and execution checkouts, four publishes and a
+detached observer (1.5–3.6 s). Candidates:
+
+- `ci-excluded-revision-journey-cases.mjs:28`, the variant with integrated-state completion declared: survivors are `ci-excluded-revision-completion-cases.mjs:50` and the variant without it.
+- `ci-excluded-revision-journey-cases.mjs:79`: survivors `completion-cases.mjs:163`, `:184` and `:112`. Fault: emit only on a pending-to-failure transition. Keep the case if `:163` stays green.
+- `ci-excluded-revision-completion-cases.mjs:95`: survivor `:112` after moving `assertNoRunOrPushForD` into it. The fault must break recovery of an already completed revision; keep the case if `:112` stays green.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs`.
+
+### 4. One owner for publication rebase, resume and transport rules
+
+Type: Structure
+Status: planned
+
+Candidates:
+
+- `publication.test.mjs:86` and `:152`, which run `git rebase` in the test instead of in production: survivor `publication-racing-suffix.test.mjs:32`.
+- `publication.test.mjs:120`: survivors `racing-suffix:32` and `publication-checkout-maintenance.test.mjs:53`.
+- `publication-resume.test.mjs:91`: survivors `md-resume.test.mjs:51` and `publication-resume-story-branch.test.mjs:28`.
+- `publication-resume.test.mjs:33`: survivors `publication-resume-story-branch.test.mjs:98` and `md-resume-transport.test.mjs:46` and `:86`.
+- `publication-transport-bound.test.mjs:78`: survivor `:95`. Fault: leave the push's process tree running.
+- `publication-transport-bound.test.mjs:137`: survivor `md-transport.test.mjs:146`.
+- `publication-misplaced-agent-profile.test.mjs:36`, its history and resume cases: survivor `publication-completed-identity.test.mjs:39`.
+- `publication-completed-identity.test.mjs:65`, keep one of its three publishers: survivor is the kept one.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh` over the
+`publication*` test files and the named `md-*` survivors.
+
+### 5. One owner for increment publication and fresh recovery rules
+
+Type: Structure
+Status: planned
+
+Candidates:
+
+- `execution-increment-fresh-recovery.test.mjs:79`: survivors `md-transport-push.test.mjs:55`, `md-resume.test.mjs:51` and `fresh-recovery:23`.
+- `execution-increment-fresh-publication.test.mjs:60`: survivors `:48` and `execution-increment-fresh-commit.test.mjs:50` and `:87`.
+- `execution-increment-fresh-commit.test.mjs:50`: merge its index assertion into `:87`.
+- `execution-increment-publication.test.mjs:44`: survivors `md.test.mjs:77` and `publication-resume-story-branch.test.mjs:98`.
+- `execution-increment-publication.test.mjs:74`: survivors `md-transport-push.test.mjs:55` and `md-transport.test.mjs:165`.
+- `execution-increment-publication.test.mjs:186`, both cases: survivor `md-gaps.test.mjs:147`.
+- `execution-increment-publication-reconciliation.test.mjs:46`: survivor `md-reconciliation.test.mjs:25`. Already settled under Decisive premises.
+- `execution-increment-publication-reconciliation.test.mjs:81`: survivors `md-resume.test.mjs:51`, `md-reconciliation:68` and `execution-increment-fresh-candidate.test.mjs:76`.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh` over the
+`execution-increment-publication*` and `execution-increment-fresh*` test files
+and the named `md-*` survivors.
+
+### 6. One owner for GitHub request sharing rules
+
+Type: Structure
+Status: planned
+
+Candidates:
+
+- `github-request-owner-replacement.test.mjs:118`: survivors `github-request-kept-admissions.test.mjs:85`, `owner-replacement:89` and `github-request-owner.test.mjs:159`.
+- `github-request-login.test.mjs:42`: survivors `login:18`, `owner:122` and `login:120`.
+- `github-request-login.test.mjs:68`: survivors `login:18` and `owner:72`.
+- `github-requests.test.mjs:155`: survivor `owner:122`.
+- `github-request-login.test.mjs:151`: survivors `github-request-core-cooldown.test.mjs:144` and `kept-admissions:59`.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/github-request*.test.mjs`.
+
+### 7. One owner for workspace start, one-shot and auto-land recovery rules
+
+Type: Structure
+Status: planned
+
+Candidates:
+
+- `one-shot-queued-races.test.mjs:116`: survivor `md-reconciliation-stops.test.mjs:168`.
+- `lightweight-auto-land.test.mjs:109`: survivors `md-resume.test.mjs:51` and `execution-increment-fresh-recovery.test.mjs:79`. If slice 5 removed `fresh-recovery:79`, use `md-resume:51` alone.
+- `workspace-publication-startup-admission-recovery.test.mjs:133`: survivors `workspace-publication-admission-owned-draft.test.mjs:105`, `workspace-publication-startup-recovery.test.mjs:102`, `workspace-publication-startup-agent-resume.test.mjs:71` and `workspace-publication-admission-sections.test.mjs:58`.
+- `one-shot-escalation-queued.test.mjs:92`: survivors `workspace-publication-startup-readiness-cases.mjs:24` and `execution-source-eligibility.test.mjs:204`.
+- `one-shot-escalation-recovery.test.mjs:96`: survivors `:67` and `workspace-publication-startup-recovery.test.mjs:102`.
+- Merge `workspace-publication-startup-admission-recovery.test.mjs:175` and `workspace-publication-startup-agent-race.test.mjs:125` into one race against a rival that publishes both a sibling section and a profile with the same agent name.
+- Merge `workspace-publication-startup-agent-resume.test.mjs:43` into `workspace-publication-startup-recovery.test.mjs:28`.
+- Merge `workspace-publication-startup-agent-resume.test.mjs:71` into `workspace-publication-startup-recovery.test.mjs:102`.
+- Fold the first-draft numbering assertion of `workspace-publication-startup-admission-recovery.test.mjs:38` into `workspace-publication-owned-admission-retry.test.mjs:57`.
+- Drop the `story-branch` variant of `workspace-publication-startup-journey-cases.mjs:31`: survivors are the trunk variant, `workspace-publication-startup-agent.test.mjs:119` and `publication-resume-story-branch.test.mjs`. Keep it if a mode fault leaves those green.
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh` over the
+`workspace-publication*`, `one-shot*` and `lightweight-auto-land*` test files and
+the named survivors.
+
+### 8. One owner for delivery-evidence fixture and journey rules
+
+Type: Structure
+Status: planned
+
+Paths are under `Distribution/evaluation/tests/`. Candidates:
+
+- `delivery-evidence/native-delivery-updated-use-adapters.sh:42-45`, the truncated runs for Cursor and Claude Code. Keep one host's run as the two-stage journey with a truncated update. Survivors are `native-harness/native-stream-replay.sh`, `native-harness/native-stream-completeness.sh:104-111` and `delivery-evidence/native-delivery-updated-use.sh:116-138`.
+- `delivery-evidence/proof-scheduling-native.sh:79-82`: survivors `delivery-evidence-scheduling-native-assess-checks.sh:16-17` and `proof-scheduling-native.sh:111-114`.
+- `delivery-evidence-scheduling-native-checks.sh:154-166`: survivor `assess-checks.sh:31-32`. Move its exact failure-name assertion if nothing else holds it.
+- `delivery-evidence/delivery-evidence-amended.sh:184-186`, the HEAD payload `cmp`: survivor is the old-revision run that `delivery-evidence-return-transport.sh:42-44` observes.
+- `delivery-evidence/delivery-evidence-terminal.sh:68` and `delivery-evidence-release.sh:65`, the original assessor counterexamples: survivor `delivery-evidence-original.sh:51`.
+- `delivery-evidence/native-delivery-updated-use.sh:102-113`, `--list`: survivors `native-harness/native-result-retention.sh:102-114` and the adr-awareness case-selection listing check.
+
+Return-transport candidates stay out (see Decisive premises).
+
+Proof: the method's records, then
+`npm run --silent lint -- --authored && bash scripts/test.sh` over the touched
+`delivery-evidence` files and named survivors.
+
+## Proof map
+
+| Promise | Owner and observation |
+| --- | --- |
+| Every removed check names a surviving check that proves the same rule | Each slice's step 2 fault record and its rows in the removal list |
+| Removing redundancy keeps every protected behavior | The survivor fails under the fault before removal. Kept candidates are recorded with their reason. The focused command passes after the edits. |
+| Fewer cases and lower local time per touched family | Each slice's before and after runs in the same session with load recorded |
+| Hosted CI stays green | The CI observer on each delivered increment, under the failure policy |
+
+## Current decisions
+
+- Acceptance is case count, the removal list, and local family timing; hosted
+  summed time is context only (seed, 2026-12-05).
+- A candidate whose survivor does not fail under the fault stays. Discovering
+  a better owner is a later story, not a rewrite here.
+- Follow
+  [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
+  merges only move assertions into existing cases. Fixtures that lose their last
+  caller are deleted and no test support is added.
+
+## Learnings
+
+None yet.
+
+## Concern evidence
+
+Refinement: not needed. Each slice owns one subfamily's proof loop with five to
+ten candidates, eight slices are within the limit, and the boundaries follow the
+inventory. This review identified no remaining slice-specific concern.
+Sizing: publication candidates were split into slices 4 and 5 so no slice holds
+more than ten one-fault decisions.
