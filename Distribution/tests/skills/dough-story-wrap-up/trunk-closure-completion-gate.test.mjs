@@ -2,11 +2,14 @@
 // receipt with confirmed shutdown permits retirement, and every other receipt
 // names its own recovery while the worktree and branch stay. The installed
 // command, run as a child process, stops at completion on a failed CI
-// receipt with the accepted final closure and both resources kept.
+// receipt with the accepted final closure and both resources kept. Once the
+// execution worktree is gone, an ended observer's lost coverage is reported
+// rather than recovered.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import {
+  completeFinalClosure,
   completionRecovery,
   receiptPermitsRetirement,
 } from "../../../src/skills/dough-story-wrap-up/scripts/trunk-closure-completion.mjs";
@@ -101,3 +104,22 @@ for (const [receipt, completion, recovery] of [
     assert.match(named, recovery);
     assert.match(named, /the worktree and branch stay/);
   });
+
+test("a closure whose worktree is gone reports its ended observer's lost coverage instead of recovering completion", async () => {
+  const observation = {
+    state: "unobserved",
+    ownership: "ended",
+    directories: ["/observers/ended"],
+  };
+  assert.deepEqual(
+    await completeFinalClosure({
+      observation,
+      sha: "f".repeat(40),
+      workspace: "/retired/execution-worktree",
+      targetRef: "origin/main",
+      repo: "owner/repo",
+      host: "claude",
+    }),
+    { observation, completion: null },
+  );
+});

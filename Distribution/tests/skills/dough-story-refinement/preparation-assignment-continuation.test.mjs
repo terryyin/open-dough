@@ -25,7 +25,7 @@ import {
 } from "./preparation-assignment-test-fixtures.mjs";
 import { snapshot } from "./preparation-assignment-recovery-fixtures.mjs";
 
-test("retained continuation requires its branch, published allocation and agent, preserving draft and assignment on every refusal", async (t) => {
+test("retained continuation requires its branch and published allocation, preserving draft and assignment on every refusal", async (t) => {
   const trunk = await materializeRepository(
     queuedRepositoryWithRoughStory(roughStoryC).please(),
   );
@@ -63,32 +63,24 @@ test("retained continuation requires its branch, published allocation and agent,
     JSON.stringify(continued),
   );
   assert.equal(continued.receipt.allocation, allocation);
-  for (const wrong of [
-    ["--branch", "prep/other"],
-    ["--branch", branch, "--expected-agent", "Akiho-chan"],
-    ["--branch", branch, "--expected-allocation", `${allocation}^`],
-  ]) {
-    const stopped = await continuePreparation(trunk, workspace, identityC, [
-      "--recover-unannounced",
-      ...wrong,
-    ]);
-    assert.equal(stopped.code, 1);
-    assert.equal(
-      stopped.receipt.status,
-      "continuation-refused",
-      JSON.stringify(stopped),
-    );
-    assert.deepEqual(await snapshot(workspace, [seedC, profile]), before);
-    assert.equal(
-      await revParse(workspace, "refs/worktree/dough/preparation-assignment"),
-      allocation,
-    );
-    assert.equal(
-      await lsRemoteSha(trunk.origin, "refs/heads/main"),
-      allocation,
-    );
-    assert.equal(await remoteFile(trunk, "main", profile), bytes);
-  }
+  const otherBranch = await continuePreparation(trunk, workspace, identityC, [
+    "--recover-unannounced",
+    "--branch",
+    "prep/other",
+  ]);
+  assert.equal(otherBranch.code, 1);
+  assert.equal(
+    otherBranch.receipt.status,
+    "continuation-refused",
+    JSON.stringify(otherBranch),
+  );
+  assert.deepEqual(await snapshot(workspace, [seedC, profile]), before);
+  assert.equal(
+    await revParse(workspace, "refs/worktree/dough/preparation-assignment"),
+    allocation,
+  );
+  assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), allocation);
+  assert.equal(await remoteFile(trunk, "main", profile), bytes);
   // A real allocation whose announcement is absent from remote history is
   // uncertain, not permission to drop it and announce another name.
   await git(trunk.origin, "update-ref", "refs/heads/main", `${allocation}^`);

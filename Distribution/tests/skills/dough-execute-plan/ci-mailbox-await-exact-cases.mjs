@@ -80,36 +80,3 @@ test("an already-recorded exact failure takes precedence and the wait reader mak
   );
   assert.equal(existsSync(join(fixture.mailbox, "result.json")), false);
 });
-
-test("the real CLI handles already-terminal success and pending-to-terminal failure", async (t) => {
-  await t.test("already-terminal success", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    releaseRun(fixture.directory, { conclusion: "success" });
-    await awaitWorkerState(
-      fixture.mailbox,
-      () => readRevisionCoverage(fixture.mailbox)[0]?.state === "success",
-      "success coverage",
-    );
-    const { stdout } = await exec(
-      process.execPath,
-      [launcher, "await-revision", fixture.mailbox, sha],
-      { env: fixture.env },
-    );
-    assert.equal(parseReceipt(stdout).verdict, "success");
-  });
-
-  await t.test("pending-to-terminal failure", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    const waiting = launchAwait(fixture.teardown, fixture.env, fixture.mailbox);
-    // The first recheck follows a complete read that found the coverage pending.
-    await waiting.waitForRechecks(1);
-    assert.equal(waiting.output(), "");
-    releaseRun(fixture.directory, { conclusion: "failure" });
-    assert.equal(
-      parseReceipt((await waiting.completed).stdout).verdict,
-      "failure",
-    );
-  });
-});

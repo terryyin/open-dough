@@ -158,18 +158,6 @@ const claimOnly = [
   "M\t.planning/PRODUCT-BACKLOG.md",
 ];
 
-test("an already published, unlisted planless story is admitted without rewriting its home", async (t) => {
-  const trunk = await materializeRepository(unlistedTidyRepository);
-  t.after(trunk.cleanup);
-  const base = trunk.revisions["unlisted-tidy"];
-  const { receipt } = await startCliResult(trunk, "trunk", tidyAdmission);
-  assert.equal(receipt.status, "published", JSON.stringify(receipt));
-  assert.deepEqual(receipt.admitted, []);
-  assert.equal(await revParse(trunk.origin, `${receipt.publishedSha}^`), base);
-  assert.deepEqual(await changedPaths(trunk, receipt.publishedSha), claimOnly);
-  assert.deepEqual(receipt.maintenance, { result: "advanced" });
-});
-
 test("without a default checkout, an owned worktree admits only the published story", async (t) => {
   const trunk = await materializeRepository(unlistedTidyRepository);
   t.after(trunk.cleanup);

@@ -57,7 +57,6 @@ export function withoutStory(source, anchor) {
 // `base`: the before-cleanup revision, then `cleanup` applied to the workspace
 // now on current trunk, the entry completed, and that commit published, each
 // through the shared publisher with no behavior proof to validate.
-// `beforeFinal` lets another writer advance trunk in between.
 export async function publishCompletion(trunk, owned, base, identity, hooks) {
   const publish = (from) =>
     publishExecutionIncrement({
@@ -75,7 +74,6 @@ export async function publishCompletion(trunk, owned, base, identity, hooks) {
   assert.match(completed.stdout, /Released agent profile agents\//);
   await git(owned.workspace, "add", "-A");
   await git(owned.workspace, "commit", "-qm", `Close ${identity}`);
-  await hooks.beforeFinal?.();
   const final = await publish(before.receipt.sha);
   assert.equal(final.ok, true, JSON.stringify(final));
   const tip = await lsRemoteSha(trunk.origin, "refs/heads/main");

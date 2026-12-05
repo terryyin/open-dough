@@ -1,12 +1,15 @@
 // What became of the assignment a workspace announced, read from trunk at a
 // revision: only the allocation the workspace recorded counts as its own, so
 // a later allocation of the same name it fast-forwarded to is never held by
-// it. The commands that act on each state own their own journeys.
+// it, and a retained continuation continues only the held allocation and
+// agent it expects. The commands that act on each state own their own
+// journeys.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../support/repository-fixture.mjs";
 import {
+  heldAsExpected,
   recordAllocation,
   workspaceAssignment,
 } from "../../../src/skills/dough-story-refinement/scripts/preparation-assignment-ownership.mjs";
@@ -78,3 +81,27 @@ test("a held assignment of another story is reported as assigned, not as the req
   assert.equal(found.state, "none");
   assert.equal(found.assigned.allocation, revisions.A);
 });
+
+test("a continuation expecting the held allocation and agent continues it", async (t) => {
+  const { workspace, revisions } = await workspaceThatAnnouncedA(t);
+  const request = {
+    workspace,
+    identity: identityC,
+    expectedAllocation: revisions.A,
+    expectedAgent: "Yui-chan",
+  };
+  const found = await workspaceAssignment(request, revisions.A);
+  assert.equal(heldAsExpected(request, found), true);
+});
+
+for (const [mismatch, expected] of [
+  ["agent", { expectedAgent: "Akiho-chan" }],
+  ["allocation", { expectedAllocation: "a later allocation" }],
+]) {
+  test(`a continuation expecting another ${mismatch} than the held one is refused`, async (t) => {
+    const { workspace, revisions } = await workspaceThatAnnouncedA(t);
+    const request = { workspace, identity: identityC, ...expected };
+    const found = await workspaceAssignment(request, revisions.A);
+    assert.equal(heldAsExpected(request, found), false);
+  });
+}

@@ -7,4 +7,3 @@
 // (workspace-publication-startup-*.test.mjs).
 import "./workspace-publication-startup-claim-cases.mjs";
 import "./workspace-publication-startup-source-cases.mjs";
-import "./workspace-publication-admission-dependency-cases.mjs";

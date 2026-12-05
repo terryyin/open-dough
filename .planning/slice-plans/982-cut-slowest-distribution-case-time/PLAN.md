@@ -98,6 +98,26 @@ local suite and the remaining slow files. A shared-fixture experiment
 rejected. Then measure and record the remaining live candidates in
 `.planning/TEST-OPTIMIZATION-CANDIDATES.md`.
 
+### 2. Prove the remaining journey variants at their rules and cover the unproved guards
+
+Type: Structure
+Status: done
+Proof: each group's focused run passes; each new direct case fails under a
+scratch disable of its rule; a relative before/after over the 24 candidate
+files under the same command.
+
+The `distribution-remaining-journey-variants` candidate (developer request,
+2026-12-05): admission and agent-race/resume workspace publication;
+refinement continuation and wrap-up ended-record recovery; supplier
+dependency and reconciliation; `ci-mailbox-await` exception cases. Also add
+direct cases for the three guards no case catches: the `|| request.retained`
+dependency gate, `excludedCompletion`'s exact-evidence guard, and
+`laterRegistered`'s tracking check.
+
+Baseline, 2026-12-05 at `1c2e02c68`, load 2–4, same command and scratch
+duration reporter as slice 1 over the 24 files: 69 cases summed 98 s,
+runner wall 28 s.
+
 ## Current decisions
 
 - Prefer deleting a journey case whose regression a surviving journey or a
@@ -228,15 +248,45 @@ rejected. Then measure and record the remaining live candidates in
   journey removals stand on reduced journeys and code, and the remaining
   variants are the recorded `distribution-remaining-journey-variants`
   candidate.
-
-## Execution complete
-
-Product advice: Keep SEED-464 "Run Distribution tests in one fast CI job"
-next in the queue as it stands; this execution cut the slowest fifth's case
-time by about a third, which lowers the per-job time that story will
-consolidate. Leave the remaining journey variants as the recorded
-`distribution-remaining-journey-variants` candidate rather than queueing a
-story ahead of the intent-protection direction. CI keeps no per-case
-durations, so every test-time story needs a local profiling run first;
-recording case durations in CI proof would make test cost reviewable in
-context, a hypothesis to weigh, not a queued story.
+- Slice 2, continuation, ended record and await: continuation case 1 runs
+  installed `continue` three times, not five (mismatch refusals moved to
+  direct cases on the new pure `heldAsExpected` in
+  `preparation-assignment-ownership.mjs`); the ended-record file keeps one
+  journey (lost coverage now a direct `completeFinalClosure` case); await
+  exception cases run one CLI process instead of five (in-process
+  `awaitRevision`, injected `sleep` for the discovery advisory); one
+  duplicate `complete-revision` CLI case deleted. Guards now covered:
+  `excludedCompletion`'s exact-evidence guard
+  (`ci-mailbox-complete-retain-cases.mjs`) and `laterRegistered`'s tracking
+  check (`supplier-trunk-closure-visit-settlement.test.mjs`). Live lead:
+  `ci-mailbox-complete-unresolved-cases.mjs` starts real observers only to
+  fabricate unreadable or unavailable states.
+- Slice 2, supplier dependency and reconciliation: installed-command journeys
+  10 → 5 (resolve, planless completion, correction, reconciliation, refusal),
+  about 25 resolve/read/record CLI runs removed inside them, and the shared
+  fixture writes agreements with the product writer. `resolveDependency` now
+  composes two exported parts, `judgedDependency` and `resolvedAgreement`
+  (behavior and refusal order unchanged); 22 direct cases
+  (`supplier-dependency-agreement.test.mjs`, `supplier-completion-evidence.test.mjs`
+  over one shared read-only history). Correction-refusal, correction-satisfied,
+  correction-readiness and reconciliation-refusal files deleted, each row
+  mapped to a direct case or an existing story-dependencies test. Known
+  untested CLI refusals: `--plan` disagreement, unreadable preparation and
+  unreadable planless evidence.
+- Slice 2, admission and agent journeys: 37 journey cases → 21 journeys plus
+  the in-process authority check; the old ten-start refusal loop runs two
+  starts; continuation case 1 lost five startup runs. 32 direct cases on
+  `reconcileStory`/`reconcilePlan`, `readAdmissionSource`,
+  `withdrawPublishedDrafts` (now exported, behavior unchanged),
+  `readPublishedExecutionSource`, `creditDeveloper` and `claimReceiptAgent`.
+  The `|| request.retained` gate is now caught by the Taken row of
+  `execution-source-eligibility.test.mjs`. Kept as necessary: the three real
+  push-hold races in `startup-agent-race` (the rename-or-keep decision in
+  `reselectClaimAgent` needs workspace and `onto` state), the only
+  `--retry-admission` journey, and cross-skill admitted completion.
+- Slice 2 measurement, 2026-12-05, base worktree at `1c2e02c68` interleaved
+  with the change, same runner and scratch duration reporter, over the 24
+  candidate files plus every direct-test file this slice added or extended
+  (28 files at base, 32 after), load 3–8: runner wall 27 → 17 s, 33 → 23 s,
+  28 → 18 s; in the third pair cases 108 → 141, summed 102.8 → 64.9 s,
+  cases over 1 s 46 → 25.

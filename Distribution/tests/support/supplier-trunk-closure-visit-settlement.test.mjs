@@ -64,11 +64,12 @@ async function settledTrunk(t) {
   );
   const observer = mkdtempSync(join(tmpdir(), "visit-observer-"));
   registerPushedRevision(observer, revisions.consumers);
-  const settle = (visitSettled) =>
+  // Trunk as `tracking` holds it: by default every revision above.
+  const settle = (visitSettled, tracking = "HEAD") =>
     settledVisit({
       workspace: integration,
       inspection: integration,
-      tracking: "HEAD",
+      tracking,
       acceptedSha: revisions.accepted,
       supplierIdentity: supplier.identity,
       visitSettled,
@@ -106,4 +107,12 @@ test("--visit-settled that does not contain the accepted final closure is refuse
     assert.equal(refused.stopped, "visit");
     assert.match(refused.reason, /contains the accepted final closure/);
   }
+});
+
+test("--visit-settled continues past a registered consumer publication the tracked trunk does not hold", async (t) => {
+  const { revisions, settle } = await settledTrunk(t);
+
+  assert.deepEqual(await settle(revisions.accepted, revisions.accepted), {
+    finalSha: revisions.accepted,
+  });
 });

@@ -1,4 +1,4 @@
-// Bare-origin starting input; all dependency writes/resolutions use real CLI.
+// Bare-origin starting input with agreements already written; resolutions use the real CLI.
 import { makeMe } from "./makeMe.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,8 +19,11 @@ import {
   storyA as consumer,
   storyB as supplier,
   storyPlanPath,
+  withStoryDependencies,
 } from "./queued-repository.mjs";
 import { materializeRepository } from "./repository-fixture.mjs";
+import { splitHref } from "../../src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
+import { readStoryDependencies } from "../../src/skills/dough-product-backlog/scripts/product-backlog-story-dependencies.mjs";
 import { writeRevisionFiles } from "./repository-revision-files.mjs";
 
 export {
@@ -50,6 +53,8 @@ export function supplierPlanningRevision(status) {
   };
 }
 
+// Consumer A waits on B and THIRD and its drafted sibling SEED-A#late on B,
+// encoded by the product's own dependency writer.
 export async function fixture(t) {
   const trunk = await materializeRepository(
     queuedReadyRepository({ queued: [consumer, supplier] }).please(),
@@ -59,25 +64,21 @@ export async function fixture(t) {
   const late = draftLateStory(trunk);
   const sibling = { identity: late.identity, href: "seeds/A.md#late" };
   writeRevisionFiles(trunk.integration, supplierPlanningRevision("planned"));
-  for (const story of [consumer, sibling]) {
-    const result = await updateDependency(
-      project,
-      story,
-      makeMe.aSupplierAgreement.with({ supplier, state: "waiting" }).please(),
-    );
-    assert.equal(result.code, 0, result.stderr);
-  }
-  assert.equal(
-    (
-      await updateDependency(
-        project,
-        consumer,
-        makeMe.aSupplierAgreement
-          .with({ supplier: third, state: "waiting" })
-          .please(),
-      )
-    ).code,
-    0,
+  const home = join(trunk.integration, ".planning/seeds/A.md");
+  const waitingOn = (held) =>
+    makeMe.aSupplierAgreement
+      .with({ supplier: held, state: "waiting" })
+      .please();
+  writeFileSync(
+    home,
+    withStoryDependencies(
+      withStoryDependencies(readFileSync(home, "utf8"), consumer, [
+        waitingOn(supplier),
+        waitingOn(third),
+      ]),
+      sibling,
+      [waitingOn(supplier)],
+    ),
   );
   return { ...trunk, project, late, sibling, third };
 }
@@ -106,7 +107,13 @@ export async function resolveConsumer(
   overrides = {},
   extra = [],
 ) {
-  const facts = await readDependencies(fixture.project, story);
+  const facts = readStoryDependencies(
+    readFileSync(
+      join(fixture.integration, ".planning", splitHref(story.href).path),
+      "utf8",
+    ),
+    story.href,
+  );
   const held = facts.dependencies.find(
     (entry) => entry.supplier.identity === supplier.identity,
   );

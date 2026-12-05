@@ -2,10 +2,10 @@
 // Taken claim: its plan and ready assessment are recorded with the real
 // record-state operation and published as ordinary preparation, then the
 // ordinary startup command continues the claim instead of taking the work
-// again. Investigation, Taken membership, or unpublished preparation alone
-// never starts implementation. Admitting the same work again continues its
-// claim only for the claim's publisher. Driven through the real CLIs against a
-// local bare remote.
+// again. Admitting the same work again continues its claim only for the
+// claim's publisher. Driven through the real CLIs against a local bare
+// remote; which published preparation authorizes continuation is proved in
+// execution-source-continuation.test.mjs.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,7 +24,6 @@ import {
   listed,
   neverQueued,
   publishPlannedPreparation,
-  pushFromElsewhere,
   remoteText,
   storySection,
   withFacts,
@@ -63,21 +62,7 @@ test("an admitted investigation continues into planned implementation under its 
   const claimSha = admitted.receipt.publishedSha;
   const tipIs = async (sha) =>
     assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), sha);
-  const refusal = async (pattern, tip) => {
-    const { receipt } = await startCliResult(trunk, "trunk", continueArgs);
-    assert.equal(receipt.status, "source-refused", JSON.stringify(receipt));
-    assert.match(receipt.error, pattern);
-    await tipIs(tip);
-  };
-
-  // Investigation under Taken does not authorize implementation.
-  await refusal(/approach is unselected/, claimSha);
-
-  // A published plan without a ready assessment is still not authority.
-  const plannedSha = await publishPlannedPreparation(trunk, story, { plan });
-  await refusal(/published preparation is absent/, plannedSha);
-
-  let readySha = await publishPlannedPreparation(trunk, story, {
+  const readySha = await publishPlannedPreparation(trunk, story, {
     plan,
     ready: true,
   });
@@ -89,27 +74,16 @@ test("an admitted investigation continues into planned implementation under its 
       .filter((entry) => entry.list === "Taken")
       .map((entry) => [entry.identity, entry.plan?.target]);
   const admittedTaken = await takenAt(claimSha);
-  const linkedTaken = admittedTaken.map(([id, target]) =>
-    id === identity ? [id, "slice-plans/N/PLAN.md"] : [id, target],
+  assert.deepEqual(
+    await takenAt(readySha),
+    admittedTaken.map(([id, target]) =>
+      id === identity ? [id, "slice-plans/N/PLAN.md"] : [id, target],
+    ),
   );
-  assert.deepEqual(await takenAt(plannedSha), linkedTaken);
-  assert.deepEqual(await takenAt(readySha), linkedTaken);
   assert.match(
     await remoteText(trunk, readySha, backlogFile),
     /^- \[Investigate slow start\]\(seeds\/N\.md#slow\).* \(\[plan\]\(slice-plans\/N\/PLAN\.md\)\)$/m,
   );
-
-  // A published Taken story whose preparation declares a plan it does not
-  // link is refused, naming the recorder that links it.
-  const unlinkedSha = await pushFromElsewhere(trunk, backlogFile, (text) =>
-    text.replace(" ([plan](slice-plans/N/PLAN.md))", ""),
-  );
-  await refusal(/does not link.*record-state/s, unlinkedSha);
-  readySha = await publishPlannedPreparation(trunk, story, {
-    plan,
-    ready: true,
-  });
-  assert.deepEqual(await takenAt(readySha), linkedTaken);
 
   // Continuation follows published preparation; a different local copy of
   // the story stays in the originating checkout as it was.
@@ -136,34 +110,6 @@ test("an admitted investigation continues into planned implementation under its 
     localEdit,
   );
 
-  // Another publisher cannot continue this claim.
-  const rival = await startCliResult(trunk, "rival", [
-    ...continueArgs,
-    "--mode",
-    "trunk",
-  ]);
-  assert.equal(rival.receipt.status, "conflict", JSON.stringify(rival.receipt));
-  assert.equal(existsSync(rival.workspace), false);
-  await tipIs(readySha);
-
-  // A link to a section of the declared plan links that plan: continuation
-  // continues the claim and writes nothing.
-  const sectionSha = await pushFromElsewhere(trunk, backlogFile, (text) =>
-    text.replace(
-      "(slice-plans/N/PLAN.md)",
-      "(slice-plans/N/PLAN.md#ordered-slices)",
-    ),
-  );
-  const sectioned = await startCliResult(trunk, "trunk", continueArgs);
-  assert.equal(sectioned.receipt.status, "existing", JSON.stringify(sectioned));
-  assert.equal(sectioned.receipt.publishedSha, claimSha);
-  await tipIs(sectionSha);
-  const sectionLog = await git(trunk.origin, "log", "--format=%B", sectionSha);
-  assert.equal(
-    sectionLog.stdout.split(`Claim-Identity: ${identity}`).length,
-    2,
-  );
-
   // One story, one Taken entry, one claim and one profile throughout.
   const seed = await remoteText(trunk, readySha, seedPath);
   assert.equal(seed.split('<a id="slow">').length, 2);
@@ -188,10 +134,6 @@ test("an admitted investigation continues into planned implementation under its 
     .trim()
     .split("\n");
   assert.deepEqual(profiles, [".planning/agents/yui-chan.json"]);
-  assert.equal(
-    readFileSync(join(trunk.integration, seedPath), "utf8"),
-    localEdit,
-  );
 });
 
 test("the same publisher continues its admitted claim; another publisher is refused", async (t) => {

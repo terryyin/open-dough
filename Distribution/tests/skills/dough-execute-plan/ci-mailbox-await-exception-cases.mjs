@@ -6,7 +6,6 @@ import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import {
-  exec,
   launchAwait,
   parseReceipt,
   register,
@@ -17,20 +16,17 @@ import { registerPushedRevision } from "../../../src/skills/dough-execute-plan/s
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import {
-  launcher,
   setupProcessMailbox,
   sha,
 } from "./ci-mailbox-process-test-fixtures.mjs";
 
+// Only SIGTERM cancelling the installed wait needs the real CLI; every other
+// bounded outcome is decided by `awaitRevision` reading the mailbox.
 test("missing registration, incomplete coverage, unavailable observation, and explicit wait cancellation stay distinct", async (t) => {
   await t.test("missing registration", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    const { stdout } = await exec(
-      process.execPath,
-      [launcher, "await-revision", fixture.mailbox, sha],
-      { env: fixture.env },
-    );
-    assert.equal(parseReceipt(stdout).unresolvedReason, "missing_registration");
+    const { directory, storage } = observerMailbox(t);
+    const result = await awaitRevision(directory, sha, { storage });
+    assert.equal(result.unresolvedReason, "missing_registration");
   });
 
   await t.test("terminal incomplete coverage", async (t) => {
@@ -41,29 +37,24 @@ test("missing registration, incomplete coverage, unavailable observation, and ex
       directory,
       makeMe.aRevisionCoverage.with({ sha, state: "incomplete" }).please(),
     );
-    const { stdout } = await exec(
-      process.execPath,
-      [launcher, "await-revision", directory, sha],
-      { env: { ...process.env, DOUGH_CI_MAILBOX_ROOT: storage } },
-    );
-    const result = parseReceipt(stdout);
+    const result = await awaitRevision(directory, sha, { storage });
     assert.equal(result.unresolvedReason, "incomplete");
     assert.equal(result.effectiveEvidence.revision.state, "incomplete");
   });
 
   await t.test("monitor unavailable event", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    const waiting = launchAwait(fixture.teardown, fixture.env, fixture.mailbox);
-    publishMailboxEvent(fixture.mailbox, {
+    const { directory, storage } = pendingMailbox(t);
+    publishMailboxEvent(directory, {
       type: "CI_MONITOR_UNAVAILABLE",
       repo: "owner/repo",
       branch: "main",
       reason: "provider unavailable",
       cause: "observation_error",
     });
-    const completed = await waiting.completed;
-    const result = parseReceipt(completed.stdout);
+    const result = await awaitRevision(directory, sha, {
+      storage,
+      workerLiveness: () => "alive",
+    });
     assert.equal(result.unresolvedReason, "observation_unavailable");
     assert.equal(result.detail, "monitor_unavailable");
     assert.equal(result.cause, "observation_error");
@@ -85,29 +76,30 @@ test("missing registration, incomplete coverage, unavailable observation, and ex
 });
 
 test("a discovery advisory is nonterminal, while stopped observation returns its own bounded outcome", async (t) => {
-  await t.test("discovery advisory and observation cancellation", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    const waiting = launchAwait(fixture.teardown, fixture.env, fixture.mailbox);
-    publishMailboxEvent(fixture.mailbox, {
-      type: "CI_DISCOVERY_DELAYED",
-      repo: "owner/repo",
-      branch: "main",
-      revisions: [sha],
-    });
-    // The second recheck follows a complete read that began after the advisory
-    // was published; a receipt written instead would end the wait.
-    await waiting.waitForRechecks(2);
-    assert.equal(waiting.output(), "");
-    await exec(process.execPath, [launcher, "stop", fixture.mailbox], {
-      env: fixture.env,
-    });
-    const result = parseReceipt((await waiting.completed).stdout);
-    assert.equal(result.unresolvedReason, "observation_cancelled");
+  const { directory, storage } = pendingMailbox(t);
+  publishMailboxEvent(directory, {
+    type: "CI_DISCOVERY_DELAYED",
+    repo: "owner/repo",
+    branch: "main",
+    revisions: [sha],
   });
+  // Observation stops during the second recheck pause: the wait read the
+  // advisory twice without ending.
+  let rechecks = 0;
+  const result = await awaitRevision(directory, sha, {
+    storage,
+    workerLiveness: () => "alive",
+    sleep: async () => {
+      rechecks += 1;
+      if (rechecks === 2)
+        publishJson(directory, "result.json", { status: "stopped" });
+    },
+  });
+  assert.equal(rechecks, 2);
+  assert.equal(result.unresolvedReason, "observation_cancelled");
 });
 
-function pendingMailbox(t) {
+function observerMailbox(t) {
   const storage = mkdtempSync(join(tmpdir(), "ci-await-bounded-"));
   t.after(() => rmSync(storage, { recursive: true, force: true }));
   const directory = createMailbox(
@@ -119,8 +111,13 @@ function pendingMailbox(t) {
     },
     { storage },
   );
-  registerPushedRevision(directory, sha);
   return { directory, storage };
+}
+
+function pendingMailbox(t) {
+  const mailbox = observerMailbox(t);
+  registerPushedRevision(mailbox.directory, sha);
+  return mailbox;
 }
 
 test("dead, ended, and unreadable observation evidence have explicit bounded results", async (t) => {

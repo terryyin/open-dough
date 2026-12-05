@@ -10,10 +10,8 @@ import {
   readStoryState,
   recordStoryState,
 } from "../../src/skills/dough-product-backlog/scripts/product-backlog-story-state.mjs";
-import {
-  readStoryDependencies,
-  updateStoryDependency,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-story-dependencies.mjs";
+import { readStoryDependencies } from "../../src/skills/dough-product-backlog/scripts/product-backlog-story-dependencies.mjs";
+import { withStoryDependencies } from "./queued-repository.mjs";
 
 const href = "seeds/A.md#a";
 const identity = "SEED-A#a";
@@ -65,14 +63,7 @@ function home({ assessment, reasons = [], dependencies = [] }) {
       reasons,
       expectedBasis: computeBasis(source),
     }).source;
-  for (const dependency of dependencies)
-    source = updateStoryDependency(source, {
-      href,
-      identity,
-      expectedBasis: readStoryDependencies(source, href).basis,
-      dependency,
-    }).source;
-  return source;
+  return withStoryDependencies(source, { identity, href }, dependencies);
 }
 
 // What a consumer passes: each reader's result, or its refusal as a gap.

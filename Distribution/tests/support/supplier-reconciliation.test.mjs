@@ -1,29 +1,97 @@
+// A supplier visit's reconciliation journey after the supplier's cleanup:
+// each discovered consumer gets its own evidenced outcome. Consumer intent is
+// starting input; the real commands own outcome records.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
-import { readState } from "./story-state-fixture.mjs";
+import { identityLine } from "../../src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
+import { makeMe } from "./makeMe.mjs";
+import { withStoryDependencies } from "./queued-repository.mjs";
 import {
+  fixture,
   consumer,
+  supplier,
+  supplierPlan,
+  plan,
+  publish,
+  cleanupSupplier,
   discover,
   resolveConsumer,
   readDependencies,
-  git,
-  supplierPlan,
 } from "./supplier-dependency-fixture.mjs";
-import {
-  reconciliationFixture,
-  boundedAssumption,
-  verifiedAssumption,
-  boundedIntent,
-  unrelatedReason,
-  decision,
-  missingCapability,
-  question,
-  supplierCondition,
-  textAt,
-  writeAt,
-  outcome,
-} from "./supplier-reconciliation-fixture.mjs";
+
+const question =
+  "Which endpoint compatibility behavior does the consumer promise?";
+const supplierCondition =
+  "The integrated supplier endpoint supports fractional-second retry intervals.";
+const boundedAssumption = "Retry intervals use milliseconds.";
+const verifiedAssumption = "Retry intervals use seconds.";
+const consumers = [
+  {
+    entry: makeMe.aBacklogEntry
+      .with({ identity: "RECON-DECISION", href: "seeds/decision.md" })
+      .please(),
+    goal: "Show retry intervals; compatibility behavior is unspecified.",
+    condition: undefined,
+  },
+  {
+    entry: makeMe.aBacklogEntry
+      .with({
+        identity: "RECON-MISSING-CAPABILITY",
+        href: "seeds/missing-capability.md",
+      })
+      .please(),
+    goal: "Show fractional-second retry intervals in the consumer UI.",
+    condition: supplierCondition,
+  },
+];
+const [decision, missingCapability] = consumers.map(({ entry }) => entry);
+
+const textAt = (f, path) => readFileSync(join(f.integration, path), "utf8");
+const writeAt = (f, path, text) =>
+  writeFileSync(join(f.integration, path), text);
+
+async function reconciliationFixture(t) {
+  const f = await fixture(t);
+  writeAt(
+    f,
+    ".planning/seeds/A.md",
+    textAt(f, ".planning/seeds/A.md").replace(
+      "**Goal:** Deliver late work.",
+      "**Goal:** Show retry intervals in seconds. Scope: update existing contract assumptions only.",
+    ),
+  );
+  writeAt(f, f.late.planPath, `# Retry plan\n\n${boundedAssumption}\n`);
+  for (const { entry, goal, condition } of consumers) {
+    const home = `# Consumer\n\n${identityLine(entry.identity)}\n\n**Goal:** ${goal}\n`;
+    writeAt(
+      f,
+      `.planning/${entry.href}`,
+      withStoryDependencies(home, entry, [
+        makeMe.aSupplierAgreement
+          .with({ supplier, state: "waiting", condition })
+          .please(),
+      ]),
+    );
+  }
+  writeAt(
+    f,
+    supplierPlan,
+    `${plan("done")}\nContract proof: retry interval is in seconds; legacy requests are rejected; fractional-second intervals are rejected.\n`,
+  );
+  const evidence = await publish(
+    f,
+    "completed seconds endpoint and consumer intentions",
+  );
+  return { ...f, evidence, accepted: await cleanupSupplier(f) };
+}
+
+const outcome = (f, state, summary, extra = {}) => ({
+  state,
+  resolution: { revision: f.evidence, path: ".planning/seeds/B.md#b", summary },
+  ...extra,
+});
 
 test("supplier visit reconciles settled assumptions independently and retains evidenced choices after cleanup", async (t) => {
   const f = await reconciliationFixture(t);
@@ -38,19 +106,6 @@ test("supplier visit reconciles settled assumptions independently and retains ev
       missingCapability.identity,
     ].sort(),
   );
-  assert.equal(existsSync(`${f.integration}/.planning/seeds/B.md`), false);
-  const originalGoal = textAt(f, ".planning/seeds/A.md");
-  assert.ok(originalGoal.includes(boundedIntent));
-  assert.ok(textAt(f, f.late.planPath).includes(boundedAssumption));
-  const contract = await git(
-    f.integration,
-    "show",
-    `${f.evidence}:${supplierPlan}`,
-  );
-  assert.match(
-    contract.stdout,
-    /retry interval is in seconds; legacy requests are rejected/,
-  );
 
   // This explicit edit represents the bounded agent judgment, not a text-matching
   // inference by the command. Existing seconds intent settles the contract unit.
@@ -59,64 +114,51 @@ test("supplier visit reconciles settled assumptions independently and retains ev
     f.late.planPath,
     textAt(f, f.late.planPath).replace(boundedAssumption, verifiedAssumption),
   );
-  assert.equal(
-    textAt(f, f.late.planPath),
-    `# Retry plan\n\n${verifiedAssumption}\n`,
-  );
-  assert.equal(textAt(f, ".planning/seeds/A.md"), originalGoal);
-  const summaries = new Map([
-    [
-      consumer,
-      "The completed integrated seconds endpoint directly proves this unchanged contract condition.",
-    ],
+  for (const [story, judged] of [
     [
       f.sibling,
-      `Verified ${f.late.planPath} seconds assumption against the completed endpoint proof and unchanged consumer seconds goal; no consumer implementation was required by this condition.`,
+      outcome(
+        f,
+        "satisfied",
+        `Verified ${f.late.planPath} seconds assumption against the completed endpoint proof and unchanged consumer seconds goal; no consumer implementation was required by this condition.`,
+      ),
     ],
     [
       decision,
-      ".planning/seeds/decision.md leaves compatibility unspecified; the supplier rejects legacy requests. Supporting legacy requests or refusing them remains a developer choice. Next action: developer settles that promise.",
+      outcome(
+        f,
+        "decision-needed",
+        ".planning/seeds/decision.md leaves compatibility unspecified; the supplier rejects legacy requests. Supporting legacy requests or refusing them remains a developer choice. Next action: developer settles that promise.",
+        { decision: question },
+      ),
     ],
     [
       missingCapability,
-      ".planning/seeds/missing-capability.md needs fractional-second intervals, but the integrated supplier rejects them. Next action: deliver and verify that supplier capability; the supplier condition remains unfulfilled.",
+      outcome(
+        f,
+        "waiting",
+        ".planning/seeds/missing-capability.md needs fractional-second intervals, but the integrated supplier rejects them. Next action: deliver and verify that supplier capability; the supplier condition remains unfulfilled.",
+      ),
     ],
-  ]);
-  for (const [story, summary] of summaries) {
-    const state =
-      story === decision
-        ? "decision-needed"
-        : story === missingCapability
-          ? "waiting"
-          : "satisfied";
+  ]) {
     const result = await resolveConsumer(
       f,
       story,
       f.evidence,
       f.accepted,
-      outcome(
-        f,
-        state,
-        summary,
-        story === decision ? { decision: question } : {},
-      ),
+      judged,
     );
     assert.equal(result.code, 0, result.stderr);
   }
-  const direct = await readDependencies(f.project, consumer);
-  assert.equal(direct.dependencies[0].state, "satisfied");
-  assert.deepEqual(
-    direct.blocking.map((entry) => entry.supplier.identity),
-    [f.third.identity],
-  );
+
   assert.equal(
     (await readDependencies(f.project, f.sibling)).blocking.length,
     0,
   );
-  const preserved = await readState(f.project, f.sibling);
-  assert.equal(preserved.assessment.status, "not-ready");
-  assert.deepEqual(preserved.assessment.reasons, [unrelatedReason]);
-  assert.equal(preserved.assessment.changedSinceReview, true);
+  assert.equal(
+    textAt(f, f.late.planPath),
+    `# Retry plan\n\n${verifiedAssumption}\n`,
+  );
   const choice = await readDependencies(f.project, decision);
   assert.equal(choice.blocking[0].state, "decision-needed");
   assert.equal(choice.blocking[0].decision, question);
@@ -135,24 +177,4 @@ test("supplier visit reconciles settled assumptions independently and retains ev
     required.blocking[0].resolution.summary,
     /supplier condition remains unfulfilled/,
   );
-
-  const beforeRetry = new Map(
-    [decision, missingCapability, f.sibling].map((story) => [
-      story,
-      textAt(f, `.planning/${story.href.split("#")[0]}`),
-    ]),
-  );
-  for (const story of beforeRetry.keys()) {
-    const held = (await readDependencies(f.project, story)).dependencies[0];
-    const result = await resolveConsumer(
-      f,
-      story,
-      f.evidence,
-      f.accepted,
-      held,
-    );
-    assert.equal(result.code, 0, result.stderr);
-  }
-  for (const [story, bytes] of beforeRetry)
-    assert.equal(textAt(f, `.planning/${story.href.split("#")[0]}`), bytes);
 });

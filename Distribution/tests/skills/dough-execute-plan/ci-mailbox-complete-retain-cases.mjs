@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { makeMe } from "../../support/makeMe.mjs";
+import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
+import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { publishMailboxEvent } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import {
+  completeRevision,
   readDeliveryProgress,
   readMailboxEvents,
   readRevisionCoverage,
   recordDeliveryProgress,
+  registerPushedRevision,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import {
   exec,
@@ -174,3 +180,39 @@ test("wait_cancelled retains the observer without confirmed shutdown", async (t)
   assert.deepEqual(readMailboxEvents(fixture.mailbox), eventsBefore);
   assertWorkerAlive(fixture);
 });
+
+// Caller-qualified evidence completes only a revision whose exact coverage
+// holds no attempt or verdict; the wait here reads the mailbox once.
+for (const state of ["failure", "pending"])
+  test(`exact ${state} coverage wins over caller-qualified evidence`, async (t) => {
+    const storage = mkdtempSync(join(tmpdir(), "ci-complete-excluded-"));
+    t.after(() => rmSync(storage, { recursive: true, force: true }));
+    const directory = createMailbox(
+      {
+        mode: "execution",
+        repo: "owner/repo",
+        branch: "main",
+        maxDurationMs: 60_000,
+      },
+      { storage },
+    );
+    registerPushedRevision(directory, sha);
+    publishRevisionRecord(
+      directory,
+      makeMe.aRevisionCoverage
+        .with({ sha, state, checkedBy: { runId: 1, attemptId: 1 } })
+        .please(),
+    );
+    const result = await completeRevision(directory, sha, {
+      storage,
+      workerLiveness: () => "alive",
+      cancellation: AbortSignal.abort(),
+      excluded: {
+        source: "excluded_closure_parent",
+        accepted: { sha, branch: "main" },
+      },
+    });
+    assert.equal(result.effectiveEvidence.source, "exact");
+    assert.equal(result.effectiveEvidence.revision.state, state);
+    assert.deepEqual(result.shutdown, { status: "retained" });
+  });

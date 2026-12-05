@@ -79,6 +79,27 @@ export function reviewedStorySeed(entry, assessment = {}) {
 }
 
 /**
+ * Encode agreements, in order, on `entry`'s section of a canonical home's
+ * `source`, through the product's dependency writer.
+ * @param {string} source
+ * @param {{ identity: string, href: string }} entry
+ * @param {readonly SupplierAgreement[]} dependencies
+ * @returns {string}
+ */
+export function withStoryDependencies(source, entry, dependencies) {
+  return dependencies.reduce(
+    (current, dependency) =>
+      updateStoryDependency(current, {
+        identity: entry.identity,
+        href: entry.href,
+        dependency,
+        expectedBasis: readStoryDependencies(current, entry.href).basis,
+      }).source,
+    source,
+  );
+}
+
+/**
  * Encode published agreements, in order, on the previously assessed A/B
  * fixture seed.
  * @param {BacklogEntry} entry
@@ -91,15 +112,10 @@ export function queuedSeedWithDependencies(
   dependencies,
   assessment = {},
 ) {
-  return dependencies.reduce(
-    (source, dependency) =>
-      updateStoryDependency(source, {
-        identity: entry.identity,
-        href: entry.href,
-        dependency,
-        expectedBasis: readStoryDependencies(source, entry.href).basis,
-      }).source,
+  return withStoryDependencies(
     reviewedStorySeed(entry, assessment),
+    entry,
+    dependencies,
   );
 }
 

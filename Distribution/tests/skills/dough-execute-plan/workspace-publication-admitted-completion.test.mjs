@@ -17,7 +17,6 @@ import { publishExecutionIncrement } from "../../../src/skills/dough-execute-pla
 import { git, lsRemoteSha } from "./publication-test-fixtures.mjs";
 import {
   admitArgs,
-  appendSiblingElsewhere,
   draftLateStory,
   remoteText,
   storySection,
@@ -142,56 +141,4 @@ test("admitted planned missions complete in turn, each keeping the other's claim
     ["Backlog list", "SEED-B#b"],
   ]);
   assert.deepEqual(await remoteProfileNames(trunk, last.tip), []);
-});
-
-test("an admitted no-change investigation completes from its admission while another agent's claim and trunk advances stay", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  const identity = "SEED-N#slow";
-  const seedN = ".planning/seeds/N.md";
-  writeDraft(
-    trunk,
-    seedN,
-    withFacts(
-      `---\nid: SEED-N\n---\n\n# Seed N\n\n${storySection("slow", identity, "Investigate slow start", "Find why startup is slow.")}`,
-      "seeds/N.md#slow",
-      identity,
-      "unselected",
-    ),
-  );
-  const owned = await admit(
-    trunk,
-    "slow",
-    admitArgs(identity, "seeds/N.md#slow", "Investigate slow start"),
-  );
-  const late = draftLateStory(trunk);
-  const other = await admit(trunk, "late", late.args);
-  const otherProfile = await profileOf(trunk, other.sha, late.identity);
-  // Until closure, the concluded investigation keeps its Taken claim.
-  assert.deepEqual((await lists(trunk, other.sha)).slice(0, 2), [
-    ["Taken", identity],
-    ["Taken", late.identity],
-  ]);
-
-  // Nothing was changed: the before-cleanup revision is the admission itself.
-  const { tip } = await publishCompletion(trunk, owned, owned.sha, identity, {
-    cleanup(workspace) {
-      rmSync(join(workspace, seedN));
-    },
-    beforeFinal: () => appendSiblingElsewhere(trunk, seedA, "kept"),
-  });
-  assert.match(
-    await remoteText(trunk, tip, seedA),
-    /SEED-A#late[\s\S]*SEED-A#kept/,
-  );
-  assert.deepEqual(await lists(trunk, tip), [
-    ["Taken", late.identity],
-    ["Backlog list", "SEED-A#a"],
-    ["Backlog list", "SEED-B#b"],
-  ]);
-  assert.deepEqual(await remoteProfileNames(trunk, tip), [otherProfile]);
-  assert.equal(await remoteText(trunk, tip, late.planPath), late.plan);
-  const log = (await git(trunk.origin, "log", "--format=%s", tip)).stdout;
-  assert.match(log, /^Close SEED-N#slow$/m);
-  assert.match(log, /^Admit accepted work: SEED-N#slow/m);
 });

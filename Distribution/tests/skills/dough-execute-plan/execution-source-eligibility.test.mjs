@@ -1,10 +1,8 @@
 // Whether published preparation supports a start, read on fetched trunk:
 // readiness and dependency agreements gate a new Take and a retried
-// unpublished one, while continuing an already published claim is not
-// interrupted by a dependency added after it. A resumed claim's source must
-// still be the one its claim was built on. The real startup command's refusal
-// is proved once with the dependency journey; the eligibility derivation is
-// proved in start-eligibility.test.mjs.
+// unpublished one, not a published claim's continuation. A resumed claim's
+// source must still be the one its claim was built on. The eligibility
+// derivation is proved in start-eligibility.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
@@ -37,7 +35,6 @@ const waiting = makeMe.aSupplierAgreement
   .please();
 const notReady = { assessment: "not-ready", reasons: ["Scope unresolved"] };
 const malformedDependency = "\n```json dough-story-dependencies\n{}\n```\n";
-
 const identity = storyA.identity;
 
 // Story A's published source at `ref`, as a new start of it reads it.
@@ -167,17 +164,6 @@ async function retainedTake(trunk, published) {
   return { ...request, retained: { startingRevision, candidateSha } };
 }
 
-test("a retried unpublished Take is refused by a blocker published since", async (t) => {
-  const trunk = await materializeLocalCheckout(
-    t,
-    publishingSeed(queuedSeedWithDependencies(storyA, [waiting])).please(),
-  );
-  const retry = await retainedTake(trunk, false);
-  await assert.rejects(readPublishedExecutionSource(retry, "HEAD"), {
-    message: /execution is blocked/,
-  });
-});
-
 // Trunk where story A's claim was published, then story A's seed changed to
 // `seed`.
 const claimedThenPublishing = (seed) =>
@@ -192,6 +178,22 @@ const claimedThenPublishing = (seed) =>
       }),
     )
     .withRevision("changed", { files: { [seedPath]: seed } });
+
+// An unpublished retry owns no claim: a blocker published since refuses it.
+for (const { listed, trunkOf } of [
+  { listed: "queued", trunkOf: publishingSeed },
+  { listed: "Taken", trunkOf: claimedThenPublishing },
+])
+  test(`a retried unpublished Take of ${listed} work is refused by a blocker published since`, async (t) => {
+    const trunk = await materializeLocalCheckout(
+      t,
+      trunkOf(queuedSeedWithDependencies(storyA, [waiting])).please(),
+    );
+    const retry = await retainedTake(trunk, false);
+    await assert.rejects(readPublishedExecutionSource(retry, "HEAD"), {
+      message: /execution is blocked/,
+    });
+  });
 
 // Reads the resumed source as the start does, checking its retained basis.
 async function resumedSource(request) {

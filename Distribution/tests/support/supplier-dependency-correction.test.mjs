@@ -1,7 +1,10 @@
+// The --correct-agreement journey. Which corrections are refused and how a
+// held resolution is kept are proved in supplier-dependency-agreement.test.mjs.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { makeMe } from "./makeMe.mjs";
 import { readState } from "./story-state-fixture.mjs";
 import {
   fixture,
@@ -14,13 +17,15 @@ import {
   consumer,
   supplier,
   readDependencies,
+  updateDependency,
 } from "./supplier-dependency-fixture.mjs";
-import {
-  correctedCondition,
-  correctionSummary,
-  correction,
-  mixedAgreement,
-} from "./supplier-dependency-correction-fixture.mjs";
+
+const mixedCondition =
+  "The selected endpoint contract is completed and integrated, and this consumer implements its consumption.";
+const correctedCondition =
+  "The selected endpoint contract is completed and integrated.";
+const correctionSummary =
+  "The completed endpoint proof establishes the selected contract. The removed consumption clause belongs to the consumer's existing scope and examples; its implementation is still pending.";
 
 test("explicit historical correction removes only the proved supplier wait and retains consumer work", async (t) => {
   const f = await fixture(t);
@@ -31,19 +36,16 @@ test("explicit historical correction removes only the proved supplier wait and r
       "Scope: implement consumption of the selected endpoint.\nExample: the consumer uses the supplied endpoint; that implementation is pending.",
     ),
   );
-  await mixedAgreement(f);
+  const mixed = await updateDependency(
+    f.project,
+    consumer,
+    makeMe.aSupplierAgreement
+      .with({ supplier, state: "waiting", condition: mixedCondition })
+      .please(),
+  );
+  assert.equal(mixed.code, 0, mixed.stderr);
   writeFileSync(join(f.integration, supplierPlan), plan("done"));
   const evidence = await publish(f, "supplier delivers the endpoint contract");
-  const waiting = await resolveConsumer(f, consumer, evidence, evidence, {
-    state: "waiting",
-    resolution: {
-      revision: evidence,
-      path: ".planning/seeds/B.md#b",
-      summary:
-        "Supplier contract is available; the mixed condition still includes pending consumer implementation.",
-    },
-  });
-  assert.equal(waiting.code, 0, waiting.stderr);
   const accepted = await cleanupSupplier(f);
   const before = await readDependencies(f.project, consumer);
   const preparation = await readState(f.project, consumer);
@@ -56,21 +58,19 @@ test("explicit historical correction removes only the proved supplier wait and r
     "utf8",
   );
   const sibling = homeBytes(f).slice(homeBytes(f).indexOf('<a id="late"'));
-  const ordinary = await resolveConsumer(
-    f,
-    consumer,
-    evidence,
-    accepted,
-    correction(evidence),
-  );
-  assert.equal(ordinary.code, 1);
-  assert.match(ordinary.stderr, /agreement changed/);
   const corrected = await resolveConsumer(
     f,
     consumer,
     evidence,
     accepted,
-    correction(evidence),
+    {
+      condition: correctedCondition,
+      resolution: {
+        revision: evidence,
+        path: ".planning/seeds/B.md#b",
+        summary: correctionSummary,
+      },
+    },
     ["--correct-agreement"],
   );
   assert.equal(corrected.code, 0, corrected.stderr);
@@ -78,24 +78,13 @@ test("explicit historical correction removes only the proved supplier wait and r
   const held = facts.dependencies.find(
     (entry) => entry.supplier.identity === supplier.identity,
   );
-  assert.deepEqual(held.supplier, {
-    identity: supplier.identity,
-    href: supplier.href,
-  });
   assert.equal(held.condition, correctedCondition);
   assert.equal(held.state, "satisfied");
   assert.equal(held.resolution.revision, evidence);
   assert.equal(held.resolution.path, ".planning/seeds/B.md#b");
   assert.ok(held.resolution.summary.includes(correctionSummary));
-  assert.ok(
-    held.resolution.summary.includes(before.dependencies[0].resolution.summary),
-  );
   assert.match(held.resolution.summary, new RegExp(accepted));
   assert.deepEqual(facts.dependencies[1], before.dependencies[1]);
-  assert.deepEqual(
-    facts.blocking.map((entry) => entry.supplier.identity),
-    ["THIRD"],
-  );
   const state = await readState(f.project, consumer);
   assert.deepEqual(state.assessment.basis, preparation.assessment.basis);
   assert.equal(state.assessment.status, preparation.assessment.status);
@@ -121,15 +110,4 @@ test("explicit historical correction removes only the proved supplier wait and r
   );
   assert.match(homeBytes(f), /that implementation is pending/);
   assert.equal(existsSync(join(f.integration, ".planning/seeds/B.md")), false);
-  const bytes = homeBytes(f);
-  const replay = await resolveConsumer(
-    f,
-    consumer,
-    evidence,
-    accepted,
-    correction(evidence),
-    ["--correct-agreement"],
-  );
-  assert.equal(replay.code, 0, replay.stderr);
-  assert.equal(homeBytes(f), bytes);
 });

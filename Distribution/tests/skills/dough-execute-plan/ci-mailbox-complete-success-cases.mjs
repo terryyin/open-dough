@@ -46,26 +46,6 @@ test("complete-revision awaits pending success, returns one receipt with confirm
   assertWorkerDead(fixture);
 });
 
-test("complete-revision handles already-terminal success without a separate stop", async (t) => {
-  const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
-  releaseRun(fixture.directory, { conclusion: "success" });
-  await awaitWorkerState(
-    fixture.mailbox,
-    () => readRevisionCoverage(fixture.mailbox)[0]?.state === "success",
-    "success coverage",
-  );
-  const { stdout } = await exec(
-    process.execPath,
-    [launcher, "complete-revision", fixture.mailbox, sha],
-    { env: fixture.env },
-  );
-  const result = parseReceipt(stdout);
-  assert.equal(result.verdict, "success");
-  assert.equal(result.shutdown.status, "confirmed");
-  assertWorkerDead(fixture);
-});
-
 test("complete-revision preserves exact evidence without changing verdicts", async (t) => {
   await t.test("exact success evidence", async (t) => {
     const fixture = await setupProcessMailbox(t);

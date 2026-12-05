@@ -1,6 +1,7 @@
 // A Take's developer credit is read from Git configuration at commit time;
 // an unusable developer refuses the Take before anything is published. The
-// credited Take itself is proved in workspace-publication-startup-agent.test.mjs.
+// credited Take itself is proved in workspace-publication-startup-agent.test.mjs,
+// and which committers are unusable in workspace-agent-authorship.test.mjs.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -68,27 +69,4 @@ test("Take is refused before publication when Git has no configured developer, a
   const { receipt } = await startCliResult(trunk, "trunk", [], { env });
   assert.equal(receipt.ok, true, JSON.stringify(receipt));
   assert.equal(await coAuthors(trunk.origin, "main"), developer);
-});
-
-test("Take is refused before publication when the developer's email is malformed", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  await git(trunk.integration, "config", "user.email", "dana-at-example");
-  await assertRefusedTake(
-    trunk,
-    () => startCliResult(trunk, "trunk"),
-    /malformed.*dana-at-example/,
-  );
-});
-
-test("Take is refused before publication when the committer is the agent itself", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  await git(trunk.integration, "config", "user.name", "Yui-chan");
-  await git(trunk.integration, "config", "user.email", "yui-chan@example.org");
-  await assertRefusedTake(
-    trunk,
-    () => startCliResult(trunk, "trunk"),
-    /agent's own/,
-  );
 });
