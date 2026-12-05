@@ -25,94 +25,19 @@
 #   native_comparison_verdict_recovery OBSERVATIONS
 #     Prints `recovery:` lines for an incomplete or not comparable pair.
 # shellcheck disable=SC2034,SC2312 # Verdict globals are read by the caller; fields print as observed.
-#
-# assessor-signal: payloads baseline-payload candidate-payload
-# assessor-signal: basis basis project-basis
-# assessor-signal: completion baseline-complete candidate-complete
-# assessor-signal: conditions host settings events
-# assessor-signal: baseline-outcome baseline-assessment
-# assessor-signal: candidate-outcome candidate-assessment
 
+native_comparison_verdict_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 native_comparison_verdict_status=
 native_comparison_verdict_outcome=
 native_comparison_verdict_reason=
 
-# Leaves outcome $1 with reason $2; only a kept or improved outcome passes.
-native_comparison_verdict() {
-  native_comparison_verdict_outcome=$1
-  native_comparison_verdict_reason=$2
-  case $1 in
-    preserved | improved) native_comparison_verdict_status=pass ;;
-    *) native_comparison_verdict_status=fail ;;
-  esac
-}
-
 native_comparison_judge() {
-  local observations=$1 arm condition baseline candidate
-  pair_field() {
-    native_observation_field "${observations}" "$1"
-  }
-  for arm in baseline candidate; do
-    [[ $(pair_field "${arm}-payload") =~ ^[0-9a-f]{40}$ ]] || {
-      native_comparison_verdict not-comparable \
-        "the ${arm} payload is not a frozen commit ($(pair_field "${arm}-payload")); a label does not identify it"
-      return 0
-    }
-  done
-  [[ $(pair_field basis) == same ]] || {
-    native_comparison_verdict not-comparable \
-      "the case basis was not the same for both arms ($(pair_field basis))"
-    return 0
-  }
-  [[ $(pair_field project-basis) == same ]] || {
-    native_comparison_verdict not-comparable \
-      "the arms started from different project states ($(pair_field project-basis))"
-    return 0
-  }
-  for arm in baseline candidate; do
-    [[ $(pair_field "${arm}-complete") == yes ]] || {
-      native_comparison_verdict incomplete \
-        "the ${arm} arm did not complete its journey$(native_comparison_verdict_stop "${observations}" "${arm}"); no outcome or effort comparison is claimed"
-      return 0
-    }
-  done
-  for condition in host settings events; do
-    [[ $(pair_field "${condition}") == same ]] || {
-      native_comparison_verdict not-comparable \
-        "the arms' ${condition} were not matched ($(native_observation_value "${observations}" "${condition}"))"
-      return 0
-    }
-  done
-  local criteria
-  criteria=$(native_observation_value "${observations}" criteria)
-  [[ -z ${criteria} || ${criteria} == sufficient ]] || {
-    native_comparison_verdict not-comparable "the requested comparison criteria lack sufficient evidence (${criteria})"
-    return 0
-  }
-  baseline=$(pair_field baseline-assessment)
-  candidate=$(pair_field candidate-assessment)
-  case ${baseline}/${candidate} in
-    passed/passed)
-      native_comparison_verdict preserved \
-        'both arms passed their case assessment: the candidate preserved the outcome and its proof'
-      ;;
-    failed/passed)
-      native_comparison_verdict improved \
-        'the candidate passed its case assessment where the baseline failed'
-      ;;
-    passed/failed)
-      native_comparison_verdict regressed \
-        'the candidate failed its case assessment where the baseline passed; lower effort cannot offset a missed decision or proof'
-      ;;
-    failed/failed)
-      native_comparison_verdict neither-passed \
-        'both arms failed their case assessment; their failures are the comparison result'
-      ;;
-    *)
-      native_comparison_verdict incomplete \
-        "an arm has no case assessment (baseline ${baseline:-missing}, candidate ${candidate:-missing})"
-      ;;
-  esac
+  local result
+  result=$(node "${native_comparison_verdict_dir}/native-comparison-verdict.mjs" "$1") || return
+  native_comparison_verdict_status=${result%%$'\n'*}
+  result=${result#*$'\n'}
+  native_comparison_verdict_outcome=${result%%$'\n'*}
+  native_comparison_verdict_reason=${result#*$'\n'}
 }
 
 # Prints ` (where ARM stopped)` from OBSERVATIONS, or nothing.

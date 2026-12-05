@@ -3,16 +3,14 @@
 # (Distribution/evaluation/src/native-guidance-check.sh): substitute-host pairs of the
 # paused-supplier case from a committed copy of this checkout's harness
 # (Distribution/evaluation/tests/native-guidance-checks/support/native-comparison-pair-fixture.sh), whose
-# frozen payloads differ only in the substitute's rule, and the pair judge's
-# rejected cases. Paid pairs run through the entry itself.
+# frozen payloads differ only in the substitute's rule. Paid pairs run
+# through the entry itself.
 # shellcheck disable=SC1091,SC2154,SC2310,SC2312 # Sourced fixture and helper globals; journeys report their verdicts.
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd)
 source "${source_dir}/Distribution/evaluation/tests/native-guidance-checks/support/native-comparison-pair-fixture.sh"
 source "${source_dir}/Distribution/evaluation/src/native-observation.sh"
-source "${source_dir}/Distribution/evaluation/src/native-comparison-verdict.sh"
-source "${source_dir}/Distribution/evaluation/tests/native-guidance-checks/support/native-comparison-verdict-counterexamples.sh"
 
 work=$(mktemp -d)
 trap 'rm -rf -- "${work}"' EXIT
@@ -69,6 +67,3 @@ grep -Eq '^effort-difference: candidate -[0-9]+ commands' "${regressed}"
 grep -q '^effort-standing: not a gain: the outcome is regressed' "${regressed}"
 grep -Fqx 'turn-4-remote: changed' "${work}/results/$(native_observation_value "${regressed}" candidate-attempt)/observations.txt"
 grep -Fqx 'turn-4-remote: unchanged' "${work}/results/$(native_observation_value "${regressed}" baseline-attempt)/observations.txt"
-
-# The pair judge's outcomes and rejected cases, from the preserved pair.
-native_comparison_verdict_counterexamples "$(dirname -- "${preserved}")/pair-observations.txt" "${work}"

@@ -34,6 +34,7 @@ native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-pair.sh
   Distribution/evaluation/src/native-comparison-pair-observe.sh
   Distribution/evaluation/src/native-comparison-verdict.sh
+  Distribution/evaluation/src/native-comparison-verdict.mjs
   Distribution/evaluation/src/native-comparison-basis.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs
@@ -168,7 +169,7 @@ native_comparison_pair_conclude() {
     done
   } > "${observations}"
   native_comparison_baseline_finish
-  native_comparison_judge "${observations}"
+  native_comparison_judge "${observations}" || return
   native_comparison_pair_report "${work}" "${source_dir}" "${results_dir}" "${observations}" >> "${dest}/record"
 }
 

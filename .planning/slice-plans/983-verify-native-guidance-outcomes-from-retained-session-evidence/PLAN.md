@@ -77,7 +77,7 @@ names that pairing for every removed scenario.
 ### 1. Judge a pair by a checked operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move the decision of `native_comparison_judge` into a `// @ts-check` module
 beside it, taking a typed pair observation and returning the outcome, status
@@ -91,6 +91,28 @@ result property.
 
 Proof: the new judge test, `native-comparison-pairs.sh` unchanged and green,
 and the static check's two rejections.
+
+Accepted proof: all 17 checked verdict cases passed, including all six
+outcomes and each previous counterexample. Before helper retirement, isolated
+production faults failed the named surviving case for each of the 14 rows:
+improvement, neither passed, cheaper failed candidate, missing assessment,
+both incomplete arms, both mutable payloads, case basis, project basis,
+different settings, unknown settings, different host and different events.
+Unfaulted unit cases: median 0.057 ms, p95/max 0.857 ms, none over 100 ms.
+The two launched journeys keep all assertions; only the retired helper
+source and invocation were removed. Focused runner, saved-baseline conclusion
+test and scoped static check passed; deliberate argument TS2322 and result
+TS2339 rejected. The refactor found that a failed Node judge could otherwise
+append an unjudged verdict in an OR-list; explicit propagation and a
+conclusion regression case passed. The module is included in the committed
+comparison basis. Full proof and fault map in checkout Git evidence
+`slice1-return.md`, `slice1-refactor-return.md` and corresponding run records.
+The refactor focused command selected verdict, pairs, baseline judgement and
+Distribution typecheck (48.055 s including lint). No remaining gap in slice
+1. Shared MakeMe factory is 248 lines before formatting: assess a cohesive
+split before additional accessors cross the 250-line limit. Align retired
+counterexample navigation references when retiring the launched pairs.
+
 
 ### 2. Report effort, unknowns and recovery guidance from the same operation
 
@@ -249,3 +271,21 @@ Slice-plan refinement was not needed: each slice owns one decision family or
 one retirement, and the plan holds eight slices. No slice-specific concern
 remains. The last premise row is bounded by the recorded dependency and is
 reviewed against trunk at Take.
+
+## Execution context
+
+Story Branch Mode; owned checkout
+`/Users/terryyin/git/open-dough/.worktrees/verify-native-guidance-outcomes-from-retained-se`;
+branch `codex/verify-native-guidance-outcomes-from-retained-se`, publisher
+`dashboard-territory.local-open-dough`, agent Shunka-chan; origin/main.
+Established starting revision `b118a9d8232ee3a53fdb410e58d9d9c081df64c9`;
+published Take and starting candidate `8019fb0796d760e4d874bccccbb0e1681a06e8cc`.
+Readiness changed since review; baseline dependency `319ea849b` is an ancestor.
+Setup: checkout-local `npm ci` and `npm run --silent typecheck:distribution`
+passed. Node 24.21.0; use Homebrew Bash 5 for focused proof. AC power, load
+11–13 at dispatch. Claim CI on trunk unobserved by this observer.
+
+CI: GitHub Actions terryyin/open-dough, workflow `ci.yml` (CI), execution
+branch target. Coordinator `shunka-983`; observer
+`/tmp/dough-ci-501/watch-UpLsW0`, PID 59419, host session 46821, yielded
+cell g141:8.

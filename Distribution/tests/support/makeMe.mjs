@@ -18,6 +18,7 @@ import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTest
 import { storyReviewMakeMeProperties } from "./storyReviewMakeMe.mjs";
 import { TestOptimizationCandidatesRecordBuilder } from "./testOptimizationCandidatesTestData.mjs";
 import { NativeEvidenceRecordBuilder } from "./nativeEvidenceTestData.mjs";
+import { NativeComparisonPairBuilder } from "./nativeComparisonPairTestData.mjs";
 import { PublishedIntegrationBuilder } from "./publicationTestData.mjs";
 import { ciMakeMeProperties } from "./ciMakeMe.mjs";
 import { launchMakeMeProperties } from "./launchMakeMe.mjs";
@@ -58,6 +59,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @typedef {object} CoreMakeMe
  * @property {typeof releaseMakeMe.anInstallRelease} anInstallRelease
  * @property {NativeEvidenceRecordBuilder} aNativeEvidenceRecord
+ * @property {NativeComparisonPairBuilder} aNativeComparisonPair
  * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
  * @property {CheckoutWorkBuilder} aCheckoutWork
@@ -100,6 +102,12 @@ export const makeMe = Object.defineProperties(
       },
     },
     ...hostHookSettingsMakeMeProperties(),
+    aNativeComparisonPair: {
+      enumerable: true,
+      get() {
+        return new NativeComparisonPairBuilder();
+      },
+    },
     aNativeEvidenceRecord: {
       enumerable: true,
       get() {

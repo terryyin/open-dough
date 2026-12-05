@@ -6,6 +6,8 @@
     "checkJs": false
   },
   "files": [
+    "src/native-comparison-verdict.mjs",
+    "tests/native-guidance-checks/native-comparison-verdict.test.mjs",
     "src/native-comparison-baseline-finish.mjs",
     "src/native-comparison-baseline-prepare.mjs",
     "tests/native-guidance-checks/native-comparison-baseline-acquisition.test.mjs",
