@@ -53,7 +53,7 @@ time and reserve. The known 1,899–2,608 s workload fails the screen. After the
 Git-heavy, browser-free and managed-delivery stories closed, main runs
 47450037321 to 47464691067 still summed 1,766–2,170 s with Distribution wall
 times of 198–272 s.
-[Removing redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks)
+Removing redundant Distribution checks
 owns the remaining reduction.
 
 ## Decisive premises

@@ -587,58 +587,6 @@ that [one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
   the folder's summed file time lower by about the retired files' share of
   the 146.8 s.
 
-<a id="remove-redundant-distribution-checks"></a>
-
-### Remove redundant Distribution checks
-
-**Identity:** SEED-464#remove-redundant-distribution-checks
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/985-remove-redundant-distribution-checks/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"35f6ac20ca8aa2b40598096f3047dcb42dbd584edf5206ccfd68a00fb8f82f0f","plan":"9a2f1905079b4fdda815233cc485e6d738a1ffb996587357e93bfaf14f483f68"}}
-```
-
-#### Goal
-
-Maintainers maintain fewer Distribution checks, each rule owned by one
-check. Removing pure duplicates also trims Distribution file time a little,
-but most of the reduction toward the roughly 800 s that
-[one fast CI job](#merge-distribution-tests-into-one-ci-job) needs lies
-outside this story.
-
-#### Scope
-
-- Start with the largest family, `Distribution/tests/skills/dough-execute-plan`
-  (500–556 s of summed file time in main runs 47450037321 and 47464691067),
-  then `Distribution/evaluation/tests/delivery-evidence`. The
-  `execution-increment-managed-delivery*` files were already cut down and serve
-  only as surviving checks. Installation, Git publication and native guidance
-  comparisons have dedicated stories above.
-- Remove or merge checks whose behavior another retained check already
-  proves. For each removal, name the surviving check that proves the same
-  rule, and show it fails under a deliberate fault in that rule before the
-  duplicate goes. Removing redundancy keeps every protected behavior.
-- A read-only inventory on 2026-12-05 found about 30 redundant cases worth
-  roughly 75 s of summed file time. Comparable main runs vary by about 400 s
-  (1,766–2,170 s over 649–660 files), so hosted summed time cannot show the
-  gain. Measure each touched family before and after in the same local
-  session with the load recorded, and count removed cases and files. Hosted
-  CI only has to stay green.
-- This story leaves the CI job layout unchanged. Rewriting heavy setups as
-  unit tests is excluded; the one-job story still needs a further reduction
-  that a later story owns.
-
-#### Key examples
-
-- Two `dough-execute-plan` files start the same reconciled delivery and assert
-  the same `needs-validation` outcome. The managed-delivery case stays as the
-  owner and the publication case goes, after the managed case fails under a
-  deliberate fault in that outcome.
-- A delivery-evidence journey repeats, for a second host, a truncated-stream
-  rule that host-generic checks already prove. One journey stays and the
-  removal names the surviving checks.
-- After the change, the removal list names a surviving check for every removed
-  case, the touched families run fewer cases in less local time than before in
-  the same session, and hosted CI is green.
-
 <a id="publish-the-exact-candidate-from-a-moved-workspace"></a>
 
 ### Publish the exact candidate from a moved workspace
@@ -674,7 +622,7 @@ ordinary runner variation.
 #### Scope
 
 - Keep the three shards while
-  [removing redundant Distribution checks](#remove-redundant-distribution-checks)
+  removing redundant Distribution checks
   cuts test time and preserves the behaviors those checks protect. Take this story once comparable
   hosted timings show that the workload can plausibly meet the one-job target.
 - Configure a single Distribution shard on the standard hosted runner. Keep

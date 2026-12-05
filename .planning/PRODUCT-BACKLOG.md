@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Verify saved baseline reuse with one real candidate launch](seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once) — SEED-464#prove-saved-baseline-reuse-once ([plan](slice-plans/981-prove-saved-baseline-reuse-once/PLAN.md))
 - [Verify installation and update rules on small real payloads](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) — SEED-464#verify-installation-at-the-payload-boundary ([plan](slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md))
-- [Remove redundant Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks) — SEED-464#remove-redundant-distribution-checks ([plan](slice-plans/985-remove-redundant-distribution-checks/PLAN.md))
 
 ## Backlog list
 
