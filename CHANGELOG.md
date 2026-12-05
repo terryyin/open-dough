@@ -1,3 +1,16 @@
+## 0.3.122 - 2026-12-05
+
+- Execute Plan and Story Wrap-up can use a CI run from an earlier push when the published workflow and Git history prove why the requested revision has no run. Receipts retain the requested revision's exact status and identify the inherited run. A failed read of that run withdraws the inherited result until a later poll verifies it again.
+- Execute Plan and Dough Land shorten their guidance for launch, observation, delivery, and completion. The developer CI setup guide lives in `docs/ci-runtime-setup.md`.
+- Product Backlog and the installer report concrete recovery steps for supplier-evidence refusals and destination collisions. The update skill explains how to recover from missing or edited installation records and files.
+- Doughnut and Pygardon published Cucumber scenario outcomes and runtimes for Dashboard Intent. The source repository also moves distribution journey variants into focused rule checks and retains the representative delivery journeys.
+
+The released payload contains 367 files. It adds four paths, revises 36, and retires one.
+
+Release-source and self-installation checks, authored lint, 59 focused Node cases, and six installation and payload checks passed locally. [Hosted CI passed at `0be138bf4`](https://github.com/terryyin/open-dough/actions/runs/47464691067). The subsequent source revisions through the release baseline change planning records.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), this release reuses the native Codex, Cursor, and Claude Code evidence cited in 0.3.120 for the retained host entry points. The focused checks cover the shared CI inheritance and retry behavior. No native acceptance exception was used.
+
 ## 0.3.121 - 2026-12-05
 
 - Playwright proof can select files for case details by literal suffix. Open Dough uses `.feature` and retains outcomes and runtime for every reported test file.

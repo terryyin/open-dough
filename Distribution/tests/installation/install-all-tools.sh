@@ -73,23 +73,6 @@ for entry in cursor claude; do
   assert_no_git_commit "${target}" "${head_before}"
 done
 
-# A sibling edit refuses the complete ordinary operation before any root changes;
-# explicit force is the only recovery path. Exact managed hooks stay unduplicated.
-conflict_target="${temporary_dir}/conflict"
-prepare_target "${conflict_target}"
-seed_empty_host_settings "${conflict_target}"
-bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" > /dev/null
-printf '%s\n' edited > "${conflict_target}/.claude/skills/dough-update/SKILL.md"
-before=$(snapshot_path_state "${conflict_target}")
-if bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" > /dev/null 2>&1; then
-  echo 'FAIL: edited sibling must refuse ordinary all-tool installation.' >&2
-  exit 1
-fi
-[[ $(snapshot_path_state "${conflict_target}") == "${before}" ]]
-bash "${source_dir}/install.sh" --target "${conflict_target}" --source "${source_dir}" --force > /dev/null
-assert_all_roots "${conflict_target}" "$(cat "${source_dir}/VERSION")" '' "$(cd "${source_dir}" && pwd -P)"
-assert_managed_host_hooks "${conflict_target}"
-
 # Preflight malformed or unsafe settings before writes.
 malformed_target="${temporary_dir}/malformed"
 prepare_target "${malformed_target}"
@@ -162,19 +145,6 @@ fi
 [[ "${output}" == *'unsafe-hooks-destination'* ]]
 [[ $(snapshot_path_state "${unsafe_target}") == "${before}" ]]
 [[ ! -e "${unsafe_target}/.agents/skills/dough-update" ]]
-# Force still preflights symlinks at managed file and directory paths.
-for managed_path in dough-update dough-adr-awareness/SKILL.md; do
-  collision_target="${temporary_dir}/collision-${managed_path%%/*}"
-  prepare_target "${collision_target}"
-  collision="$(cd -- "${collision_target}" && pwd -P)/.claude/skills/${managed_path}"
-  mkdir -p -- "$(dirname -- "${collision}")"
-  ln -s -- "${collision_target}/keep this file.txt" "${collision}"
-  before=$(snapshot_path_state "${collision_target}")
-  output=$(bash "${source_dir}/install.sh" --target "${collision_target}" --source "${source_dir}" --force 2>&1) && exit 1
-  [[ "${output}" == *'Unsafe destination collision:'*" at ${collision}. Move the conflicting entry aside, then retry."* ]]
-  [[ $(snapshot_path_state "${collision_target}") == "${before}" ]]
-done
-
 # A no-URL update from one old root restores missing shared integrations.
 fixture="${temporary_dir}/fixture.git"
 # The shared "latest" release source in Distribution/tests/support/release-sources.mjs.

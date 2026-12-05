@@ -12,7 +12,7 @@ verified current one unwritten, update a verified older one, and replace any
 installation under force. Move that decision from
 `open-dough-release-baseline.sh` and the equal-version and force branches of
 `apply_release` into the checked install operation from
-[plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md),
+[plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md),
 and prove it with Node cases on small real releases and baseline directories.
 Shrink the full-payload shell checks to the Git-dependent refusals on a small
 tagged source.
@@ -26,7 +26,7 @@ hook story.
 ## Dependency
 
 The story waits on
-[SEED-464#verify-installation-at-the-payload-boundary](../../seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary)
+[SEED-464#verify-installation-at-the-payload-boundary](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary)
 (recorded in the seed). Before slice 1, read plan 984's delivered module,
 request model, builder and scoped check, and adjust names here to match them.
 

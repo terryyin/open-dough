@@ -8,7 +8,7 @@ import { IntentSettingsBuilder } from "./intentLocationTestData.mjs";
 import { optionsDefinitionMakeMeProperties } from "./optionsDefinitionTestData.mjs";
 import { ConfiguredProjectBuilder } from "./projectConfigurationTestData.mjs";
 import { projectCiSettingsMakeMeProperties } from "./projectCiSettingsTestData.mjs";
-import { ReleaseBuilder } from "./releaseTestData.mjs";
+import { makeMe as releaseMakeMe } from "./releaseMakeMe.mjs";
 import { RepositoryBuilder } from "./repositoryTestData.mjs";
 import { CheckoutWorkBuilder } from "./repositoryCheckoutWorkTestData.mjs";
 import { FreshPreparationBuilder } from "./freshPreparationTestData.mjs";
@@ -56,6 +56,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 
 /**
  * @typedef {object} CoreMakeMe
+ * @property {typeof releaseMakeMe.anInstallRelease} anInstallRelease
  * @property {NativeEvidenceRecordBuilder} aNativeEvidenceRecord
  * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
@@ -64,7 +65,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {ConfiguredProjectBuilder} aConfiguredProject
  * @property {FactBuilder<PublishedRevision>} aPublishedRevision
  * @property {StoryPreparationBuilder} aStoryPreparation
- * @property {ReleaseBuilder} aRelease
+ * @property {typeof releaseMakeMe.aRelease} aRelease
  * @property {DoneRecordBuilder} aDoneRecord
  * @property {FileFollowUpBuilder} aFileFollowUp
  * @property {FollowUpBuilder} aFollowUp
@@ -141,12 +142,7 @@ export const makeMe = Object.defineProperties(
         return new StoryPreparationBuilder();
       },
     },
-    aRelease: {
-      enumerable: true,
-      get() {
-        return new ReleaseBuilder();
-      },
-    },
+    ...Object.getOwnPropertyDescriptors(releaseMakeMe),
     aDoneRecord: {
       enumerable: true,
       get() {

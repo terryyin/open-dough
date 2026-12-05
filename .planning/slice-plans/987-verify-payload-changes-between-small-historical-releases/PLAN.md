@@ -36,7 +36,7 @@ with their respective stories.
   and native skill root, returning match, mismatch with path, or an
   unreadable release result. Reuse the byte matcher at
   `open-dough-payload-bytes.mjs`; if its export from
-  [plan 984](../984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
+  [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)
   is not yet present, expose it there without a competing implementation.
   Keep the shell command's implicit candidate source and existing messages.
 - **History and removal.** `open-dough-release-leftovers.sh` owns both

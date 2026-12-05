@@ -129,103 +129,13 @@ separate owners.
   explicitly requests a fresh pair. Acquisition selects baseline and candidate,
   reports the reason and saves the fresh observation separately.
 
-<a id="verify-installation-at-the-payload-boundary"></a>
-
-### Verify installation and update rules on small real payloads
-
-**Identity:** SEED-464#verify-installation-at-the-payload-boundary
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"917aa9bf2995651cdd7b30a7daef55da4479305be2241d00f9d23d62a05e5f37","plan":"1506b597d6f57c0584d8bb04b026f1e6cab1b21bf3cea2e3157686fde7cacba4"}}
-```
-
-#### Goal
-
-As a maintainer, I want fast, specific feedback when an installer change could
-overwrite a client edit, write through an unsafe destination or certify an
-incomplete installation. This story delivers it for the decisions one
-installer run makes over both native roots, and gives the installation family
-the small real release and checked operation its later stories reuse.
-
-#### Scope
-
-- **Resplit.** Thirty installation files summed to 316.2 s in
-  [run 47464691067](#family-timing). They hold about 130 scenarios in twelve
-  rule families, more than one eight-slice plan carries. This story keeps the
-  direct-install families (about 60 s). Four stories below own the rest:
-  [update decisions](#verify-update-decisions-against-recorded-baselines),
-  [host hooks](#verify-host-hook-registration-at-its-owner),
-  [payload changes](#verify-payload-changes-between-small-releases) and
-  [release selection with the one E2E](#verify-release-selection-and-one-complete-update).
-- **Checked operation.** `install.sh` stays the public entry and keeps its
-  options, output and exit codes. Its per-root decisions move from
-  `install_payload` in shell to one statically checked production operation:
-  destination safety, managed collisions, install, skip, replace or refuse,
-  the copy and byte verification, and certifying `SOURCE` and `VERSION`. The
-  shell adapter keeps request parsing, the payload inventory, the native
-  layout and host-hook ordering, and hands the operation resolved roots,
-  managed paths and the version. A static check covers the operation and its
-  test callers and rejects a wrong argument or result shape. No check covers
-  `Distribution/src/install/*.mjs` today: a scratch wrong argument passed
-  `npm run lint -- --authored` and `typecheck:dashboard` at `cec6936a3`.
-- **Small real release.** Cases install a complete fixture release of a few
-  payload files with real bytes and modes into two native roots in a private
-  directory, with no Git. The production installer already handles one:
-  `install.sh` installed a three-file release in about 0.1 s, against 1.9 s
-  for the 367-file payload (macOS, Node 24.21.0, load about 5).
-- **Retire with proof.** The replaced variants in `install.sh` (the test),
-  `install-repeat-force-public-payload.sh`, `install-refuses-unsafe-topology.sh`,
-  `install-reports-real-copy-failure.sh`, `update-reports-replacement-failure.sh`
-  and scenarios 4 and 9 of `install-all-tools.sh` go once a deliberate fault
-  shows the surviving case catches the regression. Real unwritable files
-  replace the `OPEN_DOUGH_INSTALL_FAULT` switch, which leaves production.
-- **Node.** Every install then needs Node. The shipped payload carries hook
-  fragments, which already require it, so the `cp` and `cmp` fallback for a
-  hook-less release goes with the shell copy.
-- **Limits.** Full-payload proof stays with `install-all-tools.sh`,
-  `install-public-payload.sh` and `install-omits-internal.sh` until the E2E
-  story. `open-dough-release.sh apply`, baselines, leftovers, hook
-  classification and tag selection keep their shell owners and checks.
-  Apply the [timing criteria](#family-timing) to the moved families and
-  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
-
-#### Key examples
-
-- A client edited a managed file in the Claude root → ordinary install →
-  refused naming `--force`, with both roots unchanged.
-- A current installation → ordinary install → skipped, managed files keep
-  their mtimes.
-- An edited installation with a client's `LOCAL.md` beside managed files and
-  `.planning/open-dough.json` → `--force` → managed bytes restored in both
-  roots, the sidecar, unrelated skills and configuration kept.
-- The second payload file is unwritable → `--force` → reported incomplete,
-  `SOURCE` and `VERSION` keep their previous values. A read-only `VERSION`
-  leaves no new `SOURCE` behind.
-- A symlink at the skill root or at a managed path → ordinary or forced
-  install → refused before any write, the outside target unchanged.
-- A call that passes the wrong request shape, or an operation that returns an
-  unknown action, fails the static check.
-
-#### Architecture
-
-The installation has two layers today, both shell. `install_payload` installs
-one resolved release directory into both native roots. `apply_release` wraps
-it with the recorded source, tag selection, baselines and leftovers. This
-story types the inner layer first because every install and update passes
-through it and it needs no Git. The operation speaks the domain: a release
-(version, managed paths, bytes), native roots, a request mode (ordinary,
-forced, replace verified) and a per-root action with its outcome. It reuses
-the production byte copier as an imported function. Later stories grow the
-same model outward: update decisions take a latest release and recorded
-baselines as directories, and hook cases call the existing hook modules.
-Layout and inventory keep one owner, shell, until a story needs them typed.
-
 <a id="verify-update-decisions-against-recorded-baselines"></a>
 
 ### Verify update decisions against small recorded baselines
 
 **Identity:** SEED-464#verify-update-decisions-against-recorded-baselines
 ```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-464#verify-update-decisions-against-recorded-baselines","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The update decision extends the checked install operation under Distribution/src/install/, its scoped static check and its makeMe small-release builder, and hands its update and force outcomes to that operation's install.","rationale":"Those three pieces do not exist on trunk yet and plan 984 creates them. Building the update decision beside them in parallel would fork the operation's request model, the builder and the static check that both stories must share.","condition":"The checked install operation, its scoped static check and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"waiting"}]}
+{"schemaVersion":1,"identity":"SEED-464#verify-update-decisions-against-recorded-baselines","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The update decision extends the checked install operation under Distribution/src/install/, its scoped static check and its makeMe small-release builder, and hands its update and force outcomes to that operation's install.","rationale":"Those three pieces do not exist on trunk yet and plan 984 creates them. Building the update decision beside them in parallel would fork the operation's request model, the builder and the static check that both stories must share.","condition":"The checked install operation, its scoped static check and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"satisfied","resolution":{"revision":"ee4f29c94104fdd11254f34969e085534dfcceee","path":".planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary","summary":"Trunk contains planInstallation and installPayload with the shared InstallRequest, makeMe.anInstallRelease for real per-root payloads, and typecheck:distribution. Distribution/tests/installation/install-payload.test.mjs exercises the operation. The scoped check passed at the integrated revision.\nCondition satisfied: The checked install operation, its scoped static check and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.\nAccepted integration: 44bcf4a9d9b12392cd10f3dfee800ee476c0111e on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/986-verify-update-decisions-against-small-recorded-baselines/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"008857ac3e88f711bacdd2ca0da8d490f3699033518d064fbfe923dabe10cd0c","plan":"3b28c061b90d04f0bc1d3161574daee3d23f189da580cbd18f8ff8ac53a6e63e"}}
@@ -252,7 +162,7 @@ operation the previous story introduces.
   with its options, messages and exit codes. The decisions in
   `release_baseline_candidates`, `all_roots_verified_for_release` and the
   equal-version and force branches of `apply_release` move into the
-  [checked install operation](#verify-installation-at-the-payload-boundary),
+  [checked install operation](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary),
   extended outward. The update decision reads each root's `SOURCE` and
   `VERSION` against the latest release, its version and the previous numeric
   release, and refuses or names the baselines it needs before any is
@@ -331,7 +241,7 @@ complete installs and updates.
   exiting. Its command line, the shell wrappers in
   `open-dough-register-hooks.sh`, their messages and exit codes stay. The four
   modules join the scoped static check that the
-  [installer story](#verify-installation-at-the-payload-boundary) introduces,
+  [installer story](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) introduces,
   with their diagnostics cleared; if that check has not landed, this story
   adds it and later stories extend it. A wrong argument or result shape fails
   the check.
@@ -436,7 +346,7 @@ building and installing the complete current payload.
   their common local immutable tag, with no fetch or target writes, ignoring
   source-only development. Keep the actual repository self-check as a CI job.
 - Reuse the small real release/checked-operation direction of the
-  [installer](#verify-installation-at-the-payload-boundary) and
+  [installer](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) and
   [update-decision](#verify-update-decisions-against-recorded-baselines)
   stories. No change to release selection, host hooks, update-window policy or
   the sibling's complete-payload E2E; no new live-host acceptance. Apply
@@ -474,26 +384,90 @@ building and installing the complete current payload.
 ### Verify release selection and one complete install and update
 
 **Identity:** SEED-464#verify-release-selection-and-one-complete-update
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-release-selection-and-one-complete-update","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The checked release selection joins the scoped static check over Distribution/src/install/, and the small tagged sources for the Git-dependent selection and pinning cases tag that story's makeMe small-release builder output.","rationale":"Neither the scoped static check nor the small-release builder exists on trunk yet and plan 984 creates both. Building them here in parallel would fork the check and the release model the installation family shares.","condition":"The scoped static check over Distribution/src/install/ and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"satisfied","resolution":{"revision":"ee4f29c94104fdd11254f34969e085534dfcceee","path":".planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary","summary":"The scoped typecheck:distribution passed on trunk. The real release from makeMe.anInstallRelease in Distribution/tests/support/releaseMakeMe.mjs was committed and tagged v1.2.3 in a scratch Git repository. The tag yielded VERSION 1.2.3 and the expected published reference bytes.\nCondition satisfied: The scoped static check over Distribution/src/install/ and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.\nAccepted integration: 44bcf4a9d9b12392cd10f3dfee800ee476c0111e on origin/refs/heads/main."}}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"374d1ab67a2f6a0acf66c03a5f5fa25515845333cec0643690420b344541dcd4","plan":"81332fc685a2b4b12debea549d01bf078541adab1360163be92a289d0b870029"}}
 ```
 
-As a maintainer, I want one real journey proving the shipped payload installs
-and updates, and fast feedback on which release the updater selects.
+#### Goal
+
+As a maintainer, I want fast, specific feedback when an updater change could
+select the wrong release, fall back past an invalid one or run unpinned code,
+and one real journey proving the complete shipped payload installs and
+updates. This story closes the installation family: the full-payload shell
+journeys give way to its one Distribution E2E.
+
+#### Scope
 
 - **Research.** `install-latest-release.sh`, `pin-and-inspect.sh`,
   `pin-apply-refuses-checkout-drift.sh`, `apply-temp-cleanup.sh` and
-  `compare-versions.sh` sum to 26.9 s. `install-all-tools.sh`,
+  `compare-versions.sh` sum to 26.9 s; each builds the shared `latest` source,
+  whose `release-source.mjs` revisions ship the working tree's full payload.
+  `install-latest-release.sh` and `apply-temp-cleanup.sh` repeat the
+  fetch-failure and invalid-highest refusals. `install-all-tools.sh`,
   `install-public-payload.sh` and `install-omits-internal.sh` hold the
   remaining full-payload proof.
-- **Implement.** Exercise tag selection and pinning on a minimal real tagged
-  repository. Add the family's one E2E under `e2e/distribution/`.
-- **Acceptance.** The highest numeric tag wins over dates and branch heads,
-  and an invalid highest tag refuses without fallback. One E2E installs the
-  complete shipped payload and updates from a local tagged source through the
-  public command, verifying both layouts and the recorded version. Retire the
-  full-payload shell journeys after it catches a deliberate fault. Apply the
-  [timing criteria](#family-timing).
+- **Checked selection.** `open-dough-release.sh resolve-url` and `apply` stay
+  the public entries with their messages and exit codes. Choosing the release
+  from a source's tag listing becomes a statically checked production
+  operation: numeric ordering of versions, the highest release tag and its
+  tagged commit (the peeled commit for an annotated tag) and the previous
+  release, or a refusal. Version ordering keeps one owner. The shell adapter
+  keeps `git ls-remote`, fetching, checkout validation and pinning, and joins
+  the operation's static check from the
+  [installer story](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary).
+- **Small tagged sources.** Git-dependent cases (the listing adapter, fetch,
+  invalid highest release, `apply --checkout` pinning and drift, the
+  inspected direct install and temporary-directory cleanup) run on a small
+  real tagged source built from that story's small-release builder, not the
+  full payload. Each distinct observation of the five files survives once.
+- **One E2E.** A Distribution journey under `e2e/distribution/` builds a
+  local tagged source of two releases carrying the complete shipped payload,
+  installs the older through `install.sh` and updates through
+  `open-dough-release.sh apply` from the recorded source. It verifies both
+  native layouts, the recorded version and source, host hook registrations,
+  absent internal guidance and kept unrelated files.
+- **Retire with proof.** `install-all-tools.sh`, `install-public-payload.sh`,
+  `install-omits-internal.sh` and the five files above go once a deliberate
+  fault shows the surviving case catches the regression. The malformed
+  settings beside a current payload ordering case that the
+  [host hook story](#verify-host-hook-registration-at-its-owner) leaves in
+  `install-all-tools.sh` moves to a small-release `install.sh` case. Test
+  helpers left without callers go with them.
+- **Limits.** The installer's per-root decisions, update decisions, payload
+  changes and hook classification stay with their stories. No change to the
+  selection rule, pinning or the public guide's install sequence; no
+  live-host acceptance. Apply the [timing criteria](#family-timing),
+  including the E2E's seconds, and
+  [ADR 0003](../../docs/adrs/0003-tagged-release-versioning-accepted.md) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- Tags v0.1.1 (June), v0.1.2 (September) and v0.1.10 (2020) under an untagged
+  head whose `VERSION` is higher → select → v0.1.10 at its tagged commit,
+  previous 0.1.2.
+- v0.08.0 and v0.9.0 → select → v0.9.0; a component beyond 64 bits orders
+  numerically.
+- Only `not-a-release` and `v1.2.3-rc.1` tags → apply → refused naming no
+  numeric release tags, target and temporary directory untouched.
+- The highest tag v0.1.10 holds `VERSION` 0.1.9 beside a valid v0.1.2 →
+  apply → refused as invalid without falling back, nothing written, no
+  temporary directory left. An unreachable source refuses the same way.
+- A clean pinned checkout of the latest tag → `apply --checkout` → installs
+  that release. A checkout at another commit, or with an untracked or edited
+  shipped file → ordinary or forced apply refuses before any write, and the
+  default-branch installer never runs.
+- A newer release tagged after inspection → the inspected direct install →
+  refused as a changed selection, target unchanged, checkout removed.
+- A target with host settings and unrelated skills, an older complete
+  release installed → no-URL `apply` → both roots hold the newer shipped
+  payload byte for byte with its `VERSION` and `SOURCE`, Codex, Cursor and
+  Claude registrations complete, internal skills absent, no commit made.
+- A call with the wrong listing shape, or a selection returning an unknown
+  outcome, fails the static check.
 
 <a id="verify-publication-from-observed-git-state"></a>
 
