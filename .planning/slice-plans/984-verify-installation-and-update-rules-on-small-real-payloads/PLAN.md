@@ -36,7 +36,7 @@ layout and host-hook ordering keep their shell owners here.
   the byte copier and their test callers, and runs in the normal verification
   path. The four hook modules stay outside it: they hold about 90 diagnostics
   and belong to the hook story. If
-  [plan 981](../981-prove-saved-baseline-reuse-once/PLAN.md) has landed its
+  plan 981 has landed its
   scoped check, extend that one instead of adding a second.
 - **Fixture release as a data builder.** Following
   [North Star, "Make production code directly testable instead of growing test support"](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support),

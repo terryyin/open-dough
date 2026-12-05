@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_prove-saved-baseline-reuse-once.json",
+      "identity": "SEED-464#prove-saved-baseline-reuse-once",
+      "completedAt": "2026-12-05T12:59:05.583Z",
+      "blob": "13753d7ba484eb1830627fc2ca6a02b6fb2e2124"
+    },
+    {
       "fileName": "SEED-470_ad-hoc-work.json",
       "identity": "SEED-470#ad-hoc-work",
       "completedAt": "2026-12-05T01:55:21.633Z",
@@ -3726,60 +3732,6 @@
       "identity": "SEED-239#show-ci-status-on-intent-home",
       "completedAt": "2026-11-05T13:20:53.750Z",
       "blob": "64d0e11387580a980e8cf228153bb9e50b4031f8"
-    },
-    {
-      "fileName": "SEED-238_remove-local-proof.json",
-      "identity": "SEED-238#remove-local-proof",
-      "completedAt": "2026-11-05T10:27:57.978Z",
-      "blob": "9f0be30800f322d0e00465e2c465ae43276ce74a"
-    },
-    {
-      "fileName": "SEED-236_count-repeated-adapter-attempt-ids.json",
-      "identity": "SEED-236#count-repeated-adapter-attempt-ids",
-      "completedAt": "2026-11-05T08:12:40.340Z",
-      "blob": "3af9df5d9057a647781b64926c368432f2034045"
-    },
-    {
-      "fileName": "SEED-236_show-ci-adapter-proof.json",
-      "identity": "SEED-236#show-ci-adapter-proof",
-      "completedAt": "2026-11-05T07:04:24.040Z",
-      "blob": "dd8db10ea37210bb4b1a66326828d010f6acfa84"
-    },
-    {
-      "fileName": "SEED-192_read-node-test-proof.json",
-      "identity": "SEED-192#read-node-test-proof",
-      "completedAt": "2026-11-05T06:14:10.319Z",
-      "blob": "ad169905c9c762a808bf56df52fc41a3bcb8b008"
-    },
-    {
-      "fileName": "SEED-192_recover-failed-intent-reads.json",
-      "identity": "SEED-192#recover-failed-intent-reads",
-      "completedAt": "2026-11-05T05:41:28.806Z",
-      "blob": "5cee184eea31db9c6e44549d8b1b25e6133ab1f0"
-    },
-    {
-      "fileName": "SEED-235_see-running-sessions-with-sidebar-closed.json",
-      "identity": "SEED-235#see-running-sessions-with-sidebar-closed",
-      "completedAt": "2026-11-05T04:36:20.302Z",
-      "blob": "3dbc80ffcff59f5b064aae05d5a454e7a2c86995"
-    },
-    {
-      "fileName": "SEED-232_share-published-git-refreshes.json",
-      "identity": "SEED-232#share-published-git-refreshes",
-      "completedAt": "2026-11-05T03:48:26.474Z",
-      "blob": "9a49c8adc81b03df09d81f67594bb06ec8b8521f"
-    },
-    {
-      "fileName": "SEED-237_paste-from-the-mobile-keyboard.json",
-      "identity": "SEED-237#paste-from-the-mobile-keyboard",
-      "completedAt": "2026-11-05T03:45:30.900Z",
-      "blob": "ff79d41836389dedcc6efc7b20cb5c7664e423a1"
-    },
-    {
-      "fileName": "SEED-234_verify-live-dashboard-ci-proof.json",
-      "identity": "SEED-234#verify-live-dashboard-ci-proof",
-      "completedAt": "2026-11-05T02:25:00.884Z",
-      "blob": "6387c94e990791607b7c77aec7f25c71cd9351a5"
     }
   ],
   "unreadable": []
