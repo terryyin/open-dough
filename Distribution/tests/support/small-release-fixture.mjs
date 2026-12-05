@@ -47,27 +47,34 @@ const releaseHelper = fileURLToPath(
  * @param {SmallReleaseFixture} fixture
  * @param {string[]} args
  * @param {string} [entry]
+ * @param {NodeJS.ProcessEnv} [env]
  */
-export function releaseCommand(fixture, args, entry = releaseHelper) {
+export function releaseCommand(fixture, args, entry = releaseHelper, env = {}) {
   return spawnSync("/bin/bash", [entry, ...args], {
     cwd: fixture.directory,
-    env: { ...process.env, TMPDIR: fixture.workTmp },
+    env: { ...process.env, ...env, TMPDIR: fixture.workTmp },
     encoding: "utf8",
   });
 }
 
-/** @param {SmallReleaseFixture} fixture @param {string} source @param {string[]} [options] */
-export function applyRelease(fixture, source, options = []) {
-  return releaseCommand(fixture, [
-    "apply",
-    "--url",
-    source,
-    "--target",
-    fixture.target,
-    "--platform",
-    "cursor",
-    ...options,
-  ]);
+/** @param {SmallReleaseFixture} fixture @param {string} source @param {string[]} [options]
+ * @param {string} [entry] @param {NodeJS.ProcessEnv} [env] */
+export function applyRelease(fixture, source, options = [], entry, env) {
+  return releaseCommand(
+    fixture,
+    [
+      "apply",
+      "--url",
+      source,
+      "--target",
+      fixture.target,
+      "--platform",
+      "cursor",
+      ...options,
+    ],
+    entry,
+    env,
+  );
 }
 
 /** Snapshot file paths and bytes, including empty directories.
@@ -96,8 +103,15 @@ export function assertTemporaryWorkRemoved(fixture) {
  * @param {string} source
  * @param {string} version
  * @param {ReturnType<typeof targetState>} before
+ * @param {string} [recordedSource]
  */
-export function assertInstalledRelease(fixture, source, version, before) {
+export function assertInstalledRelease(
+  fixture,
+  source,
+  version,
+  before,
+  recordedSource = realpathSync(source),
+) {
   const roots = [".agents/skills", ".claude/skills"];
   for (const file of fixture.managedFiles) {
     const expected = execFileSync("git", [
@@ -121,7 +135,7 @@ export function assertInstalledRelease(fixture, source, version, before) {
     );
     assert.equal(
       readFileSync(join(destination, "SOURCE"), "utf8"),
-      `${realpathSync(source)}\n`,
+      `${recordedSource}\n`,
     );
   }
   const after = targetState(fixture.target);

@@ -149,7 +149,7 @@ edits and observe the matching cases fail. Then retire
 ### 3. Run only the inspected pinned release
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a small tagged source whose default branch carries a poisoned helper
 and installer, a clean pinned checkout of the latest tag installs through
@@ -434,3 +434,22 @@ checkout Git evidence siblings-reconcile-return.md and siblings-refactor.log.
 Both siblings' prior shell coverage successors are now available; use them
 for remaining proofs. All current install-all-tools scenarios are owned
 by this story (complete payload contexts, malformed current, no-URL update).
+
+### Slice 3 proof
+
+Sibling reconciliation accepted at 5232cb43566f29fb6e922a8e7ac0f5d896385dd6.
+Eleven small-source cases in pinned-release.test.mjs and
+inspected-install.test.mjs passed, using real annotated tags, private
+targets, the public Bash 3.2 command and both actual guide Bash blocks.
+The default-branch execution sentinel remains absent on valid pin and
+refusals. Wrong HEAD, shipped untracked and edited files refuse both
+ordinary and forced apply with unchanged target; direct install succeeds
+and removes the inspected checkout, and a newly tagged release after
+inspection causes refusal and checkout cleanup. Scratch-only HEAD guard
+omission failed both expected cases; drift guard omission failed all four
+expected cases, no other failures. Restored scratch guard before retiring
+pin-and-inspect.sh and pin-apply-refuses-checkout-drift.sh. Combined
+12-file focused suite and scoped typecheck passed. Independent refactor
+consolidated apply command construction, affected pin/apply cases and
+typecheck passed; direct guide proof unchanged. Whitespace clean; no
+overrun. Full proof in checkout Git evidence s3-return.md and s3-refactor.log.
