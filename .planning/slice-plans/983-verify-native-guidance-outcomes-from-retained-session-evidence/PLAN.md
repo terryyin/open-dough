@@ -436,6 +436,19 @@ go-ahead for Dough Land --keep-worktree before this trunk-only observation.
 Requested go-ahead; do not declare slice done, retire the plan or claim a
 main-run result until the actual measurement.
 
+Preliminary hosted evidence (not main): successful exact push attempt 1,
+[run 47544642687](https://github.com/terryyin/open-dough/actions/runs/47544642687)
+at 476d13209923cf51852de15f5f0fcfd7e9507834. All three test-times artifacts
+(sum elapsed seconds per scheduled file; same three Distribution shard
+selection, no CI layout change) show 118.8 s across 29 folder files vs
+280.8 s original (-57.7%, also includes baseline story). This story's 13
+replacement files sum 29.2 s vs the owned 146.8 s (-80.1%). Excludes retained
+baseline-misses and baseline acquisition/applicability/judgement/usage cases
+and other unchanged folder files. The nested supplier-watch cases are included
+in the one shell file's 10.6 s. Exact artifacts retained in checkout Git
+evidence branch-47544642687-times. No claim of main timing or closure.
+
+
 ## Proof map
 
 | Promise | Owning slice and observation |
@@ -514,3 +527,5 @@ CI portability repair accepted on execution branch: 8cdb0985c288ff4dc8fc294bc4e0
 Slice 8 local progress accepted on execution branch: 37627db963640c98e561e0b6da158809695f5bdd; observer reused.
 
 Supplier-watch guard repair accepted on execution branch: b025b4edbf040b1beb08d2ff0f0ace39a81de2e9; observer reused.
+
+E2E race repair accepted on execution branch: 476d13209923cf51852de15f5f0fcfd7e9507834; exact CI run 47544642687 attempt 1 successful. All implementation/focused proof and owned branch CI settled for this candidate; remaining main-only proof and review/wrap-up await checkpoint.
