@@ -263,6 +263,13 @@ specs.
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs
 ```
 
+## Execution complete
+
+Product advice: no change. The review compared the four delivered slices
+with the correction's scope and found no defect, residue or drift: the failed
+read reaches the observer's one error count, no coverage event is lost on
+such a poll, and no shipped text still states the reversed rule.
+
 ## Story obligations
 
 ### G1. The installed failed-read case depends on timing
