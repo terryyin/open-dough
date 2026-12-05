@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Shunka-chan",
+  "email": "shunka-chan@example.org",
+  "identity": "SEED-464#verify-native-guidance-from-session-evidence",
+  "mode": "story-branch",
+  "branch": "codex/verify-native-guidance-outcomes-from-retained-se",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
