@@ -162,7 +162,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 2. A saved inherited success keeps one identity whoever registered its source
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a success for D inherited from A is saved, and a later read
 reports `inherited.registered` differently → completion repeats D → the
@@ -172,6 +172,11 @@ different one. The receipt keeps `registered`.
 Proof: one case beside "a saved inherited success is the same result under a
 changed integrated judgement…" in
 `ci-mailbox-completion-success-identity.test.mjs`.
+
+Delivered: `successfulEvidenceIdentity` in `ci-mailbox-completion-state.mjs`
+leaves `inherited.registered` out of the hash. A success saved by the earlier
+code hashes differently, so a completion in flight across an update saves it
+again before the cap.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-mailbox-completion-success-identity.test.mjs Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs
@@ -245,6 +250,18 @@ Proof: the renamed file and the range cases pass.
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs
 ```
+
+## Story obligations
+
+### G1. The installed failed-read case depends on timing
+Reported: slice 1 — "If the test process were starved for three whole observer polls before the restore, the case would fail."
+Story clause: "A failed read of the source attempt counts toward the observer's existing consecutive-error tolerance"
+Disposition: proved by slice 1: `ci-excluded-revision.test.mjs` passed 12 of 12 runs at four in parallel under load average 8 (`slice1-stress-*.log`); the count itself is proved without timing in `watch-ci-execution-source-read.test.mjs`, and a starved run fails on the `readMailboxEvents` assertion instead of passing falsely.
+
+### G2. The changed registration is staged at the completion state
+Reported: slice 2 — "It stages the flag (false when saved, true at the later read) rather than driving `completeRevision` past the cap with a really changed registration."
+Story clause: "A saved inherited success keeps one identity whoever registered its source"
+Disposition: proved by slice 2: "a saved inherited success is the same result once its source is reported as registered by this execution, and its receipt keeps who registered it" in `ci-mailbox-completion-success-identity.test.mjs` observes `completionState.success`, the one comparison `completeRevision` makes for a repeated completion; the first case of that file drives that branch through `completeRevision`, and `recordedCoverage`, the only writer of the flag, is unchanged.
 
 ## Delivery and proof gates
 
