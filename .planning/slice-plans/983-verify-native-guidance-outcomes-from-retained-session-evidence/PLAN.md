@@ -380,6 +380,42 @@ figures. Then compare the folder's summed file time on the first comparable
 main runs against the 146.8 s baseline and record the result in the
 execution-complete record.
 
+Accepted local proof: one real full controlled watch journey (two turns)
+with explicit notification FIFO reads, actual nonqualifying/qualifying
+remote transitions, held partial work, one integration/filing/no third
+turn. Controller optional completion notice after clock reaping, old
+regular-file drivers unchanged and verified. Minimal real controller and
+supervisor cases prove malformed/rejected and early completion ownership/
+retirement; altered substitute refuses without start. Dirty imported builder
+owned by slice 7 (unchanged after portability repair). Ten typed direct
+cases consume actual retained journey: six rejected assessor rows, legacy
+label, equal/changed events and archive roundtrip. All 16 original scenario
+groups mapped; ten targeted scratch production faults caught named
+assertions before retirement, plus prior imported-builder fault and actual
+representative controller/refusal observations. Focused runner repeats,
+seven affected owner files, static typecheck and direct ShellCheck green.
+Independent refactor consolidated shell-only handshake and case setup,
+watch/typecheck green, file time 8.7 s.
+
+Same runner/default four slots AC/load 2–3 original 17.7 s file /
+17.917 s wall; compatible predecessor repeat 18.3 / 18.747 s; replacement
+8.9/8.1 s file / 9.335/8.515 s wall (49.7%/54.2% reduction vs exact original).
+Original four full journeys/eight turns, 16 scenario groups; replacement
+one full journey/two turns, minimized controller-only cases, ten direct
+cases. Removed shared fixture 2.245 s setup / 0.221 s cleanup, no such
+fixture for replacement. Real retained journey 1.1 s prep, 0.3/1.7 s turns,
+3.9 s total including retention. Ten direct cases median 99.648 ms,
+p95/max 114.102 ms, four >100 ms real assessor/replay, none >=1 s;
+startup 38.693 ms. No added E2E. Full fault map, timings and observations
+in slice8-return.md and slice8-refactor-focused run evidence.
+
+Remaining proof: comparable main-run file totals against the 146.8 s
+owned baseline and 280.8 s folder baseline. Local implementation delivered
+as progress; the Story Branch Mode checkpoint needs the developer's
+go-ahead for Dough Land --keep-worktree before this trunk-only observation.
+Requested go-ahead; do not declare slice done, retire the plan or claim a
+main-run result until the actual measurement.
+
 ## Proof map
 
 | Promise | Owning slice and observation |
@@ -452,3 +488,5 @@ Slice 5 accepted on execution branch: 48183c1ff4fbd48b92ae6b39ff4444d8ce0df31c; 
 Slice 6 accepted on execution branch: d472b5f23123426c122f26ecb0057b488ae6cbcc; observer reused.
 
 Slice 7 accepted on execution branch: aa1c7589c5011563bddbcdeddd9708e10f1a3564; observer reused.
+
+CI portability repair accepted on execution branch: 8cdb0985c288ff4dc8fc294bc4e00d9fee94969a; observer reused, slice 8 changes restored verified.

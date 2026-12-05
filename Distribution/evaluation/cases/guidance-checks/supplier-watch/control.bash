@@ -50,3 +50,10 @@ while read -r event; do
 done < "${clock_pipe}"
 [[ ${index} -eq 2 ]]
 wait "${clock_pid}"
+rm -f "${clock_pipe}"
+trap - EXIT
+# A controlled driver can opt into this completion notification. Release of
+# the blocked command then follows clock completion, not a process poll.
+if [[ -p ${clock}/finished ]]; then
+  printf 'finished\n' > "${clock}/finished"
+fi
