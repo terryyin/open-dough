@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import { git, lsRemoteSha } from "./publication-test-fixtures.mjs";
+import { git, lsRemoteSha, revParse } from "./publication-test-fixtures.mjs";
 import {
   identityA,
   identityB,
@@ -23,6 +23,7 @@ import {
   startProcess,
 } from "./workspace-publication-startup-test-fixtures.mjs";
 import {
+  appendSiblingElsewhere,
   assertAdmittedOnce,
   draftLateStory,
 } from "./workspace-publication-admission-fixtures.mjs";
@@ -122,7 +123,7 @@ git -C '${rival}' push --quiet origin HEAD:main >/dev/null 2>&1
   );
 });
 
-test("a rival holding an admission's agent name rebuilds it under the next name with its admitted content", async (t) => {
+test("a rival publishing a sibling story and an admission's agent name gets the admission rebuilt onto it under the next name", async (t) => {
   const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
   const story = draftLateStory(trunk);
@@ -130,6 +131,7 @@ test("a rival holding an admission's agent name rebuilds it under the next name 
   const a = startProcess(trunk, "a", story.identity, story.args);
   await barrier.awaitArrival(a);
   await publishProfiles(trunk, ["Yui"], identityB);
+  const rivalSha = await appendSiblingElsewhere(trunk, story.seedPath, "next");
   barrier.release();
   const result = await a.result;
   assert.equal(result.receipt.ok, true, JSON.stringify(result));
@@ -137,6 +139,11 @@ test("a rival holding an admission's agent name rebuilds it under the next name 
   const tip = await lsRemoteSha(trunk.origin, "refs/heads/main");
   assert.equal(result.receipt.publishedSha, tip);
   assert.deepEqual(result.receipt.admitted, [story.seedPath, story.planPath]);
+  assert.equal(await revParse(trunk.origin, `${tip}^`), rivalSha);
+  assert.match(
+    await remoteShow(trunk, "show", `${tip}:${story.seedPath}`),
+    /<a id="next"><\/a>/,
+  );
   await assertAdmittedOnce(trunk, tip, story, "publisher-a");
   assert.deepEqual(await remoteProfiles(result.workspace), [
     ".planning/agents/akiho-chan.json",

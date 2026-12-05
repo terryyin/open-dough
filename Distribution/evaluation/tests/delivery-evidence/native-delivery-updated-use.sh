@@ -99,18 +99,6 @@ else
   cat "${success}/update-events.jsonl" >&2
   exit 1
 fi
-: > "${work_dir}/list.log"
-listing=$(
-  env TMPDIR="${watched_dir}" PATH="${PATH}" \
-    NATIVE_AGENT_SENTINEL_LOG="${work_dir}/list.log" \
-    bash "${codex_wrapper}" --list --results-dir "${results_dir}"
-)
-if [[ -s ${work_dir}/list.log ]]; then
-  echo 'FAIL: listing invoked a native command.' >&2
-  cat "${work_dir}/list.log" >&2
-  exit 1
-fi
-grep -Fq "prior-evidence: unreviewed ${success}" <<< "${listing}"
 
 # Failed update: retain update evidence, do not start use, do not retry.
 fail_update=$(

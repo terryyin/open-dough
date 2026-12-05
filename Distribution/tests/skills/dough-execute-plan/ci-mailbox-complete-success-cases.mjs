@@ -2,23 +2,16 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { readDeliveryProgress } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import {
-  readDeliveryProgress,
-  readRevisionCoverage,
-} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
-import {
-  exec,
   launchComplete,
   parseReceipt,
   register,
 } from "./ci-mailbox-await-test-fixtures.mjs";
 import { assertWorkerDead } from "./ci-mailbox-complete-test-fixtures.mjs";
-import { awaitWorkerState } from "./watch-ci-test-fixtures.mjs";
 import {
-  launcher,
   releaseRun,
   setupProcessMailbox,
-  sha,
 } from "./ci-mailbox-process-test-fixtures.mjs";
 
 test("complete-revision awaits pending success, returns one receipt with confirmed shutdown, and exits the worker", async (t) => {
@@ -39,36 +32,11 @@ test("complete-revision awaits pending success, returns one receipt with confirm
   assert.equal(completed.code, 0, completed.stderr);
   const result = parseReceipt(completed.stdout);
   assert.equal(result.verdict, "success");
+  assert.equal(result.effectiveEvidence.source, "exact");
+  assert.equal(result.effectiveEvidence.revision.state, "success");
   assert.equal(result.shutdown.status, "confirmed");
   assert.equal(result.shutdown.terminal.status, "stopped");
   assert.equal(existsSync(join(fixture.mailbox, "result.json")), true);
   assert.deepEqual(readDeliveryProgress(fixture.mailbox), deliveryBefore);
   assertWorkerDead(fixture);
-});
-
-test("complete-revision preserves exact evidence without changing verdicts", async (t) => {
-  await t.test("exact success evidence", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    releaseRun(fixture.directory, { conclusion: "success" });
-    await awaitWorkerState(
-      fixture.mailbox,
-      () => readRevisionCoverage(fixture.mailbox)[0]?.state === "success",
-      "exact success",
-    );
-    const result = parseReceipt(
-      (
-        await exec(
-          process.execPath,
-          [launcher, "complete-revision", fixture.mailbox, sha],
-          { env: fixture.env },
-        )
-      ).stdout,
-    );
-    assert.equal(result.verdict, "success");
-    assert.equal(result.effectiveEvidence.source, "exact");
-    assert.equal(result.effectiveEvidence.revision.state, "success");
-    assert.equal(result.shutdown.status, "confirmed");
-    assertWorkerDead(fixture);
-  });
 });

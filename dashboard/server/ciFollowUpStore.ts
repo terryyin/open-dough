@@ -168,7 +168,6 @@ export function changeFollowUps(
     () => {
       // Enqueue the exact durable version without waiting for any readers.
       if (next !== leaveMachineJson) saved(next);
-      return Promise.resolve();
     },
   );
 }

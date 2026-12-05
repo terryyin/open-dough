@@ -58,7 +58,7 @@ closed, summed 1,937 s and 1,909 s over 660 files with Distribution wall
 times of 218 s and 208 s. The remaining reduction belongs to the Taken
 [SEED-464](../../seeds/SEED-464-optimize-distribution-test-feedback.md)
 family stories and to
-[removing redundant Distribution checks](../../seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks).
+removing redundant Distribution checks.
 
 ## Decisive premises
 

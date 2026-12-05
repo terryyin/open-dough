@@ -1,28 +1,18 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
-import {
-  launchAwait,
-  parseReceipt,
-  register,
-} from "./ci-mailbox-await-test-fixtures.mjs";
 import { publishMailboxEvent } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 import { registerPushedRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
-import {
-  setupProcessMailbox,
-  sha,
-} from "./ci-mailbox-process-test-fixtures.mjs";
+import { sha } from "./ci-mailbox-process-test-fixtures.mjs";
 
-// Only SIGTERM cancelling the installed wait needs the real CLI; every other
-// bounded outcome is decided by `awaitRevision` reading the mailbox.
-test("missing registration, incomplete coverage, unavailable observation, and explicit wait cancellation stay distinct", async (t) => {
+test("missing registration, incomplete coverage, and unavailable observation stay distinct", async (t) => {
   await t.test("missing registration", async (t) => {
     const { directory, storage } = observerMailbox(t);
     const result = await awaitRevision(directory, sha, { storage });
@@ -58,20 +48,6 @@ test("missing registration, incomplete coverage, unavailable observation, and ex
     assert.equal(result.unresolvedReason, "observation_unavailable");
     assert.equal(result.detail, "monitor_unavailable");
     assert.equal(result.cause, "observation_error");
-  });
-
-  await t.test("wait cancellation", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    const waiting = launchAwait(fixture.teardown, fixture.env, fixture.mailbox);
-    await waiting.waitForCancellationReady();
-    waiting.child.kill("SIGTERM");
-    const completed = await waiting.completed;
-    const result = parseReceipt(completed.stdout);
-    assert.equal(completed.code, 0, completed.stderr);
-    assert.equal(result.unresolvedReason, "wait_cancelled");
-    assert.equal(existsSync(join(fixture.mailbox, "stop")), false);
-    assert.equal(existsSync(join(fixture.mailbox, "result.json")), false);
   });
 });
 

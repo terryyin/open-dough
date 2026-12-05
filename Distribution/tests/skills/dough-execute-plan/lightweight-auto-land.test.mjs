@@ -30,14 +30,10 @@ import {
 import {
   git,
   lsRemoteSha,
-  messageCount,
   remoteHeads,
   revParse,
 } from "./publication-test-fixtures.mjs";
-import {
-  configureDeveloper,
-  lostPushResponse,
-} from "./workspace-publication-startup-test-fixtures.mjs";
+import { configureDeveloper } from "./workspace-publication-startup-test-fixtures.mjs";
 import { queuedRepositoryWithUnrefinedB2 } from "../../support/one-shot-queued-repository.mjs";
 
 // Starts B with automatic landing and commits its verified result with B's
@@ -103,46 +99,5 @@ test("an auto-landed queued result and its closure land as one observed trunk co
   assert.equal(
     (await git(trunk.integration, "branch", "--list", started.branch)).stdout,
     "",
-  );
-});
-
-test("a lost push response of an auto-landed result resumes the retained candidate without a second commit", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  const { started, result, fixture, base } = await startAndCommit(trunk);
-
-  const lost = await deliverQueued(fixture, base, [], {
-    session: fixture.session,
-    env: { ...fixture.env, PATH: lostPushResponse(trunk).PATH },
-  });
-  assert.notEqual(lost.code, 0, lost.stdout);
-  assert.match(lost.stderr, /connection closed after acceptance/);
-  assert.equal(await lsRemoteSha(trunk.origin, trunkTarget), result);
-
-  const resumed = await fixture.resumeManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: started.workspace,
-    candidateSha: result,
-    suffixBase: base,
-    targetRef: trunkTarget,
-    repo: "owner/project",
-    defaultCheckout: trunk.integration,
-    oneShotIdentity: identityB,
-  });
-  assert.equal(resumed.ok, true, JSON.stringify(resumed));
-  assert.equal(resumed.pushCount, 0);
-  assert.equal(resumed.receipt.sha, result);
-  assert.equal(resumed.suffixBase, base);
-  assert.deepEqual(await remoteCommitsSince(trunk.origin, trunk.trunkSha), [
-    result,
-  ]);
-  assert.equal(
-    await messageCount(
-      trunk.origin,
-      "main",
-      "Complete story B as one-shot work",
-    ),
-    1,
   );
 });

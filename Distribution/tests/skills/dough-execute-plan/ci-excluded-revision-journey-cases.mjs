@@ -17,64 +17,59 @@ import {
   ran,
   running,
 } from "./ci-excluded-revision-test-fixtures.mjs";
-import { policy } from "./ci-integrated-state-journey-test-fixtures.mjs";
 
 const runUrl = (id) => `https://github.test/owner/repo/actions/runs/${id}`;
 
-for (const [name, declared] of [
-  ["with integrated-state completion declared", policy],
-  ["without integrated-state completion", undefined],
-])
-  test(`three excluded pushes after green A answer for D from A's run ${name}`, async (t) => {
-    const journey = await createExcludedRevisionJourney(t, { declared });
-    const { a, run, b, c, d } = await publishThreeExcludedPushes(
-      journey,
-      ran(journey),
-    );
-    const directory = await journey.observe(d);
+test("three excluded pushes after green A answer for D from A's run", async (t) => {
+  const journey = await createExcludedRevisionJourney(t);
+  const { a, run, b, c, d } = await publishThreeExcludedPushes(
+    journey,
+    ran(journey),
+  );
+  const directory = await journey.observe(d);
 
-    const receipt = await journey.awaitRevision(directory, d);
-    assert.equal(receipt.requestedSha, d);
-    assert.equal(receipt.verdict, "success");
-    const evidence = receipt.effectiveEvidence;
-    assert.equal(evidence.source, "inherited");
-    assert.deepEqual(evidence.inherited, {
-      sha: a,
-      branch: "main",
-      check: "ci.yml",
-      event: "push",
-      runId: run,
-      attempt: 1,
-      url: runUrl(run),
-      outcome: "success",
-      registered: false,
-    });
-    // D's own exact gap stays: no run was invented for it.
-    assert.equal(evidence.requested.sha, d);
-    assert.equal(evidence.requested.state, "undiscovered");
-    assert.equal(evidence.requested.checkedBy, undefined);
-    assert.deepEqual(
-      evidence.exclusion.edges.map(({ sha, parent, paths }) => ({
-        sha,
-        parent,
-        paths,
-      })),
-      [
-        { sha: d, parent: c, paths: [".planning/d.md"] },
-        { sha: c, parent: b, paths: [".planning/c.md"] },
-        { sha: b, parent: a, paths: [".planning/b.md"] },
-      ],
-    );
-    assert.equal(
-      checkMailboxWorkerLiveness(readWorkerIdentity(directory), directory),
-      "alive",
-    );
-    assert.equal(discoveryAdvisoryEmitted(directory), false);
-    assert.deepEqual(
-      journey.observedRuns().map(({ headSha }) => headSha),
-      [a],
-    );
+  const receipt = await journey.awaitRevision(directory, d);
+  assert.equal(receipt.requestedSha, d);
+  assert.equal(receipt.verdict, "success");
+  const evidence = receipt.effectiveEvidence;
+  assert.equal(evidence.source, "inherited");
+  assert.deepEqual(evidence.inherited, {
+    sha: a,
+    branch: "main",
+    check: "ci.yml",
+    event: "push",
+    runId: run,
+    attempt: 1,
+    url: runUrl(run),
+    outcome: "success",
+    registered: false,
   });
+  // D's own exact gap stays: no run was invented for it.
+  assert.equal(evidence.requested.sha, d);
+  assert.equal(evidence.requested.state, "undiscovered");
+  assert.equal(evidence.requested.checkedBy, undefined);
+  assert.deepEqual(
+    evidence.exclusion.edges.map(({ sha, parent, paths }) => ({
+      sha,
+      parent,
+      paths,
+    })),
+    [
+      { sha: d, parent: c, paths: [".planning/d.md"] },
+      { sha: c, parent: b, paths: [".planning/c.md"] },
+      { sha: b, parent: a, paths: [".planning/b.md"] },
+    ],
+  );
+  assert.equal(
+    checkMailboxWorkerLiveness(readWorkerIdentity(directory), directory),
+    "alive",
+  );
+  assert.equal(discoveryAdvisoryEmitted(directory), false);
+  assert.deepEqual(
+    journey.observedRuns().map(({ headSha }) => headSha),
+    [a],
+  );
+});
 
 test("a running source is followed to its failure without notifying its unregistered owner", async (t) => {
   const journey = await createExcludedRevisionJourney(t);

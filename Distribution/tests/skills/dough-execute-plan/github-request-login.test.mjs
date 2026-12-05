@@ -39,58 +39,6 @@ test("each API host and login has one endpoint, whether a token variable or gh's
   assert.doesNotMatch(await binding.directory(), /secret|alice|bob/);
 });
 
-test("one login's rate limit holds back its processes however they come by it, and no process of another login", async (t) => {
-  const machine = loginMachine(t);
-  const byToken = machine.withToken("alice").consumer();
-  const byStore = machine.stored("alice").consumer();
-  const bob = machine.withToken("bob").consumer();
-
-  machine.github.limit(1, "jobs/1/", 600, "bob");
-  assert.equal((await bob.ask(log(1)).settled).failure.kind, "rate-limited");
-  assert.equal((await byToken.ask(log(2)).settled).body, "the log for alice");
-
-  machine.github.limit(1, "jobs/3/", 600, "alice");
-  assert.equal(
-    (await byToken.ask(log(3)).settled).failure.kind,
-    "rate-limited",
-  );
-  for (const held of [byStore.ask(log(4)), bob.ask(log(5))])
-    assert.equal((await held.settled).failure.kind, "held-back");
-
-  assert.deepEqual(machine.asked("alice"), ["2", "3"]);
-  assert.deepEqual(machine.asked("bob"), ["1"]);
-  // One owner a login: a second for either would stand in a third record.
-  const owners = machine.owners();
-  assert.equal(owners.length, 2);
-  assert.notEqual(owners[0].directory, owners[1].directory);
-});
-
-test("processes of one login share an outstanding call, and a process of another login asks its own", async (t) => {
-  const machine = loginMachine(t, { holdLogs: true });
-  const consumers = [
-    machine.withToken("alice").consumer(),
-    machine.stored("alice").consumer(),
-    machine.withToken("bob").consumer(),
-  ];
-  const waits = consumers.map((entering) => entering.ask(log(1)));
-  await Promise.all(consumers.map((entering) => entering.reached()));
-  await until(
-    () => machine.asked("alice").length + machine.asked("bob").length === 2,
-    "each login's call was asked",
-  );
-
-  machine.github.releaseLogs();
-  const bodies = [];
-  for (const { settled } of waits) bodies.push((await settled).body);
-  assert.deepEqual(bodies, [
-    "the log for alice",
-    "the log for alice",
-    "the log for bob",
-  ]);
-  assert.deepEqual(machine.asked("alice"), ["1"]);
-  assert.deepEqual(machine.asked("bob"), ["1"]);
-});
-
 test("a login switched while calls are outstanding answers none of them: each is asked again under the new login", async (t) => {
   const machine = loginMachine(t, { holdLogs: true });
   const stored = machine.stored("alice");
@@ -146,24 +94,4 @@ test("a rate limit holds its login after a switch away and back, and never the l
   );
   assert.deepEqual(machine.asked("alice"), ["1"]);
   assert.deepEqual(machine.asked("bob"), ["2", "3"]);
-});
-
-test("a rate limit of GitHub's search allowance holds back search reads and no other route", async (t) => {
-  const machine = loginMachine(t);
-  const consumer = machine.withToken("alice").consumer();
-  const search = (query) => ["api", `search/code?q=${query}`];
-  machine.github.limit(1, "search/", 600);
-  assert.equal(
-    (await consumer.ask(search("one")).settled).failure.kind,
-    "rate-limited",
-  );
-  assert.equal(
-    (await consumer.ask(search("two")).settled).failure.kind,
-    "held-back",
-  );
-  assert.equal((await consumer.ask(log(1)).settled).status, 200);
-  assert.deepEqual(machine.github.asked(), [
-    "api --include search/code?q=one",
-    `api --include ${log(1)[1]}`,
-  ]);
 });

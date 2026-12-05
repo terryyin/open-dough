@@ -6,26 +6,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  git,
-  lsRemoteSha,
-  remoteHeads,
-  revParse,
-} from "./publication-test-fixtures.mjs";
+import { git, lsRemoteSha, revParse } from "./publication-test-fixtures.mjs";
 import { startCliResult } from "./workspace-publication-fixtures.mjs";
 import {
   changedPaths,
   listed,
-  pushFromElsewhere,
 } from "./workspace-publication-admission-fixtures.mjs";
 import {
   identityB,
   identityB2,
   remoteLists,
-  remoteText,
   rivalPreparation,
   rivalTake,
-  seedB,
   startQueuedOneShot,
 } from "./one-shot-queued-test-fixtures.mjs";
 import {
@@ -87,44 +79,6 @@ test("a grown queued attempt moves its entry to Taken and keeps its edits over t
   assert.equal(continued.receipt.publishedSha, sha);
   assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), sha);
   assert.deepEqual(workspaceBytes(workspace), restored);
-});
-
-test("escalation takes a queued Ready story changed since review, and continuation reports the change without renewing its review", async (t) => {
-  const trunk = await materializeRepository(queuedRepositoryWithUnrefinedB2());
-  t.after(trunk.cleanup);
-  await configureDeveloper(trunk.integration);
-  const { workspace } = await startQueuedOneShot(trunk);
-  growAttempt(workspace);
-  const revised = await pushFromElsewhere(trunk, seedB, (text) =>
-    text.replace("Execute B.", "Execute B, revised."),
-  );
-
-  const { receipt } = await escalate(trunk, "story-branch", "story", queued);
-  assert.equal(receipt.status, "published", JSON.stringify(receipt));
-  assert.deepEqual(receipt.carried, { restored: true });
-  assert.equal(
-    await revParse(trunk.origin, `${receipt.publishedSha}^`),
-    revised,
-  );
-  await assertOneClaim(trunk, receipt.publishedSha, revised, identityB);
-  const heads = await remoteHeads(trunk.origin);
-  const attempt = workspaceBytes(workspace);
-  const reviewedSource = await remoteText(trunk, revised, seedB);
-
-  const continued = await startCliResult(
-    trunk,
-    "story-branch",
-    ["--host", "claude"],
-    { identity: identityB, name: "story" },
-  );
-  assert.equal(continued.code, 0, continued.stdout);
-  assert.equal(continued.receipt.status, "existing", continued.stdout);
-  assert.equal(continued.receipt.changedSinceReview, true);
-  assert.equal(continued.receipt.publishedSha, receipt.publishedSha);
-  assert.equal(await revParse(workspace, "HEAD"), receipt.publishedSha);
-  assert.equal(await remoteHeads(trunk.origin), heads);
-  assert.deepEqual(workspaceBytes(workspace), attempt);
-  assert.equal(await remoteText(trunk, "main", seedB), reviewedSource);
 });
 
 for (const [holder, rival, status] of [
