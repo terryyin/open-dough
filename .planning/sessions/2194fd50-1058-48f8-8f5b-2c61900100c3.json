@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "2194fd50-1058-48f8-8f5b-2c61900100c3",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T02:05:56.888Z",
+  "story": "SEED-469#ride-out-a-failed-inherited-source-read",
+  "ranges": [
+    {
+      "base": "73b9df007be4d8195e37c349be35679b8607533f",
+      "candidate": "655f841340e91e34894482174123c69553cf91ff"
+    },
+    {
+      "base": "655f841340e91e34894482174123c69553cf91ff",
+      "candidate": "97b810a5a605d5df3ce0096830f537ce0d9734a6"
+    },
+    {
+      "base": "97b810a5a605d5df3ce0096830f537ce0d9734a6",
+      "candidate": "25dccce769f3ac4a5754c3702f9911b41468ed42"
+    },
+    {
+      "base": "25dccce769f3ac4a5754c3702f9911b41468ed42",
+      "candidate": "c522d557ed1e708f00d41ee732a95f5b7e4f6702"
+    },
+    {
+      "base": "c522d557ed1e708f00d41ee732a95f5b7e4f6702",
+      "candidate": "47cc0fa61966d578a03f9a937bb1a5910879d15e"
+    },
+    {
+      "base": "47cc0fa61966d578a03f9a937bb1a5910879d15e",
+      "candidate": "e636e02f52c15bbd790f2f373a628f7f40225f89"
+    }
+  ]
+}
