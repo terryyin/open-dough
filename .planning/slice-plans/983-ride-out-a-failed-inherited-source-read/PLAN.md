@@ -4,12 +4,12 @@
 
 **Source:** [Ride out a failed read of the inherited CI source](../../seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read),
 a correction from the execution retrospective of
-[Inherit CI status through commits excluded from CI](../../seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits)
+Inherit CI status through commits excluded from CI (`97ac1972962c90e17db9e54dbe40c23509fec6ed:.planning/seeds/SEED-469-inherit-ci-status-through-skipped-commits.md`, section `inherit-ci-status-through-skipped-commits`)
 (SEED-469#inherit-ci-status-through-skipped-commits).
 
 ## Provenance
 
-Reviewed execution: [plan 980](../980-inherit-ci-status-through-skipped-commits/PLAN.md),
+Reviewed execution: plan 980 (`97ac1972962c90e17db9e54dbe40c23509fec6ed:.planning/slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md`),
 all three slices done. Its commits: `317cb1687` (Take, planning only),
 `079a326c4` (push exclusion and attempt identity), `c017220c2` (observer
 inherits through excluded commits), `338fa2ca2` (completion and recovery on

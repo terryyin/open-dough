@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Cut managed delivery test time](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job ([plan](slice-plans/978-cut-managed-delivery-test-time/PLAN.md))
-- [Inherit CI status through commits excluded from CI](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#inherit-ci-status-through-skipped-commits) — SEED-469#inherit-ci-status-through-skipped-commits ([plan](slice-plans/980-inherit-ci-status-through-skipped-commits/PLAN.md))
 
 ## Backlog list
 
