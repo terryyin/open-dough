@@ -17,7 +17,6 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import {
   exec,
-  launchComplete,
   parseReceipt,
   register,
 } from "./ci-mailbox-await-test-fixtures.mjs";
@@ -149,36 +148,6 @@ test("authorized repair registration reuses the live observer for a later comple
   assert.equal(completed.requestedSha, repair);
   assert.equal(completed.shutdown.status, "confirmed");
   assertWorkerDead(fixture);
-});
-
-test("wait_cancelled retains the observer without confirmed shutdown", async (t) => {
-  const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
-  publishMailboxEvent(fixture.mailbox, {
-    type: "CI_DISCOVERY_DELAYED",
-    repo: "owner/repo",
-    branch: "main",
-    revisions: [sha],
-  });
-  const deliveryBefore = readDeliveryProgress(fixture.mailbox);
-  const eventsBefore = readMailboxEvents(fixture.mailbox);
-  const waiting = launchComplete(
-    fixture.teardown,
-    fixture.env,
-    fixture.mailbox,
-  );
-  await waiting.waitForCancellationReady();
-  assert.equal(waiting.output(), "");
-  waiting.child.kill("SIGTERM");
-  const completed = await waiting.completed;
-  assert.equal(completed.code, 0, completed.stderr);
-  const result = parseReceipt(completed.stdout);
-  assert.equal(result.unresolvedReason, "wait_cancelled");
-  assert.deepEqual(result.shutdown, { status: "retained" });
-  assert.equal(existsSync(join(fixture.mailbox, "result.json")), false);
-  assert.deepEqual(readDeliveryProgress(fixture.mailbox), deliveryBefore);
-  assert.deepEqual(readMailboxEvents(fixture.mailbox), eventsBefore);
-  assertWorkerAlive(fixture);
 });
 
 // Caller-qualified evidence completes only a revision whose exact coverage

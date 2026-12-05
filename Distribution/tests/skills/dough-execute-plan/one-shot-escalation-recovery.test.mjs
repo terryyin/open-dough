@@ -29,7 +29,6 @@ import {
   draftUnlistedStory,
   escalate,
   growAttempt,
-  killAfterPush,
   onceAtGit,
   startUnlistedOneShot,
   unlisted,
@@ -91,31 +90,6 @@ test("an escalation interrupted before its claim reached trunk resumes and resto
     receipt.recovery,
   );
   assert.equal(resumed.status, "published");
-});
-
-test("an escalation killed after its claim reached trunk resumes as owned and restores the edits once", async (t) => {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  const { workspace, attempt } = await grownAttempt(trunk);
-
-  const killed = await escalate(trunk, "trunk", "grow", unlisted, {
-    env: killAfterPush(trunk),
-  });
-  assert.equal(killed.receipt, null);
-  const candidateSha = await revParse(workspace, "HEAD");
-  assert.equal(
-    await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    candidateSha,
-  );
-  await assertCleanAt(workspace, candidateSha);
-  assert.ok(await carriedSha(workspace, "grow"));
-
-  const resumed = await resumeAndAssertRestored(trunk, workspace, attempt, {
-    startingRevision: trunk.trunkSha,
-    candidateSha,
-  });
-  assert.equal(resumed.status, "resumed");
-  assert.equal(resumed.publishedSha, candidateSha);
 });
 
 // An environment whose Git, right after the escalation parks the attempt and

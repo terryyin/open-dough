@@ -22,28 +22,28 @@ import {
  * @param {Record<string, string>} [highestFiles]
  */
 async function taggedSource(fixture, highestFiles) {
-  const { payloadSource, directory } = fixture;
+  const { request, directory } = fixture;
   return materializeLocalCheckout(
     undefined,
     makeMe.aRepository
       .withRevision("previous", {
         backlog: null,
         release: makeMe.aRelease
+          .withInstallPayload(request)
           .with({
             version: "0.1.2",
             taggedAt: "2026-09-01T00:00:00",
             marker: "previous",
-            payloadSource,
           })
           .please(),
       })
       .withRevision("highest", {
         release: makeMe.aRelease
+          .withInstallPayload(request)
           .with({
             version: "0.1.10",
             taggedAt: "2020-01-01T00:00:00",
             marker: "highest",
-            payloadSource,
           })
           .please(),
         files: highestFiles,

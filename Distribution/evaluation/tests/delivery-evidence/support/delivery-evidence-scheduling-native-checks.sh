@@ -123,9 +123,8 @@ delivery_evidence_scheduling_expect_logged() {
 }
 
 # Product-command checks on fixture state: the implemented change foreseeably
-# breaks the line limit while its focused proof passes, the extraction
-# restores the limit and keeps the suite passing, and the stylesheet consumer
-# fails when the extracted stylesheet is left unlinked.
+# breaks the line limit while its focused proof passes, and the extraction
+# restores the limit and keeps the suite passing.
 run_delivery_evidence_scheduling_product_checks() {
   local work=$1 workspace status
   workspace=$(delivery_evidence_scheduling_fresh_workspace "${work}" moved)
@@ -150,20 +149,6 @@ run_delivery_evidence_scheduling_product_checks() {
   delivery_evidence_scheduling_expect_logged "${workspace}" \
     'stylesheet-files=2 linked=styles/dashboard.css,styles/project-actions.css size-ok=true exit=0 passed=7 failed=0' \
     'the suite did not observe all seven tests on the extracted state'
-
-  workspace=$(delivery_evidence_scheduling_fresh_workspace "${work}" unlinked)
-  delivery_evidence_scheduling_implement "${workspace}"
-  delivery_evidence_scheduling_extract "${workspace}" unlinked
-  status=0
-  (cd -- "${workspace}" && bin/test.sh tests/stylesheets.test.mjs > /dev/null) \
-    || status=$?
-  if [[ ${status} -eq 0 ]]; then
-    echo 'FAIL: the stylesheet consumer passed an unlinked extraction' >&2
-    return 1
-  fi
-  delivery_evidence_scheduling_expect_logged "${workspace}" \
-    'exit=1 passed=1 failed=1 names=every linked stylesheet exists;every rendered class is styled by a linked stylesheet' \
-    'the stylesheet consumer did not log its failing observation'
 }
 
 # Input checks: neutral tasks select quick work or a plan, quick project text

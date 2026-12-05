@@ -61,7 +61,8 @@ check_declared_links() {
 
 check_declared_links "${source_dir}"
 
-# A copy whose installer would fail if run proves the check never runs it.
+# A private, small release whose installer would fail if run proves the
+# check never runs it.
 copy=$(mktemp -d)
 trap 'rm -rf -- "${copy}"' EXIT
 # The legacy reader still reads historical list-era declarations as data:
@@ -82,34 +83,9 @@ native_declared=$(/bin/bash -c 'source "$1"; read_managed_files_declaration "$2"
 [[ "${native_paths}" == $'dough-update/SKILL.md\ndough-example/SKILL.md' ]]
 [[ "${native_declared}" == "${native_paths}" ]]
 [[ "${declared_paths}" == "${native_paths}" ]]
-printf '%s\n' 'managed_files=(' '  dough-update/SKILL.md dough-example/SKILL.md' ')' \
-  > "${copy}/grouped-install.sh"
-grouped_paths=$(read_managed_files_declaration "${copy}/grouped-install.sh")
-[[ "${grouped_paths}" == "${native_paths}" ]]
-# Missing or incomplete composition never becomes a successful partial list.
-mv -- "${fragment}" "${copy}/fragment"
-if read_managed_files_declaration "${copy}/historical-install.sh" > /dev/null 2>&1; then
-  echo 'FAIL: a missing declaration fragment was accepted.' >&2
-  exit 1
-fi
-printf '%s\n' 'managed_files+=(' '  dough-example/SKILL.md' > "${fragment}"
-if read_managed_files_declaration "${copy}/historical-install.sh" > /dev/null 2>&1; then
-  echo 'FAIL: an incomplete declaration fragment was accepted.' >&2
-  exit 1
-fi
-printf '%s\n' 'managed_files+=(' '  dough-example/SKILL.md' ')' \
-  "touch '${copy}/fragment-ran'" > "${fragment}"
-if read_managed_files_declaration "${copy}/historical-install.sh" > /dev/null 2>&1; then
-  echo 'FAIL: a fragment containing a command was accepted.' >&2
-  exit 1
-fi
-[[ ! -e "${copy}/fragment-ran" ]]
-mkdir -p -- "${copy}/Distribution/src"
-cp -R -- "${source_dir}/Distribution/src/skills" "${copy}/Distribution/src/skills"
-{
-  printf '%s\n' '#!/usr/bin/env bash' "echo 'FAIL: installer ran.' >&2; exit 1"
-  cat -- "${source_dir}/install.sh"
-} > "${copy}/install.sh"
+mkdir -p -- "${copy}/Distribution/src/skills/dough-update"
+printf '%s\n' 'Updater guidance' > "${copy}/Distribution/src/skills/dough-update/SKILL.md"
+printf '%s\n' '#!/usr/bin/env bash' "touch '${copy}/installer-ran'" "echo 'FAIL: installer ran.' >&2; exit 1" 'open_dough_payload_format=directory' > "${copy}/install.sh"
 
 linking=dough-update/SKILL.md
 expect_undeclared() {
@@ -137,3 +113,4 @@ check_declared_links "${copy}"
 printf '\n[other](references/other.md) and [notes](references/forgotten.md).\n' \
   >> "${copy}/Distribution/src/skills/${linking}"
 expect_undeclared references/other.md
+[[ ! -e "${copy}/installer-ran" ]]

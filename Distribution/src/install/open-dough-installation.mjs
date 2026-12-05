@@ -12,22 +12,22 @@ import { matchPayload } from "./open-dough-payload-bytes.mjs";
 /** @typedef {{outcome: "refused", message: string, status: 1 | 2}} InstallRefusal */
 /** @typedef {({outcome: "planned", actions: InstallAction[]} | InstallRefusal) & { diagnostics?: string[] }} InstallPlan */
 
-/** @param {string} path */
-function regularRecord(path) {
+/** @param {string} path @returns {boolean} */
+export function isRegularFile(path) {
   try {
-    return statSync(path, { throwIfNoEntry: false })?.isFile();
+    return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
   } catch {
     return false;
   }
 }
 
-/** Keep the installer's native record-reader diagnostics, including filename quoting.
- * @param {string} path @param {string} expected @param {string[]} diagnostics
+/** Read a record's text, keeping the host reader's diagnostics, including
+ * filename quoting, when the read fails.
+ * @param {string} path @param {string[]} diagnostics @returns {string | null}
  */
-function recordMatches(path, expected, diagnostics) {
-  let value;
+export function readRecordText(path, diagnostics) {
   try {
-    value = readFileSync(path, "utf8");
+    return readFileSync(path, "utf8");
   } catch {
     // On a failed read, the original reader supplies the host's diagnostic.
     // If the file became readable in between, use its successful read instead.
@@ -37,10 +37,14 @@ function recordMatches(path, expected, diagnostics) {
     });
     if (read.stderr) diagnostics.push(read.stderr);
     if (read.error) diagnostics.push(`${read.error.message}\n`);
-    if (read.status !== 0) return false;
-    value = read.stdout;
+    return read.status === 0 ? read.stdout : null;
   }
-  return value.replace(/\n+$/, "") === expected;
+}
+
+/** @param {string} path @param {string} expected @param {string[]} diagnostics */
+function recordMatches(path, expected, diagnostics) {
+  const value = readRecordText(path, diagnostics);
+  return value !== null && value.replace(/\n+$/, "") === expected;
 }
 
 /** @param {InstallRequest} request @param {NativeRoot} native @param {string[]} diagnostics @returns {InstallAction | InstallRefusal} */
@@ -52,8 +56,8 @@ function decideRoot(request, native, diagnostics) {
   const sourceRecord = join(destination, "SOURCE");
   const versionRecord = join(destination, "VERSION");
   if (
-    regularRecord(sourceRecord) &&
-    regularRecord(versionRecord) &&
+    isRegularFile(sourceRecord) &&
+    isRegularFile(versionRecord) &&
     recordMatches(sourceRecord, request.recordedSource, diagnostics) &&
     recordMatches(versionRecord, request.version, diagnostics)
   ) {

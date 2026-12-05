@@ -115,36 +115,6 @@ test("a rate limit's wait is stored before it is answered and holds back each ow
   assert.equal(github.asked().length, 1);
 });
 
-test("a wait that ended while no owner stood leaves one request to go first for the owner started next", async (t) => {
-  const { github, owners, consumer, killOwner, logsAsked, kept } =
-    replacementMachine(t);
-  github.limit(1, "jobs/1/", 1);
-  await consumer().ask(log(1)).settled;
-  const [{ directory }] = owners();
-  killOwner();
-  const { resumesAtMs } = JSON.parse(String(kept(directory)["hold.core.json"]));
-  await until(() => Date.now() >= resumesAtMs, "the directed wait ended");
-
-  const consumers = [consumer(), consumer()];
-  const waits = consumers.flatMap((process, index) =>
-    [2, 3, 4].map((job) => process.ask(log(index * 10 + job))),
-  );
-  await Promise.all(consumers.map((process) => process.reached()));
-  await until(() => logsAsked() === 2, "the first request was asked");
-
-  github.releaseLogs();
-  for (const { settled } of waits) assert.equal((await settled).status, 200);
-  assert.equal(logsAsked(), 7);
-  // The refused call, then the one that went first: answered before any
-  // other was asked.
-  const [, , first, next] = github.calls();
-  assert.deepEqual(
-    [first.phase, next.phase, next.pid],
-    ["asked", "answered", first.pid],
-  );
-  assert.equal(kept(directory)["hold.core.json"], undefined);
-});
-
 test("a wait that cannot be stored is told to nobody: the call that met the limit fails, nothing more is asked, and the wait is told once it is stored", async (t) => {
   const { github, owners, consumer, killOwner, kept } = replacementMachine(t);
   github.limit(1, "jobs/1/", 600);

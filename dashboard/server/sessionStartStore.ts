@@ -89,13 +89,21 @@ export const keepSessionStart = (
 ): Promise<void> => keepIn(store(), sourceId, attempt, start);
 
 // Keeps the session the attempt's script established with its start; nothing
-// when that start is kept no more.
+// when that start is kept no more. `kept` runs as soon as the session is
+// written.
 export const keepEstablishedSession = (
   sourceId: string,
   attempt: string,
   session: EstablishedSession,
+  kept?: () => void,
 ): Promise<void> =>
-  changeKept(store(), sourceId, attempt, (kept) => ({ ...kept, session }));
+  changeKept(
+    store(),
+    sourceId,
+    attempt,
+    (start) => ({ ...start, session }),
+    kept,
+  );
 
 // Removes the attempt's kept start, leaving the project's others.
 export const removeSessionStart = (

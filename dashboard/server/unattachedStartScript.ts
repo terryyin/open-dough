@@ -125,7 +125,9 @@ async function borrowedCheckout(
 // script runs; `again` for a kept start's workspace. The kept start follows
 // the script's result even when the launch stopped waiting for it: the
 // session it established is kept with it, and a script that stopped leaves
-// nothing to resume, so its start is removed.
+// nothing to resume, so its start is removed. The start ends when its
+// established session is written, so a continuation that can read that
+// session resumes it.
 export async function scriptSession(
   source: PublishedSource,
   request: UnattachedRequest,
@@ -149,6 +151,7 @@ export async function scriptSession(
     target: source.ref,
   } as const;
   running.add(attempt);
+  const ended = () => running.delete(attempt);
   try {
     const placement: SessionStart = (again
       ? await keptSessionStart(source.id, attempt)
@@ -175,7 +178,7 @@ export async function scriptSession(
         landing: policy.landing,
         startingRevision: admission.revision,
       };
-      await keepEstablishedSession(source.id, attempt, session);
+      await keepEstablishedSession(source.id, attempt, session, ended);
       return session;
     }
     const session =
@@ -194,7 +197,9 @@ export async function scriptSession(
       return session;
     }
     if (!admitting) {
-      await record(() => keepEstablishedSession(source.id, attempt, session));
+      await record(() =>
+        keepEstablishedSession(source.id, attempt, session, ended),
+      );
       return session;
     }
     // The claim may be rewound or refreshed by the installed workflow, so it
@@ -219,6 +224,6 @@ export async function scriptSession(
     );
     return admission.kind === "refused" ? admission : session;
   } finally {
-    running.delete(attempt);
+    ended();
   }
 }

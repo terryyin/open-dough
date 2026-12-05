@@ -23,7 +23,7 @@ This story waits on
 (recorded in the seed). Before slice 1, read
 [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)'s
 delivered module, small-release builder and scoped check, and whether
-[plan 986](../986-verify-update-decisions-against-small-recorded-baselines/PLAN.md)
+[plan 986](https://github.com/terryyin/open-dough/blob/3a470ff766a8b4a0edfce527d4a495b172eb00ca/.planning/slice-plans/986-verify-update-decisions-against-small-recorded-baselines/PLAN.md)
 or [plan 988](https://github.com/terryyin/open-dough/blob/8b809b41b4bb69ab1aefa99301086ca4e33166f2/.planning/slice-plans/988-verify-host-hook-registration-at-its-owner/PLAN.md) has
 landed, and adjust names here to match.
 
@@ -66,7 +66,7 @@ landed, and adjust names here to match.
   scenario still owned by an unlanded sibling stays for that sibling to
   retire, and the file goes with the last one. Plan 988 keeps the
   current-malformed ordering scenario; this story moves it to a small-release
-  `install.sh` case. [Plan 987](../987-verify-payload-changes-between-small-historical-releases/PLAN.md)
+  `install.sh` case. [Plan 987](https://github.com/terryyin/open-dough/blob/6cc737c33a7f56da68178081450a13c6fb5c30f0/.planning/slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md)
   runs `pin-apply-refuses-checkout-drift.sh` and `install-public-payload.sh`;
   whichever lands second rebases onto the other's edit.
 - **North Star.** Follow
@@ -404,3 +404,33 @@ base ec53968a; guarded exact chart-marks case passed after removal.
 Three authorized diagnosis rounds exhausted; await a maintainer decision
 on the unresolved CI failure (targeted patch from local reproduction,
 additional diagnosis authority, or an explicit scoped exception).
+
+Developer approved the recommended one-off exception for the specific
+frontend tester-connection failure in run 47529939480 attempt 1, job
+145704640038: leave DD-671 open and continue slices 3–4. This is not a
+cause confirmation or blanket waiver. Capture removal 141fd0db was
+accepted and its ordinary CI run 47533135846 completed successfully.
+Previous observer stopped with zero unread events and PID exit confirmed.
+Rearmed coordinator rio-989: /tmp/dough-ci-501/watch-wKuO3s, PID 88892,
+session 11149, cell g179:8. Source freshness at f9b682550e268ab735e9f2f60542c7cedc2dfde5
+identified only landed sibling link amendments. Both 986 and 987 landed;
+reconciling their product changes before slice 3.
+
+### Sibling reconciliation before slice 3
+
+Merged pinned trunk f9b682550e268ab735e9f2f60542c7cedc2dfde5 (986 and 987
+accepted). Retained incoming update decisions and history, explicit
+metadata propagation and portable TMPDIR. The sibling's tracked installer
+identity input discovery subsumes our CI fixture fix. Shared version
+ordering now also serves the Node update decision; no duplicate ordering.
+Kept the historical sibling's explicit payload model and normalized our
+small-release cases to `makeMe.aRelease.withInstallPayload(request).with(facts).please()`;
+the marker is a single fact and shared formatter, full-payload default
+unchanged. Combined focused 12-file installation/support proof, scoped
+typecheck and evaluation identity proof passed; independent refactor
+renewed resolve-url, release-apply, repository-release and typecheck proof.
+No unresolved conflicts; prior slice statuses retained. Detailed evidence:
+checkout Git evidence siblings-reconcile-return.md and siblings-refactor.log.
+Both siblings' prior shell coverage successors are now available; use them
+for remaining proofs. All current install-all-tools scenarios are owned
+by this story (complete payload contexts, malformed current, no-URL update).

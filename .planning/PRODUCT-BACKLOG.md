@@ -28,15 +28,12 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Remove redundant Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks) — SEED-464#remove-redundant-distribution-checks ([plan](slice-plans/985-remove-redundant-distribution-checks/PLAN.md))
-- [Verify payload changes between small historical releases](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-payload-changes-between-small-releases) — SEED-464#verify-payload-changes-between-small-releases ([plan](slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md))
-- [Verify update decisions against small recorded baselines](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-update-decisions-against-recorded-baselines) — SEED-464#verify-update-decisions-against-recorded-baselines ([plan](slice-plans/986-verify-update-decisions-against-small-recorded-baselines/PLAN.md))
 - [Verify release selection and one complete install and update](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-release-selection-and-one-complete-update) — SEED-464#verify-release-selection-and-one-complete-update ([plan](slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md))
 - [Verify publication decisions from observed Git state](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-publication-from-observed-git-state) — SEED-464#verify-publication-from-observed-git-state ([plan](slice-plans/982-verify-publication-from-observed-git-state/PLAN.md))
+- [Verify native guidance outcomes from retained session evidence](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence) — SEED-464#verify-native-guidance-from-session-evidence ([plan](slice-plans/983-verify-native-guidance-outcomes-from-retained-session-evidence/PLAN.md))
 
 ## Backlog list
 
-- [Verify native guidance outcomes from retained session evidence](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence) — SEED-464#verify-native-guidance-from-session-evidence
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job
 - [Prove the installed agreement-correction refusal](seeds/SEED-470-ad-hoc-work.md#prove-the-installed-agreement-correction-refusal) — SEED-470#prove-the-installed-agreement-correction-refusal
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
@@ -47,3 +44,4 @@ intent introduced or affected by a newly developed story.
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Reorder backlog stories in the dashboard](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard) — SEED-386#reorder-backlog-stories-in-the-dashboard
 - [Evaluate immediate submit and close](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#evaluate-immediate-submit-and-close) — SEED-398#evaluate-immediate-submit-and-close
+- [Publish the exact candidate from a moved workspace](seeds/SEED-464-optimize-distribution-test-feedback.md#publish-the-exact-candidate-from-a-moved-workspace) — SEED-464#publish-the-exact-candidate-from-a-moved-workspace

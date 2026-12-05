@@ -47,22 +47,6 @@ test("staged whitespace refusal retains the index and repairing it permits the s
   );
 });
 
-test("a rejecting project hook keeps HEAD and the staged work as commit-failed", async (t) => {
-  const w = await ownedWork(t);
-  installHook(w, { rejecting: true });
-  const attempt = await commitPreparedExecutionIncrement({
-    ...w.request,
-    preparation: quick(),
-  });
-  assert.equal(attempt.status, "commit-failed");
-  assert.equal(readFileSync(w.operations, "utf8"), "commit\n");
-  assert.equal(await revParse(w.workspace, "HEAD"), w.head);
-  assert.equal(
-    (await git(w.workspace, "show", ":work.txt")).stdout,
-    "owned work\n",
-  );
-});
-
 test("a Git refusal to sign keeps HEAD and the staged index as commit-failed", async (t) => {
   const w = await ownedWork(t);
   await git(w.workspace, "add", "work.txt");
@@ -95,7 +79,12 @@ test("a project hook that rejects before Git reads the message reports commit-fa
   });
   assert.equal(attempt.status, "commit-failed");
   assert.equal(attempt.operation, "commit");
+  assert.equal(readFileSync(w.operations, "utf8"), "commit\n");
   assert.equal(await revParse(w.workspace, "HEAD"), w.head);
+  assert.equal(
+    (await git(w.workspace, "show", ":work.txt")).stdout,
+    "owned work\n",
+  );
 });
 
 test("failed preparation repair reruns the required operation and never needs a fabricated plan", async (t) => {

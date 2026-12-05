@@ -21,7 +21,7 @@ import { pendingFixture } from "./ci-mailbox-pending-completion-test-fixtures.mj
 const exec = promisify(execFile);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 
-for (const progress of ["queued", "running", "retrying", "attempt"]) {
+for (const progress of ["queued", "attempt"]) {
   test(`real adapter ${progress} yields a durable handoff and resumes to a real pass`, async (t) => {
     const h = await pendingFixture(t);
     const snapshot = () =>

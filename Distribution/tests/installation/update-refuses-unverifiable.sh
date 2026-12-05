@@ -15,20 +15,17 @@ cd -- "${temporary_dir}"
 
 helper="${source_dir}/Distribution/src/install/open-dough-release.sh"
 fixture="${temporary_dir}/fixture.git"
-# The shared "latest" release source in Distribution/tests/support/release-sources.mjs.
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" latest
+# The shared "small" release source in Distribution/tests/support/release-sources.mjs.
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${fixture}" small
 expected_source=$(cd -- "${fixture}" && pwd -P)
 older_checkout="${temporary_dir}/release-0.1.2"
 checkout_tagged_release "${fixture}" "${older_checkout}" 0.1.2
 
-# The project's own origin remote: a release source whose 9.9.9 must never be
-# read in place of the recorded source.
+# The project's own origin remote: the shared "client origin" release source,
+# whose 9.9.9 must never be read in place of the recorded source.
 decoy="${temporary_dir}/client-origin.git"
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" << 'JSON'
-{"revisions": [{"name": "client remote decoy", "release": {
-  "version": "9.9.9", "taggedAt": "2026-09-08T00:00:00",
-  "marker": "payload-client-remote"}}]}
-JSON
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${decoy}" \
+  'client origin'
 
 trace_file="${temporary_dir}/trace.log"
 rm -f -- "${trace_file}"
@@ -115,23 +112,19 @@ bash "${older_checkout}/install.sh" --target "${unverifiable}" \
 clean_older_template="${temporary_dir}/clean older template"
 cp -a -- "${unverifiable}" "${clean_older_template}"
 
-# The Cursor-hinted install also fills the sibling Claude root; an edit there
-# must stop the ordinary update just as an entry-root change does.
 unverifiable_claude_dest="${unverifiable}/.claude/skills/dough-update"
-printf '%s\n' 'local managed edit' >> "${unverifiable_claude_dest}/SKILL.md"
-assert_ordinary_update_refuses_unwritten \
-  'edited managed file in the Claude root' \
-  'ordinary update requires an unchanged installation' \
-  "${unverifiable_claude_dest}" \
-  "${unverifiable_tmp}"
 
+# The clean older installation updates both roots to the latest release.
 restore_clean_older_cursor
-rm -f -- "$(dirname -- "${unverifiable_dest}")/dough-adr-awareness/SKILL.md"
-assert_ordinary_update_refuses_unwritten \
-  'missing managed file' \
-  'ordinary update requires an unchanged installation' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
+update_output=$(bash "${helper}" apply --target "${unverifiable}" \
+  --platform cursor 2>&1)
+[[ "${update_output}" == *'Outcome: installed or updated the shared Codex/Cursor root and Claude Code to 0.1.10.'* ]]
+for updated_dest in "${unverifiable_dest}" "${unverifiable_claude_dest}"; do
+  updated_version=$(cat -- "${updated_dest}/VERSION")
+  [[ "${updated_version}" == '0.1.10' ]]
+  grep -Fq 'payload-0.1.10' "${updated_dest}/SKILL.md"
+done
+assert_sentinels "${unverifiable}"
 
 restore_clean_older_cursor
 rm -f -- "${unverifiable_dest}/SOURCE"
@@ -147,22 +140,6 @@ printf '%s\n%s\n' "${expected_source}" 'extra source line' > \
 assert_ordinary_update_refuses_unwritten \
   'malformed source record' \
   'Malformed installed source record' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
-
-restore_clean_older_cursor
-rm -f -- "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'missing version record' \
-  'Missing installed version record' \
-  "${unverifiable_dest}" \
-  "${unverifiable_tmp}"
-
-restore_clean_older_cursor
-printf '%s\n' 'v0.1.1' > "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'malformed version record' \
-  'Malformed installed record' \
   "${unverifiable_dest}" \
   "${unverifiable_tmp}"
 
@@ -183,25 +160,10 @@ assert_ordinary_update_refuses_unwritten \
   "${unverifiable_dest}" \
   "${unverifiable_tmp}"
 
-restore_clean_older_cursor
-printf '%s\n' '0.2.0' > "${unverifiable_dest}/VERSION"
-assert_ordinary_update_refuses_unwritten \
-  'recorded installation newer than the source' \
-  'installed 0.2.0 is newer than source 0.1.10' \
-  "${unverifiable_dest}" "${unverifiable_tmp}"
-
 # The recorded 0.1.2 is tagged on a payload whose VERSION says 0.1.8.
 mismatch="${temporary_dir}/mismatch.git"
-node "${source_dir}/Distribution/tests/support/release-source.mjs" "${mismatch}" << 'JSON'
-{"revisions": [
-  {"name": "tagged 0.1.2 with mismatched VERSION", "release": {
-    "version": "0.1.2", "taggedAt": "2026-06-01T00:00:00",
-    "marker": "payload-0.1.2"}, "files": {"VERSION": "0.1.8\n"}},
-  {"name": "release 0.1.10", "release": {
-    "version": "0.1.10", "taggedAt": "2020-01-01T00:00:00",
-    "marker": "payload-0.1.10"}}
-]}
-JSON
+node "${source_dir}/Distribution/tests/support/release-source.mjs" "${mismatch}" \
+  'small mismatch'
 restore_clean_older_cursor
 mismatch_source=$(cd -- "${mismatch}" && pwd -P)
 printf '%s\n' "${mismatch_source}" > "${unverifiable_dest}/SOURCE"

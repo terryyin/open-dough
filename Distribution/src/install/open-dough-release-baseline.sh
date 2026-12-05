@@ -22,69 +22,44 @@ refuse_if_ordinary_unverifiable() {
   fi
 }
 
-# baseline is a clean tagged tree of the release recorded as installed.
-recorded_baseline_unchanged() {
-  local dest=$1
-  local baseline=$2
-  local installed=$3
-
-  if ! managed_payload_unchanged "${dest}" "${baseline}"; then
-    echo "Installed files do not match recorded release ${installed}; ordinary update requires an unchanged installation." >&2
-    return 1
-  fi
-}
-
-# Read every existing root before fetching any recorded baseline.
-release_baseline_candidates() {
-  local target=$1 url=$2 latest_version=$3 previous_version=$4
-  local minimum_version=${previous_version:-"${latest_version}"}
-  local current_platform current_dest installed
+# Run one update-decision phase with its arguments followed by every native
+# root of the target as "platform destination" pairs. Stdin passes through.
+run_update_decision() {
+  local target=$1
+  shift
+  local current_platform current_dest
+  local -a native_roots=()
 
   while IFS=$'\t' read -r current_platform current_dest; do
-    if [[ ! -d "${current_dest}" ]]; then
-      continue
-    fi
-    if [[ $(read_source_record "${current_dest}/SOURCE" 2> /dev/null || true) != "${url}" ]]; then
-      echo "${current_platform}: SOURCE conflicts with the shared installation; ordinary update refuses without writes." >&2
-      return 1
-    fi
-    installed=$(read_record "${current_dest}/VERSION") || {
-      echo "${current_platform}: missing or malformed VERSION; ordinary all-tool update refuses without writes." >&2
-      return 1
-    }
-    if [[ -z "${installed}" ]]; then
-      echo "Missing installed version record: ${current_dest}/VERSION" >&2
-      echo "${current_platform}: missing or malformed VERSION; ordinary all-tool update refuses without writes." >&2
-      return 1
-    fi
-    if [[ $(compare_versions "${installed}" "${latest_version}") == newer ]]; then
-      echo "${current_platform}: installed ${installed} is newer than source ${latest_version}; ordinary all-tool update refuses without a downgrade." >&2
-      return 1
-    fi
-    if [[ $(compare_versions "${installed}" "${minimum_version}") == older ]]; then
-      echo "${current_platform}: installed ${installed} is older than the supported update baseline (previous ${previous_version:-none}, latest ${latest_version}). Use --force to explicitly reinstall latest." >&2
-      return 1
-    fi
-    # The last read field preserves tabs inside the destination path.
-    printf '%s\t%s\t%s\n' "${current_platform}" "${installed}" "${current_dest}"
+    native_roots+=("${current_platform}" "${current_dest}")
   done < <(all_destinations_for "${target}")
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-update-decision-cli.mjs" \
+    "$@" "${native_roots[@]}"
 }
 
-# A fetched latest checkout is clean and can serve as its recorded baseline.
-all_roots_verified_for_release() {
+# Fetch each recorded baseline once, then decide "current" or "update" from
+# every root's bytes. A fetched latest checkout is clean and serves as its own
+# recorded baseline.
+ordinary_update_decision() {
   local target=$1 url=$2 work_root=$3 latest_version=$4 previous_version=$5
-  local fetched_version=${latest_version} fetched_checkout=$6
-  local candidates current_platform current_dest installed baseline
+  local fetched_checkout=$6
+  local candidates current_platform current_dest installed baseline entries
+  local requests=''
 
-  candidates=$(release_baseline_candidates "${target}" "${url}" "${latest_version}" "${previous_version}") || return 1
+  # Read every existing root before fetching any recorded baseline.
+  candidates=$(run_update_decision "${target}" records "${url}" "${latest_version}" "${previous_version}") || return 1
   while IFS=$'\t' read -r current_platform installed current_dest; do
     [[ -n "${installed}" ]] || continue
-    if [[ -z "${fetched_checkout}" || "${installed}" != "${fetched_version}" ]]; then
-      baseline="${work_root}/baseline-${current_platform}"
-      fetch_tagged_release "${url}" "${baseline}" "${installed}" > /dev/null || return 1
-      fetched_version=${installed}
-      fetched_checkout=${baseline}
+    baseline=${fetched_checkout}
+    if [[ -z "${baseline}" || "${installed}" != "${latest_version}" ]]; then
+      baseline="${work_root}/baseline-${installed}"
+      if [[ ! -d "${baseline}" ]]; then
+        fetch_tagged_release "${url}" "${baseline}" "${installed}" > /dev/null || return 1
+      fi
     fi
-    recorded_baseline_unchanged "${current_dest}" "${fetched_checkout}" "${installed}" || return 1
+    entries=$(managed_payload_entries "${baseline}") || return 1
+    # The last field preserves tabs inside the destination path.
+    requests+=$(printf 'root\t%s\t%s\t%s' "${installed}" "$(release_source_dir "${baseline}")/skills" "${current_dest}")$'\n'"${entries}"$'\n'
   done <<< "${candidates}"
+  printf '%s' "${requests}" | run_update_decision "${target}" baselines "${latest_version}"
 }

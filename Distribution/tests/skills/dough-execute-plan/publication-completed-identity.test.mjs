@@ -61,21 +61,19 @@ for (const [publisher, file, list] of [
   });
 }
 
-for (const publisher of ["history", "execution", "resume"]) {
-  test(`${publisher} still publishes unrelated active work beside completed records`, async (t) => {
-    const fixture = await manualMerge(t, "delivery/custom.md", "Taken", {
-      description: bothTaken("delivery/custom.md"),
-      active: false,
-    });
-    const result = await publish(
-      publisher,
-      fixture,
-      publisher === "history" ? { backlogPath: `./${fixture.file}` } : {},
-    );
-    assert.equal(result.acceptedSha ?? result.receipt?.sha, fixture.candidate);
-    assert.equal(await lsRemoteSha(fixture.origin, main), fixture.candidate);
+// The three publishers share one candidate check, so the history publisher,
+// given a "./"-relative backlog path, stands for them.
+test("history still publishes unrelated active work beside completed records", async (t) => {
+  const fixture = await manualMerge(t, "delivery/custom.md", "Taken", {
+    description: bothTaken("delivery/custom.md"),
+    active: false,
   });
-}
+  const result = await publish("history", fixture, {
+    backlogPath: `./${fixture.file}`,
+  });
+  assert.equal(result.acceptedSha, fixture.candidate);
+  assert.equal(await lsRemoteSha(fixture.origin, main), fixture.candidate);
+});
 
 test("ordinary publication accepts legacy backlog text beside only an empty done catalog", async (t) => {
   const fixture = await materializeRepository(trunkWithOneUnpublishedIncrement);

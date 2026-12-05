@@ -1,78 +1,101 @@
 // @ts-check
-// The files a release revision publishes, from its payload source and deltas,
-// without Git.
+// The files a release revision publishes, from the Open Dough working tree's
+// payload and the release's deltas, without Git.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { releaseDeclarationFiles, shippedPayload } from "./releaseTestData.mjs";
+import {
+  markedPayloadBytes,
+  markedPayloadPath,
+  openDoughSource,
+  releaseDeclarationFiles,
+  shippedPayload,
+} from "./releaseTestData.mjs";
 
 /** @typedef {import("./releaseTestData.mjs").Release} Release */
 
-const markedSkill = "Distribution/src/skills/dough-update/SKILL.md";
+const skillsPrefix = "Distribution/src/skills/";
+const markedSkill = `${skillsPrefix}${markedPayloadPath}`;
 
 /**
- * The source paths a release ships: the installer's modules and the
- * declared payload it does not remove.
+ * The release files sourced from the working tree: the installer modules
+ * and, unless explicitly supplied as payload facts, the payload it does not
+ * remove.
  * @param {Release} release
  */
-function shippedPaths(release) {
+function workingTreePaths(release) {
   return [
-    ...readdirSync(join(release.payloadSource, "Distribution/src/install"))
+    ...readdirSync(join(openDoughSource, "Distribution/src/install"))
       .filter((module) => /\.(sh|mjs)$/.test(module))
       .map((module) => `Distribution/src/install/${module}`),
-    ...shippedPayload(release).map((path) => `Distribution/src/skills/${path}`),
+    ...(release.payload === undefined
+      ? shippedPayload(release).map((path) => `${skillsPrefix}${path}`)
+      : []),
   ];
 }
 
 /**
- * The shipped paths among `files` the payload source holds as executable.
+ * The shipped paths among `files` the working tree holds as executable.
  * @param {Readonly<Record<string, string | Buffer>>} files
  * @param {Release} release
  */
 export function releaseExecutables(files, release) {
-  return shippedPaths(release).filter(
+  return workingTreePaths(release).filter(
     (path) =>
       Object.hasOwn(files, path) &&
-      statSync(join(release.payloadSource, path)).mode & 0o111,
+      statSync(join(openDoughSource, path)).mode & 0o111,
   );
 }
 
 /**
  * The files after `release` applies to `files`. Shipped paths the files lack
- * are copied from the payload source, so a first release copies the payload
+ * are copied from the working tree, so a first release copies the payload
  * once and a later release restores what an earlier one removed. It removes
  * the release's removed payload, writes its added payload, its installer, its
- * `VERSION`, its one changelog entry, and the dough-update skill with the
- * release's payload marker appended.
+ * `VERSION` and its one changelog entry. A full working-tree release appends
+ * its payload marker to dough-update/SKILL.md; an explicit small payload
+ * replaces the prior skills tree with the exact stated file contents.
  * @param {Readonly<Record<string, string | Buffer>>} files
  * @param {Release} release
  * @returns {Record<string, string | Buffer>}
  */
 export function releaseFiles(files, release) {
-  const { version, marker, removed, added } = release;
-  const removedPaths = removed.map((path) => `Distribution/src/skills/${path}`);
+  const { version, marker, removed, added, payload } = release;
+  const removedPaths = removed.map((path) => `${skillsPrefix}${path}`);
   const isRemoved = (/** @type {string} */ path) =>
     removedPaths.some(
       (removedPath) =>
         path === removedPath || path.startsWith(`${removedPath}/`),
     );
-  const copied = shippedPaths(release)
+  const copied = workingTreePaths(release)
     .filter((path) => !Object.hasOwn(files, path))
-    .map((path) => [path, readFileSync(join(release.payloadSource, path))]);
+    .map((path) => [path, readFileSync(join(openDoughSource, path))]);
+  const retained = Object.entries(files).filter(
+    ([path]) => payload === undefined || !path.startsWith(skillsPrefix),
+  );
+  const explicit = Object.entries(payload ?? {}).map(([path, content]) => [
+    `${skillsPrefix}${path}`,
+    content,
+  ]);
   return {
     ...Object.fromEntries(
-      [...Object.entries(files), ...copied].filter(
+      [...retained, ...copied, ...explicit].filter(
         ([path]) => !isRemoved(/** @type {string} */ (path)),
       ),
     ),
     ...Object.fromEntries(
       Object.entries(added).map(([path, content]) => [
-        `Distribution/src/skills/${path}`,
+        `${skillsPrefix}${path}`,
         content,
       ]),
     ),
     ...releaseDeclarationFiles(release),
     VERSION: `${version}\n`,
     "CHANGELOG.md": `## ${version} - 2026-09-06\n\n${marker}\n`,
-    [markedSkill]: `${readFileSync(join(release.payloadSource, markedSkill), "utf8")}\n<!-- open-dough-payload ${marker} -->\n`,
+    ...(payload === undefined && {
+      [markedSkill]: markedPayloadBytes(
+        readFileSync(join(openDoughSource, markedSkill), "utf8"),
+        marker,
+      ),
+    }),
   };
 }

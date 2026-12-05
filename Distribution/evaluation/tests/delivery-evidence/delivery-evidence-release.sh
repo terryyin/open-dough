@@ -62,4 +62,3 @@ assert ended["outcome"] is None  # no inference of parent success or liveness
 assert ended["operations"][0]["outcome"] == "failed at readiness"
 assert "candidate exited with code 1" in ended["operations"][0]["error"]
 PY
-run_delivery_evidence_original_assessor_counterexamples

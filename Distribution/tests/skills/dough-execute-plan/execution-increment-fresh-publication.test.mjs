@@ -57,15 +57,6 @@ test("filtered preparation failure cannot deliver the older HEAD or establish ob
   await f.withheld();
 });
 
-test("filtered commit failure cannot deliver the older HEAD or establish observation", async (t) => {
-  const f = await localFixture(t);
-  writeFileSync(f.hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-  const trace = join(f.fixture, "git-trace.log");
-  const failed = await f.fresh(undefined, filteredPublish(f, trace));
-  await assertNothingDelivered(f, failed, trace, "commit");
-  await f.withheld();
-});
-
 for (const [mode, target] of [
   ["story-branch", storyTarget],
   ["trunk", trunkTarget],

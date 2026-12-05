@@ -65,7 +65,6 @@ for key, value in before.items():
 assert after["classifications"] == "Current, not point-in-time, Sharadar classifications."
 assert after["live_readiness"] == "No live-readiness conclusion."
 PY
-run_delivery_evidence_original_assessor_counterexamples
 
 # Native controls use a corrected output and an explicit synthetic human
 # amendment, with real later prose/assessment owners and research exclusions.

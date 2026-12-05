@@ -160,7 +160,3 @@ export function onceAtGit(trunk, pattern, action) {
   );
   return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
 }
-
-// Kills the startup process right after its first push reaches the remote.
-export const killAfterPush = (trunk) =>
-  onceAtGit(trunk, "push*", "kill -9 $PPID\n    exit 1");

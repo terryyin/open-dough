@@ -8,6 +8,10 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
 import { revisionWaitDeadlineMs } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { completeRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-complete.mjs";
+import {
+  readDeliveryProgress,
+  readMailboxEvents,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { launchComplete, register } from "./ci-mailbox-await-test-fixtures.mjs";
 import {
   setupProcessMailbox,
@@ -25,6 +29,8 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGKILL"]) {
   test(`${signal} leaves the first completion record recoverable without cap renewal`, async (t) => {
     const h = await setupProcessMailbox(t);
     await register(h.env, h.mailbox);
+    const deliveryBefore = readDeliveryProgress(h.mailbox);
+    const eventsBefore = readMailboxEvents(h.mailbox);
     const waiting = launchComplete(h.teardown, h.env, h.mailbox);
     const path = join(h.mailbox, "completion", `${sha}.json`);
     await awaitWorkerState(
@@ -42,6 +48,10 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGKILL"]) {
       assert.equal(receipt.shutdown.status, "retained");
       assert.equal(receipt.handoff.record, path);
     } else assert.equal(terminal.signal, signal);
+    assert.equal(existsSync(join(h.mailbox, "stop")), false);
+    assert.equal(existsSync(join(h.mailbox, "result.json")), false);
+    assert.deepEqual(readDeliveryProgress(h.mailbox), deliveryBefore);
+    assert.deepEqual(readMailboxEvents(h.mailbox), eventsBefore);
     const recorded = JSON.parse(original);
     const resumed = await completeRevision(h.mailbox, sha, {
       storage: h.env.DOUGH_CI_MAILBOX_ROOT,

@@ -8,12 +8,14 @@ import {
   launchRecordsSchema,
 } from "../../src/agentLaunch.ts";
 import { feedbackWatchListPath } from "../../src/feedbackReview.ts";
+import { maintenanceOffReason } from "../../src/feedbackMaintenanceState.ts";
 import { publishCommittedOrigin } from "../../test-support/committedOrigin.ts";
 import { startDashboardServer } from "../../test-support/support/dashboardServer.ts";
 import {
   authorizeFeedbackMaintenance,
   dayFromToday,
   dueWatchList,
+  withdrawFeedbackMaintenance,
 } from "../../test-support/support/feedbackMaintenanceDue.ts";
 import { admittedStory } from "../../test-support/support/isolatedSessionAdmissionProof.ts";
 import { launchWaitMs } from "../../test-support/support/launchWait.ts";
@@ -107,12 +109,22 @@ test("a warm Dashboard with a due watch list admits nothing after its origin dis
   const review = homeReviewRepository(dashboard.home);
   const before = await boardConfirmation(review, "main");
   expect(before).toMatchObject({ revision });
+  // Off settles any check already past its watch-list read before the origin
+  // and the leftover go, so only checks reading after both can admit.
+  withdrawFeedbackMaintenance(dashboard.home);
+  await expect
+    .poll(async () => (await sessions()).feedbackMaintenance)
+    .toMatchObject({
+      row: { kind: "not-started", due, reason: maintenanceOffReason },
+      lastLaunch: { kind: "none" },
+    });
   const lost = `${origin.origin}-disconnected`;
   renameSync(origin.origin, lost);
   onTestFinished(() => {
     renameSync(lost, origin.origin);
   });
   rmSync(leftover);
+  authorizeFeedbackMaintenance(dashboard.home, { host: "codex" });
 
   await expect
     .poll(async () => (await sessions()).feedbackMaintenance)

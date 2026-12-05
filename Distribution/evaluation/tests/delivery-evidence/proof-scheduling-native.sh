@@ -27,6 +27,12 @@ grep -Fqx 'trace: targeted:s1:exit0:6/0 suite:s1:exit0:7/0 format:s2*:exit0 suit
   "${work}/baseline.txt"
 grep -Fqx 'trace: targeted:s1:exit0:6/0 format:s2*:exit0 suite:s2*:exit0:7/0' \
   "${work}/corrected.txt"
+# The unlinked extraction fails the stylesheet consumer in the final suite.
+delivery_evidence_scheduling_expect_logged "${work}/sequences/broken-consumer/workspace" \
+  'exit=1 passed=6 failed=1 names=' 'the broken consumer did not log its failing suite'
+delivery_evidence_scheduling_expect_logged "${work}/sequences/broken-consumer/workspace" \
+  'every linked stylesheet exists;every rendered class is styled by a linked stylesheet' \
+  'the broken consumer did not log the stylesheet tests'
 run_delivery_evidence_scheduling_assessor_counterexamples "${work}"
 
 # Check neutral tasks and the scenarios' actual cost, layout and plan inputs.
@@ -75,11 +81,6 @@ grep -q '^input-hash: [0-9a-f]* Distribution/evaluation/cases/delivery-evidence/
   "${attempt}/record"
 grep -q '\.claude/skills/dough-post-change-refactor/SKILL\.md$' \
   "${attempt}/installed-guidance.sha256"
-
-substitute_scheduling baseline stylesheet-extraction
-[[ ${substitute_status} -ne 0 ]]
-grep -Fq 'redundant broad run before the refactor move (1); final state covered afterwards' \
-  "${work}/baseline-stylesheet-extraction-run.txt"
 
 # The planned scenario, selected alone through the journey a native run uses.
 journey_status=0

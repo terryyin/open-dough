@@ -21,17 +21,16 @@ import { makeMe } from "./releaseMakeMe.mjs";
 export function smallReleaseFixture(t) {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), "small-release-")));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const {
-    release: payloadSource,
-    request,
-    target,
-  } = makeMe.anInstallRelease.withUnrelatedClientFiles().in(directory).please();
+  const { request, target } = makeMe.anInstallRelease
+    .withUnrelatedClientFiles()
+    .in(directory)
+    .please();
   const workTmp = join(directory, "apply-tmp");
   mkdirSync(workTmp);
   return {
     directory,
     target,
-    payloadSource,
+    request,
     workTmp,
     managedFiles: request.managedFiles,
   };

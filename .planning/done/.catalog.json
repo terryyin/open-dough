@@ -2,6 +2,24 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_verify-payload-changes-between-small-releases.json",
+      "identity": "SEED-464#verify-payload-changes-between-small-releases",
+      "completedAt": "2026-12-05T15:32:09.288Z",
+      "blob": "fad69525b26aa603152cd192384929583e248fab"
+    },
+    {
+      "fileName": "SEED-464_remove-redundant-distribution-checks.json",
+      "identity": "SEED-464#remove-redundant-distribution-checks",
+      "completedAt": "2026-12-05T15:16:28.318Z",
+      "blob": "f4f137c07d5e93c9a6a623dc1eecffdedfdec3ae"
+    },
+    {
+      "fileName": "SEED-464_verify-update-decisions-against-recorded-baselines.json",
+      "identity": "SEED-464#verify-update-decisions-against-recorded-baselines",
+      "completedAt": "2026-12-05T15:04:40.512Z",
+      "blob": "a2b5b5845aec50a2ce4c24835731a825b0ebfc4a"
+    },
+    {
       "fileName": "SEED-464_verify-host-hook-registration-at-its-owner.json",
       "identity": "SEED-464#verify-host-hook-registration-at-its-owner",
       "completedAt": "2026-12-05T13:40:51.471Z",
@@ -3714,18 +3732,6 @@
       "identity": "SEED-241#load-intent-without-disruption-or-bulk-source-transfer",
       "completedAt": "2026-11-05T16:31:39.515Z",
       "blob": "312da17b7592b27fdc9c97fe007ff173382a7043"
-    },
-    {
-      "fileName": "SEED-242_revive-cursor-sessions-when-the-runner-restarts.json",
-      "identity": "SEED-242#revive-cursor-sessions-when-the-runner-restarts",
-      "completedAt": "2026-11-05T15:15:20.054Z",
-      "blob": "fc3e6797af7d06b8a4c981bb367c35063f40778b"
-    },
-    {
-      "fileName": "SEED-240_read-session-assignments-on-demand.json",
-      "identity": "SEED-240#read-session-assignments-on-demand",
-      "completedAt": "2026-11-05T14:28:57.982Z",
-      "blob": "6fd1ba6c30ddfb85601a62aee3025d84b5f6cb72"
     }
   ],
   "unreadable": []
