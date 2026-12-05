@@ -38,6 +38,17 @@ async function excludedEdge(repoDir, sha, workflowPath) {
   return edges.get(key);
 }
 
+// A failed read of a proven source attempt. It decides nothing about the
+// revision: the poll that met it owns the failure, and `cause` is the read's
+// own error.
+export class InheritedSourceReadFailed extends Error {
+  constructor(cause) {
+    super(`Inherited CI source read failed: ${cause?.message ?? cause}`, {
+      cause,
+    });
+  }
+}
+
 // The proven interval behind `requested`: its excluded edges, newest first,
 // and the listed attempts at the pushed basis they lead to. Undefined when
 // exclusion is not proved.
@@ -85,7 +96,8 @@ async function provenInterval(requested, workflowPath, { repoDir, listed }) {
 // context; an acquisition without one (a custom adapter) inherits nothing.
 // `listCandidates()` lists this poll's runs and bounded target history;
 // `readCurrentAttempt(run)` reads a listed run's authoritative current
-// attempt, once per poll for every revision sharing that source.
+// attempt, once per poll for every revision sharing that source. A read that
+// fails rejects with InheritedSourceReadFailed.
 export function excludedRevisionObserver(
   policy,
   { branch, repoDir, listCandidates, readCurrentAttempt, signal },
@@ -102,7 +114,11 @@ export function excludedRevisionObserver(
     if (!reads.has(key))
       reads.set(
         key,
-        Promise.resolve().then(() => readCurrentAttempt(run)),
+        Promise.resolve()
+          .then(() => readCurrentAttempt(run))
+          .catch((error) => {
+            throw stopped(error) ? error : new InheritedSourceReadFailed(error);
+          }),
       );
     return reads.get(key);
   };
@@ -127,27 +143,10 @@ export function excludedRevisionObserver(
     }
     if (!interval) return;
     const { sourceSha, attempts, exclusion } = interval;
-    const gap = (detail) => ({
-      exclusion,
-      source: {
-        sha: sourceSha,
-        branch,
-        check: policy.check,
-        event: policy.context,
-      },
-      gap: {
-        reason: "source_unavailable",
-        detail: String(detail).slice(0, 300),
-      },
-    });
+    // The read's failure is the poll's (see InheritedSourceReadFailed); only a
+    // source that answers as something else is a gap.
     const run = preferredAttempt(attempts);
-    let current;
-    try {
-      current = await currentAttempt(run);
-    } catch (error) {
-      if (stopped(error)) throw error;
-      return gap(error);
-    }
+    const current = await currentAttempt(run);
     // A rerun replaces the listed attempt: the current one is the source.
     const mismatch = currentAttemptIdentityMismatch(
       { ...run, attempt: current.attempt },
@@ -155,7 +154,20 @@ export function excludedRevisionObserver(
       current,
       { branch, policy },
     );
-    if (mismatch) return gap(mismatch);
+    if (mismatch)
+      return {
+        exclusion,
+        source: {
+          sha: sourceSha,
+          branch,
+          check: policy.check,
+          event: policy.context,
+        },
+        gap: {
+          reason: "source_unavailable",
+          detail: String(mismatch).slice(0, 300),
+        },
+      };
     const outcome = attemptState(current);
     return {
       exclusion,

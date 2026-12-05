@@ -122,7 +122,7 @@ reverted.
 ### 1. Completion rides out a failed read of the inherited source
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: D sits behind excluded pushes after green A, and GitHub fails the
 read of A's run once → `complete-revision` for D → the receipt is success
@@ -146,8 +146,17 @@ route before observation starts, launches completion once that route was
 asked, then restores it. One watcher case for the third consecutive failed
 read and one for a clean poll resetting the count. The changed range cases.
 
+Delivered: a failed read rejects as `InheritedSourceReadFailed` with the
+read's error as `cause`; the coverage step publishes every record and then
+rejects, and the watcher counts it. The two watcher cases live in the new
+`watch-ci-execution-source-read.test.mjs`, because both existing watcher
+files would pass 250 lines. The different-check mismatch is the existing
+range row "a source whose current attempt ran for another workflow is
+unavailable", so no second row was added. The installed case passed 12 of 12
+runs at four in parallel (load average about 8).
+
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-coverage.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-failures.test.mjs Distribution/tests/skills/dough-execute-plan/ci-mailbox-completion-unavailable.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-source-read.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-coverage.test.mjs Distribution/tests/skills/dough-execute-plan/watch-ci-execution-failures.test.mjs Distribution/tests/skills/dough-execute-plan/ci-mailbox-completion-unavailable.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
 ```
 
 ### 2. A saved inherited success keeps one identity whoever registered its source
@@ -225,9 +234,9 @@ unchanged; no production file changes.
   attempt". Remove "an unsupported push trigger policy", "a parent run of a
   different workflow" and "a parent run on a different target". Survivors in
   `ci-excluded-revision-range-cases.mjs`: "a workflow outside the supported
-  push policy leaves an unproven skip on its exact path", the different-check
-  mismatch slice 1 adds, and "a source whose current attempt ran for another
-  target is unavailable".
+  push policy leaves an unproven skip on its exact path", "a source whose
+  current attempt ran for another workflow is unavailable" and "a source
+  whose current attempt ran for another target is unavailable".
 
 Expected saving: three installed finish journeys.
 

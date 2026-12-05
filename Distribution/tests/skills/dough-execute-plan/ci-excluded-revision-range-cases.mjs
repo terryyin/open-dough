@@ -84,25 +84,28 @@ for (const [name, { workflow, listedBranch, ...poll }] of Object.entries(
     );
   });
 
-test("a proven skip whose source cannot be read is a specific gap, not a wait", async (t) => {
+test("a failed read of a proven skip's source is reported to the poll, which still publishes every record and leaves the skip without inherited evidence", async (t) => {
   const history = await createPolledHistory(t);
   const tip = await history.registeredPlanning("note");
-  await history.poll({
-    listed: [history.pushedRun],
-    current: async () => {
-      throw new Error("HTTP 502");
-    },
-  });
-  const { evidence, outcome } = history.effective(tip);
-  assert.equal(outcome.unresolvedReason, "inherited_source_unavailable");
-  assert.match(outcome.detail, /HTTP 502/);
-  assert.equal(evidence.gap.reason, "source_unavailable");
-  assert.equal(evidence.inherited.sha, history.pushed);
-  assert.equal(evidence.requested.state, "undiscovered");
-  assert.deepEqual(
-    evidence.exclusion.edges.map(({ sha, parent }) => [sha, parent]),
-    [[tip, history.pushed]],
+  history.register(history.pushed);
+  const readFailure = new Error("HTTP 502");
+
+  await assert.rejects(
+    history.poll({
+      listed: [history.pushedRun],
+      current: async () => {
+        throw readFailure;
+      },
+    }),
+    (failure) => failure.cause === readFailure,
   );
+
+  assert.equal(history.record(history.pushed).registeredAt, 1_000);
+  assert.equal(history.record(tip).registeredAt, 1_000);
+  assert.equal(history.record(tip).inherited, undefined);
+  const { evidence, outcome } = history.effective(tip);
+  assert.equal(evidence.source, "exact");
+  assert.equal(outcome, undefined, "the wait for a readable source goes on");
 });
 
 for (const [name, facts, detail] of [

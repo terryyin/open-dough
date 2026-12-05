@@ -63,6 +63,35 @@ test("completing D behind three excluded pushes succeeds on A's run and stops th
   await assertNoRunOrPushForD(journey, chain);
 });
 
+test("one failed read of A's run delays completion of D to the next clean poll: success on A's run, the observer stopped, and no lost-observation event", async (t) => {
+  const journey = await createExcludedRevisionJourney(t);
+  const chain = await publishThreeExcludedPushes(journey, ran(journey));
+  const sourceRoute = `runs/${chain.run}`;
+  journey.answer(sourceRoute, {
+    head: "HTTP/2.0 503 Unavailable",
+    code: 1,
+    stderr: "gh: Service Unavailable (HTTP 503)",
+  });
+  const directory = await journey.observe(chain.d);
+  journey.claim(directory);
+  await journey.awaitCoverage(
+    directory,
+    chain.d,
+    () => journey.github.asked().some((call) => call.includes(sourceRoute)),
+    "the failed read of A's run",
+  );
+
+  const completing = journey.completeRevision(directory, chain.d);
+  journey.answer(sourceRoute, undefined);
+  const receipt = await completing;
+
+  assert.equal(receipt.verdict, "success");
+  assertInheritedFromA(receipt, chain);
+  assert.equal(receipt.shutdown.status, "confirmed");
+  assert.equal(liveness(directory), "dead");
+  assert.deepEqual(readMailboxEvents(directory), []);
+});
+
 test("a replacement observer resumes the already completed D on A's run, with no run or push for D", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
   const chain = await publishThreeExcludedPushes(journey, ran(journey));
