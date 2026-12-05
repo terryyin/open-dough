@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Cut the slowest Distribution test cases' time](seeds/SEED-470-ad-hoc-work.md#ad-hoc-work) — SEED-470#ad-hoc-work ([plan](slice-plans/982-cut-slowest-distribution-case-time/PLAN.md))
-- [Ride out a failed read of the inherited CI source](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read) — SEED-469#ride-out-a-failed-inherited-source-read ([plan](slice-plans/983-ride-out-a-failed-inherited-source-read/PLAN.md))
 
 ## Backlog list
 

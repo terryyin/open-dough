@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-469#ride-out-a-failed-inherited-source-read",
+  "title": "Ride out a failed read of the inherited CI source",
+  "completedAt": "2026-12-05T01:45:56.867Z",
+  "developer": "Terry Yin",
+  "agent": "Rina-chan",
+  "host": "claude",
+  "model": "fable"
+}

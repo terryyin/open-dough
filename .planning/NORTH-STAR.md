@@ -68,12 +68,3 @@ test-optimization, and refactoring work, under
 [ADR 0002](../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
 and the installed
 [test boundary rule](../.agents/skills/dough-post-change-refactor/references/refactor-checks.md#choose-the-test-boundary).
-
-## Resolve effective CI status in the execution observer
-
-A commit excluded from the selected check inherits its parent's effective CI
-status on the same target. The observer verifies the exclusion and identifies
-the actual run. Progress reads, completion and recovery consume that result
-through the existing mailbox. A closure-only parent lookup left ordinary
-handoff and chains of excluded commits waiting for a run.
-[CI status for excluded commits](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read).
