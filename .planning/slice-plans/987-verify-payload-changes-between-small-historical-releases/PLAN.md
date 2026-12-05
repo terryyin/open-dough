@@ -255,11 +255,16 @@ Long macOS validation was on AC with caffeinate, four slots; initial
 load 4.62/4.89/5.18 rose to ~23 during shared work, so not timing evidence.
 Selective format passed, only config whitespace changed. The merge
 retains the published prefix and current trunk's release guidance.
+Merge/repair published at 14c186318a62696b2730d8c44ef903d7134c0850,
+observer reused. Managed stash applied; one pin-inspection overlap
+resolved to dynamic tag discovery, scoped config contains both owners,
+other restored files byte-verified against stash. Drop receipt confirmed
+only f0c41d64c71d16ef4a3bdf7307934fe2f6a8101f retired; slice 2 resumed.
 
 ### 2. Read a directory release and check its dependencies
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given a marked small release, inventory returns its complete shipped file set
 including nested references, not Proposed or test material. Invalid directory
@@ -277,6 +282,55 @@ copy. No new production link parser solely to test the test. Run
 `payload-declaration-links.sh`, `release-source-preflight.sh`,
 `install-public-payload.sh`, and `pin-apply-refuses-checkout-drift.sh`
 with the changed inventory.
+
+Slice 2 implementation proof:
+`open-dough-payload-inventory.mjs:readReleasePayload/readShippedDirectory`
+returns complete sorted real directory paths or typed issues, and delegates
+list formats to slice 1's reader. Same shell functions render diagnostic
+strings with native %q; successful transport requires final delimiter,
+no partial result. Exact marker and pinned Git-drift/tree owners remain.
+Directory source read errors refuse, not return a partial list.
+
+- `payload-inventory.test.mjs` 17 cases: independent actual nested list,
+  Proposed and empty-dir exclusions, list-vs-marker and preflight,
+  test/spec/fixture names and fixture-dir descendants, accepted guidance,
+  symlink, line-break and leading-dash path, FIFO, missing/symlinked root,
+  Bash 3.2 alias and invalid diagnostic/empty output. Small explicit
+  MakeMe payload; case median 6.946 ms, p95/max 42.136 ms, none >100 ms,
+  file 0.3 s. Retained timing not full-family comparison.
+- Scratch omit nested walk failed four cases; checked wrong result and
+  argument rejected TS2322/TS2345; restored and byte-verified.
+  Same assertions as predecessor for missing/resolved/multiple link
+  targets and installer not executed, now tiny actual directory fixtures;
+  real current-tree link closure and native grouped Bash parity retained.
+  Preflight's real source check and all invalid/valid CLI variants retained;
+  scratch fixtures no longer copy entire payload. Invalid inbound
+  update remains until slice 6.
+- Initial 40/40 broad checks and both typechecks passed; following CI
+  pause/sibling integration, 43/43 current checks and both typechecks plus
+  discovery passed (191.986 s combined). Includes actual current-tree
+  self-installation, new sibling installation Node cases, list/directory
+  tagged calls, dynamic pin inspection, native identity tests, fixture
+  and checked-runner consumers. Native fixture Git membership probe
+  verifies both new reader modules byte-identically. Scratch and reader
+  cases unchanged across stash/merge; no repetition needed.
+- Logs `s2-return.md`, `s2-reconciled-proof.log.run.json`,
+  `s2-reconciled-outcomes.tsv`, `s2-native-input-membership.log`
+  in Git evidence; final focused reader/link/preflight/install/pin
+  commands as prescribed, scoped typecheck. Both actual installed
+  source and archive callers pass. Link shell file 2.1 s and preflight
+  0.4 s observed before merge; no comparable improvement claim.
+- Independent refactor extracted one checked installer-local
+  open-dough-cli-entry.mjs: isDirectEntry for inventory, declaration
+  and matcher; retains matcher direct URL and alias logic and inert imports.
+  Focused ten checks (reader, preflight, compare, install-payload,
+  certification, pin, native fixture identity, self-check), authored lint
+  and both typechecks passed. No other candidate/gap.
+  Formatter surfaced ShellCheck SC2249; default unknown diagnostic now
+  refuses, existing adapter/inventory/link/preflight focused proof renewed.
+- Marker shell adapter now starts Node for each history tag; reassess
+  that repeated work at the named history owner in slice 4, using same
+  read operation and real filtered Git route, not a second decision path.
 
 ### 3. Compare delivered paths against historical bytes
 

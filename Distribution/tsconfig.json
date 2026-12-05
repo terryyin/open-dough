@@ -16,6 +16,8 @@
     "tests/installation/install-certification.test.mjs",
     "tests/installation/installation-destinations.test.mjs",
     "src/install/open-dough-payload-declaration.mjs",
-    "tests/installation/payload-declaration.test.mjs"
+    "src/install/open-dough-payload-inventory.mjs",
+    "tests/installation/payload-declaration.test.mjs",
+    "tests/installation/payload-inventory.test.mjs"
   ]
 }

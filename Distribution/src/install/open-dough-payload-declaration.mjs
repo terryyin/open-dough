@@ -1,7 +1,8 @@
 // @ts-check
 // The literal historical declaration language, read without running installers.
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isDirectEntry } from "./open-dough-cli-entry.mjs";
 
 const includePrefix = 'source "$(dirname -- "${BASH_SOURCE[0]}")/';
 const fragmentName = /^(Distribution\/)?src\/install\/[a-z0-9-]+-payload\.sh$/;
@@ -93,20 +94,7 @@ export function readManagedFilesDeclaration(installScript) {
   return { outcome: "read", paths };
 }
 
-// CLI invocations from a temporary checkout can use a platform path alias
-// (macOS /var, for example) while Node resolves the module to its real path.
-function isDirectEntry() {
-  if (!process.argv[1]) return false;
-  try {
-    return (
-      realpathSync(new URL(import.meta.url)) === realpathSync(process.argv[1])
-    );
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectEntry()) {
+if (isDirectEntry(import.meta.url)) {
   const result = readManagedFilesDeclaration(process.argv[2]);
   if (result.outcome === "unreadable") {
     console.error(result.message);

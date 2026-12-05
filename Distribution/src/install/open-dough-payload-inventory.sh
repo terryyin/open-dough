@@ -9,38 +9,34 @@
 # shellcheck source=Distribution/src/install/open-dough-payload-declaration.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-declaration.sh"
 
-# Refuses a shipped skills tree holding test material or entries that cannot
-# round-trip safely as payload paths, naming each offending path. Test material
-# is a `fixtures` directory (any case) and everything under it, a `*-fixture.*`
-# name, or a `*.test.*` or `*.spec.*` name.
-refuse_invalid_shipped_entries() {
-  local skills=$1/Distribution/src/skills
-  local entry relative name failed=0
-  [[ -d "${skills}" && ! -L "${skills}" ]] || {
-    echo "Shipped directory is missing or unsafe: ${skills}" >&2
-    return 1
-  }
-  while IFS= read -r -d '' entry; do
-    relative=${entry#"${skills}/"}
-    name=${relative##*/}
-    if [[ -L "${entry}" ]]; then
-      printf 'Unsafe shipped entry (symlink): %q\n' "${relative}" >&2
-      failed=1
-    elif [[ ! -f "${entry}" && ! -d "${entry}" ]]; then
-      printf 'Unsafe shipped entry (not a file or directory): %q\n' "${relative}" >&2
-      failed=1
-    elif [[ ! "${relative}" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ || "/${relative}/" == */-* ]]; then
-      printf 'Unsafe shipped entry (path name): %q\n' "${relative}" >&2
-      failed=1
-    elif [[ "${name}" == *.test.* || "${name}" == *.spec.* ||
-      "${name}" == *-[Ff][Ii][Xx][Tt][Uu][Rr][Ee].* ||
-      "/${relative}" == */[Ff][Ii][Xx][Tt][Uu][Rr][Ee][Ss]/* ||
-      (-d "${entry}" && "${name}" == [Ff][Ii][Xx][Tt][Uu][Rr][Ee][Ss]) ]]; then
-      printf 'Test material in shipped directory: %s\n' "${relative}" >&2
-      failed=1
+# The checked reader emits a result followed by paths, or NUL-delimited
+# diagnostic facts. Render the latter with Bash's own path quoting.
+payload_inventory() {
+  local operation=$1 input=$2 result kind detail
+  {
+    IFS= read -r -d '' result || return 1
+    if [[ ${result} == read ]]; then
+      IFS= read -r -d '' detail || return 1
+      printf '%s' "${detail}"
+      return
     fi
-  done < <(find "${skills}" -mindepth 1 -print0)
-  return "${failed}"
+    while IFS= read -r -d '' kind && IFS= read -r -d '' detail; do
+      case ${kind} in
+        message) printf '%s\n' "${detail}" >&2 ;;
+        symlink) printf 'Unsafe shipped entry (symlink): %q\n' "${detail}" >&2 ;;
+        entry-type) printf 'Unsafe shipped entry (not a file or directory): %q\n' "${detail}" >&2 ;;
+        path-name) printf 'Unsafe shipped entry (path name): %q\n' "${detail}" >&2 ;;
+        test-material) printf 'Test material in shipped directory: %s\n' "${detail}" >&2 ;;
+        *) return 1 ;;
+      esac
+    done
+    return 1
+  } < <(node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.mjs" "${operation}" "${input}")
+}
+
+# Release preflight checks the shipped directory independently of the marker.
+refuse_invalid_shipped_entries() {
+  payload_inventory directory "$1" > /dev/null
 }
 
 # Refuses a checkout whose shipped directory differs from its HEAD tree: an
@@ -58,7 +54,7 @@ refuse_shipped_drift_from_head() {
 
 # Succeeds when the installer file marks its release as directory-format.
 directory_format_installer() {
-  grep -qx 'open_dough_payload_format=directory' "$1" 2> /dev/null
+  node "$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-inventory.mjs" directory-format "$1"
 }
 
 # Prints "<path>\t<blob>" for each file a directory-format tag delivers, read
@@ -76,11 +72,5 @@ read_release_tree_payload() {
 # Prints the payload paths the release at checkout delivers, one per line.
 # A directory-format tree with an invalid entry fails verification.
 read_release_payload() {
-  local checkout=$1 skills=$1/Distribution/src/skills
-  if directory_format_installer "${checkout}/install.sh"; then
-    refuse_invalid_shipped_entries "${checkout}" || return 1
-    (cd -- "${skills}" && find . -type f) | sed 's|^[.]/||' | LC_ALL=C sort
-  else
-    read_managed_files_declaration "${checkout}/install.sh"
-  fi
+  payload_inventory release "$1"
 }

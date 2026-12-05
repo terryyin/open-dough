@@ -9,11 +9,11 @@ preflight="${source_dir}/scripts/check-release-source.sh"
 temporary_dir=$(mktemp -d)
 trap 'rm -rf -- "${temporary_dir}"' EXIT
 
-# A checkout holding the current shipped directory.
+# A small checkout holding explicit shipped guidance.
 fresh_checkout() {
   local checkout="${temporary_dir}/$1"
-  mkdir -p -- "${checkout}/Distribution/src"
-  cp -R -- "${source_dir}/Distribution/src/skills" "${checkout}/Distribution/src/skills"
+  mkdir -p -- "${checkout}/Distribution/src/skills/dough-update"
+  printf '%s\n' 'Updater guidance' > "${checkout}/Distribution/src/skills/dough-update/SKILL.md"
   printf '%s\n' "${checkout}"
 }
 

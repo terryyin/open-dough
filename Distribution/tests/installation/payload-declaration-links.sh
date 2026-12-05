@@ -61,7 +61,8 @@ check_declared_links() {
 
 check_declared_links "${source_dir}"
 
-# A copy whose installer would fail if run proves the check never runs it.
+# A private, small release whose installer would fail if run proves the
+# check never runs it.
 copy=$(mktemp -d)
 trap 'rm -rf -- "${copy}"' EXIT
 # The legacy reader still reads historical list-era declarations as data:
@@ -82,12 +83,9 @@ native_declared=$(/bin/bash -c 'source "$1"; read_managed_files_declaration "$2"
 [[ "${native_paths}" == $'dough-update/SKILL.md\ndough-example/SKILL.md' ]]
 [[ "${native_declared}" == "${native_paths}" ]]
 [[ "${declared_paths}" == "${native_paths}" ]]
-mkdir -p -- "${copy}/Distribution/src"
-cp -R -- "${source_dir}/Distribution/src/skills" "${copy}/Distribution/src/skills"
-{
-  printf '%s\n' '#!/usr/bin/env bash' "echo 'FAIL: installer ran.' >&2; exit 1"
-  cat -- "${source_dir}/install.sh"
-} > "${copy}/install.sh"
+mkdir -p -- "${copy}/Distribution/src/skills/dough-update"
+printf '%s\n' 'Updater guidance' > "${copy}/Distribution/src/skills/dough-update/SKILL.md"
+printf '%s\n' '#!/usr/bin/env bash' "touch '${copy}/installer-ran'" "echo 'FAIL: installer ran.' >&2; exit 1" 'open_dough_payload_format=directory' > "${copy}/install.sh"
 
 linking=dough-update/SKILL.md
 expect_undeclared() {
@@ -115,3 +113,4 @@ check_declared_links "${copy}"
 printf '\n[other](references/other.md) and [notes](references/forgotten.md).\n' \
   >> "${copy}/Distribution/src/skills/${linking}"
 expect_undeclared references/other.md
+[[ ! -e "${copy}/installer-ran" ]]
