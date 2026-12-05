@@ -61,11 +61,12 @@ function ancestorHistoryGithub({ repo, branch, shaA, databaseIdA }) {
   };
 }
 
-// A's green run never stands in for a registered descendant without its own
-// exact run. A declared integrated-state policy changes none of this: A is no
-// descendant of B or C, so neither has a candidate and both stay undiscovered.
+// With no published push exclusion, A's green run answers for no registered
+// descendant: each waits for its own exact run. A declared integrated-state
+// policy changes none of this: A is no descendant of B or C, so neither has a
+// candidate and both stay undiscovered.
 for (const declared of [false, true])
-  test(`an ignored-only descendant of a successful ancestor and a mixed descendant both stay undiscovered on a green ancestor, and a late exact attempt decides B${declared ? " under a declared integrated-state policy" : ""}`, async (t) => {
+  test(`with no published push exclusion, an ignored-only descendant of a successful ancestor and a mixed descendant both stay undiscovered on a green ancestor, and a late exact attempt decides B${declared ? " under a declared integrated-state policy" : ""}`, async (t) => {
     const storage = mkdtempSync(join(tmpdir(), "ci-missing-exact-run-"));
     const {
       integration: repo,

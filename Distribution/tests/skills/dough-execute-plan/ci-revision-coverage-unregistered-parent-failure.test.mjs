@@ -25,7 +25,10 @@ import {
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 
-test("docs-only descendants of an unregistered pending-then-failing parent stay undiscovered with no failure event, while another owner's failure stays in its own mailbox", async (t) => {
+// With no published push exclusion, a parent's run answers for no docs-only
+// descendant: each waits for its own exact run, and the failure of a parent
+// this execution never registered is no event here.
+test("with no published push exclusion, docs-only descendants of an unregistered pending-then-failing parent stay undiscovered with no failure event, while another owner's failure stays in its own mailbox", async (t) => {
   const storage = mkdtempSync(
     join(tmpdir(), "ci-unregistered-parent-failure-"),
   );

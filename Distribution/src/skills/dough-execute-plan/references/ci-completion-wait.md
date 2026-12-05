@@ -84,7 +84,8 @@ distinct from shutdown facts:
   source and repairs it through failure handling; with `false` another writer
   owns the repair, so report the failure with the source SHA and run. A `gap`
   with `unresolvedReason: "inherited_source_unavailable"` means the exclusion
-  is proven and the source attempt could not be read; report that gap.
+  is proven and the source's current attempt ran on another target, under
+  another check or as a changed run; report that gap.
 - `verdict: "failure"` with `shutdown.status: "retained"` ends the wait without
   waiving the failure and keeps the observer available for diagnosis and
   authorized repair. Return to failure handling; do not claim completion or run

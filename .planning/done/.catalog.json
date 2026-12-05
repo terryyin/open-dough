@@ -8,6 +8,12 @@
       "blob": "79128ae206c4bcb6b434fa85fb4b853cf9b2c49f"
     },
     {
+      "fileName": "SEED-469_ride-out-a-failed-inherited-source-read.json",
+      "identity": "SEED-469#ride-out-a-failed-inherited-source-read",
+      "completedAt": "2026-12-05T01:45:56.867Z",
+      "blob": "752811673f7dc8aeb01e7e3930f5ca838ff3f2c6"
+    },
+    {
       "fileName": "SEED-463_publish-cucumber-scenario-proof-from-doughnut-and-pygardon.json",
       "identity": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
       "completedAt": "2026-12-05T01:04:33.997Z",

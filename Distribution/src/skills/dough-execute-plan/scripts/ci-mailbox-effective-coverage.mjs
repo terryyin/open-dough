@@ -14,8 +14,8 @@ const endedIncomplete = (state, coverage, integrated, now) =>
 
 // An excluded revision's effective status is its source attempt's: a terminal
 // source settles it at once, a running one is followed, and a proven skip
-// whose source cannot be read is an explained gap, never a wait for a run at
-// the skipped revision.
+// whose source answers as another target, check or run is an explained gap,
+// never a wait for a run at the skipped revision.
 function inheritedCoverage(coverage, revision, judged, now) {
   const { source, exclusion, gap } = coverage.inherited;
   const evidence = {

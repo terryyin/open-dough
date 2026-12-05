@@ -107,7 +107,9 @@ test("renewed accepted queue progress preserves known integrated success, but a 
   assert.equal(late.shutdown.reason, "unread_actionable_failure");
 });
 
-test("a saved inherited success is the same result under a changed integrated judgement, and a rerun of its source is a different one", async (t) => {
+// D's success inherited from A's green run, saved as D's completion result
+// with A reported as registered by this execution or, by default, not.
+async function savedInheritedSuccess(t, registered = false) {
   const history = await createPolledHistory(t);
   const tip = await history.registeredPlanning("note");
   const storage = join(history.repoDir, "..", "completion-storage");
@@ -121,8 +123,14 @@ test("a saved inherited success is the same result under a changed integrated ju
     options,
   );
   await history.poll({ listed: [history.pushedRun] });
-  const { evidence, outcome } = history.effective(tip);
+  const { evidence: read, outcome } = history.effective(tip);
+  const evidence = { ...read, inherited: { ...read.inherited, registered } };
   state.succeed({ ...outcome, effectiveEvidence: evidence });
+  return { history, tip, state, evidence };
+}
+
+test("a saved inherited success is the same result under a changed integrated judgement, and a rerun of its source is a different one", async (t) => {
+  const { history, tip, state, evidence } = await savedInheritedSuccess(t);
 
   const rejudged = {
     ...evidence,
@@ -137,4 +145,16 @@ test("a saved inherited success is the same result under a changed integrated ju
   const rerun = history.effective(tip);
   assert.equal(rerun.outcome.verdict, "success");
   assert.equal(state.success(rerun.evidence), undefined);
+});
+
+test("a saved inherited success is the same result once its source is reported as registered by this execution, and its receipt keeps who registered it", async (t) => {
+  const { state, evidence } = await savedInheritedSuccess(t, false);
+
+  const same = state.success({
+    ...evidence,
+    inherited: { ...evidence.inherited, registered: true },
+  });
+
+  assert.equal(same?.verdict, "success");
+  assert.equal(same.effectiveEvidence.inherited.registered, false);
 });

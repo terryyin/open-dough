@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { attemptState, preferredAttempt } from "./ci-attempt-state.mjs";
-import { excludedRevisionObserver } from "./ci-excluded-revision.mjs";
+import {
+  excludedRevisionObserver,
+  InheritedSourceReadFailed,
+} from "./ci-excluded-revision.mjs";
 import { publishJson } from "./ci-mailbox-json-file.mjs";
 import {
   candidateLookupUnavailable,
@@ -46,7 +49,9 @@ export function discoveryAdvisoryEmitted(directory) {
 // with `readCurrentAttempt` under the observation's `signal`. It is replaced
 // every poll, never retained. So is `inherited`, the source attempt behind a
 // revision the acquisition's `pushExclusionPolicy` proves excluded from CI
-// (ci-excluded-revision.mjs), read from the same listing.
+// (ci-excluded-revision.mjs), read from the same listing. A failed read of
+// that source leaves the revisions behind it without inherited evidence and,
+// once every record of the poll is published, rejects with the failure.
 export async function observeRevisionCoverage(
   directory,
   runs,
@@ -86,6 +91,7 @@ export async function observeRevisionCoverage(
   };
   const judgeIntegratedState = integratedStateJudge(integratedPolicy, poll);
   const observeExcluded = excludedRevisionObserver(pushExclusionPolicy, poll);
+  let sourceReadFailure;
 
   for (const revision of readRevisionCoverage(directory)) {
     const matches = runs.filter(
@@ -105,7 +111,10 @@ export async function observeRevisionCoverage(
     if (next.integrated?.progress)
       next.integrated.progress.observedAt = observedAt;
     delete next.inherited;
-    const inherited = await observeExcluded(next, observedAt);
+    const inherited = await observeExcluded(next, observedAt).catch((error) => {
+      if (!(error instanceof InheritedSourceReadFailed)) throw error;
+      sourceReadFailure = error;
+    });
     if (inherited) next.inherited = inherited;
     // Every successful poll replaces progress, including unsupported/empty
     // queue snapshots, and renews only actual attempts observed this poll.
@@ -117,6 +126,8 @@ export async function observeRevisionCoverage(
     publishRevisionRecord(directory, next);
   }
 
+  // Before any missing-build advisory: an unread source explains nothing yet.
+  if (sourceReadFailure) throw sourceReadFailure;
   if (!discoveryAdvisoryEmitted(directory)) {
     const undiscovered = readRevisionCoverage(directory).filter(
       (revision) =>

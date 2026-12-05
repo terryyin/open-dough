@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Ride out a failed read of the inherited CI source](seeds/SEED-469-inherit-ci-status-through-skipped-commits.md#ride-out-a-failed-inherited-source-read) — SEED-469#ride-out-a-failed-inherited-source-read ([plan](slice-plans/983-ride-out-a-failed-inherited-source-read/PLAN.md))
-
 ## Backlog list
 
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job
