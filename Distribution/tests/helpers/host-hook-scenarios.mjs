@@ -1,4 +1,4 @@
-import { makeMe } from "../support/makeMe.mjs";
+import { makeMe } from "../support/hostHookSettingsTestData.mjs";
 import {
   handlers,
   readFragment,
@@ -25,70 +25,24 @@ function empty(target) {
 }
 
 function mergeable(target) {
-  writeSettings(
-    target,
-    "codex",
-    makeMe.hostHookSettings
-      .forHost("codex")
-      .with({ sentinel: "keep Codex settings" })
-      .handling("PostToolUse", {
-        matcher: "Bash",
-        command: "echo unrelated-codex-event",
-      })
-      .please(),
-  );
-  writeSettings(
-    target,
-    "cursor",
-    makeMe.hostHookSettings
-      .forHost("cursor")
-      .with({
-        version: 1,
-        sentinel: "keep Cursor settings",
-        permissionMode: "default",
-      })
-      .handling("sessionStart", {
-        command: "echo unrelated-cursor-event",
-        timeout: 1,
-      })
-      .handling("stop", {
-        command: "echo unrelated-cursor-sibling",
-        timeout: 2,
-      })
-      .please(),
-  );
-  writeSettings(
-    target,
-    "claude",
-    makeMe.hostHookSettings
-      .forHost("claude")
-      .with({
-        sentinel: "keep Claude settings",
-        permissions: { allow: ["Bash(ls)"] },
-      })
-      .handling("PostToolUse", {
-        matcher: "Bash",
-        command: "echo unrelated-claude-matcher",
-        timeout: 3,
-      })
-      .handling("Stop", { command: "echo unrelated-claude-stop", timeout: 4 })
-      .please(),
-  );
+  for (const host of ["codex", "cursor", "claude"]) {
+    writeSettings(
+      target,
+      host,
+      makeMe.hostHookSettings.forHost(host).withClientHandlers().please(),
+    );
+  }
 }
 
 function exact(target, root) {
   mergeable(target);
-  const { cursor, cursorGuard, claude, claudeGuard, codexGuard } =
-    readFragments(root);
-  for (const [host, fragments] of [
-    ["codex", [codexGuard]],
-    ["cursor", [cursor, cursorGuard]],
-    ["claude", [claude, claudeGuard]],
-  ]) {
-    const settings = makeMe.hostHookSettings
-      .forHost(host)
-      .with(readSettings(target, host));
-    if (host === "cursor") settings.with({ version: cursor.version });
+  const fragmentsByHost = readFragments(root);
+  for (const [host, fragments] of Object.entries(fragmentsByHost)) {
+    const settings = makeMe.theHostHookSettings(
+      host,
+      readSettings(target, host),
+    );
+    if (host === "cursor") settings.with({ version: fragments[0].version });
     writeSettings(target, host, settings.registeredWith(...fragments).please());
   }
 }
@@ -162,9 +116,8 @@ function formerWake(target, timeout) {
   writeSettings(
     target,
     "claude",
-    makeMe.hostHookSettings
-      .forHost("claude")
-      .with(readSettings(target, "claude"))
+    makeMe
+      .theHostHookSettings("claude", readSettings(target, "claude"))
       .handling("Stop", {
         command:
           'node "$CLAUDE_PROJECT_DIR/.claude/skills/dough-execute-plan/scripts/ci-background-hook.mjs"',

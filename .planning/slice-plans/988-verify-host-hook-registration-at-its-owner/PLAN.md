@@ -91,6 +91,8 @@ load about 4. Scratch files were removed.
   Codex coordinator `maria-chan-988`, cell `g114:7`, session `47417`,
   mailbox `/tmp/dough-ci-501/watch-vjZDLI`, PID 22129; claim CI unobserved.
 - Replanning: no expansion beyond existing planning authority.
+- Slice 1 accepted on execution branch: `f8baf50e24601f2089e3c25375c5e981807e26b2`;
+  the managed delivery attached the same observer.
 
 ## Ordered slices
 
@@ -135,7 +137,7 @@ path `open-dough/evidence`: `slice-1-return.md`, `slice-1-*.log.run.json`,
 ### 2. Register and repair managed entries beside client handlers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given an empty target, settings with unrelated handlers and matcher siblings,
 compact reordered managed entries, an exact manual registration, a missing
@@ -152,6 +154,23 @@ adopted entry in scratch edits; observe the matching cases fail. Then retire
 final no-op part of the entry-context loop in `install-all-tools.sh`, the
 similarly-named and adoption scenarios of `install-ci-host-hooks.sh`, and the
 semantic no-op and missing-file cases of `update-skip-verified.sh`.
+
+**Accepted slice 2 proof.** Ten checked owner cases in
+`Distribution/tests/installation/register-host-hooks.test.mjs` proved the
+named status/apply outcomes, full parsed documents from independent fragment
+and client facts, unchanged raw bytes and backdated mtimes. All ten passed,
+median 7.837 ms, p95/max 26.969 ms, file 163.141 ms (~42.619 ms startup and
+reporting). Scratch faults distinguished retired unchanged/edited wake,
+adopted entry duplication, missing managed append/file creation, similar
+script prefixes, skipped-settings rewrite and lost client entries. All were
+restored; no production change. Eleven caller invocations retired:
+two former-wake, three repeat repair/no-op, four adoption/repeat and similar
+prefix, two semantic no-op/missing-file. Focused five-file runner and scoped
+typecheck passed before and after independent refactor consolidating test-side
+fragment/path readers and explicit case arrangements. See
+`open-dough/evidence/slice-2-return.md` (retirement map, commands and records)
+and `refactor2-return.md`. No named sibling landed by pinned trunk
+`209c8dd21`.
 
 ### 3. Refuse unsafe or conflicting settings with nothing written
 
@@ -177,6 +196,21 @@ Current decisions. Remove test helpers left without callers.
 ## Verification and measurement
 
 Use the [shared timing criteria](../../seeds/SEED-464-optimize-distribution-test-feedback.md#family-timing).
+
+**Measured before slice 2** (AC Mac, Node 24.21, Bash 5, four jobs, 1-minute
+load 7.26 at launch; unrelated worktree checks competing): four files passed
+on `f8baf50e` with 23.185 s elapsed. The per-file local total was 60.2 s:
+`install-all-tools.sh` 23.1, `update-skip-verified.sh` 19.8,
+`install-ci-host-hooks.sh` 14.3, `install-retires-ci-background-hook.sh` 3.0.
+Count before conversion: 21 hook invocations in install-ci-host-hooks
+(including two force duplicates), two retired-wake scenarios, seven separate
+hook repair/refusal/no-op variants in install-all-tools (excluding full-payload
+journeys), five hook-specific update-skip variants plus one intact no-op.
+Hosted run 47464691067 baseline files: 27.4, 22.6, 16.0, 2.6 s respectively
+(68.6 s summed). No E2E time added. Retained timing evidence:
+`open-dough/evidence/family-before.*`, `main-47464691067/test-times-*/test-times.txt`.
+
+
 Before slice 2, time `install-ci-host-hooks.sh`,
 `install-retires-ci-background-hook.sh`, `install-all-tools.sh` and
 `update-skip-verified.sh` under one runner and worker count, and count their

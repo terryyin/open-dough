@@ -128,40 +128,6 @@ assert_hooks_repaired_without_payload_writes() {
 trace="${temporary_dir}/trace-intact"
 assert_full_noop 'intact current install' "${temporary_dir}/output-intact" "${trace}"
 
-# Semantically identical registrations stay unwritten despite compact JSON and
-# reversed object-key order throughout managed handlers and unrelated settings.
-node - "${target}" << 'EOF'
-const fs = require("node:fs");
-const target = process.argv[2];
-
-function reverseObjectKeys(value) {
-  if (Array.isArray(value)) {
-    return value.map(reverseObjectKeys);
-  }
-  if (value === null || typeof value !== "object") {
-    return value;
-  }
-  return Object.fromEntries(
-    Object.entries(value)
-      .reverse()
-      .map(([key, nested]) => [key, reverseObjectKeys(nested)]),
-  );
-}
-
-for (const relativePath of [".codex/hooks.json", ".cursor/hooks.json", ".claude/settings.json"]) {
-  const path = `${target}/${relativePath}`;
-  const document = JSON.parse(fs.readFileSync(path, "utf8"));
-  fs.writeFileSync(path, JSON.stringify(reverseObjectKeys(document)));
-}
-EOF
-assert_managed_host_hooks "${target}"
-assert_unrelated_preserved "${target}"
-trace="${temporary_dir}/trace-semantic-noop"
-assert_full_noop \
-  'semantically complete noncanonical settings' \
-  "${temporary_dir}/output-semantic-noop" \
-  "${trace}"
-
 # Missing managed entry restores only settings; payload records stay unwritten.
 capture_payload_baseline
 cursor_before_damage_digest=$(shasum -a 256 "${target}/.cursor/hooks.json")
@@ -182,20 +148,6 @@ assert_unrelated_preserved "${target}"
 # Re-run repaired target proves a full no-op.
 trace="${temporary_dir}/trace-repaired-noop"
 assert_full_noop 'repaired then complete' "${temporary_dir}/output-repaired-noop" "${trace}"
-
-# Missing settings file restores registration without payload writes.
-claude_before_missing_file=$(shasum -a 256 "${target}/.claude/settings.json")
-rm -f -- "${target}/.cursor/hooks.json"
-capture_payload_baseline
-trace="${temporary_dir}/trace-missing-file"
-: > "${trace}"
-OPEN_DOUGH_TRACE="${trace}" bash "${helper}" apply --target "${target}" --platform cursor \
-  > "${temporary_dir}/output-missing-file"
-assert_hooks_repaired_without_payload_writes \
-  'missing hooks file' "${temporary_dir}/output-missing-file" "${trace}"
-[[ -f "${target}/.cursor/hooks.json" ]]
-[[ $(shasum -a 256 "${target}/.claude/settings.json") == "${claude_before_missing_file}" ]]
-assert_cursor_managed_commands "${target}"
 
 # Conflicting modified managed entry refuses without writes.
 seed_edited_managed_timeout "${target}"

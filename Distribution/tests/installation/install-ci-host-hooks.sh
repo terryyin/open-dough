@@ -56,15 +56,6 @@ output=$(bash "${source_dir}/install.sh" --target "${merge_target}" --source "${
 assert_managed_host_hooks "${merge_target}"
 assert_unrelated_preserved "${merge_target}"
 
-# Exact prior manual registration is adopted; repeat install leaves settings unwritten.
-manual_target="${temporary_dir}/manual"
-prepare_target "${manual_target}"
-seed_exact_manual_registration "${manual_target}"
-output=$(bash "${source_dir}/install.sh" --target "${manual_target}" --source "${source_dir}")
-[[ "${output}" == *'hooks: all host registrations already current; left unwritten.'* ]]
-assert_managed_host_hooks "${manual_target}"
-assert_unrelated_preserved "${manual_target}"
-
 # An absent settings file is a safe destination and is created normally.
 missing_file_target="${temporary_dir}/missing-file"
 prepare_target "${missing_file_target}"
@@ -82,18 +73,6 @@ if (settings.sentinel !== "keep Claude settings") {
   process.exit(1);
 }
 EOF
-# Payload is new, so skill roots change; compare only settings files for no-op hooks.
-cursor_before=$(shasum -a 256 "${manual_target}/.cursor/hooks.json")
-claude_before=$(shasum -a 256 "${manual_target}/.claude/settings.json")
-codex_before=$(shasum -a 256 "${manual_target}/.codex/hooks.json")
-repeat_output=$(bash "${source_dir}/install.sh" --target "${manual_target}" --source "${source_dir}")
-[[ "${repeat_output}" == *'already current; left unwritten.'* ]]
-[[ $(shasum -a 256 "${manual_target}/.cursor/hooks.json") == "${cursor_before}" ]]
-[[ $(shasum -a 256 "${manual_target}/.claude/settings.json") == "${claude_before}" ]]
-[[ $(shasum -a 256 "${manual_target}/.codex/hooks.json") == "${codex_before}" ]]
-assert_managed_host_hooks "${manual_target}"
-assert_unrelated_preserved "${manual_target}"
-
 # Malformed JSON refuses before any writes.
 malformed_target="${temporary_dir}/malformed"
 prepare_target "${malformed_target}"
@@ -141,33 +120,6 @@ for host in cursor claude; do
     assert_install_refused conflicting-managed-hooks \
       "managed ${host} command with a ${variant} suffix" "${suffix_target}"
   done
-done
-
-# A distinct script that only shares the managed command as a name prefix
-# (no delimiter boundary, e.g. a genuinely different script name) is unrelated
-# and must not block installation or be treated as an edited managed variant.
-for host in cursor claude; do
-  similar_prefix_target="${temporary_dir}/${host}-similar-prefix"
-  prepare_target "${similar_prefix_target}"
-  seed_similarly_named_unmanaged_script "${similar_prefix_target}" "${host}"
-  output=$(bash "${source_dir}/install.sh" --target "${similar_prefix_target}" --source "${source_dir}")
-  [[ "${output}" == *'hooks: registered Open Dough entries in .cursor/hooks.json.'* ]]
-  [[ "${output}" == *'hooks: registered Open Dough entries in .claude/settings.json.'* ]]
-  assert_managed_host_hooks "${similar_prefix_target}"
-  assert_unrelated_preserved "${similar_prefix_target}"
-  node - "${similar_prefix_target}" "${host}" << 'EOF'
-const fs = require("node:fs");
-const [target, host] = process.argv.slice(2);
-const path = host === "cursor" ? `${target}/.cursor/hooks.json` : `${target}/.claude/settings.json`;
-const doc = JSON.parse(fs.readFileSync(path, "utf8"));
-const found = host === "cursor"
-  ? doc.hooks.stop?.some((entry) => entry.command?.endsWith("-extra"))
-  : doc.hooks.Stop?.some((wrapper) => wrapper.hooks?.some((hook) => hook.command?.endsWith("-extra")));
-if (!found) {
-  console.error(`FAIL: ${host} similarly-named unmanaged script was not preserved.`);
-  process.exit(1);
-}
-EOF
 done
 
 # Duplicate exact managed entries are ambiguous ownership, not adoption.

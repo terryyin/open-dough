@@ -5,8 +5,9 @@
 import { HOSTS } from "../../src/install/open-dough-register-hooks-fragments.mjs";
 
 /** @typedef {{ command: string, timeout?: number, matcher?: string, asyncRewake?: boolean }} HostHandler */
-/** @typedef {{ hooks: Record<string, object[]>, version?: number } & Record<string, unknown>} HostSettings */
-/** @typedef {{ hooks: Record<string, object[]>, version?: number }} HookFragment */
+/** @typedef {{command?: string, hooks?: HookEntry[]} & Record<string, unknown>} HookEntry */
+/** @typedef {{ hooks: Record<string, HookEntry[]>, version?: number } & Record<string, unknown>} HostSettings */
+/** @typedef {{ hooks: Record<string, HookEntry[]>, version?: number }} HookFragment */
 
 export class HostHookSettingsBuilder {
   /** @type {string | undefined} */
@@ -47,6 +48,48 @@ export class HostHookSettingsBuilder {
     return this;
   }
 
+  // Familiar client settings, with handlers in the same events as managed hooks
+  // and a matcher sibling that must not be merged into the managed wrapper.
+  withClientHandlers() {
+    switch (this.#host) {
+      case "codex":
+        return this.with({ sentinel: "keep Codex settings" }).handling(
+          "PostToolUse",
+          { matcher: "Bash", command: "echo unrelated-codex-event" },
+        );
+      case "cursor":
+        return this.with({
+          version: 1,
+          sentinel: "keep Cursor settings",
+          permissionMode: "default",
+        })
+          .handling("sessionStart", {
+            command: "echo unrelated-cursor-event",
+            timeout: 1,
+          })
+          .handling("stop", {
+            command: "echo unrelated-cursor-sibling",
+            timeout: 2,
+          });
+      case "claude":
+        return this.with({
+          sentinel: "keep Claude settings",
+          permissions: { allow: ["Bash(ls)"] },
+        })
+          .handling("PostToolUse", {
+            matcher: "Bash",
+            command: "echo unrelated-claude-matcher",
+            timeout: 3,
+          })
+          .handling("Stop", {
+            command: "echo unrelated-claude-stop",
+            timeout: 4,
+          });
+      default:
+        throw new Error("choose .forHost(host) first");
+    }
+  }
+
   /**
    * Arrange an already registered document from authoritative native fragments.
    * This only appends the supplied entries; it never invokes the merge under test.
@@ -69,3 +112,31 @@ export class HostHookSettingsBuilder {
     return structuredClone(this.#settings);
   }
 }
+
+/** @typedef {{hostHookSettings: HostHookSettingsBuilder, theHostHookSettings: (host: string, settings: HostSettings) => HostHookSettingsBuilder}} HostHookSettingsMakeMe */
+
+/** @returns {PropertyDescriptorMap} */
+export function hostHookSettingsMakeMeProperties() {
+  return {
+    hostHookSettings: {
+      enumerable: true,
+      get() {
+        return new HostHookSettingsBuilder();
+      },
+    },
+    theHostHookSettings: {
+      enumerable: true,
+      value: (
+        /** @type {string} */ host,
+        /** @type {HostSettings} */ settings,
+      ) => new HostHookSettingsBuilder().forHost(host).with(settings),
+    },
+  };
+}
+
+// Installation cases check this narrow typed builder graph without loading the
+// unrelated dashboard and publication builders in the aggregate.
+export const makeMe = Object.defineProperties(
+  /** @type {HostHookSettingsMakeMe} */ ({}),
+  hostHookSettingsMakeMeProperties(),
+);

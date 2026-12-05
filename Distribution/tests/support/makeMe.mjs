@@ -22,7 +22,7 @@ import { PublishedIntegrationBuilder } from "./publicationTestData.mjs";
 import { ciMakeMeProperties } from "./ciMakeMe.mjs";
 import { launchMakeMeProperties } from "./launchMakeMe.mjs";
 import { usageMakeMeProperties } from "./usageMakeMe.mjs";
-import { HostHookSettingsBuilder } from "./hostHookSettingsTestData.mjs";
+import { hostHookSettingsMakeMeProperties } from "./hostHookSettingsTestData.mjs";
 import { feedbackMakeMeProperties } from "./feedbackTestData.mjs";
 import { storyNoteMakeMeProperties } from "./storyNoteTestData.mjs";
 import { automaticStartMessageMakeMeProperties } from "./automaticStartMessageTestData.mjs";
@@ -78,7 +78,8 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {FactBuilder<PublishedComparison>} aPublishedComparison
  * @property {PlanSliceBuilder} aPlanSlice
  * @property {SlicePlanBuilder} aSlicePlan
- * @property {HostHookSettingsBuilder} hostHookSettings
+ * @property {import("./hostHookSettingsTestData.mjs").HostHookSettingsMakeMe["hostHookSettings"]} hostHookSettings
+ * @property {import("./hostHookSettingsTestData.mjs").HostHookSettingsMakeMe["theHostHookSettings"]} theHostHookSettings
  * @property {(root: string) => WorkspaceBuilder} theWorkspace
  * @property {StoryResultTreeBuilder} aStoryResultTree
  */
@@ -97,12 +98,7 @@ export const makeMe = Object.defineProperties(
         return new StoryResultTreeBuilder();
       },
     },
-    hostHookSettings: {
-      enumerable: true,
-      get() {
-        return new HostHookSettingsBuilder();
-      },
-    },
+    ...hostHookSettingsMakeMeProperties(),
     aNativeEvidenceRecord: {
       enumerable: true,
       get() {

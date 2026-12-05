@@ -54,21 +54,6 @@ snapshot_payload_mtimes() {
   done
 }
 
-assert_payload_unchanged() {
-  local target=$1 agents_state_before=$2 claude_state_before=$3
-  local mtimes_before=$4 label=$5 mtimes_after
-  if [[ $(snapshot_path_state "${target}/.agents/skills") != "${agents_state_before}" ]] \
-    || [[ $(snapshot_path_state "${target}/.claude/skills") != "${claude_state_before}" ]]; then
-    echo "FAIL: ${label}: managed payload bytes changed." >&2
-    exit 1
-  fi
-  mtimes_after=$(snapshot_payload_mtimes "${target}")
-  if [[ "${mtimes_after}" != "${mtimes_before}" ]]; then
-    echo "FAIL: ${label}: managed payload mtimes changed." >&2
-    exit 1
-  fi
-}
-
 # Entry contexts share both skill roots and native registrations, including
 # paths with spaces. Cursor covers shared .agents; default Codex installs below.
 for entry in cursor claude; do
@@ -86,50 +71,6 @@ for entry in cursor claude; do
   assert_all_roots "${target}" "$(cat "${source_dir}/VERSION")" '' "$(cd "${source_dir}" && pwd -P)"
   assert_managed_host_hooks "${target}"
   assert_no_git_commit "${target}" "${head_before}"
-
-  agents_payload_state=$(snapshot_path_state "${target}/.agents/skills")
-  claude_payload_state=$(snapshot_path_state "${target}/.claude/skills")
-  payload_mtimes=$(snapshot_payload_mtimes "${target}")
-  if [[ "${entry}" == claude ]]; then
-    rm -- "${target}/.cursor/hooks.json"
-  else
-    remove_one_cursor_managed_entry "${target}"
-  fi
-
-  # Representative missing-entry repair and Claude's missing-file repair do
-  # not rewrite the shared payload.
-  repeat_output=$(bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform "${entry}")
-  [[ "${repeat_output}" == *'already current; left unwritten.'* ]]
-  [[ "${repeat_output}" == *'hooks: registered Open Dough entries in .cursor/hooks.json.'* ]]
-  assert_payload_unchanged "${target}" "${agents_payload_state}" "${claude_payload_state}" \
-    "${payload_mtimes}" \
-    "${entry} repeat-install hook repair"
-  if [[ "${entry}" == claude ]]; then
-    [[ $(node "${source_dir}/Distribution/src/install/open-dough-register-hooks.mjs" status \
-      "${target}" "${source_dir}") == complete ]]
-    assert_cursor_managed_commands "${target}"
-  else
-    assert_managed_host_hooks "${target}"
-  fi
-  assert_no_git_commit "${target}" "${head_before}"
-
-  if [[ "${entry}" == cursor ]]; then
-    # Once repaired, another installation is a full no-op, including mtimes.
-    target_before=$(snapshot_path_state "${target}")
-    payload_mtimes=$(snapshot_payload_mtimes "${target}")
-    cursor_mtime=$(file_mtime "${target}/.cursor/hooks.json")
-    claude_mtime=$(file_mtime "${target}/.claude/settings.json")
-    final_output=$(bash "${source_dir}/install.sh" --target "${target}" --source "${source_dir}" --platform "${entry}")
-    [[ "${final_output}" == *'already current; left unwritten.'* ]]
-    [[ "${final_output}" == *'hooks: all host registrations already current; left unwritten.'* ]]
-    [[ $(snapshot_path_state "${target}") == "${target_before}" ]]
-    assert_payload_unchanged "${target}" "${agents_payload_state}" "${claude_payload_state}" \
-      "${payload_mtimes}" \
-      "${entry} final repeat-install no-op"
-    [[ $(file_mtime "${target}/.cursor/hooks.json") == "${cursor_mtime}" ]]
-    [[ $(file_mtime "${target}/.claude/settings.json") == "${claude_mtime}" ]]
-    assert_no_git_commit "${target}" "${head_before}"
-  fi
 done
 
 # A sibling edit refuses the complete ordinary operation before any root changes;
