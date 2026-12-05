@@ -56,11 +56,12 @@
 # never reruns. It exits 0 when that basis is recovered and the record is as
 # it was added, else 1.
 #
-# Default mode is credential-free: the catalog. Substitute-host pairs through
-# this command and the pair judge's rejected cases are
-# Distribution/evaluation/tests/native-guidance-checks/native-comparison-pairs.sh, refusals and incomplete
-# pairs Distribution/evaluation/tests/native-guidance-checks/native-comparison-incomplete.sh, refresh and
-# recovery Distribution/evaluation/tests/native-guidance-checks/native-comparison-refresh.sh, and each case's own
+# Default mode is credential-free: the catalog. Retained pair observations,
+# verdict and reporting cases are in Distribution/evaluation/tests/native-guidance-checks/
+# native-comparison-*.test.mjs. Refusals and the interrupted arm are in
+# native-comparison-incomplete.sh, fresh pair wiring in native-comparison-baseline-misses.sh,
+# recovery and committed-basis checks in native-comparison-recovery*.test.mjs
+# and native-comparison-basis-commit.test.mjs, and each case's own
 # credential-free proof Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-<case>.sh.
 # Early arm cleanup and interrupts are exercised by native-guidance-check-cleanup.sh
 # in the same directory.

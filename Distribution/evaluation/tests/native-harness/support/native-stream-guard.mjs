@@ -51,6 +51,10 @@ const shapeWriters = new Map([
     "builds retained Claude transcript worker tool results for usage-history proof",
   ],
   [
+    "Distribution/tests/support/nativeComparisonAttemptTestData.mjs",
+    "writes retained Codex turn streams for comparison and archive evidence proof",
+  ],
+  [
     "Distribution/evaluation/tests/native-harness/guidance-native-entries.sh",
     "substitute Codex writes skill-use acknowledgment and completion for installed rejection proof",
   ],

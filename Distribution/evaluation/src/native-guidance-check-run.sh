@@ -221,9 +221,7 @@ native_guidance_check_arm() {
   native_guidance_check_cleanup
   printf 'total-seconds: %s\n' \
     "$(native_guidance_check_seconds "${start}" "$(native_guidance_check_now)")" >> "${observations}"
-  case_assess "${observations}" || true
-  printf 'assessment-status: %s\nassessment-reason: %s\n' \
-    "${case_assess_status}" "${case_assess_reason}" >> "${observations}"
+  native_guidance_check_record_assessment "${observations}"
   if [[ -n ${results_dir} ]]; then
     native_guidance_check_retain "${case_name}" "${source_dir}" "${results_dir}" \
       "${root}" "${prompt}" "${wake}"

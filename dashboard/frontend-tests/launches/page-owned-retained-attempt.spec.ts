@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useLayoutEffect } from "react";
 import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type {
@@ -37,10 +37,15 @@ async function start(
   function Launcher({
     machine,
     answeredAsk,
+    onCommitted,
   }: {
     machine: MachineAnswer;
     answeredAsk: number;
+    onCommitted?: () => void;
   }) {
+    useLayoutEffect(() => {
+      onCommitted?.();
+    }, [onCommitted]);
     const attempts = useMountedLaunchAttempts(machine, source, answeredAsk, {
       readRetainedAttempt,
     });
@@ -64,8 +69,18 @@ async function start(
   return {
     launcher,
     presentTerminal,
-    answer(machine: MachineAnswer, answeredAsk: number) {
-      rerender(createElement(Launcher, { machine, answeredAsk }));
+    answer(
+      machine: MachineAnswer,
+      answeredAsk: number,
+      onCommitted?: () => void,
+    ) {
+      rerender(
+        createElement(Launcher, {
+          machine,
+          answeredAsk,
+          ...(onCommitted === undefined ? {} : { onCommitted }),
+        }),
+      );
     },
   };
 }
@@ -198,4 +213,25 @@ test("a retained attempt's recorded failure is shown beside its Start action", a
   await expect.element(shown.launcher).toBeEnabled();
   expect(read.mock.calls.map(([id]) => id)).toEqual([running.id]);
   expect(shown.presentTerminal).not.toHaveBeenCalled();
+});
+
+test("a newer overview does not repeat a retained read whose launched answer is awaiting presentation", async () => {
+  const ready = holdRetainedAttempt();
+  const read = vi
+    .fn<MachineReadSource["readRetainedAttempt"]>()
+    .mockReturnValue(ready.promise);
+  const omitted = makeMe.aMachineAnswer.observingOpen(record).please();
+  const shown = await start(running, read, omitted);
+
+  shown.answer(omitted, 2);
+  await expect.poll(() => read).toHaveBeenCalledTimes(1);
+  // The newer overview commits while this retained response lands.
+  // It can run its passive effects before the retained result is presented.
+  shown.answer(omitted, 3, () => {
+    ready.answer({ kind: "found", attempt: delivered });
+  });
+
+  await expect.element(shown.launcher).toBeEnabled();
+  expect(shown.presentTerminal).toHaveBeenCalledTimes(1);
+  expect(read.mock.calls.map(([id]) => id)).toEqual([running.id]);
 });

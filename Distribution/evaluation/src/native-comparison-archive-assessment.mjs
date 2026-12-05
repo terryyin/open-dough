@@ -1,3 +1,4 @@
+// @ts-check
 // Derive a current case assessment from immutable retained observations and
 // decisive proof. Capture and applicability keep their separate owners.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,8 +12,32 @@ import {
   safeObservations,
 } from "./native-comparison-archive-evidence.mjs";
 
+/** @typedef {{commandHash: string, commandKind: string, exitCode: number | null, status: string, worker?: string | null, turn?: string | null, rootTurn?: string | null, callId?: string | null}} ArchiveProof */
+/** @typedef {{number: number, status: string, thread: string | null, streamHash: string, proofStatus: string, proof: ArchiveProof[], independent: {exitCode: number, status: string, counts: Record<string, number>, outputHash: string} | null}} ArchiveTurn */
+
+/**
+ * @typedef {object} BaselineAssessmentInput
+ * @property {string | undefined} case
+ * @property {string} integrity
+ * @property {Record<string, string>} observations
+ * @property {{ turns: ArchiveTurn[], testRuns?: ReturnType<typeof import("./native-comparison-archive-evidence.mjs").retainedTestRuns>, supplierWatch?: ReturnType<typeof import("./native-comparison-archive-evidence.mjs").retainedWatch> }} evidence
+ */
+
+/**
+ * @typedef {object} BaselineAssessment
+ * @property {string} sourceIntegrity
+ * @property {string} assessorHash
+ * @property {string} observerHash
+ * @property {string} assessmentHash
+ * @property {string} observationsHash
+ * @property {"pass" | "fail"} status
+ * @property {string} reason
+ * @property {string} assessedAt
+ */
+
+/** @param {BaselineAssessmentInput} archive @param {string} source @param {string} temporary @returns {BaselineAssessment} */
 export function assessBaseline(archive, source, temporary) {
-  if (!/^[a-z0-9-]+$/.test(archive.case))
+  if (!archive.case || !/^[a-z0-9-]+$/.test(archive.case))
     throw new Error("invalid baseline case");
   const assessor = join(
     source,
@@ -62,7 +87,7 @@ export function assessBaseline(archive, source, temporary) {
     { encoding: "utf8" },
   );
   const [status, ...reason] = assessed.stdout.trimEnd().split("\n");
-  if (assessed.status !== 0 || !["pass", "fail"].includes(status))
+  if (assessed.status !== 0 || (status !== "pass" && status !== "fail"))
     throw new Error("current assessor could not judge retained evidence");
   return {
     sourceIntegrity: archive.integrity,

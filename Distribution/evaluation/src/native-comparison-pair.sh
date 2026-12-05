@@ -33,7 +33,13 @@ source "${native_comparison_pair_dir}/native-comparison-baseline-acquisition.sh"
 native_comparison_pair_inputs=(
   Distribution/evaluation/src/native-comparison-pair.sh
   Distribution/evaluation/src/native-comparison-pair-observe.sh
+  Distribution/evaluation/src/native-comparison-pair-observe.mjs
+  Distribution/evaluation/src/native-comparison-turn-observations.mjs
   Distribution/evaluation/src/native-comparison-verdict.sh
+  Distribution/evaluation/src/native-comparison-verdict.mjs
+  Distribution/evaluation/src/native-observation.mjs
+  Distribution/evaluation/src/native-comparison-verdict-report.mjs
+  Distribution/evaluation/src/native-comparison-outcome.mjs
   Distribution/evaluation/src/native-comparison-basis.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.sh
   Distribution/evaluation/src/native-comparison-baseline-acquisition.mjs
@@ -155,20 +161,20 @@ native_comparison_pair() {
 # Observes both arms under WORK, finishes the baseline acquisition, judges the
 # pair and appends its report to the retained record. Launches nothing.
 native_comparison_pair_conclude() {
-  local case_name=$1 source_dir=$2 work=$3 results_dir=$4 turns=$5 empty_events=$6 arm condition
+  local case_name=$1 source_dir=$2 work=$3 results_dir=$4 turns=$5 empty_events=$6 arm condition matched
   local dest=${native_comparison_pair_attempt} observations="${native_comparison_pair_attempt}/pair-observations.txt"
   {
     printf 'case: %s\n' "${case_name}"
     for arm in baseline candidate; do
-      native_comparison_pair_observe_arm "${work}" "${arm}" "${turns}" "${empty_events}"
+      native_comparison_pair_observe_arm "${work}" "${arm}" "${turns}" "${empty_events}" || return
     done
-    printf 'basis: %s\n' "$(native_comparison_pair_match "${work}" basis)"
-    for condition in project-basis host settings events; do
-      printf '%s: %s\n' "${condition}" "$(native_comparison_pair_match "${work}" "${condition}")"
+    for condition in basis project-basis host settings events; do
+      matched=$(native_comparison_pair_match "${work}" "${condition}") || return
+      printf '%s: %s\n' "${condition}" "${matched}"
     done
   } > "${observations}"
   native_comparison_baseline_finish
-  native_comparison_judge "${observations}"
+  native_comparison_judge "${observations}" || return
   native_comparison_pair_report "${work}" "${source_dir}" "${results_dir}" "${observations}" >> "${dest}/record"
 }
 
@@ -230,9 +236,7 @@ native_comparison_pair_report() {
   fi
   printf 'verdict: %s\nverdict-reason: %s\n' "${native_comparison_verdict_outcome}" "${native_comparison_verdict_reason}"
   grep -E '^(basis|project-basis|host|settings|events|criteria): ' "${observations}" | sed 's/^/condition-/'
-  native_comparison_verdict_effort "${observations}"
-  native_comparison_verdict_unknowns "${observations}"
-  native_comparison_verdict_recovery "${observations}"
+  native_comparison_verdict_report "${observations}" || return
   printf 'measurement-limit: %s\n' \
     'one pair of stochastic sessions supports its observed comparison only' \
     'wall-clock seconds include host load and service latency; see each arm'"'"'s load' \

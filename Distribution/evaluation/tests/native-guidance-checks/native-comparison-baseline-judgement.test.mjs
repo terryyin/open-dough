@@ -4,7 +4,7 @@
 // read small real files. No session is launched.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -30,13 +30,13 @@ const assessor = (status) =>
 
 /**
  * Reuses the saved CAPTURE under CURRENT assessment, retains a passing
- * candidate session that applied APPLIED settings, and concludes the pair.
+ * candidate session that applied APPLIED settings, ready for conclusion.
  * @param {import("node:test").TestContext} t
  * @param {"pass" | "fail"} current
  * @param {string} applied
  * @param {import("../../../tests/support/nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} [capture]
  */
-function concludedPair(t, current, applied, capture) {
+function preparedPair(t, current, applied, capture) {
   const p = baselineAcquisitionPair(t, assessor(current), capture);
   const { request, results } = p;
   assert.deepEqual(prepareBaselineAcquisition(request).arms, ["candidate"]);
@@ -62,13 +62,28 @@ function concludedPair(t, current, applied, capture) {
     "turn-1-status: completed\nturn-1-commands: 2\nturn-1-seconds: 5.0\npreparation-seconds: 1.0\ntotal-seconds: 6.0\nassessment-status: pass\n",
   );
   p.write("work/candidate/verdict", `pass\ncandidate passed\n${attempt}\n`);
-  const concluded = spawnSync(
+  return p;
+}
+
+/**
+ * @param {ReturnType<typeof preparedPair>} pair
+ * @param {string} [beforeConclusion]
+ */
+function runConclusion(pair, beforeConclusion = "") {
+  const { request, results } = pair;
+  return spawnSync(
     "bash",
     [
       "-euo",
       "pipefail",
       "-c",
-      'source "$1"; native_comparison_pair_attempt=$3; native_comparison_acquisition_arguments=("${@:7}"); native_comparison_pair_conclude "$6" "$2" "$5" "$4" 1 ""',
+      [
+        'source "$1"; native_comparison_pair_attempt=$3; native_comparison_acquisition_arguments=("${@:7}")',
+        beforeConclusion,
+        'native_comparison_pair_conclude "$6" "$2" "$5" "$4" 1 "" || exit "$?"',
+      ]
+        .filter(Boolean)
+        .join("\n"),
       "conclude",
       pairRunner,
       repository,
@@ -82,8 +97,14 @@ function concludedPair(t, current, applied, capture) {
     ],
     { encoding: "utf8" },
   );
+}
+
+/** @param {Parameters<typeof preparedPair>} args */
+function concludedPair(...args) {
+  const p = preparedPair(...args);
+  const concluded = runConclusion(p);
   assert.equal(concluded.status, 0, concluded.stderr);
-  const record = readFileSync(join(request.destination, "record"), "utf8");
+  const record = readFileSync(join(p.request.destination, "record"), "utf8");
   return {
     ...p,
     /** @param {string} field */
@@ -96,6 +117,29 @@ function concludedPair(t, current, applied, capture) {
 }
 
 const requested = expectedSettings("gpt-model", "high");
+
+test("a failed judge process prevents reporting an unjudged pair", (t) => {
+  const pair = preparedPair(t, "pass", requested);
+  const concluded = runConclusion(
+    pair,
+    'node() { if [[ "$1" == */native-comparison-verdict.mjs ]]; then return 23; fi; command node "$@"; }',
+  );
+
+  assert.equal(concluded.status, 23, concluded.stderr);
+  assert.ok(!existsSync(join(pair.request.destination, "record")));
+});
+
+for (const operation of ["observe", "match"]) {
+  test(`a failed pair ${operation} process prevents an unobserved pair report`, (t) => {
+    const pair = preparedPair(t, "pass", requested);
+    const concluded = runConclusion(
+      pair,
+      `node() { if [[ "$1" == */native-comparison-pair-observe.mjs && "$2" == ${operation} ]]; then return 23; fi; command node "$@"; }`,
+    );
+    assert.equal(concluded.status, 23, concluded.stderr);
+    assert.ok(!existsSync(join(pair.request.destination, "record")));
+  });
+}
 
 test("a saved failure and a passing comparable candidate are judged improved", (t) => {
   const pair = concludedPair(

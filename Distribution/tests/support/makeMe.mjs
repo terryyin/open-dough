@@ -29,7 +29,7 @@ import { automaticStartMessageMakeMeProperties } from "./automaticStartMessageTe
 import { publishedReadingMakeMeProperties } from "./publishedReadingMakeMe.mjs";
 import { sessionRecordMakeMeProperties } from "./sessionRecordTestData.mjs";
 import { reporterRunMakeMeProperties } from "./reporterRunMakeMe.mjs";
-import { nativeComparisonBaselineMakeMeProperties } from "./nativeComparisonBaselineTestData.mjs";
+import { nativeComparisonMakeMeProperties } from "./nativeComparisonMakeMe.mjs";
 import { WorkspaceBuilder } from "./workspaceTestData.mjs";
 import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 
@@ -58,7 +58,6 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @typedef {object} CoreMakeMe
  * @property {typeof releaseMakeMe.anInstallRelease} anInstallRelease
  * @property {NativeEvidenceRecordBuilder} aNativeEvidenceRecord
- * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
  * @property {CheckoutWorkBuilder} aCheckoutWork
  * @property {FreshPreparationBuilder} aFreshPreparation
@@ -85,9 +84,9 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {StoryResultTreeBuilder} aStoryResultTree
  */
 
-/** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */
+/** @type {CoreMakeMe & import("./nativeComparisonMakeMe.mjs").NativeComparisonMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */
 export const makeMe = Object.defineProperties(
-  /** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */ ({}),
+  /** @type {CoreMakeMe & import("./nativeComparisonMakeMe.mjs").NativeComparisonMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */ ({}),
   {
     theWorkspace: {
       enumerable: true,
@@ -235,6 +234,6 @@ export const makeMe = Object.defineProperties(
     ...publishedReadingMakeMeProperties(),
     ...sessionRecordMakeMeProperties(),
     ...reporterRunMakeMeProperties(),
-    ...nativeComparisonBaselineMakeMeProperties(),
+    ...nativeComparisonMakeMeProperties(),
   },
 );

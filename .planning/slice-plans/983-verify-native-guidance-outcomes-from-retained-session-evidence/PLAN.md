@@ -77,7 +77,7 @@ names that pairing for every removed scenario.
 ### 1. Judge a pair by a checked operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move the decision of `native_comparison_judge` into a `// @ts-check` module
 beside it, taking a typed pair observation and returning the outcome, status
@@ -92,10 +92,32 @@ result property.
 Proof: the new judge test, `native-comparison-pairs.sh` unchanged and green,
 and the static check's two rejections.
 
+Accepted proof: all 17 checked verdict cases passed, including all six
+outcomes and each previous counterexample. Before helper retirement, isolated
+production faults failed the named surviving case for each of the 14 rows:
+improvement, neither passed, cheaper failed candidate, missing assessment,
+both incomplete arms, both mutable payloads, case basis, project basis,
+different settings, unknown settings, different host and different events.
+Unfaulted unit cases: median 0.057 ms, p95/max 0.857 ms, none over 100 ms.
+The two launched journeys keep all assertions; only the retired helper
+source and invocation were removed. Focused runner, saved-baseline conclusion
+test and scoped static check passed; deliberate argument TS2322 and result
+TS2339 rejected. The refactor found that a failed Node judge could otherwise
+append an unjudged verdict in an OR-list; explicit propagation and a
+conclusion regression case passed. The module is included in the committed
+comparison basis. Full proof and fault map in checkout Git evidence
+`slice1-return.md`, `slice1-refactor-return.md` and corresponding run records.
+The refactor focused command selected verdict, pairs, baseline judgement and
+Distribution typecheck (48.055 s including lint). No remaining gap in slice
+1. Shared MakeMe factory is 248 lines before formatting: assess a cohesive
+split before additional accessors cross the 250-line limit. Align retired
+counterexample navigation references when retiring the launched pairs.
+
+
 ### 2. Report effort, unknowns and recovery guidance from the same operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move `native_comparison_verdict_effort`, `_unknowns` and `_recovery` behind
 the slice 1 module with the same printed lines. Cases: an incomplete pair
@@ -106,10 +128,23 @@ effort is `not a gain`; a preserved pair reports the command difference.
 Proof: the report cases, and `native-comparison-pairs.sh` and
 `native-comparison-incomplete.sh` unchanged and green.
 
+Accepted proof: seven direct checked report cases cover incomplete partial
+effort, one/range unobserved turns and recovery, unknown settings/workers,
+regressed lower effort, preserved delta, and complete/unavailable native
+accounting. Seventeen verdict cases, unchanged launched pairs and incomplete
+journeys, saved-baseline judgement and Distribution typecheck passed.
+Byte parity of prior shell and new individual/combined adapters across all
+six outcomes passed. Refactor unified the kept/comparable outcome semantics
+and added the shared module to the retained basis; reran five-file focused
+authored-lint + runner, typecheck and parity, 33.472 s. No gap or retired
+checks in this slice. Evidence: checkout Git evidence slice2-return.md,
+slice2-refactor-return.md, and corresponding retained run records.
+
+
 ### 3. Observe an arm from retained evidence
 
 Type: Behavior
-Status: planned
+Status: done
 
 Add a MakeMe builder that writes one retained attempt (record, observations,
 turn streams, session copy, proof receipts) into a private directory, shaped
@@ -124,10 +159,37 @@ Proof: the observation cases feeding slice 1's judge give `incomplete` and
 `not-comparable` for the two stopped arms, with the launched checks still
 green.
 
+Accepted proof: eight retained-evidence cases passed, including interrupted,
+silent and stale reported stops, missing session/unknown worker settings,
+differing events and label rejection. They feed the production observer,
+matcher, serializer, judge and report. Median 8.095 ms, p95/max 9.784 ms,
+none over 100 ms; includes private setup and cleanup. All 13 old/new
+observer parity scenarios matched bytes in rows and five compare facts.
+Unchanged launched pairs/incomplete, baseline acquisition and judgement,
+verdict/report and scoped typecheck green. Delegated observer or matcher
+failure retains nonzero/no appended report. Refactor shared numeric effort
+parsing and repeated focused runner, static check, observer and report byte
+parity (37.511 s). Builder produces a four-turn archive-ready attempt with
+relative names and executed proof; shared factory partition preserves all
+accessors. Evidence: slice3-return.md, slice3-refactor-return.md and retained
+run records in checkout Git evidence. Commit hook exposed a Prettier-moved
+const assertion (TS2345); moved the typed facts list outside interpolation,
+formatted, and reran authored lint, direct observer cases and scoped typecheck
+with exit 0. Registered CI at efd87758e (run 47533881992, attempt 1) failed only
+native-stream-replay: retained builder omitted from exact shape writer map.
+Exact guard reproduced locally; registered builder as writer only, no reader
+restriction change. Authored lint, replay guard counterexamples, retained
+observer test and scoped typecheck passed. Independent refactor no changes.
+Complete failed-attempt inventory accounted for the sole failure. Evidence
+repair3-return.md and CI diagnostics in checkout Git evidence. Slice 4 must map classified stop facts
+separately from raw stream classification: retain no-resubmit launch and
+prove unique runner behavior through surviving runner checks before removal.
+
+
 ### 4. Retire the launched pair journeys
 
 Type: Behavior
-Status: planned
+Status: done
 
 Remove `native-comparison-pairs.sh` and the three substitute pairs of
 `native-comparison-incomplete.sh`. Keep its refusals before any start in one
@@ -141,10 +203,43 @@ pair belongs to the baseline story's Distribution E2E and its fresh pair in
 Proof: the fault pairings for every removed scenario, the retained checks,
 and the family timing figures for the two files.
 
+Accepted proof: all five removed pair scenarios have named surviving owners
+and representative scratch production faults: 10 direct faults failed the
+named assertions, plus a real resubmission fault failed the exact 3-vs-2
+turn count. Quiet effort and regression, both interrupted arms, stale
+thread and unrecorded session facts are checked against retained evidence;
+raw absent/wrong-thread streams go through real supervisor and final-state
+retention. One full interrupted arm retains no-resubmit, refusal tripwire
+and minimal prerequisite checks. The existing baseline-story E2E now
+observes the unique frozen payload/tree/digest, case basis bytes, conditions,
+actual distinct session records, declaration ordering and remote isolation;
+one existing journey, zero added launches. Baseline-misses unchanged and
+green; stream completeness/replay and both scoped typechecks pass.
+Navigation updated. Refactor split E2E observation steps with no added
+launch; authored lint, dashboard typecheck and E2E pass.
+
+Comparable local timing (same runner/default 4 slots, load 3–5, AC):
+original pairs 18.3 s + incomplete 21.5 s = 39.8 s file sum, 23.666 s wall
+with lint. Replacement incomplete 2.6/2.8 s + five Node files 3.5/3.9 s =
+6.1/6.7 s file sum, 5.446/5.193 s wall; 84.7%/83.2% reduction. High-load
+original 76.8 s separately, not compared. Original 12 shell scenario groups
+(5 full pairs = 10 arms); replacement 8 groups (1 full arm) + 39 Node
+cases, no shared pair fixture. Original shared setup 3.195 s + cleanup
+0.450 s per file; Node per-case private setup included; total startup
+~0.47 s. Median 0.127 ms, p95 815.160 ms, max 972.254 ms; six >100 ms pay
+actual shell bridge/supervisor retention, none >=1 s. Existing E2E 10.4 s,
+one reused, none added. Full fault map, individual timing and outliers:
+slice4-return.md, slice4-refactor-return.md and corresponding run records
+in checkout Git evidence. Main timing remains slice 8 obligation. Formatter found SC2034 on the
+sourced watchdog settings; narrow assignment-specific annotations explain
+actual consumer native-run-owned. Authored lint, interrupted-arm + observer
+proof and scoped typecheck pass after the repair.
+
+
 ### 5. Replay and export archives from retained evidence
 
 Type: Behavior
-Status: planned
+Status: done
 
 Give `exportBaseline` and `assessBaseline` checked inputs and results. From
 slice 3's builder, one case each: a completed failing session exports as
@@ -159,10 +254,36 @@ and stays with the baseline story.
 
 Proof: the archive cases, the fault pairings, and the timing figures.
 
+Accepted proof: 13 retained-archive cases and checked exporter/assessor
+contracts passed. Valid archive schema/hash/bytes remain; failing session
+replays after raw cleanup with exact source integrity and unchanged archive.
+Missing executed proof/empty receipt/interrupted evidence refuse export;
+privacy, tamper, immutable target, compact copy, actual pair arm, and owned
+worker deduplicated usage/proof covered. All 16 predecessor scenario groups
+map to surviving owners; 17 isolated faults failed the named assertions
+before retirement, including unchanged changed-reader applicability owner.
+Explicit public preflight/copy/export/assess proof starts no host. Prior
+baseline misses, acquisition/applicability/judgement, archive usage, supplier
+watch roundtrip, native stream replay guard, scoped typecheck and one reused
+E2E 9.4 s (zero added launches) green. Four negative diagnostics reject
+wrong archive input/result shapes. Independent refactor owns field-map
+contracts at producers; six focused archive/baseline files, typecheck and
+identical negative diagnostics passed.
+
+Same runner/default workers comparable low-load original 22.3 s file /
+22.860 s wall; replacement 1.5/1.9 s sum (three files) / 1.325/1.492 s wall,
+93.3%/91.5% file reduction. High-load original exact pre-change 37.7 s
+separate. Original 16 scenario groups and one fixture build (3.446 s setup,
+0.374 s cleanup); 13 new cases, no model launch, no shared fixture; median
+86.072 ms, p95/max 446.565 ms; six >100 ms pay assessor/CLI real work, none
+>=1 s. Individual setup/startup and full fault map in slice5-return.md,
+slice5-refactor-return.md and run records in checkout Git evidence.
+
+
 ### 6. Recover a record's basis from a tiny Git history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Build the history of the third premise in a private directory: a few commits
 of a small case directory with a byte-sensitive input, one refresh, one
@@ -175,10 +296,25 @@ input no commit holds is not recovered. The Git observer stays in shell.
 
 Proof: the recovery cases beside `native-comparison-refresh.sh`, still green.
 
+Accepted proof: seven actual public recover calls in private small Git
+histories, proving each original/refreshed basis, exact byte-preserved
+printed and retained records, earlier path by hashes after rename/harness
+move, repeat/conflict dependencies, edited record and absent hash. Stub
+codex version/no-launch tripwire. Mixed binary input plus eight real tiny
+commits through existing repository MakeMe; keeping the record separately
+from the rename disambiguates Git history. The unchanged refresh shell,
+authored lint and scoped typecheck all pass. Old shell 19.6 s and direct
+file 3.9 s in same run, not a retirement saving yet; median 502.879 ms,
+p95/max 561.443 ms (7 >100 ms, none >=1 s; actual private Git history and
+recovery), startup 59.588 ms. Independent refactor already clean, no new
+proof needed. Full report slice6-return.md and run record in checkout Git
+evidence. Slice 7 owns matched comparison and fault map prior to retirement.
+
+
 ### 7. Judge recovery and rerun limits by a checked operation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Move `native_comparison_recovery_judge` and `_rerun` behind a checked
 operation with the same lines. Cases: the three rejected observations of the
@@ -189,6 +325,39 @@ uncommitted imported builder on the tiny repository. Then remove
 `native-comparison-refresh.sh`.
 
 Proof: the judge cases, the fault pairings, and the timing figures.
+
+Accepted proof: checked recovery judge/rerun, 19 direct and tiny-history
+cases, including all three rejected rows, missing payload, moved/deleted
+label and host drift, real dirty case and transitive imported builder
+preflight, actual distinct allocation, refreshed hashes/reason and immutable
+first record. All 15 original scenario groups plus builder refusal have
+surviving owners; 20 distinct scratch faults caught named assertions before
+retirement. Four deliberate input/result type failures, current baseline
+misses, supplier-watch, retained baseline judgement, replay guard, scoped
+typecheck and existing one E2E 10.5 s (zero added launches) green. Refactor
+shares checked first-word/full-value parser with pair verdict and adds
+runtime input to pair basis; nine focused files and typecheck green.
+
+Same runner/default four slots comparable low-load original 21.3 s file /
+21.747 s wall; final replacement 6.9/6.4 s file sum / 6.564/5.736 s wall,
+67.6%/70.0% file sum reduction. Original shared fixture 3.653 s setup and
+0.139 s cleanup, replacement none. Original 15 scenario groups, replacement
+19 cases, median 504.985 ms, p95/max 774.750 ms, 12 >100 ms for real tiny Git
+history, CLI or declaration/retention, none >=1 s. Separate startup
+~0.177 s across three files. Detailed fault map, exact timings, outliers
+and commands in slice7-return.md (FINAL timing appendix),
+slice7-refactor-return.md and run records in checkout Git evidence.
+
+CI run 47540962683 attempt 1 (aa1c7589c) failed clean-basis preconditions
+on Ubuntu. Linux reproduction of exact test and diagnostic stderr showed
+ENXIO reopening /dev/stdout on Node subprocess capture. Use private fixture
+declaration file then cat, preserve all assertions and retained allocation.
+All 12 basis/recovery Linux tests and macOS focused authored-lint + runner
++ Distribution typecheck pass. Only subject spec changes, no refactor
+candidate after inspection. Evidence repair7-return.md and exact CI/red/green
+logs in checkout Git evidence. Other jobs observed separately.
+
+
 
 ### 8. Check supplier publications from explicit events
 
@@ -210,6 +379,75 @@ Proof: the retained journey and its cases, the fault pairings, and the timing
 figures. Then compare the folder's summed file time on the first comparable
 main runs against the 146.8 s baseline and record the result in the
 execution-complete record.
+
+Accepted local proof: one real full controlled watch journey (two turns)
+with explicit notification FIFO reads, actual nonqualifying/qualifying
+remote transitions, held partial work, one integration/filing/no third
+turn. Controller optional completion notice after clock reaping, old
+regular-file drivers unchanged and verified. Minimal real controller and
+supervisor cases prove malformed/rejected and early completion ownership/
+retirement; altered substitute refuses without start. Dirty imported builder
+owned by slice 7 (unchanged after portability repair). Ten typed direct
+cases consume actual retained journey: six rejected assessor rows, legacy
+label, equal/changed events and archive roundtrip. All 16 original scenario
+groups mapped; ten targeted scratch production faults caught named
+assertions before retirement, plus prior imported-builder fault and actual
+representative controller/refusal observations. Focused runner repeats,
+seven affected owner files, static typecheck and direct ShellCheck green.
+Independent refactor consolidated shell-only handshake and case setup,
+watch/typecheck green, file time 8.7 s.
+
+Same runner/default four slots AC/load 2–3 original 17.7 s file /
+17.917 s wall; compatible predecessor repeat 18.3 / 18.747 s; replacement
+8.9/8.1 s file / 9.335/8.515 s wall (49.7%/54.2% reduction vs exact original).
+Original four full journeys/eight turns, 16 scenario groups; replacement
+one full journey/two turns, minimized controller-only cases, ten direct
+cases. Removed shared fixture 2.245 s setup / 0.221 s cleanup, no such
+fixture for replacement. Real retained journey 1.1 s prep, 0.3/1.7 s turns,
+3.9 s total including retention. Ten direct cases median 99.648 ms,
+p95/max 114.102 ms, four >100 ms real assessor/replay, none >=1 s;
+startup 38.693 ms. No added E2E. Full fault map, timings and observations
+in slice8-return.md and slice8-refactor-focused run evidence.
+
+CI run 47542889749 attempt 1 (37627db96) caught native assessor guard:
+the actual early-ended workflow asserted a private assessor status. Exact
+red reproduced; extracted the actual retained assessment recording
+operation from runner, now called on the full real early evidence and
+asserting exact persisted fail/reason. No guard weakening, artificial
+later facts or extra launches. Guard/watch/incomplete/baseline misses,
+scoped typecheck and direct ShellCheck pass; independent refactor clean.
+Evidence repair8-return.md and CI/red/green logs. Separate E2E failure in
+same run, e2e shard 1/6, reproduced deterministically from exact CI
+trace: terminal retained answer settles before React presentation while a
+newer omitted overview schedules a duplicate read. Fix transport lifecycle
+pending/retryable/settled synchronously; mounted frontend regression red on
+the same duplicate ID and green after fix. Eight focused frontend tests,
+unchanged failed E2E, Dashboard typecheck and authored lint green. Independent
+refactor clean. One diagnosis round 2.9 active minutes, fix 1.2 active minutes;
+details in diagnosis-retained-attempt-duplicate.md and checkout Git evidence
+repair-e2e-return.md. Complete failed-run inventory accounts for both failures;
+prior basis portability run has only the one repaired failure.
+
+
+Remaining proof: comparable main-run file totals against the 146.8 s
+owned baseline and 280.8 s folder baseline. Local implementation delivered
+as progress; the Story Branch Mode checkpoint needs the developer's
+go-ahead for Dough Land --keep-worktree before this trunk-only observation.
+Requested go-ahead; do not declare slice done, retire the plan or claim a
+main-run result until the actual measurement.
+
+Preliminary hosted evidence (not main): successful exact push attempt 1,
+[run 47544642687](https://github.com/terryyin/open-dough/actions/runs/47544642687)
+at 476d13209923cf51852de15f5f0fcfd7e9507834. All three test-times artifacts
+(sum elapsed seconds per scheduled file; same three Distribution shard
+selection, no CI layout change) show 118.8 s across 29 folder files vs
+280.8 s original (-57.7%, also includes baseline story). This story's 13
+replacement files sum 29.2 s vs the owned 146.8 s (-80.1%). Excludes retained
+baseline-misses and baseline acquisition/applicability/judgement/usage cases
+and other unchanged folder files. The nested supplier-watch cases are included
+in the one shell file's 10.6 s. Exact artifacts retained in checkout Git
+evidence branch-47544642687-times. No claim of main timing or closure.
+
 
 ## Proof map
 
@@ -249,3 +487,45 @@ Slice-plan refinement was not needed: each slice owns one decision family or
 one retirement, and the plan holds eight slices. No slice-specific concern
 remains. The last premise row is bounded by the recorded dependency and is
 reviewed against trunk at Take.
+
+## Execution context
+
+Story Branch Mode; owned checkout
+`/Users/terryyin/git/open-dough/.worktrees/verify-native-guidance-outcomes-from-retained-se`;
+branch `codex/verify-native-guidance-outcomes-from-retained-se`, publisher
+`dashboard-territory.local-open-dough`, agent Shunka-chan; origin/main.
+Established starting revision `b118a9d8232ee3a53fdb410e58d9d9c081df64c9`;
+published Take and starting candidate `8019fb0796d760e4d874bccccbb0e1681a06e8cc`.
+Readiness changed since review; baseline dependency `319ea849b` is an ancestor.
+Setup: checkout-local `npm ci` and `npm run --silent typecheck:distribution`
+passed. Node 24.21.0; use Homebrew Bash 5 for focused proof. AC power, load
+11–13 at dispatch. Claim CI on trunk unobserved by this observer.
+
+CI: GitHub Actions terryyin/open-dough, workflow `ci.yml` (CI), execution
+branch target. Coordinator `shunka-983`; observer
+`/tmp/dough-ci-501/watch-UpLsW0`, PID 59419, host session 46821, yielded
+cell g141:8.
+
+Slice 1 accepted on execution branch: 8bd4bca20dcacdb6b123e097ee48e8d6a607a31a; observer reused.
+
+Slice 2 accepted on execution branch: 02ee072646220d81f15e547690095fab77ff2b6a; observer reused. Slice 1 CI run 47531248592 cancelled by superseding run 47532377668 (cancel-in-progress configured; new queued at 14:46:05Z, old cancelled 14:46:22Z, 10 jobs success, 2 cancelled, no failed steps). Proven supersession, not a failure.
+
+Slice 3 accepted on execution branch: efd87758e88bb0828f33543c5c3428935332f166; observer reused.
+
+CI repair accepted on execution branch: a550544efa322a9bdf6243112215336c32932f50; observer reused, slice 4 changes restored verified.
+
+Slice 4 accepted on execution branch: ae81d35fcc13a6111ae194b223f80f591ec9d8e7; observer reused.
+
+Slice 5 accepted on execution branch: 48183c1ff4fbd48b92ae6b39ff4444d8ce0df31c; observer reused.
+
+Slice 6 accepted on execution branch: d472b5f23123426c122f26ecb0057b488ae6cbcc; observer reused.
+
+Slice 7 accepted on execution branch: aa1c7589c5011563bddbcdeddd9708e10f1a3564; observer reused.
+
+CI portability repair accepted on execution branch: 8cdb0985c288ff4dc8fc294bc4e00d9fee94969a; observer reused, slice 8 changes restored verified.
+
+Slice 8 local progress accepted on execution branch: 37627db963640c98e561e0b6da158809695f5bdd; observer reused.
+
+Supplier-watch guard repair accepted on execution branch: b025b4edbf040b1beb08d2ff0f0ace39a81de2e9; observer reused.
+
+E2E race repair accepted on execution branch: 476d13209923cf51852de15f5f0fcfd7e9507834; exact CI run 47544642687 attempt 1 successful. All implementation/focused proof and owned branch CI settled for this candidate; remaining main-only proof and review/wrap-up await checkpoint.

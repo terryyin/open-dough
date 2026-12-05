@@ -35,6 +35,7 @@ export function finishBaselineAcquisition(request) {
       const attempt = readFileSync(join(work, "baseline/verdict"), "utf8")
         .trimEnd()
         .split("\n")[2];
+      if (!attempt) throw new Error("baseline has no retained attempt");
       archive = exportBaseline(
         attempt,
         join(destination, "baseline.json"),
