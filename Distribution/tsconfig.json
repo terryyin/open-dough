@@ -13,6 +13,7 @@
     "src/install/open-dough-payload-bytes.mjs",
     "src/install/open-dough-installation-cli.mjs",
     "tests/installation/install-payload.test.mjs",
+    "tests/installation/install-certification.test.mjs",
     "tests/installation/installation-destinations.test.mjs"
   ]
 }

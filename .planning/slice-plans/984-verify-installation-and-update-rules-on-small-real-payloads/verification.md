@@ -73,3 +73,45 @@ and scoped typecheck passed again. As a second baseline, adding the existing
 update-force-restores-latest file (which will retain the apply-adapter check)
 gave 39.79 s elapsed across seven files, with one worker, load 3.71.
 That file took 10.1 s locally and 16.4 s in the historical hosted run.
+
+## Certification proof
+
+The 50 Node cases include four in `install-certification.test.mjs`. Read-only
+files force a real mid-copy or VERSION failure. Two private destination files
+sharing an inode produce a real post-copy byte mismatch. Previous records
+survive each error, including a fresh VERSION-only directory gaining no SOURCE.
+Moving certification ahead of verification in a scratch copy made the old
+SOURCE assertions fail in both the partial-copy and mismatch cases. The
+surviving `update-force-restores-latest.sh` checks failure propagation through
+the pinned installer and the absence of the force-success message.
+
+The complete remaining installation and named consumer suites passed (37 files)
+with both typechecks. Bash 3.2 reported a first-root success before a
+second-root incomplete installation. Both original record-read diagnostics
+and their ordinary/verified status and output matched. The native fixture
+identity includes the transitive installer inputs. Commands, run records and
+assertion locations are in `s4-report.md` in the execution evidence.
+
+## Final local measurement
+
+On the same AC-powered Mac, pinned Node, Bash runner and one worker, the six
+original files (33.14 s at load 6.17) became five files (11.47 s at load
+6.36), a 65.4% elapsed reduction. The retained install-all-tools and install
+shell files took 10.0 s and 0.7 s. The new destination, action and
+certification case files took 0.4 s, 0.2 s and 0.1 s on that runner.
+Including update-force-restores-latest, which gained the single real apply
+failure, the repeat family run fell from 39.79 s to 21.18 s (46.8%, loads
+3.71 and 6.00). The update file took 10.0 s after and 10.1 s before.
+
+The six original files held 32 authored shell journeys / 56 expanded variants.
+Their replacements retain 11 / 13 shell journeys and add 50 individually
+reported Node cases (10 action/record-read, 36 destination, 4 certification).
+The existing update file gained one failure journey. No additional E2E time.
+Each Node case creates and cleans up its own real filesystem fixture. There
+is no shared release setup. Per-case median/p95/max were 8.02/18.45/39.70 ms
+and 7.49/16.87/24.45 ms in two one-worker Node samples; zero over 100 ms.
+Separate zero-matching-case controls (only a synthetic file event) took
+102 ms for action, 64 ms for destination and 61 ms for certification. These
+wall times include Node startup, imports, registration, reporter and shutdown.
+The historically comparable hosted sums were 63.4 s and 79.8 s including the
+update owner. Hosted candidate artifacts are pending publication.

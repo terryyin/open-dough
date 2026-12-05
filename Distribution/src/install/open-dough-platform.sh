@@ -7,34 +7,6 @@ release_source_dir() {
   printf '%s\n' "$1/Distribution/src"
 }
 
-# Reports an installer failure partway through a replacement and exits;
-# the last successful record was left unchanged, so recovery is an explicit
-# --force reinstall.
-report_incomplete_install() {
-  local selected_platform=$1 reason=$2
-  echo "${selected_platform}: ${reason} Installed files may be incomplete. The last successful record was left unchanged. Recover with an explicit --force reinstall." >&2
-  exit 1
-}
-
-# Writes SOURCE and VERSION at destination, restoring the prior SOURCE (or
-# removing it) if either write fails partway through.
-write_certified_records() {
-  local destination=$1 recorded_source=$2 version=$3
-  local restore_source='' source_path version_path status=0
-  source_path="${destination}/SOURCE"
-  version_path="${destination}/VERSION"
-  if [[ -f "${source_path}" ]]; then
-    restore_source=$(mktemp)
-    cp -- "${source_path}" "${restore_source}"
-  fi
-  if ! printf '%s\n' "${recorded_source}" > "${source_path}" || ! printf '%s\n' "${version}" > "${version_path}"; then
-    if [[ -n "${restore_source}" ]]; then cp -- "${restore_source}" "${source_path}" || true; else rm -f -- "${source_path}"; fi
-    status=1
-  fi
-  [[ -z "${restore_source}" ]] || rm -f -- "${restore_source}"
-  return "${status}"
-}
-
 is_release_version() {
   [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 }
@@ -96,32 +68,11 @@ all_destinations_for() {
   done
 }
 
-# Run match or copy-then-match for the listed files from source_root to
-# dest_root in one Node process. match exits 1 on a missing or different file
-# and 2 on an unexpected read. copy-then-match exits 1 on a write failure,
-# 3 on a byte difference and 4 when verification cannot read a file.
-# Without Node, fall back to cp and cmp for a hook-less install or update.
+# Run the byte helper for update baseline comparisons and fixture copies.
 payload_bytes_run() {
   local mode=$1 source_root=$2 dest_root=$3
   shift 3
   local helper
   helper="$(dirname -- "${BASH_SOURCE[0]}")/open-dough-payload-bytes.mjs"
-  local managed_file
-  if [[ -f ${helper} ]] && command -v node > /dev/null 2>&1; then
-    printf '%s\n' "$@" | node "${helper}" "${mode}" "${source_root}" "${dest_root}"
-    return
-  fi
-  if [[ ${mode} == copy-then-match ]]; then
-    for managed_file in "$@"; do
-      cp -- "${source_root}/${managed_file}" "${dest_root}/${managed_file}" || return 1
-    done
-  elif [[ ${mode} != match ]]; then
-    return 2
-  fi
-  for managed_file in "$@"; do
-    cmp -s -- "${source_root}/${managed_file}" "${dest_root}/${managed_file}" || {
-      [[ ${mode} == match ]] && return 1
-      return 3
-    }
-  done
+  printf '%s\n' "$@" | node "${helper}" "${mode}" "${source_root}" "${dest_root}"
 }

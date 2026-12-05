@@ -16,6 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { installPayload } from "../../src/install/open-dough-install-payload.mjs";
 import { planInstallation } from "../../src/install/open-dough-installation.mjs";
 import { fixtureFiles } from "../support/fixture-observation.mjs";
 import { makeMe } from "../support/releaseMakeMe.mjs";
@@ -25,22 +26,6 @@ function directory(t) {
   const path = realpathSync(mkdtempSync(join(tmpdir(), "install-payload-")));
   t.after(() => rmSync(path, { recursive: true, force: true }));
   return path;
-}
-
-/** @param {{release: string, target: string}} fixture @param {string[]} options */
-function install({ release, target }, ...options) {
-  return spawnSync(
-    "bash",
-    [
-      join(release, "install.sh"),
-      "--target",
-      target,
-      "--source",
-      release,
-      ...options,
-    ],
-    { encoding: "utf8" },
-  );
 }
 
 /** @param {string} platform */
@@ -89,10 +74,7 @@ test("an edited Claude installation refuses before the empty first root is writt
     "Client edit.\n",
   );
   const before = fixtureFiles(target);
-  assert.deepEqual(planInstallation(request), refusal("claude"));
-  const result = install(fixture, "--platform", "claude");
-  assert.equal(result.status, 1, result.stderr);
-  assert.equal(result.stderr.trim(), refusal("claude").message);
+  assert.deepEqual(installPayload(request), refusal("claude"));
   assert.deepEqual(fixtureFiles(target), before);
 });
 
@@ -189,11 +171,18 @@ test("current payload files keep their bytes and mtimes under an ordinary instal
   );
   for (const file of files) utimesSync(file, 12345, 12345);
   const before = fixtureFiles(fixture.target);
-  const result = install(fixture);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(
-    result.stdout.trim(),
-    "codex: already current; left unwritten.\nclaude: already current; left unwritten.",
+  const result = installPayload(request);
+  assert.equal(result.outcome, "installation");
+  assert.deepEqual(
+    result.roots.map(({ native, action, outcome }) => [
+      native.platform,
+      action,
+      outcome,
+    ]),
+    [
+      ["codex", "skip", "completed"],
+      ["claude", "skip", "completed"],
+    ],
   );
   assert.deepEqual(fixtureFiles(fixture.target), before);
   for (const file of files) assert.equal(statSync(file).mtimeMs, 12345000);
@@ -221,8 +210,19 @@ test("forced replacement restores both roots, preserving client files and manage
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `Keep ${path}`);
   }
-  const result = install(fixture, "--force");
-  assert.equal(result.status, 0, result.stderr);
+  const result = installPayload({ ...request, mode: "forced" });
+  assert.equal(result.outcome, "installation");
+  assert.deepEqual(
+    result.roots.map(({ native, action, outcome }) => [
+      native.platform,
+      action,
+      outcome,
+    ]),
+    [
+      ["codex", "replace", "completed"],
+      ["claude", "replace", "completed"],
+    ],
+  );
   for (const { root, destination } of request.roots) {
     for (const file of request.managedFiles) {
       assert.deepEqual(

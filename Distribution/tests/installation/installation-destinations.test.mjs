@@ -15,7 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { planInstallation } from "../../src/install/open-dough-installation.mjs";
+import { installPayload } from "../../src/install/open-dough-install-payload.mjs";
 import { makeMe } from "../support/releaseMakeMe.mjs";
 
 /** @param {string} directory */
@@ -142,7 +142,7 @@ for (const platform of ["codex", "claude"]) {
         const targetBefore = tree(target);
         const outsideBefore = tree(outside);
 
-        const result = planInstallation({ ...request, mode });
+        const result = installPayload({ ...request, mode });
 
         assert.deepEqual(result, {
           outcome: "refused",

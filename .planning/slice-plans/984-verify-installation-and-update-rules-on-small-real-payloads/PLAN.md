@@ -135,7 +135,7 @@ scratch edit and observe the forced case fail. Then retire
 ### 4. Certify only a verified copy
 
 Type: Behavior
-Status: planned
+Status: done
 
 The operation performs each root's copy through the byte copier, verifies the
 written bytes and writes `SOURCE` and `VERSION` only afterwards. A failed
@@ -227,7 +227,7 @@ Disposition: proved by slice 3: s3-public-probe.mjs observed one Bash 3.2 planne
 ### G2. Exercise writes directly in the fast cases
 Reported: slice 2 — "The small-release skip, refusal and force cases still launch the public shell entry to observe its writes."
 Story clause: "fast, specific feedback when an installer change could overwrite a client edit"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: install-payload.test.mjs and installation-destinations.test.mjs call installPayload with both real roots and inspect their bytes, modes, mtimes and per-root results.
 
 ### G3. Preserve the unreadable installation record diagnostic
 Reported: slice 2 — "For a mode-000 SOURCE the original installer prints the path and Permission denied before the ordinary refusal. The candidate omits that diagnostic."
