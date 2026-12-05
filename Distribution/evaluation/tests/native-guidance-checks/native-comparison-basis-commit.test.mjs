@@ -82,7 +82,7 @@ if [[ $5 == true ]]; then
   native_result_allocate_attempt "$6" codex native-comparison-pair/tiny
   record="$native_result_attempt_dir/record"
 else
-  record=/dev/stdout
+  record="$3/declaration-record"
 fi
 {
 native_comparison_pair_declare tiny "$source_dir" "$3"
@@ -105,8 +105,8 @@ fi
 } > "$record"
 if [[ $5 == true ]]; then
   printf 'record-path: %s\n' "$record"
-  cat -- "$record"
-fi`,
+fi
+cat -- "$record"`,
         "basis",
         source,
         repo,
@@ -145,7 +145,8 @@ native_comparison_pair tiny "$2" "$3" "$4"`,
 for (const path of [assessment, builder]) {
   test(`case basis rejects uncommitted ${path === assessment ? "case input" : "imported builder"} before declaration`, async (t) => {
     const f = await committedCase(t);
-    assert.equal(f.declare().status, 0);
+    const declared = f.declare();
+    assert.equal(declared.status, 0, declared.stderr);
     writeFileSync(
       join(f.repo, path),
       `${readFileSync(join(f.repo, path), "utf8")}\n# dirty\n`,

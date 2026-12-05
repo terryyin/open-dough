@@ -348,6 +348,16 @@ history, CLI or declaration/retention, none >=1 s. Separate startup
 and commands in slice7-return.md (FINAL timing appendix),
 slice7-refactor-return.md and run records in checkout Git evidence.
 
+CI run 47540962683 attempt 1 (aa1c7589c) failed clean-basis preconditions
+on Ubuntu. Linux reproduction of exact test and diagnostic stderr showed
+ENXIO reopening /dev/stdout on Node subprocess capture. Use private fixture
+declaration file then cat, preserve all assertions and retained allocation.
+All 12 basis/recovery Linux tests and macOS focused authored-lint + runner
++ Distribution typecheck pass. Only subject spec changes, no refactor
+candidate after inspection. Evidence repair7-return.md and exact CI/red/green
+logs in checkout Git evidence. Other jobs observed separately.
+
+
 
 ### 8. Check supplier publications from explicit events
 
@@ -440,3 +450,5 @@ Slice 4 accepted on execution branch: ae81d35fcc13a6111ae194b223f80f591ec9d8e7; 
 Slice 5 accepted on execution branch: 48183c1ff4fbd48b92ae6b39ff4444d8ce0df31c; observer reused.
 
 Slice 6 accepted on execution branch: d472b5f23123426c122f26ecb0057b488ae6cbcc; observer reused.
+
+Slice 7 accepted on execution branch: aa1c7589c5011563bddbcdeddd9708e10f1a3564; observer reused.
