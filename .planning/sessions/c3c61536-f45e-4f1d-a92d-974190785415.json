@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "c3c61536-f45e-4f1d-a92d-974190785415",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-05T01:04:30.344Z",
+  "story": "SEED-469#inherit-ci-status-through-skipped-commits",
+  "ranges": [
+    {
+      "base": "317cb1687dba057beab7a904d3b69abc669cde81",
+      "candidate": "079a326c46ed4d785891b7f4ba4853538ff4a5f5"
+    },
+    {
+      "base": "079a326c46ed4d785891b7f4ba4853538ff4a5f5",
+      "candidate": "c017220c213d266ff7a9f37b95b8004ccc0c87be"
+    },
+    {
+      "base": "c017220c213d266ff7a9f37b95b8004ccc0c87be",
+      "candidate": "338fa2ca2d21cd8aca093048ca439bacf9ff619c"
+    },
+    {
+      "base": "338fa2ca2d21cd8aca093048ca439bacf9ff619c",
+      "candidate": "ef8de263f78d147567512783f8783d0a6cfce6d9"
+    },
+    {
+      "base": "ef8de263f78d147567512783f8783d0a6cfce6d9",
+      "candidate": "ca008a9f5c84e7b8e63b9725d3f553facc59674d"
+    }
+  ]
+}
