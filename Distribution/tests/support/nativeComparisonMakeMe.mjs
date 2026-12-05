@@ -1,5 +1,6 @@
 // @ts-check
 import { NativeComparisonPairBuilder } from "./nativeComparisonPairTestData.mjs";
+import { NativeComparisonRecoveryHistoryBuilder } from "./nativeComparisonRecoveryTestData.mjs";
 import { NativeComparisonAttemptBuilder } from "./nativeComparisonAttemptTestData.mjs";
 import { nativeComparisonBaselineMakeMeProperties } from "./nativeComparisonBaselineTestData.mjs";
 
@@ -7,6 +8,7 @@ import { nativeComparisonBaselineMakeMeProperties } from "./nativeComparisonBase
  * @typedef {object} NativeComparisonMakeMe
  * @property {NativeComparisonPairBuilder} aNativeComparisonPair
  * @property {NativeComparisonAttemptBuilder} aNativeComparisonAttempt
+ * @property {NativeComparisonRecoveryHistoryBuilder} aNativeComparisonRecoveryHistory
  * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  */
 
@@ -18,6 +20,12 @@ export function nativeComparisonMakeMeProperties() {
       enumerable: true,
       get() {
         return new NativeComparisonPairBuilder();
+      },
+    },
+    aNativeComparisonRecoveryHistory: {
+      enumerable: true,
+      get() {
+        return new NativeComparisonRecoveryHistoryBuilder();
       },
     },
     aNativeComparisonAttempt: {

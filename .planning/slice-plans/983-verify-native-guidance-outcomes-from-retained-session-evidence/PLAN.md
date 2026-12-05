@@ -283,7 +283,7 @@ slice5-refactor-return.md and run records in checkout Git evidence.
 ### 6. Recover a record's basis from a tiny Git history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Build the history of the third premise in a private directory: a few commits
 of a small case directory with a byte-sensitive input, one refresh, one
@@ -295,6 +295,21 @@ a conflicting one does not; an edited record fails as edited; a record whose
 input no commit holds is not recovered. The Git observer stays in shell.
 
 Proof: the recovery cases beside `native-comparison-refresh.sh`, still green.
+
+Accepted proof: seven actual public recover calls in private small Git
+histories, proving each original/refreshed basis, exact byte-preserved
+printed and retained records, earlier path by hashes after rename/harness
+move, repeat/conflict dependencies, edited record and absent hash. Stub
+codex version/no-launch tripwire. Mixed binary input plus eight real tiny
+commits through existing repository MakeMe; keeping the record separately
+from the rename disambiguates Git history. The unchanged refresh shell,
+authored lint and scoped typecheck all pass. Old shell 19.6 s and direct
+file 3.9 s in same run, not a retirement saving yet; median 502.879 ms,
+p95/max 561.443 ms (7 >100 ms, none >=1 s; actual private Git history and
+recovery), startup 59.588 ms. Independent refactor already clean, no new
+proof needed. Full report slice6-return.md and run record in checkout Git
+evidence. Slice 7 owns matched comparison and fault map prior to retirement.
+
 
 ### 7. Judge recovery and rerun limits by a checked operation
 
@@ -398,3 +413,5 @@ Slice 3 accepted on execution branch: efd87758e88bb0828f33543c5c3428935332f166; 
 CI repair accepted on execution branch: a550544efa322a9bdf6243112215336c32932f50; observer reused, slice 4 changes restored verified.
 
 Slice 4 accepted on execution branch: ae81d35fcc13a6111ae194b223f80f591ec9d8e7; observer reused.
+
+Slice 5 accepted on execution branch: 48183c1ff4fbd48b92ae6b39ff4444d8ce0df31c; observer reused.
