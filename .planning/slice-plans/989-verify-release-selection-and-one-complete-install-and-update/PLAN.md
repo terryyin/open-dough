@@ -508,3 +508,38 @@ files present. Full installation directory 32 checks passed in 15.60 s
 under AC caffeinate -s -i with Bash 5, four workers. CI reference run
 47464691067 file totals 60.1 s retained; exact hosted candidate sample
 pending at delivery.
+
+### Outcome retrospective
+
+Review at delivered revision 2d813b85021ae315cfa54cde7f110f0d0bdf68d6;
+attributable slices b140e214d, ec53968a, 3e79e33d8, 2d813b850;
+af85de4c7 repaired the fixture identity, 5232cb435 reconciled incoming
+siblings; 9da212865/141fd0dbb were temporary diagnosis and removal.
+Exclude incoming sibling commits from story attribution. Compare original
+Take f032f71df and selected seed, review current combined files against
+the proof map. All original promises have maintained independent
+observations and required deliberate faults (including metadata and
+TMPDIR portability defects found by proof). Checked release selection
+and update decision now share ordering, Git retrieval and pinning retain
+the shell entry; small-source fixture uses existing domain builder.
+No remaining production residue or supported actual defect found in
+the delivered scope. E2E was added for the representative full
+interaction, not used to drive the earlier direct selection work; the
+direct selector and small real Git cases stay on the Node runner.
+The one full E2E owns real tagged install and recorded-source update;
+finer refusal/ordering observations stay in the smaller checks.
+No correction or backlog change recommended. Runtime test-optimization
+direction remains supported; quantify actual CI cost with the retained
+hosted sample and already queued single-job story, not just local
+file sums. No native host acceptance claimed. Exact CI pending, prior
+frontend exception limited to named attempt. Process selected and
+deferred into wrap-up after automatic Intent Coverage because the story
+retired and relocated existing proof.
+
+## Execution complete
+
+Product advice: no change. Keep the queued Distribution single-job
+measurement direction; retain one full E2E and the smaller direct/real
+Git tests. Compare hosted cost with the campaign baseline before treating
+the local gains as hosted throughput. DD-671 remains open under the
+developer's specific exception.
