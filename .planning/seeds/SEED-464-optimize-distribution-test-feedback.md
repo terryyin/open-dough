@@ -224,27 +224,78 @@ Layout and inventory keep one owner, shell, until a story needs them typed.
 ### Verify update decisions against small recorded baselines
 
 **Identity:** SEED-464#verify-update-decisions-against-recorded-baselines
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-464#verify-update-decisions-against-recorded-baselines","dependencies":[{"supplier":{"identity":"SEED-464#verify-installation-at-the-payload-boundary","href":"seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary"},"implementation":"The update decision extends the checked install operation under Distribution/src/install/, its scoped static check and its makeMe small-release builder, and hands its update and force outcomes to that operation's install.","rationale":"Those three pieces do not exist on trunk yet and plan 984 creates them. Building the update decision beside them in parallel would fork the operation's request model, the builder and the static check that both stories must share.","condition":"The checked install operation, its scoped static check and the small-release builder from SEED-464#verify-installation-at-the-payload-boundary are published on trunk.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/986-verify-update-decisions-against-small-recorded-baselines/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"008857ac3e88f711bacdd2ca0da8d490f3699033518d064fbfe923dabe10cd0c","plan":"3b28c061b90d04f0bc1d3161574daee3d23f189da580cbd18f8ff8ac53a6e63e"}}
 ```
 
-As a maintainer, I want fast feedback when an updater change could replace an
-edited installation, rewrite a current one or accept an unverifiable record.
+#### Goal
+
+As a maintainer, I want fast, specific feedback when an updater change could
+replace an edited installation, rewrite a current one or accept an
+unverifiable record. This story delivers it for the ordinary and forced
+update decision over both native roots, built on the checked install
+operation the previous story introduces.
+
+#### Scope
 
 - **Research.** `update-refuses-unverifiable.sh` (26.9 s, 12 refusals),
   `update-skip-verified.sh` (22.6 s), `update-force-restores-latest.sh`
   (16.4 s) and `install-preserves-open-dough-json.sh` (21.0 s) each rebuild
   full-payload tagged sources. Through the public `apply` command a three-file
-  tagged source updated in 0.76 s, skipped in 0.30 s and refused in 0.30 s.
-- **Implement.** Extend the [checked install operation](#verify-installation-at-the-payload-boundary)
-  outward to the update decision: a latest release and each recorded baseline
-  arrive as directories, and Git stays in the adapter. Cover records, the
-  update window, equal versions and force once at that owner.
-- **Acceptance.** Editing a managed file in the sibling root causes ordinary
-  update to refuse before either root changes. A verified equal release
-  preserves mtimes. A malformed or missing record refuses. Forced update
-  ignores the window and keeps client configuration. Apply the
-  [timing criteria](#family-timing).
+  tagged source with three releases updated in 0.79 s, skipped an equal
+  release in 0.31 s and refused an edited sibling root in 0.49 s (macOS,
+  load about 5, at `2c49ada77`).
+- **Checked decision.** `open-dough-release.sh apply` stays the public entry
+  with its options, messages and exit codes. The decisions in
+  `release_baseline_candidates`, `all_roots_verified_for_release` and the
+  equal-version and force branches of `apply_release` move into the
+  [checked install operation](#verify-installation-at-the-payload-boundary),
+  extended outward. The update decision reads each root's `SOURCE` and
+  `VERSION` against the latest release, its version and the previous numeric
+  release, and refuses or names the baselines it needs before any is
+  fetched. With each recorded baseline as a directory, it verifies every
+  root's managed bytes and returns current, update or a refusal. Force skips
+  records, the window and the baselines. The shell adapter keeps Git: source
+  and tag resolution, fetching each baseline, leftovers and the equal-version
+  host-hook finish.
+- **Retire with proof.** `update-force-restores-latest.sh`,
+  `install-preserves-open-dough-json.sh` and the record, window and
+  edited-root refusals of `update-refuses-unverifiable.sh` go once a
+  deliberate fault shows the surviving case catches the regression. The
+  intact no-op case of `update-skip-verified.sh` moves; its hook cases stay
+  for the [host hook story](#verify-host-hook-registration-at-its-owner).
+  The Git-dependent refusals (unavailable source or tag, a tag whose
+  `VERSION` disagrees, a single-release window and no fetch before an older
+  sibling refuses) keep a public-command check on a small tagged source.
+- **Limits.** Leftovers, historical release formats and the comparison's
+  new-path and collision rules belong to the
+  [payload-change story](#verify-payload-changes-between-small-releases).
+  Tag selection, pinning and the full-payload journeys belong to the
+  [release-selection story](#verify-release-selection-and-one-complete-update).
+  Apply the [timing criteria](#family-timing) and
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
+
+#### Key examples
+
+- A clean 0.1.1 installation in both roots, latest 0.1.2 → ordinary update →
+  both roots hold 0.1.2 and `SOURCE` is unchanged.
+- The same installation with one managed file edited in the Claude root →
+  ordinary update → refused as not matching recorded release 0.1.1, both
+  roots byte-identical.
+- Both roots already at 0.1.2 and verified → ordinary update → current, with
+  managed file mtimes unchanged.
+- A missing or malformed `SOURCE` or `VERSION`, a `SOURCE` differing between
+  roots, an installation newer than the source, or one older than the
+  previous release → ordinary update → refused with the existing message,
+  and no baseline requested.
+- An edited, incomplete, equal or newer installation, or one with no records
+  and a supplied source → forced update → both roots hold the latest release,
+  a `LOCAL.md` sidecar and `.planning/open-dough.json` keep their bytes.
+- A call with the wrong request shape, or a decision returning an unknown
+  outcome, fails the static check.
 
 <a id="verify-host-hook-registration-at-its-owner"></a>
 
