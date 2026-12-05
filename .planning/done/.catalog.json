@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-470_ad-hoc-work.json",
+      "identity": "SEED-470#ad-hoc-work",
+      "completedAt": "2026-12-05T01:55:21.633Z",
+      "blob": "79128ae206c4bcb6b434fa85fb4b853cf9b2c49f"
+    },
+    {
       "fileName": "SEED-463_publish-cucumber-scenario-proof-from-doughnut-and-pygardon.json",
       "identity": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
       "completedAt": "2026-12-05T01:04:33.997Z",
@@ -3768,12 +3774,6 @@
       "identity": "SEED-234#verify-live-dashboard-ci-proof",
       "completedAt": "2026-11-05T02:25:00.884Z",
       "blob": "6387c94e990791607b7c77aec7f25c71cd9351a5"
-    },
-    {
-      "fileName": "SEED-192_recover-intent-locations-read.json",
-      "identity": "SEED-192#recover-intent-locations-read",
-      "completedAt": "2026-11-05T01:44:58.455Z",
-      "blob": "b863a92c42de91bafdfdb7f06a6b7829d4fe2ab1"
     }
   ],
   "unreadable": []
