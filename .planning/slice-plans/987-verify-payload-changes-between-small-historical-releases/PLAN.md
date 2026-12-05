@@ -843,3 +843,60 @@ slice-specific concern identified; execute in the recorded order and apply
 the 15-active-minute sizing/escalation rule if extraction or retirement
 exceeds that bound. Reinspect sibling changes at start, without treating
 their completion as a prerequisite.
+
+
+## Execution retrospective
+
+Reviewed original ready plan at a84c33400 and selected seed section; all
+eight planned slices done. Attributable published commits 7b8730928 (list
+reader), 5b60f87e6 (directory reader), 6a96cf70e (comparison), eb31e4dbb
+(history), 04d1f96bf (leftovers), 152c81c2f (tiny public updates),
+1594a3b0f (records), 789dee797 (local tag checker and timing).
+14c186318 reconciles sibling 984 and repairs native identity; only merge
+resolution/repair attributable, not the sibling's installer commitments.
+06f3eab29 is records-only syntax repair. Current tree reviewed against
+sibling base 95aa61cbd, not unrelated main history.
+
+Outcome and proof: plan's proof map satisfied by the maintained direct
+operations and tests at each slice, independently asserted tiny facts,
+real local tag acquisition/application, actual Bash3.2 and maintained
+current-source closure/self-check. Deliberate faults for each retired
+family's promised discrimination and enforced typed contracts observed
+and restored; original observations mapped in the slice evidence.
+44-file final broad gate, both typechecks, and 11-file repeated timing
+passed locally; final published CI 789dee797 attempt 47534793189 remains
+pending at review (no hosted verdict assumed). No new E2E drove this
+work: existing small public commands retained actual filesystem/Git
+integration as the explicitly selected deterministic implementation
+boundary, full-payload E2E remains sibling-owned. No stale executable
+selectors or retired fixture callers found.
+
+ADR0002 fast discriminating feedback and coherent owners, ADR0003 exact
+immutable tagged delivery, ADR0004 no overwrite without verified baseline/
+explicit force and complete payload, ADR0005 deterministic cross-host
+adapter proof are supported. No unresolved architecture or product
+correction found. Shared observation and fixture-only bridge refactors
+reduce duplicated test-local mechanics without a new independent test
+wrapper, preserve existing default observation and use typed production
+operations directly. North Star remains applicable to other planned
+families; do not retire it based on this story. No general release choice,
+host integration, update-window or product direction change. Local
+family saving sufficient to support continuing existing queued family
+work; exact hosted timing needed before any claim of hosted gain.
+
+Process review enabled (skipProcessRetrospective false); deferred to
+wrap-up because intentCoverage true and existing proof variants were
+retired. Select one additional risk at wrap-up: old delivery history
+must exclude source-only withheld paths even when bytes present so
+force never removes client guidance. Existing comparator collision
+scratch addresses a separate boundary; targeted history inclusion
+fault can discriminate retained history/public cleanup proof. Retain
+process review and intent coverage report/disposition before cleanup.
+
+## Execution complete
+
+Product advice: no change. Continue the already queued update-decision,
+release selection/full-payload and further Distribution optimization
+stories in their accepted order; the measured local savings support
+the strategy, with existing deterministic public command boundaries
+and current-source checks retained. No correction plan or new priority.
