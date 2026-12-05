@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
+  "title": "Publish Cucumber scenario proof from Doughnut and Pygardon",
+  "completedAt": "2026-12-05T01:04:33.997Z",
+  "developer": "Terry Yin",
+  "agent": "Honoka-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol",
+  "intentCoverage": {
+    "report": "**Caught.** At Open Dough revision `543fe7792bbcd8aa4a47be337a4a2b9f88ad5ab6`, the maintained workflow replay caught a TypeScript case line leaking into the mixed E2E summary for `SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon`.\n\nI removed `--case-file-suffix \"${CASE_FILE_SUFFIX}\"` from the `--by-case` invocation in the nonempty-suffix branch of `.github/actions/ci-proof-fragments/action.yml:82`. I ran the real fragment and summary action scripts on a separate mixed Playwright record. The feature kept its line 1 case and 17 ms file duration. The TypeScript file kept its one pass and 31 ms file duration but gained an unwanted line 1 case. The workflow still supplied `.feature` to the action.\n\nThe maintained assertion at `Distribution/tests/support/ci-proof-actions.test.mjs:178` compares every file that has case details. With the fault, it rejected the extra `e2e/workflow.spec.ts` case with 40 ms. Both maintained cases passed at baseline. The mixed workflow case failed under the fault, and its companion passed. Both passed after restoration. The restored scratch output matched the baseline byte for byte, and the clean scratch worktree was removed.\n\nCommand for all three stages\n\n```sh\nnpm run --silent lint -- --authored && caffeinate -s -i bash scripts/test.sh Distribution/tests/support/ci-proof-actions.test.mjs\n```\n\nThe first setup attempt resolved macOS Bash 3.2 and stopped before executing a check. All three stages used the installed Bash 5.3 from `/opt/homebrew/bin`.\n\n**Next proof action.** Keep the existing mixed workflow assertion. No stronger proof or follow-up is needed for this fault. This check addresses the existing slice 1 promise.\n\n- **Test runtime.** 2.1 s measured from the test runner’s per-file timings. Baseline 1.1 s, fault 0.5 s, restored 0.5 s.\n- **Human effort.** No human action during the probe. No human time was measured.\n- **Agent effort.** Unavailable because active agent time was not recorded separately from elapsed time.\n\n\n- **Invocation-to-report elapsed.** 91939 ms (measured), from 1796431801853 to 1796431893792 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition — Checked `543fe7792bbcd8aa4a47be337a4a2b9f88ad5ab6`. Caught. Keep the existing workflow assertion with no follow-up.\n"
+  }
+}
