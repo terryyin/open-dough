@@ -16,6 +16,13 @@ import { join } from "node:path";
 // `retiredEntries` lists former managed entries, by native event, that a
 // registration removes when it finds them unchanged; an edited copy is the
 // developer's and stays.
+/**
+ * @typedef {{name: string, assetsDir: string, required: boolean}} Fragment
+ * @typedef {{id: "codex" | "cursor" | "claude", relativePath: string, fragments: Fragment[], retiredEntries?: Record<string, unknown[]>}} Host
+ * @typedef {{version?: unknown, hooks: Record<string, unknown>}} FragmentDocument
+ */
+
+/** @type {Host[]} */
 export const HOSTS = [
   {
     id: "codex",
@@ -77,6 +84,7 @@ export const HOSTS = [
   },
 ];
 
+/** @param {string} path @returns {unknown} */
 export function readJsonFile(path) {
   const text = readFileSync(path, "utf8");
   try {
@@ -85,11 +93,11 @@ export function readJsonFile(path) {
     const error = new Error(
       `malformed-hooks-settings: ${path} is not valid JSON.`,
     );
-    error.code = "malformed-hooks-settings";
-    throw error;
+    throw Object.assign(error, { code: "malformed-hooks-settings" });
   }
 }
 
+/** @param {string} sourceDir @param {Fragment} fragment @returns {FragmentDocument | null} */
 function loadFragment(sourceDir, fragment) {
   const path = join(sourceDir, fragment.assetsDir, fragment.name);
   if (!existsSync(path)) {
@@ -98,7 +106,7 @@ function loadFragment(sourceDir, fragment) {
     }
     return null;
   }
-  return readJsonFile(path);
+  return /** @type {FragmentDocument} */ (readJsonFile(path));
 }
 
 // Unions each source fragment's own hooks map into one combined fragment
@@ -107,7 +115,9 @@ function loadFragment(sourceDir, fragment) {
 // rather than silently keeping only one side. Cursor documents require
 // `version`; keep it from the first fragment that declares it so combining
 // the CI fragment with the guard fragment does not drop the schema version.
+/** @param {(FragmentDocument | null)[]} fragments @param {Host} host @returns {FragmentDocument} */
 function combineFragments(fragments, host) {
+  /** @type {Record<string, unknown>} */
   const hooks = {};
   let version;
   for (const fragment of fragments) {
@@ -129,6 +139,7 @@ function combineFragments(fragments, host) {
   return version === undefined ? { hooks } : { version, hooks };
 }
 
+/** @param {string} sourceDir @param {Host} host */
 export function loadHostFragment(sourceDir, host) {
   const loaded = host.fragments.map((fragment) =>
     loadFragment(sourceDir, fragment),

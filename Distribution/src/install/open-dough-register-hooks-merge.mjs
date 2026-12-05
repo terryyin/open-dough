@@ -7,12 +7,19 @@
 import {
   jsonValuesEqual,
   isPlainObject,
-  conflict,
+  refusal,
   cloneEntries,
+} from "./open-dough-register-hook-values.mjs";
+import {
   mergeCursorEvent,
   mergeClaudeEvent,
 } from "./open-dough-register-hook-events.mjs";
 
+/** @typedef {import("./open-dough-register-hooks-fragments.mjs").Host["id"]} HostId */
+/** @typedef {import("./open-dough-register-hooks-fragments.mjs").FragmentDocument} FragmentDocument */
+/** @typedef {import("./open-dough-register-hook-values.mjs").Refusal} Refusal */
+
+/** @param {Record<string, unknown>} hooks @param {Record<string, unknown[]>} retiredEntries */
 function withoutRetiredEntries(hooks, retiredEntries) {
   const remaining = { ...hooks };
   for (const [event, retired] of Object.entries(retiredEntries)) {
@@ -31,6 +38,14 @@ function withoutRetiredEntries(hooks, retiredEntries) {
   return remaining;
 }
 
+/**
+ * @param {unknown} existingHooks
+ * @param {Record<string, unknown>} fragmentHooks
+ * @param {Record<string, unknown[]>} retiredEntries
+ * @param {HostId} hostId
+ * @param {string} relativePath
+ * @returns {Refusal | {hooks: Record<string, unknown>}}
+ */
 function mergeHooksMap(
   existingHooks,
   fragmentHooks,
@@ -40,7 +55,7 @@ function mergeHooksMap(
 ) {
   if (existingHooks !== undefined) {
     if (!isPlainObject(existingHooks)) {
-      return conflict(
+      return refusal(
         "unsupported-existing-hooks",
         `unsupported-existing-hooks: ${relativePath} hooks value is not a JSON object.`,
       );
@@ -67,7 +82,7 @@ function mergeHooksMap(
         hostId === "cursor"
           ? mergeCursorEvent(result[event], managedEntry, relativePath)
           : mergeClaudeEvent(result[event], managedEntry, relativePath);
-      if (merged.error) {
+      if ("outcome" in merged) {
         return merged;
       }
       result[event] = merged.entries;
@@ -76,6 +91,14 @@ function mergeHooksMap(
   return { hooks: result };
 }
 
+/**
+ * @param {unknown} existingDoc
+ * @param {FragmentDocument} fragment
+ * @param {HostId} hostId
+ * @param {string} relativePath
+ * @param {Record<string, unknown[]>} retiredEntries
+ * @returns {Refusal | {nextDoc: Record<string, unknown>, changed: boolean}}
+ */
 export function mergeDocument(
   existingDoc,
   fragment,
@@ -88,7 +111,7 @@ export function mergeDocument(
     existingDoc !== undefined &&
     !isPlainObject(existingDoc)
   ) {
-    return conflict(
+    return refusal(
       "unsupported-existing-hooks",
       `unsupported-existing-hooks: ${relativePath} is not a JSON object.`,
     );
@@ -101,7 +124,7 @@ export function mergeDocument(
     hostId,
     relativePath,
   );
-  if (mergedHooks.error) {
+  if ("outcome" in mergedHooks) {
     return mergedHooks;
   }
   base.hooks = mergedHooks.hooks;

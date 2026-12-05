@@ -1,56 +1,35 @@
 // Native hook-event merge policy: preserve unrelated handlers and refuse
 // modified, duplicate or unsupported managed entries.
 
-export function jsonValuesEqual(a, b) {
-  if (Object.is(a, b)) {
-    return true;
-  }
-  if (Array.isArray(a) || Array.isArray(b)) {
-    return (
-      Array.isArray(a) &&
-      Array.isArray(b) &&
-      a.length === b.length &&
-      a.every((value, index) => jsonValuesEqual(value, b[index]))
-    );
-  }
-  if (!isPlainObject(a) || !isPlainObject(b)) {
-    return false;
-  }
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  return (
-    aKeys.length === bKeys.length &&
-    aKeys.every(
-      (key) => Object.hasOwn(b, key) && jsonValuesEqual(a[key], b[key]),
-    )
-  );
-}
+import {
+  jsonValuesEqual,
+  isPlainObject,
+  cloneEntries,
+  refusal,
+} from "./open-dough-register-hook-values.mjs";
 
-export function isPlainObject(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+/** @typedef {import("./open-dough-register-hook-values.mjs").Refusal} Refusal */
+/** @typedef {{entries: unknown[]}} MergedEvent */
 
-export function cloneEntries(entries) {
-  return entries.map((item) => structuredClone(item));
-}
-
-export function conflict(code, message) {
-  return { error: message, code };
-}
-
+/** @param {string} relativePath @param {string} managedCommand */
 function duplicateManagedCommandConflict(relativePath, managedCommand) {
-  return conflict(
+  return refusal(
     "conflicting-managed-hooks",
     `conflicting-managed-hooks: ${relativePath} has duplicate Open Dough handlers for command ${managedCommand}.`,
   );
 }
 
+/**
+ * @param {unknown} existingEntries
+ * @param {string} relativePath
+ * @returns {Refusal | {missing: true} | MergedEvent}
+ */
 function eventArrayOrConflict(existingEntries, relativePath) {
   if (existingEntries === undefined) {
     return { missing: true };
   }
   if (!Array.isArray(existingEntries)) {
-    return conflict(
+    return refusal(
       "unsupported-existing-hooks",
       `unsupported-existing-hooks: ${relativePath} has a non-array hooks event that cannot be merged safely.`,
     );
@@ -58,6 +37,7 @@ function eventArrayOrConflict(existingEntries, relativePath) {
   return { entries: existingEntries };
 }
 
+/** @param {unknown[]} existingEntries @param {unknown} managedEntry @param {boolean} foundExact @returns {MergedEvent} */
 function finishManagedEvent(existingEntries, managedEntry, foundExact) {
   if (foundExact) {
     return { entries: cloneEntries(existingEntries) };
@@ -80,6 +60,7 @@ const KNOWN_COMMAND_BOUNDARY_DELIMITERS = new Set([
   "|",
 ]);
 
+/** @param {string} existingCommand @param {string} managedCommand */
 function isManagedCommandOrArgumentVariant(existingCommand, managedCommand) {
   if (existingCommand === managedCommand) {
     return true;
@@ -92,6 +73,17 @@ function isManagedCommandOrArgumentVariant(existingCommand, managedCommand) {
   );
 }
 
+/** @param {unknown} value @returns {value is Record<string, unknown> & {command: string}} */
+function hasCommand(value) {
+  return isPlainObject(value) && typeof value.command === "string";
+}
+
+/**
+ * @param {Record<string, unknown> & {command: string}} existing
+ * @param {string} managedCommand
+ * @param {unknown} managedExact
+ * @param {string} relativePath
+ */
 function classifyManagedCommand(
   existing,
   managedCommand,
@@ -104,25 +96,31 @@ function classifyManagedCommand(
   if (jsonValuesEqual(existing, managedExact)) {
     return "exact";
   }
-  return conflict(
+  return refusal(
     "conflicting-managed-hooks",
     `conflicting-managed-hooks: ${relativePath} has a modified Open Dough handler for command ${managedCommand}.`,
   );
 }
 
+/**
+ * @param {unknown} existingHandlers
+ * @param {{command: string}} managedEntry
+ * @param {string} relativePath
+ * @returns {Refusal | MergedEvent}
+ */
 export function mergeCursorEvent(existingHandlers, managedEntry, relativePath) {
   const managedCommand = managedEntry.command;
   const event = eventArrayOrConflict(existingHandlers, relativePath);
-  if (event.error) {
+  if ("outcome" in event) {
     return event;
   }
-  if (event.missing) {
+  if ("missing" in event) {
     return { entries: [structuredClone(managedEntry)] };
   }
   let foundExact = false;
   for (const handler of event.entries) {
-    if (!isPlainObject(handler) || typeof handler.command !== "string") {
-      return conflict(
+    if (!hasCommand(handler)) {
+      return refusal(
         "unsupported-existing-hooks",
         `unsupported-existing-hooks: ${relativePath} has an unsupported Cursor handler shape.`,
       );
@@ -148,6 +146,12 @@ export function mergeCursorEvent(existingHandlers, managedEntry, relativePath) {
   return finishManagedEvent(event.entries, managedEntry, foundExact);
 }
 
+/**
+ * @param {unknown} existingWrappers
+ * @param {unknown} managedWrapper
+ * @param {string} relativePath
+ * @returns {Refusal | MergedEvent}
+ */
 export function mergeClaudeEvent(
   existingWrappers,
   managedWrapper,
@@ -170,35 +174,35 @@ export function mergeClaudeEvent(
     );
   }
   const event = eventArrayOrConflict(existingWrappers, relativePath);
-  if (event.error) {
+  if ("outcome" in event) {
     return event;
   }
-  if (event.missing) {
+  if ("missing" in event) {
     return { entries: [structuredClone(managedWrapper)] };
   }
   let foundExact = false;
   for (const wrapper of event.entries) {
     if (!isPlainObject(wrapper)) {
-      return conflict(
+      return refusal(
         "unsupported-existing-hooks",
         `unsupported-existing-hooks: ${relativePath} has an unsupported Claude matcher wrapper shape.`,
       );
     }
     if (wrapper.command !== undefined && wrapper.hooks === undefined) {
-      return conflict(
+      return refusal(
         "unsupported-existing-hooks",
         `unsupported-existing-hooks: ${relativePath} has an ambiguous Claude wrapper that mixes command handlers outside the known nested shape.`,
       );
     }
     if (!Array.isArray(wrapper.hooks)) {
-      return conflict(
+      return refusal(
         "unsupported-existing-hooks",
         `unsupported-existing-hooks: ${relativePath} has a Claude matcher without a hooks array.`,
       );
     }
     for (const hook of wrapper.hooks) {
-      if (!isPlainObject(hook) || typeof hook.command !== "string") {
-        return conflict(
+      if (!hasCommand(hook)) {
+        return refusal(
           "unsupported-existing-hooks",
           `unsupported-existing-hooks: ${relativePath} has an unsupported nested Claude hook shape.`,
         );
@@ -214,7 +218,7 @@ export function mergeClaudeEvent(
       }
       if (match === "exact") {
         if (!jsonValuesEqual(wrapper, managedWrapper)) {
-          return conflict(
+          return refusal(
             "conflicting-managed-hooks",
             `conflicting-managed-hooks: ${relativePath} changes the matcher scope or wrapper shape for command ${managedCommand}.`,
           );

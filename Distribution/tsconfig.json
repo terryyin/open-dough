@@ -15,5 +15,10 @@
     "tests/installation/install-payload.test.mjs",
     "tests/installation/install-certification.test.mjs",
     "tests/installation/installation-destinations.test.mjs"
+  ],
+  "include": [
+    "src/install/open-dough-register-hook*.mjs",
+    "tests/installation/register-host-hooks.test.mjs",
+    "tests/installation/register-host-hooks-refusals.test.mjs"
   ]
 }

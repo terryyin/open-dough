@@ -24,7 +24,7 @@ This story waits on
 [plan 984](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/slice-plans/984-verify-installation-and-update-rules-on-small-real-payloads/PLAN.md)'s
 delivered module, small-release builder and scoped check, and whether
 [plan 986](../986-verify-update-decisions-against-small-recorded-baselines/PLAN.md)
-or [plan 988](../988-verify-host-hook-registration-at-its-owner/PLAN.md) has
+or [plan 988](https://github.com/terryyin/open-dough/blob/8b809b41b4bb69ab1aefa99301086ca4e33166f2/.planning/slice-plans/988-verify-host-hook-registration-at-its-owner/PLAN.md) has
 landed, and adjust names here to match.
 
 ## Current decisions

@@ -125,7 +125,7 @@ operation the previous story introduces.
   edited-root refusals of `update-refuses-unverifiable.sh` go once a
   deliberate fault shows the surviving case catches the regression. The
   intact no-op case of `update-skip-verified.sh` moves; its hook cases stay
-  for the [host hook story](#verify-host-hook-registration-at-its-owner).
+  for the [host hook story](https://github.com/terryyin/open-dough/blob/8b809b41b4bb69ab1aefa99301086ca4e33166f2/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-host-hook-registration-at-its-owner).
   The Git-dependent refusals (unavailable source or tag, a tag whose
   `VERSION` disagrees, a single-release window and no fetch before an older
   sibling refuses) keep a public-command check on a small tagged source.
@@ -155,92 +155,6 @@ operation the previous story introduces.
   a `LOCAL.md` sidecar and `.planning/open-dough.json` keep their bytes.
 - A call with the wrong request shape, or a decision returning an unknown
   outcome, fails the static check.
-
-<a id="verify-host-hook-registration-at-its-owner"></a>
-
-### Verify host hook registration at its owner
-
-**Identity:** SEED-464#verify-host-hook-registration-at-its-owner
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/988-verify-host-hook-registration-at-its-owner/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d18078d3b6c4c667240771cd21d7b59b4231fdbefd29e44b72f1cc0a20506ca3","plan":"aed7fbb89086b0fa2655700b1bc72107aa6118596f24a89d6795406e7ee51d72"}}
-```
-
-#### Goal
-
-As a maintainer, I want fast, specific feedback when a change to host hook
-registration could clobber a client's host settings, adopt an entry the
-client edited, or leave Open Dough hooks unregistered. Prove each
-classification at the hook owner on small settings files instead of through
-complete installs and updates.
-
-#### Scope
-
-- **Research.** `install-ci-host-hooks.sh` (16.0 s),
-  `install-retires-ci-background-hook.sh` (2.6 s), the hook scenarios of
-  `install-all-tools.sh` (27.4 s in total) and the hook cases of
-  `update-skip-verified.sh` each run a complete install or update to reach a
-  classification `open-dough-register-hooks*.mjs` makes. No Node test imports
-  those modules. The compiler reports 91 diagnostics across the four modules
-  (at `69566995e`). Calling the hook command directly on an empty private
-  target took about 0.04 s per call (macOS, load about 4).
-- **Checked owner.** `open-dough-register-hooks.mjs` exports preflight of
-  destinations, preflight, status and apply as functions taking a target root
-  and a source root, returning a named outcome (complete, repair, written or
-  skipped per host, or a refusal with its code and message) instead of
-  exiting. Its command line, the shell wrappers in
-  `open-dough-register-hooks.sh`, their messages and exit codes stay. The four
-  modules join the scoped static check that the
-  [installer story](https://github.com/terryyin/open-dough/blob/ee4f29c94104fdd11254f34969e085534dfcceee/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) introduces,
-  with their diagnostics cleared; if that check has not landed, this story
-  adds it and later stories extend it. A wrong argument or result shape fails
-  the check.
-- **Cases at the owner.** Node cases call those functions on small settings
-  files in a private target, with the real shipped fragments as source.
-  Expectations come from fixture facts, not the merge code under test.
-- **Callers keep one ordering case each.** One `install.sh` case shows a hook
-  refusal stops the installer before any payload write. One
-  `open-dough-release.sh apply` case at an equal version shows a missing
-  entry restored without payload writes and a conflict refused with nothing
-  written, since the [update-decision story](#verify-update-decisions-against-recorded-baselines)
-  leaves those cases here.
-- **Retire with proof.** `install-ci-host-hooks.sh`,
-  `install-retires-ci-background-hook.sh`, the hook repair, malformed,
-  current-malformed, current-conflict and unsafe-settings scenarios of
-  `install-all-tools.sh` and the hook cases of `update-skip-verified.sh` go
-  once a deliberate fault shows the surviving case catches the regression.
-  Test helpers left without callers go with them.
-- **Limits.** What the hooks do when a host runs them, the fragments'
-  contents, the payload installer's own decisions and the update decision
-  stay with their owners. The full-payload journeys keep asserting managed
-  hooks until the [release-selection story](#verify-release-selection-and-one-complete-update)
-  retires them. No live-host acceptance. Apply the
-  [timing criteria](#family-timing) and
-  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md).
-
-#### Key examples
-
-- Empty target → status → repair; apply → Codex, Cursor and Claude settings
-  hold every managed entry; status → complete; apply again → nothing written,
-  settings mtimes unchanged.
-- Settings holding unrelated handlers and matcher siblings, or the managed
-  entries in compact JSON with reversed keys → apply → managed entries added
-  once, unrelated handlers kept; an exact manual registration is adopted.
-- One managed Cursor entry removed, or the Cursor file deleted → status →
-  repair; apply → restored, Claude settings bytes unchanged.
-- Malformed JSON, a non-object `hooks`, an edited managed timeout, a managed
-  command with local arguments after a space, tab or shell separator, a
-  duplicate managed entry, or a managed Claude handler under a narrower
-  matcher → preflight, status and apply refuse with the named code, and no
-  host's settings change, even where another host was mergeable.
-- A script that only shares the managed command as a name prefix → apply →
-  treated as unrelated and kept beside the managed entry.
-- A symlinked settings file, a dangling settings link or a dangling settings
-  parent → destination preflight refuses `unsafe-hooks-destination`, the
-  outside target unchanged.
-- The former Claude background wake Stop entry unchanged → apply → removed;
-  with an edited timeout → kept, no conflict.
-- Malformed Cursor settings beside a current payload → `install.sh` → refused
-  before any payload write, payload mtimes unchanged.
 
 <a id="verify-payload-changes-between-small-releases"></a>
 
@@ -382,7 +296,7 @@ journeys give way to its one Distribution E2E.
   `install-omits-internal.sh` and the five files above go once a deliberate
   fault shows the surviving case catches the regression. The malformed
   settings beside a current payload ordering case that the
-  [host hook story](#verify-host-hook-registration-at-its-owner) leaves in
+  [host hook story](https://github.com/terryyin/open-dough/blob/8b809b41b4bb69ab1aefa99301086ca4e33166f2/.planning/seeds/SEED-464-optimize-distribution-test-feedback.md#verify-host-hook-registration-at-its-owner) leaves in
   `install-all-tools.sh` moves to a small-release `install.sh` case. Test
   helpers left without callers go with them.
 - **Limits.** The installer's per-root decisions, update decisions, payload
