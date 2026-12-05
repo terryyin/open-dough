@@ -30,6 +30,10 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Verify saved baseline reuse with one real candidate launch](seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once) — SEED-464#prove-saved-baseline-reuse-once
+- [Verify installation and update rules on small real payloads](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) — SEED-464#verify-installation-at-the-payload-boundary
+- [Verify publication decisions from observed Git state](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-publication-from-observed-git-state) — SEED-464#verify-publication-from-observed-git-state
+- [Verify native guidance outcomes from retained session evidence](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence) — SEED-464#verify-native-guidance-from-session-evidence
 - [Remove redundant Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#remove-redundant-distribution-checks) — SEED-464#remove-redundant-distribution-checks
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job
 - [Prove the installed agreement-correction refusal](seeds/SEED-470-ad-hoc-work.md#prove-the-installed-agreement-correction-refusal) — SEED-470#prove-the-installed-agreement-correction-refusal
