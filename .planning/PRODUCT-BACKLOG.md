@@ -28,9 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Verify saved baseline reuse with one real candidate launch](seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once) — SEED-464#prove-saved-baseline-reuse-once ([plan](slice-plans/981-prove-saved-baseline-reuse-once/PLAN.md))
+
 ## Backlog list
 
-- [Verify saved baseline reuse with one real candidate launch](seeds/SEED-464-optimize-distribution-test-feedback.md#prove-saved-baseline-reuse-once) — SEED-464#prove-saved-baseline-reuse-once
 - [Verify installation and update rules on small real payloads](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-installation-at-the-payload-boundary) — SEED-464#verify-installation-at-the-payload-boundary
 - [Verify update decisions against small recorded baselines](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-update-decisions-against-recorded-baselines) — SEED-464#verify-update-decisions-against-recorded-baselines
 - [Verify payload changes between small historical releases](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-payload-changes-between-small-releases) — SEED-464#verify-payload-changes-between-small-releases
