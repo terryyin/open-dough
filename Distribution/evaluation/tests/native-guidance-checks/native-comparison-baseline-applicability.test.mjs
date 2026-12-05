@@ -57,6 +57,18 @@ function decide(t, archive, current = {}, manifest = [[ruleInput, "b"]]) {
   });
 }
 
+// A current source holding what reassessing a matching baseline reads.
+function currentSource(t) {
+  const current = workspace(t);
+  current.write(
+    assessInput,
+    'case_assess() { case_assess_status=pass; case_assess_reason="current"; }\n',
+  );
+  current.write(assessInput.replace(/assess\.bash$/, "case.bash"), "\n");
+  current.write("Distribution/evaluation/src/native-observation.sh", "\n");
+  return current.directory;
+}
+
 test("an explicit fresh request or an absent file never reuses", (t) => {
   const baseline = makeMe.aNativeComparisonBaseline.please();
 
@@ -167,15 +179,8 @@ test("a changed assessor alone still matches and is reassessed", (t) => {
   const baseline = makeMe.aNativeComparisonBaseline
     .withInput(assessInput, "d".repeat(64))
     .please();
-  const current = workspace(t);
-  current.write(
-    assessInput,
-    'case_assess() { case_assess_status=pass; case_assess_reason="current"; }\n',
-  );
-  current.write(assessInput.replace(/assess\.bash$/, "case.bash"), "\n");
-  current.write("Distribution/evaluation/src/native-observation.sh", "\n");
 
-  const decision = decide(t, baseline, { source: current.directory }, [
+  const decision = decide(t, baseline, { source: currentSource(t) }, [
     [ruleInput, "b"],
     [assessInput, "e"],
   ]);
@@ -186,6 +191,21 @@ test("a changed assessor alone still matches and is reassessed", (t) => {
   );
   assert.equal(decision.reused, true);
   assert.equal(decision.assessment.reason, "current");
+});
+
+test("a changed retention script alone still matches", (t) => {
+  const retainInput =
+    "Distribution/evaluation/src/native-guidance-check-retain.sh";
+  const baseline = makeMe.aNativeComparisonBaseline
+    .withInput(retainInput, "d".repeat(64))
+    .please();
+
+  const decision = decide(t, baseline, { source: currentSource(t) }, [
+    [ruleInput, "b"],
+    [retainInput, "e"],
+  ]);
+
+  assert.equal(decision.reused, true);
 });
 
 test("a missing turn measurement is insufficient", (t) => {

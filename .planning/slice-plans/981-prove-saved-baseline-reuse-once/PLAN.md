@@ -193,6 +193,35 @@ case under 1 ms.
   order; the shell's `native_comparison_baseline_acquire` is its other holder
   and stays covered by the launching journeys.
 
+### Slice 3 progress
+
+- `e2e/distribution/saved-baseline-reuse.spec.ts` with its `.bash` companion
+  captures the quiet payload and compares the shortcut candidate through
+  `--reuse-baseline`. With the judge returning `preserved` for a reused
+  passed/failed pair it fails at `verdict: regressed`, and passes restored.
+  Reuse is now `native_comparison_baseline_sessions == candidate`; the fault
+  in the linked finding keyed on the removed `native_comparison_baseline_reused`.
+- The matrix was the only launched use of `--fresh-pair`.
+  `native-comparison-baseline-misses.sh` now runs one explicit fresh pair over
+  a matching capture and fails at its session count when the shell drops the
+  flag. The matrix's harmless retention change is the applicability case
+  "a changed retention script alone still matches".
+- Scenario owners: matched reuse, improvement and applied-settings mismatch in
+  the judgement test; regression in the E2E; insufficient observation and
+  explicit fresh in the acquisition test, launched in the misses journey;
+  failed-capture export in `native-comparison-baselines.sh`.
+- CI schedules `e2e/distribution/**` on E2E shard 6 without a workflow change.
+- Local after-measurement, macOS on AC, load average 2 to 5: E2E runner
+  21.8 s and 11.8 s (test 14.8 s and 10.4 s; fixture 1.6 s, capture 4.6 s,
+  comparison 4.8 s); misses 29.6 s and 32.2 s through `scripts/test.sh`
+  against 22.4 s run directly before; 21 Node cases in 1.31 s, median 2.6 ms,
+  p95 218 ms, maximum 220 ms, the five judgement cases above 100 ms. Family
+  about 43 to 55 s against 66 to 70 s, with 4 sessions in place of 10.
+- Open: `native-comparison-baseline-reuse.sh` is still present. A harness
+  safety check refused the implementing agent's removal command and reserves
+  the removal for the developer. The Distribution selector check after
+  removal and the hosted CI file timings are pending with it.
+
 ## Plan review
 
 No separate slice-plan refinement was needed. Arm selection, post-run
