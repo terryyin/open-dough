@@ -328,23 +328,85 @@ client's host settings or leave Open Dough hooks unregistered.
 
 **Identity:** SEED-464#verify-payload-changes-between-small-releases
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/987-verify-payload-changes-between-small-historical-releases/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"81ec824101d714d875863e3209020c2c8cded597958ff7d2f930cf5c993ee2c9","plan":"2795f55a6d4a1dc861c4cf4c090f183dcd96d422de1b21169f78b903f1e82a8a"}}
 ```
 
-As a maintainer, I want fast feedback when a payload reader change could miss
-a client edit, strand a dropped file or misread a historical release.
+#### Goal
 
-- **Research.** `compare-payload.sh` (26.5 s), the three payload-change update
-  files (42.3 s), `payload-declaration-links.sh` (7.6 s) and the three
-  self-installation files (36.0 s) build full-payload releases to vary a few
-  paths. Leftover removal reads release history from tags.
-- **Implement.** Give list-format, directory-format and unreadable releases
-  small real fixtures. Compare and inventory on directories. Use a minimal
-  real tagged repository for leftovers, where tag history changes the result.
-- **Acceptance.** An edited, missing or colliding path is a mismatch. A file
-  the new release drops is removed when unedited and refuses when edited. A
-  list-era installation updates to a directory release. The self-installation
-  check reports a record disagreement. Apply the [timing criteria](#family-timing).
+Maintainers get fast, discriminating feedback when an installation comparison
+or an update between different release payloads would miss a client edit,
+overwrite an unrelated file, strand a delivered file, or misread a historical
+release. Prove the same decisions on small real releases rather than repeatedly
+building and installing the complete current payload.
+
+#### Scope
+
+- Replace the expensive variations in `compare-payload.sh` (26.5 s),
+  `update-adds-new-payload-skill.sh`, `update-list-to-directory-release.sh`
+  and `update-removes-dropped-files.sh` (42.3 s together),
+  `payload-declaration-links.sh` (7.6 s), and the three
+  `self-installation-*.sh` files (36.0 s), from the
+  [reference CI run](#family-timing). Keep all their distinct observations.
+- Inventory and comparison use explicit small release directories, including
+  inline and grouped historical lists, the marked shipped directory, and
+  unreadable declarations. Read declarations as data. Directory membership,
+  not a stale manifest, determines delivery; reject invalid shipped entries.
+  Keep the real current-tree link/dependency check, but use small trees for
+  its negative examples. Expectations come from fixture facts, not the
+  inventory function being tested.
+- Grow checked production operations at the existing payload reader,
+  comparison and leftover owners, preserving their shell entry points and
+  diagnostics. Compare the candidate's delivered paths against the historical
+  release's delivery and bytes; an absent historical delivery does not give
+  permission to overwrite a local file. The existing high-level update
+  command keeps its responsibility for refusal before writes, replacement, and
+  certification. Use real local Git only where tag history or local tag
+  materialization determines the answer. Keep a small real public update
+  crossing the list-to-directory boundary and a small read-only self-check.
+- Leftover evidence comes from releases up to and including the incoming
+  release: a path once delivered but absent now can be removed if its bytes
+  match any delivering release's blob. Unreadable old declarations contribute
+  no delivery evidence; source-only and unrelated files are not leftovers.
+  Ordinary update refuses edited leftovers before either root changes;
+  explicit force removes known leftovers even when edited. Preserve
+  directories containing client files, prune emptied ones, and preserve
+  configuration and unrelated guidance.
+- The self-installation checker verifies both native roots' records against
+  their common local immutable tag, with no fetch or target writes, ignoring
+  source-only development. Keep the actual repository self-check as a CI job.
+- Reuse the small real release/checked-operation direction of the
+  [installer](#verify-installation-at-the-payload-boundary) and
+  [update-decision](#verify-update-decisions-against-recorded-baselines)
+  stories. No change to release selection, host hooks, update-window policy or
+  the sibling's complete-payload E2E; no new live-host acceptance. Apply
+  [ADR 0003](../../docs/adrs/0003-tagged-release-versioning-accepted.md),
+  [ADR 0004](../../docs/adrs/0004-client-installation-and-update-accepted.md)
+  and the [family timing criteria](#family-timing). Long local macOS runs
+  require an awake machine on AC power.
+
+#### Key examples
+
+- A list-era release contains but never declares a future managed file →
+  compare against the candidate → an absent installed file passes, a client
+  file at that path refuses even when its bytes match the historical source.
+  An edited or missing delivered file refuses, naming root and path.
+- An inline list and a composed list declare the same two files → inventory
+  → both return those paths. Missing or incomplete declarations refuse;
+  a marked directory delivers its nested files without a list. Invalid
+  entries and missing relative dependencies fail the corresponding checks.
+- An installation includes unchanged dropped files from both a list-era tag
+  and an older directory tag → ordinary update to the new directory release →
+  both roots gain the new files, lose leftovers and empty directories, retain
+  client files and configuration, and record the new version. A file that
+  no release delivered survives.
+- A dropped file in either root has client edits → ordinary update → refusal
+  naming the edited paths, both roots unchanged; explicit force → removal and
+  successful replacement. An invalid incoming shipped directory also refuses.
+- A local release tag matches both roots → self-installation check → passes
+  even with source-only changes. Disagreeing records, absent or malformed
+  records, absent tag, or mismatched delivered bytes → named failure, no
+  target writes. A wrong checked-operation argument or result shape fails
+  the static check.
 
 <a id="verify-release-selection-and-one-complete-update"></a>
 
