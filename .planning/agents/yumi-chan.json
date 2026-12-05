@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yumi-chan",
+  "email": "yumi-chan@example.org",
+  "identity": "SEED-464#verify-installation-at-the-payload-boundary",
+  "mode": "story-branch",
+  "branch": "codex/verify-installation-and-update-rules-on-small-re",
+  "host": "codex",
+  "model": "gpt-6.2-astra"
+}
