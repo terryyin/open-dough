@@ -78,12 +78,26 @@ load about 4. Scratch files were removed.
 | New Node cases in the installation directory run through the runner and fail on a failing assertion. | A scratch `Distribution/tests/installation/zz-scratch-route.test.mjs` asserting `1 === 2` run by `env -u NO_COLOR -u FORCE_COLOR bash scripts/test.sh <file>` exited 1 with `ERR_ASSERTION`; `Distribution/tests/node-test-files` globs `Distribution/tests/*/*.test.mjs`. |
 | The classifications live only in the hook modules. | Preflight, status and apply all pass through `planAll`, which calls `isSafePath`, `readJsonFile` and `mergeDocument` for each host and refuses on the first error before `apply` writes. The shell wrappers forward mode, target and source unchanged. |
 
+## Execution context
+
+- Story Branch Mode; established owned checkout
+  `/Users/terryyin/git/open-dough/.worktrees/verify-host-hook-registration-at-its-owner`,
+  branch `codex/verify-host-hook-registration-at-its-owner`, remote `origin`,
+  integration target `main`. Publisher `dashboard-territory.local-open-dough`,
+  agent Maria-chan. Starting revision `2986227cba25d772d820d944c289662ee4df8ae9`.
+- Accepted start `e1f33da0369689e0e0d337602f5dbf28d375e986` (origin/main and
+  execution branch); locked `npm ci` and authored lint passed here.
+- GitHub Actions `ci.yml` (CI, 351271804), observing the execution branch.
+  Codex coordinator `maria-chan-988`, cell `g114:7`, session `47417`,
+  mailbox `/tmp/dough-ci-501/watch-vjZDLI`, PID 22129; claim CI unobserved.
+- Replanning: no expansion beyond existing planning authority.
+
 ## Ordered slices
 
 ### 1. Check the hook owner's contract statically
 
 Type: Structure
-Status: planned
+Status: done
 
 Export preflight of destinations, preflight, status and apply from
 `open-dough-register-hooks.mjs` with checked inputs and named outcomes, guard
@@ -103,6 +117,20 @@ npm run --silent lint -- --authored && bash scripts/test.sh \
 ```
 
 Then run the scoped typecheck.
+
+**Accepted slice 1 proof.** The four exported operations use checked roots and a
+named refusal or successful outcome; apply reports each host. Local plan and
+value modules keep ownership in the installer. `Distribution/tsconfig.json`
+checks all hook modules and the upcoming `register-host-hooks.test.mjs`;
+`npm run typecheck:distribution` runs in the CI lint job. No supplier's
+check had landed at the pinned freshness revision `5709c60a3`. Three named
+shell journeys and the scoped check passed before and after independent
+refactoring (unified refusal contract). The scratch invalid targetRoot and
+unknown apply outcome each produced TS2322, then restored proof passed.
+Import was silent; aliased script invocation and exact usage/exit passed.
+CI lint-job and shipped-script-import checks passed. Evidence in checkout Git
+path `open-dough/evidence`: `slice-1-return.md`, `slice-1-*.log.run.json`,
+`refactor1-proof.log.run.json`. No host was launched.
 
 ### 2. Register and repair managed entries beside client handlers
 

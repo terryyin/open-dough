@@ -3,14 +3,83 @@
 // Identifies managed entries by native event and exact command from the
 // authoritative fragments. Preserves unrelated handlers and matcher siblings;
 // refuses named conflicts without writing when a safe merge is unavailable.
-import { writeFileSync, existsSync, lstatSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { mergeDocument } from "./open-dough-register-hooks-merge.mjs";
+import { writeFileSync, mkdirSync, realpathSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  HOSTS,
-  loadHostFragment,
-  readJsonFile,
-} from "./open-dough-register-hooks-fragments.mjs";
+  planAll,
+  preflightDestinations,
+} from "./open-dough-register-hooks-plan.mjs";
+import { refusal } from "./open-dough-register-hook-values.mjs";
+
+export { preflightDestinations };
+
+/**
+ * @typedef {import("./open-dough-register-hooks-plan.mjs").Roots} Roots
+ * @typedef {import("./open-dough-register-hook-values.mjs").Refusal} Refusal
+ * @typedef {{outcome: "complete" | "repair"} | Refusal} RegistrationStatus
+ * @typedef {{host: import("./open-dough-register-hooks-fragments.mjs").Host["id"], relativePath: string, outcome: "written" | "skipped"}} HostOutcome
+ * @typedef {{outcome: "complete", hosts: HostOutcome[]} | (Refusal & {hosts: HostOutcome[]})} RegistrationResult
+ */
+
+// Complete = every host already matches; repair = missing entries are mergeable.
+// All hosts must be mergeable before any registration can write.
+/** @param {Roots} roots @returns {RegistrationStatus} */
+export function status(roots) {
+  const result = planAll(roots);
+  if ("outcome" in result) return result;
+  return {
+    outcome: result.plans.some((plan) => plan.action === "write")
+      ? "repair"
+      : "complete",
+  };
+}
+
+/** @param {Roots} roots @returns {RegistrationStatus} */
+export function preflight(roots) {
+  return status(roots);
+}
+
+/** @param {Roots} roots @returns {RegistrationResult} */
+export function apply(roots) {
+  /** @type {HostOutcome[]} */
+  const hosts = [];
+  const result = planAll(roots);
+  if ("outcome" in result) return { ...result, hosts };
+  for (const plan of result.plans) {
+    const { id: host, relativePath } = plan.host;
+    if (plan.action === "skip") {
+      hosts.push({ host, relativePath, outcome: "skipped" });
+      continue;
+    }
+    try {
+      mkdirSync(dirname(plan.absolutePath), { recursive: true });
+      writeFileSync(plan.absolutePath, plan.nextText, "utf8");
+    } catch (error) {
+      return {
+        ...refusal(
+          "hooks-registration-failed",
+          `hooks-registration-failed: could not write ${relativePath}: ${error instanceof Error ? error.message : String(error)}`,
+        ),
+        hosts,
+      };
+    }
+    hosts.push({ host, relativePath, outcome: "written" });
+  }
+  return { outcome: "complete", hosts };
+}
+
+/** @param {string} moduleUrl @param {string | undefined} argvPath */
+function isDirectCliEntry(moduleUrl, argvPath) {
+  if (!argvPath) return false;
+  if (moduleUrl === pathToFileURL(argvPath).href) return true;
+  // The invoking path may use a platform alias (e.g. macOS /tmp).
+  try {
+    return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(argvPath);
+  } catch {
+    return false;
+  }
+}
 
 function usage() {
   console.error(
@@ -19,160 +88,22 @@ function usage() {
   process.exit(1);
 }
 
-function lstatIfPresent(path) {
-  try {
-    return lstatSync(path);
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return null;
-    }
-    throw error;
-  }
-}
-
-function isSafePath(targetRoot, relativePath) {
-  const parts = relativePath.split("/");
-  let current = targetRoot;
-  for (let index = 0; index < parts.length; index += 1) {
-    current = join(current, parts[index]);
-    const stat = lstatIfPresent(current);
-    if (stat === null) {
-      continue;
-    }
-    if (stat.isSymbolicLink()) {
-      return {
-        ok: false,
-        message: `unsafe-hooks-destination: ${relativePath} uses a symlink at ${current}.`,
-      };
-    }
-    const isLast = index === parts.length - 1;
-    if (isLast) {
-      if (!stat.isFile()) {
-        return {
-          ok: false,
-          message: `unsafe-hooks-destination: expected a regular file at ${current}.`,
-        };
-      }
-    } else if (!stat.isDirectory()) {
-      return {
-        ok: false,
-        message: `unsafe-hooks-destination: expected a directory at ${current}.`,
-      };
-    }
-  }
-  return { ok: true };
-}
-
-function planHost(targetRoot, sourceDir, host) {
-  const absolutePath = join(targetRoot, host.relativePath);
-  const safety = isSafePath(targetRoot, host.relativePath);
-  if (!safety.ok) {
-    return { host, error: safety.message, code: "unsafe-hooks-destination" };
-  }
-  const fragment = loadHostFragment(sourceDir, host);
-  let existingDoc = null;
-  if (existsSync(absolutePath)) {
-    existingDoc = readJsonFile(absolutePath);
-  }
-  const merged = mergeDocument(
-    existingDoc,
-    fragment,
-    host.id,
-    host.relativePath,
-    host.retiredEntries,
-  );
-  if (merged.error) {
-    return { host, error: merged.error, code: merged.code };
-  }
-  const nextDoc = merged.nextDoc;
-  const nextText = `${JSON.stringify(nextDoc, null, 2)}\n`;
-  if (!merged.changed) {
-    return { host, absolutePath, action: "skip", nextDoc };
-  }
-  return {
-    host,
-    absolutePath,
-    action: "write",
-    nextDoc,
-    nextText,
-  };
-}
-
-function planAll(targetRoot, sourceDir) {
-  const plans = [];
-  for (const host of HOSTS) {
-    try {
-      const plan = planHost(targetRoot, sourceDir, host);
-      if (plan.error) {
-        return { error: plan.error, code: plan.code };
-      }
-      plans.push(plan);
-    } catch (error) {
-      return {
-        error: error.message,
-        code: error.code || "hooks-registration-error",
-      };
-    }
-  }
-  return { plans };
-}
-
-function requireSafeDestinations(targetRoot) {
-  for (const host of HOSTS) {
-    const safety = isSafePath(targetRoot, host.relativePath);
-    if (!safety.ok) {
-      console.error(safety.message);
-      process.exit(1);
-    }
-  }
-}
-
-function requirePlans(targetRoot, sourceDir) {
-  const result = planAll(targetRoot, sourceDir);
-  if (result.error) {
-    console.error(result.error);
-    process.exit(1);
-  }
-  return result.plans;
-}
-
-function preflight(targetRoot, sourceDir) {
-  requirePlans(targetRoot, sourceDir);
-}
-
-// complete = every host already matches; repair = missing entries are mergeable.
-// Conflicts exit non-zero like preflight so callers refuse without writes.
-function status(targetRoot, sourceDir) {
-  const plans = requirePlans(targetRoot, sourceDir);
-  const needsWrite = plans.some((plan) => plan.action === "write");
-  console.log(needsWrite ? "repair" : "complete");
-}
-
-function apply(targetRoot, sourceDir) {
-  const plans = requirePlans(targetRoot, sourceDir);
-  const written = [];
-  for (const plan of plans) {
-    if (plan.action === "skip") {
-      continue;
-    }
-    try {
-      mkdirSync(dirname(plan.absolutePath), { recursive: true });
-      writeFileSync(plan.absolutePath, plan.nextText, "utf8");
-    } catch (error) {
-      console.error(
-        `hooks-registration-failed: could not write ${plan.host.relativePath}: ${error.message}`,
-      );
-      if (written.length > 0) {
-        console.error(
-          "Installed files may be incomplete. Hook registration did not finish.",
-        );
-      }
-      process.exit(1);
-    }
-    written.push(plan.host.relativePath);
+/** @param {RegistrationResult} result */
+function reportApply(result) {
+  const written = result.hosts.filter((host) => host.outcome === "written");
+  for (const host of written) {
     console.log(
-      `hooks: registered Open Dough entries in ${plan.host.relativePath}.`,
+      `hooks: registered Open Dough entries in ${host.relativePath}.`,
     );
+  }
+  if (result.outcome === "refused") {
+    console.error(result.message);
+    if (written.length > 0) {
+      console.error(
+        "Installed files may be incomplete. Hook registration did not finish.",
+      );
+    }
+    process.exit(1);
   }
   if (written.length === 0) {
     console.log(
@@ -181,30 +112,41 @@ function apply(targetRoot, sourceDir) {
   }
 }
 
-const command = process.argv[2];
-const targetArg = process.argv[3];
-const sourceArg = process.argv[4];
-if (!command || !targetArg || !sourceArg) {
-  usage();
-}
-if (
-  command !== "preflight-destinations" &&
-  command !== "preflight" &&
-  command !== "apply" &&
-  command !== "status"
-) {
-  usage();
+function main() {
+  const command = process.argv[2];
+  const targetArg = process.argv[3];
+  const sourceArg = process.argv[4];
+  if (!command || !targetArg || !sourceArg) {
+    usage();
+  }
+  if (
+    command !== "preflight-destinations" &&
+    command !== "preflight" &&
+    command !== "apply" &&
+    command !== "status"
+  ) {
+    usage();
+  }
+
+  const roots = {
+    targetRoot: resolve(targetArg),
+    sourceRoot: resolve(sourceArg),
+  };
+  if (command === "apply") {
+    reportApply(apply(roots));
+    return;
+  }
+  const result =
+    command === "preflight-destinations"
+      ? preflightDestinations(roots)
+      : command === "preflight"
+        ? preflight(roots)
+        : status(roots);
+  if (result.outcome === "refused") {
+    console.error(result.message);
+    process.exit(1);
+  }
+  if (command === "status") console.log(result.outcome);
 }
 
-const targetRoot = resolve(targetArg);
-const sourceDir = resolve(sourceArg);
-
-if (command === "preflight-destinations") {
-  requireSafeDestinations(targetRoot);
-} else if (command === "preflight") {
-  preflight(targetRoot, sourceDir);
-} else if (command === "status") {
-  status(targetRoot, sourceDir);
-} else {
-  apply(targetRoot, sourceDir);
-}
+if (isDirectCliEntry(import.meta.url, process.argv[1])) main();

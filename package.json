@@ -11,6 +11,7 @@
     "dev:dashboard": "vite --config dashboard/vite.config.mts",
     "watch:dashboard": "node scripts/watch-dashboard.mjs",
     "typecheck:dashboard": "tsc --build dashboard/tsconfig.json",
+    "typecheck:distribution": "tsc -p Distribution/tsconfig.json",
     "build:dashboard": "vite build --config dashboard/vite.config.mts",
     "preview:dashboard": "vite preview --config dashboard/vite.config.mts",
     "setup-notifier:dashboard": "node dashboard/server/notifierSetup.ts",
