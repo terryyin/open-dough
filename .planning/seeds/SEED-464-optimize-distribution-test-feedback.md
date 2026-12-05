@@ -55,6 +55,10 @@ Use [main run 47464691067, attempt 1](https://github.com/terryyin/open-dough/act
 at `0be138bf4` as the starting point. The three test-times artifacts measure elapsed
 seconds per scheduled file. Parallel files overlap. CI retained case outcomes
 but no individual case durations. The figures below are file sums from that run.
+That run is a sizing reference only. With no change to their files, a family's CI
+sums vary widely between main runs: the publication family summed between 153.9 and
+266.6 s. Judge each story's CI gain against the median of several recent main runs
+for its family, taken when the story is judged, not against this single run.
 
 For each story, time the original family and its replacement under the same runner,
 workers and load. Use Node's per-case report for unit cases and count shell scenarios
