@@ -146,7 +146,7 @@ the shell `managed_payload_unchanged` (for `compare-payload`) and the Node
 ### 3. Replace any installation under force and keep client files
 
 Type: Behavior
-Status: planned
+Status: done
 
 Under force, the decision returns a forced replacement for an edited,
 incomplete, equal or newer installation and for one with no records when a
@@ -158,6 +158,15 @@ sidecar and `.planning/open-dough.json` keep their bytes. Refuse a newer
 installation under force in a scratch edit and observe that case fail. Then
 retire `update-force-restores-latest.sh` and
 `install-preserves-open-dough-json.sh`.
+
+Delivered: `decideFromRecords` with `force` returns `forced` before reading
+records; the CLI's `records --force` prints it and `apply_release`'s force
+branch proceeds only on it. `update-force-decision.test.mjs` composes the
+decision with `installPayload` for edited, incomplete, equal, newer and
+recordless installations; refusing a newer installation under force failed
+only the newer case. Both shell files shrank instead of going: their
+remaining checks are public-command and configuration observations that no
+other check makes (see G2).
 
 ### 4. Keep the Git-dependent refusals on a small tagged source
 
@@ -227,6 +236,11 @@ takes a few minutes: per AGENTS.md run it on AC power under
 Reported: slice 1 — "If `VERSION` exists but can't be read, the old shell `read_record` let bash print its own \"Permission denied\" line on stderr before \"Malformed installed record: <path>\". The new `readOneLine` returns `malformed` without that line."
 Story clause: "refused with the existing message"
 Disposition: proved by slice 2: "an unreadable VERSION keeps the host reader's diagnostic" in `Distribution/tests/installation/update-record-decision.test.mjs` asserts the host reader's `<path>: Permission denied` line before the unchanged refusal; only bash's `<script>: line N:` location prefix, which moved with every edit, became `cat:`
+
+### G2. Two shell files survive with public-command checks (first reported in slice 3)
+Reported: slice 3 — "I did not delete the two shell files as the plan asks; I shrank them. The remaining `update-force-restores-latest.sh` checks the recorded Source line against an origin decoy, the explicit-force outcome and trace lines, an empty owned temp directory after force and a record-write failure passing through `apply --force`; `install-preserves-open-dough-json.sh` checks that the payload never lists `open-dough.json` and that a first install and an ordinary update keep a configuration's bytes or absence. No Node case shows force creating no configuration where none existed."
+Story clause: "deliberate fault shows the surviving case catches the regression"
+Disposition: receiving slice 4
 
 ## Concern evidence
 

@@ -5,11 +5,13 @@ import { isRegularFile, readRecordText } from "./open-dough-installation.mjs";
 import { matchPayload } from "./open-dough-payload-bytes.mjs";
 
 /** @typedef {import("./open-dough-installation.mjs").NativeRoot} NativeRoot */
-/** @typedef {{roots: readonly NativeRoot[], source: string, latest: string, previous: string}} RecordRequest */
+/** @typedef {{roots: readonly NativeRoot[], source: string, latest: string, previous: string, force?: boolean}} RecordRequest */
 /** @typedef {{native: NativeRoot, installed: string}} RecordedRoot */
 /** @typedef {{outcome: "refused", message: string, status: 1}} UpdateRefusal */
 /** @typedef {{outcome: "baselines-needed", roots: RecordedRoot[], baselines: string[]}} BaselinesNeeded */
-/** @typedef {UpdateRefusal | BaselinesNeeded} RecordDecision */
+/** Explicit force replaces every root without reading its records or baselines.
+ * @typedef {{outcome: "forced"}} ForcedReplacement */
+/** @typedef {UpdateRefusal | BaselinesNeeded | ForcedReplacement} RecordDecision */
 /** A managed path the baseline delivered (bytes must match) or one it did not (must be absent).
  * @typedef {{path: string, delivered: boolean}} BaselineEntry */
 /** @typedef {{skills: string, entries: readonly BaselineEntry[]}} Baseline */
@@ -103,10 +105,12 @@ function readRecordedRoot(native, { source, latest, previous }) {
   return { native, installed };
 }
 
-/** Read every present root's records before any baseline is fetched.
+/** Read every present root's records before any baseline is fetched, unless
+ * explicit force skips the records, the window and the baselines.
  * @param {RecordRequest} request @returns {RecordDecision}
  */
 export function decideFromRecords(request) {
+  if (request.force) return { outcome: "forced" };
   /** @type {RecordedRoot[]} */
   const roots = [];
   for (const native of request.roots) {

@@ -68,14 +68,17 @@ function reportedRefusal(decision) {
 
 const [phase, ...args] = process.argv.slice(2);
 if (phase === "records") {
-  const [source, latest, previous, ...destinations] = args;
+  const force = args[0] === "--force";
+  const [source, latest, previous, ...destinations] = args.slice(force ? 1 : 0);
   const decision = decideFromRecords({
     roots: nativeRoots(destinations),
     source,
     latest,
     previous,
+    force,
   });
-  if (!reportedRefusal(decision)) {
+  if (decision.outcome === "forced") console.log(decision.outcome);
+  else if (!reportedRefusal(decision)) {
     // The last field preserves tabs inside the destination path.
     for (const { native, installed } of decision.roots)
       console.log(`${native.platform}\t${installed}\t${native.destination}`);

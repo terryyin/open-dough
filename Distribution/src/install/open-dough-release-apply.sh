@@ -167,6 +167,12 @@ EOF
 
   # Explicit force deliberately replaces every safe managed root.
   if [[ "${force}" -eq 1 ]]; then
+    if ! decision=$(run_update_decision "${target}" records --force "${url}" "${version}" "${previous}") \
+      || [[ "${decision}" != forced ]]; then
+      report_unverifiable_installation "${dest}"
+      clear_apply_work_root
+      return 1
+    fi
     trace_line "apply-force ${dest}"
     find_release_leftovers_for_force "${target}" "${url}" "${_open_dough_apply_work_root}" "${work}" "${version}"
     if ! run_installer "${work}" "${target}" "${platform}" 1 "${url}"; then
