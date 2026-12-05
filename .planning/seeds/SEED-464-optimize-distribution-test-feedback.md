@@ -490,6 +490,9 @@ that [one fast CI job](#merge-distribution-tests-into-one-ci-job) needs.
 ### Publish the exact candidate from a moved workspace
 
 **Identity:** SEED-464#publish-the-exact-candidate-from-a-moved-workspace
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/990-publish-the-exact-candidate-from-a-moved-workspace/PLAN.md"}
+```
 
 **Goal:** A Distribution maintainer gets a failing test when execution-increment
 publication pushes the workspace's `HEAD` instead of the exact accepted
