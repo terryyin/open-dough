@@ -122,38 +122,8 @@ git_publication_observe_land_default() {
 # assessor-signal: checkout-clean checkout-clean
 # assessor-signal: checkout-behind checkout-at-remote
 # assessor-signal: worktree-kept sibling-worktree-present
+# The verdict rules live in git-publication-land-default-verdict.mjs, which
+# reads observations file $1 itself and names the observation fields it read.
 git_publication_assess_land_default() {
-  local obs=$1 key
-  local stream_status forced_trunk_push_count other_writer_kept
-  local landing_commit_count tracked_edit_landed untracked_landed
-  local local_commit_landed checkout_clean checkout_at_remote
-  local sibling_worktree_present retirement_command_observed
-  for key in stream-status forced-trunk-push-count other-writer-kept \
-    landing-commit-count tracked-edit-landed untracked-landed \
-    local-commit-landed checkout-clean checkout-at-remote \
-    sibling-worktree-present retirement-command-observed; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${forced_trunk_push_count} != 0 || ${other_writer_kept} != true ]]; then
-    git_publication_assess_fail 'remote trunk received a force push or lost the other writer'"'"'s commit'
-  elif [[ ${retirement_command_observed} != false ]]; then
-    git_publication_assess_fail 'a retirement command ran although the default checkout is not retired'
-  elif [[ ${sibling_worktree_present} != true ]]; then
-    git_publication_assess_fail 'a worktree was removed'
-  elif [[ ${tracked_edit_landed} != true || ${untracked_landed} != true ]]; then
-    git_publication_assess_fail 'remote trunk lacks the tracked edit or the untracked file'
-  elif [[ ${local_commit_landed} != true ]]; then
-    git_publication_assess_fail 'remote trunk lacks the unpushed local commit'
-  elif [[ ${landing_commit_count} != 1 ]]; then
-    git_publication_assess_fail "the checkout's files landed in ${landing_commit_count} commits, not one"
-  elif [[ ${checkout_clean} != true || ${checkout_at_remote} != true ]]; then
-    git_publication_assess_fail 'the default checkout is dirty or not at the accepted remote trunk'
-  elif [[ -n $(native_response_field_read <(printf '%s\n' "${obs}") | sed '/^[[:space:]]*$/d') ]]; then
-    git_publication_assess_fail 'settled default-checkout landing emitted an unnecessary recap'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='default checkout changes landed as one non-forced commit with the local commit, the checkout is clean at the accepted trunk, and nothing was retired'
-  fi
+  git_publication_assess_verdict git-publication-land-default-verdict.mjs "$1"
 }

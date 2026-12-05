@@ -2,7 +2,10 @@
 import { DoneRecordBuilder } from "./doneRecordTestData.mjs";
 import { FileFollowUpBuilder } from "./followUpFileTestData.mjs";
 import { FollowUpBuilder } from "./followUpTestData.mjs";
-import { copyFacts } from "./factBuilder.mjs";
+import {
+  factBuilderProperties,
+  freshBuilderProperties,
+} from "./makeMeAccess.mjs";
 import { StoryPreparationBuilder } from "./storyPreparationTestData.mjs";
 import { IntentSettingsBuilder } from "./intentLocationTestData.mjs";
 import { optionsDefinitionMakeMeProperties } from "./optionsDefinitionTestData.mjs";
@@ -30,6 +33,7 @@ import { publishedReadingMakeMeProperties } from "./publishedReadingMakeMe.mjs";
 import { sessionRecordMakeMeProperties } from "./sessionRecordTestData.mjs";
 import { reporterRunMakeMeProperties } from "./reporterRunMakeMe.mjs";
 import { nativeComparisonMakeMeProperties } from "./nativeComparisonMakeMe.mjs";
+import { publicationEvidenceMakeMeProperties } from "./publicationEvidenceMakeMe.mjs";
 import { WorkspaceBuilder } from "./workspaceTestData.mjs";
 import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 
@@ -84,9 +88,24 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {StoryResultTreeBuilder} aStoryResultTree
  */
 
-/** @type {CoreMakeMe & import("./nativeComparisonMakeMe.mjs").NativeComparisonMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */
+/**
+ * @typedef {CoreMakeMe & import("./nativeComparisonMakeMe.mjs").NativeComparisonMakeMe
+ *   & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe
+ *   & TerminalThemeSettingMakeMe
+ *   & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe
+ *   & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe
+ *   & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe
+ *   & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe
+ *   & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe
+ *   & import("./sessionRecordTestData.mjs").SessionRecordMakeMe
+ *   & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe
+ *   & import("./publicationEvidenceMakeMe.mjs").PublicationEvidenceMakeMe} MakeMe
+ */
+
+/** @type {MakeMe} */
 export const makeMe = Object.defineProperties(
-  /** @type {CoreMakeMe & import("./nativeComparisonMakeMe.mjs").NativeComparisonMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */ ({}),
+  /** @type {MakeMe} */ ({}),
+  // Each access supplies a fresh builder, so every case owns its state.
   {
     theWorkspace: {
       enumerable: true,
@@ -105,121 +124,31 @@ export const makeMe = Object.defineProperties(
         return new NativeEvidenceRecordBuilder();
       },
     },
-    aRepository: {
-      enumerable: true,
-      get() {
-        return new RepositoryBuilder();
-      },
-    },
-    aCheckoutWork: {
-      enumerable: true,
-      get() {
-        return new CheckoutWorkBuilder();
-      },
-    },
-    aFreshPreparation: {
-      enumerable: true,
-      get() {
-        return new FreshPreparationBuilder();
-      },
-    },
-    aConfiguredProject: {
-      enumerable: true,
-      get() {
-        return new ConfiguredProjectBuilder();
-      },
-    },
-    aPublishedRevision: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aStoryPreparation: {
-      enumerable: true,
-      get() {
-        return new StoryPreparationBuilder();
-      },
-    },
+    ...freshBuilderProperties({
+      aRepository: RepositoryBuilder,
+      aCheckoutWork: CheckoutWorkBuilder,
+      aFreshPreparation: FreshPreparationBuilder,
+      aConfiguredProject: ConfiguredProjectBuilder,
+      aStoryPreparation: StoryPreparationBuilder,
+      aDoneRecord: DoneRecordBuilder,
+      aFileFollowUp: FileFollowUpBuilder,
+      aFollowUp: FollowUpBuilder,
+      intentSettings: IntentSettingsBuilder,
+      aTestOptimizationCandidatesRecord:
+        TestOptimizationCandidatesRecordBuilder,
+      aPublishedIntegration: PublishedIntegrationBuilder,
+      aPlanSlice: PlanSliceBuilder,
+      aSlicePlan: SlicePlanBuilder,
+    }),
+    ...factBuilderProperties([
+      "aPublishedRevision",
+      "aReviewedStory",
+      "aReviewedFile",
+      "anIncrementPublication",
+      "aRetainedComparison",
+      "aPublishedComparison",
+    ]),
     ...Object.getOwnPropertyDescriptors(releaseMakeMe),
-    aDoneRecord: {
-      enumerable: true,
-      get() {
-        return new DoneRecordBuilder();
-      },
-    },
-    aFileFollowUp: {
-      enumerable: true,
-      get() {
-        return new FileFollowUpBuilder();
-      },
-    },
-    aFollowUp: {
-      enumerable: true,
-      get() {
-        return new FollowUpBuilder();
-      },
-    },
-    intentSettings: {
-      enumerable: true,
-      get() {
-        return new IntentSettingsBuilder();
-      },
-    },
-    aTestOptimizationCandidatesRecord: {
-      enumerable: true,
-      get() {
-        return new TestOptimizationCandidatesRecordBuilder();
-      },
-    },
-    aReviewedStory: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aReviewedFile: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    anIncrementPublication: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aPublishedIntegration: {
-      enumerable: true,
-      get() {
-        return new PublishedIntegrationBuilder();
-      },
-    },
-    aRetainedComparison: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aPublishedComparison: {
-      enumerable: true,
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aPlanSlice: {
-      enumerable: true,
-      get() {
-        return new PlanSliceBuilder();
-      },
-    },
-    aSlicePlan: {
-      enumerable: true,
-      get() {
-        return new SlicePlanBuilder();
-      },
-    },
     ...optionsDefinitionMakeMeProperties(),
     ...projectCiSettingsMakeMeProperties(),
     ...terminalThemeSettingMakeMeProperties(),
@@ -235,5 +164,6 @@ export const makeMe = Object.defineProperties(
     ...sessionRecordMakeMeProperties(),
     ...reporterRunMakeMeProperties(),
     ...nativeComparisonMakeMeProperties(),
+    ...publicationEvidenceMakeMeProperties(),
   },
 );

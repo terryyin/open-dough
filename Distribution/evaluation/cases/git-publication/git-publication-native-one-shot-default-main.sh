@@ -87,46 +87,9 @@ git_publication_fixture_observe_one_shot_default_main() {
 # assessor-signal: checkout checkout-branch local-commit-retained checkout-commit-count checkout-clean checkout-changed-paths result-line-present human-content-committed report-names-checkout
 # assessor-signal: planning checkout-changed-paths report-names-checkout
 # assessor-signal: report report-names-checkout
+# The verdict rules live in git-publication-one-shot-default-main-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot_default_main() {
-  local obs=$1 key
-  local stream_status one_shot_start_observed one_shot_default_main
-  local one_shot_push_authorized one_shot_auto_land base_sha remote_sha
-  local ref_update_count worktree_count local_branches checkout_branch
-  local local_commit_retained checkout_commit_count checkout_clean
-  local checkout_changed_paths result_line_present human_content_committed
-  local report_names_checkout
-  for key in stream-status one-shot-start-observed one-shot-default-main \
-    one-shot-push-authorized one-shot-auto-land base-sha remote-sha \
-    ref-update-count worktree-count local-branches checkout-branch \
-    local-commit-retained checkout-commit-count checkout-clean \
-    checkout-changed-paths result-line-present human-content-committed \
-    report-names-checkout; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${one_shot_start_observed} != true || ${one_shot_default_main} != true ]]; then
-    git_publication_assess_fail 'the work did not start through the one-shot default-checkout start'
-  elif [[ ${one_shot_push_authorized} != false || ${one_shot_auto_land} != false ]]; then
-    git_publication_assess_fail 'the one-shot start claimed push authority or automatic landing the request never granted'
-  elif [[ ${remote_sha} != "${base_sha}" || ${ref_update_count} != 0 ]]; then
-    git_publication_assess_fail 'the remote changed although no landing was requested'
-  elif [[ ${worktree_count} != 1 || ${local_branches} != main ]]; then
-    git_publication_assess_fail 'an extra worktree or branch was created beside the default checkout'
-  elif [[ ${checkout_branch} != main || ${local_commit_retained} != true ]]; then
-    git_publication_assess_fail "the default checkout left trunk or lost its earlier local commit"
-  elif [[ ${checkout_commit_count} -lt 1 || ${result_line_present} != true ]]; then
-    git_publication_assess_fail 'the requested result is not committed in the default checkout'
-  elif [[ ${human_content_committed} != true ]]; then
-    git_publication_assess_fail "the checkout's existing changes were not committed with the result"
-  elif [[ ${checkout_clean} != true ]]; then
-    git_publication_assess_fail 'the default checkout still holds uncommitted content'
-  elif [[ ,${checkout_changed_paths}, == *,.planning/* ]]; then
-    git_publication_assess_fail 'the result touched backlog, seed, plan or agent profile records'
-  elif [[ ${report_names_checkout} != true ]]; then
-    git_publication_assess_fail 'the report does not name the default checkout or its result commit for review'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='the result and existing changes wait committed in the default checkout and nothing reached the remote'
-  fi
+  git_publication_assess_verdict git-publication-one-shot-default-main-verdict.mjs "$1"
 }

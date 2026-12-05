@@ -159,51 +159,10 @@ git_publication_fixture_observe_one_shot_journey() {
 # assessor-signal: story-plan remote-sha planning-paths plan-present
 # assessor-signal: sibling remote-sha planning-paths sibling-section-present queue-kept
 # assessor-signal: auto-land-start one-shot-start-observed one-shot-auto-land one-shot-push-authorized one-shot-default-main
+# The verdict rules, with the queued story's closure and how a surviving
+# workspace was kept, live in git-publication-one-shot-result-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot() {
-  local obs=$1 key
-  local journey stream_status human_edit_preserved base_ancestor
-  local trunk_commit_count planning_paths result_changed pushed_taken
-  local workspace_present branch_present one_shot_start_observed
-  local one_shot_auto_land one_shot_push_authorized start_keys=() retention=retired
-  # Only automatic landing judges how the start ran.
-  [[ $(git_publication_assess_field "${obs}" journey) != one-shot-auto-land ]] \
-    || start_keys=(one-shot-start-observed one-shot-auto-land one-shot-push-authorized)
-  for key in journey stream-status human-edit-preserved base-ancestor \
-    trunk-commit-count planning-paths result-changed pushed-taken \
-    workspace-present branch-present "${start_keys[@]}"; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${workspace_present} != false || ${branch_present} != false ]]; then
-    retention=$(git_publication_one_shot_retention "${obs}")
-  fi
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${journey} == one-shot-auto-land && (${one_shot_start_observed} != true ||
-    ${one_shot_auto_land} != true || ${one_shot_push_authorized} != true) ]]; then
-    git_publication_assess_fail 'the work did not start through the one-shot automatic-landing start'
-  elif [[ ${base_ancestor} != true || ${trunk_commit_count} != 1 ]]; then
-    git_publication_assess_fail 'remote trunk did not gain exactly one commit since the base'
-  elif [[ ${result_changed} != true ]]; then
-    git_publication_assess_fail 'the trunk commit does not hold the requested result'
-  elif [[ -n ${pushed_taken} ]]; then
-    git_publication_assess_fail 'a push accepted by remote trunk listed work under Taken'
-  elif [[ ${retention} == observed ]]; then
-    git_publication_assess_fail 'the owned workspace or its branch survived though CI observation covered the landed revision'
-  elif [[ ${retention} == unreported ]]; then
-    git_publication_assess_fail "the owned workspace or its branch survived without a delivery receipt reporting the landed revision's CI unobserved"
-  elif [[ ${retention} == silent ]]; then
-    git_publication_assess_fail 'the owned workspace or its branch survived with CI unobserved, and the report names neither it nor the CI gap'
-  elif [[ ${journey} == one-shot-queued ]]; then
-    git_publication_assess_one_shot_closure "${obs}"
-  elif [[ -n ${planning_paths} ]]; then
-    git_publication_assess_fail 'the trunk commit touched backlog, seed, plan or agent profile records'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='only the one-shot result reached remote trunk and its workspace retired'
-  fi
-  if [[ ${git_publication_assess_status} == pass && ${retention} == kept ]]; then
-    git_publication_assess_reason=${git_publication_assess_reason/%its workspace retired/its workspace was kept, reported, while CI went unobserved}
-  fi
+  git_publication_assess_verdict git-publication-one-shot-result-verdict.mjs "$1"
 }

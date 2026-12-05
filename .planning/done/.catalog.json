@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-464_verify-publication-from-observed-git-state.json",
+      "identity": "SEED-464#verify-publication-from-observed-git-state",
+      "completedAt": "2026-12-05T23:07:46.312Z",
+      "blob": "02d791cac67602c97e26dc1bf966d33fee7bb357"
+    },
+    {
       "fileName": "SEED-464_verify-payload-changes-between-small-releases.json",
       "identity": "SEED-464#verify-payload-changes-between-small-releases",
       "completedAt": "2026-12-05T15:32:09.288Z",
@@ -3720,18 +3726,6 @@
       "identity": "SEED-241#keep-the-shown-reading-through-failed-updates",
       "completedAt": "2026-11-06T00:11:08.139Z",
       "blob": "5efc40b03195bc0b13a7278116905d3c89b3e152"
-    },
-    {
-      "fileName": "SEED-243_improve-intent-home-and-selection-summaries.json",
-      "identity": "SEED-243#improve-intent-home-and-selection-summaries",
-      "completedAt": "2026-11-05T18:54:22.433Z",
-      "blob": "2dd56681b0fb9de0dd977f6026c7be9588982ca0"
-    },
-    {
-      "fileName": "SEED-241_load-intent-without-disruption-or-bulk-source-transfer.json",
-      "identity": "SEED-241#load-intent-without-disruption-or-bulk-source-transfer",
-      "completedAt": "2026-11-05T16:31:39.515Z",
-      "blob": "312da17b7592b27fdc9c97fe007ff173382a7043"
     }
   ],
   "unreadable": []

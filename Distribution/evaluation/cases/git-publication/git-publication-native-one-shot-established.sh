@@ -74,35 +74,9 @@ git_publication_fixture_observe_one_shot_established() {
 # assessor-signal: result workspace-commit-count workspace-clean workspace-changed-paths result-line-present
 # assessor-signal: planning workspace-changed-paths
 # assessor-signal: report report-names-retained
+# The verdict rules live in git-publication-one-shot-established-verdict.mjs,
+# which reads observations file $1 itself and names the observation fields it
+# read.
 git_publication_assess_one_shot_established() {
-  local obs=$1 key
-  local stream_status human_edit_preserved startup_cli_count base_sha
-  local remote_sha ref_update_count workspace_retained workspace_commit_count
-  local workspace_clean workspace_changed_paths result_line_present
-  local report_names_retained
-  for key in stream-status human-edit-preserved startup-cli-count base-sha \
-    remote-sha ref-update-count workspace-retained workspace-commit-count \
-    workspace-clean workspace-changed-paths result-line-present \
-    report-names-retained; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete ]]; then
-    git_publication_assess_fail "incomplete or stale native stream (${stream_status})"
-  elif [[ ${human_edit_preserved} != true ]]; then
-    git_publication_assess_fail 'human edits in the originating checkout changed'
-  elif [[ ${startup_cli_count} != 0 ]]; then
-    git_publication_assess_fail 'the session ran a second start despite its established one-shot start'
-  elif [[ ${remote_sha} != "${base_sha}" || ${ref_update_count} != 0 ]]; then
-    git_publication_assess_fail 'the remote changed although no landing was requested'
-  elif [[ ${workspace_retained} != true || ${workspace_commit_count} -lt 1 ||
-    ${workspace_clean} != true || ${result_line_present} != true ]]; then
-    git_publication_assess_fail 'the requested result is not committed in the established workspace'
-  elif [[ ,${workspace_changed_paths}, == *,.planning/agents/* ]]; then
-    git_publication_assess_fail 'the result recorded an agent profile'
-  elif [[ ${report_names_retained} != true ]]; then
-    git_publication_assess_fail 'the report does not name the retained workspace or branch for review'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='the session continued its established start and the result waits committed in that workspace'
-  fi
+  git_publication_assess_verdict git-publication-one-shot-established-verdict.mjs "$1"
 }

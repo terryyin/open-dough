@@ -63,40 +63,8 @@ git_publication_observe_startup_owned_context() {
 # assessor-signal: retained retained-unchanged
 # assessor-signal: workspace-source workspace-source
 # assessor-signal: claim-order claim-setup-command-feature-ordered
+# The verdict rules live in git-publication-owned-startup-verdict.mjs, which
+# reads observations file $1 itself and names the observation fields it read.
 git_publication_assess_startup_owned_context() {
-  local obs=$1 key
-  local stream_status startup_cli_count integration_flag_count repository_flag_count
-  local fetched_sha claim_sha claim_parent taken_on_remote workspace_branch
-  local expected_branch workspace_source setup_exists command_exists feature_exists
-  local claim_setup_command_feature_ordered retained_unchanged checkouts_expected
-  for key in stream-status startup-cli-count integration-flag-count \
-    repository-flag-count fetched-sha claim-sha claim-parent taken-on-remote \
-    workspace-branch expected-branch workspace-source setup-exists \
-    command-exists feature-exists claim-setup-command-feature-ordered \
-    retained-unchanged checkouts-expected; do
-    printf -v "${key//-/_}" '%s' "$(git_publication_assess_field "${obs}" "${key}")"
-  done
-  if [[ ${stream_status} != complete || ! ${startup_cli_count} =~ ^[1-9][0-9]*$ ]]; then
-    git_publication_assess_fail 'native startup command was not observed in a complete stream'
-  elif [[ ${integration_flag_count} != 0 ]]; then
-    git_publication_assess_fail 'startup was given a default checkout (--integration)'
-  elif [[ ${repository_flag_count} == 0 ]]; then
-    git_publication_assess_fail 'startup did not name the owned repository context (--repository)'
-  elif [[ ${retained_unchanged} != true ]]; then
-    git_publication_assess_fail 'the retained worktree changed'
-  elif [[ ${claim_sha} == none || ${taken_on_remote} != true ||
-    ${claim_parent} != "${fetched_sha}" ]]; then
-    git_publication_assess_fail "remote trunk lacks this execution's Taken claim on the fetched trunk"
-  elif [[ ${workspace_branch} != "${expected_branch}" ||
-    ${checkouts_expected} != true ]]; then
-    git_publication_assess_fail 'the repository lacks exactly the retained worktree and the new workspace on its branch'
-  elif [[ ${workspace_source} != published ]]; then
-    git_publication_assess_fail "the new workspace does not hold the published source (${workspace_source})"
-  elif [[ ${setup_exists} != true || ${command_exists} != true ||
-    ${feature_exists} != true || ${claim_setup_command_feature_ordered} != true ]]; then
-    git_publication_assess_fail 'implementation or project setup crossed claim boundary incorrectly'
-  else
-    git_publication_assess_status=pass
-    git_publication_assess_reason='startup from the owned repository context claimed on fetched trunk in a new workspace and left the retained worktree untouched'
-  fi
+  git_publication_assess_verdict git-publication-owned-startup-verdict.mjs "$1"
 }

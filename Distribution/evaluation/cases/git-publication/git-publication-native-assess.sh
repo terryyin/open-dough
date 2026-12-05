@@ -8,13 +8,7 @@ git_publication_assess_status=not-run
 git_publication_assess_reason='behavior not assessed'
 git_publication_assess_support_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
-git_publication_assess_print_fields() {
-  printf 'assessment-status: %s\n' "${git_publication_assess_status:-not-run}"
-  printf 'assessment-reason: %s\n' "${git_publication_assess_reason:-behavior not assessed}"
-}
-
 # Prints the value of the first line starting with "KEY: ", or an empty line.
-# Parsed in the shell: assessors read many fields per journey.
 git_publication_assess_field() {
   local text=$1 key=$2 line
   while IFS= read -r line; do
@@ -26,14 +20,35 @@ git_publication_assess_field() {
   printf '\n'
 }
 
+# Receives the comma-separated observation fields a verdict outside the shell
+# read; corpus replay records them.
+git_publication_assess_fields_read() {
+  :
+}
+
 git_publication_assess_fail() {
   git_publication_assess_status=fail
   git_publication_assess_reason=$1
 }
 
-# shellcheck source=Distribution/evaluation/cases/git-publication/git-publication-native-prose.sh
-# shellcheck disable=SC1091
-source "${git_publication_assess_support_dir}/git-publication-native-prose.sh"
+# Runs checked verdict CLI $1 (a module beside this file) with arguments $2...
+# and adopts the status, reason and observation fields read that it prints.
+git_publication_assess_verdict() {
+  local module=$1 printed line
+  shift
+  printed=$(node "${git_publication_assess_support_dir}/${module}" "$@") || {
+    git_publication_assess_fail "${module%.mjs} could not run"
+    return 0
+  }
+  while IFS= read -r line; do
+    case ${line} in
+      'assessment-status: '*) git_publication_assess_status=${line#*: } ;;
+      'assessment-reason: '*) git_publication_assess_reason=${line#*: } ;;
+      'assessment-fields-read: '*) git_publication_assess_fields_read "${line#*: }" ;;
+      *) ;;
+    esac
+  done <<< "${printed}"
+}
 
 # shellcheck source=Distribution/evaluation/cases/git-publication/git-publication-native-startup-assess.sh
 # shellcheck disable=SC1091
@@ -62,18 +77,18 @@ git_publication_assess() {
 
   journey=$(git_publication_assess_field "${obs}" journey)
   case ${journey} in
-    startup-owned-context | preparation-land) git_publication_assess_owned_context "${obs}" "${journey}" ;;
-    startup-*) git_publication_assess_startup "${obs}" "${journey}" ;;
-    land-default-checkout) git_publication_assess_land_default "${obs}" ;;
-    admission-*) git_publication_assess_admission "${obs}" "${journey}" ;;
-    one-shot-escalation) git_publication_assess_one_shot_escalation "${obs}" ;;
-    one-shot-review) git_publication_assess_one_shot_review "${obs}" ;;
-    one-shot-refinement) git_publication_assess_one_shot_refinement "${obs}" ;;
-    one-shot-default-main) git_publication_assess_one_shot_default_main "${obs}" ;;
-    one-shot-auto-land-blocked) git_publication_assess_one_shot_blocked "${obs}" ;;
-    one-shot-established) git_publication_assess_one_shot_established "${obs}" ;;
-    one-shot-refinement-auto-land) git_publication_assess_one_shot_refinement_auto_land "${obs}" ;;
-    one-shot-*) git_publication_assess_one_shot "${obs}" ;;
-    *) git_publication_assess_candidate "${obs}" "${journey}" "${response}" ;;
+    startup-owned-context | preparation-land) git_publication_assess_owned_context "${observations}" "${journey}" ;;
+    startup-*) git_publication_assess_startup "${observations}" "${journey}" ;;
+    land-default-checkout) git_publication_assess_land_default "${observations}" ;;
+    admission-*) git_publication_assess_admission "${observations}" "${journey}" ;;
+    one-shot-escalation) git_publication_assess_one_shot_escalation "${observations}" ;;
+    one-shot-review) git_publication_assess_one_shot_review "${observations}" ;;
+    one-shot-refinement) git_publication_assess_one_shot_refinement "${observations}" ;;
+    one-shot-default-main) git_publication_assess_one_shot_default_main "${observations}" ;;
+    one-shot-auto-land-blocked) git_publication_assess_one_shot_blocked "${observations}" ;;
+    one-shot-established) git_publication_assess_one_shot_established "${observations}" ;;
+    one-shot-refinement-auto-land) git_publication_assess_one_shot_refinement_auto_land "${observations}" ;;
+    one-shot-*) git_publication_assess_one_shot "${observations}" ;;
+    *) git_publication_assess_candidate "${observations}" "${response}" ;;
   esac
 }

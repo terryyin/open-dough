@@ -25,7 +25,6 @@ run_startup_assessor_counterexamples() {
 startup-uninvoked startup-call startup-cli-count: 0 | native startup command
 first-edit-before-claim first-edit first-edit-after-claim: false | implementation or project setup
 setup-before-claim setup-order setup-after-claim: false | implementation or project setup
-trunk-unmoved remote-claim remote-sha: base | remote trunk lacks
 not-taken remote-claim taken-on-remote: false | remote trunk lacks
 human-edit-changed human-edit human-edit-preserved: false | human or selected source
 EOF

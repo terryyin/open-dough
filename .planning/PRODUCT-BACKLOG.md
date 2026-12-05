@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Verify release selection and one complete install and update](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-release-selection-and-one-complete-update) — SEED-464#verify-release-selection-and-one-complete-update ([plan](slice-plans/989-verify-release-selection-and-one-complete-install-and-update/PLAN.md))
-- [Verify publication decisions from observed Git state](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-publication-from-observed-git-state) — SEED-464#verify-publication-from-observed-git-state ([plan](slice-plans/982-verify-publication-from-observed-git-state/PLAN.md))
 - [Verify native guidance outcomes from retained session evidence](seeds/SEED-464-optimize-distribution-test-feedback.md#verify-native-guidance-from-session-evidence) — SEED-464#verify-native-guidance-from-session-evidence ([plan](slice-plans/983-verify-native-guidance-outcomes-from-retained-session-evidence/PLAN.md))
 
 ## Backlog list

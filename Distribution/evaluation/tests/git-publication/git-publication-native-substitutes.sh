@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Credential-free proof for the remaining substitute-host publication journeys:
-# publish-boundary on each host, its whole-run rejected cases, and the
+# publish-boundary on cursor and claude (codex success is
+# e2e/distribution/publication.spec.ts), its whole-run rejected cases, and the
 # local-only, claim-race, uncertain-recovery, preparation, story-branch,
 # trunk-closure, story-branch-closure, bug-disposition and land-default
 # journeys through the shared supervisor/stream/retention path. One-shot,

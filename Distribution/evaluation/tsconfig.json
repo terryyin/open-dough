@@ -27,6 +27,27 @@
     "tests/native-guidance-checks/native-comparison-archive-entry.test.mjs",
     "src/native-comparison-basis-verdict.mjs",
     "tests/native-guidance-checks/native-comparison-recovery-judge.test.mjs",
-    "tests/native-guidance-checks/support/native-guidance-check-supplier-watch.test.mjs"
+    "tests/native-guidance-checks/support/native-guidance-check-supplier-watch.test.mjs",
+    "cases/git-publication/git-publication-candidate-verdict.mjs",
+    "tests/git-publication/git-publication-candidate-verdict.test.mjs",
+    "cases/git-publication/git-publication-startup-verdict.mjs",
+    "tests/git-publication/git-publication-startup-verdict.test.mjs",
+    "cases/git-publication/git-publication-owned-startup-verdict.mjs",
+    "tests/git-publication/git-publication-owned-startup-verdict.test.mjs",
+    "cases/git-publication/git-publication-land-default-verdict.mjs",
+    "cases/git-publication/git-publication-preparation-land-verdict.mjs",
+    "tests/git-publication/git-publication-landing-verdict.test.mjs",
+    "cases/git-publication/git-publication-one-shot-review-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-refinement-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-established-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-escalation-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-blocked-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-default-main-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-refinement-auto-land-verdict.mjs",
+    "cases/git-publication/git-publication-one-shot-result-verdict.mjs",
+    "tests/git-publication/git-publication-one-shot-review-verdict.test.mjs",
+    "tests/git-publication/git-publication-one-shot-landing-verdict.test.mjs",
+    "cases/git-publication/git-publication-admission-verdict.mjs",
+    "tests/git-publication/git-publication-admission-verdict.test.mjs"
   ]
 }

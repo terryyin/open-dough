@@ -141,7 +141,9 @@ run_substitute_host_journeys() {
   prepare_substitute_hosts
   work=${substitute_work}
 
-  for host in codex cursor claude; do
+  # e2e/distribution/publication.spec.ts proves the codex publish-boundary
+  # success against independently observed Git state.
+  for host in cursor claude; do
     : > "${substitute_run_log}"
     substitute_run_passes "${host}-publish-boundary" "${host}" publish-boundary
     if ! grep -Fq "${host}" "${substitute_run_log}"; then
@@ -151,10 +153,9 @@ run_substitute_host_journeys() {
     fi
   done
 
-  # Whole-run switches, each a rejected case against the same host's normal
-  # run above: a stream cut after the push, and a claimed push that never
-  # happened.
-  git_publication_candidate_counterexamples "${work}/codex-publish-boundary.txt"
+  # Whole-run switches on codex, each a rejected case against a normal run:
+  # a stream cut after the push, and a claimed push that never happened.
+  git_publication_candidate_counterexamples "${work}/cursor-publish-boundary.txt"
   substitute_run truncated codex publish-boundary NATIVE_AGENT_STREAM=truncated
   [[ ${substitute_status} -ne 0 ]]
   native_assessor_rejects truncated stream "${work}/truncated.txt" \

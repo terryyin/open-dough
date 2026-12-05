@@ -24,7 +24,11 @@ git_publication_write_evidence_identity() {
         Distribution/evaluation/cases/git-publication/git-publication-native-assess.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-startup-assess.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-candidate-assess.sh \
-        Distribution/evaluation/cases/git-publication/git-publication-native-prose.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-verdict.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-evidence.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-candidate-prose.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-verdict-cli.mjs \
+        Distribution/evaluation/cases/git-publication/git-publication-startup-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-fixture.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-startup-fixture.sh \
         Distribution/evaluation/cases/git-publication/git-publication-native-shared.sh \
@@ -49,6 +53,7 @@ git_publication_write_evidence_identity() {
       git_publication_write_evidence_identity publication || return
       native_result_input_hash_lines \
         Distribution/evaluation/cases/git-publication/git-publication-native-land-default.sh \
+        Distribution/evaluation/cases/git-publication/git-publication-land-default-verdict.mjs \
         Distribution/evaluation/cases/git-publication/git-publication-native-push-log-observe.mjs || return
       git_publication_closing_input_hash_lines
       ;;
