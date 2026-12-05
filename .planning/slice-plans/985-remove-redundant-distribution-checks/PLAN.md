@@ -92,7 +92,7 @@ Proof: the method's records, then
 ### 2. One owner for mailbox launch, loss and location rules
 
 Type: Structure
-Status: planned
+Status: done
 
 Candidates:
 
@@ -247,6 +247,8 @@ Proof: the method's records, then
 - `scripts/test.sh` prints nothing on success. Take case counts from
   `OPEN_DOUGH_TEST_CASE_OUTCOMES` and wall time from the slice clock's
   `run.json`.
+- After a merge, rerun the fault: a survivor that never drives the candidate's
+  interaction stays green until the merged assertion is in it.
 - The runner's four parallel slots bound a family's wall time, so case removals
   spread across files move it little.
 
@@ -264,10 +266,19 @@ Paths are under `Distribution/tests/skills/dough-execute-plan/`; faults under
 | 1 | `ci-mailbox-await-exception-cases.mjs` "wait cancellation" subtest | Merged: its absent-`stop` assertion into the budget signal cases | `completion-budget.test.mjs:25` SIGINT and SIGTERM | the CLI wait cancels on a signal | `ci-mailbox-await.mjs:204` SIGTERM → SIGUSR2 |
 | 1 | `ci-mailbox-pending-completion.test.mjs` `running`, `retrying` | Removed | its `queued` variant and `ci-queue-coverage.test.mjs:23` | adapter accepts queue progress | `ci-command-adapter.mjs:104` accepts only `queued` |
 | 1 | `ci-mailbox-completion-budget.test.mjs:96` `withdrawn`, `unsupported`, `foreign` | Kept: none of them failed under queue-withdrawal faults, so `ci-queue-coverage.test.mjs:127` does not own their rule | — | withdrawn queue facts make no pending handoff | `ci-mailbox-revision-coverage.mjs:125` keeps the old queue |
+| 2 | `ci-mailbox-launch.test.mjs` `cursor` failure variant | Removed | `ci-mailbox-launch.test.mjs:77` | Cursor hook delivers a CI failure | `ci-host-hook.mjs:164` drops Cursor `additional_context` |
+| 2 | `ci-mailbox-launch.test.mjs` `claude` failure variant | Removed | `ci-claude-lifecycle.test.mjs:21` (`launch:77` drives Cursor only) | Claude hook delivers a CI failure | `ci-host-hook.mjs:170` empty `additionalContext` |
+| 2 | `ci-mailbox-launch.test.mjs` `cursor` success variant | Removed; the Claude success variant stays as one test | the Claude success variant | success adds no hook context | `ci-host-hook.mjs:158` empty selection becomes `"{}"` |
+| 2 | `ci-mailbox-worker-loss.test.mjs` "a normally stopped detached observer keeps ended coverage…" | Merged: the launcher stop case attaches through the Claude hook and asserts empty delivery and an unchanged ended `result.json` after stop | `ci-mailbox-launch.test.mjs` "launcher retains its exact worker…" (failed under the fault after the merge) | a normal stop is ended, not lost | `ci-mailbox-worker-process.mjs:165` normal result falls through to loss detection |
+| 2 | `ci-mailbox-removed-worktree.test.mjs` "…path is recreated empty" | Removed | "a different repository created at the removed worktree's path…" | the recorded identity wins over the path | `ci-mailbox-location.mjs:57` identity from the path only |
 
 Slice 1 family (`ci-mailbox-*.test.mjs`, `ci-queue-coverage.test.mjs`): 110 →
 103 cases; wall 14.36/15.27/14.75 s at load 3.5–4.4 before, 14.09/14.49/14.15 s
 at load 2.9–4.3 after (mean −0.55 s, within noise).
+
+Slice 2 family (`ci-mailbox-*.test.mjs`, `ci-claude-lifecycle.test.mjs`): 98 →
+93 cases. Interleaved base/after pairs at load 5–15 measured 11.99/11.95,
+38.33/54.28 and 24.24/17.57 s: external load swamps any wall-time change.
 
 ## Concern evidence
 

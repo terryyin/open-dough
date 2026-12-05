@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
   existsSync,
-  mkdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -92,14 +91,6 @@ test("stop from the default checkout reaches an observer armed from a removed wo
   rmSync(unrelated, { recursive: true });
   await assert.rejects(stop(foreign), refused);
   assert.equal(existsSync(join(foreign, "stop")), false);
-});
-
-test("stop still reaches the observer after the removed worktree's path is recreated empty", async (t) => {
-  const { worktree, directory, stop, stopped } =
-    await armedFromRemovedWorktree(t);
-  mkdirSync(worktree);
-
-  assert.deepEqual(receiptOf(await stop(directory)), stopped);
 });
 
 test("a different repository created at the removed worktree's path is refused the observer its predecessor armed", async (t) => {

@@ -116,36 +116,29 @@ test("execution launcher returns before startup discovery and appends its eventu
   assert.deepEqual(await deliver("cursor"), {});
 });
 
-for (const host of ["cursor", "claude"])
-  for (const conclusion of ["failure", "success"]) {
-    test(`${host}: detached execution observer delivers ${conclusion} through the actual hook process`, async (t) => {
-      const { directory, mailbox, stdout, deliver, env } =
-        await setupProcessMailbox(t);
-      await awaitWorkerSignal(mailbox, join(directory, "started"));
-      assert.equal(existsSync(join(mailbox, "result.json")), false);
-      await deliver(host, stdout);
-      assert.deepEqual(await deliver(host), {});
-      releaseRun(directory, { conclusion });
-      await waitForFile(join(directory, "observed"));
-      if (conclusion === "failure")
-        await waitForFile(join(mailbox, "events", "000000000001.json"));
-      const delivered = await deliver(host);
-      if (conclusion === "failure")
-        assert.match(JSON.stringify(delivered), /CI_FAILURE/);
-      else assert.deepEqual(delivered, {});
-      assert.deepEqual(await deliver(host), {});
-      await exec(process.execPath, [launcher, "stop", mailbox], { env });
-    });
-  }
+test("claude: detached execution observer delivers success through the actual hook process", async (t) => {
+  const { directory, mailbox, stdout, deliver, env } =
+    await setupProcessMailbox(t);
+  await awaitWorkerSignal(mailbox, join(directory, "started"));
+  assert.equal(existsSync(join(mailbox, "result.json")), false);
+  await deliver("claude", stdout);
+  assert.deepEqual(await deliver("claude"), {});
+  releaseRun(directory, { conclusion: "success" });
+  await waitForFile(join(directory, "observed"));
+  assert.deepEqual(await deliver("claude"), {});
+  await exec(process.execPath, [launcher, "stop", mailbox], { env });
+});
 
 test("launcher retains its exact worker while receipt and normal stop stay unchanged", async (t) => {
   const {
     directory,
     mailbox,
     stdout: launchReceipt,
+    deliver,
     env,
   } = await setupProcessMailbox(t);
   await awaitWorkerSignal(mailbox, join(directory, "started"));
+  await deliver("claude", launchReceipt);
   assert.deepEqual(readWorkerIdentity(mailbox), {
     pid: Number(readFileSync(join(directory, "worker-pid"))),
   });
@@ -162,6 +155,11 @@ test("launcher retains its exact worker while receipt and normal stop stay uncha
     coverage: { state: "ended", pendingCi: "unobserved" },
     evidence: { recordedThrough: 0, deliveredThrough: 0, unread: 0 },
   };
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(mailbox, "result.json"))),
+    expectedTerminal,
+  );
+  assert.deepEqual(await deliver("claude"), {});
   assert.deepEqual(
     JSON.parse(readFileSync(join(mailbox, "result.json"))),
     expectedTerminal,

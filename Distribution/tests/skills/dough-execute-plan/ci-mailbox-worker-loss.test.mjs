@@ -22,7 +22,6 @@ import {
 } from "./ci-mailbox-process-test-fixtures.mjs";
 import {
   awaitWorkerSignal,
-  waitForFile,
   waitForPidExit,
 } from "./watch-ci-test-fixtures.mjs";
 import { awaitProcessExit } from "./process-lifetime-test-fixtures.mjs";
@@ -173,19 +172,4 @@ test("a detached worker that dies is reported lost once at the next ordinary int
   ]);
 
   assert.doesNotThrow(() => process.kill(unrelated.pid, 0));
-});
-
-test("a normally stopped detached observer keeps ended coverage, not lost, at the next ordinary interaction", async (t) => {
-  const { directory, mailbox, stdout, deliver, env } =
-    await setupProcessMailbox(t);
-  await awaitWorkerSignal(mailbox, join(directory, "started"));
-  await deliver("claude", stdout);
-
-  await exec(process.execPath, [launcher, "stop", mailbox], { env });
-  await waitForFile(join(directory, "request-stopped"));
-
-  const after = await deliver("claude");
-  assert.deepEqual(after, {});
-  const terminal = JSON.parse(readFileSync(join(mailbox, "result.json")));
-  assert.equal(terminal.coverage.state, "ended");
 });
