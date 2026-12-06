@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Feedback maintenance](seeds/SEED-471-ad-hoc-work.md#ad-hoc-work) — SEED-471#ad-hoc-work
-
 ## Backlog list
 
 - [Prove consumers that enumerate added or removed files](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-consumers-that-enumerate-changed-files) — SEED-010#prove-consumers-that-enumerate-changed-files

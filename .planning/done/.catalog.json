@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-471_ad-hoc-work.json",
+      "identity": "SEED-471#ad-hoc-work",
+      "completedAt": "2026-12-06T16:28:52.049Z",
+      "blob": "abb02486b490dc124ceabe816234c2c869b518ae"
+    },
+    {
       "fileName": "SEED-470_prove-the-installed-agreement-correction-refusal.json",
       "identity": "SEED-470#prove-the-installed-agreement-correction-refusal",
       "completedAt": "2026-12-06T02:14:26.372Z",
@@ -3714,24 +3720,6 @@
       "identity": "SEED-248#compare-story-proof-through-merge-resolutions",
       "completedAt": "2026-11-06T16:47:04.264Z",
       "blob": "847c4bc61aa13058c5d6877e956f8bfa93d72ea7"
-    },
-    {
-      "fileName": "SEED-247_restore-file-purpose-and-proof.json",
-      "identity": "SEED-247#restore-file-purpose-and-proof",
-      "completedAt": "2026-11-06T15:22:46.055Z",
-      "blob": "b2175b1c3e2a01146ff45f728eeaf81f0a8aa09f"
-    },
-    {
-      "fileName": "SEED-245_compare-story-intent-entry-folder-and-file-summaries.json",
-      "identity": "SEED-245#compare-story-intent-entry-folder-and-file-summaries",
-      "completedAt": "2026-11-06T13:03:27.880Z",
-      "blob": "d4e3eb3d3b033669922ed8ffb1101731d2e3b206"
-    },
-    {
-      "fileName": "SEED-246_paths-ignored-ci-ancestor-status.json",
-      "identity": "SEED-246#paths-ignored-ci-ancestor-status",
-      "completedAt": "2026-11-06T10:46:44.869Z",
-      "blob": "076d6cc6fc4d2f992125b6931efc47945be6f295"
     }
   ],
   "unreadable": []
