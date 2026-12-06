@@ -705,22 +705,6 @@ Other — Concurrent writers allocate plan numbers from their own view of trunk,
 ### Occurrences
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`). [Account and evidence at ODF-106](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-106.md#evidence-2026-11-30-open-dough-odf-106). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
-## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
-
-Concrete defect — The authored lint preview should return a usable diagnostic if it stops focused proof. In this run it reported a TypeScript serialization exception during ESLint's autofix preview, while read-only ESLint identified the source changes needed to continue.
-
-### Occurrences
-- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation `5372d150`). At 2026-11-29T23:48:58.476Z in Codex on 0.3.117, ESLint 10.14.0 and TypeScript 6.0.3 crashed twice at `normalizeSlashes` during authored lint. Read-only ESLint exposed shorthand void cleanup and a needless async stub. Explicit bodies and a Promise-returning stub cleared the gate.
-- Execution: SEED-413#hold-duplicate-start-gate (plan 910, first implementation `db2222137`). Timestamp: 2026-11-30T11:42:10.636Z (recorded failed run end). Tool: Codex. Open Dough release: unreleased repository guidance at `0f9598f67`, base 0.3.117. Evidence: Slice 3's `s3-focused` failed in the ESLint autofix preview at `normalizeSlashes`, pointing to the otherwise valid queued repository binding. The single-file read-only ESLint run exposed an unbound store method passed to a mock and a shorthand void callback. Observed effect: Repairing the mock callbacks let the exact authored gate and all seven Claude cases pass. The preview crash had hidden both findings.
-- Execution: SEED-341#move-early-recovery-onto-held-claude-fixture (plan 928, first implementation `02bff7489`). At 2026-12-01T08:33:42.337Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, authored lint in `s1-focused-a` crashed at `normalizeSlashes` under `no-unsafe-assignment` on an unchanged fixture line. Single-file ESLint exposed a `no-confusing-void-expression` in the changed fixture; fixing it cleared the gate.
-- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`). At 2026-12-01T08:50:43.793Z in Claude Code with claude-opus-5-5 on 0.3.117, slice 1's `s1-focused-1` crashed in `no-floating-promises` at `normalizeSlashes` on an inline MakeMe `please()` passed to `writeFileSync`. Binding it to a `const` cleared the crash and exposed two real findings.
-- Execution: SEED-336#stream-ci-follow-up-status (plan 927, first implementation `037de2d25`). At 2026-12-01T11:57:01.812Z in Codex (unreleased repository guidance at `c4bdea600`, base 0.3.117), two slice 1 authored lint runs stopped inside TypeScript `normalizeSlashes` on the stream observation map. Read-only ESLint located fixable shorthand void callbacks. Correcting them cleared the required authored gate and all 87 focused backend cases passed. Evidence is the slice 1 proof retained with the execution.
-- Execution: SEED-353#declare-retained-landing-recovery-state (plan 929, first implementation `a95b28559`). At 2026-12-01T12:22:00.711Z in Codex on unreleased repository guidance at `9444be4a6` (base 0.3.117), authored lint crashed at `normalizeSlashes` twice, including after a passing dashboard typecheck. Read-only ESLint reported `source: source` as the sole fixable diagnostic. Using the shorthand cleared authored lint and all five retained-landing checks passed.
-- Execution: SEED-353#declare-runtime-observation-repository-state (plan 935, first implementation `00e7f26d6`). Before 2026-12-01T14:07:37.564Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, slice 5's first authored lint crashed in `no-floating-promises` instead of reporting; single-file ESLint exposed `object-shorthand` errors, and fixing them cleared the gate (`s5-focused1`).
-- Execution: SEED-456#unify-review-scope-selection (plan 946, first implementation `7fb744ab6`). At 2026-12-02T08:48:15.784Z the first authored lint run in Codex on installed Open Dough 0.3.117 crashed in TypeScript `normalizeSlashes` with ESLint 10.14.0 and TypeScript 6.0.3. Three focused commands stopped before Chromium and the crash moved from the option type to an unchanged subject import. Read-only ESLint exposed `no-confusing-void-expression` on the new `onDefault` callback. The block callback cleared the same required gate. The first three run stems were `slice-1-frontend`, `slice-1-frontend-typed-option`, and `slice-1-frontend-compact-option`.
-- Execution: SEED-353#declare-intent-review-repository-state (plan 938, first implementation `13c4f3552`). At 2026-12-02T09:30:16.612Z in Codex on repository guidance at `bd24b2016` (base 0.3.117), the slice 4 authored-lint preview stopped at `normalizeSlashes`. Three focused gate attempts stopped before proof. Read-only ESLint exposed a fixable shorthand void callback around shallow-history setup. Giving the callback a block body cleared authored lint and the Done browser checks passed.
-- Execution: SEED-361#back-up-and-restore-dashboard-data (plan 959, first implementation `c4448f84f`). In Codex with installed Open Dough 0.3.118, authored lint crashed at `normalizeSlashes` in slices 4 and 7, first observed at 2026-12-03T07:57:45.105Z and 2026-12-03T08:27:12.315Z. Four slice 4 attempts stopped before the runner. Check-only ESLint exposed `prefer-template` in the usage spec and a shorthand void callback in the settings change. Fixing the source cleared the required gate. The accepted runs are `slice-4-usage-recovery-checked` and `slice-7-backend-checked`.
-
 ## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
 
 Other — useful practice with a measured cost. A reworded shared proof rule was tried by fresh agents given only the rule section and each historical slice revision, and their selections were compared with the recorded CI misses.
@@ -812,21 +796,6 @@ Other — useful practice. A pre-existing intermittent failure in the launches a
   - Evidence: slice 6's refactor pass saw the launches+sessions group red in 3 of 4 runs. Two diagnosis rounds (about 19 active minutes) found three sessions specs leaking the dashboard's Codex connection into worker teardown, which stranded a records lock under Vitest SIGTERM. `bcb6c743c` repaired it and passed 4 consecutive runs.
   - Observed effect: a flake that predated the story was closed within the execution instead of being retried or deferred.
 
-## DD-667 — Mounted layout proof passes under macOS fonts while CI's Linux fonts wrap a narrowed header <a id="dd-667"></a>
-
-Other — a header control placed in a second grid column narrowed a story title. The whole mounted suite passed locally on macOS, and CI failed two above-the-fold checks by a sub-pixel margin because Linux fonts wrapped the title at 390px. Forcing Verdana in a scratch copy reproduced CI's exact value.
-
-### Occurrences
-
-- Execution: SEED-416#return-to-the-board-without-view-switches (plan 914, first implementation `f6037f41b`)
-  - Timestamp: unknown (2026-11-30)
-  - Tool: Claude Code
-  - Model: claude-opus-5-5
-  - Open Dough release: 0.3.117 (installed `.claude/skills` unchanged since update `5b3e649ff`)
-  - Evidence: CI run 46424321185, `dashboard-frontend`: `intent-home-activation-scope.spec.ts:134,152` failed with `expected 121.0625 to be less than 121`. The local `s1-full-mounted` run passed 1007 of 1007. Repair `f6ff7e47` and `ci1-report.md` (Verdana reproduction).
-  - Observed effect: one CI repair cycle with a stash and restore of the next slice's work.
-  - Inference: local layout proof cannot settle text-width geometry that CI fonts change. A wide-font probe caught it locally.
-
 ## DD-669 — Focused proof omitted the typecheck the commit hook enforces, so a passing slice was refused at delivery <a id="dd-669"></a>
 Other — The check-only pre-commit hook runs `typecheck:dashboard` for staged scripts, but plan 924 slice 1's focused command ran only authored lint and the tests, which the type error did not stop.
 
@@ -917,12 +886,6 @@ Other — After a `CI_MONITOR_UNAVAILABLE` (`gh did not answer within the reques
 ### Occurrences
 - Execution: SEED-457#shrink-the-sessions-overview-response (plan 950, first implementation `c6ac78f14`); 2026-12-03T08:44:53+08:00 (first unregistered delivery `40c0c4b5c`) to 13:00:57+08:00 (`7888ffe63`), Claude Code, claude-opus-5-5, release 0.3.117. Mailbox `/tmp/dough-ci-501/watch-edqhMO` had coverage only for `dfb2dfa2d`, `c6ac78f14` and `ea91f2cfd`; `40c0c4b5c`, `57d031975` and `7888ffe63` were delivered as reused. `complete-revision` returned `missing_registration`, and `execution-completion-recovery.mjs complete` then succeeded through basis `40c0c4b5c`. Effect: one coordinator-polled CI wait and a recovery step.
 
-## DD-683 — Focused backend proof misses expanded parameterized case titles <a id="dd-683"></a>
-Concrete defect — The backend runner's focused selection used a declared title template as an exact title. Vitest reported only the expanded case titles, so the runner refused the proof without executing the requested cases.
-### Occurrences
-- Execution: SEED-370#remove-interrupted-write-leftovers (plan 962, first implementation `56b1337777d768ef46114d36734193138404c292`). 2026-12-03T11:18:31.365Z, Codex, gpt-6.2-sol, guidance at Take `f327e6bb6`. `slice-2-without-busy-skip-final.log` reported zero cases and no result for `preview defers the busy ${name} ledger and retries after the writer publishes`. `groupProof.mjs` compares the selected title to the reporter's full names. After the spec registered two literal titles over one scenario, the scratch fault run executed both and observed the missing active temporary in each. Effect: an extra selection run and a registration change before proof was usable.
-- Execution: SEED-395#richer-done-follow-up-card-cues (plan 963, first implementation `06d0e90ab`). 2026-12-03T12:12:00.739Z, Codex, release unknown (installed guidance at Take `2a28ab605`). The frontend runner's discovery listed the parameterized title template. Filtering for the expanded case with `--grep "a saved story target"` returned `No tests found` before Chromium ran. The file selector ran all three variants in the planned proof. Effect was one extra selection run for the optional regression check.
-
 ## DD-684 — The completion wait cannot settle a records-only tip that CI ignores <a id="dd-684"></a>
 Concrete defect — `finish-or-stop.md` publishes the execution-complete record before the completion operation "so the completion wait covers it", but this project's `ci.yml` ignores `.planning/**` pushes, so that tip never gets an exact run, and no later same-target push exists for `integratedStateCompletion`. Since `not_required` retired (ODF-334's 2026-12-03 reassessment), `complete-revision` on that tip can only end unresolved, and its shutdown leaves the implementation revision's still-running run unobserved.
 ### Occurrences
@@ -957,11 +920,6 @@ Concrete defect — `dough-execute-plan/SKILL.md` step 2: "For a runtime failure
 ### Occurrences
 - Execution: SEED-457#answer-ci-follow-up-cards-within-the-read-limit (plan 976, first implementation `dd4e201`); about 2026-12-04T19:40+08:00 (slice 1 delivery `dd4e201`), Claude Code, claude-opus-5-5, release 0.3.119. The implementer, the refactor pass and the coordinator's acceptance kept it; the retrospective outcome review found it. Effect: correction plan 977, slice 1.
 
-## DD-688 — Whole-run CI reruns hide earlier attempts' proof artifacts, so a planned multi-run timing comparison lost a sample <a id="dd-688"></a>
-Other — Plan 978 slice 6 read `files[].durationMs` from three CI runs of one revision with reruns allowed. After `gh run rerun` of run 47434166287, the run's artifact listing held only the latest attempt's `ci-proof-fragments-distribution-tests-*-attempt-N`, so attempt 2's timings could not be downloaded once attempt 3 ran.
-### Occurrences
-- Execution: SEED-464#run-distribution-tests-in-one-fast-ci-job (plan 978, first implementation `02e652c3f`); 2026-12-04T22:08Z to 22:30Z, Claude Code 2.1.337, claude-opus-5-5, release 0.3.120. Attempts 2 and 3 ran back to back; only attempt 3's fragments remained. A fourth attempt replaced the lost sample. Effect: one extra 7-minute CI attempt. Inference: download each attempt's fragments before the next rerun.
-
 ## DD-689 — A plan kept a closure shortcut alive between two slices although the earlier slice's shared projection already changed its caller <a id="dd-689"></a>
 Other — Plan 980 put the observer's inherited evidence in slice 2 and the removal of the closure-only lookup in slice 3, stating that the shortcut "still require[s] alignment" in between. No premise row observed that `complete-revision` composes the `await-revision` projection, so the installed finish changed as soon as slice 2 recorded inherited evidence and the shortcut raced the observer's first poll. Matching uncertainty: ODF-074 concerns premises entering a plan uninspected; here the slice boundary itself rested on the unobserved independence of two callers.
 ### Occurrences
@@ -988,11 +946,6 @@ Other — The slice 3 brief told the implementer to delete the retired matrix. I
 Other — Plan 981 slice 3 assigned the matrix's "insufficient observation and explicit fresh" to slice 1's operation-level cases. `--fresh-pair` reaches that operation through `native-guidance-check-options.sh` and a positional argument in `native-comparison-baseline-acquisition.sh`, and the matrix was the only test passing the flag. Matching uncertainty: ODF-150 concerns implementation proof missing indirect consumers; this is a removal's accounting missing the wiring between a public option and its decision.
 ### Occurrences
 - Execution: SEED-464#prove-saved-baseline-reuse-once (plan 981, first implementation `ec9292608`); 2026-12-05 about 20:18+08:00 (slice 3 return, exact time unknown), Claude Code, claude-fable-5-2, release 0.3.121. The implementer found the gap while accounting before deletion and left the choice to the coordinator, who returned the slice; `native-comparison-baseline-misses.sh` gained one explicit fresh pair that fails at its session count when the shell drops the flag. Effect: one extra implementer round and two more sessions in the misses journey (about 8 s locally). Useful practice: the brief required each removed assertion's owner by file and case before deletion.
-
-## DD-694 — A Node case pinned macOS `cat`'s wording of a host diagnostic and failed on Linux CI <a id="dd-694"></a>
-Other — Slice 2 of plan 986 restored the host reader's diagnostic for an unreadable VERSION by falling back to `cat`. The new case asserted the literal `cat: <path>: Permission denied`; GNU `cat` quotes a path containing a space, so CI failed while every local run passed. Matching uncertainty: DD-667 is macOS fonts versus Linux CI in mounted layout; this is a host tool's message format.
-### Occurrences
-- Execution: SEED-464#verify-update-decisions-against-recorded-baselines (plan 986, first implementation `b67927dee`); 2026-12-05T14:28:18Z (failed CI step), Claude Code, claude-opus-5-5, release 0.3.122. CI run 47530353950 failed "an unreadable VERSION keeps the host reader's diagnostic"; repair `38943a2d6` compares with the stderr the host's `cat` prints for the same file. Effect: one repair increment and one red branch run. Inference: the brief warned about Bash 3.2 but not about GNU and BSD tool output; the fixture's space in `client project` exposed the quoting.
 
 ## DD-695 — A Story Branch plan required main-run timing without naming its retained-landing checkpoint <a id="dd-695"></a>
 Concrete defect — Dough Slice Planning requires a named human checkpoint with Dough Land --keep-worktree for a trunk-only step, or an explicit Trunk Mode decision. Plan 983 slice 8 required main-run timing before the execution-complete record; neither was recorded.

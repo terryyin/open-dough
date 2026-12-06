@@ -80,6 +80,41 @@ Each trial is judged with `dashboard/server/compareAgentEffort.ts`.
   role-specific reads keep their purpose.
   [Cursor handoff evidence](https://github.com/terryyin/open-dough/blob/ffdd3dd800a7325237adcfc9c54920956bb63f7b/docs/maintainer/session-token-efficiency-research.md#c1-avoid-paying-twice-for-large-task-prompts-and-skill-re-reads)
 
+<a id="report-every-static-refusal-in-focused-proof"></a>
+
+### Report every static refusal in Open Dough's focused proof
+
+**Identity:** SEED-345#report-every-static-refusal-in-focused-proof
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Beneficiary and outcome.** An Open Dough coordinator or implementer
+  running the repository's delegated focused-proof preamble learns every lint
+  and type error that guarded delivery would refuse, as actionable
+  diagnostics, before the runner and before delivery.
+- **Problem and evidence.** Project findings
+  [DD-657](../../ProjectFindings.md#dd-657): in eleven executions
+  (2026-11-29 to 2026-12-03, including 0.3.118) `npm run lint -- --authored`
+  crashed in TypeScript `normalizeSlashes` during ESLint's autofix preview
+  instead of reporting, costing up to four focused attempts per slice while
+  read-only ESLint showed ordinary fixable findings.
+  [DD-669 local facet](../../ProjectFindings.md#dd-669-local): in five
+  executions (0.3.117–0.3.120) focused proof passed and the commit hook then
+  refused TS errors, six refused deliveries in all, because the
+  [AGENTS.md](../../AGENTS.md#test-automation) preamble runs lint only.
+- **Scope.** This repository's `scripts/lint.mjs --authored` and the focused
+  preamble that AGENTS.md prescribes. Shared delegation guidance is out of
+  scope (its facet stays at ODF-329).
+- **Key examples.** A changed file whose fixable lint finding previously
+  crashed the preview is reported with that finding and exits non-zero; a
+  changed spec with a TS2345 error fails the preamble before tests run; a
+  clean change passes with no added full-project cost beyond the typecheck
+  the hook already runs.
+- **Evaluation.** Over the next executions, no `normalizeSlashes` crash
+  stops the preamble and no guarded delivery is refused for a lint or type
+  error that the preamble passed.
+
 ## Ordering and scope reduction
 
 Each story stands alone. If capacity is limited, defer the Cursor handoff first,

@@ -548,3 +548,83 @@ Other — the stream answers a check only once its confirmation is recorded (`co
 ## Frontend tester startup timeouts were not seen in a five-run capture window (open, unqueued)
 
 <a id="dd-671"></a> [DD-671 — Five hosted frontend runs carrying the tester socket capture showed no startup timeout, so the stale-waiter cause remains unconfirmed](docs/maintainer/project-test-findings.md#dd-671).
+
+<a id="dd-667"></a>
+
+## DD-667 — Mounted layout proof passes under macOS fonts while CI's Linux fonts wrap a narrowed header
+
+Other — a header control placed in a second grid column narrowed a story title. The whole mounted suite passed locally on macOS, and CI failed two above-the-fold checks by a sub-pixel margin because Linux fonts wrapped the title at 390px. Forcing Verdana in a scratch copy reproduced CI's exact value.
+
+### Occurrences
+
+- Execution: SEED-416#return-to-the-board-without-view-switches (plan 914, first implementation `f6037f41b`)
+  - Timestamp: unknown (2026-11-30)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` unchanged since update `5b3e649ff`)
+  - Evidence: CI run 46424321185, `dashboard-frontend`: `intent-home-activation-scope.spec.ts:134,152` failed with `expected 121.0625 to be less than 121`. The local `s1-full-mounted` run passed 1007 of 1007. Repair `f6ff7e47` and `ci1-report.md` (Verdana reproduction).
+  - Observed effect: one CI repair cycle with a stash and restore of the next slice's work.
+  - Inference: local layout proof cannot settle text-width geometry that CI fonts change. A wide-font probe caught it locally.
+
+**Responsibility (2026-12-07):** moved from DearDough.md during project findings maintenance: the mounted layout checks and their font-dependent harness are this repository's own dashboard tests (compare SEED-289#match-hosted-fonts-in-ci-container); no shared guidance failed. Source recovery: `a84fa3d4dfe0beaf819f0e621029557c0b09e39d:DearDough.md`.
+
+<a id="dd-688"></a>
+
+## DD-688 — Whole-run CI reruns hide earlier attempts' proof artifacts, so a planned multi-run timing comparison lost a sample
+Other — Plan 978 slice 6 read `files[].durationMs` from three CI runs of one revision with reruns allowed. After `gh run rerun` of run 47434166287, the run's artifact listing held only the latest attempt's `ci-proof-fragments-distribution-tests-*-attempt-N`, so attempt 2's timings could not be downloaded once attempt 3 ran.
+### Occurrences
+- Execution: SEED-464#run-distribution-tests-in-one-fast-ci-job (plan 978, first implementation `02e652c3f`); 2026-12-04T22:08Z to 22:30Z, Claude Code 2.1.337, claude-opus-5-5, release 0.3.120. Attempts 2 and 3 ran back to back; only attempt 3's fragments remained. A fourth attempt replaced the lost sample. Effect: one extra 7-minute CI attempt. Inference: download each attempt's fragments before the next rerun.
+
+**Responsibility (2026-12-07):** moved from DearDough.md during project findings maintenance: the per-attempt `ci-proof-fragments` artifact naming is this repository's own CI (`.github/actions/ci-proof-fragments`), and plan 978's rerun-based sampling was its own measurement design; no shared guidance prescribes comparing timings across reruns. Source recovery: `a84fa3d4dfe0beaf819f0e621029557c0b09e39d:DearDough.md`.
+
+<a id="dd-694"></a>
+
+## DD-694 — A Node case pinned macOS `cat`'s wording of a host diagnostic and failed on Linux CI
+Other — Slice 2 of plan 986 restored the host reader's diagnostic for an unreadable VERSION by falling back to `cat`. The new case asserted the literal `cat: <path>: Permission denied`; GNU `cat` quotes a path containing a space, so CI failed while every local run passed. Matching uncertainty: DD-667 is macOS fonts versus Linux CI in mounted layout; this is a host tool's message format.
+### Occurrences
+- Execution: SEED-464#verify-update-decisions-against-recorded-baselines (plan 986, first implementation `b67927dee`); 2026-12-05T14:28:18Z (failed CI step), Claude Code, claude-opus-5-5, release 0.3.122. CI run 47530353950 failed "an unreadable VERSION keeps the host reader's diagnostic"; repair `38943a2d6` compares with the stderr the host's `cat` prints for the same file. Effect: one repair increment and one red branch run. Inference: the brief warned about Bash 3.2 but not about GNU and BSD tool output; the fixture's space in `client project` exposed the quoting.
+
+**Responsibility (2026-12-07):** moved from DearDough.md during project findings maintenance: the case is a test-authoring defect in this repository's own Node suite; no shared guidance failed. Source recovery: `a84fa3d4dfe0beaf819f0e621029557c0b09e39d:DearDough.md`.
+
+<a id="dd-676-local"></a>
+
+## DD-676 local facet — Pointer-split dashboard Vitest instances are invisible to layout planning
+
+The dashboard frontend runs a coarse-pointer default instance and a fine-pointer `desktopSpecs` instance over pointer-dependent CSS, and nothing surfaces that split to a planner writing a layout promise. Plan 945 (SEED-456#streamline-review-changes) proved alignment on one instance and shipped a 3 px misalignment on coarse pointers. The shared facet (proof omitted one alternative of the promise) stays at [DD-676 in DearDough](DearDough.md#dd-676). Covered by correction SEED-456#align-review-toolbar-and-panel-rows (plan 948); no new story. Recorded 2026-12-07.
+
+<a id="dd-657"></a>
+
+## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
+
+Concrete defect — The authored lint preview should return a usable diagnostic if it stops focused proof. In this run it reported a TypeScript serialization exception during ESLint's autofix preview, while read-only ESLint identified the source changes needed to continue.
+
+### Occurrences
+- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation `5372d150`). At 2026-11-29T23:48:58.476Z in Codex on 0.3.117, ESLint 10.14.0 and TypeScript 6.0.3 crashed twice at `normalizeSlashes` during authored lint. Read-only ESLint exposed shorthand void cleanup and a needless async stub. Explicit bodies and a Promise-returning stub cleared the gate.
+- Execution: SEED-413#hold-duplicate-start-gate (plan 910, first implementation `db2222137`). Timestamp: 2026-11-30T11:42:10.636Z (recorded failed run end). Tool: Codex. Open Dough release: unreleased repository guidance at `0f9598f67`, base 0.3.117. Evidence: Slice 3's `s3-focused` failed in the ESLint autofix preview at `normalizeSlashes`, pointing to the otherwise valid queued repository binding. The single-file read-only ESLint run exposed an unbound store method passed to a mock and a shorthand void callback. Observed effect: Repairing the mock callbacks let the exact authored gate and all seven Claude cases pass. The preview crash had hidden both findings.
+- Execution: SEED-341#move-early-recovery-onto-held-claude-fixture (plan 928, first implementation `02bff7489`). At 2026-12-01T08:33:42.337Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, authored lint in `s1-focused-a` crashed at `normalizeSlashes` under `no-unsafe-assignment` on an unchanged fixture line. Single-file ESLint exposed a `no-confusing-void-expression` in the changed fixture; fixing it cleared the gate.
+- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`). At 2026-12-01T08:50:43.793Z in Claude Code with claude-opus-5-5 on 0.3.117, slice 1's `s1-focused-1` crashed in `no-floating-promises` at `normalizeSlashes` on an inline MakeMe `please()` passed to `writeFileSync`. Binding it to a `const` cleared the crash and exposed two real findings.
+- Execution: SEED-336#stream-ci-follow-up-status (plan 927, first implementation `037de2d25`). At 2026-12-01T11:57:01.812Z in Codex (unreleased repository guidance at `c4bdea600`, base 0.3.117), two slice 1 authored lint runs stopped inside TypeScript `normalizeSlashes` on the stream observation map. Read-only ESLint located fixable shorthand void callbacks. Correcting them cleared the required authored gate and all 87 focused backend cases passed. Evidence is the slice 1 proof retained with the execution.
+- Execution: SEED-353#declare-retained-landing-recovery-state (plan 929, first implementation `a95b28559`). At 2026-12-01T12:22:00.711Z in Codex on unreleased repository guidance at `9444be4a6` (base 0.3.117), authored lint crashed at `normalizeSlashes` twice, including after a passing dashboard typecheck. Read-only ESLint reported `source: source` as the sole fixable diagnostic. Using the shorthand cleared authored lint and all five retained-landing checks passed.
+- Execution: SEED-353#declare-runtime-observation-repository-state (plan 935, first implementation `00e7f26d6`). Before 2026-12-01T14:07:37.564Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, slice 5's first authored lint crashed in `no-floating-promises` instead of reporting; single-file ESLint exposed `object-shorthand` errors, and fixing them cleared the gate (`s5-focused1`).
+- Execution: SEED-456#unify-review-scope-selection (plan 946, first implementation `7fb744ab6`). At 2026-12-02T08:48:15.784Z the first authored lint run in Codex on installed Open Dough 0.3.117 crashed in TypeScript `normalizeSlashes` with ESLint 10.14.0 and TypeScript 6.0.3. Three focused commands stopped before Chromium and the crash moved from the option type to an unchanged subject import. Read-only ESLint exposed `no-confusing-void-expression` on the new `onDefault` callback. The block callback cleared the same required gate. The first three run stems were `slice-1-frontend`, `slice-1-frontend-typed-option`, and `slice-1-frontend-compact-option`.
+- Execution: SEED-353#declare-intent-review-repository-state (plan 938, first implementation `13c4f3552`). At 2026-12-02T09:30:16.612Z in Codex on repository guidance at `bd24b2016` (base 0.3.117), the slice 4 authored-lint preview stopped at `normalizeSlashes`. Three focused gate attempts stopped before proof. Read-only ESLint exposed a fixable shorthand void callback around shallow-history setup. Giving the callback a block body cleared authored lint and the Done browser checks passed.
+- Execution: SEED-361#back-up-and-restore-dashboard-data (plan 959, first implementation `c4448f84f`). In Codex with installed Open Dough 0.3.118, authored lint crashed at `normalizeSlashes` in slices 4 and 7, first observed at 2026-12-03T07:57:45.105Z and 2026-12-03T08:27:12.315Z. Four slice 4 attempts stopped before the runner. Check-only ESLint exposed `prefer-template` in the usage spec and a shorthand void callback in the settings change. Fixing the source cleared the required gate. The accepted runs are `slice-4-usage-recovery-checked` and `slice-7-backend-checked`.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`). At 2026-11-30T04:00:03.644Z in Claude Code with claude-opus-5-5 on 0.3.117, authored lint crashed at `normalizeSlashes` in `s5-focused-1` and `s5-focused-2`. Single-file ESLint exposed a shorthand cleanup passed to `onTestFinished`. An explicit body cleared the gate. (Row removed from DearDough before this maintenance; recovered from `170355b1c:DearDough.md`.)
+
+**Responsibility (2026-12-07):** moved from DearDough.md during project findings maintenance: the crash is in this repository's own `scripts/lint.mjs --authored` (`eslint --fix-dry-run` with ESLint 10.14.0 and TypeScript 6.0.3), which is not distributed. It is not the shared ODF-329 delegation problem, though it blunts that response here (see [ODF-329's 2026-12-07 observation](docs/maintainer/findings/ODF-329.md#response-observation-2026-12-07-dd-657)). Eleven executions from 2026-11-29 to 2026-12-03, including 0.3.118. Source recovery: `a84fa3d4dfe0beaf819f0e621029557c0b09e39d:DearDough.md`. **Follow-up:** queued, not resolved — [Report every static refusal in Open Dough's focused proof](.planning/seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) (SEED-345#report-every-static-refusal-in-focused-proof).
+
+<a id="dd-683"></a>
+
+## DD-683 — Focused backend proof misses expanded parameterized case titles
+Concrete defect — The backend runner's focused selection used a declared title template as an exact title. Vitest reported only the expanded case titles, so the runner refused the proof without executing the requested cases.
+### Occurrences
+- Execution: SEED-370#remove-interrupted-write-leftovers (plan 962, first implementation `56b1337777d768ef46114d36734193138404c292`). 2026-12-03T11:18:31.365Z, Codex, gpt-6.2-sol, guidance at Take `f327e6bb6`. `slice-2-without-busy-skip-final.log` reported zero cases and no result for `preview defers the busy ${name} ledger and retries after the writer publishes`. `groupProof.mjs` compares the selected title to the reporter's full names. After the spec registered two literal titles over one scenario, the scratch fault run executed both and observed the missing active temporary in each. Effect: an extra selection run and a registration change before proof was usable.
+- Execution: SEED-395#richer-done-follow-up-card-cues (plan 963, first implementation `06d0e90ab`). 2026-12-03T12:12:00.739Z, Codex, release unknown (installed guidance at Take `2a28ab605`). The frontend runner's discovery listed the parameterized title template. Filtering for the expanded case with `--grep "a saved story target"` returned `No tests found` before Chromium ran. The file selector ran all three variants in the planned proof. Effect was one extra selection run for the optional regression check.
+
+**Responsibility (2026-12-07):** moved from DearDough.md during project findings maintenance: the selection fault is in this repository's own runners (`dashboard/test-support/support/groupProof.mjs` exact-title match, and the frontend `--grep` path), not shared guidance. Two executions, one extra selection run each; no story queued. Source recovery: `a84fa3d4dfe0beaf819f0e621029557c0b09e39d:DearDough.md`.
+
+<a id="dd-669-local"></a>
+
+## DD-669 local facet — The repository's focused-proof preamble omits the typecheck its commit hook enforces
+
+[AGENTS.md](AGENTS.md#test-automation) composes delegated focused proof as `npm run --silent lint -- --authored &&` before the runner, while `.githooks/pre-commit` also runs `typecheck:dashboard` / `typecheck:distribution` for staged sources. Five executions (plans 924, 935, 940, 972, 978; 2026-12-01 to 2026-12-04, 0.3.117 to 0.3.120) passed focused proof and then paid six refused deliveries on TS errors; each coordinator added the typecheck to later briefs, but the learning did not reach new sessions. The shared facet (delegated proof lacks a static check delivery enforces) stays at [DD-669 in DearDough](DearDough.md#dd-669), retained qualified at [ODF-329](docs/maintainer/findings/ODF-329.md#response-observation-2026-12-07). Recorded 2026-12-07. **Follow-up:** queued, not resolved — [Report every static refusal in Open Dough's focused proof](.planning/seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) (SEED-345#report-every-static-refusal-in-focused-proof).
