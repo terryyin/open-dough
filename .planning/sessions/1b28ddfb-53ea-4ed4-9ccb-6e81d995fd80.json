@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "1b28ddfb-53ea-4ed4-9ccb-6e81d995fd80",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-06T00:05:43.633Z",
+  "story": "SEED-464#verify-release-selection-and-one-complete-update",
+  "ranges": [
+    {
+      "base": "f032f71df22414fe2863fa46771f4af766878322",
+      "candidate": "b140e214de09ec86479c4449a27c5ab8e05ea451"
+    },
+    {
+      "base": "b140e214de09ec86479c4449a27c5ab8e05ea451",
+      "candidate": "af85de4c75d0ecdf9ed5b5a4e9bdcfd06b8edc2d"
+    },
+    {
+      "base": "af85de4c75d0ecdf9ed5b5a4e9bdcfd06b8edc2d",
+      "candidate": "ec53968aa8f3d60a122b8e886c6b089f77d02660"
+    },
+    {
+      "base": "ec53968aa8f3d60a122b8e886c6b089f77d02660",
+      "candidate": "9da212865ca7ff2c5a1e6fa18c95391fe9141634"
+    },
+    {
+      "base": "9da212865ca7ff2c5a1e6fa18c95391fe9141634",
+      "candidate": "141fd0dbbb424e63974f5454bd60b60f59a40eea"
+    },
+    {
+      "base": "141fd0dbbb424e63974f5454bd60b60f59a40eea",
+      "candidate": "5232cb43566f29fb6e922a8e7ac0f5d896385dd6"
+    },
+    {
+      "base": "5232cb43566f29fb6e922a8e7ac0f5d896385dd6",
+      "candidate": "3e79e33d8c5de0720b01db4e9dc9c8dcac3cada5"
+    },
+    {
+      "base": "3e79e33d8c5de0720b01db4e9dc9c8dcac3cada5",
+      "candidate": "2d813b85021ae315cfa54cde7f110f0d0bdf68d6"
+    },
+    {
+      "base": "2d813b85021ae315cfa54cde7f110f0d0bdf68d6",
+      "candidate": "5bd6015f3443d480b8b9c6cba246fcaf8c85aa30"
+    },
+    {
+      "base": "5bd6015f3443d480b8b9c6cba246fcaf8c85aa30",
+      "candidate": "f274691325ee3b8ff309fab49119328e6ccadeda"
+    }
+  ]
+}
