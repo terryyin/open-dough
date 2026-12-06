@@ -1,5 +1,6 @@
-// The --correct-agreement journey. Which corrections are refused and how a
-// held resolution is kept are proved in supplier-dependency-agreement.test.mjs.
+// The --correct-agreement journey, including its refusal of an unjudged
+// correction. The other refused corrections and how a held resolution is kept
+// are proved in supplier-dependency-agreement.test.mjs.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -58,6 +59,21 @@ test("explicit historical correction removes only the proved supplier wait and r
     "utf8",
   );
   const sibling = homeBytes(f).slice(homeBytes(f).indexOf('<a id="late"'));
+  const unjudgedHome = homeBytes(f);
+  const unjudged = await resolveConsumer(
+    f,
+    consumer,
+    evidence,
+    accepted,
+    { state: "waiting", condition: correctedCondition },
+    ["--correct-agreement"],
+  );
+  assert.notEqual(unjudged.code, 0);
+  assert.match(
+    unjudged.stderr,
+    /Agreement correction requires an evidenced satisfied condition judgment\..*Nothing was written\./,
+  );
+  assert.equal(homeBytes(f), unjudgedHome);
   const corrected = await resolveConsumer(
     f,
     consumer,

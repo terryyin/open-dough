@@ -25,7 +25,7 @@ The direct `judgedDependency` cases in
 ### 1. Installed correction journey refuses a waiting judgment
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the consumer holds a waiting agreement and supplier evidence is
 published → the installed `resolve-dependency --correct-agreement` runs with
@@ -49,6 +49,12 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 
 Failures follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+Evidence: at the Take `c36ceac41` with Node 24.21.0, the focused command
+exited 0. With the flag passed as `false`, the journey failed on the waiting
+run with `Expected "actual" to be strictly unequal to: 0`; the product file was
+reverted. The refactor pass was skipped because the edit stays in the slice's
+subject spec and reuses the existing fixture helpers.
 
 ## Proof map
 
