@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "c45137dd-1920-499c-bf75-6fe1cb776495",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-06T02:42:00.396Z",
+  "story": "SEED-470#prove-the-installed-agreement-correction-refusal",
+  "ranges": [
+    {
+      "base": "c36ceac415656fd3e304036453c92346f9e26a93",
+      "candidate": "c6b5dfa59c7a38245b9ca83e18fa6bba4ca2ac7f"
+    },
+    {
+      "base": "c6b5dfa59c7a38245b9ca83e18fa6bba4ca2ac7f",
+      "candidate": "e150fa9671bb69349fad5b7a7678cbc7737c4ce7"
+    },
+    {
+      "base": "e150fa9671bb69349fad5b7a7678cbc7737c4ce7",
+      "candidate": "1830033856ffeb69193d254e74e51f3060797efb"
+    },
+    {
+      "base": "1830033856ffeb69193d254e74e51f3060797efb",
+      "candidate": "a33cbdb4e6d6161da5dca6e7e093b32c58368159"
+    }
+  ]
+}
