@@ -231,6 +231,9 @@ test("a newer overview does not repeat a retained read whose launched answer is 
     ready.answer({ kind: "found", attempt: delivered });
   });
 
+  // The launcher re-enables as the launched answer renders; its terminal is
+  // presented by the effect that follows that render.
+  await expect.poll(() => shown.presentTerminal.mock.calls).toHaveLength(1);
   await expect.element(shown.launcher).toBeEnabled();
   expect(shown.presentTerminal).toHaveBeenCalledTimes(1);
   expect(read.mock.calls.map(([id]) => id)).toEqual([running.id]);
