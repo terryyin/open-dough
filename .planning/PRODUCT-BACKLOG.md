@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Prove the installed agreement-correction refusal](seeds/SEED-470-ad-hoc-work.md#prove-the-installed-agreement-correction-refusal) — SEED-470#prove-the-installed-agreement-correction-refusal ([plan](slice-plans/980-prove-the-installed-agreement-correction-refusal/PLAN.md))
-
 ## Backlog list
 
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#merge-distribution-tests-into-one-ci-job) — SEED-464#merge-distribution-tests-into-one-ci-job

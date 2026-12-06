@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-470_prove-the-installed-agreement-correction-refusal.json",
+      "identity": "SEED-470#prove-the-installed-agreement-correction-refusal",
+      "completedAt": "2026-12-06T02:14:26.372Z",
+      "blob": "bbd481256f4a1716df34eebb96941d31c97b1222"
+    },
+    {
       "fileName": "SEED-464_verify-release-selection-and-one-complete-update.json",
       "identity": "SEED-464#verify-release-selection-and-one-complete-update",
       "completedAt": "2026-12-05T23:48:49.674Z",
@@ -3726,18 +3732,6 @@
       "identity": "SEED-246#paths-ignored-ci-ancestor-status",
       "completedAt": "2026-11-06T10:46:44.869Z",
       "blob": "076d6cc6fc4d2f992125b6931efc47945be6f295"
-    },
-    {
-      "fileName": "SEED-244_compare-story-ci-timing-changes.json",
-      "identity": "SEED-244#compare-story-ci-timing-changes",
-      "completedAt": "2026-11-06T01:26:18.393Z",
-      "blob": "c66d1984e37a8cc41178769ebb3ff84869ef5eba"
-    },
-    {
-      "fileName": "SEED-241_keep-the-shown-reading-through-failed-updates.json",
-      "identity": "SEED-241#keep-the-shown-reading-through-failed-updates",
-      "completedAt": "2026-11-06T00:11:08.139Z",
-      "blob": "5efc40b03195bc0b13a7278116905d3c89b3e152"
     }
   ],
   "unreadable": []
