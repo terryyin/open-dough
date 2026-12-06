@@ -56,6 +56,10 @@ run with `Expected "actual" to be strictly unequal to: 0`; the product file was
 reverted. The refactor pass was skipped because the edit stays in the slice's
 subject spec and reuses the existing fixture helpers.
 
+## Execution complete
+
+Product advice: no change. The installed journey now discriminates the dropped flag, and nothing in the delivered test suggests new product direction.
+
 ## Proof map
 
 | Promise | Slice | Proof |
