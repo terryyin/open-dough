@@ -1,16 +1,17 @@
 # Near-term watch list
 
 ```json dough-feedback-review
-{"schemaVersion":1,"reviewed":"2026-11-30","reviewAfter":"2026-12-07"}
+{"schemaVersion":1,"reviewed":"2026-12-07","reviewAfter":"2026-12-14"}
 ```
 
-Reviewed 2026-11-30 (Asia/Singapore): Open Dough, Doughnut, Pygardon,
-Clipboard and Lizard supplied logs; Clipboard's is unchanged. Terry Talks
-enabled process retrospectives and has no canonical log; Mahjong's process
-retrospective is off. No verified execution met this watch's condition.
-Open Dough DD-647 ([ODF-566](findings/ODF-566.md)) is a qualified candidate:
-whether its plan gave an independent reason for the prohibition, and whether a
-structural prohibition counts as a restriction, are unknown. The watch remains
+Reviewed 2026-12-07 (Asia/Singapore): Open Dough, Pygardon and Lizard
+supplied new entries; Doughnut's and Clipboard's logs are unchanged. Terry
+Talks enabled process retrospectives and has no canonical log; Mahjong's
+process retrospective is off. No verified execution met this watch's
+condition. Open Dough's four new [ODF-587](findings/ODF-587.md) executions
+breached a North Star restriction their plans cited with a reason, the
+opposite direction from this watch; whether planning applied the
+restriction guidance or only cited the topic is unknown. The watch remains
 unstarted.
 
 <a id="scope-limits-and-required-restrictions"></a>

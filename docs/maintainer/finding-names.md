@@ -1,27 +1,39 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-11-30 (Asia/Singapore)
+## Combined maintenance — 2026-12-07 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard. Clipboard's log is unchanged since the previous cycle. Terry Talks
-has process retrospectives enabled and has no canonical log. Mahjong has no
-`open-dough.json`, so its process retrospective is off and it is outside the
-source set. See the [watch assessment](near-term-watch-list.md).
+and Lizard; Doughnut's and Clipboard's logs are unchanged since the previous
+cycle. Terry Talks has process retrospectives enabled and has no canonical
+log. Mahjong has no `open-dough.json`, so its process retrospective is off and
+it is outside the source set. See the [watch assessment](near-term-watch-list.md).
 
-[ODF-329](findings/ODF-329.md) leads again: after its `v0.3.113` response, six
-Open Dough executions still met eleven lint refusals at guarded formatting,
-because Open Dough never adopted the scoped lint the response relies on.
-[ODF-562](findings/ODF-562.md) follows: five executions had CI repair
-delivery refused until the plan was edited or parked by hand.
-[ODF-150](findings/ODF-150.md) had the largest new impact (thirteen Open
-Dough executions after `v0.3.102` with consumer misses and CI repairs). Terry
-classified it as a defect and queued its deep analysis and integrated fix
-first, ahead of both. [ODF-368](findings/ODF-368.md) (five more one-line
-plan edits) was the strongest alternative for second place; ODF-562's manual
-parking during a repair carries more risk. Earlier priorities and
-dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/dffc660442b6f288c2849a49c8aa0d0724a47554/docs/maintainer/finding-names.md).
+[ODF-150](findings/ODF-150.md) leads: after its `v0.3.118` response, four
+Open Dough executions on 0.3.121–0.3.122 added files whose enumerating
+consumers (inventories, identity fixtures, whole-tree guards) no proof rule
+covers, and two more accepted a plan- or brief-narrowed selection; each cost
+a red CI run. [ODF-551](findings/ODF-551.md) follows: in seven executions a
+plan chose Trunk Mode and the Dashboard start established a Story Branch,
+costing developer questions, extra landings and one story split.
+[ODF-074](findings/ODF-074.md) (eleven new executions) was the strongest
+alternative; it is broad, its earlier responses did not hold, and it needs a
+narrower problem first. [ODF-600](findings/ODF-600.md) (eleven executions)
+already has a response released in `v0.3.122` and needs observation, not
+another story. Earlier priorities and dispositions are
+[recoverable in Git](https://github.com/terryyin/open-dough/blob/a84fa3d4dfe0beaf819f0e621029557c0b09e39d/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-599.
+Open **Other** decisions, each with a recommendation:
+[ODF-603](findings/ODF-603.md) (withheld-verdict trials by fresh agents;
+about 0.9M tokens for one rule) — keep as an optional practice, no story;
+[ODF-605](findings/ODF-605.md) (restarted slice rereads its diagnosis) —
+gather more evidence; [ODF-606](findings/ODF-606.md) and
+[ODF-607](findings/ODF-607.md) — successful practices, no story;
+[ODF-601](findings/ODF-601.md) (a guidance-rewriting execution runs under the
+older installed rule) — leave maintainer-local; [ODF-617](findings/ODF-617.md)
+(host withholds a delegated removal in a compound command) — tolerate unless
+it recurs.
+
+Codes are permanent. Highest allocated is ODF-624.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -454,3 +466,28 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-597 — [A refactor pass drops a stated non-default value from converted test data](findings/ODF-597.md) <a id="odf-597"></a>
 ## ODF-598 — [An outer wrapper time limit ends a required suite before its own completion](findings/ODF-598.md) <a id="odf-598"></a>
 ## ODF-599 — [A story's construction-route count comes from named helpers, not the record type](findings/ODF-599.md) <a id="odf-599"></a>
+## ODF-600 — [The completion wait cannot settle a records-only execution-complete tip that CI ignores](findings/ODF-600.md) <a id="odf-600"></a>
+## ODF-601 — [An execution that rewrites shared guidance runs under the installed older rule its change makes unsatisfiable](findings/ODF-601.md) <a id="odf-601"></a>
+## ODF-602 — [A coordinator-local shipped-guidance edit is delivered without the refactor pass or a recorded disposition](findings/ODF-602.md) <a id="odf-602"></a>
+## ODF-603 — [Withheld-verdict trials of a reworded rule by fresh agents](findings/ODF-603.md) <a id="odf-603"></a>
+## ODF-604 — [A plan's row-wide decision is owned by no slice, so each acceptance checks only its own control](findings/ODF-604.md) <a id="odf-604"></a>
+## ODF-605 — [A restarted slice rereads a recorded diagnosis instead of applying it](findings/ODF-605.md) <a id="odf-605"></a>
+## ODF-606 — [CI failures diagnosed read-only while slice work continues](findings/ODF-606.md) <a id="odf-606"></a>
+## ODF-607 — [A bounded diagnosis with a temporary instrument closes a pre-existing flake inside the execution](findings/ODF-607.md) <a id="odf-607"></a>
+## ODF-608 — [A refactor brief omits the run-record contract, so its proof is rerun](findings/ODF-608.md) <a id="odf-608"></a>
+## ODF-609 — [An implementer changes a file its plan and brief keep for another story](findings/ODF-609.md) <a id="odf-609"></a>
+## ODF-610 — [A discrimination mutation off the exercised path is reported as discrimination](findings/ODF-610.md) <a id="odf-610"></a>
+## ODF-611 — [A passive measurement is planned inside one slice's active-time clock](findings/ODF-611.md) <a id="odf-611"></a>
+## ODF-612 — [A plan prescribes a test-fixture mechanism its premises never checked the fixtures provide](findings/ODF-612.md) <a id="odf-612"></a>
+## ODF-613 — [Page-object conversions move a case's expected values into shared support](findings/ODF-613.md) <a id="odf-613"></a>
+## ODF-614 — [A coordinator raises a gap from indirect signals without reading the retained evidence](findings/ODF-614.md) <a id="odf-614"></a>
+## ODF-615 — [A decisive timing premise is recorded without load or margin against its budget](findings/ODF-615.md) <a id="odf-615"></a>
+## ODF-616 — [A runtime failure-path change is briefed without runtime failure handling](findings/ODF-616.md) <a id="odf-616"></a>
+## ODF-617 — [A delegated file removal in a compound command is withheld by the host](findings/ODF-617.md) <a id="odf-617"></a>
+## ODF-618 — [A family's net line-reduction promise is planned without counting the new form's line cost](findings/ODF-618.md) <a id="odf-618"></a>
+## ODF-619 — [Repeated slice proof keeps the baseline count but not its file selection](findings/ODF-619.md) <a id="odf-619"></a>
+## ODF-620 — [A repair inventory counts compiler diagnostics while type assertions hide the governed substitutes](findings/ODF-620.md) <a id="odf-620"></a>
+## ODF-621 — [Slice acceptance reads the diff, not the touched file's remaining substitutes the plan removes](findings/ODF-621.md) <a id="odf-621"></a>
+## ODF-622 — [Readiness and Take admit a story whose stated start condition is not yet met](findings/ODF-622.md) <a id="odf-622"></a>
+## ODF-623 — [A plan is recorded ready while its own text asks to recheck its premises against a later rule change](findings/ODF-623.md) <a id="odf-623"></a>
+## ODF-624 — [Fresh delivery asks for validation of a candidate it never rewrote](findings/ODF-624.md) <a id="odf-624"></a>

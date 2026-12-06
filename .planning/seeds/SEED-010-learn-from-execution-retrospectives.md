@@ -58,3 +58,66 @@ integration proof from skill behavior; one tool's success does not prove another
 Assess applicable evidence from 0.3.11 and ordinary released use before fresh
 runs. Missing proof remains pending. Release exceptions do not mark these
 obligations passed.
+
+## Queued feedback responses
+
+<a id="prove-consumers-that-enumerate-changed-files"></a>
+
+### Prove consumers that enumerate added or removed files
+
+**Identity:** SEED-010#prove-consumers-that-enumerate-changed-files
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Beneficiary and outcome.** A coordinator accepting a slice that adds,
+  removes or renames shipped files selects proof that reaches the consumers
+  that enumerate files — inventories, payload or identity fixtures and
+  whole-tree guards — not only importers, and does not let a plan or brief
+  narrow that selection below the changed effect.
+- **Evidence.** [ODF-150's 2026-12-07 response observation](../../docs/maintainer/findings/ODF-150.md#response-observation-2026-12-07):
+  after the effect-to-proof response shipped in `v0.3.118`, four Open Dough
+  executions on 0.3.121–0.3.122 (plans 983, 986, 987, 989) added modules
+  whose enumerating consumers no effect-table row covers, and two (plans 972
+  on 0.3.119, 977 on 0.3.120) accepted a plan- or brief-narrowed selection.
+  Each cost a red CI run and a repair or pause.
+- **Scope.** The shared proof-selection guidance and acceptance in
+  `Distribution/src` that the `v0.3.118` response introduced. Project test
+  layouts stay project-owned.
+- **Key examples.** A slice adds a script module that a payload inventory test
+  enumerates: the selected proof includes that test. A brief that offers
+  "consumer specs or typecheck" for a changed contract does not let the
+  implementer drop the consumer specs.
+- **Evaluation.** Record the containing release at ODF-150 and observe the
+  next executions that add or remove shipped files: no CI failure in an
+  enumerating consumer that focused proof skipped.
+
+<a id="start-in-the-plans-trunk-mode"></a>
+
+### Start a plan's execution in the mode its plan decided
+
+**Identity:** SEED-010#start-in-the-plans-trunk-mode
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Beneficiary and outcome.** A developer starting a planned story from the
+  Dashboard gets an execution whose mode matches the plan's recorded Trunk
+  Mode decision, or a clear choice before execution starts, instead of a
+  mid-execution question, keep-worktree landing or story split.
+- **Evidence.** [ODF-551](../../docs/maintainer/findings/ODF-551.md): seven
+  executions (Pygardon DD-531 on 0.3.116; Open Dough DD-672 plans 920, 947,
+  950, 951, 973 and 975 on 0.3.117–0.3.120) where the plan chose Trunk Mode
+  and the established start carried `mode: story-branch`. Effects: developer
+  questions, extra Dough Land runs and one split (plan 973 → 975).
+- **Scope.** How the Dashboard launch and execution start resolve the mode
+  against the selected plan's decision, and how execution reports a
+  mismatch. Whether to honour the plan or surface the choice is refinement's
+  decision.
+- **Key examples.** A Ready plan says "Trunk Mode (`--trunk`)": the started
+  execution publishes slices to trunk. A plan with no mode decision keeps
+  today's default. A conflicting explicit launch choice is surfaced before
+  the first slice.
+- **Evaluation.** Record the containing release at ODF-551 and observe the
+  next Trunk Mode plans started from the Dashboard: no mode question,
+  checkpoint landing or split caused by the mismatch.
