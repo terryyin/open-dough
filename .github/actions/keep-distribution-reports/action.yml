@@ -1,24 +1,24 @@
 name: Keep Distribution reports
-description: Retain the timing report and the file and case proof for one Distribution share.
+description: Retain the timings and proof for a Distribution test group.
 inputs:
-  share:
-    description: Current Distribution share.
-    required: true
-  shares:
-    description: Total Distribution shares.
+  group:
+    description: Distribution Intent group ID.
     required: true
   suite-outcome:
     description: Outcome of the Distribution suite step.
     required: true
+  case-report:
+    description: Node case outcomes, when the group reports them.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
-    # Per-job seconds are the input for moving patterns between shares.
     - name: Keep per-job test times
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v7
       with:
-        name: test-times-${{ inputs.share }}
+        name: test-times-${{ inputs.group }}
         path: ${{ runner.temp }}/test-times.txt
         if-no-files-found: ignore
         retention-days: 90
@@ -26,12 +26,13 @@ runs:
       if: ${{ !cancelled() && inputs.suite-outcome != 'skipped' }}
       uses: ./.github/actions/ci-proof-fragments
       with:
-        producer: distribution-tests
-        part: ${{ inputs.share }}
-        parts: ${{ inputs.shares }}
-        entries: Distribution
+        producer: ${{ inputs.group }}
+        part: 1
+        parts: 1
+        entries: ${{ inputs.group }}
+        source-root: Distribution
         report-format: outcomes
         unit: file
         report: ${{ runner.temp }}/test-outcomes.txt
         times: ${{ runner.temp }}/test-times.txt
-        case-report: ${{ runner.temp }}/test-case-outcomes.txt
+        case-report: ${{ inputs.case-report }}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6bd1cf5b-84ce-48d8-8aa1-a96c73fe239a",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-07T12:27:52.596Z",
+  "story": "SEED-345#report-every-static-refusal-in-focused-proof",
+  "ranges": [
+    {
+      "base": "138387a1f177bf8573ab27fafbfd25e298f27b06",
+      "candidate": "0fb65c21a223b195edd4914416ea858a85346cca"
+    }
+  ]
+}

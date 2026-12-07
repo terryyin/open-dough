@@ -37,7 +37,11 @@ export function suiteRunnerLayer() {
         (name) => `scripts/${name}`,
       ),
     );
+    const intentScripts = "Distribution/src/skills/dough-makeme/scripts";
     const helpers = copiedLayer(source, [
+      ...readdirSync(path.join(staging, intentScripts)).map(
+        (name) => `${intentScripts}/${name}`,
+      ),
       "Distribution/tests/helpers/wait-for.bash",
       "Distribution/tests/support/node-test-failures-reporter.mjs",
       "Distribution/tests/support/node-test-case-outcomes-reporter.mjs",

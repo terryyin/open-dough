@@ -134,7 +134,7 @@ test("an absolute run cutoff stops running work and leaves queued checks unfinis
   const { summary, files } = replayCutoffFragments(t, outcomeText, timeText);
   assert.match(
     summary.stdout,
-    /Distribution: 0 passed, 1 failed, 1 other test files/,
+    /distribution-shell: 0 passed, 1 failed, 1 other test files/,
   );
   const byPath = Object.fromEntries(
     files.map((file) => [

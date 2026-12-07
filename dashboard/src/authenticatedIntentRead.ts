@@ -22,6 +22,7 @@ export const intentSettingsProblemSchema = z.enum(["malformed", "unreadable"]);
 
 const answeredFields = {
   path: z.string().min(1),
+  id: z.string().min(1).optional(),
   label: z.string().min(1).optional(),
   files: z.array(z.string().min(1)),
   problem: locationProblem.optional(),

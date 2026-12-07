@@ -72,7 +72,7 @@ test("run cutoff fails when disabled and the real cutoff reports feed CI proof a
   );
   assert.match(
     summary.stdout,
-    /Distribution: 0 passed, 0 failed, 2 other test files/,
+    /distribution-shell: 0 passed, 0 failed, 2 other test files/,
   );
   assert.deepEqual(
     files.map((file) => [

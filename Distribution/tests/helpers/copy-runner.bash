@@ -16,5 +16,10 @@ copy_runner() {
     "${runner_source}/scripts/local-test-suite.mjs" \
     "${runner_source}/scripts/local-test-processes.mjs" \
     "${runner_source}"/scripts/*.bash "${fixture}/scripts/"
+  local intent_scripts=Distribution/src/skills/dough-makeme/scripts
+  mkdir -p -- "${fixture}/${intent_scripts}"
+  cp -- "${runner_source}/scripts/test-intent-group.mjs" "${fixture}/scripts/"
+  cp -- "${runner_source}/${intent_scripts}"/{intent-location-settings,intent-location-selection,repository-path,minimatch.bundle}.mjs \
+    "${fixture}/${intent_scripts}/"
   cp -- "${runner_source}/Distribution/tests/helpers/wait-for.bash" "${fixture}/Distribution/tests/helpers/"
 }

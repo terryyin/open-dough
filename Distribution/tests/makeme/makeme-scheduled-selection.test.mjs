@@ -46,7 +46,7 @@ test("runner-scheduled tests select MakeMe and retain their syntax hints", async
       "utf8",
     ),
   );
-  const location = settings.intent.locations.find(
+  const locations = settings.intent.locations.filter(
     ({ path }) => path === "Distribution",
   );
   const testJobs = jobs;
@@ -70,7 +70,10 @@ test("runner-scheduled tests select MakeMe and retain their syntax hints", async
   assert.deepEqual(
     testJobs.flatMap(({ kind, path }) => {
       const expected = kind === "shell" ? "shell" : "javascript";
-      const actual = sourceEntryOfRepositoryPath(path, location)?.hint;
+      const [actual] = locations.flatMap((location) => {
+        const entry = sourceEntryOfRepositoryPath(path, location);
+        return entry === undefined ? [] : [entry.hint];
+      });
       return actual === expected ? [] : [{ path, expected, actual }];
     }),
     [],

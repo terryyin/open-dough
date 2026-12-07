@@ -76,9 +76,21 @@ export function owningEntryOf(
   entries: readonly CiProofEntry[],
   path: string,
 ): CiProofEntry | undefined {
-  return entries
-    .filter((entry) => isAtOrUnder(path, entry.path))
-    .sort((left, right) => right.path.length - left.path.length)[0];
+  const exact = entries.find((entry) => entry.path === path);
+  if (exact !== undefined) return exact;
+  const rootOf = (entry: CiProofEntry) => entry.sourceRoot ?? entry.path;
+  const candidates = entries.filter((entry) =>
+    isAtOrUnder(path, rootOf(entry)),
+  );
+  const depth = Math.max(0, ...candidates.map((entry) => rootOf(entry).length));
+  const nearest = candidates.filter((entry) => rootOf(entry).length === depth);
+  if (nearest.length <= 1) return nearest[0];
+  const reporting = nearest.filter((entry) =>
+    entry.evidence.some((unit) =>
+      unit.files?.some((file) => isAtOrUnder(file.path, path)),
+    ),
+  );
+  return reporting.length === 1 ? reporting[0] : undefined;
 }
 
 export function summedFigures(

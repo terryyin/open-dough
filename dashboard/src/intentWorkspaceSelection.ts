@@ -28,6 +28,7 @@ export type IntentSelection = {
   readonly path: string;
   readonly scope?: IntentSelectionScope;
   readonly caseTarget?: string;
+  readonly locationId?: string;
 };
 
 /** What the selection names; empty path is none. */

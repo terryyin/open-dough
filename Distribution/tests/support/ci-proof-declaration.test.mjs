@@ -12,6 +12,7 @@ import { summaryArtifactName } from "../../src/skills/dough-test-optimization/sc
 import {
   browserWorkflow,
   evaluated,
+  distributionGroups,
   workflow,
   summaryAction,
   locations,
@@ -154,11 +155,16 @@ test("every producer keeps its part's attempt-named fragments under its own name
   }
 });
 
-test("Distribution shares keep timing by share even when the suite fails", () => {
-  const { suite, timing } = producers.find(
-    ({ job }) => job === "distribution-tests",
+test("each Distribution job runs its Intent group and keeps timing even when the suite fails", () => {
+  assert.deepEqual(
+    distributionGroups.map(({ job }) => job),
+    ["distribution-shell", "distribution-node"],
   );
-  assert.match(timing, /\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/);
-  assert.equal(input(timing, "name"), "test-times-${{ matrix.share }}");
-  assert.equal(input(timing, "path"), input(suite, "OPEN_DOUGH_TEST_TIMES"));
+  for (const { job, suite, timing, proof } of distributionGroups) {
+    assert.match(timing, /\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/);
+    assert.equal(input(timing, "name"), `test-times-${job}`);
+    assert.equal(input(timing, "path"), input(suite, "OPEN_DOUGH_TEST_TIMES"));
+    assert.equal(input(suite, "OPEN_DOUGH_TEST_GROUP"), job);
+    assert.equal(input(proof[0], "source-root"), "Distribution");
+  }
 });

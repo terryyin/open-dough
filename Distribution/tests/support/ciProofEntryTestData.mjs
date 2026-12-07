@@ -15,6 +15,8 @@ import { CiProofEvidenceBuilder } from "./ciProofEvidenceTestData.mjs";
 // One declared entry of a summary: one unit's results, or several.
 export class CiProofEntryBuilder {
   #path = "tests";
+  /** @type {string | undefined} */
+  #sourceRoot;
   #single = new CiProofEvidenceBuilder();
   /** @type {CiProofEvidence[] | undefined} */
   #evidence;
@@ -22,6 +24,12 @@ export class CiProofEntryBuilder {
   /** @param {string} path */
   at(path) {
     this.#path = path;
+    return this;
+  }
+
+  /** @param {string} path */
+  reportingUnder(path) {
+    this.#sourceRoot = path;
     return this;
   }
 
@@ -115,6 +123,9 @@ export class CiProofEntryBuilder {
   please() {
     return {
       path: this.#path,
+      ...(this.#sourceRoot === undefined
+        ? {}
+        : { sourceRoot: this.#sourceRoot }),
       evidence: this.#evidence ?? [this.#single.please()],
     };
   }

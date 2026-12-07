@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Prove consumers that enumerate added or removed files](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-consumers-that-enumerate-changed-files) — SEED-010#prove-consumers-that-enumerate-changed-files ([plan](slice-plans/992-prove-consumers-that-enumerate-changed-files/PLAN.md))
-
 ## Backlog list
 
 - [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof

@@ -124,9 +124,9 @@ done
 # duplicates them.
 cd -- "${source_dir}"
 OPEN_DOUGH_TEST_DIR=Distribution/tests "${BASH}" scripts/test-jobs.sh > "${temporary_dir}/all.jobs"
-for share in 1 2 3; do
-  OPEN_DOUGH_TEST_DIR=Distribution/tests OPEN_DOUGH_TEST_SPLIT=${share}/3 \
-    "${BASH}" scripts/test-jobs.sh >> "${temporary_dir}/split.jobs"
+for group in distribution-shell distribution-node; do
+  OPEN_DOUGH_TEST_DIR=Distribution/tests OPEN_DOUGH_TEST_GROUP=${group} \
+    "${BASH}" scripts/test-jobs.sh > "${temporary_dir}/${group}.jobs"
 done
 for aggregate in git-publication/git-publication-native-one-shot makeme/makeme-native-use; do
   OPEN_DOUGH_TEST_DIR=Distribution/tests "${BASH}" scripts/test-jobs.sh "Distribution/evaluation/tests/${aggregate}.sh" \
@@ -138,6 +138,12 @@ import { readFileSync } from 'node:fs';
 const directory = process.argv[2];
 const jobs = (name) => readFileSync(`${directory}/${name}.jobs`, 'utf8')
   .split('\0').filter(Boolean);
+const shellJobs = jobs('distribution-shell');
+const nodeJobs = jobs('distribution-node');
+const splitJobs = [...shellJobs, ...nodeJobs];
+assert.ok(shellJobs.every((job) => job.startsWith('shell\t')));
+assert.ok(nodeJobs.every((job) => job.startsWith('node\t')));
+assert.deepEqual(splitJobs.sort(), jobs('all').sort());
 const directJobs = {
   'git-publication/git-publication-native-one-shot': [
     'shell\tDistribution/evaluation/tests/git-publication/git-publication-native-one-shot-results.sh',
@@ -149,10 +155,10 @@ const directJobs = {
 };
 for (const [path, direct] of Object.entries(directJobs)) {
   const aggregate = `shell\tDistribution/evaluation/tests/${path}.sh`;
-  for (const listing of ['all', 'split']) {
+  for (const listedJobs of [jobs('all'), splitJobs]) {
     const expectCount = (job, expected) => assert.equal(
-      jobs(listing).filter((listed) => listed === job).length, expected,
-      `occurrences of ${job} in the ${listing} listing`);
+      listedJobs.filter((listed) => listed === job).length, expected,
+      `occurrences of ${job} in the listing`);
     expectCount(aggregate, 0);
     for (const job of direct) expectCount(job, 1);
   }

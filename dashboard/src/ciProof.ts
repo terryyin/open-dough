@@ -127,6 +127,7 @@ export type CiProofEvidence = z.infer<typeof evidenceSchema>;
 // reported there.
 const entrySchema = z.object({
   path: z.string().min(1),
+  sourceRoot: z.string().min(1).optional(),
   evidence: z.array(evidenceSchema).min(1),
 });
 export type CiProofEntry = z.infer<typeof entrySchema>;

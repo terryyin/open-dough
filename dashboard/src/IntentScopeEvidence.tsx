@@ -3,6 +3,8 @@
 // retains its checked time and any refresh failure.
 
 import type { ReactNode } from "react";
+import type { CiProofEntry } from "./ciProof.ts";
+import type { ComparisonEndpointProof } from "./storyCiComparisonEntries.ts";
 import type { CiEvidence } from "./IntentCiEvidence.tsx";
 import {
   selectedComparisonOf,
@@ -243,5 +245,49 @@ export function scopeEvidenceOf(evidence: CiEvidence): ScopeEvidence {
     story,
     ancestor: shown.state === "running",
     ...kept,
+  };
+}
+
+// Scope tables work with repository paths. An identified group selects one
+// proof entry before its source directory is used for folder and file rows.
+export function scopeEvidenceForLocation(
+  evidence: ScopeEvidence,
+  location: { readonly id: string; readonly path: string } | undefined,
+): ScopeEvidence {
+  if (location === undefined || evidence.kind === "none") return evidence;
+  const select = (entries: readonly CiProofEntry[]) =>
+    entries
+      .filter((entry) => entry.path === location.id)
+      .map((entry) => ({ ...entry, path: location.path }));
+  const endpoint = (proof: ComparisonEndpointProof): ComparisonEndpointProof =>
+    proof.kind === "summary"
+      ? { ...proof, entries: select(proof.entries) }
+      : proof;
+  if (evidence.kind === "summary") {
+    return {
+      ...evidence,
+      summary: {
+        ...evidence.summary,
+        entries: select(evidence.summary.entries),
+      },
+    };
+  }
+  const { proofs } = evidence;
+  if (evidence.kind === "selection") {
+    return {
+      ...evidence,
+      proofs: {
+        baseline: endpoint(evidence.proofs.baseline),
+        selection: endpoint(evidence.proofs.selection),
+      },
+    };
+  }
+  return {
+    ...evidence,
+    proofs: {
+      baseline: endpoint(proofs.baseline),
+      branch: endpoint(evidence.proofs.branch),
+      landed: endpoint(evidence.proofs.landed),
+    },
   };
 }

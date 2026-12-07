@@ -8,7 +8,10 @@ publishes. This guide wires that up once. The dashboard side needs no setup.
 ## Before you start
 
 - `.planning/open-dough.json` lists `intent.locations`. Each location path
-  you want proved is one **entry**, spelled exactly as configured.
+  you want proved is one **entry**, spelled exactly as configured. Locations
+  sharing a directory use distinct `id` fields. When an outcomes job publishes
+  one such entry, pass its ID as `--entry` and the repository directory as
+  `--source-root`.
 - Each entry's tests write a per-result report: one result per test case or
   per test file. An exit status alone proves nothing per test.
 - Node.js 20.12 or later wherever the collector runs.

@@ -49,24 +49,25 @@
       },
       {
         "path": "Distribution",
-        "label": "Distribution Tests",
-        "sources": [
-          {
-            "include": [
-              "tests/!(support)/*.sh",
-              "evaluation/tests/*/*.sh"
-            ],
-            "syntax": "shell"
-          },
-          {
-            "include": [
-              "tests/*/*.test.mjs",
-              "tests/skills/*/*.test.mjs",
-              "evaluation/tests/**/*.test.mjs",
-              "evaluation/tests/page-objects/page-object-*-browser-proof.mjs"
-            ],
-            "syntax": "javascript"
-          }
+        "id": "distribution-shell",
+        "label": "Distribution Shell Tests",
+        "kind": "shell",
+        "include": [
+          "tests/!(support)/**/*.sh",
+          "evaluation/tests/*/*.sh"
+        ],
+        "makeMe": true
+      },
+      {
+        "path": "Distribution",
+        "id": "distribution-node",
+        "label": "Distribution Node Tests",
+        "kind": "javascript",
+        "include": [
+          "tests/*/*.test.mjs",
+          "tests/skills/*/*.test.mjs",
+          "evaluation/tests/**/*.test.mjs",
+          "evaluation/tests/page-objects/page-object-*-browser-proof.mjs"
         ],
         "makeMe": true
       }

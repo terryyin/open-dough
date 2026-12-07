@@ -20,6 +20,14 @@ export function owningLocation(
 ): IntentLocation | undefined {
   const scope = selectionScope(selection);
   if (scope === "none") return undefined;
+  if (selection.locationId !== undefined) {
+    return locations.find(
+      (location) =>
+        location.id === selection.locationId &&
+        (selection.path === location.path ||
+          selection.path.startsWith(`${location.path}/`)),
+    );
+  }
   if (scope === "location") {
     return locations.find((location) => location.path === selection.path);
   }
@@ -35,10 +43,11 @@ export function syntaxHintOfRepositoryPath(
   path: string,
   locations: readonly IntentLocation[],
 ): string | undefined {
-  const location = owningLocation(locations, { path });
-  return location === undefined
-    ? undefined
-    : sourceEntryOfRepositoryPath(path, location)?.hint;
+  for (const location of locations) {
+    const entry = sourceEntryOfRepositoryPath(path, location);
+    if (entry !== undefined) return entry.hint;
+  }
+  return undefined;
 }
 
 // TREE_FILES are the files the tree lists, by repository path.
