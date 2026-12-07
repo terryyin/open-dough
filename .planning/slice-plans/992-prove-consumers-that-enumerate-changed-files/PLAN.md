@@ -203,3 +203,23 @@ Refinement: not needed; two slices with distinct effects and proof loops, each
 a guidance edit with its own frozen trials. No remaining slice-specific
 concern: the search terms and their reach are settled above, and each slice
 bounds a failed trial to one revision before stopping.
+
+## Execution complete
+
+Product advice: no change to priorities or additional correction. Keep the
+ODF-150 response and release-exposure evaluation as planned; selection
+replays are not claims of reduced future CI failures or local proof cost.
+
+Retrospective: the published implementation commits `7a14ae3ab` and
+`c2becf1fd` satisfy the two original slices; no production/runtime or test
+source changed, so E2E tests did not drive this guidance edit. The direct
+payload gates and independent selection trials prove different boundaries.
+The final independent refactor removes duplicated effect classification,
+retaining one rule and stage-specific application. No test protection was
+removed or changed; no Intent Coverage scratch check needed. Release-source
+only per ADR 0003, project-neutral guidance per ADR 0006. No further product
+or proof correction identified. Process review: one pre-test Bash floor
+refusal corrected with verified PATH, both attempts retained; later checks
+used the correct wrapper. Three trial renewals were due to a substantive
+refactor, not retries to obtain a pass. No new supported process finding.
+At review, branch CI for the last accepted revision remained pending.
