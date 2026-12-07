@@ -29,10 +29,10 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Restore the Distribution Node Tests deadline margin](seeds/SEED-472-ad-hoc-work.md#ad-hoc-work) — SEED-472#ad-hoc-work ([plan](slice-plans/994-restore-distribution-node-deadline/PLAN.md))
+- [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof ([plan](slice-plans/993-report-every-static-refusal-in-focused-proof/PLAN.md))
 
 ## Backlog list
 
-- [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
