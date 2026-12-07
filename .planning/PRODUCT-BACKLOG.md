@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Restore the Distribution Node Tests deadline margin](seeds/SEED-472-ad-hoc-work.md#ad-hoc-work) — SEED-472#ad-hoc-work ([plan](slice-plans/994-restore-distribution-node-deadline/PLAN.md))
-- [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof ([plan](slice-plans/993-report-every-static-refusal-in-focused-proof/PLAN.md))
 
 ## Backlog list
 

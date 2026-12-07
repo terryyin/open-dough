@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-345#report-every-static-refusal-in-focused-proof",
+  "title": "Report every static refusal in Open Dough's focused proof",
+  "completedAt": "2026-12-07T23:32:15.028Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "claude"
+}

@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Akiho-chan",
-  "email": "akiho-chan@example.org",
-  "identity": "SEED-345#report-every-static-refusal-in-focused-proof",
-  "mode": "story-branch",
-  "branch": "claude/report-every-static-refusal-in-open-dough-s-focu",
-  "host": "claude"
-}

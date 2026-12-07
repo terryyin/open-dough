@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-345_report-every-static-refusal-in-focused-proof.json",
+      "identity": "SEED-345#report-every-static-refusal-in-focused-proof",
+      "completedAt": "2026-12-07T23:32:15.028Z",
+      "blob": "7bc392f13fb0d5dd0d082969652cb34187ed91aa"
+    },
+    {
       "fileName": "SEED-010_start-in-the-plans-trunk-mode.json",
       "identity": "SEED-010#start-in-the-plans-trunk-mode",
       "completedAt": "2026-12-07T13:06:23.342Z",
@@ -3612,36 +3618,6 @@
       "identity": "SEED-258#invoke-intent-coverage-manually",
       "completedAt": "2026-11-08T01:01:14.918Z",
       "blob": "f18786f61a72223ef81c911d8841a14d2d5e5c9b"
-    },
-    {
-      "fileName": "SEED-260_restore-default-test-timeouts.json",
-      "identity": "SEED-260#restore-default-test-timeouts",
-      "completedAt": "2026-11-07T20:39:04.124Z",
-      "blob": "2b0cb1b2c6c6c01a8e67dd51df39e859bec155ac"
-    },
-    {
-      "fileName": "SEED-259_scan-intent-ci-summaries.json",
-      "identity": "SEED-259#scan-intent-ci-summaries",
-      "completedAt": "2026-11-07T16:18:44.748Z",
-      "blob": "83704805822485cfedb3acef2eb1f1b47003a850"
-    },
-    {
-      "fileName": "SEED-118_retry-unavailable-ci-comparison-slots.json",
-      "identity": "SEED-118#retry-unavailable-ci-comparison-slots",
-      "completedAt": "2026-11-07T14:28:46.495Z",
-      "blob": "05a15ed4f2eef3fef03c313e3f5df65e7d37145c"
-    },
-    {
-      "fileName": "SEED-258_distinguish-branch-and-landed-summary-figures.json",
-      "identity": "SEED-258#distinguish-branch-and-landed-summary-figures",
-      "completedAt": "2026-11-07T13:59:17.299Z",
-      "blob": "a80bb4108a2ad4cd2d1fcd2a85324067427dbb69"
-    },
-    {
-      "fileName": "SEED-258_compare-manual-intent-coverage.json",
-      "identity": "SEED-258#compare-manual-intent-coverage",
-      "completedAt": "2026-11-07T13:44:27.774Z",
-      "blob": "8241a95c50013dca00106efc3ba313612f33fd2c"
     }
   ],
   "unreadable": []
