@@ -29,10 +29,10 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Prove consumers that enumerate added or removed files](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-consumers-that-enumerate-changed-files) — SEED-010#prove-consumers-that-enumerate-changed-files ([plan](slice-plans/992-prove-consumers-that-enumerate-changed-files/PLAN.md))
+- [Start a plan's execution in the mode its plan decided](seeds/SEED-010-learn-from-execution-retrospectives.md#start-in-the-plans-trunk-mode) — SEED-010#start-in-the-plans-trunk-mode ([plan](slice-plans/991-start-in-the-plans-trunk-mode/PLAN.md))
 
 ## Backlog list
 
-- [Start a plan's execution in the mode its plan decided](seeds/SEED-010-learn-from-execution-retrospectives.md#start-in-the-plans-trunk-mode) — SEED-010#start-in-the-plans-trunk-mode
 - [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
