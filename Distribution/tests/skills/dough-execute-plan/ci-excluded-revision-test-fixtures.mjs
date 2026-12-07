@@ -42,15 +42,22 @@ jobs:
 const planningIgnored = workflowIgnoring(".planning/**");
 const session = { session_id: "excluded-revision-coordinator" };
 
-// A ran; B, another writer's C and D each published only planning records.
-export async function publishThreeExcludedPushes(journey, sourceRun) {
+async function publishExcludedHistory(journey, sourceRun, interveningPushes) {
   const a = await journey.publishWorkflow();
   const run = journey.recordRun(a, await sourceRun(a));
-  const b = await journey.publishPlanning("b");
-  const c = await journey.publishPlanningFromAnotherWriter("c");
+  const intervening = await interveningPushes?.();
   const d = await journey.publishPlanning("d");
-  return { a, run, b, c, d };
+  return { a, run, ...intervening, d };
 }
+export const publishExcludedPush = (journey, sourceRun) =>
+  publishExcludedHistory(journey, sourceRun);
+// A ran; B, another writer's C and D each published only planning records.
+export const publishThreeExcludedPushes = (journey, sourceRun) =>
+  publishExcludedHistory(journey, sourceRun, async () => {
+    const b = await journey.publishPlanning("b");
+    const c = await journey.publishPlanningFromAnotherWriter("c");
+    return { b, c };
+  });
 export const ran = (journey, failed) => async (sha) => ({
   state: "completed",
   executed: await journey.runCovered(sha, failed),

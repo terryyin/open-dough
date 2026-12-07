@@ -15,6 +15,7 @@ import { checkMailboxWorkerLiveness } from "../../../src/skills/dough-execute-pl
 import {
   createExcludedRevisionJourney,
   endSourceRun,
+  publishExcludedPush,
   publishThreeExcludedPushes,
   ran,
   running,
@@ -65,7 +66,7 @@ test("completing D behind three excluded pushes succeeds on A's run and stops th
 
 test("one failed read of A's run delays completion of D to the next clean poll: success on A's run, the observer stopped, and no lost-observation event", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, ran(journey));
+  const chain = await publishExcludedPush(journey, ran(journey));
   const sourceRoute = `runs/${chain.run}`;
   journey.answer(sourceRoute, {
     head: "HTTP/2.0 503 Unavailable",
@@ -94,7 +95,7 @@ test("one failed read of A's run delays completion of D to the next clean poll: 
 
 test("a running source hands completion of D off as pending, and after the observer is interrupted a replacement completes D on A's result within the original deadline, with no run or push for D", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, running);
+  const chain = await publishExcludedPush(journey, running);
   const directory = await journey.observe(chain.d);
   journey.claim(directory);
   await journey.inheritedOutcome(directory, chain.d, "pending");
@@ -147,7 +148,7 @@ test("a running source hands completion of D off as pending, and after the obser
 
 test("a failed source this execution registered completes D as that owned failure, keeping the observer and the unread failure notification", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, running);
+  const chain = await publishExcludedPush(journey, running);
   const directory = await journey.observe(chain.d);
   await journey.registerPush(directory, chain.a);
   await endSourceRun(journey, chain, true);
@@ -168,7 +169,7 @@ test("a failed source this execution registered completes D as that owned failur
 
 test("a failed source another writer owns completes D as that source's failure, keeping the observer and raising no failure notification", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, ran(journey, true));
+  const chain = await publishExcludedPush(journey, ran(journey, true));
   const directory = await journey.observe(chain.d);
 
   const receipt = await journey.completeRevision(directory, chain.d);
@@ -185,7 +186,7 @@ test("a failed source another writer owns completes D as that source's failure, 
 
 test("a failed source the ended observer registered stays this execution's own on the replacement observer's receipt for D", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, running);
+  const chain = await publishExcludedPush(journey, running);
   const directory = await journey.observe(chain.d);
   journey.claim(directory);
   await journey.registerPush(directory, chain.a);

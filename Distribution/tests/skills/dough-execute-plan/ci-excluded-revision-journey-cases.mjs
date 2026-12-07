@@ -13,6 +13,7 @@ import { discoveryAdvisoryEmitted } from "../../../src/skills/dough-execute-plan
 import {
   createExcludedRevisionJourney,
   endSourceRun,
+  publishExcludedPush,
   publishThreeExcludedPushes,
   ran,
   running,
@@ -73,7 +74,7 @@ test("three excluded pushes after green A answer for D from A's run", async (t) 
 
 test("a running source is followed to its failure without notifying its unregistered owner", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishThreeExcludedPushes(journey, running);
+  const chain = await publishExcludedPush(journey, running);
   const { a, run, d } = chain;
   const directory = await journey.observe(d);
   await journey.inheritedOutcome(directory, d, "pending");
@@ -91,7 +92,7 @@ test("a running source is followed to its failure without notifying its unregist
 
 test("a rerun of the green source replaces the inherited result with the current attempt", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const { a, run, d } = await publishThreeExcludedPushes(journey, ran(journey));
+  const { a, run, d } = await publishExcludedPush(journey, ran(journey));
   const directory = await journey.observe(d);
   await journey.inheritedOutcome(directory, d, "success");
 
@@ -114,7 +115,7 @@ test("a rerun of the green source replaces the inherited result with the current
 
 test("a late exact failure at the requested revision wins over the inherited green", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const { d } = await publishThreeExcludedPushes(journey, ran(journey));
+  const { d } = await publishExcludedPush(journey, ran(journey));
   const directory = await journey.observe(d);
   await journey.inheritedOutcome(directory, d, "success");
 
@@ -133,7 +134,7 @@ test("a late exact failure at the requested revision wins over the inherited gre
 
 test("a later validated descendant still completes a revision behind a failed source", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const { d } = await publishThreeExcludedPushes(journey, ran(journey, true));
+  const { d } = await publishExcludedPush(journey, ran(journey, true));
   const e = await journey.publish({ "e.txt": "e" });
   const eRun = journey.recordRun(e, await ran(journey)(e));
   const directory = await journey.observe(d);

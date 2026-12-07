@@ -14,7 +14,7 @@ const consumer =
   'import { land } from "./fixture.mjs";\n\nexport const landed = land({ worktree: "w" });\n';
 
 const program = (include) =>
-  `{"compilerOptions":{"strict":true,"module":"esnext","target":"esnext","moduleResolution":"bundler","allowJs":true,"checkJs":false,"noEmit":true},"include":["${include}"]}\n`;
+  `{"compilerOptions":{"strict":true,"module":"esnext","target":"esnext","types":[],"lib":["es5"],"moduleResolution":"bundler","allowJs":true,"checkJs":false,"noEmit":true},"include":["${include}"]}\n`;
 
 // A committed repository with this repository's lint runner, configs, and
 // tracked hook, and its own small programs behind `typecheck:dashboard` and
