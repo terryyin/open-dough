@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "933ccf51-74f7-47d5-9b2e-b9e39b3d4548",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-07T13:19:43.903Z",
+  "story": "SEED-010#prove-consumers-that-enumerate-changed-files",
+  "ranges": [
+    {
+      "base": "3f9d0c2105fc2b430a9166e7de99c9b0c7a00954",
+      "candidate": "7a14ae3abf9cb4ded5f52c5402b3939b96bf972f"
+    },
+    {
+      "base": "7a14ae3abf9cb4ded5f52c5402b3939b96bf972f",
+      "candidate": "c2becf1fda7914bc307aed4d1b0ffc73f1ae5a66"
+    },
+    {
+      "base": "c2becf1fda7914bc307aed4d1b0ffc73f1ae5a66",
+      "candidate": "541cb8370dad64954408c9a9958d2fd5d77cdf8f"
+    },
+    {
+      "base": "541cb8370dad64954408c9a9958d2fd5d77cdf8f",
+      "candidate": "e365ddd5fc30d7d02dcb221cf417046cde97f327"
+    },
+    {
+      "base": "06ee5119fba92d506032d5212a6d32f9a82c55f8",
+      "candidate": "e89f498e38465648e7bf5e286760f8fde31c4278"
+    }
+  ]
+}
