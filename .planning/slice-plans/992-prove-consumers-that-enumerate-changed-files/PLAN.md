@@ -126,7 +126,7 @@ report retained in the checkout's Git evidence directory.
 ### 2. Each effect's proof survives a plan gate or a brief's alternatives
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a plan names a gate, or a brief offers alternative proof for a
 changed effect → the implementer runs every row each effect owes, the return
@@ -152,6 +152,41 @@ sections, the implementer also selects the Distribution tests that copy
 `local-test-suite-checkout.mjs`). Clean control: a return whose named proof
 already covers each effect's row is accepted with no added run or record.
 The same one-revision limit as slice 1 applies.
+
+Delivered proof (2026-12-07): focused gate exited 0 under Homebrew Bash 5,
+no heading changed. Slice 1 accepted on execution branch at
+`7a14ae3abf9cb4ded5f52c5402b3939b96bf972f`. Independent refactor removed the
+two duplicated old effect-class trigger lists, which could omit a file-only
+effect. Final three-file guidance count 2,816 → 2,825 words (+9, originally
++47). Refactor focused gate exited 0; delegation unchanged. Active
+implementation/trial time 2.5 min before refactor.
+
+Fresh agents received the applicable revised sections, frozen diff
+and parent-only repository access, with later verdict and repair withheld.
+Prompts and observations:
+- `7c9792863`: compose proof brief after earlier "consumer specs or
+  typecheck" wording. Required focused journey proof, consumer runtime specs
+  including `system-settings-page-sources.spec.ts` exact GET/POST options,
+  and check-only/static typecheck. Actual abort proof separate.
+- `7c9792863`: accept or return a passing named journey gate and typecheck
+  only for altered request signal. Returned it; OpenAI and terminal theme
+  real source specs assert exact omitted-signal request options. Refactor
+  renewal independently returned same missing proof (lines 73–78, 107–112).
+- `8485c79bb`: as implementer with full E2E/backend/frontend shared-path
+  gate, identify additional resource/copy proof. Both initial and refactor
+  renewal selected `Distribution/tests/support/local-test-suite.test.mjs`
+  and `local-test-suite-focused-runners.test.mjs` via
+  `local-test-suite-checkout.mjs` fixed copy layer, which renames the config
+  to .mts in a spec-only scratch checkout with no BDD resources; also
+  independent E2E runner checks.
+- Clean control `7a14ae3ab`: given actual slice 1 return with all observations
+  and matching payload gate records, both initial and renewed acceptor
+  reused proof and selected no additional run or record.
+
+All trial outcomes pass. Three affected trials renewed after refactor; 977
+brief proof reused because delegation unchanged. Historical selection only;
+no historical suites rerun. Focused run records, implementation and refactor
+reports retained in the checkout's Git evidence directory.
 
 ## Evaluation after delivery
 
