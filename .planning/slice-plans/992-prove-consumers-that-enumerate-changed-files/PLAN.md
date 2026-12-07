@@ -54,12 +54,23 @@ guidance words in the edited files before and after; prefer replacing wording
 to adding it. Use ordinary independent refactor, publication and overlapping
 CI.
 
+## Execution context
+
+Story Branch Mode; publisher dashboard-territory.local-open-dough; agent
+Anri-chan; checkout `/Users/terryyin/git/open-dough/.worktrees/prove-consumers-that-enumerate-added-or-removed`,
+branch `codex/prove-consumers-that-enumerate-added-or-removed`, origin/main.
+Starting revision `80361380c3614f43640d243ba78f00d92d1debab`, accepted Take
+`3f9d0c2105fc2b430a9166e7de99c9b0c7a00954` on the execution branch.
+Locked npm ci and authored lint succeeded. CI: GitHub CI `ci.yml`, workflow
+351271804, execution branch, coordinator `anri-933ccf51`, stream
+`/tmp/dough-ci-501/watch-kij3t2`, PID 26030, cell g2:12, session 95023.
+
 ## Ordered slices
 
 ### 1. Added or removed files reach the consumers that enumerate them
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a slice adds, removes or renames a file, or makes a module reach a
 file it did not → the implementer applies the effect table → the selection
@@ -82,6 +93,35 @@ respectively. A clean control at plan 977 slice 1 (`7c9792863`, a body edit of
 `localSettingRequest.ts` with no added file) selects no enumerating-consumer
 run. If a trial misses its consumer, revise the row once and rerun that
 trial; a second miss stops the slice and records the wording tried.
+
+Delivered proof (2026-12-07): focused gate exited 0 with Homebrew Bash
+5.3.20 (first attempt refused system Bash 3.2 before tests; corrected PATH and
+retried once). No heading changed. Guidance 1,851 → 1,923 words. Independent
+refactor found no candidate or proof invalidation. Active time 2.9 min.
+
+Four fresh read-only agents received only the revised effect section,
+`git show <revision>` and baseline read access at `<revision>~1`; prompt:
+apply the section, name concrete enumerating consumers and runner with
+search evidence (control: decide whether the row calls for a run).
+Later verdict and repair withheld:
+- `b67927dee`: directory + sibling search found
+  `git-publication-fixture-identity.sh:62–105` and
+  `native-evidence-identity.sh`; writer hashes shell files and old closures.
+- `b140e214d`: same directory + sibling search found
+  `git-publication-fixture-identity.sh:62`, native evidence identity,
+  whole-tree assessor guard and test discovery selectors.
+- `8bd4bca20`: ancestor search found
+  `native-assessor-counterexample-guard.sh` via support script's
+  `find Distribution/tests Distribution/evaluation`; found
+  `native-stream-guard.mjs` through `native-stream-replay.sh:193`
+  and its git ls-files enumeration.
+- `7c9792863`: no added/removed/renamed paths and the new direct import
+  of readWaitBound.ts was already transitively reached; no extra enumeration
+  suite. Agent noted reach could be mistaken for direct import; file closure
+  unchanged, so the control still selected no added run.
+
+All four pass selection, not suite replay. Focused run records and worker
+report retained in the checkout's Git evidence directory.
 
 ### 2. Each effect's proof survives a plan gate or a brief's alternatives
 
