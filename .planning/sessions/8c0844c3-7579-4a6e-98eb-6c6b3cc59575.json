@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "8c0844c3-7579-4a6e-98eb-6c6b3cc59575",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-07T23:58:29.580Z",
+  "story": "SEED-345#report-every-static-refusal-in-focused-proof",
+  "ranges": [
+    {
+      "base": "e8b689e6ed123f7be57ec9aeed72ccd92cf4b7d4",
+      "candidate": "602234635cae585be915d44495b821fa3fce99b4"
+    },
+    {
+      "base": "602234635cae585be915d44495b821fa3fce99b4",
+      "candidate": "fce735f0dedcd971c27e7fa1da40a5584c7d1e20"
+    },
+    {
+      "base": "fce735f0dedcd971c27e7fa1da40a5584c7d1e20",
+      "candidate": "8fde6aa2c6d53b2770fc72fde7faf2ed98e8601d"
+    },
+    {
+      "base": "d0fdee6fd10c553113ec0673bd7526a63e132362",
+      "candidate": "6efeef11da7eae2b14023a19dc7ec39b81417cdd"
+    }
+  ]
+}
