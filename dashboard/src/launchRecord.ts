@@ -16,6 +16,7 @@ import {
   type EstablishedSession,
 } from "./unattachedSession.ts";
 import { defaultLaunchStartSchema } from "./defaultLaunchStart.ts";
+import { executionModeSchema } from "./executionMode.ts";
 import { sessionBranchEvidenceSchema } from "./sessionBranchResult.ts";
 import { hostSessionSchema } from "./hostSession.ts";
 export {
@@ -70,7 +71,7 @@ const claimedStartSchema = z.object({
   publisherId: z.string().min(1),
   workspace: z.string().min(1),
   branch: z.string().min(1),
-  mode: z.literal("story-branch"),
+  mode: executionModeSchema,
   remote: z.string().min(1),
   target: z.string().min(1),
   publishedSha: z.string().min(1),

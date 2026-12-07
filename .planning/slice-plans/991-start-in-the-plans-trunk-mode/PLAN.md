@@ -150,7 +150,7 @@ recovery, admission, one-shot and payload consumers.
 ### 3. Dashboard starts and retries with the actual mode
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: developer clicks normal Start for a Ready trunk-decided plan
 → Dashboard invokes the selected installation's plan-aware start and
@@ -174,6 +174,23 @@ Use the one established-start schema for the accepted concrete modes;
 review every consumer including serialized launch records/recovery,
 host startup, and automatic starts.
 
+Delivered: `selectsPlanMode` in `executionStartCommands.ts` (presence of the
+installed `plan-execution-mode.mjs`) makes tracked starts send `--mode plan`;
+older installations and one-shot keep `--mode story-branch`. A plan-selected
+acceptance without `mode` is unreadable, never Story Branch. The established
+start and kept record take the accepted mode (`launchRecord.ts` schema allows
+both modes). Proof: Trunk and default cases in `agent-launch-start.spec.ts`,
+trunk-decided lost/Continue cases in `agent-launch-start-lost.spec.ts`,
+pinned v0.3.97 legacy case, and the launches/sessions/review backend and
+frontend suites. Older-installation proof needs `pinnedRelease`; removing the
+module from a current install crashes its importing start script.
+Refactor: `dashboard/src/executionMode.ts` is the one mode schema for the
+start result and launch record; the plan-request cases live in
+`agent-launch-start-plan-mode.spec.ts` with the shared
+`executionStartTest.ts` fixture. Named follow-up for wrap-up: the same union
+is still defined in `storyCiComparison.ts`, `storyReviewContract.ts` and
+`storyPublishedEndpointDerived.ts`.
+
 ## Story obligations
 
 ### G1. Retry of a mode-deciding plan's claim is not yet observed
@@ -184,7 +201,18 @@ Disposition: proved by slice 2: `workspace-publication-startup-plan-mode.test.mj
 ### G2. Dashboard Start of a trunk-decided plan is refused until slice 3
 Reported: slice 1 — "An interim Dashboard launch with the old explicit Story Branch request may now refuse a trunk-decided plan"
 Story clause: "The normal Dashboard Start needs no second choice or confirmation."
-Disposition: interim until slices 2, 3
+Disposition: proved by slice 3: `agent-launch-start.spec.ts` "a normal Start of a trunk-decided plan takes it in Trunk Mode with no story branch" — default request, real installed start, Trunk profile, no remote story branch, established start and formatted handoff `- mode: trunk`, kept record equal
+
+### G3. Native host launch specs observe only Story Branch handoffs
+Reported: slice 3 — "no host spec asserts Trunk Mode. The handoff text does come from the same formatter the G2 case checks."
+Story clause: "the established start names Trunk Mode so slices publish to trunk"
+Disposition: no user cost "A developer starting a planned story from the Dashboard gets the execution mode its published plan decided": host launchers receive the installed formatter's text and no Dashboard host path reads `EstablishedStart.mode` (searched `dashboard/server`, `dashboard/src`); the G2 case observes that text names Trunk Mode
+
+### G4. The Dashboard cannot reach the explicit contradiction refusal
+Reported: slice 3 — "the script's own \"contradicts the plan\" refusal cannot happen from the Dashboard, because `--mode plan` never contradicts the plan."
+Story clause: "an explicit conflicting new start choice is refused before publication"
+Disposition: no user cost "A contradictory explicit choice is resolved before the Take, not after the claim.": the Dashboard makes no explicit choice on plan-capable installations; explicit CLI refusal is proved in slice 1's `workspace-publication-startup-plan-links.test.mjs`; an older installation keeps its explicit Story Branch request without the refusal module
+
 
 ## Proof and delivery
 
