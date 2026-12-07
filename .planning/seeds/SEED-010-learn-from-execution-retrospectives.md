@@ -98,26 +98,57 @@ obligations passed.
 
 **Identity:** SEED-010#start-in-the-plans-trunk-mode
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/991-start-in-the-plans-trunk-mode/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"90ae6fac20b63ed8fc3f71d0f824fbe7dde5f0c586e21e8957fa9f636f291599","plan":"903f291dfc1a7184e6316b9ac6831422c34ec57c58d676729e76cb7a81325bb0"}}
 ```
 
-- **Beneficiary and outcome.** A developer starting a planned story from the
-  Dashboard gets an execution whose mode matches the plan's recorded Trunk
-  Mode decision, or a clear choice before execution starts, instead of a
-  mid-execution question, keep-worktree landing or story split.
-- **Evidence.** [ODF-551](../../docs/maintainer/findings/ODF-551.md): seven
-  executions (Pygardon DD-531 on 0.3.116; Open Dough DD-672 plans 920, 947,
-  950, 951, 973 and 975 on 0.3.117–0.3.120) where the plan chose Trunk Mode
-  and the established start carried `mode: story-branch`. Effects: developer
-  questions, extra Dough Land runs and one split (plan 973 → 975).
-- **Scope.** How the Dashboard launch and execution start resolve the mode
-  against the selected plan's decision, and how execution reports a
-  mismatch. Whether to honour the plan or surface the choice is refinement's
-  decision.
-- **Key examples.** A Ready plan says "Trunk Mode (`--trunk`)": the started
-  execution publishes slices to trunk. A plan with no mode decision keeps
-  today's default. A conflicting explicit launch choice is surfaced before
-  the first slice.
+**Goal.** A developer starting a planned story from the Dashboard gets the
+execution mode its published plan decided, without a mid-execution mode
+question, unexpected keep-worktree landing, or split. A contradictory
+explicit choice is resolved before the Take, not after the claim.
+
+**Evidence.** [ODF-551](../../docs/maintainer/findings/ODF-551.md): seven
+executions (Pygardon DD-531 on 0.3.116; Open Dough DD-672 plans 920, 947,
+950, 951, 973 and 975 on 0.3.117–0.3.120) where the plan chose Trunk Mode
+and the established start carried `mode: story-branch`. Effects: developer
+questions, extra Dough Land runs and one split (plan 973 → 975).
+
+**Scope.**
+
+- Honor the selected, published plan's affirmative execution-mode decision in
+  Current decisions (including existing Trunk Mode (`--trunk`) wording).
+  The normal Dashboard Start needs no second choice or confirmation.
+  Without a decision, keep Story Branch Mode as the default.
+- Resolve the mode before publishing the Take; the resulting assignment,
+  remote branch presence, established start handed to the agent, and kept
+  start/retry must agree. An already accepted claim retains its mode;
+  an explicit conflicting new start choice is refused before publication,
+  identifying both modes and how to resolve the conflict. A plan may
+  need trunk for its planned procedure, so silently overriding a decision
+  is not safe.
+- Use the plan selected from fetched trunk, not a different local draft,
+  example, or later slice's checkpoint text. Unchanged claim ownership,
+  readiness, source freshness, and publication guards still apply.
+- Scope limits: no mode picker, migration of already Taken stories, new
+  execution modes, or change to planless, one-shot or ad hoc mode defaults.
+  Deliver the behavior with the corresponding installed execution-start
+  capability; older installations retain their existing compatibility path.
+
+**Key examples.**
+
+- A Ready plan records “Execute in Trunk Mode (`--trunk`)” → Start from
+  Dashboard → one Take in Trunk Mode, no remote story branch, and the
+  established start names Trunk Mode so slices publish to trunk.
+- A Ready plan has no execution-mode decision, even if a slice mentions
+  trunk or a landing checkpoint → Start → the existing Story Branch Mode
+  journey (remote story branch and matching established start).
+- The published plan decides Trunk Mode and a new explicit Story Branch
+  start is requested → the start names the conflict, no Take or launch
+  occurs, and the developer can use the decided mode or revise and publish
+  the plan before starting.
+- A Trunk Mode Take was accepted but the launch result or native launch was
+  interrupted → retry for the same publisher → reuse the original claim
+  and workspace with Trunk Mode, not a new Story Branch Take.
+
 - **Evaluation.** Record the containing release at ODF-551 and observe the
   next Trunk Mode plans started from the Dashboard: no mode question,
   checkpoint landing or split caused by the mismatch.
