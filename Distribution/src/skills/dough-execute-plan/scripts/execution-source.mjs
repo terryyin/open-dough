@@ -20,6 +20,7 @@ import {
   withoutStoryDependencies,
 } from "../../dough-product-backlog/scripts/product-backlog-story-dependencies.mjs";
 import { startRefusal } from "./execution-start-refusal.mjs";
+import { requireDecidedMode } from "./plan-execution-mode.mjs";
 import { git } from "./publication-git.mjs";
 import {
   backlogPath,
@@ -209,6 +210,10 @@ export async function readPublishedExecutionSource(request, remoteRef) {
   ) {
     throw new Error("queued planless authority or plan link is inconsistent");
   }
+  // A new claim starts in the mode its published plan decided; an owned
+  // claim or retained candidate keeps the mode its claim records.
+  if (!claim && !request.retained && preview.approach.kind === "planned")
+    requireDecidedMode(plan ?? sectionOf(home, entry.href).text, request.mode);
   const preparation = selection.read(home, declaredPlan, plan);
   return {
     ...(claim ? { existing: entry, claim } : {}),

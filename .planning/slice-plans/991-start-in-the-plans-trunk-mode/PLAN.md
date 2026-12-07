@@ -72,7 +72,7 @@ Observed in this owned checkout at `6153678408662cf284878cebbc4db5d76caa597b`,
 ### 1. A conflicting new claim stops before publication
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a queued Ready story's published plan chooses Trunk Mode and
 the request explicitly chooses Story Branch Mode → real execution-start
@@ -95,6 +95,16 @@ An interim Dashboard launch with the old explicit Story Branch request may
 now refuse a trunk-decided plan, rather than publish the wrong mode. This
 safe refusal is replaced by slice 3's automatic request; no story is Taken
 by it. No additional confirmation step is introduced.
+
+Delivered: `plan-execution-mode.mjs` decides the mode from the published
+plan's Current decisions (fences via `unfencedPlanLines`); the source reader
+calls it only for a new planned Take, so owned claims and retained candidates
+skip it. Refusal reuses `source-refused` with `decidedMode`/`requestedMode`
+fields for slice 3 to surface. A plan affirming both modes decides none.
+Proof: `plan-execution-mode.test.mjs`, the two CLI cases in
+`workspace-publication-startup-plan-links.test.mjs`, the own-plan case in
+`execution-source-own-plan.test.mjs`, plus source/start/startup and payload
+consumers.
 
 ### 2. The installed start selects and reports the decided mode
 
@@ -151,6 +161,18 @@ fixture path and old receipt shape; keep one-shot/ad hoc flows unchanged.
 Use the one established-start schema for the accepted concrete modes;
 review every consumer including serialized launch records/recovery,
 host startup, and automatic starts.
+
+## Story obligations
+
+### G1. Retry of a mode-deciding plan's claim is not yet observed
+Reported: slice 1 — "there is no new test that retries with a mode-deciding plan. Slice 2's resume proof covers that."
+Story clause: "reuse the original claim and workspace with Trunk Mode, not a new Story Branch Take"
+Disposition: receiving slice 2
+
+### G2. Dashboard Start of a trunk-decided plan is refused until slice 3
+Reported: slice 1 — "An interim Dashboard launch with the old explicit Story Branch request may now refuse a trunk-decided plan"
+Story clause: "The normal Dashboard Start needs no second choice or confirmation."
+Disposition: interim until slices 2, 3
 
 ## Proof and delivery
 
