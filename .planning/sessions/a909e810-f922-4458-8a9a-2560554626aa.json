@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "a909e810-f922-4458-8a9a-2560554626aa",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-07T12:03:08.958Z",
+  "story": "SEED-010#start-in-the-plans-trunk-mode",
+  "ranges": [
+    {
+      "base": "6153678408662cf284878cebbc4db5d76caa597b",
+      "candidate": "1dfd6af3bd3558fed9fd23f7c82f3f7cbf8f4b7e"
+    }
+  ]
+}
