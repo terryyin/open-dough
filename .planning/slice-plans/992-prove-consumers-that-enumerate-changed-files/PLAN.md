@@ -1,0 +1,130 @@
+# Prove consumers that enumerate added or removed files
+
+**Identity:** SEED-010#prove-consumers-that-enumerate-changed-files
+
+**Source:** [Prove consumers that enumerate added or removed files](../../seeds/SEED-010-learn-from-execution-retrospectives.md#prove-consumers-that-enumerate-changed-files)
+
+## Goal and scope
+
+A slice that adds, removes or renames a file, or makes a module reach a file
+it did not, selects and runs the inventories, copy lists, identity or closure
+fixtures and whole-tree guards that enumerate files, and a plan gate or a
+brief's alternatives never cut an effect's owed proof. The change is shared
+guidance in `Distribution/src`:
+[choose proof from the changed effect](../../../Distribution/src/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect)
+and the delegation, return and acceptance places that link it
+(`dough-execute-plan/references/delegation.md`, `return-report.md`,
+`wrap-up.md#accept-proof`).
+
+Exclusions: no discovery script, CI change or tracing mechanism; project test
+layouts stay project-owned; installed `.claude`/`.agents` copies change only
+through a release.
+
+Key examples are in the source story: plans 986, 983 and 989 (added files met
+an identity fixture or whole-tree guard), 972 (plan gate left out the
+Distribution copy-list tests), 977 (brief offered "consumer specs or
+typecheck"), and a body-only edit that gains no search.
+
+## Decisive premises
+
+| Premise | Consuming operation and result |
+| --- | --- |
+| Enumerating consumers find a new file by a containing directory, ancestors included, and an enumeration form, not by its name, so that search reaches the recorded misses in a set small enough to run. | 2026-12-07 at `662bf1c40`: `git grep -lF <dir> <slice>~1` excluding `.planning`, `docs` and Markdown, kept only files containing `ls-files`, `find `, `readdir`, `globSync`, `glob(`, `**/` or `walk`. Plan 986 (`b67927dee~1`, `Distribution/src/install`): 13 files including `git-publication-fixture-identity.sh`, the CI miss; plans 987 (`7b8730928~1`) and 989 (`b140e214d~1`) match the same identity file (unfiltered 45 and 44). Plan 983 slice 3 (`8bd4bca20~1`): `Distribution/evaluation/src` gives 23 files with `native-stream-guard.mjs` (repaired by `a550544ef`) but not `native-assessor-counterexample-guard.sh`, which runs `find Distribution/tests Distribution/evaluation`; `Distribution/evaluation` gives 40 with both. Ancestors are therefore required; the immediate directory alone misses a guard. Without the enumeration filter, `Distribution/evaluation` matches 251 files. |
+| The selected consumers fail at the slice revision, so selecting them would have caught the miss locally. | Retained CI observations: 986 run 47528687010 (`git-publication-fixture-identity.sh`), 987 run 47522626652, 989 run 47528738187, 983 runs 47533881992 and 47542889749, 972 run 47242320136 (`local-test-suite.test.mjs` cases), 977 run 47361571352 (`system-settings-page-sources.spec.ts`), each cited in [ODF-150's Open Dough evidence](../../../docs/maintainer/findings/ODF-150-open-dough-evidence.md). |
+| Plan 972's copy list is reachable from the changed file's own path, so slice 2's trial tests narrowing, not discovery. | `git grep` at `8485c79bb~1`: `Distribution/tests/support/local-test-suite-checkout.mjs:81` maps `e2e/playwright.config.mts` from `e2e/playwright.config.ts` and line 141 imports it, so the existing "needs a new resource" row's search on the changed config reaches it. |
+| Delegation already makes named proof a minimum, so slice 2 changes what the brief and acceptance check, not that rule. | `delegation.md` at `662bf1c40`: "Proof the plan or coordinator names is a minimum: require the agent to choose proof from the changed effect … even when the plan says wider suites belong to CI." `wrap-up.md#accept-proof` compares the named effect with the diff but does not require each effect's row. |
+| The local link gate checks link targets, not anchors. | 2026-12-07: a scratch `#choose-proof-from-the-changed-effectX` in `delegation.md` left `bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh` at exit 0; reverted. A renamed or added heading needs its incoming anchors checked by search (below). |
+
+## Local gate and delivery
+
+Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+in each brief and repair. Each slice's focused proof:
+
+`npm run --silent lint -- --authored && npm test -- Distribution/tests/installation/payload-declaration-links.sh Distribution/tests/installation/payload-inventory.test.mjs Distribution/tests/installation/install-payload.test.mjs`
+
+(green and silent at `662bf1c40`, about 2 s), plus `grep -rn` for every
+changed heading's anchor across `Distribution/src` and `.planning`, each hit
+resolving. The withheld-verdict trials below give a fresh agent only the
+revised section(s), the slice diff (`git show <slice>`), read access to the
+repository at `<slice>~1`, and, for slice 2, the recorded brief or return
+wording; the later CI verdict and repair are withheld. A trial passes when the
+agent names the recorded consumer; it observes selection, not a rerun suite.
+Record each trial's prompt, revision and answer briefly in this plan. Count
+guidance words in the edited files before and after; prefer replacing wording
+to adding it. Use ordinary independent refactor, publication and overlapping
+CI.
+
+## Ordered slices
+
+### 1. Added or removed files reach the consumers that enumerate them
+
+Type: Behavior
+Status: planned
+
+Behavior: a slice adds, removes or renames a file, or makes a module reach a
+file it did not → the implementer applies the effect table → the selection
+searches each containing directory's path, ancestors included, and an
+unchanged sibling's path, keeps the files that enumerate (inventories, copy
+lists, identity or closure fixtures, whole-tree guards), and runs them; an
+edit within an existing file's body adds no such search.
+
+Add one row to the effect table in `executable-proof.md`, worded from the
+effect, with the search terms above and the reason the new file's own name is
+no term. Keep the row's search generic: the enumeration forms are examples,
+not a fixed list.
+
+Proof: withheld-verdict trials at the frozen revisions of plan 986
+(`b67927dee`), plan 989 (`b140e214d`) and plan 983 slice 3 (`8bd4bca20`)
+select `git-publication-fixture-identity.sh`,
+`git-publication-fixture-identity.sh`, and both `native-stream-guard.mjs`
+(through its runner) and `native-assessor-counterexample-guard.sh`
+respectively. A clean control at plan 977 slice 1 (`7c9792863`, a body edit of
+`localSettingRequest.ts` with no added file) selects no enumerating-consumer
+run. If a trial misses its consumer, revise the row once and rerun that
+trial; a second miss stops the slice and records the wording tried.
+
+### 2. Each effect's proof survives a plan gate or a brief's alternatives
+
+Type: Behavior
+Status: planned
+
+Behavior: a plan names a gate, or a brief offers alternative proof for a
+changed effect → the implementer runs every row each effect owes, the return
+lists each effect with its row's observation or gap, and acceptance returns a
+slice where an effect's row went unproved even though a named gate or
+alternative passed.
+
+Reword the existing "minimum" sentence in `delegation.md` so a brief names
+each effect's proof and offers no alternative between rows; make the return
+item in `return-report.md` and the effect comparison in `wrap-up.md#accept-proof`
+account for each effect's row. Link the shared rule; do not restate it.
+
+Proof: withheld-verdict trials. Plan 977 (`7c9792863`): a fresh coordinator
+given the revised delegation section composes a brief that requires the
+consumer specs for the always-set `signal`; a fresh acceptor given the revised
+acceptance section and a return claiming only the typecheck returns the slice
+naming the whole-answer reader proof that reaches
+`system-settings-page-sources.spec.ts`. Plan 972 (`8485c79bb`): given the
+plan's shared-path gate (E2E, dashboard backend and frontend) and the revised
+sections, the implementer also selects the Distribution tests that copy
+`e2e/playwright.config.ts` into a scratch checkout
+(`tests/support/local-test-suite.test.mjs` through
+`local-test-suite-checkout.mjs`). Clean control: a return whose named proof
+already covers each effect's row is accepted with no added run or record.
+The same one-revision limit as slice 1 applies.
+
+## Evaluation after delivery
+
+Record the response and its first containing release at
+[ODF-150](../../../docs/maintainer/findings/ODF-150.md). In the next ordinary
+executions of that release that add, remove or rename files, count CI failures
+in an enumerating consumer focused proof skipped, accepted returns whose proof
+dropped an effect's row for a named gate or alternative, and added local proof
+time. Historical replay establishes only what it observed.
+
+## Plan review
+
+Refinement: not needed; two slices with distinct effects and proof loops, each
+a guidance edit with its own frozen trials. No remaining slice-specific
+concern: the search terms and their reach are settled above, and each slice
+bounds a failed trial to one revision before stopping.
