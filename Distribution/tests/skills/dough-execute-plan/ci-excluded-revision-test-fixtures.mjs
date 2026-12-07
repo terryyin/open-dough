@@ -78,13 +78,22 @@ async function commitFiles(checkout, files) {
 }
 
 // The integrated-state journey on a target whose workflow ignores planning
-// paths. `publish(files)` is one push of one commit by the coordinator.
+// paths. `publish(files)` is one push of one commit by the coordinator,
+// straight to the target: only the published history shape matters here, and
+// the integrated-state journeys prove the real publication path.
 export async function createExcludedRevisionJourney(t, options) {
   const journey = await createIntegratedStateJourney(t, options);
   const { fixture } = journey;
   const publish = async (files) => {
     fixture.candidateSha = await commitFiles(fixture.execution, files);
-    return journey.publishIncrement();
+    await git(
+      fixture.execution,
+      "push",
+      "-q",
+      "origin",
+      "HEAD:refs/heads/main",
+    );
+    return fixture.candidateSha;
   };
   const cli = join(fixture.skill, "scripts/ci-mailbox.mjs");
   const root = fixture.execution;
