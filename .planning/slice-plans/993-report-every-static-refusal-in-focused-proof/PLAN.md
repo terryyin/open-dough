@@ -111,6 +111,15 @@ and pass paths. `authoredFixture` now builds on `hookFixture`, which gained a
 The hook and `lint.mjs` keep separate copies of the extension list. Merging
 them would change the hook or `--staged`, which this story excludes.
 
+## Execution complete
+
+Product advice: no change. Both slices meet every key example. The story's
+evaluation stands: count preamble `normalizeSlashes` stops and refused
+deliveries at DD-657 and DD-669 local over the next executions. A possible
+later story could move the hook's typecheck step into `lint --staged`, so the
+script extension list lives in one place. That change needs its own approval
+because it changes the hook.
+
 ## Evaluation after delivery
 
 The story's evaluation applies. Over the next executions, count
