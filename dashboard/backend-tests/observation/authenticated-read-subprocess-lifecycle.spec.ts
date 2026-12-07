@@ -1,5 +1,6 @@
-// The launched private boundary process owns pinned REST subprocesses: on its
-// own shutdown signal it exits without leaving one behind. The in-process
+// The launched private boundary process holds pinned REST reads that the
+// machine's request owner runs: on its own shutdown signal it exits, and the
+// owner then ends the read's subprocess. The in-process
 // close hook, shared and queued reads, and the closing refusal:
 // ./authenticated-read-owned-close.spec.ts. Disconnect and the read's own
 // bound: ./authenticated-read-owned-lifetime.spec.ts and
@@ -51,7 +52,12 @@ test(
     await expect
       .poll(() => processRunning(boundaryPid), { timeout: 10_000 })
       .toBe(false);
-    expect(processRunning(ghPid)).toBe(false);
+    // `gh` runs in the machine's detached request owner, which ends the call
+    // once it sees the exited boundary's connection close: after that exit,
+    // and long before the read's own 30 s bound would end it.
+    await expect
+      .poll(() => processRunning(ghPid), { timeout: 5_000 })
+      .toBe(false);
   },
   launchedBoundaryCaseMs,
 );
