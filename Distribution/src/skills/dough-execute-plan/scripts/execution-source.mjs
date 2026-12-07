@@ -212,8 +212,13 @@ export async function readPublishedExecutionSource(request, remoteRef) {
   }
   // A new claim starts in the mode its published plan decided; an owned
   // claim or retained candidate keeps the mode its claim records.
-  if (!claim && !request.retained && preview.approach.kind === "planned")
-    requireDecidedMode(plan ?? sectionOf(home, entry.href).text, request.mode);
+  const decidedMode =
+    !claim && !request.retained && preview.approach.kind === "planned"
+      ? requireDecidedMode(
+          plan ?? sectionOf(home, entry.href).text,
+          request.mode,
+        )
+      : undefined;
   const preparation = selection.read(home, declaredPlan, plan);
   return {
     ...(claim ? { existing: entry, claim } : {}),
@@ -229,5 +234,6 @@ export async function readPublishedExecutionSource(request, remoteRef) {
     ).text,
     publishedClaimOwned: Boolean(publishedClaimOwned),
     planSource: plan,
+    ...(decidedMode ? { decidedMode } : {}),
   };
 }

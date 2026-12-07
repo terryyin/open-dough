@@ -109,7 +109,7 @@ consumers.
 ### 2. The installed start selects and reports the decided mode
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an authorized queued execution requests plan-based selection
 → the installed start reads the selected published plan and resolves its
@@ -134,6 +134,18 @@ slice, leaving the human the choice of remedy. Apply
 [author-open-dough-skills](../../../.agents/skills/author-open-dough-skills/SKILL.md)
 and its representative-use behavior review; edit Distribution source,
 not installed managed copies.
+
+Delivered: `--mode plan` is a tracked queued start request (admission and
+one-shot refuse it). `selectedMode` in `execution-start-source.mjs` takes an
+existing or retained claim's recorded profile mode (`claimMode`), else the
+published plan decision, else Story Branch, before the Take; plan-selected
+published, resumed and existing receipts carry `mode`. An `unpublished` stop
+carries no mode, so Continue resends `--mode plan`. No capability marker was
+added; slice 3 decides how the Dashboard recognizes the capability.
+Guidance: execute-plan Take, established start, execution location,
+slice-planning example.
+Proof: `workspace-publication-startup-plan-mode.test.mjs` plus 41 startup,
+recovery, admission, one-shot and payload consumers.
 
 ### 3. Dashboard starts and retries with the actual mode
 
@@ -167,7 +179,7 @@ host startup, and automatic starts.
 ### G1. Retry of a mode-deciding plan's claim is not yet observed
 Reported: slice 1 — "there is no new test that retries with a mode-deciding plan. Slice 2's resume proof covers that."
 Story clause: "reuse the original claim and workspace with Trunk Mode, not a new Story Branch Take"
-Disposition: receiving slice 2
+Disposition: proved by slice 2: `workspace-publication-startup-plan-mode.test.mjs` interrupted-push and lost-accepted-result retries of a trunk-decided `--mode plan` claim return Trunk Mode, the same workspace and SHA, one Take and no remote story branch
 
 ### G2. Dashboard Start of a trunk-decided plan is refused until slice 3
 Reported: slice 1 — "An interim Dashboard launch with the old explicit Story Branch request may now refuse a trunk-decided plan"

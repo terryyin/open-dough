@@ -45,11 +45,13 @@ export function planExecutionMode(plan) {
   return decided.size === 1 ? [...decided][0] : undefined;
 }
 
-// A new claim requested in the other mode than its plan decided is refused
-// before anything is published.
+// The mode a new claim's plan decided, if any. A claim requested in the other
+// mode is refused before anything is published; a `plan` request selects the
+// decided mode instead of naming one.
 export function requireDecidedMode(plan, requested) {
   const decided = planExecutionMode(plan);
-  if (!decided || !requested || decided === requested) return;
+  if (!decided || !requested || requested === "plan" || decided === requested)
+    return decided;
   const error = new Error(
     `published plan decides ${decided} mode but the start requests ` +
       `${requested} mode; start in ${decided} mode, or revise and publish ` +
