@@ -84,7 +84,7 @@ records; wrap-up decides them.
 ### 2. The authored preamble refuses the type errors the hook refuses
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an authored script source with a TS2345 argument error →
 `lint.mjs --authored` → it exits non-zero with the `tsc` diagnostic. An
@@ -101,6 +101,15 @@ Proof: new `lint-authored.test.mjs` cases on `hookFixture`. An untracked
 error in place; an authored Markdown-only change then exits 0, which shows no
 typecheck ran. A clean `src/ok.mjs` edit exits 0. The TS2345 case fails at
 `cbbfe9036`.
+
+Delivered: `--authored` runs both typechecks through `check()` when the
+pre-ignore `scriptFiles` selection is non-empty, so it reports every type
+error where the hook stops at the first. The TS2345 case failed test-first.
+The Markdown-only and clean-script cases passed before too and guard the skip
+and pass paths. `authoredFixture` now builds on `hookFixture`, which gained a
+`files` option, because authored script cases now need the typecheck scripts.
+The hook and `lint.mjs` keep separate copies of the extension list. Merging
+them would change the hook or `--staged`, which this story excludes.
 
 ## Evaluation after delivery
 

@@ -18,11 +18,12 @@ const program = (include) =>
 
 // A committed repository with this repository's lint runner, configs, and
 // tracked hook, and its own small programs behind `typecheck:dashboard` and
-// `typecheck:distribution`; the fixture sets core.hooksPath directly. Without
-// linked dependencies it has no node_modules, like a fresh worktree.
+// `typecheck:distribution`, plus any further committed files; the fixture sets
+// core.hooksPath directly. Without linked dependencies it has no node_modules,
+// like a fresh worktree.
 export async function hookFixture(
   t,
-  { dependencies = true, install = false } = {},
+  { dependencies = true, install = false, files = {} } = {},
 ) {
   const fixture = await committedLintFixture(
     t,
@@ -38,6 +39,7 @@ export async function hookFixture(
           "src/ok.mjs": "export const ok = 1;\n",
           [fixtureModule]: defaulted,
           "src/consumer.ts": consumer,
+          ...files,
         },
       })
       .please(),

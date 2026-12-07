@@ -16,7 +16,8 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const fix = process.argv.includes("--fix");
 const staged = process.argv.includes("--staged");
 // --authored reports, before focused tests, the ESLint findings on the
-// formatter's own file selection, failing on those its automatic fixes leave.
+// formatter's own file selection, failing on those its automatic fixes leave,
+// and the pre-commit hook's typechecks when that selection holds a script.
 const authored = process.argv.includes("--authored");
 const changed = (fix && !process.argv.includes("--all")) || authored;
 if (fix && staged) {
@@ -143,15 +144,17 @@ function ignoredBy(excludeFrom, paths) {
   return new Set(ignored.stdout.split("\0"));
 }
 
-// ESLint skips listed files under its own ignores (.planning/) silently, and
-// Prettier keeps honoring .prettierignore for explicit paths. Selective runs
-// drop such files up front so a tool is needed only when a file remains for it.
+// Script sources, before any ignore list applies: staging one makes the
+// pre-commit hook typecheck, and --authored typechecks on the same condition.
 const scriptFiles = files.filter((file) =>
   /\.(?:js|cjs|mjs|jsx|ts|mts|tsx)$/.test(file),
 );
 const jsonFiles = files.filter((file) => /\.jsonc?$/.test(file));
 let eslintFiles = scriptFiles;
 let prettierFiles = [...scriptFiles, ...jsonFiles];
+// ESLint skips listed files under its own ignores (.planning/) silently, and
+// Prettier keeps honoring .prettierignore for explicit paths. Selective runs
+// drop such files up front so a tool is needed only when a file remains for it.
 if (staged || changed) {
   // Git reads the patterns from a file; a pipe is not readable as one on Linux.
   const patterns = mkdtempSync(join(tmpdir(), "lint-eslint-ignores-"));
@@ -244,6 +247,11 @@ function checkAuthored() {
 if (authored) {
   console.log("Checking lint findings on authored files...");
   checkAuthored();
+  if (scriptFiles.length > 0) {
+    console.log("Typechecking as the pre-commit hook does...");
+    check("npm", ["run", "--silent", "typecheck:dashboard"]);
+    check("npm", ["run", "--silent", "typecheck:distribution"]);
+  }
 } else if (fix || staged) {
   console.log("Checking lint and formatting (warnings fail)...");
   checkFiles("eslint", eslintOptions, eslintFiles);
@@ -267,7 +275,7 @@ if (failed) {
     fix
       ? "Format failed: unresolved findings or tool failures remain."
       : authored
-        ? "Lint failed: npm run format cannot fix these findings."
+        ? "Lint failed: npm run format cannot fix these findings or type errors."
         : "Lint failed. Run npm run format to apply automatic fixes.",
   );
 }

@@ -156,7 +156,9 @@ PATH as well (`brew install shellcheck shfmt` on macOS).
 - `npm run lint -- --authored` lints the same file selection once, read-only,
   and writes nothing. It lists ESLint findings that carry an automatic fix as
   ones `npm run format` will fix, and fails on every finding without one.
-  Delegated focused proof commands start with it.
+  When the selection holds a JavaScript or TypeScript source, it also runs the
+  pre-commit hook's `typecheck:dashboard` and `typecheck:distribution` and
+  fails on their type errors. Delegated focused proof commands start with it.
 
 A tracked Git pre-commit hook (`.githooks/pre-commit`) runs
 `npm run lint -- --staged` and refuses a commit whose staged JavaScript,
