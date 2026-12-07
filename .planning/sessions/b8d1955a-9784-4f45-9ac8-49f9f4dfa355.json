@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b8d1955a-9784-4f45-9ac8-49f9f4dfa355",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-07T12:05:28.431Z",
+  "story": "SEED-010#prove-consumers-that-enumerate-changed-files",
+  "ranges": [
+    {
+      "base": "bfb4c310a4142c341e16c8432ab2919e97151b70",
+      "candidate": "fa0377164b19c10a60ec232081dc7a52cd2f4b3d"
+    }
+  ]
+}
