@@ -191,6 +191,22 @@ start result and launch record; the plan-request cases live in
 is still defined in `storyCiComparison.ts`, `storyReviewContract.ts` and
 `storyPublishedEndpointDerived.ts`.
 
+## Execution complete
+
+Product advice: no backlog change. Keep the seed's evaluation: record the
+containing release at ODF-551 and observe the next Dashboard-started Trunk
+Mode plans for mode questions, checkpoint landings or splits. Review findings
+for wrap-up: (1) the execution-mode union is still defined separately in
+`storyCiComparison.ts`, `storyReviewContract.ts` and
+`storyPublishedEndpointDerived.ts` beside the new `executionMode.ts`, a small
+optional consolidation; (2) unverified hypothesis: a `--mode plan` retry of an
+existing claim whose commit added no execution profile falls back to Story
+Branch Mode, since the plan decision is read only for new claims — reachable
+only for claims without an agent profile. Process review is deferred into
+wrap-up's intent coverage (the Continue spec moved to a trunk-decided
+repository and two cases were relocated). CI for `66e459c` was pending at
+review.
+
 ## Story obligations
 
 ### G1. Retry of a mode-deciding plan's claim is not yet observed
