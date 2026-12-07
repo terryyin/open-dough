@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Start a plan's execution in the mode its plan decided](seeds/SEED-010-learn-from-execution-retrospectives.md#start-in-the-plans-trunk-mode) — SEED-010#start-in-the-plans-trunk-mode ([plan](slice-plans/991-start-in-the-plans-trunk-mode/PLAN.md))
-
 ## Backlog list
 
 - [Report every static refusal in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#report-every-static-refusal-in-focused-proof) — SEED-345#report-every-static-refusal-in-focused-proof

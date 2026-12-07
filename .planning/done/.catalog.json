@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_start-in-the-plans-trunk-mode.json",
+      "identity": "SEED-010#start-in-the-plans-trunk-mode",
+      "completedAt": "2026-12-07T13:06:23.342Z",
+      "blob": "a66d992fd3d0af2d42e397eb4312141126bdab72"
+    },
+    {
       "fileName": "SEED-010_prove-consumers-that-enumerate-changed-files.json",
       "identity": "SEED-010#prove-consumers-that-enumerate-changed-files",
       "completedAt": "2026-12-07T12:39:10.296Z",

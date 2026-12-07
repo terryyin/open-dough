@@ -4,6 +4,10 @@
 // a stop is refused for (`refusal`). `./executionStartCommands.ts` runs the command.
 
 import { z } from "zod";
+import {
+  executionModeSchema,
+  type ExecutionMode,
+} from "../src/executionMode.ts";
 
 // What the start command reported, read from its one line of JSON. A
 // one-shot start that prepared its workspace published nothing: it reports
@@ -22,6 +26,7 @@ export type StartResult =
   | {
       readonly kind: "accepted";
       readonly publishedSha: string;
+      readonly mode?: ExecutionMode;
       readonly startingRevision?: string;
       readonly candidateSha?: string;
       readonly agent?: string;
@@ -45,6 +50,7 @@ export type StartResult =
 const acceptedSchema = z.looseObject({
   ok: z.literal(true),
   publishedSha: z.string().min(1),
+  mode: executionModeSchema.optional(),
   startingRevision: z.string().min(1).optional(),
   candidateSha: z.string().min(1).optional(),
   agent: z.string().min(1).optional(),
@@ -93,6 +99,7 @@ export function readStartResult(stdout: string): StartResult {
     return {
       kind: "accepted",
       publishedSha: facts.publishedSha,
+      ...(facts.mode === undefined ? {} : { mode: facts.mode }),
       ...(facts.startingRevision === undefined
         ? {}
         : { startingRevision: facts.startingRevision }),

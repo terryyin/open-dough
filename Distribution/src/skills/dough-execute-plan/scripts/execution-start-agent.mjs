@@ -29,6 +29,11 @@ async function claimProfile(workspace, claimSha, identity, backlogPath) {
   return added?.profile;
 }
 
+// The execution mode the claim commit `claimSha` recorded for `identity`.
+export async function claimMode(workspace, claimSha, identity, backlogPath) {
+  return (await claimProfile(workspace, claimSha, identity, backlogPath))?.mode;
+}
+
 // publishClaimSha's reselection hook. When the rejected push's trunk already
 // holds the selected name, rebuild the still-isolated Take on that trunk under
 // the rotation's next name instead of replaying it. An admission, given its

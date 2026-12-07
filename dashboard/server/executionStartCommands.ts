@@ -19,6 +19,7 @@ const executePlanSkill = "dough-execute-plan";
 const startScript = "execution-start.mjs";
 const formatterScript = "established-start.mjs";
 const sessionFormatterScript = "established-session.mjs";
+const planModeScript = "plan-execution-mode.mjs";
 
 // A script the selected host's installed execution skill ships.
 export const executePlanScript = (
@@ -32,6 +33,13 @@ export const shipsStartScript = (
   project: LocalFolder,
   host: StoryLaunchRequest["host"],
 ) => isFile(executePlanScript(project, host, startScript));
+
+// Whether the installation's start selects a queued story's mode from its
+// published plan (`--mode plan`), reporting the concrete mode it accepted.
+export const selectsPlanMode = (
+  project: LocalFolder,
+  host: StoryLaunchRequest["host"],
+) => isFile(executePlanScript(project, host, planModeScript));
 
 // The installed start command's result for these arguments.
 export async function runStartScript(

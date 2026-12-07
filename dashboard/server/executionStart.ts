@@ -4,7 +4,11 @@
 import type { StoryLaunchRequest } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { launchHost } from "./launchHosts.ts";
-import { establishesStart, runStartScript } from "./executionStartCommands.ts";
+import {
+  establishesStart,
+  runStartScript,
+  selectsPlanMode,
+} from "./executionStartCommands.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import type { WorkflowProgress } from "./startProgress.ts";
 import { continuedStart, policyArguments } from "./startPolicy.ts";
@@ -23,7 +27,7 @@ import {
   record,
   recordStop,
 } from "./startRecording.ts";
-import { keepsStart, refusal } from "./startResult.ts";
+import { keepsStart, refusal, type StartResult } from "./startResult.ts";
 import { resumeArguments } from "./startStore.ts";
 
 // Runs one start, registered in progress before the script starts.
@@ -79,6 +83,12 @@ async function runningStart(
     });
     return continuedStart({ workspace, branch, policy }, { start: kept.start });
   }
+  // A tracked start of an installation that selects the plan's mode asks for
+  // it; older installations and one-shot starts keep Story Branch Mode.
+  const requestedMode =
+    !oneShot && (await selectsPlanMode(project, request.host))
+      ? "plan"
+      : "story-branch";
   const where = {
     identity: request.identity,
     workspace: workspace.path,
@@ -121,7 +131,7 @@ async function runningStart(
       facts.identity,
       ...(oneShot ? [] : ["--publisher-id", facts.publisherId]),
       "--mode",
-      facts.mode,
+      requestedMode,
       "--remote",
       facts.remote,
       "--target",
@@ -136,7 +146,14 @@ async function runningStart(
     request.host,
     { command, noteWorker },
     env,
-  ).then(async (result): Promise<StartAttempt> => {
+  ).then(async (reported): Promise<StartAttempt> => {
+    // A plan-selected acceptance must say which mode it accepted.
+    const result: StartResult =
+      requestedMode === "plan" &&
+      reported.kind === "accepted" &&
+      reported.mode === undefined
+        ? { kind: "unreadable" }
+        : reported;
     // The record follows the script's result even when the launch stopped
     // waiting for it.
     if (result.kind === "accepted" || result.kind === "prepared") {
@@ -146,7 +163,11 @@ async function runningStart(
       });
       const start =
         result.kind === "accepted"
-          ? establishedStart(facts, result, kept?.start)
+          ? establishedStart(
+              { ...facts, mode: result.mode ?? facts.mode },
+              result,
+              kept?.start,
+            )
           : establishedOneShot(where, result, policy);
       await record(() => store.update(source.id, request.identity, { start }));
       return { kind: "established", start };

@@ -162,6 +162,11 @@ export class StartCommandBuilder {
       return printed({
         ok: true,
         publishedSha: head,
+        // A plan-selected start names the concrete mode; a fixture plan
+        // decides none.
+        ...(argument(args, "--mode") === "plan"
+          ? { mode: "story-branch" }
+          : {}),
         ...(agent === undefined ? {} : { agent }),
       });
     };

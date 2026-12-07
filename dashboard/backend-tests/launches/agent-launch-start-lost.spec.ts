@@ -20,7 +20,6 @@ import {
   test,
 } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { started, type Started } from "../../server/launchStart.ts";
 import { localFolder, type LocalFolder } from "../../server/localFolder.ts";
 import { StartProgress } from "../../server/startProgress.ts";
@@ -29,13 +28,15 @@ import {
   queuedIdentity,
   queuedTitle,
   startOrigin,
+  trunkDecidedRepository,
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 
 const exec = promisify(execFile);
 const source = makeMe.aPublishedSource.openDough.please();
-const repository = queuedReadyRepository().please();
+// Story A's plan decides Trunk Mode, so Continue must keep reporting it.
+const repository = trunkDecidedRepository;
 const request = makeMe.aLaunchRequest
   .executing({ identity: queuedIdentity, title: queuedTitle })
   .please();
@@ -114,7 +115,12 @@ async function claimedOnce(result: Started, candidate: string) {
     kind: "established",
     handoff: {
       established: {
-        start: { workspace, candidateSha: candidate, publishedSha: candidate },
+        start: {
+          workspace,
+          mode: "trunk",
+          candidateSha: candidate,
+          publishedSha: candidate,
+        },
       },
     },
   });
@@ -122,9 +128,16 @@ async function claimedOnce(result: Started, candidate: string) {
   expect(profiles).toEqual([
     expect.objectContaining({
       identity: queuedIdentity,
-      branch: `claude/${slug}`,
+      mode: "trunk",
     }),
   ]);
+  expect(
+    await origin.originGit(
+      "for-each-ref",
+      "--format=%(refname)",
+      `refs/heads/claude/${slug}`,
+    ),
+  ).toBe("");
   expect(readdirSync(path.dirname(workspace))).toEqual([slug]);
 }
 
@@ -165,6 +178,8 @@ await import("./real-execution-start.mjs");
   const args: unknown = JSON.parse(readFileSync(argsLog, "utf8"));
   expect(args).toEqual(
     expect.arrayContaining([
+      "--mode",
+      "plan",
       "--starting-revision",
       origin.revision("base"),
       "--candidate-sha",

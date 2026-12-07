@@ -121,3 +121,44 @@ test("admitted work declaring its own seed as its plan selects no plan link", as
   );
   assert.equal(source.planTarget, undefined);
 });
+
+test("queued work whose own seed plan decides Trunk Mode refuses a Story Branch start", async (t) => {
+  const story = seedStory("f");
+  const decided = story.seed.replace(
+    "Deliver f.",
+    "Deliver f.\n\n#### Current decisions\n\n- This plan uses Trunk Mode (`--trunk`).",
+  );
+  const entry = makeMe.aBacklogEntry
+    .with({ identity: story.identity, href: story.href, title: "Own plan" })
+    .please();
+  const trunk = await materializeLocalCheckout(
+    t,
+    queuedReadyRepository()
+      .withRevision("queue own plan", {
+        backlog: { direction, queued: [entry, storyA, storyB] },
+        files: {
+          [`.planning/${story.path}`]: readyAsItsOwnPlan(
+            decided,
+            story.href,
+            story.identity,
+            "F.md",
+          ),
+        },
+      })
+      .please(),
+  );
+  const request = {
+    repository: trunk.integration,
+    publisherId: "publisher-trunk",
+    identity: story.identity,
+  };
+  await assert.rejects(
+    readPublishedExecutionSource({ ...request, mode: "story-branch" }, "HEAD"),
+    { fields: { decidedMode: "trunk", requestedMode: "story-branch" } },
+  );
+  const source = await readPublishedExecutionSource(
+    { ...request, mode: "trunk" },
+    "HEAD",
+  );
+  assert.equal(source.planTarget, undefined);
+});
