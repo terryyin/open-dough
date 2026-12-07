@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Rina-chan",
-  "email": "rina-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-345#report-every-static-refusal-in-focused-proof",
-  "host": "claude"
-}
