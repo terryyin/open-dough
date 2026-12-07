@@ -51,8 +51,9 @@ Keep tests for individual skill scripts in `skills/<skill>/` and shared
 harness code and its own checks in `support/`.
 
 Native tooling and its checks live in the [evaluation home](../evaluation/README.md).
-The runner combines both check roots under this same Distribution Tests group;
-`npm run test:evaluation` selects only tool checks through that runner.
+The runner discovers both check roots. CI runs the Shell and Node Intent groups
+from that inventory. `npm run test:evaluation` selects the tool checks through
+the same runner.
 
 ## Check environment
 
@@ -76,12 +77,12 @@ suite's own, which is how `Distribution/tests/test-runner/test-runner-failure-re
 substitute checks. Chosen paths replace that discovery.
 
 [Runner settings](runner-settings.md) cover the job count, the start order,
-CI's shares, and the `OPEN_DOUGH_TEST_*` settings with what each writes.
+CI's groups, and the `OPEN_DOUGH_TEST_*` settings with what each writes.
 
-Each CI share keeps its per-job seconds for 90 days as artifact
-`test-times-<i>`, the input for moving a matrix pattern between shares; read
-a run's with `gh run download <run-id> --pattern 'test-times-*'`.
-`bash scripts/ci-job-times.sh` reports each share's distance from its run cutoff.
+Each Distribution CI job keeps its per-file seconds for 90 days in
+`test-times-distribution-shell` or `test-times-distribution-node`.
+Download them with `gh run download <run-id> --pattern 'test-times-*'`.
+`bash scripts/ci-job-times.sh` reports each group's headroom against its cutoff.
 
 A passing job must write nothing, so a passing suite prints nothing. For each
 failing job the runner prints `FAIL: <job>` and that job's captured output. A
@@ -116,7 +117,7 @@ output, records the failed outcome and the seconds the job ran until stopped,
 however long the run continues, and lets other queued checks continue under
 ordinary failure behavior (`Distribution/tests/support/test-runner-deadline.test.mjs`,
 `Distribution/tests/support/test-runner-deadline-continuation.test.mjs`,
-`Distribution/tests/support/test-runner-deadline-elapsed.test.mjs`). In CI the share
+`Distribution/tests/support/test-runner-deadline-elapsed.test.mjs`). In CI the test group
 also ends at the 320-second absolute epoch established with setup
 (`OPEN_DOUGH_TEST_DEADLINE_MS`), before the six-minute outer cancellation:
 running groups stop through the same bounded cleanup and TIMEOUT reporting

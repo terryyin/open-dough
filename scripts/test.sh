@@ -96,8 +96,8 @@ source "${source_dir}/scripts/test-report-jobs.bash"
 
 # scripts/test-jobs.sh lists this run's jobs in start order: the named checks,
 # resolved from the caller's directory, or with none every check in the test
-# directory, and OPEN_DOUGH_TEST_SPLIT's share. The runner resolves the test
-# directory once — OPEN_DOUGH_TEST_DIR, default `tests` — and hands it over.
+# directory, optionally selecting OPEN_DOUGH_TEST_GROUP. The runner resolves
+# OPEN_DOUGH_TEST_DIR once, defaulting to Distribution/tests.
 # A bad path fails the run here, before any job starts.
 test_dir=${OPEN_DOUGH_TEST_DIR:-Distribution/tests}
 OPEN_DOUGH_TEST_DIR=${test_dir} "${test_bash}" scripts/test-jobs.sh --from "${caller_dir}" "$@" > "${output_root}/jobs"

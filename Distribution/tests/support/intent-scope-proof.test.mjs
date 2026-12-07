@@ -232,3 +232,22 @@ test("each row names its gap: no result, a measured zero, a missing part, no fil
     gaps: ["part 1 of 1 has no file breakdown"],
   });
 });
+
+test("proof for a file uses the reporting group when two groups share a directory", () => {
+  const shellPath = "Distribution/tests/example.sh";
+  const nodePath = "Distribution/tests/example.test.mjs";
+  const shell = makeMe.aCiProofEntry
+    .at("distribution-shell")
+    .reportingUnder("Distribution")
+    .withFile(shellPath, { passed: 1 })
+    .please();
+  const node = makeMe.aCiProofEntry
+    .at("distribution-node")
+    .reportingUnder("Distribution")
+    .withFile(nodePath, { passed: 1 })
+    .please();
+  assert.equal(owningEntryOf([shell, node], nodePath), node);
+  assert.equal(owningEntryOf([node, shell], shellPath), shell);
+  assert.equal(owningEntryOf([node, shell], "distribution-shell"), shell);
+  assert.equal(owningEntryOf([node, shell], "Distribution/tests"), undefined);
+});

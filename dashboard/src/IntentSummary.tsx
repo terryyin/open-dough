@@ -19,6 +19,11 @@ export function IntentSummary({
     <IntentSummaryView {...props}>
       <IntentScopeProof
         path={props.path}
+        location={
+          props.location.id === undefined
+            ? undefined
+            : { id: props.location.id, path: props.location.path }
+        }
         inventory={props.files}
         treeFiles={treeFiles}
         revision={revision}

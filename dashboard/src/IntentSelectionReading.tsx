@@ -86,6 +86,10 @@ export function IntentSelectionReading({
   const scope = selectionScope(selection);
   const { path } = selection;
   const selectedLocation = owningLocation(locations, selection);
+  const sharedRootLocations =
+    scope === "location"
+      ? locations.filter((location) => location.path === path)
+      : [];
   const scopeFiles =
     selectedLocation !== undefined &&
     (scope === "location" || scope === "folder")
@@ -131,8 +135,30 @@ export function IntentSelectionReading({
         selectedLocation !== undefined ? (
         <>
           <WholeStoryNote whole={story?.wholeStory} />
+          {sharedRootLocations.length > 1 && (
+            <div role="group" aria-label="Intent groups">
+              {sharedRootLocations.map((location) => (
+                <button
+                  key={location.id ?? location.path}
+                  type="button"
+                  aria-pressed={location === selectedLocation}
+                  onClick={() => {
+                    onOpen({
+                      path,
+                      scope: "location",
+                      ...(location.id === undefined
+                        ? {}
+                        : { locationId: location.id }),
+                    });
+                  }}
+                >
+                  {location.label ?? location.id ?? location.path}
+                </button>
+              ))}
+            </div>
+          )}
           <IntentSummary
-            key={`${revision}:${path}`}
+            key={`${revision}:${path}:${selectedLocation.id ?? ""}`}
             path={path}
             files={filesOfSelection(
               listedOf(scopeFiles, listedFiles),
@@ -141,7 +167,14 @@ export function IntentSelectionReading({
             treeFiles={scopeFiles}
             location={selectedLocation}
             revision={revision}
-            onOpen={onOpen}
+            onOpen={(next) => {
+              const id = selectedLocation.id;
+              onOpen(
+                id === undefined || next.scope === "file"
+                  ? next
+                  : { ...next, locationId: id },
+              );
+            }}
           />
         </>
       ) : scope === "file" ? (

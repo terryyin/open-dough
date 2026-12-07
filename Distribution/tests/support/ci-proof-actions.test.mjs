@@ -70,31 +70,27 @@ function keepGroupPart(run, job, part, record, parts) {
 
 test("Open Dough's CI publishes npm test's per-file outcomes as test files and each browser group's tests as its own entry's test cases; a part whose runner wrote no report stays missing", (t) => {
   const run = runAttempt(t);
-  // Share 1's runner reports each check file it ran as one job: a Node file
+  // The Node runner reports each check file it ran as one job: a Node file
   // of five cases is one line, and a failed file job without case output
   // is one failed line. A check outside Distribution counts toward no entry.
-  const share = run.runner("distribution-tests", 1);
-  const shareReport = declaredPart("distribution-tests", 1, share).report;
+  const node = run.runner("distribution-node", 1);
+  const nodeReport = declaredPart("distribution-node", 1, node).report;
   writeFileSync(
-    shareReport("OPEN_DOUGH_TEST_OUTCOMES"),
-    "passed\tDistribution/tests/a.sh\npassed\tDistribution/src/skills/x/scripts/five-cases.test.mjs\nfailed\tDistribution/src/skills/x/scripts/b.test.mjs\npassed\tscripts/check-self-installation.sh\n",
+    nodeReport("OPEN_DOUGH_TEST_OUTCOMES"),
+    "passed\tDistribution/src/skills/x/scripts/five-cases.test.mjs\nfailed\tDistribution/src/skills/x/scripts/b.test.mjs\npassed\tscripts/check-self-installation.sh\n",
   );
   writeFileSync(
-    shareReport("OPEN_DOUGH_TEST_TIMES"),
-    "2.5\tDistribution/src/skills/x/scripts/five-cases.test.mjs\n1.2\tscripts/check-self-installation.sh\n0.5\tDistribution/src/skills/x/scripts/b.test.mjs\n0.2\tDistribution/tests/a.sh\n",
+    nodeReport("OPEN_DOUGH_TEST_TIMES"),
+    "2.5\tDistribution/src/skills/x/scripts/five-cases.test.mjs\n1.2\tscripts/check-self-installation.sh\n0.5\tDistribution/src/skills/x/scripts/b.test.mjs\n",
   );
-  // Share 2's runner ended with a global error before writing any report.
-  const failed = run.runner("distribution-tests", 2);
+  // The shell runner ended with a global error before writing any report.
+  const failed = run.runner("distribution-shell", 1);
   const kept = [
+    run.fragments(1, node, declaredPart("distribution-node", 1, node).inputs),
     run.fragments(
       1,
-      share,
-      declaredPart("distribution-tests", 1, share).inputs,
-    ),
-    run.fragments(
-      2,
       failed,
-      declaredPart("distribution-tests", 2, failed).inputs,
+      declaredPart("distribution-shell", 1, failed).inputs,
     ),
     // Each browser job reports its own selection.
     keepGroupPart(run, jobForRoot("e2e"), 1, [
@@ -131,7 +127,7 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
     "dashboard/backend-tests": "1 passed, 1 failed, 0 other",
   };
   const browserLines = Object.keys(declaredParts)
-    .filter((entry) => entry !== "Distribution")
+    .filter((entry) => !entry.startsWith("distribution-"))
     .map((entry) => {
       const reported = reportedBrowserCases[entry];
       return reported
@@ -142,8 +138,9 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
     summary.stdout,
     [
       ...browserLines,
-      `Distribution: 0 passed, 0 failed, 0 other test cases; ${missingFrom(1, declaredParts.Distribution)}`,
-      `Distribution: 2 passed, 1 failed, 0 other test files${missingTail("Distribution")}`,
+      "distribution-shell: 0 passed, 0 failed, 0 other test files; part 1 of 1 missing",
+      "distribution-node: 0 passed, 0 failed, 0 other test cases; part 1 of 1 missing",
+      "distribution-node: 1 passed, 1 failed, 0 other test files",
       "",
     ].join("\n"),
   );
@@ -169,9 +166,8 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
       "dashboard/frontend-tests 20 ms: dashboard/frontend-tests/dom.spec.ts 1 passed 0 failed",
       "dashboard/backend-tests 65 ms: dashboard/backend-tests/problem.spec.ts 0 passed 1 failed",
       "dashboard/backend-tests 65 ms: dashboard/backend-tests/server.spec.ts 1 passed 0 failed",
-      "Distribution 3200 ms: Distribution/src/skills/x/scripts/b.test.mjs 0 passed 1 failed",
-      "Distribution 3200 ms: Distribution/src/skills/x/scripts/five-cases.test.mjs 1 passed 0 failed",
-      "Distribution 3200 ms: Distribution/tests/a.sh 1 passed 0 failed",
+      "distribution-node 3000 ms: Distribution/src/skills/x/scripts/b.test.mjs 0 passed 1 failed",
+      "distribution-node 3000 ms: Distribution/src/skills/x/scripts/five-cases.test.mjs 1 passed 0 failed",
     ],
   );
   // Intent lists case figures for the feature within the mixed E2E record.

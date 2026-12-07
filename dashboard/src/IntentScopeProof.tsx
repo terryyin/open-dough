@@ -22,7 +22,10 @@
 import type { CiProofSorting } from "./CiProofTable.tsx";
 import type { ColumnSort } from "./ciProofSort.ts";
 import { useIntentCiEvidence } from "./IntentCiEvidence.tsx";
-import { scopeEvidenceOf } from "./IntentScopeEvidence.tsx";
+import {
+  scopeEvidenceForLocation,
+  scopeEvidenceOf,
+} from "./IntentScopeEvidence.tsx";
 import { IntentScopeProofView } from "./IntentScopeProofView.tsx";
 import { IntentScopeTimingHistory } from "./IntentScopeTimingHistory.tsx";
 import { useKeptReading } from "./pageIntentReading.tsx";
@@ -36,16 +39,23 @@ function useSummarySorting(): CiProofSorting {
   return { sort, onSort };
 }
 
-function ScopeProofContent(
-  props: Omit<
-    Parameters<typeof IntentScopeProofView>[0],
-    "evidence" | "preference" | "sorting"
-  >,
-) {
+function ScopeProofContent({
+  location,
+  ...props
+}: Omit<
+  Parameters<typeof IntentScopeProofView>[0],
+  "evidence" | "preference" | "sorting"
+> & {
+  readonly location?:
+    { readonly id: string; readonly path: string } | undefined;
+}) {
   return (
     <IntentScopeProofView
       {...props}
-      evidence={scopeEvidenceOf(useIntentCiEvidence())}
+      evidence={scopeEvidenceForLocation(
+        scopeEvidenceOf(useIntentCiEvidence()),
+        location,
+      )}
       sorting={useSummarySorting()}
     />
   );
@@ -57,7 +67,11 @@ export function IntentScopeProof(
 ) {
   return (
     <>
-      <IntentScopeTimingHistory path={props.path} />
+      <IntentScopeTimingHistory
+        path={
+          props.path === props.location?.path ? props.location.id : props.path
+        }
+      />
       <ScopeProofContent {...props} />
     </>
   );

@@ -20,11 +20,11 @@ if [[ ${1:-} == --from ]]; then
   shift 2
 fi
 
-# OPEN_DOUGH_TEST_SPLIT=<i>/<n> lists only share i of the n shares the
-# workflow matrix declares (see the selection below), so separate runs, such as
-# CI jobs, can divide the discovered checks between them. Named paths run as
-# named, so a split refuses them. Unset, every check is listed.
+# OPEN_DOUGH_TEST_GROUP selects a configured Distribution Intent group. The
+# legacy OPEN_DOUGH_TEST_SPLIT selects a share from a workflow matrix. Named
+# paths bypass discovery and cannot be combined with either setting.
 split=${OPEN_DOUGH_TEST_SPLIT:-}
+group=${OPEN_DOUGH_TEST_GROUP:-}
 if [[ -n ${split} ]] && (($#)); then
   printf 'FAIL: OPEN_DOUGH_TEST_SPLIT=%s selects a share of the discovered checks, not of named paths; unset it.\n' \
     "${split}" >&2
@@ -40,6 +40,10 @@ if [[ -z ${OPEN_DOUGH_TEST_DIR:-} ]]; then
   exit 1
 fi
 test_dir=${OPEN_DOUGH_TEST_DIR}
+if [[ -n ${group} && (-n ${split} || ${test_dir} != Distribution/tests || $# != 0) ]]; then
+  printf 'FAIL: OPEN_DOUGH_TEST_GROUP selects a group of the discovered Distribution checks.\n' >&2
+  exit 1
+fi
 test_roots=("${test_dir}")
 if [[ ${test_dir} == Distribution/tests ]]; then
   test_roots+=(Distribution/evaluation/tests)
@@ -126,30 +130,29 @@ else
     fi
   done
 
-  # The suite's own run also checks its installation; a substitute directory
-  # replaces the suite's own checks entirely.
-  if [[ ${test_dir} == Distribution/tests ]]; then
+  # Older test-runner fixtures schedule this check outside the test tree.
+  # Current checkouts discover the wrapper alongside the installation checks.
+  if [[ ${test_dir} == Distribution/tests &&
+    ! -f Distribution/tests/installation/self-installation.sh &&
+    -z ${group} ]]; then
     add_job shell 'scripts/check-self-installation.sh'
   fi
 fi
 
-# Jobs start in bytewise path order, whatever order the file system lists
-# them in. The `distribution-tests` matrix in the runner's own
-# .github/workflows/ci.yml owns share membership: scripts/test-share-matrix.mjs
-# selects a split's share from its patterns, the last share running the rest.
-# It also checks the matrix in an unsplit run of the whole suite, so a check
-# two shares match, or a pattern that matches no check, fails the listing
-# before any job starts. Named paths and other test directories are not the
-# suite the matrix describes, so they are only ordered.
+# Jobs start in bytewise path order. Intent settings own group membership.
+# A checkout declaring the older matrix still validates it for its suite.
 workflow=$(dirname -- "${BASH_SOURCE[0]}")/../.github/workflows/ci.yml
 selector=(node "$(dirname -- "${BASH_SOURCE[0]}")/test-share-matrix.mjs" "${workflow}")
-if [[ -n ${split} ]]; then
+if [[ -n ${group} ]]; then
+  selector=(node "${PWD}/scripts/test-intent-group.mjs" "${group}")
+elif [[ -n ${split} ]]; then
   selector+=("${split}")
-elif (($#)) || [[ ${test_dir} != Distribution/tests || ! -f ${workflow} ]]; then
+elif (($#)) || [[ ${test_dir} != Distribution/tests || ! -f ${workflow} ]] \
+  || ! grep -q '^  distribution-tests:$' "${workflow}"; then
   selector=(env LC_ALL=C sort -z)
 fi
 labels=()
-if ((${#discovered[@]} > 0)); then
+if ((${#discovered[@]} > 0)) || [[ -n ${group} ]]; then
   printf '%s\0' "${discovered[@]}" | "${selector[@]}" > "${work_dir}/share"
   mapfile -d '' -t labels < "${work_dir}/share"
 fi

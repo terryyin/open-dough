@@ -16,7 +16,7 @@ export const summaryAction = read(
 );
 export const locations = JSON.parse(
   read(".planning/open-dough.json"),
-).intent.locations.map((location) => location.path);
+).intent.locations.map(({ id, path }) => id ?? path);
 
 // Each job's lines, by its id under `jobs:`.
 export function jobs(text) {
@@ -97,7 +97,7 @@ const reportSteps = (jobSteps) => {
   return steps(lines).map((step) =>
     step.replace(
       /\$\{\{ inputs\.([a-z-]+) \}\}/g,
-      (...[, name]) => inputs[name],
+      (...[, name]) => inputs[name] ?? "",
     ),
   );
 };
@@ -118,23 +118,28 @@ export const browserGroups = [...workflowJobs]
 
 // The jobs that keep CI proof fragments: their part counts, suite steps and
 // fragment steps, plus the matrix axis and reusable workflow inputs when used.
-const testSteps = steps(workflowJobs.get("distribution-tests"));
 const browserSteps = stepsOf(browserWorkflow, "shard");
+export const distributionGroups = [...workflowJobs]
+  .filter(([, lines]) =>
+    lines.includes("      - uses: ./.github/actions/keep-distribution-reports"),
+  )
+  .map(([job, lines]) => {
+    const jobSteps = steps(lines);
+    return {
+      job,
+      parts: 1,
+      suite: suiteOf(jobSteps),
+      proof: keptFragments(jobSteps),
+      retention: reportAction(jobSteps),
+      timing: reportSteps(jobSteps).find((step) =>
+        step.includes("name: Keep per-job test times"),
+      ),
+      inputs: {},
+    };
+  });
+
 export const producers = [
-  {
-    job: "distribution-tests",
-    axis: "share",
-    parts: /^ +share: \[([^\]]*)\]$/m
-      .exec(workflowJobs.get("distribution-tests").join("\n"))[1]
-      .split(",").length,
-    suite: suiteOf(testSteps),
-    proof: keptFragments(testSteps),
-    retention: reportAction(testSteps),
-    timing: reportSteps(testSteps).find((step) =>
-      step.includes("name: Keep per-job test times"),
-    ),
-    inputs: {},
-  },
+  ...distributionGroups,
   ...browserGroups.map(({ job, inputs }) => ({
     job,
     axis: "shard",
@@ -179,6 +184,7 @@ export function declaredPart(job, part, temp, parts) {
   };
   const [step] = declared.proof;
   return {
+    setting: input(declared.suite, "OPEN_DOUGH_TEST_GROUP"),
     inputs: Object.fromEntries(
       Object.entries(stepInputs(step)).map(([name, value]) => [
         name,

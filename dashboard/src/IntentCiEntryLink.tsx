@@ -15,7 +15,7 @@ import "./intent-open-link.css";
 const EntryNavigation = createContext<
   | {
       readonly locations: readonly IntentLocation[] | undefined;
-      readonly open: (path: string) => void;
+      readonly open: (location: IntentLocation) => void;
     }
   | undefined
 >(undefined);
@@ -28,7 +28,7 @@ export function IntentCiEntryNavigation({
 }: {
   readonly locations: readonly IntentLocation[] | undefined;
   readonly panelId: string;
-  readonly onOpen: (path: string) => void;
+  readonly onOpen: (path: string, locationId?: string) => void;
   readonly children: ReactNode;
 }) {
   const [arrivals, setArrivals] = useState(0);
@@ -46,8 +46,9 @@ export function IntentCiEntryNavigation({
     <EntryNavigation
       value={{
         locations,
-        open: (path) => {
-          onOpen(path);
+        open: (location) => {
+          if (location.id === undefined) onOpen(location.path);
+          else onOpen(location.path, location.id);
           setArrivals((n) => n + 1);
         },
       }}
@@ -62,7 +63,7 @@ export function IntentCiEntryNavigation({
 export function IntentCiEntryLink({ path }: { readonly path: string }) {
   const navigation = useContext(EntryNavigation);
   const location = navigation?.locations?.find(
-    (candidate) => candidate.path === path,
+    (candidate) => (candidate.id ?? candidate.path) === path,
   );
   const shownPath = <ScopePath path={path} />;
   if (navigation === undefined || location === undefined) return shownPath;
@@ -71,7 +72,7 @@ export function IntentCiEntryLink({ path }: { readonly path: string }) {
       type="button"
       className="intent-open-link"
       onClick={() => {
-        navigation.open(path);
+        navigation.open(location);
       }}
     >
       {location.label ?? shownPath}

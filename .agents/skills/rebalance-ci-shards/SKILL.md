@@ -1,15 +1,15 @@
 ---
 name: rebalance-ci-shards
-description: Reports how evenly one CI test group's shards share recent main-run times and proposes one spec-pattern change to .github/workflows/ci.yml for the maintainer to accept or decline. Use when a maintainer asks to rebalance, even out or check the CI shards of e2e or distribution-tests. Job counts are handled by the CI job timing report.
+description: Reports how evenly one CI test group's shards share recent main-run times and proposes one spec-pattern change to .github/workflows/ci.yml for the maintainer to accept or decline. Use when a maintainer asks to rebalance, even out or check the CI shards of e2e. Job counts are handled by the CI job timing report.
 ---
 
 # Rebalance CI shards
 
 Internal to the Open Dough repository; do not distribute via the installer.
 
-Sharded test groups declare their patterns in `.github/workflows/ci.yml`: the
-`distribution-tests` matrix's `tests` patterns, and each sharded browser job's
-`specs` input. Shard balance has no automatic owner. Rebalance only when a
+Sharded browser jobs declare their `specs` patterns in
+`.github/workflows/ci.yml`. Distribution's Shell and Node jobs run the groups
+in `.planning/open-dough.json`. Their timings appear in the job timing report. Shard balance has no automatic owner. Rebalance only when a
 maintainer asks, typically because a shard drifts toward its deadline or the
 group's job durations spread apart. Drift shows in
 `bash scripts/ci-job-times.sh`, in the job durations of recent `main` runs,
@@ -28,12 +28,10 @@ This skill never changes a shard count or deadline.
 
 ## Inputs
 
-- The group is `distribution-tests` or `e2e`.
+- The group is `e2e`.
   Ask when the request names none. One invocation covers one group.
 - `gh` authenticated for this repository; the script reads recent successful
   `ci.yml` runs on `main` and their times artifacts.
-- For `distribution-tests` on macOS, Homebrew bash 5 first on `PATH`: the
-  script discovers that suite through `scripts/test-jobs.sh`.
 
 ## Run the report
 
@@ -41,12 +39,6 @@ From the repository root:
 
 ```sh
 node scripts/ci-shard-balance.mjs <group>
-```
-
-For `distribution-tests` on macOS:
-
-```sh
-PATH=/opt/homebrew/bin:$PATH node scripts/ci-shard-balance.mjs distribution-tests
 ```
 
 `--runs N` reads N runs instead of the default 5. The script only reads: it
@@ -66,8 +58,7 @@ Show the maintainer, from the script's output:
    the statement that the shards are balanced.
 
 When the script says the shards are balanced but one shard still stands out
-because its single pattern names one folder (for example
-`Distribution/evaluation/**`), say that no allowed single change can lower
+because its single pattern names one folder, say that no allowed single change can lower
 it; splitting that folder into narrower patterns is a manual edit the
 maintainer may choose.
 

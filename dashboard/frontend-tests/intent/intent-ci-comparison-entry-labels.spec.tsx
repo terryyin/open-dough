@@ -7,7 +7,10 @@ import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { useCiProofSorting } from "../../src/CiProofTable.tsx";
 import { EntryComparisonView } from "../../src/IntentCiEntryComparison.tsx";
-import { IntentCiEntryNavigation } from "../../src/IntentCiEntryLink.tsx";
+import {
+  IntentCiEntryLink,
+  IntentCiEntryNavigation,
+} from "../../src/IntentCiEntryLink.tsx";
 import { comparisonEntriesOf } from "../../src/storyCiComparisonEntries.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { bodyRowsOf, cueOf, rowTextsOf } from "./intent-ci-comparison-page.ts";
@@ -101,4 +104,37 @@ test("a removed historical path stays plain text and an added labelled entry sho
     table.getByRole("button", { name: "E2E Test", exact: true }),
   );
   expect(onOpen.mock.calls).toEqual([["e2e"]]);
+});
+
+test("proof links open distinct Intent groups at the same repository directory", async () => {
+  const groups = [
+    makeMe.anIntentLocation
+      .at("Distribution")
+      .identifiedAs("distribution-shell")
+      .labelled("Distribution Shell Tests")
+      .ofKind("shell")
+      .selecting("Distribution/tests/one.sh")
+      .please(),
+    makeMe.anIntentLocation
+      .at("Distribution")
+      .identifiedAs("distribution-node")
+      .labelled("Distribution Node Tests")
+      .ofKind("javascript")
+      .selecting("Distribution/tests/two.test.mjs")
+      .please(),
+  ];
+  const onOpen = vi.fn();
+  await mountComponent(
+    <IntentCiEntryNavigation locations={groups} onOpen={onOpen} panelId="proof">
+      <IntentCiEntryLink path="distribution-shell" />
+      <IntentCiEntryLink path="distribution-node" />
+    </IntentCiEntryNavigation>,
+  );
+  for (const name of ["Distribution Node Tests", "Distribution Shell Tests"]) {
+    await userEvent.click(page.getByRole("button", { name, exact: true }));
+  }
+  expect(onOpen.mock.calls).toEqual([
+    ["Distribution", "distribution-node"],
+    ["Distribution", "distribution-shell"],
+  ]);
 });

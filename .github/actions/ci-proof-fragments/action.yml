@@ -19,6 +19,10 @@ inputs:
   entries:
     description: Space-separated proof entries (Intent location paths) in the report.
     required: true
+  source-root:
+    description: Repository directory for an outcomes entry named by its Intent ID.
+    required: false
+    default: ""
   report-format:
     description: "`outcomes` (scripts/test.sh) or `browser-record` (browser-group proof record, whose tests are test cases)."
     required: true
@@ -61,6 +65,7 @@ runs:
       shell: bash
       env:
         ENTRIES: ${{ inputs.entries }}
+        SOURCE_ROOT: ${{ inputs.source-root }}
         FORMAT: ${{ inputs.report-format }}
         UNIT: ${{ inputs.unit }}
         REPORT: ${{ inputs.report }}
@@ -73,6 +78,7 @@ runs:
         entries=()
         read -r -a names <<< "${ENTRIES}"
         for name in "${names[@]}"; do entries+=(--entry "${name}"); done
+        if [[ -n "${SOURCE_ROOT}" ]]; then entries+=(--source-root "${SOURCE_ROOT}"); fi
         times=()
         if [[ -n "${TIMES}" ]]; then times=(--times "${TIMES}"); fi
         unit=()

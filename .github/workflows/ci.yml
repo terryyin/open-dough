@@ -25,28 +25,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Distribution share selection: Distribution/tests/runner-settings.md.
-  distribution-tests:
-    name: Distribution Tests (${{ matrix.share }}/${{ strategy.job-total }})
+  # Distribution groups are declared in .planning/open-dough.json.
+  distribution-shell:
+    name: Distribution Shell Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 6
-    strategy:
-      fail-fast: false
-      matrix:
-        share: [1, 2, 3]
-        include:
-          - share: 1
-            tests: Distribution/tests/skills/dough-execute-plan/** Distribution/tests/skills/dough-story-refinement/** Distribution/evaluation/tests/delivery-evidence/native-delivery-*.sh Distribution/evaluation/tests/delivery-evidence/proof-scheduling-native.sh
-          - share: 2
-            tests: Distribution/evaluation/tests/adr-awareness/** Distribution/evaluation/tests/delivery-evidence/delivery-evidence-*.sh Distribution/evaluation/tests/makeme/** Distribution/evaluation/tests/native-guidance-checks/native-guidance-check* Distribution/evaluation/tests/native-harness/** Distribution/evaluation/tests/page-objects/** Distribution/evaluation/tests/product-backlog/** Distribution/tests/support/** Distribution/tests/skills/dough-story-wrap-up/**
     steps:
       - &checkout-history
         uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
-      # Shared job-start epochs: slow setup shortens the test share; self-stop keeps reports.
-      - name: Start prerequisite acquisition (180 seconds) and test-run (320 seconds) deadlines
+      # Shared job-start epochs: slow setup shortens the test step; self-stop keeps reports.
+      - &distribution-deadlines
+        name: Start prerequisite acquisition (180 seconds) and test-run (320 seconds) deadlines
         run: |
           started=$(( $(date +%s) * 1000 ))
           echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( started + 180000 ))" >> "$GITHUB_ENV"
@@ -81,7 +73,32 @@ jobs:
       - name: Run Distribution Tests
         id: suite
         env:
-          OPEN_DOUGH_TEST_SPLIT: ${{ matrix.share }}/${{ strategy.job-total }}
+          OPEN_DOUGH_TEST_GROUP: distribution-shell
+          OPEN_DOUGH_TEST_TIMES: ${{ runner.temp }}/test-times.txt
+          OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
+        run: exec npm run test
+      - uses: ./.github/actions/keep-distribution-reports
+        if: ${{ !cancelled() }}
+        with:
+          group: distribution-shell
+          suite-outcome: ${{ steps.suite.outcome }}
+
+  distribution-node:
+    name: Distribution Node Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - *checkout-history
+      - *distribution-deadlines
+      - *node-deadline
+      - *npm-cache
+      - *setup-node
+      - *diagnose-node-and-cache
+      - *install-npm
+      - name: Run Distribution Tests
+        id: suite
+        env:
+          OPEN_DOUGH_TEST_GROUP: distribution-node
           OPEN_DOUGH_TEST_TIMES: ${{ runner.temp }}/test-times.txt
           OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
           OPEN_DOUGH_TEST_CASE_OUTCOMES: ${{ runner.temp }}/test-case-outcomes.txt
@@ -89,8 +106,8 @@ jobs:
       - uses: ./.github/actions/keep-distribution-reports
         if: ${{ !cancelled() }}
         with:
-          share: ${{ matrix.share }}
-          shares: ${{ strategy.job-total }}
+          group: distribution-node
+          case-report: ${{ runner.temp }}/test-case-outcomes.txt
           suite-outcome: ${{ steps.suite.outcome }}
 
   # Keep lint and type-checks outside the browser test groups' deadlines.
@@ -230,7 +247,8 @@ jobs:
           suite-outcome: ${{ steps.suite.outcome }}
   ci-proof:
     needs:
-      - distribution-tests
+      - distribution-shell
+      - distribution-node
       - e2e
       - dashboard-frontend
       - dashboard-backend
@@ -246,5 +264,5 @@ jobs:
       - name: Summarize CI proof
         uses: ./.github/actions/ci-proof-summary
         with:
-          expect: e2e=6:case dashboard/frontend-tests=1:case dashboard/backend-tests=1:case Distribution=3:case Distribution=3:file
+          expect: e2e=6:case dashboard/frontend-tests=1:case dashboard/backend-tests=1:case distribution-shell=1:file distribution-node=1:case distribution-node=1:file
           frontend-entry: dashboard/frontend-tests

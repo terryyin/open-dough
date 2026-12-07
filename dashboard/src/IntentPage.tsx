@@ -223,8 +223,12 @@ export function IntentPage({
       panelId={
         story === undefined ? intentTabPanelId(tabsIdPrefix, "ci") : readingId
       }
-      onOpen={(path) => {
-        setSelection({ path, scope: "location" });
+      onOpen={(path, locationId) => {
+        setSelection({
+          path,
+          scope: "location",
+          ...(locationId === undefined ? {} : { locationId }),
+        });
         if (story === undefined) project.onModeChange("ci");
       }}
     >

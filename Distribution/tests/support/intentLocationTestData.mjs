@@ -17,6 +17,8 @@ export class IntentLocationBuilder {
   /** @type {string | undefined} */
   #path;
   /** @type {string | undefined} */
+  #id;
+  /** @type {string | undefined} */
   #label;
   /** @type {{ kind: string, include?: string[] } | { sources: SourceDeclaration[] } | undefined} */
   #selection;
@@ -37,6 +39,12 @@ export class IntentLocationBuilder {
   /** @param {string} path the location's repository folder */
   at(path) {
     this.#path = path;
+    return this;
+  }
+
+  /** @param {string} id */
+  identifiedAs(id) {
+    this.#id = id;
     return this;
   }
 
@@ -83,6 +91,7 @@ export class IntentLocationBuilder {
     }
     return {
       path: this.#path,
+      ...(this.#id === undefined ? {} : { id: this.#id }),
       ...(this.#label === undefined ? {} : { label: this.#label }),
       ...this.#selection,
       ...this.#rules,
