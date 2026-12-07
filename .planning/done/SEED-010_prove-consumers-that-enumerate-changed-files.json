@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#prove-consumers-that-enumerate-changed-files",
+  "title": "Prove consumers that enumerate added or removed files",
+  "completedAt": "2026-12-07T12:39:10.296Z",
+  "developer": "Terry Yin",
+  "agent": "Anri-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

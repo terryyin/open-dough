@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Prove consumers that enumerate added or removed files](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-consumers-that-enumerate-changed-files) — SEED-010#prove-consumers-that-enumerate-changed-files ([plan](slice-plans/992-prove-consumers-that-enumerate-changed-files/PLAN.md))
 - [Start a plan's execution in the mode its plan decided](seeds/SEED-010-learn-from-execution-retrospectives.md#start-in-the-plans-trunk-mode) — SEED-010#start-in-the-plans-trunk-mode ([plan](slice-plans/991-start-in-the-plans-trunk-mode/PLAN.md))
 
 ## Backlog list
