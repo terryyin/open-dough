@@ -15,8 +15,8 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const fix = process.argv.includes("--fix");
 const staged = process.argv.includes("--staged");
-// --authored reports, before focused tests, the ESLint findings that the
-// formatter's own file selection would leave after its automatic fixes.
+// --authored reports, before focused tests, the ESLint findings on the
+// formatter's own file selection, failing on those its automatic fixes leave.
 const authored = process.argv.includes("--authored");
 const changed = (fix && !process.argv.includes("--all")) || authored;
 if (fix && staged) {
@@ -167,6 +167,19 @@ if (staged || changed) {
   prettierFiles = prettierFiles.filter((file) => !prettierIgnored.has(file));
 }
 const eslintOptions = ["--max-warnings=0", "--no-warn-ignored"];
+// ESLint exits 1 for remaining findings; any other status means it could not
+// lint the selection. Returns the run only when ESLint linted the files.
+function lintEslintFiles(args, options) {
+  if (eslintFiles.length === 0) return undefined;
+  const eslint = run(
+    "eslint",
+    [...args, ...eslintOptions, "--", ...eslintFiles],
+    options,
+  );
+  if (eslint.status === 0 || eslint.status === 1) return eslint;
+  failed = true;
+  return undefined;
+}
 const shfmtOptions = ["-i", "2", "-ci", "-bn", "-sr"];
 const shellFiles = files.filter(
   (file) =>
@@ -177,19 +190,9 @@ const shellFiles = files.filter(
 
 if (fix) {
   console.log("Applying automatic fixes...");
-  // ESLint may return 1 for remaining diagnostics. Check them again below
-  // after every tool has had a chance to fix files.
-  if (eslintFiles.length > 0) {
-    const eslint = run("eslint", [
-      "--fix",
-      ...eslintOptions,
-      "--",
-      ...eslintFiles,
-    ]);
-    if (eslint.status !== 0 && eslint.status !== 1) {
-      failed = true;
-    }
-  }
+  // Remaining diagnostics are checked again below after every tool has had a
+  // chance to fix files.
+  lintEslintFiles(["--fix"]);
   checkFiles("prettier", ["--write"], prettierFiles);
   for (const file of shellFiles) {
     const patch = run("shellcheck", ["--format=diff", "--", file], {
@@ -211,9 +214,36 @@ if (fix) {
   }
 }
 
+// Lint the authored files once, read-only. A fix preview re-lints the fixed
+// text and can misreport types on it, so a message carrying a fix is listed
+// for the formatter instead of being applied.
+function checkAuthored() {
+  const eslint = lintEslintFiles(["--format", "json"], {
+    stdio: ["ignore", "pipe", "inherit"],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (!eslint) return;
+  const findings = JSON.parse(eslint.stdout).flatMap(({ filePath, messages }) =>
+    messages.map((message) => ({ filePath, ...message })),
+  );
+  const describe = ({ filePath, line, column, message, ruleId }) =>
+    `  ${filePath}:${line ?? 0}:${column ?? 0}  ${message}  ${ruleId ?? ""}`;
+  const fixable = findings.filter((finding) => finding.fix);
+  const refused = findings.filter((finding) => !finding.fix);
+  if (fixable.length > 0) {
+    console.log("npm run format will fix:");
+    for (const finding of fixable) console.log(describe(finding));
+  }
+  if (refused.length > 0) {
+    failed = true;
+    console.error("npm run format cannot fix:");
+    for (const finding of refused) console.error(describe(finding));
+  }
+}
+
 if (authored) {
-  console.log("Checking authored files for findings formatting leaves...");
-  checkFiles("eslint", ["--fix-dry-run", ...eslintOptions], eslintFiles);
+  console.log("Checking lint findings on authored files...");
+  checkAuthored();
 } else if (fix || staged) {
   console.log("Checking lint and formatting (warnings fail)...");
   checkFiles("eslint", eslintOptions, eslintFiles);

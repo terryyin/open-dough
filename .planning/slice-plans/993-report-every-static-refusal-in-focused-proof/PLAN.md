@@ -56,7 +56,7 @@ independent refactor, publication and overlapping CI.
 ### 1. Authored lint reports findings without a fix preview
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an authored `dashboard/server` TypeScript file whose only finding
 is `object-shorthand` → `lint.mjs --authored` → it exits 0 and lists that
@@ -71,6 +71,15 @@ Proof: a new case in `lint-authored.test.mjs` on a fixture with the
 `dashboard/tsconfig.node.json` leaf project and the probe source above. It
 fails at `cbbfe9036` with the bogus pair and passes after. The existing
 authored cases stay green under the focused command.
+
+Delivered: `checkAuthored()` reads `eslint --format json` once. The probe
+case failed test-first with the bogus pair plus `require-await`, then passed.
+The `no-unsafe-assignment` case passed before the change too; it guards
+coverage and does not prove the fix. Refactor moved the shared ESLint run and
+exit handling into `lintEslintFiles()`, also used by `--fix`, which
+`format-changed-files.test.mjs` covers. `ProjectFindings.md` and
+`docs/maintainer/findings/ODF-329.md` still name `--fix-dry-run` as dated
+records; wrap-up decides them.
 
 ### 2. The authored preamble refuses the type errors the hook refuses
 

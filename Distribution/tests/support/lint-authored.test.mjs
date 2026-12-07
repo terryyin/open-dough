@@ -17,6 +17,22 @@ import { makeMe } from "./makeMe.mjs";
 const returnAssign =
   "let y;\nexport const f = (x) => (y = x);\nexport { y };\n";
 const unformatted = "export const   spaced = [1,2];\n";
+// Fixable only through object-shorthand, beside a callback whose types a fix
+// preview once misread on the line after the fix.
+const shorthandProbe = `const run = async (): Promise<number> => Promise.resolve(1);
+const value = 1;
+export const shape = { value: value };
+export const start = (): void => {
+  setTimeout(() => {
+    void run();
+  }, 0);
+};
+`;
+// ESLint cannot fix this type-aware rule.
+const unsafeAssignment = 'export const parsed: number = JSON.parse("1");\n';
+// The leaf project ESLint assigns to dashboard/ TypeScript sources.
+const dashboardProject =
+  '{"compilerOptions":{"strict":true,"module":"esnext","target":"esnext","types":[],"lib":["es2023","dom"],"moduleResolution":"bundler","noEmit":true},"include":["server"]}\n';
 
 function lintAuthored(cwd, { environment = env, flags = [] } = {}) {
   const result = spawnSync(
@@ -38,6 +54,8 @@ function authoredFixture(t) {
         files: {
           "src/ok.mjs": "export const ok = 1;\n",
           "src/committed.mjs": returnAssign,
+          "dashboard/tsconfig.node.json": dashboardProject,
+          "dashboard/server/ok.ts": "export const ok = 1;\n",
         },
       })
       .please(),
@@ -52,6 +70,33 @@ test("authored lint fails on a new file's finding the formatter cannot fix", asy
 
   assert.equal(result.status, 1, result.output);
   assert.match(result.output, /src\/new\.mjs[\s\S]*no-return-assign/);
+});
+
+test("authored lint lists a dashboard file's fixable finding and passes", async (t) => {
+  const fixture = await authoredFixture(t);
+  write(join(fixture, "dashboard/server/probe.ts"), shorthandProbe);
+
+  const result = lintAuthored(fixture);
+
+  assert.equal(result.status, 0, result.output);
+  assert.match(
+    result.output,
+    /dashboard\/server\/probe\.ts[\s\S]*object-shorthand/,
+  );
+  assert.doesNotMatch(result.output, /no-unsafe|TypeError/);
+});
+
+test("authored lint fails on a dashboard file's type-aware finding", async (t) => {
+  const fixture = await authoredFixture(t);
+  write(join(fixture, "dashboard/server/parsed.ts"), unsafeAssignment);
+
+  const result = lintAuthored(fixture);
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(
+    result.output,
+    /dashboard\/server\/parsed\.ts[\s\S]*no-unsafe-assignment/,
+  );
 });
 
 test("authored lint passes fixable and unformatted changes without writing", async (t) => {

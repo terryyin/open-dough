@@ -153,9 +153,10 @@ PATH as well (`brew install shellcheck shfmt` on macOS).
   the selected files and exits unsuccessfully with remaining findings if
   anything cannot be fixed automatically or a tool fails. Use
   `npm run format -- --all` to format and recheck the whole tree.
-- `npm run lint -- --authored` checks the same file selection read-only with
-  `eslint --fix-dry-run`, so it fails only on ESLint findings `npm run format`
-  cannot fix and writes nothing. Delegated focused proof commands start with it.
+- `npm run lint -- --authored` lints the same file selection once, read-only,
+  and writes nothing. It lists ESLint findings that carry an automatic fix as
+  ones `npm run format` will fix, and fails on every finding without one.
+  Delegated focused proof commands start with it.
 
 A tracked Git pre-commit hook (`.githooks/pre-commit`) runs
 `npm run lint -- --staged` and refuses a commit whose staged JavaScript,
