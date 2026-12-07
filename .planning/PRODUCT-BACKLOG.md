@@ -28,7 +28,7 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Restore the Distribution Node Tests deadline margin](seeds/SEED-472-ad-hoc-work.md#ad-hoc-work) — SEED-472#ad-hoc-work
+- [Restore the Distribution Node Tests deadline margin](seeds/SEED-472-ad-hoc-work.md#ad-hoc-work) — SEED-472#ad-hoc-work ([plan](slice-plans/994-restore-distribution-node-deadline/PLAN.md))
 
 ## Backlog list
 
