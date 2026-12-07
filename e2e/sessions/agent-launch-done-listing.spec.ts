@@ -139,6 +139,7 @@ async function shownRetained(page: Page) {
     await shownDoneSessionEntriesOf(page, backlogStoryTitle),
   ).toBeVisible();
   await expect(board.backlog).not.toContainText("Reading preparation");
+  await expect(recent).not.toContainText("Reading done story…");
   await givePageItsTurns(page);
   const columns = await Promise.all(
     [board.backlog, board.taken, board.recentlyDone].map((column) =>
