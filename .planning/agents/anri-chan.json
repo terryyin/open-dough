@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Anri-chan",
+  "email": "anri-chan@example.org",
+  "identity": "SEED-010#prove-consumers-that-enumerate-changed-files",
+  "mode": "story-branch",
+  "branch": "codex/prove-consumers-that-enumerate-added-or-removed",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
