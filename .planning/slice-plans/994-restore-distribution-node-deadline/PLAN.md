@@ -170,7 +170,7 @@ otherwise; `md-` means `execution-increment-managed-delivery-`.
 ### 1. One real ownership journey per behavior across host routes
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 13 s CI (`md-resume-owner` 14.4 → about 7.2,
 `md-owner` 7.2 → 3.6, `md-owner-gaps` 7.2 → about 4.6); local about 7 s
@@ -348,4 +348,18 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 
 ## Learnings
 
-None yet.
+- Execution resumed 2026-12-09 by a new coordinator session under the same
+  claim (Terry: accept the reduced margin for now, decide on the `finish`
+  testability story at the final checkpoint, keep slice 5 behind its stress
+  gate).
+- Slice 1 (local, 2026-12-09, `e8f3350d2`, load 13–25): family wall 10.60 /
+  10.53 / 9.62 s before against 6.33 / 6.08 / 5.40 s after; summed per-file
+  20.9 / 20.1 / 18.9 s against 14.9 / 12.8 / 11.2 s. Removals: Cursor copies
+  of `md-owner` and the three `md-resume-owner` cases (fault: Cursor branch of
+  `hostInputOwner` reads `session_id`; ci-host-bridge case 4 and the
+  ci-host-hook Cursor redelivery case failed); Claude copy of `md-owner-gaps`
+  (fault: Claude branch reads `conversation_id`; ci-host-bridge case 4 and the
+  ci-host-hook Claude redelivery case failed). Cursor's "--session-json with
+  its conversation_id" guidance was proven only by a removed Cursor copy; the
+  kept Cursor `md-owner-gaps` journey now asserts it and fails under a fault
+  in that text. CI normalized saving: pending its published run.
