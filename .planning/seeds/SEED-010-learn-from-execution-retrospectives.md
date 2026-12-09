@@ -58,3 +58,40 @@ integration proof from skill behavior; one tool's success does not prove another
 Assess applicable evidence from 0.3.11 and ordinary released use before fresh
 runs. Missing proof remains pending. Release exceptions do not mark these
 obligations passed.
+
+## Queued feedback responses
+
+<a id="keep-successful-practices-out-of-process-findings"></a>
+
+### Keep successful practices out of process findings
+
+**Identity:** SEED-010#keep-successful-practices-out-of-process-findings
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Beneficiary and outcome.** A maintainer running the feedback cycle sees
+  only findings that may need a response. An execution retrospective mentions
+  a useful practice in its report without recording a process finding, and
+  records one only as a proposed guidance change when the practice should
+  become a rule.
+- **Evidence.** The 2026-12-07 cycle reconciled and cataloged ODF-606 and
+  ODF-607, successful practices with no response needed, and asked for a
+  decision on each; they were pruned on 2026-12-09 (recovery
+  `4539a40ab108c7da96bdf38be0aa695e401e5cf9`). ODF-603's budgeted
+  trials show the adoptable form. The cause is shipped guidance:
+  `dough-execution-retrospective/SKILL.md` lists "useful practices" among
+  what a process review identifies, and
+  `references/process-finding-recording.md` files them under **Other** and
+  says "Record supported one-offs, practices, …".
+- **Scope.** The shipped retrospective guidance and its recording reference in
+  `Distribution/src`, following author-open-dough-skills. **Other** keeps
+  friction without an established expectation and unclear causes. Existing
+  practice entries in client logs are left to the feedback cycle's pruning.
+- **Key examples.** A slice where read-only CI diagnosis ran alongside work
+  yields a report sentence and no DearDough entry. A practice the reviewer
+  thinks every project should follow yields a proposed guidance change with
+  its evidence, not a finding. A friction observation with an unclear cause is
+  still recorded under **Other**.
+- **Evaluation.** Record the containing release; in the next feedback cycles
+  after adoption, no new finding records only a successful practice.
