@@ -126,33 +126,3 @@ test("Start sends selected flags with the chosen model and instruction, and the 
     "--ux-ui",
   ]);
 });
-
-test("a dialog with nothing selected starts as before, and opens again with nothing selected", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  dashboard.claudeScenario("launched");
-  const board = await openInstalledStoryBoard(page, origin);
-  const firstOpening = await board.open(notRefinedStory, "Refinement");
-  await firstOpening.options.chooseOption("Explore");
-  await firstOpening.cancel();
-  const startDialog = await board.open(notRefinedStory, "Refinement");
-  const { dialog } = startDialog;
-  await startDialog.options.show();
-  await expect(startDialog.options.option("Explore")).not.toBeChecked();
-
-  const before = dashboard.claudeLaunches().length;
-  const acceptance = nextAcceptedAttemptId(page);
-  await startDialog.start();
-  const outcome = await settledOutcome(dashboard, await acceptance);
-  const launch = readClaudeLaunch(dashboard, outcome, before);
-  await expect(dialog).toBeHidden();
-  expectInstalledClaudeStory(dashboard, launch, {
-    invocation: sent,
-    handoff: "Established preparation:",
-    workspace: path.join(origin.project, ".worktrees", "story-c"),
-    publishedSha: await originMain(origin),
-  });
-  expect(launch.record.request).not.toHaveProperty("options");
-});

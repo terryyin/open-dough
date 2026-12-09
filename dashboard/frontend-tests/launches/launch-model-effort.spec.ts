@@ -26,26 +26,28 @@ const work = () =>
     })
     .please();
 
-test("Claude names its default and relative effort costs, and Start submits the effort shown", async () => {
+test("Claude names its default and relative effort costs whatever the model, and Start submits the effort shown", async () => {
   const read = vi.fn<ReadLaunchHostOptions>();
   const { form, start, reopen } = await mountCatalogDialog({
     readOptions: read,
   });
-  await expect
-    .poll(() => optionLabels(form.effort))
-    .toEqual([
-      "low",
-      "medium (Open Dough default)",
-      "high (about 3× the cost of medium)",
-      "xhigh (about 3× the cost of medium)",
-      "max (about 7× the cost of medium)",
-    ]);
+  const efforts = [
+    "low",
+    "medium (Open Dough default)",
+    "high (about 3× the cost of medium)",
+    "xhigh (about 3× the cost of medium)",
+    "max (about 7× the cost of medium)",
+  ];
+  await expect.poll(() => optionLabels(form.effort)).toEqual(efforts);
   await expect.element(form.effort).toHaveValue("medium");
   await expect
     .element(form.effort)
     .toHaveAccessibleDescription(
       "medium (Open Dough default) applies to this session only.",
     );
+  await form.model.selectOptions("opus");
+  await expect.poll(() => optionLabels(form.effort)).toEqual(efforts);
+  await expect.element(form.effort).toHaveValue("medium");
   await form.start.click();
   await expect.element(form.dialog).not.toBeInTheDocument();
 

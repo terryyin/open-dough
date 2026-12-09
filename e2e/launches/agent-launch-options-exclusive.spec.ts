@@ -15,7 +15,6 @@ import {
   claudeRefinementOptions,
   claudeRefinementRepository,
   claudeRefinementSkill,
-  noRefinementOptions,
   refinementOptionsRevision,
 } from "../../dashboard/test-support/support/claudeRefinementRepository.ts";
 import {
@@ -81,63 +80,42 @@ test.describe("exclusive refinement choices", () => {
   });
 });
 
-const unavailable = [
-  {
-    name: "no options file",
-    revision: noRefinementOptions,
-    line: "the installed dough-story-refinement skill in this project has no options file",
-  },
-  {
-    name: "an invalid options file",
-    revision: {
+test.describe("an invalid options file", () => {
+  test.use({
+    originRepository: claudeRefinementRepository({
       message: "Install malformed options",
       files: { [claudeRefinementOptions]: "{" },
-    },
-    line: "the installed dough-story-refinement skill in this project has an options file that is not valid",
-  },
-  {
-    name: "another command's options file",
-    revision: refinementOptionsRevision({
-      ...groupedOptions,
-      command: "other",
     }),
-    line: "the installed dough-story-refinement skill in this project has an options file for another command",
-  },
-];
-
-for (const { name, revision, line } of unavailable) {
-  test.describe(name, () => {
-    test.use({ originRepository: claudeRefinementRepository(revision) });
-
-    test("the dialog says why in one quiet line with no options, and Start launches default refinement", async ({
-      page,
-      dashboard,
-      origin,
-    }) => {
-      dashboard.claudeScenario("launched");
-      const board = await openInstalledStoryBoard(page, origin);
-      const startDialog = await board.open(notRefinedStory, "Refinement");
-      const { dialog } = startDialog;
-      await startDialog.options.showsNoOptions(
-        `Options are not offered: ${line}. Refinement starts straightforwardly.`,
-      );
-
-      const before = dashboard.claudeLaunches().length;
-      const acceptance = nextAcceptedAttemptId(page);
-      await startDialog.start();
-      const outcome = await settledOutcome(dashboard, await acceptance);
-      const launch = readClaudeLaunch(dashboard, outcome, before);
-      await expect(dialog).toBeHidden();
-      expectInstalledClaudeStory(dashboard, launch, {
-        invocation: sent,
-        handoff: "Established preparation:",
-        workspace: path.join(origin.project, ".worktrees", "story-c"),
-        publishedSha: await originMain(origin),
-      });
-      expect(launch.record.request).not.toHaveProperty("options");
-    });
   });
-}
+
+  test("the dialog says why in one quiet line with no options, and Start launches default refinement", async ({
+    page,
+    dashboard,
+    origin,
+  }) => {
+    dashboard.claudeScenario("launched");
+    const board = await openInstalledStoryBoard(page, origin);
+    const startDialog = await board.open(notRefinedStory, "Refinement");
+    const { dialog } = startDialog;
+    await startDialog.options.showsNoOptions(
+      "Options are not offered: the installed dough-story-refinement skill in this project has an options file that is not valid. Refinement starts straightforwardly.",
+    );
+
+    const before = dashboard.claudeLaunches().length;
+    const acceptance = nextAcceptedAttemptId(page);
+    await startDialog.start();
+    const outcome = await settledOutcome(dashboard, await acceptance);
+    const launch = readClaudeLaunch(dashboard, outcome, before);
+    await expect(dialog).toBeHidden();
+    expectInstalledClaudeStory(dashboard, launch, {
+      invocation: sent,
+      handoff: "Established preparation:",
+      workspace: path.join(origin.project, ".worktrees", "story-c"),
+      publishedSha: await originMain(origin),
+    });
+    expect(launch.record.request).not.toHaveProperty("options");
+  });
+});
 
 test.describe("a skill that is not installed", () => {
   test.use({

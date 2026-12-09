@@ -255,7 +255,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- dist
 ### 4. The launch dialog keeps one real journey per model and options outcome
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: seven cases, 29.5 s on CI.
 
@@ -446,3 +446,20 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   (`Distribution/evaluation/cases/guidance-checks/launch-command-tests/case.bash`)
   and the spec's `backend-turn-2.json` assertion make that a change to the
   observer's contract.
+- **CI on slice 2's revision.** Run 48274537378 attempt 1 failed in
+  Distribution Node Tests on the run deadline with seven files unfinished.
+  All 589 files that finished ran a median 1.56 times their duration in
+  run 48270240202 (1,224 s against 798 s summed), no file stood out, and
+  the revision changed one Playwright support file that job never loads: a
+  slow runner. The job was rerun as attempt 2.
+- **Slice 4 result.** Seven E2E cases removed: `agent-launch-model` 5 to 1,
+  `agent-launch-options-exclusive` 5 to 3, `agent-launch-options` 3 to 2
+  (15 to 8 cases over the proof files; 29.5 s on CI). Each survivor failed
+  under its fault: the backend model boundary without `model`, without
+  `effort`, and with the refusal's model withheld; the backend options
+  boundary with `missing` answered as `unreadable` and `otherCommand` as
+  `invalid`; the Frontend refinement-options case with `options` always
+  sent; and the Frontend effort case, which now reads the effort list
+  again after choosing Opus, with the list made to depend on the model.
+  Left with E2E proof only at lower layers: the dialog's wording for
+  another command's options file, and `--effort high` from a real dialog.
