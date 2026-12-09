@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
@@ -9,6 +10,7 @@ import {
   readRevisionCoverage,
   registerPushedRevision,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
+import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { publishRevisionRecord } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import {
@@ -103,49 +105,49 @@ for (const [exiting, command] of [
   });
 }
 
-test("unreadable and unavailable outcomes stay unresolved and still shut down", async (t) => {
-  await t.test("evidence_unreadable", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    writeFileSync(join(fixture.mailbox, "coverage", `${sha}.json`), "not json");
-    const result = await completeRevision(fixture.mailbox, sha, {
-      storage: fixture.env.DOUGH_CI_MAILBOX_ROOT,
-    });
-    assert.equal(result.unresolvedReason, "evidence_unreadable");
-    assert.notEqual(result.verdict, "success");
-    assert.equal(result.verdict, undefined);
-    assert.ok(
-      result.shutdown.status === "confirmed" ||
-        result.shutdown.status === "unconfirmed",
-    );
-    assert.notEqual(result.shutdown.status, "retained");
-    // Restore readable coverage so the process-mailbox teardown stop can run.
-    publishRevisionRecord(
-      fixture.mailbox,
-      makeMe.aRevisionCoverage.with({ sha, state: "undiscovered" }).please(),
-    );
-  });
+// Read in process over a mailbox with no worker: a stop without a terminal
+// result ends at a shortened lifecycle deadline.
+function unresolvedMailbox(t) {
+  overrideTerminalResultDeadline(t)("50");
+  const storage = mkdtempSync(join(tmpdir(), "ci-complete-unresolved-"));
+  t.after(() => rmSync(storage, { recursive: true, force: true }));
+  const directory = createMailbox(
+    { mode: "execution", repo: "owner/repo", branch: "main" },
+    { storage },
+  );
+  registerPushedRevision(directory, sha);
+  return { directory, storage };
+}
 
-  await t.test("observation_unavailable", async (t) => {
-    const fixture = await setupProcessMailbox(t);
-    await register(fixture.env, fixture.mailbox);
-    publishJson(fixture.mailbox, "result.json", {
-      status: "finished",
-      coverage: { state: "ended", pendingCi: "unobserved" },
-      evidence: { recordedThrough: 0, deliveredThrough: 0, unread: 0 },
-    });
-    const result = await completeRevision(fixture.mailbox, sha, {
-      storage: fixture.env.DOUGH_CI_MAILBOX_ROOT,
-      workerLiveness: () => "alive",
-    });
-    assert.equal(result.unresolvedReason, "observation_unavailable");
-    assert.equal(result.detail, "observation_ended");
-    assert.notEqual(result.verdict, "success");
-    assert.ok(
-      result.shutdown.status === "confirmed" ||
-        result.shutdown.status === "unconfirmed",
-    );
+function assertUnresolvedShutDown(result, reason) {
+  assert.equal(result.unresolvedReason, reason);
+  assert.equal(result.verdict, undefined);
+  assert.ok(
+    result.shutdown.status === "confirmed" ||
+      result.shutdown.status === "unconfirmed",
+  );
+}
+
+test("unreadable evidence stays unresolved and still shuts down", async (t) => {
+  const { directory, storage } = unresolvedMailbox(t);
+  writeFileSync(join(directory, "coverage", `${sha}.json`), "not json");
+  const result = await completeRevision(directory, sha, { storage });
+  assertUnresolvedShutDown(result, "evidence_unreadable");
+});
+
+test("an ended observation stays unresolved and still shuts down", async (t) => {
+  const { directory, storage } = unresolvedMailbox(t);
+  publishJson(directory, "result.json", {
+    status: "finished",
+    coverage: { state: "ended", pendingCi: "unobserved" },
+    evidence: { recordedThrough: 0, deliveredThrough: 0, unread: 0 },
   });
+  const result = await completeRevision(directory, sha, {
+    storage,
+    workerLiveness: () => "alive",
+  });
+  assertUnresolvedShutDown(result, "observation_unavailable");
+  assert.equal(result.detail, "observation_ended");
 });
 
 test("unconfirmed shutdown names the limitation and does not stop another worker", async (t) => {

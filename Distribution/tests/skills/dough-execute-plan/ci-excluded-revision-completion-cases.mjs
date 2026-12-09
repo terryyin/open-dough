@@ -1,16 +1,15 @@
 // Completion of an accepted revision whose push CI started no run for: the
 // installed `complete-revision` and completion recovery act on the observer's
 // inherited evidence, so success retires the observer, a running source hands
-// off as pending, and a failed source is retained and named with its owner.
+// off as pending, and a failed source the ended observer registered stays this
+// execution's own. A failed read of the source and a failed source's owner
+// are proven in process in ci-excluded-revision-poll-cases.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { completionBudgetMs } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
-import {
-  readMailboxEvents,
-  readWorkerIdentity,
-} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
+import { readWorkerIdentity } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import { checkMailboxWorkerLiveness } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-worker-process.mjs";
 import {
   createExcludedRevisionJourney,
@@ -20,7 +19,6 @@ import {
   ran,
   running,
 } from "./ci-excluded-revision-test-fixtures.mjs";
-import { waitForFailureEvent } from "./execution-increment-managed-delivery-test-fixtures.mjs";
 import { lsRemoteSha } from "./publication-test-fixtures.mjs";
 
 const liveness = (directory) =>
@@ -62,35 +60,6 @@ test("completing D behind three excluded pushes succeeds on A's run and stops th
   assert.equal(receipt.shutdown.status, "confirmed");
   assert.equal(liveness(directory), "dead");
   await assertNoRunOrPushForD(journey, chain);
-});
-
-test("one failed read of A's run delays completion of D to the next clean poll: success on A's run, the observer stopped, and no lost-observation event", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishExcludedPush(journey, ran(journey));
-  const sourceRoute = `runs/${chain.run}`;
-  journey.answer(sourceRoute, {
-    head: "HTTP/2.0 503 Unavailable",
-    code: 1,
-    stderr: "gh: Service Unavailable (HTTP 503)",
-  });
-  const directory = await journey.observe(chain.d);
-  journey.claim(directory);
-  await journey.awaitCoverage(
-    directory,
-    chain.d,
-    () => journey.github.asked().some((call) => call.includes(sourceRoute)),
-    "the failed read of A's run",
-  );
-
-  const completing = journey.completeRevision(directory, chain.d);
-  journey.answer(sourceRoute, undefined);
-  const receipt = await completing;
-
-  assert.equal(receipt.verdict, "success");
-  assertInheritedFromA(receipt, chain);
-  assert.equal(receipt.shutdown.status, "confirmed");
-  assert.equal(liveness(directory), "dead");
-  assert.deepEqual(readMailboxEvents(directory), []);
 });
 
 test("a running source hands completion of D off as pending, and after the observer is interrupted a replacement completes D on A's result within the original deadline, with no run or push for D", async (t) => {
@@ -144,44 +113,6 @@ test("a running source hands completion of D off as pending, and after the obser
     [handoff.startedAt, handoff.deadline],
     [startedAt, deadline],
   );
-});
-
-test("a failed source this execution registered completes D as that owned failure, keeping the observer and the unread failure notification", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishExcludedPush(journey, running);
-  const directory = await journey.observe(chain.d);
-  await journey.registerPush(directory, chain.a);
-  await endSourceRun(journey, chain, true);
-  assert.equal((await waitForFailureEvent(directory)).sha, chain.a);
-
-  const receipt = await journey.completeRevision(directory, chain.d);
-
-  assert.equal(receipt.verdict, "failure");
-  assertInheritedFromA(receipt, chain);
-  assert.equal(receipt.effectiveEvidence.inherited.registered, true);
-  assert.deepEqual(receipt.shutdown, { status: "retained" });
-  assert.equal(liveness(directory), "alive");
-  assert.deepEqual(
-    readMailboxEvents(directory).map(({ event }) => [event.type, event.sha]),
-    [["CI_FAILURE", chain.a]],
-  );
-});
-
-test("a failed source another writer owns completes D as that source's failure, keeping the observer and raising no failure notification", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const chain = await publishExcludedPush(journey, ran(journey, true));
-  const directory = await journey.observe(chain.d);
-
-  const receipt = await journey.completeRevision(directory, chain.d);
-
-  assert.equal(receipt.verdict, "failure");
-  assertInheritedFromA(receipt, chain);
-  assert.equal(receipt.effectiveEvidence.inherited.outcome, "failure");
-  assert.equal(receipt.effectiveEvidence.inherited.registered, false);
-  assert.deepEqual(receipt.shutdown, { status: "retained" });
-  assert.equal(receipt.unreadActionableFailures, undefined);
-  assert.equal(liveness(directory), "alive");
-  assert.deepEqual(readMailboxEvents(directory), []);
 });
 
 test("a failed source the ended observer registered stays this execution's own on the replacement observer's receipt for D", async (t) => {

@@ -3,6 +3,8 @@
 // directly over real local Git with provider facts only.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readMailboxEvents } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
+import { overrideTerminalResultDeadline } from "./ci-mailbox-complete-test-fixtures.mjs";
 import {
   createPolledHistory,
   currentFacts,
@@ -84,3 +86,62 @@ test("a later validated descendant still completes a revision behind a failed so
   assert.equal(evidence.validated.sha, e);
   assert.equal(evidence.validated.runId, validating.databaseId);
 });
+
+// Completion receipts read in process over the polled history; the worker's
+// stop and notifications are proven by ci-excluded-revision-completion-cases.mjs.
+function assertInheritedFromSource(receipt, history, tip) {
+  const evidence = receipt.effectiveEvidence;
+  assert.equal(receipt.requestedSha, tip);
+  assert.equal(evidence.source, "inherited");
+  assert.deepEqual(
+    [evidence.inherited.sha, evidence.inherited.runId],
+    [history.pushed, history.pushedRun.databaseId],
+  );
+  assert.equal(evidence.requested.state, "undiscovered");
+}
+
+test("one failed read of the source's run delays completion to the next clean poll, which completes on its success", async (t) => {
+  overrideTerminalResultDeadline(t)("50");
+  const history = await createPolledHistory(t);
+  const tip = await history.registeredPlanning("note");
+  const listed = [history.pushedRun];
+  await assert.rejects(
+    history.poll({
+      listed,
+      current: async () => {
+        throw new Error("gh: Service Unavailable (HTTP 503)");
+      },
+    }),
+    /Inherited CI source read failed/,
+  );
+  const delayed = await history.complete(tip);
+  assert.equal(delayed.verdict, undefined);
+  assert.deepEqual(delayed.shutdown, { status: "retained" });
+
+  await history.poll({ listed });
+  const receipt = await history.complete(tip);
+  assert.equal(receipt.verdict, "success");
+  assertInheritedFromSource(receipt, history, tip);
+  assert.notEqual(receipt.shutdown.status, "retained");
+  assert.deepEqual(readMailboxEvents(history.directory), []);
+});
+
+for (const [owner, registered] of [
+  ["this execution registered", true],
+  ["another writer owns", false],
+])
+  test(`a failed source ${owner} completes the revision as that source's failure and keeps the observer`, async (t) => {
+    const history = await createPolledHistory(t);
+    if (registered) history.register(history.pushed);
+    const tip = await history.registeredPlanning("note");
+    await history.poll({ listed: [{ ...history.pushedRun, ...failed }] });
+
+    const receipt = await history.complete(tip);
+
+    assert.equal(receipt.verdict, "failure");
+    assertInheritedFromSource(receipt, history, tip);
+    assert.equal(receipt.effectiveEvidence.inherited.outcome, "failure");
+    assert.equal(receipt.effectiveEvidence.inherited.registered, registered);
+    assert.deepEqual(receipt.shutdown, { status: "retained" });
+    assert.equal(receipt.unreadActionableFailures, undefined);
+  });

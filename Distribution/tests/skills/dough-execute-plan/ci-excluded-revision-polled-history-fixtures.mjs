@@ -1,10 +1,13 @@
 // A plain local history with its own mailbox records, polled directly at the
 // coverage boundary, for the observer's inherited evidence
-// (ci-excluded-revision.mjs) over provider facts only.
+// (ci-excluded-revision.mjs) over provider facts only; `complete` runs
+// `completeRevision` in process over that history, with no worker.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { completeRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-complete.mjs";
+import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 import { effectiveCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-effective-coverage.mjs";
 import { observeRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-coverage.mjs";
 import {
@@ -26,10 +29,12 @@ export async function createPolledHistory(t, workflow = planningIgnored) {
   const root = mkdtempSync(join(tmpdir(), "excluded-revision-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const repoDir = join(root, "repo");
-  const directory = join(root, "mailbox");
   mkdirSync(repoDir);
-  mkdirSync(directory);
   await git(repoDir, "init", "-q", "-b", "main");
+  const directory = createMailbox(
+    { mode: "execution", repo: "owner/repo", branch: "main" },
+    { root: repoDir, storage: root },
+  );
   await git(repoDir, "config", "user.email", "test@example.test");
   await git(repoDir, "config", "user.name", "Test");
   const commit = (files) => commitFiles(repoDir, files);
@@ -57,6 +62,14 @@ export async function createPolledHistory(t, workflow = planningIgnored) {
     },
     record,
     effective: (sha, now) => effectiveCoverage(record(sha), now),
+    // One completion read of the recorded coverage, without waiting.
+    complete: (sha) =>
+      completeRevision(directory, sha, {
+        root: repoDir,
+        storage: root,
+        workerLiveness: () => "alive",
+        cancellation: AbortSignal.abort(),
+      }),
     poll: ({
       listed = [],
       runs = [],

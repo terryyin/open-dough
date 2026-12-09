@@ -143,22 +143,16 @@
   move to its own development-build run (a separate Vitest instance or
   project), letting the rest of the group render production React.
 
-### distribution-observer-and-race-journeys
+### claim-agent-push-race-journeys
 
 - **Affected test or fixture:** `Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-agent-race.test.mjs`
-  (three real push-hold or reference-transaction races) and
-  `Distribution/tests/skills/dough-execute-plan/ci-mailbox-complete-unresolved-cases.mjs`
-  (real observer processes started only to fabricate unreadable or
-  unavailable states).
+  (three real push-hold or reference-transaction races).
 - **Observed cost and conditions:** local, 2026-12-05, load 3–8: the race file
-  5.5 s for three cases; the unresolved complete cases about 1 s each. Both
-  were left after plan 982 moved the other journey variants of their families
-  to module contracts.
+  5.5 s for three cases, left after plan 982 moved the other journey variants
+  of its family to module contracts.
 - **Unique protection:** the claim agent's rename-or-keep decision when a
-  rival wins a push race (`reselectClaimAgent`), and `complete-revision`'s
-  unresolved receipts for unreadable evidence and unavailable observation.
-- **Alternatives tried:** none in these files. The rename-or-keep decision
+  rival wins a push race (`reselectClaimAgent`).
+- **Alternatives tried:** none in this file. The rename-or-keep decision
   needs workspace and `onto` state, so a direct case needs a seam taking those
-  as inputs; the unresolved receipts could run `completeRevision` in process,
-  as `ci-mailbox-complete-retain-cases.mjs` now does.
-- **Decision or evidence needed:** a focused before/after of each change.
+  as inputs.
+- **Decision or evidence needed:** a focused before/after of that change.

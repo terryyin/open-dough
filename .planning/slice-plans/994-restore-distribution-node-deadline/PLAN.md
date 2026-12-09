@@ -301,7 +301,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 7. Completion receipts for variants proven in process
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 4.5 s CI; local about 4 s (1.01, 1.01, 1.05 s
 completion cases; two unresolved subtests at about 1 s).
@@ -428,6 +428,20 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   changed paths, trees and subjects for all 52 commits. The case fails with
   `edgeBound` raised to 51. Imported edges share one committer timestamp and
   update only the index and ref, which the observer does not read.
+- Slice 7 (local, 2026-12-09, `eeb6853ba`): `ci-excluded-revision` 12.6 /
+  11.0 / 11.8 s before against 9.2 / 9.3 / 9.4 s after; `ci-mailbox-complete`
+  7.6 / 7.5 / 7.3 s against 6.6 / 6.7 / 6.8 s. Polled history is now a real
+  mailbox with an in-process `complete(sha)`. Moved to it, each failing under
+  its fault: the registered and other-writer failed sources (inherited
+  `registered` flipped either way in `ci-mailbox-await.mjs`) and the delayed
+  failed read (`currentAttempt`'s catch returns a failure instead of
+  `InheritedSourceReadFailed`). The `evidence_unreadable` and
+  `observation_unavailable` subtests run over a mailbox with no worker (fault:
+  keep the observer for any unresolved reason). Without a worker the success
+  receipt's shutdown is unconfirmed, so a confirmed stop on inherited success
+  stays proven by the kept "three excluded pushes" journey; the unread
+  `CI_FAILURE` rule stays in `ci-mailbox-complete-retain-cases.mjs`. The
+  narrowed candidate is renamed `claim-agent-push-race-journeys`.
 - Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
   17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
   13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New
