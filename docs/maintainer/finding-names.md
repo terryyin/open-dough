@@ -22,16 +22,13 @@ already has a response released in `v0.3.122` and needs observation, not
 another story. Earlier priorities and dispositions are
 [recoverable in Git](https://github.com/terryyin/open-dough/blob/a84fa3d4dfe0beaf819f0e621029557c0b09e39d/docs/maintainer/finding-names.md).
 
-Open **Other** decisions, each with a recommendation:
-[ODF-603](findings/ODF-603.md) (withheld-verdict trials by fresh agents;
-about 0.9M tokens for one rule) — keep as an optional practice, no story;
-[ODF-605](findings/ODF-605.md) (restarted slice rereads its diagnosis) —
-gather more evidence; [ODF-606](findings/ODF-606.md) and
-[ODF-607](findings/ODF-607.md) — successful practices, no story;
-[ODF-601](findings/ODF-601.md) (a guidance-rewriting execution runs under the
-older installed rule) — leave maintainer-local; [ODF-617](findings/ODF-617.md)
-(host withholds a delegated removal in a compound command) — tolerate unless
-it recurs.
+**Other** decisions (Terry, 2026-12-09): [ODF-603](findings/ODF-603.md)
+(withheld-verdict trials by fresh agents) — only for high-impact proof-rule
+rewrites, with a token budget and round cap; [ODF-605](findings/ODF-605.md) —
+gather more evidence; [ODF-601](findings/ODF-601.md) — no shared response;
+[ODF-617](findings/ODF-617.md) — tolerate unless it recurs. ODF-606 and
+ODF-607 recorded successful practices with no response needed and were
+pruned; their codes stay allocated and their accounts are recoverable in Git.
 
 Codes are permanent. Highest allocated is ODF-624.
 
@@ -472,8 +469,6 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-603 — [Withheld-verdict trials of a reworded rule by fresh agents](findings/ODF-603.md) <a id="odf-603"></a>
 ## ODF-604 — [A plan's row-wide decision is owned by no slice, so each acceptance checks only its own control](findings/ODF-604.md) <a id="odf-604"></a>
 ## ODF-605 — [A restarted slice rereads a recorded diagnosis instead of applying it](findings/ODF-605.md) <a id="odf-605"></a>
-## ODF-606 — [CI failures diagnosed read-only while slice work continues](findings/ODF-606.md) <a id="odf-606"></a>
-## ODF-607 — [A bounded diagnosis with a temporary instrument closes a pre-existing flake inside the execution](findings/ODF-607.md) <a id="odf-607"></a>
 ## ODF-608 — [A refactor brief omits the run-record contract, so its proof is rerun](findings/ODF-608.md) <a id="odf-608"></a>
 ## ODF-609 — [An implementer changes a file its plan and brief keep for another story](findings/ODF-609.md) <a id="odf-609"></a>
 ## ODF-610 — [A discrimination mutation off the exercised path is reported as discrimination](findings/ODF-610.md) <a id="odf-610"></a>
