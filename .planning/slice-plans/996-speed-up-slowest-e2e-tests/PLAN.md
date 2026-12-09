@@ -384,6 +384,19 @@ group still passing.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && npm run --silent test:dashboard:frontend && npm run --silent test:dashboard:backend && npm run --silent test:e2e`
 
+## Execution complete
+
+Product advice: queue one follow-up story for the work "Left as candidates"
+names with survivors (settle waits on Playwright's retry back-off, the
+waited-out launch and start timeouts, the unused feedback-maintenance
+fixture server, and the remaining review, agent-launch and Cursor
+removals and merges: about 250 s of CI case time by discovery's unmeasured
+estimates). This pass removed 17 of 803 E2E cases and one process per
+dashboard start, but the median case is still about 5.6 s; the two largest
+remaining costs, the page's request waits (361 s) and the first
+navigation's cold bundle load (184 s), need a design decision and stay in
+the candidate record.
+
 ## Current decisions
 
 - The story executes in Trunk Mode from its admitted workspace; each slice
