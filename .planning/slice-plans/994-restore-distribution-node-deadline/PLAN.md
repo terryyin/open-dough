@@ -385,7 +385,16 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   also enforces exact authority; with both dropped, the polled "late exact
   failure" case fails and is now the survivor for that removal. CI run
   48192392786 at `985096b46` hit the 320 s test deadline (this story's subject)
-  and failed one dashboard-frontend case (repaired separately).
+  and failed one dashboard-frontend case. Repair: a date time bomb, not a
+  flake. `intent-summary-comparison-fixture.ts` completed Story A at the fixed
+  2026-11-09 check time, which left Recently done's 30-day wall-clock window on
+  2026-12-09; it now completes at `minutesAgo(5)` (reproduced at `a6bf36eb4`
+  before the fix; 11 importing specs and 5 repeats green after). Other
+  frontend specs use fixed `completedAt`/`markedDoneAt` dates that leave the
+  window from 2026-12-16 (recently-done session attribution, published
+  counterpart, card membership), 2026-12-17 (follow-up pages and
+  selected-taken-follow-up), 2026-12-30 (selected-taken-terminal) and
+  2027-01-02 (selected-ongoing-terminal).
 - Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
   17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
   13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New

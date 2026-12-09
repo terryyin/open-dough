@@ -1,5 +1,6 @@
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { ComparedStory } from "../../../Distribution/tests/support/comparedStoryTestData.mjs";
+import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { CiProofSubject } from "../../src/ciProof.ts";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
@@ -113,13 +114,15 @@ async function openSummaryOnPage(
         break;
     }
   }
+  // Recently done lists only records inside its window from the wall clock,
+  // so the story completes relative to the case, not at the fixed check time.
   const { done, doneReads } = makeMe.aDoneCatalog
     .holding([
       makeMe.aDoneRecord
         .completed({
           identity: story.identity,
           title,
-          completedAt: story.work.retrievedAt.toISOString(),
+          completedAt: minutesAgo(5),
         })
         .please(),
     ])
