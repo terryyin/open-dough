@@ -1,7 +1,7 @@
 // Running Cursor sessions opens from the Sessions sidebar without a terminal.
 // Choosing a listed row opens that same client. An absent/unreachable runner
-// lists nothing and starts no agent. Expanded reading follows each later answer,
-// showing reading until answered and restoring rows after a successful read.
+// lists nothing and starts no agent. A later answer's label and membership
+// reaching the expanded list is in ./cursor-runner-sessions-quiet-rate.spec.ts.
 // Bounded slow-answer demand and synthetic feedback UI live in
 // dashboard/frontend-tests/sessions/cursor-runner-sessions-ui.spec.ts.
 import {
@@ -87,30 +87,6 @@ for (const { screen, label, terminal } of held) {
     expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   });
 }
-
-const followUp = withRunningCursor({ screen: "working", becomeReady: true });
-followUp(
-  "the follow-up prompt is listed on the client the runner still holds",
-  async ({ page, dashboard, origin, cursor }) => {
-    // Working keeps the client. The ordinary prompt is what that same client
-    // becomes, and the runner keeps holding that screen.
-    const pid = await holdSession(dashboard, cursor);
-    await showPageWithTaken(page, origin);
-    const shownTerminal = terminalPanel(page);
-    await expect(shownTerminal).toHaveCount(0);
-    const { heldRows } = await openRunningList(page);
-    const row = heldRows(/Open Dough/);
-    await expect(row).toContainText("Ad hoc");
-    await expect(row).toContainText("working");
-    await expect(shownTerminal).toHaveCount(0);
-    cursor.showReady();
-    await expect(row).toContainText("at the follow-up prompt");
-    await expect(shownTerminal).toHaveCount(0);
-    expect(cursor.attaches()).toHaveLength(1);
-    expect(cursor.attaches()[0]?.pid).toBe(pid);
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
-  },
-);
 
 const refused = cursorTest;
 

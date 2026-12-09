@@ -1,13 +1,12 @@
-import { askToDeleteRecord } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 // Non-interference across scoped Cursor sessions and scope lifetime:
 // overlapping chosen-model launches keep separate scopes and models with
-// the shared configuration untouched; a subsequent Default launch follows
+// the shared configuration untouched; and a subsequent Default launch follows
 // a deliberate new shared default without creating a scope while a stopped
 // scoped session keeps its recorded scope (Recover through that default
-// change stays in cursor-session-scope-continuation.spec.ts); and deleting
-// a scoped session's launch record removes exactly its scope while the
-// shared configuration and saved conversation stay untouched.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+// change stays in cursor-session-scope-continuation.spec.ts). Deleting a
+// scoped session's launch record retires exactly its scope in
+// ../../dashboard/backend-tests/sessions/launch-history-removed.spec.ts.
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import {
   parts,
@@ -175,47 +174,4 @@ test("a subsequent Default launch follows a deliberate new shared default while 
   expect(JSON.parse(cursor.sharedConfig()) as unknown).toMatchObject({
     model: "composer-2.5",
   });
-});
-
-test("deleting a scoped session's launch record removes exactly its scope, leaving the shared configuration and saved conversation untouched", async ({
-  page,
-  dashboard,
-  origin,
-  cursor,
-}) => {
-  await startScopedCursorExecution(
-    page,
-    origin,
-    cursor,
-    dashboard.home,
-    "gpt-5.2",
-  );
-  const [record] = keptRecords(dashboard.home);
-  if (record === undefined) throw new Error("Missing record.");
-  const scope = recordedScope(record);
-  const sharedBefore = cursor.sharedConfig();
-  const savedConversation = path.join(
-    cursor.sharedConfigDir,
-    "chats",
-    "saved-conversation.txt",
-  );
-  expect(readFileSync(savedConversation, "utf8")).toBe("saved conversation\n");
-  expect(existsSync(scope)).toBe(true);
-  await endHeldClient(page, cursor, dashboard.home);
-  await reloadUntilRead(page);
-  const entry = sessionEntriesIn(parts(page).taken);
-  await expectReadingWithoutScreenLabel(entry, agentNotRunningLabel);
-  // The record still keeps the session resumable, so its scope is
-  // retained until the record itself is removed, never before.
-  expect(existsSync(scope)).toBe(true);
-
-  await (await askToDeleteRecord(entry)).confirm.click();
-  await expect(entry).toHaveCount(0);
-
-  expect(keptRecords(dashboard.home)).toEqual([]);
-  expect(existsSync(scope)).toBe(false);
-  // Removal did not follow the scope's `chats` symlink: the shared
-  // configuration and the saved conversation evidence are intact.
-  expect(cursor.sharedConfig()).toBe(sharedBefore);
-  expect(readFileSync(savedConversation, "utf8")).toBe("saved conversation\n");
 });

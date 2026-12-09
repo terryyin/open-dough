@@ -90,6 +90,9 @@ quiet(
       ).toBeVisible();
       expect(cursor.attaches()).toHaveLength(1);
       expect(cursor.attaches()[0]?.pid).toBe(pid);
+      expect(cursor.calls().map((call) => call.args)).toEqual([
+        ["create-chat"],
+      ]);
     } finally {
       await gate.close();
     }

@@ -301,7 +301,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- laun
 ### 6. Cursor session journeys contained in a sibling are removed
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: five cases, 36.7 s on CI.
 
@@ -475,3 +475,16 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   backend answer, no longer in a browser; the refused Take's attempt
   `publication` equal to origin `main` is no longer asserted for Claude
   Code.
+- **Slice 5's superseded rerun.** Attempt 2 of run 48274537378 was
+  cancelled when the next trunk revision's run started; that run covers it.
+- **Slice 6 result.** Five E2E cases removed (25 to 20 over the proof
+  files; 36.7 s on CI). Survivors under fault: the backend removal case
+  found the scope still present with `removeCursorSessionScope` emptied;
+  `agent-session-cursor-unavailable.spec.ts:82` read the wrong label from
+  the not-held branch; the quiet-rate journey counted no asks with the
+  list's re-ask stopped (the loop is in `RunningCursorSessions.tsx`), and
+  gained the removed case's `create-chat`-only call check;
+  `cursor-session-recovery.spec.ts:201` lost the not-running label; the
+  size-kept journey read 369 for 465 with the preferred height dropped at
+  collapse. No longer asserted anywhere: the shared `cli-config.json`
+  byte-identical after a scoped record's deletion.

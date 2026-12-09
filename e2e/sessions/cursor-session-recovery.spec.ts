@@ -1,9 +1,9 @@
-import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
-// Recover for an unfinished Cursor session the runner does not hold: the
-// not-held offer, resume through the runner, one continuation only on the
-// idle composer with confirmed first input, and cases that type nothing or
-// withhold Recover. Keep-wait expiry, cannot-load replacement, and
-// sessions a replaced runner held live in sibling specs.
+// Recover for an unfinished Cursor session the runner does not hold: resume
+// through the runner, one continuation only on the idle composer with
+// confirmed first input, and cases that type nothing or withhold Recover.
+// The not-held offer itself is in ./agent-session-cursor-unavailable.spec.ts;
+// keep-wait expiry, cannot-load replacement, and sessions a replaced runner
+// held live in sibling specs.
 import { cursorRunnerSentence } from "../../dashboard/src/cursorRunnerSessions.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { stopCursorRunner } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
@@ -21,8 +21,6 @@ import {
   expectNormalizedReading,
   expectReadingWithoutScreenLabel,
   openTakenCursorSession,
-  projectedSessions,
-  cursorRecord,
 } from "../../dashboard/test-support/support/cursorSessionReading.ts";
 import {
   agentNotRunningLabel,
@@ -43,27 +41,6 @@ import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.t
 // answer can read the submitted chip unless Recover waits for that repaint.
 // A shorter delay reaches the first test's read only some of the time.
 test.use({ cursorSubmitPaintMs: 300 });
-
-test("an unfinished not-held Cursor session says the agent is not running, offers Recover, and starts no agent", async ({
-  page,
-  dashboard,
-  origin,
-  cursor,
-}) => {
-  const entry = await openStoppedCursorEntry(
-    page,
-    origin,
-    cursor,
-    dashboard.home,
-  );
-  await expect(entry).not.toHaveClass(/needs-attention/);
-  await expect(await sessionAction(entry, "Delete record…")).toHaveCount(1);
-  const answer = await projectedSessions(page);
-  expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
-    kind: "unknown",
-    label: agentNotRunningLabel,
-  });
-});
 
 test("Recover on the idle composer with confirmed first input resumes the same chat and sends one continuation", async ({
   page,

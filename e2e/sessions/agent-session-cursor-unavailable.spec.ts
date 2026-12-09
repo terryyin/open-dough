@@ -30,28 +30,6 @@ import {
 
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 
-test("a stopped runner says so, shows no screen label, and starts no agent", async ({
-  page,
-  dashboard,
-  origin,
-  cursor,
-}) => {
-  const recent = await openTakenCursorSession(page, origin);
-  await expectNormalizedReading(recent, "Ready for review", true);
-  const calls = agentCalls(cursor);
-  const attaches = cursor.attaches().length;
-  await stopCursorRunner(dashboard.home);
-  await reloadUntilRead(page);
-  const again = sessionEntriesIn(parts(page).taken);
-  await expect(again).toHaveCount(1);
-  await expectReadingWithoutScreenLabel(
-    again,
-    cursorRunnerSentence("not-running"),
-  );
-  expect(agentCalls(cursor)).toEqual(calls);
-  expect(cursor.attaches()).toHaveLength(attaches);
-});
-
 test("an unreachable runner says so, shows no screen label, and starts no agent", async ({
   page,
   dashboard,

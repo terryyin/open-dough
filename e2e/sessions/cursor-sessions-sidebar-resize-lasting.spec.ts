@@ -1,8 +1,9 @@
 // How the split chosen with the divider between the Sessions sidebar's two lists
-// (./cursor-sessions-sidebar-resize.spec.ts) lasts for the page: across collapsing,
-// project and view changes and closing the sidebar. Where the window is too
-// short for both floors, the divider offers no range and the sidebar scrolls;
-// more room recovers the chosen split. The crowded lists' saved sessions and
+// (./cursor-sessions-sidebar-resize.spec.ts) lasts through a window too short
+// for both floors: the divider offers no range and the sidebar scrolls, and
+// more room recovers the chosen split. Collapsing, project and view changes
+// and closing the sidebar keep it in ./cursor-sessions-sidebar-size-kept.spec.ts.
+// The crowded lists' saved sessions and
 // runner answers are preconditions only; the held client is real, and
 // resizing asks it nothing.
 import {
@@ -12,31 +13,19 @@ import {
   wide,
 } from "../../dashboard/test-support/cursorSessionsSidebarResizePage.ts";
 import {
-  chooseProject,
-  parts,
-} from "../../dashboard/test-support/dashboardPage.ts";
-import {
   compactProjectSelectCut,
   expectEveryControlReachable,
   expectNoSidewaysScrollAndWholeText,
 } from "../../dashboard/test-support/pageLayout.ts";
-import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import {
-  changesAsked,
   expectLastInReach,
   listFloor as floor,
-  showPage,
 } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
 import { sessionsSidebarTitleCut } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
-import {
-  back,
-  settings,
-} from "../../dashboard/test-support/support/systemSettingsPage.ts";
-import { publishOnePygardonStory } from "../../dashboard/test-support/pygardonProject.ts";
 
 test.use({ cursorScreen: "working" });
 
@@ -131,67 +120,4 @@ test("where the window is too short for both floors, the divider offers no range
   }
 
   expectNothingChanged();
-});
-
-test.describe("with two projects", () => {
-  test.use({ projectFolders: ["open-dough"] });
-
-  test("the chosen split survives collapsing, project and view changes, and closing the sidebar", async ({
-    afterGitHubStops,
-    page,
-    origin,
-    cursor,
-  }) => {
-    await page.setViewportSize(wide);
-    await publishOnePygardonStory(page, afterGitHubStops);
-    const asked = changesAsked(page);
-    await showPage(page, origin);
-    const shown = await openRunningList(page);
-    const split = runningCursorSplit(page, shown);
-    const { sidebar, button, header, body } = shown;
-    const { backlog } = parts(page);
-    await expect(body).toBeVisible();
-    const room = await split.roomOf();
-    await split.keyDivider("ArrowUp", 3);
-    const chosen = Math.round(room / 2) + 3 * keyStep;
-    await split.expectSplit(room, chosen);
-    const expectChosen = async () => {
-      await expect(header).toHaveAttribute("aria-expanded", "true");
-      await split.expectCursorHeight(room, chosen);
-    };
-
-    await test.step("collapsing and expanding again restores it", async () => {
-      await header.click();
-      await split.expectCollapsed();
-      await header.click();
-      await expectChosen();
-    });
-
-    await test.step("choosing another project keeps it", async () => {
-      await chooseProject(page, "Pygardon");
-      await expect(backlog).toContainText("A Pygardon story");
-      await expectChosen();
-    });
-
-    await test.step("System settings and back keeps it", async () => {
-      await settings(page).click();
-      await expect(
-        page.getByRole("heading", { name: "System settings", exact: true }),
-      ).toBeVisible();
-      await back(page).click();
-      await expect(backlog).toContainText("A Pygardon story");
-      await expectChosen();
-    });
-
-    await test.step("closing and reopening the sidebar keeps it", async () => {
-      await button.click();
-      await expect(sidebar).toBeHidden();
-      await button.click();
-      await expectChosen();
-    });
-
-    expect(asked).toEqual([]);
-    expect(cursor.calls()).toEqual([]);
-    expect(cursor.attaches()).toEqual([]);
-  });
 });
