@@ -1,8 +1,7 @@
 // Managed resume recovers accepted publication without duplicate push when a
-// coordinator's live observer is still available (lost response or missing
-// attachment).
+// coordinator's live observer is still available (lost response).
 import assert from "node:assert/strict";
-import { rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
@@ -139,65 +138,6 @@ test("lost push response resumes the retained multi-commit comparison after anot
   assertCheckoutUnchanged(
     checkoutBefore,
     await captureCheckout(fixture.integration),
-  );
-});
-
-test("missing observation attachment recovers its coordinator's live observer without another push", async (t) => {
-  const fixture = await createManagedFixture({
-    description: trunkWithOneIncrement,
-  });
-  t.after(fixture.cleanup);
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: fixture.trunkSha,
-    targetRef: trunkTarget,
-    repo,
-  });
-  const accepted = delivered.receipt.sha;
-  // Drop coverage to simulate lost attachment after acceptance.
-  rmSync(
-    join(
-      delivered.observation.directory,
-      "coverage",
-      `${accepted.toLowerCase()}.json`,
-    ),
-    { force: true },
-  );
-  assert.equal(readRevisionCoverage(delivered.observation.directory).length, 0);
-  const watchesBefore = watchCount(fixture.storage);
-  const pushesBefore = await messageCount(
-    fixture.origin,
-    trunkTarget,
-    "verified increment",
-  );
-
-  const resumed = await fixture.resumeManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    candidateSha: accepted,
-    suffixBase: delivered.suffixBase,
-    targetRef: trunkTarget,
-    repo,
-    defaultCheckout: fixture.integration,
-  });
-
-  assert.equal(resumed.pushCount, 0);
-  assert.equal(resumed.suffixBase, delivered.suffixBase);
-  assert.equal(resumed.observation.state, "recovered");
-  assert.equal(resumed.observation.directory, delivered.observation.directory);
-  assert.equal(watchCount(fixture.storage), watchesBefore);
-  assert.equal(
-    await messageCount(fixture.origin, trunkTarget, "verified increment"),
-    pushesBefore,
-  );
-  assert.equal(
-    readRevisionCoverage(resumed.observation.directory).some(
-      (entry) => entry.sha === accepted.toLowerCase(),
-    ),
-    true,
   );
 });
 

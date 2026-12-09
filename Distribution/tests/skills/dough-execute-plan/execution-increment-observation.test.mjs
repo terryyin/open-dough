@@ -76,6 +76,27 @@ test("a Codex delivery whose retained directory is not its coordinator's live st
   }
 });
 
+test("a Codex resume without its retained coordinator and directory reports that gap beside its own live stream, naming the inputs and the arming that recover it", () => {
+  stream().claimedBy(owner).please();
+
+  const gap = recoverObservationForResume({
+    ...target,
+    host: "codex",
+    root,
+    storage,
+  });
+
+  assert.equal(gap.state, "unobserved");
+  assert.equal(gap.ownership, "unidentified");
+  assert.equal(gap.directory, undefined);
+  for (const named of [
+    /Codex resume registers only on the stream this coordinator retained, and --coordinator and --observer-directory were not supplied/,
+    /ci-mailbox\.mjs stream --execution owner\/project main --coordinator <value>/,
+    /the next resume registers on it/,
+  ])
+    assert.match(gap.reason, named);
+});
+
 test("a coordinator owning two live observers of its target gets an ambiguous gap naming both, and no observer is chosen or started", async () => {
   const session = { session_id: "publisher-coordinator" };
   const claimed = () =>

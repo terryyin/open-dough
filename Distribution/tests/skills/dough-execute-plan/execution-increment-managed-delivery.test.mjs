@@ -20,59 +20,11 @@ import {
   claudeHookInput,
   deliverThroughCli,
   invokeInstalledClaudeHook,
-  cursorHookInput,
-  invokeInstalledCursorHook,
 } from "./execution-increment-managed-delivery-cli-test-fixtures.mjs";
 
 const trunkTarget = "refs/heads/main";
 const storyTarget = "refs/heads/exec/story";
 const repo = "owner/project";
-
-test("Trunk Mode managed delivery establishes observation, attaches the accepted SHA, and delivers a delayed failure", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: fixture.trunkSha,
-    targetRef: trunkTarget,
-    repo,
-  });
-
-  assert.equal(delivered.ok, true);
-  assert.equal(delivered.publication, "accepted");
-  assert.equal(delivered.observation.state, "attached");
-  assert.equal(delivered.receipt.target, trunkTarget);
-  assert.equal(
-    await lsRemoteSha(fixture.origin, trunkTarget),
-    delivered.receipt.sha,
-  );
-  assert.equal(await lsRemoteSha(fixture.origin, "refs/heads/exec/story"), "");
-  const coverage = readRevisionCoverage(delivered.observation.directory);
-  assert.equal(coverage.length, 1);
-  assert.equal(coverage[0].sha, delivered.receipt.sha.toLowerCase());
-  const identity = readWorkerIdentity(delivered.observation.directory);
-  assert.equal(Number.isSafeInteger(identity.pid) && identity.pid > 0, true);
-
-  fixture.releaseFailure(delivered.receipt.sha, "main");
-  await waitForFailureEvent(delivered.observation.directory);
-  const boundary = await invokeInstalledCursorHook(
-    fixture,
-    cursorHookInput(
-      fixture.session.conversation_id,
-      fixture.session.generation_id,
-    ),
-    fixture.env,
-  );
-  const context =
-    boundary.additional_context ??
-    boundary.hookSpecificOutput?.additionalContext ??
-    "";
-  assert.match(context, /CI_FAILURE/);
-  assert.match(context, new RegExp(delivered.receipt.sha, "i"));
-});
 
 test("Story Branch managed delivery observes the recorded execution branch target", async (t) => {
   const fixture = await createManagedFixture();
@@ -102,70 +54,6 @@ test("Story Branch managed delivery observes the recorded execution branch targe
   assert.equal(
     readRevisionCoverage(delivered.observation.directory)[0].sha,
     fixture.candidateSha.toLowerCase(),
-  );
-});
-
-test("a second managed delivery reuses its coordinator's live observer", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-
-  const first = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: fixture.trunkSha,
-    targetRef: trunkTarget,
-    repo,
-  });
-  assert.equal(first.observation.state, "attached");
-
-  writeFileSync(join(fixture.execution, "second.txt"), "second increment\n");
-  await git(fixture.execution, "add", "second.txt");
-  await git(fixture.execution, "commit", "-m", "second verified increment");
-  const secondBase = first.receipt.sha;
-
-  const second = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: secondBase,
-    targetRef: trunkTarget,
-    repo,
-  });
-
-  assert.equal(second.observation.state, "reused");
-  assert.equal(second.observation.directory, first.observation.directory);
-  assert.equal(second.observation.reused, true);
-  const coverage = readRevisionCoverage(second.observation.directory);
-  assert.equal(coverage.length, 2);
-  assert.equal(
-    coverage.some((entry) => entry.sha === second.receipt.sha.toLowerCase()),
-    true,
-  );
-  assert.equal(
-    await lsRemoteSha(fixture.origin, trunkTarget),
-    second.receipt.sha,
-  );
-});
-
-test("managed Claude delivery uses the Claude runtime when both roots are installed", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    host: "claude",
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: fixture.trunkSha,
-    targetRef: trunkTarget,
-    repo,
-  });
-  assert.equal(delivered.observation.state, "attached");
-  assert.equal(delivered.runtime.root, ".claude");
-  assert.match(
-    delivered.runtime.entrypoint,
-    /\.claude\/skills\/dough-execute-plan/,
   );
 });
 

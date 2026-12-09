@@ -1,5 +1,5 @@
-// Managed delivery reconciliation stops: backlog semantics, conflict, and
-// exhausted racing-push retry. Success and needs-validation paths stay in
+// Managed delivery reconciliation stops: backlog semantics and exhausted
+// racing-push retry. Success and needs-validation paths stay in
 // execution-increment-managed-delivery-reconciliation.test.mjs.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -36,7 +36,6 @@ import {
 
 const trunkTarget = "refs/heads/main";
 const repo = "owner/project";
-const otherD = "- [Item D, other writer](seeds/D.md#d)";
 
 // A trunk.txt trunk commit, whose bytes the affected check and the planted
 // human edit read, and a workspace on exec/story one unpublished
@@ -112,57 +111,6 @@ test("sibling backlog change preserves backlog semantics through the rebase adap
     delivered.receipt.sha.toLowerCase(),
   );
   assertCheckoutUnchanged(before, await captureCheckout(fixture.integration));
-});
-
-test("conflict stops and preserves recoverable work without pushing", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-
-  mkdirSync(join(fixture.integration, ".planning"), { recursive: true });
-  writeFileSync(
-    join(fixture.integration, backlogPath),
-    backlogOf([], [itemA, itemB, itemC, itemD]),
-  );
-  await git(fixture.integration, "add", backlogPath);
-  await git(fixture.integration, "commit", "-m", "seed backlog");
-  await git(fixture.integration, "push", "origin", "main");
-  const trunkSha = await revParse(fixture.integration, "main");
-  await git(fixture.execution, "fetch", "origin");
-  await git(fixture.execution, "rebase", "origin/main");
-
-  writeFileSync(
-    join(fixture.execution, backlogPath),
-    backlogOf([], [itemA, itemB, itemC, ownedD]),
-  );
-  await git(fixture.execution, "add", backlogPath);
-  await git(fixture.execution, "commit", "-m", "owned backlog change");
-  const candidateSha = await revParse(fixture.execution, "exec/story");
-  const siblingSha = await advanceOriginBacklog(
-    fixture.origin,
-    backlogOf([], [itemA, itemB, itemC, otherD]),
-    "conflicting rename of D",
-  );
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: trunkSha,
-    targetRef: trunkTarget,
-    repo,
-    validate: async () => ({ ok: true }),
-  });
-
-  assert.equal(delivered.ok, false);
-  assert.equal(delivered.publication, "stopped");
-  assert.equal(delivered.status, "conflict");
-  assert.equal(await lsRemoteSha(fixture.origin, trunkTarget), siblingSha);
-  assert.equal(await revParse(fixture.execution, "exec/story"), candidateSha);
-  assert.equal(rebaseInProgress(fixture.execution), "rebase-merge");
-  assert.match(
-    (await git(fixture.execution, "ls-files", "-u", "--", backlogPath)).stdout,
-    /PRODUCT-BACKLOG/,
-  );
 });
 
 test("second push rejection preserves the first rewritten candidate and reports contention", async (t) => {

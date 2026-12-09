@@ -43,6 +43,28 @@ for (const host of ["cursor", "claude"]) {
     );
   });
 
+  test(`${host}: the receipt of an ended observer reports that end, never an active attachment`, async () => {
+    const options = setup();
+    const directory = makeMe.aCiObserverMailbox
+      .armedAt(options)
+      .observing({ repo: "owner/project", branch: "main" })
+      .endedWith({ status: "stopped", coverage: { state: "complete" } })
+      .please();
+
+    const text = context(
+      await runHostHook(host, input(host, directory), options),
+    );
+
+    assert.equal(
+      text.includes(
+        `CI observer ended for this coordinator: ${directory} (stopped)`,
+      ),
+      true,
+      text,
+    );
+    assert.doesNotMatch(text, /CI observer attached to this coordinator/);
+  });
+
   test(`${host}: pending work stays quiet and a completed failure arrives exactly once`, async () => {
     const options = setup();
     const directory = createMailbox({}, options);

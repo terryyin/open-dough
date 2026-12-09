@@ -41,21 +41,20 @@ import {
   commitFinalClosure,
   recordPushes,
 } from "./trunk-closure-test-fixtures.mjs";
-for (const [name, declared] of [
-  ["with integrated-state completion declared", policy],
-  ["without integrated-state completion", undefined],
-])
-  test(`an excluded bookkeeping-only closure completes on its green parent's current push attempt and retires with one closure push ${name}`, async (t) => {
-    const scenario = await deliveredParent(t, { parentRun: green, declared });
-    const final = await commitFinalClosure(scenario.fixture, bookkeeping);
-    const { env, pushes } = recordPushes(scenario.fixture);
-
-    const finished = await finishBeforeDiscoveryGuard(scenario, final, env);
-
-    await assertRetired(scenario, finished, final);
-    assert.equal(finished.result.pushCount, 1);
-    assert.equal(pushes().length, 1, "only the closure itself was pushed");
+test("an excluded bookkeeping-only closure completes on its green parent's current push attempt and retires with one closure push with integrated-state completion declared", async (t) => {
+  const scenario = await deliveredParent(t, {
+    parentRun: green,
+    declared: policy,
   });
+  const final = await commitFinalClosure(scenario.fixture, bookkeeping);
+  const { env, pushes } = recordPushes(scenario.fixture);
+
+  const finished = await finishBeforeDiscoveryGuard(scenario, final, env);
+
+  await assertRetired(scenario, finished, final);
+  assert.equal(finished.result.pushCount, 1);
+  assert.equal(pushes().length, 1, "only the closure itself was pushed");
+});
 
 test("finish repeated for the already accepted excluded closure after its observer ended settles it on a replacement observer without a closure or trigger push", async (t) => {
   const scenario = await deliveredParent(t, {

@@ -3,6 +3,7 @@
 // the installed `deliver` and Cursor hook with real workers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { lsRemoteSha } from "./publication-test-fixtures.mjs";
 import {
   createManagedFixture,
   waitForFailureEvent,
@@ -27,6 +28,10 @@ for (const receipt of ["with", "without"]) {
     });
     assert.equal(delivered.publication, "accepted");
     assert.equal(delivered.observation.state, "attached");
+    assert.equal(
+      await lsRemoteSha(fixture.origin, "refs/heads/exec/story"),
+      "",
+    );
 
     fixture.releaseFailure(delivered.receipt.sha, "main");
     await waitForFailureEvent(delivered.observation.directory);

@@ -99,7 +99,8 @@ slowest 30%.
 | evaluation delivery-evidence transport and scheduling | 81.3 s / 2 | payload install per scenario is 7.5–9 s of the transport check | none: see Learnings |
 | evaluation native-guidance supplier checks | 80.9 s / 3 | starting state rebuilt per check (75 Git calls); recorded candidate `paused-supplier-starting-state` | none: see Learnings |
 | lint and format tool runs | 62.4 s / 36 | real ESLint, Prettier and tsc runs; recorded candidate `format-changed-files-file-selection` | none: see Learnings |
-| unreferenced code | none | one script, two exports | 5 |
+| `execution-increment-managed-delivery` journeys | 138.4 s / 53 cases | a rule proved again by a second journey or by a module-level case | 5 |
+| unreferenced code | none | one script, two exports | 6 |
 
 Recorded candidates this plan leaves live because each needs a typed
 in-process entry point for an installed CLI: `trunk-closure-finish-journeys`,
@@ -268,7 +269,91 @@ after the focused files pass, from a fully awake machine on AC power under
 `uptime`; above load 20 the run's failures are classified against a rerun of
 the failing files before any repair.
 
-### 5. Unreferenced code removed
+### 5. Redundant managed-delivery journeys removed
+
+Type: Structure
+Status: done
+
+Expected saving: 16.1 s of the family's 138.4 s local case time from nine
+cases whose rule a named survivor already proves, and up to 36.6 s when the
+eight further candidates pass the same check. Each case drives the installed
+delivery CLI through a real publication, about 2.6 s a case.
+
+Smallest change: in
+`Distribution/tests/skills/dough-execute-plan/execution-increment-managed-delivery*.test.mjs`
+(`md-` below), for each candidate apply the named fault to the production
+rule, run the survivor, and remove the candidate only when the survivor
+fails; revert the fault. A read of the tests and production branches
+(2026-12-09, no fault applied yet) names these, candidate then survivor then
+fault:
+
+1. `md-gaps` "managed delivery returns needs-validation when a racing remote
+   tip changes the candidate"; `md-reconciliation` "unvalidated reconciled
+   candidate does not push and returns needs-validation";
+   `reconcileAndRequireProof` pushing a rewritten candidate without proof.
+2. `md` "a second managed delivery reuses its coordinator's live observer";
+   same file, "a fresh Claude coordinator's taught deliver command attaches,
+   receives its CI failure, and reuses the observer"; `establishObservation`
+   ignoring a live owned observer.
+3. `md-resume` "missing observation attachment recovers its coordinator's
+   live observer without another push"; `md-resume-owner` "a claude
+   coordinator's resume registers its accepted increment once on its own
+   observer"; resume dropping `registerPushedRevision`.
+4. `md` "managed Claude delivery uses the Claude runtime when both roots are
+   installed"; `ci-deployment-layout.test.mjs` "each host resolves its
+   runtime when both roots are installed" and `md-gaps` "a Claude delivery
+   whose hook does not confirm readiness"; `resolveCheckoutRuntime` choosing
+   `.agents` for Claude.
+5. `md-gaps` "an unavailable host bridge reports unobserved coverage and
+   preserves acceptance"; `md-owner-gaps` "a cursor coordinator with only
+   foreign or unclaimed observers"; `verifyHostBridge` proceeding without a
+   host identity.
+6. `md-gaps` "local-only authority does not push"; `md-gaps` "the installed
+   deliver command keeps a local-only increment unpublished and unobserved",
+   which takes over the null receipt and observation assertions; the
+   `authority !== "publish"` early return removed.
+7. `md-reconciliation-stops` "conflict stops and preserves recoverable work
+   without pushing"; `publication-racing-suffix.test.mjs` "conflicting
+   backlog intent preserves the rejected candidate and does not retry the
+   push"; continuing after a failed replay.
+8. `md-codex` "a Codex delivery before any stream is armed keeps publication
+   and names arming"; `md-codex-owner-gaps` "a Codex delivery without its
+   retained coordinator and directory" and the `md-codex-owner` journey;
+   `retainedStream` adopting a stream when inputs are absent.
+9. `md` "Trunk Mode managed delivery establishes observation, attaches the
+   accepted SHA, and delivers a delayed failure"; `md-session` "observed in
+   its real generation, without the deliver receipt in the hook output",
+   which takes over the assertion that `exec/story` is not pushed in Trunk
+   Mode; deliver not registering the SHA. (Executed otherwise: that
+   survivor stays green when registration is dropped, so registration rests
+   on the fresh Claude case and the session case answers for the observer
+   binding; see Learnings.)
+
+Further candidates, removed only on the same check and otherwise left with
+the reason: `md-reconciliation-stops` "sibling backlog change preserves
+backlog semantics through the rebase adapter"; `md-resume-lifecycle` "unread
+failures survive resume and a later failure is delivered" and "undiscovered
+revision through completion reports truthful unproved coverage";
+`md-reconciliation` "validated reconciled candidate pushes and attaches the
+exact accepted SHA"; `md-codex` "a late identity from the documented Codex
+stream supplies the observer"; and in
+`dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs` the
+"without integrated-state completion" twin of its declared case. Three cases
+that would need a new module-level row (`md-resume-owner` unidentified half,
+`md-resume-lifecycle` ended observer receipt, `md-resume-codex` without
+retained inputs) move only where an existing typed seam takes the row.
+Delete fixtures, flags and imports the removals orphan (`yieldBeforeOutput`,
+the `installedStream` export).
+
+Surviving proof: every named survivor, shown failing under its fault; the
+transport, owner and single-coverage cases of the family stay unchanged.
+
+Measure: the family's summed file time, three before-runs and three
+after-runs alternated, every after-run below every before-run.
+
+Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/execution-increment-*.test.mjs Distribution/tests/skills/dough-execute-plan/publication-racing-suffix.test.mjs Distribution/tests/skills/dough-execute-plan/ci-deployment-layout.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-inherited-completion.test.mjs`
+
+### 6. Unreferenced code removed
 
 Type: Structure
 Status: planned
@@ -280,8 +365,12 @@ any tracked file; `product-backlog.mjs add` is the maintained entry), the
 unused export `publishSettings` in
 `workspace-publication-startup-test-fixtures.mjs`, and `identityLine` in
 `product-backlog-identity.mjs` with the cases that only read it, unless a
-production reader turns up. Repeat the reference scan after slice 4 and
-delete what the earlier slices orphaned.
+production reader turns up. Repeat the reference scan after slice 5 and
+delete what the earlier slices orphaned. Slice 5's refactor pass named two
+leftovers in the Codex test fixtures for this scan: the `branch` argument of
+`installedStream`, `armStream` and `isLiveStream` that no caller passes, and
+the exports `documentedCodexHostBinding` and `documentedCodexStopBinding` in
+`ci-notify-codex-test-fixtures.mjs` that nothing outside the file reads.
 
 Surviving proof: `npm run typecheck:distribution` and the importing test
 files stay green; a repeated scan finds no reference to a deleted name.
@@ -298,7 +387,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
 | Every removed or narrowed test keeps a failing-under-fault survivor | each slice's step 2 | removal list in the slice return |
 | The touched family is faster by the saving worth keeping | each slice's steps 1 and 4 | alternated before and after figures with load |
 | Slow costs already recorded get a new approach or stay recorded with what was tried | slice 3 for their Git calls; the candidate record at close | `.planning/TEST-OPTIMIZATION-CANDIDATES.md` |
-| No reference remains to deleted code | slice 5 | repeated reference scan |
+| No reference remains to deleted code | slice 6 | repeated reference scan |
 
 ## Current decisions
 
@@ -310,9 +399,12 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   whole suite fell 14.3% locally. Measured against that result, the three
   shell-family slices first planned no longer hold a saving worth keeping
   (see Learnings), so they are withdrawn and their findings go to the
-  candidate record. Slice 4 remains as the one independent Node-wide cause;
-  slice 5 removes unreferenced code. After slice 4, read the published
-  revision's CI artifacts and record the CI figures.
+  candidate record. Slice 4 remains as the one independent Node-wide cause.
+  After slice 4, read the published revision's CI artifacts and record the
+  CI figures.
+- Slice 5 (added 2026-12-09) takes the developer's request to reduce
+  redundant coverage to the slowest Node family, which is also Node-group
+  work the CI repair needs removed; slice 6 removes unreferenced code.
 - **CI repair owed (2026-12-09).** Run 48220090011 on `bd3d01a39` failed:
   the Distribution Node group exhausted its 320 s run deadline with 540 of
   590 files finished. The cause is not slice 3 (Linux keeps its `PATH`; the
@@ -326,6 +418,21 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   publication read the group's sum from CI and, while it stays above 709 s,
   take the next Node-group cause before any other work. A further CI job or
   a longer deadline is a maintainer decision and is not taken here.
+- **Decisive checkpoint after slice 4 (2026-12-09).** CI run 48226162194 on
+  `4351d59d2` passed (Node step 204 s). Its Node file-time sum is 804.1 s
+  against 786.3 s in run 48200231077; the 437 files that do not name the
+  repository fixture ran 3.0% slower and the 153 that do ran 0.1% faster, so
+  shared templates remove about 7 s on CI. Remaining gap to 709 s: about
+  70 s. Slice 5 holds at most about 20 s on CI (37 s local in a family whose
+  CI time is about half its local time) and slice 6 none, so the recorded
+  slices cannot close it. The invalidated assumption is that repeated
+  fixture work is a large share of the Node group on Linux; there the time
+  is the installed CLIs and their Git calls, each started as a real process.
+  Decision: slices 5 and 6 continue on their own value, the developer's
+  request to reduce redundant coverage and delete unreferenced code. The
+  deadline margin itself needs a choice this story's scope excludes (the CI
+  job layout, the 320 s deadline, or typed in-process CLI entry points) and
+  goes to the developer at wrap-up as a queued story with this evidence.
 - The remaining cost after this plan is the installed CLIs run as real child
   processes (about 2,000 `node` CLI starts in the Node group). Removing it
   means typed in-process entry points per CLI, which changes where process
@@ -425,6 +532,30 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   launcher on every Git call, and the copies and waits remain. Whole Node
   group 591 of 591 files in 381.7 s at load 13, whole shell group 92 of 92
   in 232.8 s. Too small to settle the Node group's deadline on its own.
+- **Slice 5 result** (2026-12-09, `4351d59d2` plus the change). Twelve
+  managed-delivery journeys and one trunk-closure twin removed, three
+  module-level rows added: family 53 to 41 cases, 13 test files, 82 lines
+  added and 538 removed, no production change. Every removal saw its
+  survivor fail under a fault; item 9's named survivor stayed green when
+  registration was dropped, so that rule rests on "a fresh Claude
+  coordinator's taught deliver command attaches, receives its CI failure,
+  and reuses the observer", and the session case fails when the observer is
+  reported attached without binding. Kept because no survivor failed: the
+  rebase-adapter case and the validated-candidate case. Not reached: the two
+  remaining `md-resume-lifecycle` cases and the `md-resume-owner`
+  unidentified half. Family file time at four jobs, load rising 5 to 10:
+  88.1, 73.7, 57.4 s against 64.4, 84.9, 62.3 s, which misses the line; the
+  untouched files alone ranged 34.1–54.7 s in that session. Edited files
+  over untouched files in the same runs: 0.79, 0.69, 0.68 against 0.49,
+  0.55, 0.42. At one job, load 5–7: 53.2, 50.3, 53.4 s against 45.7, 39.6,
+  47.2 s, every after-run lower.
+- **Slice 5 refactor pass.** The two cases left in `md-codex` and the two
+  retired-flag cases of `md-gaps` now share
+  `execution-increment-managed-delivery-argument-refusal.test.mjs`; `md-codex`
+  is gone. Titles and assertions are unchanged (104 titles before and after).
+  Follow-up not taken: the Trunk Mode `exec/story` assertion sits in the
+  Cursor session case; a case titled for the Trunk Mode target would be its
+  truer home.
 
 ## Story obligations
 
@@ -472,3 +603,18 @@ Disposition: no user cost "Developers running the Distribution tests wait less f
 Reported: slice 4 — "The key does not cover the process environment."
 Story clause: "independent repository with the same revisions"
 Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the runner gives every job the same Git state and `PATH`, both whole Distribution groups passed on shared templates, and a description matched by a registered prefix stays its process's own
+
+### G10. The Codex resume gap's unregistered half has no shown survivor
+Reported: slice 5 — "I relied on the inventory's claim that the Claude resume-gap journeys cover it."
+Story clause: "Every removed or narrowed test keeps its behavior protected by a named"
+Disposition: proved by slice 5: `Distribution/tests/skills/dough-execute-plan/execution-increment-managed-delivery-resume-owner.test.mjs`, "a claude resume without its coordinator's identity, or with another coordinator's reports the gap and never registers on the live sibling", which fails on the sibling's coverage when a resume registers on a gap, a decision that does not read the host; and `execution-increment-observation.test.mjs`, "a Codex resume without its retained coordinator and directory reports that gap beside its own live stream, naming the inputs and the arming that recover it", which fails when a Codex gap is returned as recovered
+
+### G11. The inherited-completion survivor fails by running out its time
+Reported: slice 5 — "the survivor fails by hanging, so a regression there would surface as a timeout rather than an assertion."
+Story clause: "Every removed or narrowed test keeps its behavior protected by a named"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the regression is still reported, as the runner's timeout naming `trunk-closure-inherited-completion.test.mjs`, and the closure it breaks is one that waits for a completion that never arrives
+
+### G12. The family's time gain shows only without other load
+Reported: slice 5 — "not met at the runner's default four jobs; met only at one job."
+Story clause: "locally, traced Git process"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the twelve removed journeys no longer run at all, and within the four-job session the edited files fell against the untouched files in every run (0.79, 0.69, 0.68 to 0.49, 0.55, 0.42)

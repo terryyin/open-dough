@@ -1,7 +1,6 @@
-// Managed resume preserves unread failures, truthful completion coverage, and
-// host-hook ended receipts (never "attached" after a terminal finish).
+// Managed resume preserves unread failures and truthful completion coverage.
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { publishMailboxEvent } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
@@ -10,7 +9,6 @@ import {
   readDeliveryProgress,
   readMailboxEvents,
   readRevisionCoverage,
-  receiptPrefix,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import {
   createManagedFixture,
@@ -150,49 +148,5 @@ test("undiscovered revision through completion reports truthful unproved coverag
         entry.sha === accepted.toLowerCase() && entry.state === "undiscovered",
     ),
     true,
-  );
-});
-
-test("ended observer receipt never reports active attachment on the host hook", async (t) => {
-  const fixture = await createManagedFixture();
-  t.after(fixture.cleanup);
-
-  const delivered = await fixture.deliverManagedExecutionIncrement({
-    ...fixture.requestBase,
-    workspace: fixture.execution,
-    branch: "exec/story",
-    previouslyPublishedBase: fixture.trunkSha,
-    targetRef: trunkTarget,
-    repo,
-  });
-  const directory = delivered.observation.directory;
-  await fixture.stopObserver(directory);
-  const terminal = JSON.parse(
-    readFileSync(join(directory, "result.json"), "utf8"),
-  );
-  assert.equal(terminal.status, "stopped");
-
-  // Re-parse a push-style receipt through the installed hook process so the
-  // owner hash matches the original coordinator binding path encoding.
-  const receipt = `${receiptPrefix}${JSON.stringify({ directory })}\n`;
-  const output = await invokeInstalledCursorHook(
-    fixture,
-    cursorHookInput(
-      fixture.session.conversation_id,
-      fixture.session.generation_id,
-      receipt,
-    ),
-    fixture.env,
-  );
-  const text =
-    output.additional_context ??
-    output.hookSpecificOutput?.additionalContext ??
-    "";
-  assert.doesNotMatch(text, /CI observer attached to this coordinator/);
-  assert.match(
-    text,
-    new RegExp(
-      `CI observer ended for this coordinator: ${directory.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\(${terminal.status}\\)`,
-    ),
   );
 });

@@ -12,7 +12,7 @@ scope: one story
 
 **Identity:** SEED-475#ad-hoc-work
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c982f54d30cf891f894816ddf1154fdfdc76784902196259c016357d2a18a303","plan":"33466339faabc194428fccfe82fe879c3dc67e6b450b74262a9e75d56c01e4fc"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c982f54d30cf891f894816ddf1154fdfdc76784902196259c016357d2a18a303","plan":"5e33729a4c2162509f9e491484cd9f72d21250ff608c49150f936ec3492f0831"}}
 ```
 
 #### Goal
