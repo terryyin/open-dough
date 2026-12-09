@@ -265,7 +265,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 5. Shorter stall bound for managed-delivery transport stops
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 9 s CI of 32.0; local about 7 s (seven stall cases × 1 s).
 
@@ -408,6 +408,15 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   continued under Terry's 2026-12-09 decision to accept the reduced margin. A
   real saving needs a cheaper or shared candidate identity, a production seam
   outside this story.
+- Slice 5 (local, 2026-12-09, `7ab5f477b`, load 2–3): `boundMs` 2,000 → 1,000
+  ms. The three transport files summed 25.7 / 25.8 / 25.6 s before against
+  16.8 / 16.5 / 16.7 s after. Stress gate: 10 of 10 consecutive passes beside
+  a full `distribution-node` group run (load 7–10, group exit 0); no
+  responsive call hit `transport-timeout`. The group only raised load to
+  about 10, so heavier CI load remains the real test of the 1 s window. The
+  `managed-delivery-transport-stall-bound` and
+  `managed-delivery-per-host-ownership-journeys` (slice 1) candidates are
+  deleted as delivered.
 - Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
   17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
   13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New

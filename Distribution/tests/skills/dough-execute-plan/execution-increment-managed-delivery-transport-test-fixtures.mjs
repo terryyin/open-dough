@@ -14,7 +14,7 @@ export const trunkTarget = "refs/heads/main";
 const repo = "owner/project";
 // Lowered only after setup; leaves start-up room for Git, the stand-in,
 // receive-pack, and hooks on a loaded machine.
-export const boundMs = 2_000;
+export const boundMs = 1_000;
 // Delivery establishes observation before publishing; the whole run still
 // ends far inside the default bound.
 const deliveryAllowanceMs = 15_000;
