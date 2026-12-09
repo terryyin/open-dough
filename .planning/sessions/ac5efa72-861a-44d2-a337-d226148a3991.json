@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "ac5efa72-861a-44d2-a337-d226148a3991",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-09T13:44:35.028Z",
+  "story": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+  "ranges": [
+    {
+      "base": "f4a68806f53a79baef1a5d39918ff683cf2dddf3",
+      "candidate": "15dbb8bf3ad2e5c6f1dc7903eea3b2c8f128faba"
+    }
+  ]
+}
