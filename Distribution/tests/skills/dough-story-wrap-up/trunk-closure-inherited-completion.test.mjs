@@ -7,8 +7,12 @@
 // prove the observer, completion and retirement acting together; which
 // histories and source attempts prove an exclusion is proven at the observer
 // in `../dough-execute-plan/ci-excluded-revision-range-cases.mjs` and
-// `-interval-cases.mjs`. Held cases bound the ordinary wait by stopping the
-// observer once completion of the closure began.
+// `-interval-cases.mjs`; a pending source and an owned failed source
+// completing the revision in `-completion-cases.mjs`; a late exact failure
+// winning over inherited green in `-journey-cases.mjs`; and a failed receipt
+// stopping `finish` in `trunk-closure-completion-gate.test.mjs`. The held case
+// bounds the ordinary wait by stopping the observer once completion of the
+// closure began.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -93,68 +97,19 @@ test("an earlier planning-only commit pushed with the closure completes on the g
   );
 });
 
-test("a failed current parent completes the closure as that source's failure and retains the worktree and branch", async (t) => {
-  const scenario = await deliveredParent(t, { parentRun: failed });
-  const final = await commitFinalClosure(scenario.fixture, bookkeeping);
-
-  const finished = await finish(scenario, final);
-
-  await assertHeld(finished, final, scenario);
-  const { completion } = finished.result;
-  assert.equal(completion.verdict, "failure");
-  assertInheritedFromParent(completion.effectiveEvidence, scenario, final);
-  // This execution delivered the parent, so the failure is its own to repair.
-  assert.equal(completion.effectiveEvidence.inherited.registered, true);
-  assert.equal(completion.shutdown.status, "retained");
-});
-
-const answerParent = (facts) => (scenario) =>
-  answerCurrentParent(scenario, facts);
-
-for (const [name, { delivered = {}, before, file = bookkeeping }] of [
-  [
-    "a closure changing a path the push trigger runs for",
-    { file: "closure.txt" },
-  ],
-  [
-    "a pending current parent",
-    { delivered: { parentRun: { state: "in_progress" } } },
-  ],
-  [
-    "a stale parent success replaced by a running attempt",
-    {
-      before: answerParent({
-        attempt: 2,
-        status: "in_progress",
-        conclusion: undefined,
-      }),
-    },
-  ],
-])
-  test(`${name} keeps the closure unresolved and retains the worktree and branch`, async (t) => {
-    const scenario = await deliveredParent(t, {
-      parentRun: green,
-      ...delivered,
-    });
-    await before?.(scenario);
-    const final = await commitFinalClosure(scenario.fixture, file);
-
-    const finished = await finishBounded(scenario, final);
-
-    await assertHeld(finished, final, scenario);
-    assert.equal("verdict" in finished.result.completion, false);
-  });
-
-test("an exact failed closure attempt wins over its green parent", async (t) => {
+test("a stale parent success replaced by a running attempt keeps the closure unresolved and retains the worktree and branch", async (t) => {
   const scenario = await deliveredParent(t, { parentRun: green });
+  answerCurrentParent(scenario, {
+    attempt: 2,
+    status: "in_progress",
+    conclusion: undefined,
+  });
   const final = await commitFinalClosure(scenario.fixture, bookkeeping);
-  scenario.github.recordRun(final, failed);
 
-  const finished = await finish(scenario, final);
+  const finished = await finishBounded(scenario, final);
 
   await assertHeld(finished, final, scenario);
-  assert.equal(finished.result.completion.verdict, "failure");
-  assert.equal(finished.result.completion.shutdown.status, "retained");
+  assert.equal("verdict" in finished.result.completion, false);
 });
 
 test("an unread owned failure retains resources even when the rerun parent is green", async (t) => {

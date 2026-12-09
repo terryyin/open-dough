@@ -195,7 +195,7 @@ three `md-*owner*` files, `ci-host-bridge.test.mjs` and `ci-host-hook*.test.mjs`
 ### 2. Excluded-closure attempt rules owned by the observer and completion gate
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 7 s CI of 20.4; local 5.3 s (0.98, 0.99, 1.03, 1.23,
 1.09 s).
@@ -363,3 +363,19 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   its conversation_id" guidance was proven only by a removed Cursor copy; the
   kept Cursor `md-owner-gaps` journey now asserts it and fails under a fault
   in that text. CI normalized saving: pending its published run.
+- Slice 2 (local, 2026-12-09, `054b77d6e`, load 15–25): inherited-completion
+  file 19.6 / 21.3 / 25.0 / 22.4 s before against 12.7 / 15.6 / 17.8 / 14.2 s
+  after. Removed, each with its survivor failing under the fault (faults in
+  `Distribution/src`): "a closure changing a path the push trigger runs for"
+  (drop `paths.every(isPathIgnored)` in `ci-published-exclusion.mjs`; range
+  case "a commit mixing product code …" failed); "a pending current parent"
+  (pending reported as success in `ci-excluded-revision.mjs`; "a running
+  source hands completion of D off as pending …" failed); "an exact failed
+  closure attempt wins over its green parent" (drop the `undiscovered` guard;
+  "a late exact failure … wins …" failed); "a failed current parent completes
+  the closure as that source's failure" (inherited `registered: false` in
+  `ci-mailbox-await.mjs`; "a failed source this execution registered …"
+  failed). Kept "a stale parent success replaced by a running attempt": under
+  `{...current, ...run}` its named survivor stayed green. A module-level case
+  asserting that the current attempt, not the listed run, decides would let
+  it go later. CI normalized saving: pending its published run.
