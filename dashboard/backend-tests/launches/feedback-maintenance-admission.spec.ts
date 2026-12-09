@@ -99,11 +99,14 @@ test("a warm Dashboard with a due watch list admits nothing after its origin dis
   const leftover = path.join(origin.project, "notes.txt");
   writeFileSync(leftover, "unfinished\n");
   authorizeFeedbackMaintenance(dashboard.home, { host: "codex" });
+  // The leftover holds the launch, and the row and last launch say why.
+  const reason = "execution checkout has existing changes (1 changed path)";
   await expect
     .poll(async () => (await sessions()).feedbackMaintenance)
     .toMatchObject({
       nextDue: { date: due, reached: true },
-      lastLaunch: { kind: "held" },
+      row: { kind: "not-started", due, reason },
+      lastLaunch: { kind: "held", due, reason },
     });
 
   const review = homeReviewRepository(dashboard.home);

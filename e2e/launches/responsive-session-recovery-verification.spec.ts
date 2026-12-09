@@ -6,10 +6,9 @@
 // the execution checkout. Against the same real bare origin and installed starts
 // as ./responsive-session-recovery.spec.ts.
 
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { policyOf } from "../../dashboard/src/agentLaunch.ts";
 import type { StartRecord } from "../../dashboard/server/startStore.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
@@ -26,79 +25,13 @@ import {
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import {
-  keepLaunchStore,
-  keptLaunchRecords,
-  launchStoreFile,
-} from "../../dashboard/test-support/support/launchStore.ts";
+import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   storyInspect,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 3_000 });
-
-test("Recheck trusts the start's own record after its kept start was removed, even though the session is listed only in its workspace", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  dashboard.claudeScenario("launched-hang");
-  const { story, takenStory } = await openStories(page, origin);
-  await startExecution(story);
-  await expect
-    .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
-      timeout: 60_000,
-    })
-    .toBe("uncertain");
-  const [listed] = dashboard.claudeListing();
-  expect(listed).toBeDefined();
-  // The session as the synthetic `claude` lists it.
-  const { sessionId, id: shortId } = listed as {
-    sessionId: string;
-    id: string;
-  };
-  const kept = keptStart(dashboard);
-  expect(kept?.start).toBeDefined();
-  // State left when keeping the launch and removing its start succeeded,
-  // but noting the attempt's launched outcome failed: Story A's execution in
-  // the listed session, launched now, with the start this machine kept.
-  const stored = keepLaunchStore(dashboard, {
-    "open-dough": [
-      {
-        ...makeMe.aLaunchRecord
-          .executing({ identity: queuedIdentity, title: "Story A" })
-          .inClaudeSession({ sessionId, shortId })
-          .launchedAt(new Date().toISOString())
-          .please(),
-        start: kept?.start,
-      },
-    ],
-  });
-  writeFileSync(startsFileOf(dashboard), JSON.stringify({ "open-dough": {} }));
-  const verificationListings = () =>
-    dashboard
-      .claudeCalls()
-      .filter(
-        (call) =>
-          call.argv[0] === "agents" &&
-          call.cwd === realpathSync(origin.project),
-      );
-  const before = verificationListings();
-  expect(listed?.cwd).not.toBe(realpathSync(origin.project));
-  await expectRecoveryOffered(page);
-
-  await recheckStartup(page, subject);
-  await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(await storyInspect(takenStory)).toBeEnabled();
-  expect((await attempts(dashboard))[0]?.outcome).toEqual({
-    kind: "launched",
-    session: { host: "claude", sessionId: listed?.sessionId },
-  });
-  expect(verificationListings()).toEqual(before);
-  expect(readFileSync(launchStoreFile(dashboard), "utf8")).toBe(stored);
-  expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
-});
 
 // Where this machine keeps its execution starts.
 function startsFileOf(dashboard: { home: string }) {

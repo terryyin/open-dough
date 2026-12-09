@@ -1,10 +1,10 @@
-// A settled start that published nothing, or whose session was refused,
-// reconciles with published state too (../../dashboard/src/startupReconciliation.ts),
+// A settled start that published nothing reconciles with published state too
+// (../../dashboard/src/startupReconciliation.ts),
 // against the same real bare origin and installed starts as
 // ./responsive-session-reconciliation.spec.ts. A start that published nothing
 // -- refused because origin changed meanwhile, or a one-shot that publishes
 // nothing by design -- waits for a fresh read asked after it settled, never
-// for a publication; a Take whose session was refused waits for that Take.
+// for a publication.
 // Afterwards the card offers what the read story allows, with the launch's
 // answer kept on it.
 
@@ -15,14 +15,10 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  expectKeptStartOnCard,
   storyInspect,
   pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
-import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
-import { untilPageRequestsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { removeQueuedStory } from "../../dashboard/test-support/responsiveRecovery.ts";
@@ -164,39 +160,4 @@ test.describe("at production check reuse", () => {
     expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
     expect(published.compares).toEqual([]);
   });
-});
-
-test("a Take whose session is refused reconciles with that Take: its Taken card keeps the answer and offers the kept start's continuation", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  dashboard.claudeScenario("refused");
-  const { story, takenStory } = await openStories(page, origin);
-
-  const acceptance = nextAcceptedAttemptId(page);
-  const launch = await pressStoryStart(story, "execution");
-  await launch.start();
-  const attemptId = await acceptance;
-  await settledOutcome(dashboard, attemptId);
-  await untilPageRequestsAnswered(page);
-
-  await expect(takenStory).toBeVisible({ timeout: 30_000 });
-  await expect(takenStory.locator(".launch-problem")).toContainText(
-    "Launch failed: Claude Code refused",
-  );
-  await expectSettledPage(page);
-  await expectKeptStartOnCard(takenStory);
-  await expect(takenStory.getByRole("button", { disabled: true })).toHaveCount(
-    0,
-  );
-  await expect(await storyStart(takenStory, "execution")).toBeEnabled();
-  expect(
-    (await attempts(dashboard)).map(({ publication }) => publication),
-  ).toEqual([
-    {
-      kind: "published",
-      revision: (await origin.originGit("rev-parse", "main")).trim(),
-    },
-  ]);
 });

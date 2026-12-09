@@ -278,7 +278,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- laun
 ### 5. A launch's verification and held-start rules keep their quickest real journey
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: four cases, 40.4 s on CI.
 
@@ -463,3 +463,15 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   again after choosing Opus, with the list made to depend on the model.
   Left with E2E proof only at lower layers: the dialog's wording for
   another command's options file, and `--effort high` from a real dialog.
+- **Slice 5 result.** Four E2E cases removed (14 to 10 over the proof
+  files; 40.4 s on CI). Survivors under fault: the two-record own-record
+  journey timed out at Recheck with the own-record early return deleted;
+  the backend admission case, which now pins the held reason on `row` and
+  `lastLaunch`, read `lastLaunch.kind` "none" with `held` dropped;
+  `responsive-session-start-codex` and `agent-launch-start-taken` both
+  stayed at "Waiting for published story state…" with a failed attempt
+  never reconciled. Protection now below the page: the held reason's text
+  on the row and in settings is proved by the row unit test and the
+  backend answer, no longer in a browser; the refused Take's attempt
+  `publication` equal to origin `main` is no longer asserted for Claude
+  Code.
