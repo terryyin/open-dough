@@ -104,13 +104,23 @@ export async function passPageMsAnswered(
   await passPageMsInSteps(page, ms, () => untilPageRequestsAnswered(page));
 }
 
-// Lets page time pass in small steps until the page asks for the next
-// revision check, without waiting for its answer. Says how much page time
-// passed before the check was asked.
+// Page time passes to the next revision check in steps this long, after one
+// small step for a check that is due at once.
+const untilAskedStepMs = 1_000;
+
+// Lets page time pass, one small step and then coarse ones, until the page
+// asks for the next revision check, without waiting for its answer. Says how
+// much page time passed before the check was asked, as the page noted it at
+// the ask, whatever the step. Up to a coarse step of page time may pass
+// beyond the ask.
 export async function passTimeUntilAsked(page: Page): Promise<number> {
   return whileNotingChecks(page, async (askedAfter) => {
-    for (let passed = 0; passed <= 60_000; passed += pageTimeStepMs) {
-      await page.clock.runFor(pageTimeStepMs);
+    for (
+      let passed = 0, step = pageTimeStepMs;
+      passed <= 60_000;
+      passed += step, step = untilAskedStepMs
+    ) {
+      await page.clock.runFor(step);
       const [first] = await askedAfter();
       if (first !== undefined) {
         return first;

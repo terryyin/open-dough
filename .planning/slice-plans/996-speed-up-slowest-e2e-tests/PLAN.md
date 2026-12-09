@@ -211,7 +211,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e && npm 
 ### 2. Page time passes to the next revision check in coarse steps
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about two thirds of the 7,831 `Run clock` calls and of the
 8,030 asked-at evaluations beneath the 95 s of revision-check waits on CI,
@@ -422,3 +422,15 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   `backend-tests/runtime/production-deployment-cleanup.spec.ts:119`
   repeatably and independently of this plan. The case now runs a clone of
   the Node runtime inside the deployment; three consecutive passes.
+- **Slice 2 result.** `page.clock.runFor` calls inside `passTimeUntilAsked`
+  over `observation/` and `stories/`: 6,628 before (1,020 counted over
+  three specs, the rest derived as asked time over 250 ms) to 1,774
+  counted, 73% fewer; every asked time unchanged. With the page's interval
+  lengthened by 500 ms, `expectSteadyPace` failed in
+  `observation/auto-refresh.spec.ts:43` and `auto-refresh-branches.spec.ts:55`
+  (`Expected: <= 15250 Received: 15500`). Dashboard Frontend and Backend
+  hold no consumer of the helper, so the candidate record's ten Frontend
+  specs gain nothing from this and those groups were not rerun. Proof:
+  `observation/` and `stories/` (196 cases), every consumer outside them
+  (16 cases), and three consecutive passes of the 33 `observation/`
+  consumer files (81 cases each), load 12–13.
