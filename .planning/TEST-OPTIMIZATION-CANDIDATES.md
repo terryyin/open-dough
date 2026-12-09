@@ -2,30 +2,65 @@
 
 ## Live candidates
 
-### revision-check-page-time-steps
+### e2e-page-request-waits
 
-- **Affected test or fixture:** `dashboard/tests/autoRefreshJourney.ts`
-  `passTimeUntilAsked` (via `passTimeUntilChecked`), reached by 10
-  `dashboard/frontend-tests` specs (19 cases) and its other consumers across
-  `dashboard/tests`, `dashboard/backend-tests` and `e2e`.
-- **Observed cost and conditions:** the helper advances the paused page clock
-  250 ms at a time and asks the page after each step: about 61 round-trip
-  pairs per 15-second check. The 10 frontend specs summed 29.7–44.1 s at
-  `--workers=1` (local, 2026-11-16, load 6–12; unchanged runs spread 11 s).
-- **Unique protection:** the pace of revision checks (`expectSteadyPace`'s
-  bound) and every journey's wait for the page's next periodic check.
-- **Alternatives tried:** a 1 s step between the first and last fine 250 ms
-  steps (about 20 round trips per check), 2026-11-16: round 1 was
-  inconclusive (load rose 8.9 → 13.3); round 2 before 33.2, 44.1, 35.7 s,
-  after 29.4, 33.5, 28.8 s, every pair lower but 33.5 above 33.2, so it
-  missed the keep rule by 0.3 s and was undone. A planning probe with a
-  uniform 1 s step (which loses the pace bound) measured 30.5, 29.8, 29.7 s
-  unchanged against 28.6, 27.2, 26.1 s. Untried: each `page.clock.runFor` call also
-  appends to Playwright's replayed clock log, which may cost more per step
-  than the `askedAfter` evaluation.
-- **Decision or evidence needed:** a quieter-machine or CI-sum comparison of
-  the coarse step (or of fewer `runFor` calls, e.g. one `runFor` to just
-  before the check is due), showing every after-run below every before-run.
+- **Affected test or fixture:** `dashboard/test-support/pageRequestNotes.ts`
+  `untilNotedAnswered` (through `untilPageRequestsAnswered`, `openUntilRead`
+  and `reloadUntilRead`), used by nearly every E2E journey.
+- **Observed cost and conditions:** 361 s of step self-time over 8,184
+  calls in the 802 E2E cases of CI run 48241987106 (`7e6b45ace`,
+  2026-12-09, six shards, every core a worker): the largest cost after
+  dashboard start. Each wait loops two `page.evaluate` round trips until the
+  page's noted requests are answered.
+- **Unique protection:** every journey's assertion reads the page only after
+  the server has answered what the page asked, so no case passes or fails
+  on a half-read page.
+- **Alternatives tried:** none executed. Plan 996 (2026-12-09) read the
+  helper and judged most of the time to be the real server's latency, not
+  the loop; that split was not measured.
+- **Decision or evidence needed:** a trace-based split of one slow journey's
+  waits into server answer time and helper round trips; if the round trips
+  are material, an in-page promise the helper awaits once.
+
+### e2e-cold-bundle-first-navigation
+
+- **Affected test or fixture:** the first navigation of each E2E case
+  (`openUntilRead` in `dashboard/test-support/pageRequestNotes.ts`) against
+  the run-shared preview build.
+- **Observed cost and conditions:** 184 s over 331 first navigations in CI
+  run 48241987106 (`7e6b45ace`, 2026-12-09), about 0.56 s each: every case
+  opens a fresh browser context and loads the 1.5 MB app bundle uncached.
+- **Unique protection:** each case's isolation from another case's browser
+  storage and cache, and the journeys' use of the built preview that
+  production serves.
+- **Alternatives tried:** none executed. `NODE_COMPILE_CACHE` for the
+  server's start was measured and changes nothing (434 against 458 ms over
+  twelve alternated boots), which is a different cost.
+- **Decision or evidence needed:** whether a worker-shared HTTP cache for
+  the immutable bundle (or a context reused per worker with storage
+  cleared) keeps the isolation the journeys rely on, with the first
+  navigation's step time compared inside one run.
+
+### launch-command-evaluation-second-backend-run
+
+- **Affected test or fixture:** `e2e/distribution/launch-command-evaluation.spec.ts`
+  (two ordinary cases) through the shared observer `case_observe_proof` in
+  `Distribution/evaluation/cases/guidance-checks/launch-command-tests/case.bash`.
+- **Observed cost and conditions:** 72.7 s and 78.4 s on CI run 48241987106;
+  locally one turn is 28.8 s (2026-12-09, load 8–11): the historical
+  backend suite 11.2 s, the historical E2E suite 11.7 s, clone and install
+  5 s.
+- **Unique protection:** the launch-command guidance check's verdict on a
+  real pinned workspace, with both historical suites observed per turn.
+- **Alternatives tried:** plan 996 slice 3 probed preparing the pinned
+  workspace once: clone and install are 17% of a case and an APFS clone of
+  the prepared workspace costs what it would replace, so nothing changed.
+  Turn 2's protective diff touches no file the 28-test backend suite reads,
+  so that run repeats turn 1's.
+- **Decision or evidence needed:** whether the observer may skip a suite
+  whose inputs a turn's diff does not touch, which changes the contract the
+  native evaluation runner shares and the spec's `backend-turn-2.json`
+  assertion.
 
 ### paused-supplier-starting-state
 

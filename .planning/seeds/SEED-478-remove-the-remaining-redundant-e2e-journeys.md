@@ -1,0 +1,120 @@
+---
+id: SEED-478
+status: active
+planted: 2026-12-09
+planted_during: SEED-477 wrap-up; discovery named more removable E2E cost than its eight slices reached
+trigger_when: selected from the product backlog
+scope: one story
+---
+
+# SEED-478 — Remove the remaining redundant end-to-end journeys
+
+<a id="remove-the-remaining-redundant-e2e-journeys"></a>
+
+### Remove the remaining redundant end-to-end journeys
+
+**Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group lose about 250 s more of CI case
+time that protects nothing extra. Plan 996 (SEED-477, 2026-12-09) removed
+17 of 803 cases and one process per dashboard start; its six read-only
+discovery passes named further journeys contained in a sibling or proved
+at a lower layer, and waits that sit on Playwright's one-second retry
+steps, which its eight slices did not reach.
+
+#### Scope
+
+- The candidates below, each with the survivor and scratch fault discovery
+  named. Estimates are CI seconds from run 48241987106 and are unmeasured;
+  survivor lines and fault places come from reading at `c05622808` and
+  were never run.
+- Plan 996's method holds: the fault runs against the survivor before a
+  journey goes, and a survivor that stays green keeps the journey. Counts
+  (cases, polls ending on a retry boundary) decide each change, because
+  hosted run-to-run spread (shared cases ran 8–9% slower between two green
+  runs that day) exceeds any one change.
+- Split by family when taken: waits, start recovery, review, agent launch
+  in `sessions/`, the launch dialog's Codex variants, and the Cursor merges
+  are each a small story's worth.
+- Out of scope: the page's request waits and the first navigation's cold
+  bundle load, which are live entries of
+  `.planning/TEST-OPTIMIZATION-CANDIDATES.md`; Running Cursor sidebar
+  sizing, which needs new Dashboard Frontend cases on that divider before
+  any E2E case can go (about 55 s).
+
+#### Candidates
+
+**Waits (about 35 s).** `expect.poll` and web assertions retry at 100, 250,
+500 ms and then every second. On CI 67 polls ended on the 1.85, 2.85 or
+3.85 s boundary (run 48288113013; about 51 s of overshoot), and 3 of 437
+poll sites set `intervals`.
+
+- expect.poll retries at 100,250,500 then every 1000ms; CI durations cluster at 1.85/2.85/3.85s. Only 3 of ~434 .poll( sites pass intervals. Sites: dashboard/test-support/support/cursorSessionRecovery.ts:46,54,133,135,174,176,177; heldCursorExecutions.ts; keptCursorTurn.ts:68,76; startSessionPage.ts:49-64 (web assertion toHaveCount(0), 1.84-2.95s in 21 cases; fix by awaiting the start's settlement first as startAndSettle does).
+- five feedback-maintenance cases start an unused `dashboard` fixture server (page->baseURL->dashboard, dashboardTest.ts:203) beside their own serverOn(origin, github, "preview"): give the spec a test whose dashboard fixture is the serverOn server (as dashboard/test-support/keptStartJourney.ts:51-72). ~8s.
+- polls: push.isHeld() polls at responsive-session-reconciliation.spec.ts:66, -reconciliation-kept:127, -recovery-restart:61,149, -start:82, -start-codex:56 -> `await push.whenHeld()` (startOrigin.ts:209). launchedInput (support/feedbackMaintenanceServer.ts:110-112) intervals [100]. afterFurtherListings (support/sessionAlerts.ts:73-78; 26 call sites). attempt polls -reconciliation-kept:132, -recovery:137 -> settledOutcome (acceptedAttempts.ts:71).
+- responsive-session-recovery-verification.spec.ts waits launchTimeoutMs 3000 with launched-hang: use launchWaitEnd: true + dashboard.heldClaudePid() poll intervals [100] + dashboard.endLaunchWait() as dashboard/test-support/claudeVerification.ts:47-59 (3.5s per remaining case).
+- responsive-session-recovery.spec.ts warning case (14.1): startTimeoutMs 3000 -> 500 (as agent-launch-start-session-recovery.spec.ts:55); trim reload repeat l.90-97 (survivor agent-launch-second-server.spec.ts).
+
+**Start recovery (about 30 s).** Paths under `e2e/launches/`; `BT` is `dashboard/backend-tests`.
+
+- responsive-session-recovery-verification.spec.ts "Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout" (12.3): merge into agent-launch-claude-verification.spec.ts case 1 (l.105-123): add decoy dashboard.claudeListsSession({ name, cwd: <execution checkout>, startedAt: Date.now() }) before Recheck (as its case 2 l.137-146) + assert kept start gone. Fault: claudeLaunchedSessions (dashboard/server/claudeHost.ts:35) match `project` too.
+- feedback-maintenance-due-row.spec.ts case 1 (25.4): trim l.90-122 manual Start session segment and l.81-88 repeated page read (~7s, medium-low). Survivors BT due-admission l.194-201, 217-243.
+- low: feedback-maintenance-launch restart segment l.89-101; reconciliation case 1 closing reload l.166-178.
+
+**Review (about 58–70 s).**
+
+- review/story-review-one-shot-choice-refresh.spec.ts cases 1,2 (6.9+8.0): remove, keep case 3 (l.132-147) as wiring. Survivors: BT/review/story-review-stored-runs.spec.ts (l.99-103,111-118,180-185); FT/intent/intent-story-compare-done.spec.ts (test at l.119, asserts ~141-148). Fault: dashboard/src/storyReviewLandedRun.ts preferredReviewRun prefer oldest captured -> stored-runs l.184/118 fail. If removing case 1, move `expectRunKeys([third, first, legacy])` (l.62) concern: see cand 2. Unused after: recoveredChoice.
+- review/story-review-one-shot-choice.spec.ts (14.9, setTimeout 60s): remove (or rebuild on storedReviewChoices, ~5s). Survivors: FT compare-done l.48,83,106; BT stored-runs l.99-103; review/story-review-one-shot-unavailable.spec.ts l.37-55 (legacy gap); review/story-review-one-shot.spec.ts l.35-74. Fault: storyReviewLandedRun.ts reviewLandedRunsOf drop runs without landing -> one-shot-unavailable legacy case + stored-runs l.99 fail. Doubt: no survivor chooses a legacy run beside captured ones in the real page.
+- review/story-review-story-branch-landed.spec.ts (13.8): merge into review/story-review-recorded-landing.spec.ts (both pay landedStoryBranch, setTimeout 90s) as first phase before workspace retirement (l.61-62). ~10s. Fault: dashboard/server/storyReview.ts historical default -> BT/review/story-review-historical-choice.spec.ts l.50 + recorded-landing l.78.
+- review/story-review-completed-merge-edits.spec.ts (8.5): remove. Survivor: BT/review/story-review-completed-merge-edits.spec.ts l.131-179; page label: review/story-review-trunk-own-flagged.spec.ts l.24-35. Fault: stop marking conflict file mixed (includesTrunkFrom) -> BT l.152.
+- review/recently-done-one-shot-review.spec.ts "unfinished attention session…" (18.8): inspectDelivered (l.45-122) runs 3x (l.213,221,230): keep one full pass, others assert only review opens + landed run base->revision. ~5s, high.
+- review/story-review-one-shot-choice-races.spec.ts (18.2): replace capturedReviewChoices (3 real launches, l.32-37) with storedReviewChoices(dashboard, origin, ["first","second","third"]) (TS/support/storedReviewChoices.ts). ~5s.
+- review/story-review-tree.spec.ts + story-review-tree-collapse.spec.ts: merge into one folders journey (~4s).
+- review/story-review-completed.spec.ts (10.8): trim missing-capture tail l.115-149; survivor BT/review/story-review-historical-choice.spec.ts l.65-73. ~3s high.
+- small: sessions/recently-done-published-sessions.spec.ts case 1 trim l.184-188 (~2s); story-review-offline l.89-92 (~1.5s); recently-done-sessions-review-cue-ad-hoc l.117-136 (~1.5s).
+- ordinaryJourneyCompletedHistory() stamps new Date() in description (freshYuiCompletion) -> never shares a template; nestedRepository arg variance; expandContextAddNoteHistory could use line-follow-up history.
+
+**Agent launch in `sessions/` (about 26–42 s).**
+
+- sessions/agent-launch-done-question.spec.ts case 2 "a completed report marks done at once only while…" (10.3s): remove; move only step (f) (unfinished+read asks "reported unfinished work", Keep open leaves report read, lines ~216-218) into case 1 REPLACING step (g) (do not add on top; case 1 has setTimeout 60s). Survivors: sessions/agent-launch-done-question-follows.spec.ts card case (l.97 still-working question, 103-107 gone at Ready, 132-137 one-click mark); BT/sessions/done-question-rule.spec.ts rows l.24-84 (add "Session unavailable, no report" row if (g) goes). Fault: dashboard/src/sessionShown.ts unfinishedIntention: delete `if (completion?.outcome === "completed") return undefined;` -> follows l.105 + rule spec row 1 fail. ~8s.
+- sessions/agent-launch-recent-delete-unavailable.spec.ts (7.2s): remove. Survivors: FT/sessions/agent-launch-story-card-delete.spec.ts l.93-112; FT/sessions/agent-launch-story-card-delete-problems.spec.ts l.62-73; BT/sessions/agent-launch-delete.spec.ts l.111-163; real wiring sessions/agent-launch-recent-delete.spec.ts l.181-208. Fault: dashboard/server/launchRecordDeletion.ts remove `return { kind: "state-known", record: joined }` branch (l.32) -> BT test.each fails; dashboard/src/sessionRecordActions.tsx stop offering Delete record for unavailable -> FT l.105-108.
+- sessions/agent-launch-story-card-sessions.spec.ts case 2 "the published Take shows the story under Taken…" (8.3s): merge into case 1 as third test.step (today's lines 128-144 unchanged). ~6s. Case 3 stays separate.
+- sessions/agent-launch-story-card-done.spec.ts (4.9s): remove. Survivors: story-card-sessions case 3 l.204-221; launches/agent-launch-story-card-open-session.spec.ts l.93-103; BT/sessions/agent-launch-done-stop.spec.ts l.97 (rename cause); sessions/agent-launch-done-question.spec.ts l.171-175; BT/sessions/session-reading-rule.spec.ts l.62. Fault: dashboard/server/doneMarks.ts drop doneProblem when session no longer listed -> done-stop BT fails. Check expectEntries (recentlyDoneColumn.ts) / standaloneSessionName for other users.
+- sessions/agent-launch-done-question-follows.spec.ts card+terminal cases (7.9+8.5): merge to one journey with two launched stories (~4.5s, medium-low).
+- sessions/agent-launch-recent-sessions.spec.ts (10.7): trim other-project step l.162-192 and "Reading sessions…" step l.194-204 (~3.5s). Survivors: sessions/agent-launch-attention-taken.spec.ts l.113-124; sessions/agent-launch-story-card-session-states.spec.ts l.164-172; sessions/sessions-sidebar-reading.spec.ts l.58-61,81-83.
+- low: merge attention+attention-taken (~4s); trim recent-delete two of four deletions (~2.5s); codex-observation second 14-state check after reload l.213 (~1.5-2s); agent-completion-execution duplicate reload l.92-93 (~1s, high).
+
+**Launch dialog, remaining variants (about 45 s).** Paths under `e2e/launches/`.
+
+- agent-launch-execution-checkout-warning.spec.ts: remove refinement tuple (l.41) (5.6s, medium). Survivors: execution variant (94,118,137,149); agent-launch-start-session-existing-changes.spec.ts:87; agent-launch-session-choices.spec.ts:79; BT/sessions/agent-launch-session-options.spec.ts l.131-132. Fault: dashboard/server/launchSessionPolicy.ts emit --auto-land for review landing -> BT fails.
+- agent-launch-ad-hoc-attachments-codex.spec.ts (5.3s): merge into agent-launch-ad-hoc-attachments-continuation.spec.ts (add startsWith(`${text}\n\nAttached images:\n1. `) on turns[0]; l.70,80,94,97). Format: BT/launches/developer-part.spec.ts l.15-30.
+- agent-launch-ad-hoc-problems.spec.ts: remove `refused` entry (l.40), keep untrusted + hang (5.1s, high). Survivors: untrusted sibling l.72-94; BT/launches/agent-launch-boundary.spec.ts l.172-193; FT/launches/ad-hoc-start-session-answer.spec.ts l.216-240. Fault: hosts/claude/launch.ts classify refused exit as folder-not-trusted -> BT fails.
+- agent-launch-codex-stale-effort.spec.ts: remove (5.1s, medium). Survivors: BT/launches/agent-launch-codex-effort-boundary.spec.ts l.159-181; FT/launches/launch-host-catalog.spec.ts:13; e2e agent-launch-codex-model.spec.ts:171. Fault: admitLaunchSettings skip supported-effort check -> BT fails.
+- agent-launch-codex-model.spec.ts: remove "ad-hoc chooses a discovered model before native creation" (5.0s). Survivors: same spec execution case l.84/129; BT codex-effort-boundary l.92-118; BT/launches/agent-launch-codex-model-boundary.spec.ts:141; FT launch-model-effort.spec.ts:73. Fault: omit model from thread/start params (dashboard/server/hosts/codex/).
+- agent-launch-ad-hoc-codex.spec.ts: blank variant end after first reload (l.156-158) (~4.5s, low-medium; doubt: zero-turn done/reopen covered nowhere else).
+- agent-launch-options-kept.spec.ts: merge two cases (~4.5s, medium; Cancel clears retained choices doubt).
+- agent-launch-codex-effort.spec.ts: remove "effort-only ad hoc dialog uses the configured model while omitting model override" (4.0s, high). Survivor: BT codex-effort-boundary l.92-118,185-196. Fault: add configured model to thread/start when only effort asked -> BT l.110.
+- agent-launch-story-card.spec.ts: remove phone touch submission (3.7s, medium-low).
+- agent-launch-ad-hoc.spec.ts: remove "starting with an empty field sends no instruction" (3.5s, medium). Survivor BT model-boundary:150; fault dashboard/server/unattachedInput.ts.
+- agent-launch-base-ci-unread.spec.ts merge (3s, low).
+Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Codex execution…" never touches the page (boundary mode) -> backend by placement rule.
+
+**Cursor merges and trims (about 40 s).**
+
+- sessions/agent-session-cursor.spec.ts: merge "held waiting screen: reads Needs input" (5.4) into the settle case at l.218 (move waitingFor state check l.185-188; same reading asserted l.224-228); remove "held cancelled-follow-up screen: reads Ready for review" (5.0): survivors BT/sessions/cursor-session-classification.spec.ts:39, BT/sessions/cursor-session-alerts.spec.ts:169 (l.182), page wording agent-session-cursor.spec.ts:50 (l.64). Fault: dashboard/server/hosts/cursor/idleScreen.ts cursorSessionLabel treat Cancelled history as not at follow-up prompt -> BT alerts.
+- sessions/cursor-session-scope-continuation.spec.ts:218 "a Default session's recovery carries no scope" (9.2): merge into sessions/cursor-session-recovery.spec.ts:68 by adding expectContinuationWithoutScope(record, cursor, resumed) (resume args asserted l.98-103). Fault: dashboard/server/hosts/cursor/recoveryResume.ts cursorResumeKeepRequest pass scope env/--model without configScope.
+- sessions/cursor-sessions-sidebar-resize-lasting.spec.ts:43 (19.0): drop loop l.103-131 (2x3.6s); replace keyDivider("ArrowUp", 40) l.61 with dragDivider(-2000). ~8.5s medium.
+- sessions/cursor-sessions-sidebar-navigation.spec.ts "in a wide window…" (6.9): merge into cursor-runner-sessions.spec.ts:55 working case (add keyboardWithin(terminal), sidebar visible, header expanded, entries count 1).
+- sessions/agent-session-cursor-done.spec.ts:41 (6.4): merge into case at l.101 (move signal/call-count checks l.66-70 and doneProblem undefined as step before Stop).
+
+**Production watcher chains (about 12 s).**
+
+- updates case 1 (22.8): e2e/runtime/productionUpdateJourney.ts:103-163; split startWatcherNativeCodex (dashboard/test-support/support/watcherNativeCodex.ts) so env (:41-56) returns before daemon("start") (:78); move "Start development" (:153-157) and daemon start after watcher start (:159-163). 3-5 s. Doubt: ensureCursorRunner start lock.
+- browser launch after watcher spawn in beforeAll (~3 s per chain hook time; cold workers only): production-watcher.spec.ts:57-60; productionWatcherMachine.ts:85-88,142-148,153-155; production-watcher-failures.spec.ts:55-72,79-83; production-watcher-setup-lifetime.spec.ts:15.
+- production-watcher-failures.spec.ts "after a failed build the same commit is retried until it builds" (5.7, medium): delete :103-112; remove fault-build before D published (before :192); :148 expects "WORKING A". Survivors: dashboard/backend-tests/runtime/production-watcher-policy.spec.ts :88-94; production-update-selection.spec.ts:54-61; e2e failures :152-160. Fault: dashboard/server/productionUpdates.mjs prepare() catch :60-62 add `if (selected) updates.activated(selected)` -> policy spec :90. Doubt: no case then shows a failed build later succeeding end to end.
+- failures "an unexpectedly ended preview…" :221-225 start development alongside activation (1-1.5 s).
