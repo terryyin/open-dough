@@ -23,6 +23,14 @@ environment in `scripts/test-environment.bash`, before any check starts:
   identity or default branch, so a commit fails unless the check sets one (a
   shell fixture gets it from `Distribution/tests/helpers/release-fixture.bash`'s
   `configure_fixture_git`).
+- **The developer-tool Git, started directly on macOS.** Apple's
+  `/usr/bin/git` is a launcher that asks `xcrun` for the developer-tool Git on
+  every call. When it is the caller's first `git` on `PATH`, that Git's
+  directory goes on `PATH` immediately before `/usr/bin`, so a check's `git`
+  is the same Git without the launcher. The directory's other developer tools
+  come with it, which CI's Linux does not have. A `git` earlier on `PATH`
+  still wins, and elsewhere `PATH` is the caller's
+  (`Distribution/tests/test-runner/test-runner-git-executable.sh` proves it).
 - **No GitHub request owner.** `DOUGH_GITHUB_REQUEST_OWNER_ROOT` names a
   root of the job's own that admits no owner, so a check whose processes ask
   GitHub (`Distribution/src/skills/dough-execute-plan/scripts/github-requests.mjs`) without

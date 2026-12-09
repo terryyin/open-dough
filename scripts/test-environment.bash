@@ -1,12 +1,35 @@
 #!/usr/bin/env bash
-# The environment every check runs in: the Bash floor, CI's Git state, and
-# CI's uncolored output.
+# The environment every check runs in: the Bash floor, the developer-tool Git
+# started directly on macOS, CI's Git state, and CI's uncolored output.
 # Sourced by scripts/test.sh before any check starts; sets test_bash.
 
 # shellcheck disable=SC1091
 # shellcheck source=scripts/bash-floor.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/bash-floor.bash"
 require_bash_floor 'rerun the tests'
+
+# On macOS, Apple's /usr/bin/git is a launcher that asks `xcrun` for the
+# developer-tool Git on every call. When that launcher is the first `git` on
+# PATH, the developer-tool Git is resolved once here and its directory goes on
+# PATH immediately before /usr/bin, so every check starts the same binary
+# directly and anything earlier on PATH still wins. The directory itself is
+# used, not a link to that Git, which reports another `--exec-path` through a
+# link. Linux, a Git earlier on PATH, and an unresolved developer tool leave
+# PATH as it is.
+start_developer_git_directly() {
+  local launcher=/usr/bin/git first_git developer_git search_path=":${PATH}:"
+  local launcher_dir=${launcher%/*}
+  [[ ${OSTYPE} == darwin* ]] || return 0
+  first_git=$(type -P git) || return 0
+  [[ ${first_git} == "${launcher}" ]] || return 0
+  developer_git=$(/usr/bin/xcrun -f git 2> /dev/null) || return 0
+  [[ ${developer_git} == /* && -x ${developer_git} && ${developer_git} != "${launcher}" ]] || return 0
+  search_path=${search_path/:${launcher_dir}:/:${developer_git%/*}:${launcher_dir}:}
+  search_path=${search_path#:}
+  PATH=${search_path%:}
+}
+start_developer_git_directly
+unset -f start_developer_git_directly
 
 # Every check sees CI's Git state, whatever the caller's configuration: no
 # global, XDG, system, or inherited `git -c` settings, identity variables, or

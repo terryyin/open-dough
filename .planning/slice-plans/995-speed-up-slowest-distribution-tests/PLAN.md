@@ -431,6 +431,21 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   the product already avoids it for its own publication calls
   (`git-executable.mjs`). Tests and the CLIs they start do not, which is
   what slice 3 removes for local runs.
+- **Slice 3 result** (2026-12-09, `a12606e30` plus the change). Whole
+  Distribution suite, four jobs: 591.7 s wall (user 1,010.8 s, sys 935.2 s,
+  load 11–16), 683 of 683 files passed, against 690.7 s (user 1,239.7 s, sys
+  1,006.9 s, load 5–11) on `4539a40ab`: 99.0 s less (14.3%) at a higher
+  load. Alternated subset of Git-heavy files, before then after: 63.0, 64.5,
+  74.2 s against 57.1, 45.8, 53.0 s; median 17.9% lower. The four
+  `dough-execute-plan` fixtures that call `/usr/bin/git` by absolute path
+  still pay the launcher. Proof command note: `Distribution/tests/test-runner/`
+  holds shell checks only.
+- **Refactor follow-up from slice 3** (not taken): the dashboard harness
+  already applies the same rule in `bindSelectedGit`
+  (`dashboard/test-support/support/serviceRunSetup.ts`), with weaker
+  validation and no dedicated check. One home for both harnesses changes
+  what every dashboard service run receives, so its proof is the dashboard
+  groups; it goes to wrap-up as a follow-up.
 
 ## Story obligations
 
@@ -443,3 +458,18 @@ Disposition: proved by slice 2: `Distribution/tests/support/product-backlog-git-
 Reported: slice 2 — "`gitPaths` splits Git's answer by line, so such a path would be misread by `rebaseStateDirectory` where the old single calls were not."
 Story clause: "removes repeated work without changing an answer"
 Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": only a checkout whose own Git directory path holds a newline character is affected; no supported setup or key example creates one
+
+### G3. The developer-tool directory brings more names than Git
+Reported: slice 3 — "`stapler` is the exception and is now shadowed. 62 names were not on `PATH` before and now are (for example `scalar`, `clang-format`, `python3.9`, the `swift-*` tools)."
+Story clause: "The runner starts the developer-tool Git the launcher would run directly"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the whole suite passed with those names present, the 74 names shared with `/usr/bin` start the same developer tools their launchers start, and a link to Git alone is not an option because Apple's Git reports another `--exec-path` through one
+
+### G4. Linux keeps its PATH unobserved on Linux
+Reported: slice 3 — "Linux is unverified by a real Linux run; CI on the published revision is the real observation."
+Story clause: "On macOS a local run's first `git` is Apple's launcher"
+Disposition: return
+
+### G5. Two unchanged-PATH branches have no case
+Reported: slice 3 — "Two unchanged-`PATH` branches have no case and are covered by reading the code only: `xcrun` answering nothing usable, and `/usr/bin` absent from `PATH`."
+Story clause: "The runner starts the developer-tool Git the launcher would run directly"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": an unusable `xcrun` answer returns before `PATH` is assigned and a `PATH` without `/usr/bin` is reassigned its own value, so such a run keeps the caller's `PATH` exactly as every run had it before this slice

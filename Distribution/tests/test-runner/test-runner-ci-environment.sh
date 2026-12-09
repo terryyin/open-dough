@@ -10,6 +10,9 @@ source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
 # shellcheck disable=SC1091
 # shellcheck source=Distribution/tests/helpers/expect-in-log.bash
 source "${source_dir}/Distribution/tests/helpers/expect-in-log.bash"
+# shellcheck disable=SC1091
+# shellcheck source=Distribution/tests/helpers/observe-through-runner.bash
+source "${source_dir}/Distribution/tests/helpers/observe-through-runner.bash"
 temporary_dir=$(mktemp -d)
 trap 'rm -rf -- "${temporary_dir}"' EXIT
 checks="${temporary_dir}/checks"
@@ -55,22 +58,14 @@ cd -- '${work}'
 } > '${record}'
 CHECK
 
-run_status=0
-env FORCE_COLOR=3 NO_COLOR=1 GIT_AUTHOR_NAME='Inherited Author' GIT_AUTHOR_EMAIL=author@example.com \
+observe_through_runner "${checks}" \
+  FORCE_COLOR=3 NO_COLOR=1 GIT_AUTHOR_NAME='Inherited Author' GIT_AUTHOR_EMAIL=author@example.com \
   GIT_COMMITTER_NAME='Inherited Committer' GIT_COMMITTER_EMAIL=committer@example.com \
   HOME="${temporary_dir}/home" XDG_CONFIG_HOME="${temporary_dir}/xdg" \
   GIT_CONFIG_PARAMETERS="'user.name'='Inherited Identity'" \
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.email GIT_CONFIG_VALUE_0=inherited@example.com \
   GIT_ALTERNATE_OBJECT_DIRECTORIES="${source_dir}/.git/objects" \
-  GIT_OBJECT_DIRECTORY="${temporary_dir}/objects" \
-  OPEN_DOUGH_TEST_DIR="${checks}" "${BASH}" "${source_dir}/scripts/test.sh" \
-  > "${temporary_dir}/run.log" 2>&1 || run_status=$?
-if ((run_status != 0)) || [[ -s ${temporary_dir}/run.log ]]; then
-  printf 'FAIL: the runner did not pass the observing check silently (status %s):\n' \
-    "${run_status}" >&2
-  cat -- "${temporary_dir}/run.log" >&2
-  exit 1
-fi
+  GIT_OBJECT_DIRECTORY="${temporary_dir}/objects"
 
 expect_in_log "${record}" -x -F -- 'user.name=unset'
 expect_in_log "${record}" -x -F -- 'user.email=unset'
