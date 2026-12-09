@@ -49,22 +49,6 @@ export async function followReference(
   else await reference[using]();
 }
 
-// Follows the story reference link an entry shows directly, by pointer or from
-// the keyboard (focused, then Enter).
-export async function followStoryReferenceLink(
-  entry: Locator,
-  name: string,
-  using: "click" | "keyboard" = "click",
-) {
-  const link = storyReferenceLink(entry, name);
-  if (using === "keyboard") {
-    await link.focus();
-    await link.press("Enter");
-  } else {
-    await link.click();
-  }
-}
-
 // The Board's one announcement about following a story reference, empty
 // unless a destination is being read, missing or unreadable.
 export const referenceNotice = (page: Page) =>

@@ -69,11 +69,6 @@ export async function expectRecentStoriesClosed(page: Page) {
   await expect(recentStoriesPopover(page)).toHaveCount(0);
 }
 
-export async function dismissRecentStoriesWithEscape(page: Page) {
-  await page.keyboard.press("Escape");
-  await expectRecentStoriesClosed(page);
-}
-
 function storyRows(page: Page, identity: string): Locator {
   return recentStoriesPopover(page)
     .getByRole("list", { name: "Recent stories", exact: true })

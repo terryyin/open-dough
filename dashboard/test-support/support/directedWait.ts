@@ -5,12 +5,6 @@
 // case and the rate-limited stream case pass their longer directed waits on
 // the request owner's time instead (./ownerClockTest.ts).
 
-import {
-  developmentBoundary,
-  startDashboardServer,
-  type DashboardServer,
-} from "./dashboardServer.ts";
-
 // Waiting as a boundary answer told: until the whole seconds it reported
 // (`retryAfterSeconds`) have passed since it arrived, by the same machine's
 // clock the server keeps its wait by. The server starts that wait when
@@ -27,22 +21,5 @@ export async function untilReported(
     left = deadline - Date.now()
   ) {
     await new Promise((resolve) => setTimeout(resolve, left));
-  }
-}
-
-// Runs `use` on a server of its own, closed after: a case that meets a
-// directed wait keeps it from every case sharing that server. A boundary
-// server in the development environment unless the case asks otherwise.
-export async function onServerOfItsOwn<T>(
-  use: (server: DashboardServer) => Promise<T>,
-  options: Parameters<typeof startDashboardServer>[0] = {
-    ...developmentBoundary,
-  },
-): Promise<T> {
-  const server = await startDashboardServer(options);
-  try {
-    return await use(server);
-  } finally {
-    await server.close();
   }
 }

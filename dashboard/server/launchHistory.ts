@@ -27,7 +27,6 @@ export const launchHistoryEntrySchema = z.object({
 });
 
 export type LaunchHistoryEntry = z.infer<typeof launchHistoryEntrySchema>;
-export type LaunchHistoryReason = z.infer<typeof launchHistoryReasonSchema>;
 
 export function launchHistoryDirectory(home = homedir()): string {
   return path.join(machineDashboardDirectory(home), launchHistoryDirectoryName);

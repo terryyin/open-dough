@@ -67,13 +67,6 @@ export async function expectRecoversAfter(
   );
 }
 
-// Moves the page's paused clock to the time the problem says this page reads
-// again on its own, firing what is due then.
-export async function passTimeToRecovery(page: Page): Promise<void> {
-  const due = await recoversAt(page);
-  await page.clock.fastForward(due - (await page.evaluate(() => Date.now())));
-}
-
 // The problem says the snapshot shown is the earlier one, retrieved at
 // `retrieved` (the status's retrieval time from when it was read).
 export async function expectEarlierSnapshotKept(

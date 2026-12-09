@@ -3,10 +3,7 @@
 // sessions. Seeds use the real machine store; destinations reuse PageFrame.
 import type { Locator, Page } from "@playwright/test";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import {
-  agentLaunchEndpoint,
-  recentlyDoneSessionsInitialLimit,
-} from "../src/agentLaunch.ts";
+import { agentLaunchEndpoint } from "../src/agentLaunch.ts";
 import type { LaunchRecord } from "../src/launchRecord.ts";
 import { sessionsAudienceParameter } from "../src/machineSessionsRevision.ts";
 import { sessionKey } from "../src/sessionReference.ts";
@@ -14,17 +11,14 @@ import { chooseProject, parts } from "./dashboardPage.ts";
 import { publishMovingHistory } from "./publishedMovingOrigin.ts";
 import { doughnutRepository } from "./doughnutProject.ts";
 import { publishOnePygardonStory } from "./pygardonProject.ts";
-import { heightOf, showCrowded } from "./cursorSessionsSidebarResizePage.ts";
-import { openRunningList, runningCursorParts } from "./runningCursorList.ts";
-import { crowd, showPage } from "./runningCursorSessionsPage.ts";
+import { runningCursorParts } from "./runningCursorList.ts";
+import { showPage } from "./runningCursorSessionsPage.ts";
 import {
   openSessionsSidebar,
   sessionsSidebarParts,
   sessionsSidebarSessionEntryTooltipOf,
 } from "./sessionsSidebarPage.ts";
 import { expect } from "./support/cursorStart.ts";
-import type { DashboardServer } from "./support/dashboardServer.ts";
-import type { FakeCursor } from "./support/fakeCursor.ts";
 import { overviewResponseFacts } from "./support/overviewAnswerFacts.ts";
 import type { StartOrigin } from "./support/startOrigin.ts";
 import { sessionEntryAccessControl } from "./sessionEntryAccess.ts";
@@ -192,54 +186,4 @@ export async function showThreeProjectPage(
   await chooseProject(page, "Pygardon");
   await expect(parts(page).backlog).toContainText("A Pygardon story");
   return pygardon;
-}
-
-export const roomOfThree = async (shown: {
-  list: Locator;
-  body: Locator;
-  running: { body: Locator };
-}) =>
-  (await heightOf(shown.list)) +
-  (await heightOf(shown.body)) +
-  (await heightOf(shown.running.body));
-
-// Crowded open list, crowded Running Cursor rows, and many Done rows so all
-// three lists overflow while both optional sections are expanded.
-export async function expandThreeCrowded(
-  page: Page,
-  dashboard: DashboardServer,
-  origin: StartOrigin,
-  cursor: FakeCursor,
-) {
-  let done: LaunchRecord[] = [];
-  const keepDone = () => {
-    const now = Date.now();
-    done = Array.from(Array(crowd).keys(), (index): LaunchRecord => {
-      const title = `Done crowded ${String(index + 1)}`;
-      const sessionId = dashboard.claudeListsSession({
-        name: title,
-        cwd: dashboard.home,
-        startedAt: now - (index + 1) * 120_000,
-      });
-      return makeMe.aLaunchRecord
-        .adHoc({ instruction: title, title })
-        .inClaudeSession({ sessionId })
-        .launchedAt(new Date(now - (index + 1) * 120_000).toISOString())
-        .markedDoneAt(new Date(now - (index + 1) * 60_000).toISOString())
-        .please();
-    });
-    return done;
-  };
-  const { heldRows, expectNothingChanged } = await showCrowded(
-    page,
-    dashboard,
-    origin,
-    cursor,
-    keepDone,
-  );
-  const shown = await showRecentlyDone(page);
-  await openRunningList(page);
-  await expect(shown.entries).toHaveCount(recentlyDoneSessionsInitialLimit);
-  await expect(heldRows).toHaveCount(crowd);
-  return { shown, heldRows, expectNothingChanged, done };
 }

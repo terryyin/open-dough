@@ -218,12 +218,3 @@ export function publishCommittedOrigin(
       disconnectOriginThroughServedHomes(github, repoDir, repository),
   });
 }
-
-// The files origin was asked for, in order, as `<path>?ref=<revision>`.
-export function contentPathsRead(origin: CommittedOrigin): string[] {
-  return origin.requests.flatMap(({ request }) =>
-    request.kind === "content"
-      ? [`${request.path}?ref=${request.revision}`]
-      : [],
-  );
-}

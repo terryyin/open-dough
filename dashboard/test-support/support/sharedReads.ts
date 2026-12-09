@@ -19,10 +19,6 @@ export const otherSeedPath = ".planning/seeds/SEED-other.md";
 const sharedSeedText = "# Shared\n\n**Identity:** SEED-shared#one\n";
 const otherSeedText = "# Other\n\n**Identity:** SEED-other#two\n";
 
-// The query reading the shared seed pinned to `revision`.
-export const sharedSeedRead = (revision: string) =>
-  `&revision=${revision}&path=${encodeURIComponent(sharedSeedPath)}`;
-
 const story = (title: string, identity: string, href: string) =>
   makeMe.aBacklogEntry.with({ title, identity, href }).please();
 const onBranch = (name: string, identity: string, branch: string) =>

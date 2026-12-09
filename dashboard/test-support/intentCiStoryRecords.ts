@@ -11,11 +11,7 @@ import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { parts } from "./dashboardPage.ts";
 import { expect } from "./dashboardTest.ts";
 import { returnToBoard } from "./reviewChangesPage.ts";
-import {
-  chooseCiStatus,
-  expectCiScope,
-  expectKeptCiAnswer,
-} from "./intentCiStatusPage.ts";
+import { chooseCiStatus } from "./intentCiStatusPage.ts";
 import {
   failing,
   planningOnly,
@@ -143,19 +139,6 @@ export async function reviewCiStatusAfterToggling(
   title: string,
 ): Promise<Locator> {
   return chooseCiStatus(await toggleOnBoardAndGoBack(page, title));
-}
-
-export async function expectKeptStoryCi(
-  panel: Locator,
-  branch: string,
-  state: string,
-) {
-  await expectCiScope(panel, branch);
-  await expectKeptCiAnswer(panel, {
-    state,
-    freshness: "Previously retrieved",
-    checking: true,
-  });
 }
 
 // Observe only the fresh CI read's completion or cancellation. The trunk's

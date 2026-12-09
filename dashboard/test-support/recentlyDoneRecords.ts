@@ -11,11 +11,7 @@ import type { RevisionFacts } from "../../Distribution/tests/support/repositoryT
 import { catalogFile } from "../../Distribution/tests/support/revision-done-catalog.mjs";
 import { doneRecordPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { basename } from "node:path";
-import {
-  backlogApart,
-  describedBacklog,
-  describedRevision,
-} from "./describedRevisions.ts";
+import { describedBacklog, describedRevision } from "./describedRevisions.ts";
 
 export const repository = "terryyin/open-dough";
 export const revision = "d0".repeat(20);
@@ -193,10 +189,6 @@ function doneRecordFacts(now: number): RevisionFacts {
     files: notARecord,
   };
 }
-
-// The done records and their catalog alone, for a journey with its own backlog.
-export const doneRecordFiles = (now: number) =>
-  backlogApart(publishedAt(doneRecordFacts(now))).files;
 
 // The done records, with the story done last week's beside them.
 function withLastWeekRecord(now: number): RevisionFacts {

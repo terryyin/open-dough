@@ -185,5 +185,3 @@ export async function aDoneStoryStart(
     ...doneStoryPublishedHistory({ repository, source, baseline, tree }),
   };
 }
-
-export type DoneStoryStart = Awaited<ReturnType<typeof aDoneStoryStart>>;

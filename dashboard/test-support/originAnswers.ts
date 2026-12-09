@@ -87,11 +87,6 @@ export function headsAnswer(
   };
 }
 
-// The entity tag of the listing that names these heads.
-export function headsEtag(heads: Readonly<Record<string, string>>): string {
-  return headsAnswer(heads).etag ?? "";
-}
-
 // What GitHub lists as the published branch heads when `main` is answered
 // as `mainAnswer` and `branches` are published beside it: a failed answer
 // fails the listing alike, and a commit answer is listed as `main`'s head,

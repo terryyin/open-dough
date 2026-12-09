@@ -89,28 +89,6 @@ export async function expectCiScope(panel: Locator, scope: string) {
   ).toBeVisible();
 }
 
-// Expected retained facts stay in the scenario; this performs no read or release.
-export async function expectKeptCiAnswer(
-  panel: Locator,
-  answer: {
-    readonly state: string;
-    readonly freshness: string;
-    readonly checking: string | true;
-    readonly checkedAt?: string;
-  },
-) {
-  const shown = ciStatusReading(panel);
-  await expectCiAnswer(panel, answer.state);
-  await expect(shown.freshness).toContainText(answer.freshness);
-  if (answer.checkedAt !== undefined)
-    await expect(shown.checkedTime).toHaveAttribute(
-      "datetime",
-      answer.checkedAt,
-    );
-  if (answer.checking === true) await expect(shown.checking).toBeVisible();
-  else await expect(shown.checking).toContainText(answer.checking);
-}
-
 // The tab showing the CI status Intent reads: Project Intent's CI status
 // while it shows, else the selected story's CI comparison view.
 async function ciTab(intent: Locator) {

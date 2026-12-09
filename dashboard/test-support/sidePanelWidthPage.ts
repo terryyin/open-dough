@@ -3,10 +3,6 @@
 // journeys import the one action they need.
 
 import type { Locator, Page } from "@playwright/test";
-import {
-  storyReviewEndpoint,
-  storyReviewFileEndpoint,
-} from "../src/storyReviewContract.ts";
 import { box } from "./pageLayout.ts";
 import { terminalScreenParts } from "./terminalScreenPage.ts";
 import { expect } from "./support/preparationPage.ts";
@@ -16,14 +12,6 @@ export const wideWindow = { width: 1440, height: 900 };
 export const usableMinimum = 320;
 // One Left or Right key (2rem).
 export const keyStep = 32;
-
-// Parts cut by design and read whole by scrolling them: the terminal's own
-// screen, and a review's paths and code lines.
-export const scrollsOnItsOwn = [
-  ".terminal-screen",
-  ".story-review-files",
-  ".story-review-code",
-];
 
 import {
   control,
@@ -102,19 +90,6 @@ export async function pressDividerKey(page: Page, key: string, count = 1) {
   for (let press = 0; press < count; press += 1) await page.keyboard.press(key);
 }
 
-// Whether a caller-chosen fraction of the divider's width is reachable.
-export function dividerHitTarget(divider: Locator, fraction: number) {
-  return divider.evaluate((element, fraction) => {
-    const rect = element.getBoundingClientRect();
-    return element.contains(
-      document.elementFromPoint(
-        rect.x + rect.width * fraction,
-        rect.y + rect.height / 2,
-      ),
-    );
-  }, fraction);
-}
-
 // Earlier output the terminal still holds, however many size lines the session
 // printed after it: read by scrolling up over the terminal's history, which
 // leaves the keyboard where it is. One wheel step scrolls only about five
@@ -143,21 +118,6 @@ export async function expectDividerSays(page: Page, width: number) {
     "aria-valuetext",
     `${width} pixels wide`,
   );
-}
-
-// Every review read the page asks from now on: its snapshots and its files'
-// diffs.
-export function recordReviewReads(page: Page) {
-  const reads: string[] = [];
-  page.on("request", (request) => {
-    const { pathname } = new URL(request.url());
-    if (
-      pathname === storyReviewEndpoint ||
-      pathname === storyReviewFileEndpoint
-    )
-      reads.push(pathname);
-  });
-  return reads;
 }
 
 // The Panel divider and the width it chooses on one page. Expected widths,

@@ -97,15 +97,6 @@ export async function holdAcceptanceAnswers(page: Page) {
   };
 }
 
-// Counts the launch requests the page sends from now on.
-export function countAcceptanceRequests(page: Page) {
-  let sent = 0;
-  page.on("request", (request) => {
-    if (new URL(request.url()).pathname === agentAcceptEndpoint) sent += 1;
-  });
-  return () => sent;
-}
-
 // Opens Story A as GitHub publishes the origin, following its pushes, in
 // the Backlog (`story`) and once Taken (`takenStory`).
 export async function openStory(page: Page, origin: StartOrigin) {

@@ -130,15 +130,6 @@ export function selectedFiles(testDir, split, selection) {
     : declaredShardFiles(directory, files, split, selection);
 }
 
-/**
- * The shards `job` declares in `workflow` (a selection's), in listed order.
- * @param {{ workflow: URL, job: string }} selection
- * @returns {string[]}
- */
-export function declaredShards(selection) {
-  return readDeclaration(selection).shares;
-}
-
 function filePatterns(testDir, files) {
   const directory = fileURLToPath(testDir);
   return files.map(

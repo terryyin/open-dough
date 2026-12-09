@@ -5,9 +5,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
-import { withLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
 import type { StartOrigin } from "./startOrigin.ts";
-import type { StartRepository } from "./startOriginPreparation.ts";
 
 export const branch = "claude/story-a";
 
@@ -43,28 +41,6 @@ export function storyWorktree(origin: StartOrigin) {
     },
   };
 }
-
-// Story A's worktree declared straight off the queued trunk's revision
-// `base`; consumers add the story's revisions.
-export const storyFromBase = () =>
-  queuedReadyRepository().withWorkspace(branch, { from: "base" });
-
-// Story A's worktree straight off trunk, with nothing the story changed.
-export const unchangedRepository: StartRepository = storyFromBase().please();
-
-// Revision `landed`, the story's first slice, is on trunk; the story's
-// later commit and edit are not.
-export const landedRepository: StartRepository = withLocalState(
-  queuedReadyRepository()
-    .withRevision("trunk file", { files: { "edited.txt": lines("edited") } })
-    .withRevision("landed", { files: { "landed.txt": "landed slice\n" } })
-    .withWorkspace(branch, { from: "landed" })
-    .withUnpublishedRevision("later slice", {
-      files: { "later.txt": "later slice\n" },
-    })
-    .please(),
-  { unstaged: { "edited.txt": `${lines("edited")}more\n` } },
-);
 
 // Published nested changes include a cross-folder rename leaving a sibling
 // unchanged. The tree's syntax case supplies its added source.

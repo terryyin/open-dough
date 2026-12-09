@@ -53,11 +53,6 @@ export const adHoc = {
   instruction: "Tidy Doughnut's notes",
   title: "Doughnut ad hoc session",
 };
-// Open Dough's Taken story the journeys select, and the spec they read.
-export const openDoughTaken = {
-  identity: "slice-plans/301-taken",
-  title: "Open Dough's own taken story",
-};
 export const readSpec = "dashboard/tests/browse.spec.ts";
 
 // Publishes the three projects; given `unreadableLinkedRecord`, Pygardon's

@@ -5,7 +5,6 @@ import { comparisonReading } from "../intentCiComparisonPage.ts";
 // ../../src/IntentScopeFigures.tsx, ../../src/CiProofTable.tsx).
 
 import { expect, type Locator } from "@playwright/test";
-import { scopeFigures, scopeTable } from "../intentScopeProofPage.ts";
 
 export type ExpectedCues = {
   readonly count?: string;
@@ -48,25 +47,6 @@ export const summaryEntryComparisonCues = [
   },
 ] as const;
 
-export const summaryFolderComparisonCues = [
-  {
-    count: "none",
-    duration: "slower-light",
-    countReason: "unchanged",
-  },
-  {
-    count: "none",
-    duration: "none",
-    countReason: "unchanged",
-    durationReason: "below threshold",
-  },
-  {
-    count: "none",
-    duration: "slower-light",
-    countReason: "unchanged",
-  },
-] as const;
-
 const cueStates = (targets: Locator) =>
   targets.evaluateAll((nodes) =>
     nodes.map((node) => ({
@@ -88,19 +68,6 @@ export async function expectEntryRowCues(
 ) {
   const table = comparisonReading(panel).entryTable;
   const body = table.locator("tbody").getByRole("row");
-  if (rows.length > 0) await body.first().waitFor({ state: "attached" });
-  await expect.poll(() => cueStates(body)).toMatchObject([...rows]);
-}
-
-// PATH's own figures carry the first of CUES, its table rows the rest.
-export async function expectScopeRowCues(
-  summary: Locator,
-  path: string,
-  [own, ...rows]: readonly ExpectedCues[],
-) {
-  if (own === undefined) throw new Error(`no own cues of ${path}`);
-  await expectCueState(scopeFigures(summary, path), own);
-  const body = scopeTable(summary, path).locator("tbody").getByRole("row");
   if (rows.length > 0) await body.first().waitFor({ state: "attached" });
   await expect.poll(() => cueStates(body)).toMatchObject([...rows]);
 }

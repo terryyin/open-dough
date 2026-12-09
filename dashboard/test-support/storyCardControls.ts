@@ -9,7 +9,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import { box } from "./partArrangement.ts";
-import { tapWhereShown } from "./pageLayout.ts";
 import { showColumn } from "./boardColumnNavigation.ts";
 import {
   storyActionNames as names,
@@ -143,10 +142,6 @@ export const storyHideDetail = (card: Locator) => cardDetailToggle(card, true);
 export const inspectionToggle = (card: Locator) => cardDetailToggle(card);
 export const storyNotesControl = (card: Locator) =>
   rowActionOf(card, storyNotesNames.control);
-
-export async function tapInspectStory(card: Locator, page?: Page) {
-  await tapWhereShown(await inspectionToggle(card), page);
-}
 
 // A card's detail, opened unless it is already open.
 export async function inspectedDetail(card: Locator): Promise<Locator> {

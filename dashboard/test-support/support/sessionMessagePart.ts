@@ -72,13 +72,3 @@ export async function buttonsAddedSince(entry: Locator): Promise<string[]> {
       .map(name);
   });
 }
-
-// How far the message text's box scrolls: its visible and whole heights, and
-// how far down it is scrolled.
-export function scrollOf(message: MessagePart) {
-  return message.text.evaluate((text) => ({
-    shown: text.clientHeight,
-    whole: text.scrollHeight,
-    top: text.scrollTop,
-  }));
-}

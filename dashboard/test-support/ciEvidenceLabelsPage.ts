@@ -6,7 +6,6 @@
 
 import type { Locator } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
-import { observedNotAttributedInFull } from "../src/storyCiComparisonWording.ts";
 
 // The strip named NAME: "CI evidence" for an attempt's evidence, or
 // "CI timing comparison of <story>" for a story comparison.
@@ -159,13 +158,6 @@ export function anyComparisonLabels(region: Locator): Locator {
 }
 
 const observedLabel = "Observed, not attributed";
-
-// REGION uses the shared comparison's observed-build framing paragraph.
-export async function expectObservedNotAttributed(region: Locator) {
-  await expect(region.locator(".intent-ci-comparison-framing")).toHaveText(
-    observedNotAttributedInFull,
-  );
-}
 
 // REGION shows no comparison framing.
 export async function expectNoComparisonFraming(region: Locator) {

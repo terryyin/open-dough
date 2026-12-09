@@ -33,7 +33,6 @@ export function finalReportParts(page: Page) {
     ...sidePanelNamesOf(panel),
   };
 }
-export type FinalReportParts = ReturnType<typeof finalReportParts>;
 
 // Presses the entry's Read final report and returns the Final report it
 // opens; the case states what that report must say.

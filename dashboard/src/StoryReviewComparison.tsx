@@ -3,8 +3,6 @@
 import { useId, type ReactNode } from "react";
 
 export type ComparisonChoice = "landed" | "published";
-export const comparisonName = (choice: ComparisonChoice) =>
-  choice === "landed" ? "Landed runs" : "Published completion";
 
 // One native radio per offered range, in order.
 export function ComparisonChoices<Key extends string>({

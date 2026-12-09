@@ -66,9 +66,6 @@ function restart(
   });
 }
 
-// The built preview a page journey opens.
-export const startPreview = (origin: StartOrigin, codexProtocol?: FakeCodex) =>
-  start(origin, "preview", codexProtocol);
 export const restartPreview = (origin: StartOrigin, address: string) =>
   restart(origin, "preview", address);
 

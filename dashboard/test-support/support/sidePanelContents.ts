@@ -7,25 +7,14 @@
 
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import type { LaunchRecord } from "../../src/agentLaunch.ts";
 import { storyReviewEndpoint } from "../../src/storyReviewContract.ts";
 import { recordsOf } from "../agentLaunchBoundary.ts";
 import type { FakeCodex } from "./fakeCodexTypes.ts";
 import { keepFinalReport } from "./retainedReport.ts";
-import { otherQueuedIdentity } from "./startOrigin.ts";
 
 export const storyBBranch = "claude/story-b";
 // Story B's Codex native final report, kept in the native fixture's history.
 export const storyBReport = "Story B's final report: one file of its own.";
-
-// Story B's kept launch record: a kept session holding no attention message.
-export const storyBLaunchRecord = (workspace: string): LaunchRecord =>
-  makeMe.aLaunchRecord
-    .executing({ identity: otherQueuedIdentity, title: "Story B" })
-    .onStoryBranch({ workspace, branch: storyBBranch })
-    .inClaudeSession({ sessionId: "story-b-session", shortId: "story-b" })
-    .please();
 
 // A Codex session whose saved workspace, retired beside `workspace`, is gone,
 // its native final report `report` kept in the native fixture's history: the

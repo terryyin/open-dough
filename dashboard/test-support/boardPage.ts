@@ -138,10 +138,6 @@ export async function recordSlides(page: Page) {
     };
   });
 }
-export const stopRecordingSlides = (page: Page) =>
-  page.evaluate(() =>
-    (window as unknown as SlideRecording).stopCountingSlides?.(),
-  );
 export const slidesOf = (page: Page) =>
   page.evaluate(() => (window as unknown as SlideRecording).slides);
 
@@ -213,15 +209,6 @@ export async function expectEndsWithShown(
   );
   expect(blank, "blank Board below the shown Columns").toBeLessThanOrEqual(
     framing,
-  );
-}
-
-// A part of a hidden column lies further down than the Board reaches: its
-// content is longer than the shown columns' and would leave a blank tail
-// were it counted.
-export async function expectLongerThanTheBoard(part: Locator) {
-  expect(await endOf(part)).toBeGreaterThan(
-    (await extentOf(part.page())) + framing,
   );
 }
 

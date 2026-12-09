@@ -5,23 +5,9 @@
 // place and extent, and wheeling to a place or its end, are in ./boardPage.ts;
 // journeys supply every expected place, key and column.
 
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
-import {
-  boardScroll,
-  bottomOf,
-  columnPagingControl,
-  scrollYOf,
-  wheelTo,
-  type ColumnName,
-} from "./boardPage.ts";
-import { expectInside } from "./pageLayout.ts";
-
-// Wheels the Board `distance` further down (up when negative) from where it
-// is read, exactly as `wheelTo` does.
-export async function wheelBy(page: Page, distance: number) {
-  await wheelTo(page, (await scrollYOf(page)) + distance);
-}
+import { boardScroll, scrollYOf } from "./boardPage.ts";
 
 // Waits until the Board's scroll place reads the same twice in a row: the
 // movement a press or wheel began has ended.
@@ -77,23 +63,6 @@ async function twoDrawnFrames() {
     await new Promise((drawn) => requestAnimationFrame(drawn));
 }
 
-// Presses a reading key, such as End or PageDown, as a developer does, and
-// waits until `region` reports `scrollend`: the key's scrolling has ended.
-// The press follows two drawn frames, because native key scrolling acts on
-// the scroll place and extent the page last drew, which lag its layout while
-// the machine is busy. Journeys read where the region stopped.
-export async function readWithKey(
-  page: Page,
-  key: string,
-  region: ReadingRegion = "board",
-) {
-  const scrolling = await hearScrolling(page, region);
-  await page.evaluate(twoDrawnFrames);
-  await page.keyboard.press(key);
-  await scrolling.evaluate(({ ended }) => ended);
-  await scrolling.dispose();
-}
-
 // Watches the Board from before a movement, such as Show latest 10's move
 // to the heading: the returned wait ends two drawn frames after it is
 // asked, or, when the Board scrolled, once that scrolling has ended. A place
@@ -109,14 +78,6 @@ export async function watchBoardScroll(page: Page) {
   };
 }
 
-// The Board is read to its bottom: its scroll place is as far as it scrolls.
-// Returns that place for the journey's own comparisons.
-export async function expectAtBoardBottom(page: Page) {
-  const place = await scrollYOf(page);
-  expect(place, "the Board read to its bottom").toBe(await bottomOf(page));
-  return place;
-}
-
 // The document never scrolls: the Board, or another region that scrolls on
 // its own, moves inside a still page.
 export async function expectDocumentStill(page: Page) {
@@ -124,24 +85,4 @@ export async function expectDocumentStill(page: Page) {
     await page.evaluate(() => scrollY),
     "the document's own scroll place",
   ).toBe(0);
-}
-
-// A part of `card`, brought into view where the Board holds it, reads whole:
-// it shows entirely in the window and stays inside its card, long text
-// wrapping rather than running past it.
-export async function expectReadWholeInCard(part: Locator, card: Locator) {
-  await part.scrollIntoViewIfNeeded();
-  await expect(part).toBeInViewport({ ratio: 1 });
-  await expectInside(part, card);
-}
-
-// The paging control naming `column` shows whole in the window wherever the
-// Board is read.
-export async function expectPagingControlInSight(
-  page: Page,
-  column: ColumnName,
-) {
-  await expect(columnPagingControl(page, column)).toBeInViewport({
-    ratio: 1,
-  });
 }

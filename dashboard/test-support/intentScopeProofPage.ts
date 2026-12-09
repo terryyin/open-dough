@@ -9,7 +9,7 @@
 import type { Locator } from "@playwright/test";
 import { expectFigureDefinitions } from "./proofFigurePage.ts";
 import { expect } from "./dashboardTest.ts";
-import { expectProofTableRows, proofTableRowsNamed } from "./proofTablePage.ts";
+import { expectProofTableRows } from "./proofTablePage.ts";
 export { expectProofTableRows } from "./proofTablePage.ts";
 import { proofColumns, type ProofRow } from "./intentCiProofPage.ts";
 
@@ -160,29 +160,6 @@ export async function expectChildNames(
 }
 
 export type ComparisonColumn = (typeof comparisonTableColumns)[number];
-
-// A selected scope's own comparison figure, above the child table.
-export function scopeComparisonFigure(
-  summary: Locator,
-  path: string,
-  column: ComparisonColumn,
-): Locator {
-  return scopeFigures(summary, path)
-    .getByRole("definition")
-    .nth(comparisonTableColumns.indexOf(column));
-}
-
-// One child's comparison figure; the Change cell precedes the shared columns.
-export function scopeComparisonCell(
-  summary: Locator,
-  path: string,
-  child: string,
-  column: ComparisonColumn,
-): Locator {
-  return proofTableRowsNamed(scopeTable(summary, path), child)
-    .getByRole("cell")
-    .nth(1 + comparisonTableColumns.indexOf(column));
-}
 
 // Each declared unit has its own compared figures, not a combined scope total.
 export async function expectComparisonUnitFigures(

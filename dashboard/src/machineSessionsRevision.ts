@@ -94,8 +94,6 @@ export const sessionsHistoryReadSchema = z.union([
   }),
 ]);
 
-export type SessionsHistoryRead = z.infer<typeof sessionsHistoryReadSchema>;
-
 // A page following its own accepted launch can ask for that attempt after it
 // leaves the overview. An unreadable store cannot establish absence.
 export const retainedAttemptReadSchema = z.discriminatedUnion("kind", [

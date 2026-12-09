@@ -79,13 +79,6 @@ export type Comparison = (
   files: readonly ChangedFile[],
 ) => OriginAnswer;
 
-// The head is ahead of the base by `commits`, naming whatever files differ
-// between the two.
-export const aheadBy =
-  (commits: readonly string[]): Comparison =>
-  (perPage, files) =>
-    aheadByAnswer(commits, perPage, files);
-
 // Whether `ancestor` is in the history of `commit`; undefined when either is
 // not a commit there.
 function isAncestor(repoDir: string, ancestor: string, commit: string) {

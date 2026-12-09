@@ -1,6 +1,4 @@
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
-import type { LaunchRecord } from "../../src/launchRecord.ts";
 
 type Source = { id: string };
 type Story = { source: string; identity: string; title: string };
@@ -54,9 +52,3 @@ export function ownRecordCase(
   };
   return { attempt, own, records };
 }
-
-export type OwnRecordCase = {
-  attempt: LaunchAttemptRecord;
-  own: LaunchRecord;
-  records: Record<string, readonly LaunchRecord[]>;
-};

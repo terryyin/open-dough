@@ -368,7 +368,7 @@ three consecutive passes.
 ### 8. Test support holds only what something reads
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: the 83 unreferenced exports and whatever only they used;
 no timing claim.
@@ -501,3 +501,17 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   than before: a live terminal client is shown surviving SIGHUP and a
   restart, and across a replacement only through the unchanged runner
   address, with no client attached.
+- **CI through slice 7.** Runs on `9eebb0eb2`, `e0c757155` and `005409a36`
+  passed. On `9eebb0eb2` (slices 1–5) the `dashboard` fixture's setup
+  summed 719 s over 660 starts against 811 s over 671 in run 48241987106,
+  1.09 s against 1.21 s a start, while the 790 cases both runs share ran a
+  median 1.08 times their baseline duration (folders between 0.72 and
+  1.46): hosted run-to-run spread is larger than any one slice's gain, so
+  CI results are read per step and per removed case.
+- **Slice 8 result.** Unreferenced exports under `dashboard/` and `e2e/`:
+  83 to 0, with 14 more that lost their only caller; 64 files changed,
+  1,441 lines and 7 files deleted; three of the names were product exports
+  (`LaunchHistoryReason`, `SessionsHistoryRead`, `comparisonName`). Lint,
+  type-check, Dashboard Frontend (1,139 cases) and Backend (2,351) pass,
+  and the whole E2E group passes locally at four workers: 786 cases (803
+  before this plan), load 6–13.

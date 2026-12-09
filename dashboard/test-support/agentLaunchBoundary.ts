@@ -4,7 +4,6 @@
 import {
   agentAcceptEndpoint,
   agentContinueEndpoint,
-  agentReconciledEndpoint,
   type AttemptObservation,
 } from "../src/agentLaunch.ts";
 import { agentDeleteEndpoint } from "../src/deleteRecord.ts";
@@ -187,14 +186,6 @@ export const continueAttempt = (
   attempt: string,
   source = "open-dough",
 ) => post(server, agentContinueEndpoint, { source, attempt });
-
-// Notes that the project's kept attempt `attempt` reconciled with published
-// state, answered with the attempt so noted or why not.
-export const noteReconciled = (
-  server: DashboardServer,
-  attempt: string,
-  source = "open-dough",
-) => post(server, agentReconciledEndpoint, { source, attempt });
 
 export const markDone = (
   server: DashboardServer,

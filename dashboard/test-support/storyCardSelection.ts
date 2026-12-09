@@ -47,9 +47,3 @@ export async function expectSelected(card: Locator, on: boolean) {
 export async function expectInspected(card: Locator, open: boolean) {
   await expect(storyDetail(card)).toHaveCount(open ? 1 : 0);
 }
-
-// Tap the card's empty area, whose heading identifies it. It is card content,
-// rather than a separately sized control.
-export async function tapCardEmptyArea(card: Locator) {
-  await emptyArea(card).tap();
-}

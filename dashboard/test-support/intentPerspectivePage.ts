@@ -116,20 +116,6 @@ function intentFolderToggles(intent: Locator, locationPath: string) {
     .locator("button.story-review-folder");
 }
 
-// Every folder in one expanded Intent location shows collapsed: only its
-// outermost folders are visible, each with its toggle closed.
-export async function expectIntentFoldersCollapsed(
-  intent: Locator,
-  locationPath: string,
-) {
-  const toggles = intentFolderToggles(intent, locationPath);
-  await expect(toggles.first()).toBeVisible();
-  const count = await toggles.count();
-  for (let i = 0; i < count; i += 1) {
-    await expect(toggles.nth(i)).toHaveAttribute("aria-expanded", "false");
-  }
-}
-
 // Open every folder in one expanded Intent location by its toggle, outer
 // folders first, so the journey reads the whole tree.
 export async function expandIntentFolders(

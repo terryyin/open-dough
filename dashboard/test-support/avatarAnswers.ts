@@ -5,7 +5,6 @@
 
 import { crc32, deflateSync } from "node:zlib";
 import type { AvatarAnswer, AvatarAnswerer } from "./support/fakeGitHub.ts";
-import { holding } from "./support/heldGitHubAnswer.ts";
 
 function chunk(type: string, data: Buffer): Buffer {
   const length = Buffer.alloc(4);
@@ -73,13 +72,4 @@ export function avatarPathsRead(reads: readonly string[]): string[] {
 // The avatar path an avatar read asked for, its query ignored.
 function avatarPathOf(requested: string): string {
   return requested.split("?")[0] ?? "";
-}
-
-// Answers as `answerer` does, except that the image at `path` (its query
-// ignored) is answered only once `release` is called.
-export function holdingAvatar(
-  answerer: AvatarAnswerer,
-  path: string,
-): { readonly answer: AvatarAnswerer; readonly release: () => void } {
-  return holding(answerer, (requested) => avatarPathOf(requested) === path);
 }

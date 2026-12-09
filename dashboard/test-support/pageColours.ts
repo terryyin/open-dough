@@ -19,9 +19,6 @@ export function tokenColour(page: Page, token: string): Promise<string> {
 export const colourOf = (element: Locator) =>
   element.evaluate((node) => getComputedStyle(node).color);
 
-const backgroundOf = (element: Locator) =>
-  element.evaluate((node) => getComputedStyle(node).backgroundColor);
-
 // The first highlighted token in a source reading whose text matches `text`.
 export const sourceToken = (source: Locator, text: RegExp) =>
   source.locator(".source-line-text span").filter({ hasText: text }).first();
@@ -46,13 +43,4 @@ export async function expectSessionEntryInCardText(entry: Locator) {
   const cardColour = await colourOf(card);
   expect(cardColour).not.toBe(await tokenColour(page, "--quiet"));
   expect(await colourOf(entry)).toBe(cardColour);
-}
-
-// A Done session entry inside a card is set off on the raised surface and
-// reads in the card's own text.
-export async function expectSessionEntrySetOff(entry: Locator) {
-  expect(await backgroundOf(entry)).toBe(
-    await tokenColour(entry.page(), "--raised-surface"),
-  );
-  await expectSessionEntryInCardText(entry);
 }

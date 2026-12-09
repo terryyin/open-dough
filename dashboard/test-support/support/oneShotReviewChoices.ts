@@ -1,7 +1,6 @@
 // Multiple runs are actual installed launches/captures; only native transport
 // and the later ordinary launch record supply external fixture evidence.
 import path from "node:path";
-import { writeFileSync } from "node:fs";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { FakeCodex } from "./fakeCodex.ts";
@@ -113,10 +112,4 @@ export async function reviewChoices(
     ])),
     legacy: { ...old, key: sessionKey(old.session) },
   };
-}
-export function addLiveEdit(workspace: string) {
-  writeFileSync(
-    path.join(workspace, "live-edit.txt"),
-    "uncommitted workspace edit\n",
-  );
 }

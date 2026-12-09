@@ -40,18 +40,3 @@ export const pygardonSettings = makeMe.intentSettings
       .please(),
   )
   .please();
-
-export const exclusiveSettings = makeMe.intentSettings
-  .withLocations(
-    makeMe.anIntentLocation.at("e2e_test/features").ofKind("gherkin").please(),
-    makeMe.anIntentLocation
-      .at("e2e_test/packaged/features")
-      .ofKind("gherkin")
-      .please(),
-    makeMe.anIntentLocation.at("empty_features").ofKind("gherkin").please(),
-    makeMe.anIntentLocation
-      .at("frontend/src")
-      .ofKind("unfamiliar-language")
-      .please(),
-  )
-  .please();

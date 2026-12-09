@@ -11,17 +11,6 @@ export const phoneLaunchTouchViewport = {
   landscape: { width: 844, height: 390 },
 };
 
-export const tabletLaunchTouchViewport = {
-  name: "tablet",
-  portrait: { width: 768, height: 1024 },
-  landscape: { width: 1024, height: 768 },
-};
-
-export const launchTouchViewports = [
-  phoneLaunchTouchViewport,
-  tabletLaunchTouchViewport,
-];
-
 // A touch chooses the caret. Enter and typed text must preserve the draft on
 // both sides of that actual selection, including a selected range.
 export async function typeInstructionLine(

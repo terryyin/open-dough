@@ -3,20 +3,11 @@ import { comparisonReading } from "../intentCiComparisonPage.ts";
 // proceed while CI reads in parallel; comparison journeys first wait for
 // their CI timing proofs before opening an entry or folder Summary.
 
-import { openSelectedStoryHome } from "../recentStoriesPage.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./preparationPage.ts";
-import { parts } from "../dashboardPage.ts";
-import { showColumn } from "../boardPage.ts";
 import { untilPageReadsAnswered } from "../pageRequestNotes.ts";
-import { expectSelected } from "../storyCardSelection.ts";
 import { intentLocationName } from "../intentPerspectivePage.ts";
-import {
-  childName,
-  expectComparisonScopeRows,
-  summaryRegion,
-  type ComparisonScopeRows,
-} from "../intentScopeProofPage.ts";
+import { summaryRegion } from "../intentScopeProofPage.ts";
 import { openSummary } from "../intentSummaryCiProofFixtures.ts";
 import { anyComparisonLabels } from "../ciEvidenceLabelsPage.ts";
 import { browseStoryFiles, expectStoryTab } from "./intentStoryPage.ts";
@@ -50,41 +41,6 @@ export async function openSummaryComparison(intent: Locator, location: string) {
   await expect(anyComparisonLabels(summary)).toBeVisible();
   await expect(summary.locator(".intent-ci-reading")).toHaveCount(0);
   return summary;
-}
-
-export async function drillComparisonChild(
-  summary: Locator,
-  name: string,
-  path: string,
-  rows: ComparisonScopeRows,
-) {
-  await childName(summary, name).click();
-  await expect(summary.locator(".intent-summary-path")).toHaveText(path);
-  await expectComparisonScopeRows(summary, path, rows);
-}
-
-export async function selectTakenStoryForSummaryComparison(
-  page: Page,
-  title = "Story A",
-) {
-  await page.goto("/");
-  await showColumn(page, "Taken");
-  const { taken } = parts(page);
-  const card = taken.getByRole("article", { name: title, exact: true });
-  await card.getByRole("heading", { level: 3 }).click();
-  await expectSelected(card, true);
-  const intent = await openSelectedStoryHome(page);
-  const panel = intent.getByRole("region", {
-    name: "CI timing comparison",
-    exact: true,
-  });
-  await untilPageReadsAnswered(page);
-  await expect(panel).toBeVisible();
-  await expect(panel.locator(".intent-ci-reading")).toHaveCount(0);
-  await expect(panel.locator(".intent-ci-comparison")).toBeVisible();
-  await expectStoryTab(intent, "CI comparison");
-  await browseStoryFiles(intent);
-  return { intent, panel, card };
 }
 
 export { intentLocationName, summaryRegion };

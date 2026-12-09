@@ -5,16 +5,13 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 // a raw landing request, and a landing made through the installed
 // publication (./startSessionLandingContext.ts) as the launch record keeps it.
 
-import path from "node:path";
 import { expect } from "@playwright/test";
-import type { LandingRepository } from "../../src/launchLanding.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { storyOf } from "../../src/launchWorkflow.ts";
 import { keptAttempts } from "../acceptedAttempts.ts";
 import { launch, recordsOf } from "../agentLaunchBoundary.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { commit } from "./launchLanding.ts";
-import { rawRequest } from "./rawHttp.ts";
 import { expectAdHocReportingInput } from "./reportingInputAssertions.ts";
 import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
@@ -90,51 +87,6 @@ export function expectLandingHandoff(
   });
   return { session, reporting };
 }
-
-export function expectedBorrowedLandingAuthority({
-  home,
-  workspace,
-  reference,
-  identity,
-  publishedSha,
-}: {
-  home: string;
-  workspace: string;
-  reference: string;
-  identity: string;
-  publishedSha: string;
-}) {
-  return {
-    repository: repositoryOf(workspace),
-    workspace,
-    branch: "main",
-    identity,
-    remote: "origin",
-    target: "refs/heads/main",
-    admission: {
-      workspace: path.join(
-        home,
-        ".open-dough/dashboard/admission-worktrees",
-        reference,
-      ),
-      branch: `dough/admit-${reference}`,
-      publishedSha,
-    },
-  } satisfies LandingRepository;
-}
-
-// A raw landing request: a preparation unless told otherwise.
-export const postLanding = (
-  dashboard: DashboardServer,
-  payload: unknown,
-  prepare = true,
-) =>
-  rawRequest({
-    url: `${dashboard.origin}/__agent-launch/landing${prepare ? "/prepare" : ""}`,
-    method: "POST",
-    headers: { Origin: dashboard.origin, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
 
 export const keptRecord = async (
   dashboard: DashboardServer,
