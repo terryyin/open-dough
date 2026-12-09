@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Speed up the slowest Distribution tests](seeds/SEED-475-ad-hoc-work.md#ad-hoc-work) — SEED-475#ad-hoc-work ([plan](slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md))
-
 ## Backlog list
 
 - [Keep the Node group inside its run deadline](seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline) — SEED-464#keep-the-node-group-inside-its-run-deadline
