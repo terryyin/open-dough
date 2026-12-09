@@ -245,7 +245,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 4. Native admission comparisons without repeated copies and spawns
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: 4–14 s CI of 20.4 (mid 7); local 3.6 s from in-process
 comparison, up to about 11 s with a narrower layer.
@@ -395,6 +395,19 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   counterpart, card membership), 2026-12-17 (follow-up pages and
   selected-taken-follow-up), 2026-12-30 (selected-taken-terminal) and
   2027-01-02 (selected-ongoing-terminal).
+- Slice 4 (local, 2026-12-09, `5cacc4a2a`): not kept. The premise that the
+  comparison reads a small static subset is false: `candidateIdentity` hashes
+  the admission helper set plus an import closure traced at runtime from
+  `execution-start.mjs` plus supervision inputs. In-process comparison passed
+  its proof with every gap assertion unchanged, but the gate failed (before
+  18.6 / 17.1 / 16.9 s, after 17.2 / 16.9 / 16.5 s): nearly all of each 0.5 s
+  `compare` is identity hashing, Git reads and the assessor inside
+  `compareAdmission`, and in-process calls save only about 0.1 s of node
+  startup per call. The estimate (4–14 s) was wrong by more than half; per the
+  checkpoint rule, the invalidated assumption is recorded here and execution
+  continued under Terry's 2026-12-09 decision to accept the reduced margin. A
+  real saving needs a cheaper or shared candidate identity, a production seam
+  outside this story.
 - Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
   17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
   13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New
