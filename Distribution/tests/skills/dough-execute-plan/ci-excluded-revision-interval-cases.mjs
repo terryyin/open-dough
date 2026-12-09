@@ -59,9 +59,7 @@ test("a merge edge inside the interval leaves the skip unproven on its exact pat
 
 test("an interval one edge longer than the bound is unproven while the bounded one behind it inherits", async (t) => {
   const history = await createPolledHistory(t);
-  const chain = [];
-  for (let edge = 1; edge <= 51; edge += 1)
-    chain.push(await history.planning(`edge-${edge}`));
+  const chain = history.planningEdges(51);
   const [bounded, beyond] = chain.slice(-2);
   history.register(bounded);
   history.register(beyond);

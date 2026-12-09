@@ -286,7 +286,7 @@ three transport files and `publication-transport-bound.test.mjs`.
 ### 6. The over-bound interval history built in one step
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 3 s CI; local about 2.5 s of 2.86 s.
 
@@ -417,6 +417,17 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   `managed-delivery-transport-stall-bound` and
   `managed-delivery-per-host-ownership-journeys` (slice 1) candidates are
   deleted as delivered.
+- CI after slices 1–3 (run 48194798686, `5cacc4a2a`, runner factor 0.653
+  over 563 unchanged files, test step 202 s): the six touched files 79.5 s
+  baseline against 29.6 s, 22.3 s normalized. Inherited-completion (slice 2)
+  4.2 s; `ci-excluded-revision` (slice 3, plus the earlier `9f655ca86`) 8.5 s.
+- Slice 6 (local, 2026-12-09, `b68bd6e14`, load 6–13): the interval case
+  1392 / 1479 / 1512 ms before against 571 / 649 / 666 ms after.
+  `planningEdges(count)` writes the chain with one `git fast-import`; a
+  scratch comparison against commit-by-commit history matched parents,
+  changed paths, trees and subjects for all 52 commits. The case fails with
+  `edgeBound` raised to 51. Imported edges share one committer timestamp and
+  update only the index and ref, which the observer does not read.
 - Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
   17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
   13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New

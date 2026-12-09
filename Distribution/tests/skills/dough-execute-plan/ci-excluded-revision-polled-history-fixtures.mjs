@@ -1,7 +1,8 @@
 // A plain local history with its own mailbox records, polled directly at the
 // coverage boundary, for the observer's inherited evidence
 // (ci-excluded-revision.mjs) over provider facts only.
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { effectiveCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-effective-coverage.mjs";
@@ -43,6 +44,10 @@ export async function createPolledHistory(t, workflow = planningIgnored) {
     pushed,
     pushedRun: run({ databaseId: 71, headSha: pushed }),
     planning: (name) => commit({ [`.planning/${name}.md`]: name }),
+    // `count` planning-only edges `edge-1`… on top of main, each one parent
+    // and one `.planning/edge-<n>.md` file like `planning`, written by one
+    // `git fast-import`; returns their SHAs oldest first.
+    planningEdges: (count) => importPlanningEdges(root, repoDir, count),
     register: (sha) => registerPushedRevision(directory, sha),
     // A registered planning-only revision on top of the history so far.
     async registeredPlanning(name) {
@@ -72,6 +77,30 @@ export async function createPolledHistory(t, workflow = planningIgnored) {
         },
       ),
   };
+}
+
+function importPlanningEdges(root, repoDir, count) {
+  const marks = join(root, "edge-marks");
+  const committer = `Test <test@example.test> ${Math.floor(Date.now() / 1000)} +0000`;
+  const edges = [...Array(count).keys()].map((index) => index + 1);
+  const commands = edges.map((edge) => {
+    const file = `.planning/edge-${edge}.md`;
+    const body = `edge-${edge}`;
+    const from = edge === 1 ? "from refs/heads/main^0\n" : "";
+    return `commit refs/heads/main\nmark :${edge}\ncommitter ${committer}\ndata ${file.length}\n${file}\n${from}M 100644 inline ${file}\ndata ${body.length}\n${body}\n`;
+  });
+  execFileSync("git", ["fast-import", "--quiet", `--export-marks=${marks}`], {
+    cwd: repoDir,
+    input: commands.join(""),
+  });
+  execFileSync("git", ["read-tree", "refs/heads/main"], { cwd: repoDir });
+  const shas = new Map(
+    readFileSync(marks, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => line.slice(1).split(" ")),
+  );
+  return edges.map((edge) => shas.get(String(edge)));
 }
 
 // What the GitHub reader adds to a current attempt of the selected workflow.
