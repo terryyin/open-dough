@@ -80,6 +80,10 @@ exec 3<> "${output_root}/slots"
 for ((slot = 0; slot < job_slots; slot++)); do
   printf '\n' >&3
 done
+# The described repositories this run's jobs build once and copy
+# (Distribution/tests/support/repository-template-store.mjs).
+export DOUGH_REPOSITORY_TEMPLATE_STORE="${output_root}/repository-templates"
+mkdir -- "${DOUGH_REPOSITORY_TEMPLATE_STORE}"
 
 # shellcheck disable=SC1091
 # shellcheck source=scripts/test-run-job.bash

@@ -40,6 +40,15 @@ environment in `scripts/test-environment.bash`, before any check starts:
   with `Distribution/tests/helpers/private-request-owner.bash`, a node test with
   `Distribution/tests/skills/dough-execute-plan/github-request-owner-test-fixtures.mjs`
   (`Distribution/tests/test-runner/test-runner-github-requests.sh` proves both).
+- **One template store for the run.** `DOUGH_REPOSITORY_TEMPLATE_STORE` names a
+  directory of the run's own, removed with it, where the first process to
+  need a described repository builds its read-only template and every other
+  process copies that one
+  (`Distribution/tests/support/repository-template-store.mjs`). A process
+  started without it builds its own templates
+  (`Distribution/tests/test-runner/test-runner-template-store.sh` proves the
+  store, `Distribution/tests/support/repository-template-store.test.mjs` the
+  sharing).
 - **Chosen checks follow the same rules**, silence included
   (`Distribution/tests/test-runner/test-runner-selection.sh` proves a chosen run).
 

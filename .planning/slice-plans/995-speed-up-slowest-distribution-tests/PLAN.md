@@ -234,7 +234,7 @@ classified against a rerun of the failing files before any repair.
 ### 4. Described repositories built once per run
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 200 of 440 template builds; 123.6 s of 290.8 s traced
 build time; `commitDeclaredRevision` processes roughly halved. On CI this
@@ -416,6 +416,15 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   case basis that saved native baselines rest on. Lint and format tool
   runs: the candidate record already sizes a file-selection seam at about
   4 s; the first plan's 20 s had no measurement behind it.
+- **Slice 4 result** (2026-12-09, `f4bd663ad` plus the change). Over 88
+  family files `commitDeclaredRevision` processes fell from 444 to 206 and
+  `git init` from 233 to 102, the same in three runs each. Summed file time,
+  alternated before then after: 299.7, 314.3, 285.7 s against 295.2, 305.2,
+  273.6 s (load 7–16); every pair lower, median 1.5% lower. The time gain is
+  far below the 123.6 s first traced: that trace was taken with Apple's
+  launcher on every Git call, and the copies and waits remain. Whole Node
+  group 591 of 591 files in 381.7 s at load 13, whole shell group 92 of 92
+  in 232.8 s. Too small to settle the Node group's deadline on its own.
 
 ## Story obligations
 
@@ -443,3 +452,23 @@ Disposition: proved by slice 3: `Distribution/tests/test-runner/test-runner-git-
 Reported: slice 3 — "Two unchanged-`PATH` branches have no case and are covered by reading the code only: `xcrun` answering nothing usable, and `/usr/bin` absent from `PATH`."
 Story clause: "The runner starts the developer-tool Git the launcher would run directly"
 Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": an unusable `xcrun` answer returns before `PATH` is assigned and a `PATH` without `/usr/bin` is reassigned its own value, so such a run keeps the caller's `PATH` exactly as every run had it before this slice
+
+### G6. Nothing shows the runner names the store
+Reported: slice 4 — "Nothing proves `scripts/test.sh` exports the store. If the export line were deleted, every test would still pass; only the count measurement shows it."
+Story clause: "The run builds it once; each process copies it and gets an"
+Disposition: proved by slice 4: `Distribution/tests/test-runner/test-runner-template-store.sh`, which fails with "record has no line matching: state=directory" when the runner's export and creation of the store are removed
+
+### G7. A vanished builder's waiters have no retained case
+Reported: slice 4 — "No committed case for the vanished-builder fallback."
+Story clause: "The run builds it once; each process copies it and gets an"
+Disposition: proved by slice 4: `Distribution/tests/support/repository-template-store.test.mjs`, "a process builds its own template at once when the builder holding the claim was killed", which fails with "waited 15003 ms for a builder that is gone" when a vanished builder is answered as building
+
+### G8. The wait limit on a live builder is unverified
+Reported: slice 4 — "The 15 s wait-limit branch is unverified, as is the withdrawal of an unfinished claim on normal process exit."
+Story clause: "The run builds it once; each process copies it and gets an"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": a waiter that never gave up would end in the runner's reported timeout for its file, and a claim left by an exited builder is the vanished-builder case G7 returns, so neither changes a test's answer silently
+
+### G9. A shared template carries its builder's environment and dates
+Reported: slice 4 — "The key does not cover the process environment."
+Story clause: "independent repository with the same revisions"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the runner gives every job the same Git state and `PATH`, both whole Distribution groups passed on shared templates, and a description matched by a registered prefix stays its process's own

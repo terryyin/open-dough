@@ -1,6 +1,7 @@
 // @ts-check
 // The repository harness: materializes a described history as a caller's own
-// bare origin and checkout. Templates are built once per process
+// bare origin and checkout. Templates are built once per run in the store the
+// runner names (repository-template-store.mjs), otherwise once per process
 // (repository-history.mjs), from a run-wide snapshot when a registered
 // prefix matches (repository-snapshot.mjs).
 import {
@@ -11,14 +12,14 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fixtureTeardown } from "../skills/dough-execute-plan/fixture-teardown-test-fixtures.mjs";
 import { buildRepository, layout } from "./repository-history.mjs";
-import { locateSnapshot } from "./repository-snapshot.mjs";
+import { locateSnapshot, matchingPrefix } from "./repository-snapshot.mjs";
+import { templateOf } from "./repository-template-store.mjs";
 
 export {
   commitDeclaredRevision,
@@ -36,7 +37,7 @@ export {
 /**
  * How the harness sets the history up, beside what the description states:
  * whether the checkout publishes to a bare origin, and how `git init` and the
- * first commit are shaped. Per-process reuse keys on the whole shape, layer
+ * first commit are shaped. Template reuse keys on the whole shape, layer
  * bytes included.
  * @typedef {import("./repository-history.mjs").BuildShape & { origin: boolean }} TemplateShape
  */
@@ -62,29 +63,20 @@ async function buildTemplate(fixture, description, shape) {
 }
 
 /** @typedef {Awaited<ReturnType<typeof buildTemplate>>} BuiltTemplate */
-/** @type {Map<string, { root: string, built: Promise<BuiltTemplate> }>} */
-const templates = new Map();
-process.once("exit", () => {
-  for (const { root } of templates.values())
-    rmSync(root, { recursive: true, force: true });
-});
 
-/** @param {RepositoryDescription} description @param {TemplateShape} shape */
+/**
+ * The read-only template of the described history. A description a
+ * registered prefix matches is built from this process's snapshot, so it
+ * stays this process's own.
+ * @param {RepositoryDescription} description @param {TemplateShape} shape
+ * @returns {Promise<{ root: string, facts: BuiltTemplate }>}
+ */
 function repositoryTemplate(description, shape) {
-  const key = JSON.stringify({ description, shape });
-  const existing = templates.get(key);
-  if (existing) return existing;
-  const root = realpathSync(
-    mkdtempSync(join(tmpdir(), "repository-template-")),
+  return templateOf(
+    JSON.stringify({ description, shape }),
+    (root) => buildTemplate(root, description, shape),
+    { ownOnly: matchingPrefix(description) !== undefined },
   );
-  const built = buildTemplate(root, description, shape).catch((error) => {
-    rmSync(root, { recursive: true, force: true });
-    templates.delete(key);
-    throw error;
-  });
-  const template = { root, built };
-  templates.set(key, template);
-  return template;
 }
 
 /**
@@ -105,8 +97,8 @@ function relocate(file, root, copy) {
  * @param {TemplateShape & { parent: string }} options
  */
 async function copyTemplate(description, { parent, ...shape }) {
-  const { root, built } = repositoryTemplate(description, shape);
-  const { revisions, trunkSha, candidateSha } = await built;
+  const { root, facts } = await repositoryTemplate(description, shape);
+  const { revisions, trunkSha, candidateSha } = facts;
   const fixture = realpathSync(mkdtempSync(join(parent, "workspace-claim-")));
   const { integration, execution } = layout(fixture);
   const { cleanup, defer } = fixtureTeardown(fixture);
@@ -148,14 +140,14 @@ const publishedShape = { origin: true, gitTemplates: true };
  * @param {RepositoryDescription} description
  */
 export async function prepareRepository(description) {
-  await repositoryTemplate(description, publishedShape).built;
+  await repositoryTemplate(description, publishedShape);
 }
 
 /**
- * Build each described history once per process, from a registered prefix's
- * snapshot when one matches and its owner supplies it. Every caller gets its
- * own mutable bare origin and integration checkout, and its own execution
- * worktree when the description has a workspace.
+ * Build each described history once per run or process, from a registered
+ * prefix's snapshot when one matches and its owner supplies it. Every caller
+ * gets its own mutable bare origin and integration checkout, and its own
+ * execution worktree when the description has a workspace.
  * @template {string} Name
  * @param {import("./repositoryTestData.mjs").RepositoryDescription<Name>} description
  * @param {{ parent?: string }} [options]
@@ -171,11 +163,11 @@ export async function materializeRepository(
 /**
  * The described history in one local checkout on its trunk branch, with no
  * origin, for a case that reads no remote; removed after test `t` when one is
- * given. Built once per process like `materializeRepository`, each caller its
- * own mutable copy. `gitTemplates: false` skips Git's templates; `layer` adds
- * harness files. `at` builds the checkout in place at that new or existing
- * directory instead, without the per-process template, for a caller that
- * builds it once; files already there are committed with the first revision.
+ * given. Built once like `materializeRepository`, each caller its own mutable
+ * copy. `gitTemplates: false` skips Git's templates; `layer` adds harness
+ * files. `at` builds the checkout in place at that new or existing directory
+ * instead, without a template, for a caller that builds it once; files
+ * already there are committed with the first revision.
  * @template {string} Name
  * @param {{ after: (fn: () => Promise<void>) => void } | undefined} t
  * @param {import("./repositoryTestData.mjs").RepositoryDescription<Name>} description
