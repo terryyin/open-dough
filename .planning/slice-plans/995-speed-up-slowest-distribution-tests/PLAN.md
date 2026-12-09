@@ -81,8 +81,7 @@ Failures and flakes in any slice follow the shared
   revision's `distribution-node` and `distribution-shell` artifacts,
   normalized by the runner factor of files the slice left untouched.
 - **Smallest saving worth keeping.** Node slice: the named caller's process
-  count falls by at least half and no after-run of the family is slower than
-  the slowest before-run. Shell slice: every after-run below every
+  count falls by the count its slice states and the proof files stay green. Shell slice: every after-run below every
   before-run and a median drop of at least 15% of the touched checks.
   A change that passes its tests without that gain is undone and recorded.
 
@@ -141,26 +140,32 @@ first on `PATH` (`PATH=/opt/homebrew/bin:$PATH`).
 
 ## Ordered slices
 
-### 1. One checkout identity read per observer operation
+### 1. One checkout identity read per mailbox listing and per hook call
 
 Type: Structure
-Status: planned
+Status: done
 
-Expected saving: at least 2,500 of the 3,241 traced `gitCommonDir`
-processes; about 5% of Node-group child time (177.7 s of 3,324 s traced).
+Expected saving: at least 1,000 of the 3,163 `gitCommonDir` processes traced
+over the proof files (816 from listings, 269 from the hook's second read);
+about a third of that caller's 177.7 s of traced child time.
 
 Smallest change: in
 `Distribution/src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs`
-and `ci-mailbox-match.mjs`, resolve the asking checkout's identity once per
-operation and compare each mailbox's arming identity with that value, so a
-listing of N mailboxes asks Git once. The identity rule, its fallback for a
-checkout without Git, and the refusal of another checkout's mailbox stay.
-This enables the later Behavior of every observer listing, hook and delivery
-answering sooner in real projects with many retained mailboxes.
+and `ci-mailbox-match.mjs`, a listing resolves the asking checkout's identity
+once and compares each mailbox's arming identity with that value; the host
+hook resolves it once and uses it for both its owner and its attached
+mailbox. Every other operation keeps its own fresh read, so the long-lived
+stream worker and dashboard server never hold a stale identity. The identity
+rule, its fallback for a checkout without Git, and the refusal of another
+checkout's mailbox stay. This enables the later Behavior of every observer
+listing and host hook answering sooner in real projects with many retained
+mailboxes.
 
 Surviving proof: `ci-mailbox-removed-worktree.test.mjs`,
 `ci-cursor-worktree-hook.test.mjs` and the mailbox matching and owner tests
 keep their assertions unchanged.
+
+Result: rejected and undone; no product change. See Learnings.
 
 Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/*.test.mjs Distribution/tests/skills/dough-story-wrap-up/*.test.mjs Distribution/tests/skills/dough-land/*.test.mjs`
 
@@ -362,5 +367,31 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   whole Node group had 3,241 before. A per-process memo is therefore safe
   for every current consumer and is the floor a per-operation read can
   reach. Settled.
+
+- **Slice 1 first attempt stopped on a false premise** (2026-12-09, no
+  edits). Baseline over the proof files: 3,163 `gitCommonDir` of 7,599 traced
+  `git` processes, read in 1,052 processes. Listings hold 816 (25.8%), not
+  most: the rest is one read per operation (`observerOwner` 661,
+  `createMailbox` about 494, stop 280, hook attach 270, worker 246, await
+  137, completion state 114, CLI 89). A process-life memo is unsafe: the
+  stream worker re-reads the identity at stop to refuse a changed checkout,
+  and the dashboard server calls `observerOwner` for its whole life. The
+  slice is retargeted to listings and the hook's double read with a keep
+  line of 1,000 fewer processes. Removing the remaining reads means reading
+  `.git` and `commondir` directly instead of asking Git, which changes the
+  answer under `GIT_DIR`, `safe.directory` refusals and unusual layouts;
+  that is a developer decision and goes to the candidate record.
+
+- **Slice 1 retargeted attempt rejected** (2026-12-09, undone). With one
+  read per listing and per hook call, `gitCommonDir` fell from 3,163 to
+  2,493 over the proof files (670 fewer, 21%; all traced `git` 7,599 to
+  6,930), suite green, short of the 1,000 keep line. The hook gave its full
+  270; listings gave about 400 because a listing still reads once and
+  fixtures call `isLiveMatchingMailbox` for single mailboxes (103). The
+  change needed optional identity arguments in five production modules for
+  under 2% of this family's child time, so it is not kept. Its hook half
+  halves the Git processes of every host hook call in a real session, which
+  is a product latency question, not a test one; it goes to the candidate
+  record with the measurement.
 
 ## Story obligations
