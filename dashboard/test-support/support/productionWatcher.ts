@@ -20,7 +20,7 @@ export type ProductionWatcher = ReturnType<typeof startProductionWatcher>;
 // A preview the watcher reported serving: its URL and process.
 export type ProductionActivation = { url: string; pid: number };
 
-// The public watcher under test: an ephemeral port and a 500 ms check of
+// The public watcher under test: an ephemeral port and a 100 ms check of
 // published main, so journeys observe its next check promptly.
 export function startProductionWatcher(
   development: string,
@@ -38,7 +38,7 @@ export function startProductionWatcher(
     development,
     { ...env, GIT_TRACE2_EVENT: trace },
     "watch:dashboard",
-    ["--port", "0", "--check-interval", "500"],
+    ["--port", "0", "--check-interval", "100"],
   );
   return {
     ...command,

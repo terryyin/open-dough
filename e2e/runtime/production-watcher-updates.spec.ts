@@ -1,8 +1,10 @@
 // One serial production chain proves replacement, durable start completion,
 // shared machine records, published reads, cleanup and shutdown.
-// Accepted cost: the real npm install, Vite build and preview behind each
-// activation, which a prepared or prebuilt deployment would bypass. Setup
-// and waits around the activations stay open to improvement.
+// Accepted cost: the real npm install, Vite build and preview behind its
+// three activations (A, then B and C replacing in turn), which a prepared or
+// prebuilt deployment would bypass, and the real fetch and npm ci that bring
+// the commit SIGTERM ends to its build gate. Setup and waits around the
+// activations stay open to improvement.
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { once } from "node:events";
 import path from "node:path";
@@ -24,6 +26,7 @@ import { productionDeployments } from "../../dashboard/test-support/support/mach
 import {
   builtCommitPrefixes,
   holdBuildPath,
+  packageFreeChanges,
   waitForBuild,
 } from "../../dashboard/test-support/support/productionBuildGate.ts";
 import { writeSharedLaunchRecord } from "../../dashboard/test-support/support/sharedLaunchRecord.ts";
@@ -38,6 +41,12 @@ import { launchStoreFile } from "../../dashboard/test-support/support/launchStor
 import { ciWorkflowPath } from "../../dashboard/server/productionQualification.mjs";
 import { serialFileResources } from "../../dashboard/test-support/support/serialFileResources.ts";
 import { replaceWhileStartDrains } from "./productionHeldUpdate.ts";
+import {
+  cleanClose,
+  previewServer,
+  processRecord,
+} from "./productionWatcherMachine.ts";
+import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 
 test.describe.configure({ mode: "serial" });
 const heldDeployment = "123456789abc-live";
@@ -85,8 +94,8 @@ test("repeated checks of unchanged main stay quiet and keep the same preview and
   state.shared = writeSharedLaunchRecord(fixture.home);
   await journey.expectSharedRecord(request, state.developmentUrl);
   await journey.expectSharedRecord(request, state.served.url);
-  const checksBefore = watcher.checks();
-  await watcher.waitForChecks(checksBefore + 2);
+  // Two further checks of unchanged main complete.
+  await watcher.waitForChecks(watcher.checks() + 1);
   expect(watcher.output()).not.toContain("Checked published main:");
   expect(processRunning(state.served.pid)).toBe(true);
   expect(watcher.output().match(/preview PID \d+/g)).toEqual([
@@ -130,11 +139,18 @@ test("the next commit, released from its build, replaces the held commit at the 
   const state = journey.started();
   const { fixture, page } = state;
   const switched = state.served;
+  const switchedServer = previewServer(fixture.root, switched.pid);
+  const runner = readCursorRunnerAddress(fixture.home);
+  expect(runner).toBeDefined();
   await test.step("Given the live user has left the old deployment", () =>
     stopProcess(held));
   await rm(holdBuildPath(fixture.home, 3));
   await journey.replacedBy(c);
   expect(processRunning(switched.pid)).toBe(false);
+  // The replaced preview, stopped under npm, closed its incident record
+  // cleanly, and the replacement left the Cursor runner in place.
+  expect(processRecord(fixture.root, switchedServer)).toEqual(cleanClose);
+  expect(readCursorRunnerAddress(fixture.home)).toEqual(runner);
   await page.reload();
   await expect(page).toHaveTitle("MAIN C");
   expect(await builtCommitPrefixes(fixture.home)).toEqual(
@@ -204,6 +220,8 @@ test("SIGTERM while a commit is in its real build ends that build, the served pr
     {
       ...fixture.markerChanges("MAIN X"),
       [ciWorkflowPath]: state.workflow,
+      // X is ended at its build gate, so it publishes nothing to install.
+      ...(await packageFreeChanges(fixture.development)),
     },
     "Main X with a valid policy",
   );

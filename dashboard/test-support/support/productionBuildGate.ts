@@ -38,6 +38,28 @@ export async function buildGateChanges(
   };
 }
 
+// The development package for a commit whose build is held and never
+// released: its scripts, so the build still arrives at the gate, without
+// dependencies and beside a lock of the root package alone, so the
+// deployment's real npm ci has nothing to install.
+export async function packageFreeChanges(
+  development: string,
+): Promise<PathChanges> {
+  const packageJson = Object.fromEntries(
+    Object.entries(
+      JSON.parse(
+        await readFile(path.join(development, "package.json"), "utf8"),
+      ) as Record<string, unknown>,
+    ).filter(([field]) => !/dependencies$/i.test(field)),
+  );
+  const { name } = packageJson;
+  const lock = { name, lockfileVersion: 3, packages: { "": { name } } };
+  return {
+    "package.json": `${JSON.stringify(packageJson, null, 2)}\n`,
+    "package-lock.json": `${JSON.stringify(lock, null, 2)}\n`,
+  };
+}
+
 export function holdBuildPath(home: string, ordinal: number) {
   return path.join(home, `hold-build-${ordinal}`);
 }

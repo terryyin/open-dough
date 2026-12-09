@@ -325,7 +325,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sess
 ### 7. The production watcher chain pays only for the deployments it proves
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 22 s of the 148 s the marked
 `e2e/runtime/production-watcher*.spec.ts` chains take on CI. A full
@@ -488,3 +488,16 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   size-kept journey read 369 for 465 with the preferred height dropped at
   collapse. No longer asserted anywhere: the shared `cli-config.json`
   byte-identical after a scoped record's deletion.
+- **CI through slice 5.** Run on `9eebb0eb2` passed; the run on
+  `80e5a7058` was cancelled as superseded by it.
+- **Slice 7 result.** Lifecycle chain: 3 real deployments and installs to
+  2, 6 cases to 5. Updates chain: installs that fetch packages 4 to 3 (the
+  commit held at its gate publishes a manifest without dependencies), the
+  quiet period 3 checks at 500 ms to 2 at 100 ms. `runtime/` 27 cases to
+  26, three consecutive passes. With `replace()` starting its candidate on
+  another port, `production-watcher-updates.spec.ts:101` failed on the
+  URL. The replaced preview's clean incident record and the unchanged
+  runner address moved into the updates chain's plain replacement. Weaker
+  than before: a live terminal client is shown surviving SIGHUP and a
+  restart, and across a replacement only through the unchanged runner
+  address, with no client attached.

@@ -65,6 +65,9 @@ export const processRecord = (root: string, pid: number) =>
     .map((entry) => entry.kind)
     .filter((kind) => kind.startsWith("process-"));
 
+// The incident record of a process that closed itself cleanly.
+export const cleanClose = ["process-started", "process-ended"];
+
 export const sourceMarker = (page: Page) =>
   page.getByTestId("production-source");
 
