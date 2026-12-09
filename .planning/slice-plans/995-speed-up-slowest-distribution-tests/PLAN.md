@@ -356,7 +356,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 6. Unreferenced code removed
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: none claimed; less code to read and keep green.
 
@@ -583,6 +583,21 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   867.8 s at load 11–15: per file a median 1.43 times the slice 3 run, shell
   checks and Node files alike, so the wall time says nothing about the
   slices and the closing comparison is run again.
+- **Closing comparison** (2026-12-09, `df6fdbbf7`). The whole suite on the
+  final tree passed 685 of 685 files in 704.8 s (user 1,089.4 s, sys
+  1,020.7 s, load 6 rising to 14), against 591.7 s after slice 3 and 690.7 s
+  at the start: in that run the shell checks, which slices 4 to 6 leave
+  alone, took 1.29 times their slice 3 time, so whole-suite wall times on
+  this machine do not compare across sessions. Three alternated runs of a
+  one-in-six sample (114 files, four jobs) swung more than the effect: 488.5,
+  668.7, 487.8 s before against 605.0, 459.3, 526.8 s after. Run file by
+  file instead, each file back to back on a copy of `a12606e30` and a copy
+  of the final tree, one job, order alternating, load 8–11: 328.7 s against
+  288.7 s, 12.2% less; shell checks 165.8 to 135.0 s (18.6% less), Node
+  files 162.9 to 153.7 s (5.6% less); of the 81 files of half a second or
+  more, 49 were faster and the median ratio was 0.95. CI, where Apple's
+  launcher never ran: `distribution-node` 786.3 s at the start, 785.0 s
+  after slice 5 with slices 4 and 5 worth about 16 s between them.
 
 ## Story obligations
 
@@ -649,4 +664,4 @@ Disposition: no user cost "Developers running the Distribution tests wait less f
 ### G13. The dashboard groups did not run on the changed test support
 Reported: slice 6 — "The dashboard backend and frontend groups and the rest of e2e were not run."
 Story clause: "Code and tests that protect nothing go with them."
-Disposition: return
+Disposition: proved by slice 6: `dashboard/test-support/catalogProjectRecords.ts` and the other changed files ran under every job of CI run 48235744149 on `df6fdbbf7`, where dashboard-backend, dashboard-frontend and the six e2e shards passed

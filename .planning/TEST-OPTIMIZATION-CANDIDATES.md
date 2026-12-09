@@ -49,6 +49,10 @@
   test-only redundancy above 30 job-s (about 15–18 CI job-s of small
   candidates left: the story-closure observer's second fresh fixture, the
   review and refinement `pushes` variants, admission-wrapper overhead).
+  Plan 995 (2026-12-09) made the fixture's Git calls cheaper in local runs
+  by starting the developer-tool Git without Apple's launcher
+  (`native-guidance-check-paused-supplier.sh` 18.2, 14.8, 14.3 s to 14.9,
+  12.4, 12.4 s); CI's Linux has no launcher, so the CI cost is unchanged.
 - **Decision or evidence needed:** whether to build a lighter paused-supplier
   starting state, which changes the case basis so saved native baselines must
   be recaptured, or to change the share's run budget or shard split; CI share-2
@@ -84,7 +88,13 @@
   remaining cost is in histories without a prepared prefix and in revisions
   added beyond it. Building those commits with Git plumbing
   (`hash-object`, `mktree`, `commit-tree`, `update-ref`) and writing each ref
-  into the bare origin in one step remains untried.
+  into the bare origin in one step remains untried. Plan 995 (2026-12-09)
+  gave runs through `scripts/test.sh` one template store
+  (`repository-template-store.mjs`), so a described history is built once
+  per run instead of once per test process: build commits fell from 444 to
+  206 over 88 Distribution files and their file time by 1.5–4%, about 7 s
+  of the `distribution-node` group on CI. Vitest and Playwright runs name no
+  store and still build per process; the per-revision cost is unchanged.
 - **Decision or evidence needed:** a measured plumbing rewrite of
   `buildRepository` proven against every history consumer, or a developer
   decision to accept the cost with `prepareRepository` prewarming per spec.
@@ -190,7 +200,12 @@
 - **Alternatives tried:** plan 994 slice 2 moved four inherited-completion
   variants to observer and completion-gate cases. "A stale parent success
   replaced by a running attempt" stayed: no other case fails when the listed
-  run overrides the current attempt.
+  run overrides the current attempt. Plan 995 slice 5 (2026-12-09) removed
+  the "without integrated-state completion" twin in
+  `trunk-closure-inherited-completion.test.mjs` (7.1 s locally): `finish`
+  never reads the policy, and "an earlier planning-only commit pushed with
+  the closure completes on the green pushed basis behind both" fails when
+  inherited evidence is honored only under a declared policy.
 - **Decision or evidence needed:** a testability redesign of `finish` (an
   in-process typed handler with real Git but no installed CLI or observer
   process), and a module-level case for current-attempt precedence.
@@ -209,3 +224,87 @@
   save about 4 s.
 - **Decision or evidence needed:** a seam that proves file selection without
   the tool run, with a before/after of the family.
+
+### installed-cli-child-processes
+
+- **Affected test or fixture:** every journey under
+  `Distribution/tests/skills/dough-execute-plan/`,
+  `Distribution/tests/skills/dough-story-wrap-up/` and
+  `Distribution/tests/skills/dough-land/` that runs an installed command
+  (`execution-increment-delivery.mjs`, `ci-mailbox.mjs`, `finish`) as a real
+  `node` process, through `createManagedFixture` and its sibling fixtures.
+- **Observed cost and conditions:** the `distribution-node` group summed
+  785.0 s over 592 files on CI run 48231077554 (`f5753b37f`, 2026-12-09, four
+  jobs), 363 s of it in `dough-execute-plan` (run 48200231077). Locally a
+  test process has a child alive for 87% of its wall time; 88 Git-heavy files
+  started 15,553 Git processes (about 177 a file) after plan 995, spread over
+  the publication flow (`maintain-default-checkout.mjs` about 2,100,
+  `publication-git-process.mjs` 1,922, `gitCommonDir` 818).
+- **Unique protection:** the installed commands' argument handling, exit
+  codes and receipts, and the publication and CI-observer journeys through
+  real Git and a real observer process.
+- **Alternatives tried:** plan 995 (2026-12-09): starting the developer-tool
+  Git without Apple's launcher (kept; whole suite 690.7 s to 591.7 s locally,
+  no CI effect); one template store per run for described repositories (kept;
+  build commits 444 to 206 over 88 files, 1.5–4% of their file time, about
+  7 s on CI); one checkout-identity read per mailbox listing and hook call
+  (undone: 670 fewer of 3,163 identity reads, under its line of 1,000; the
+  rest need a spawn-free read of `.git` and `commondir`); `NODE_COMPILE_CACHE`
+  (175 ms cached against 171 ms per CLI start); `node --test
+  --test-isolation=none` (no per-file gain).
+- **Decision or evidence needed:** a developer decision on typed in-process
+  entry points for the installed commands, which moves where the process
+  boundary is proved, with one family converted and its CI file sum compared.
+
+### managed-delivery-journey-redundancy
+
+- **Affected test or fixture:**
+  `Distribution/tests/skills/dough-execute-plan/execution-increment-managed-delivery-resume-lifecycle.test.mjs`
+  ("unread failures survive resume and a later failure is delivered";
+  "undiscovered revision through completion reports truthful unproved
+  coverage"),
+  `execution-increment-managed-delivery-resume-owner.test.mjs` (the
+  unidentified half of "a claude resume without its coordinator's identity,
+  or with another coordinator's"),
+  `execution-increment-managed-delivery-reconciliation.test.mjs::validated reconciled candidate pushes and attaches the exact accepted SHA`
+  and
+  `execution-increment-managed-delivery-reconciliation-stops.test.mjs::sibling backlog change preserves backlog semantics through the rebase adapter`.
+- **Observed cost and conditions:** 14.7 s of local case time together
+  (per-case profile, 2026-12-09, four jobs, load 5–11), about 2.6 s a case;
+  the family is 41 cases after plan 995 removed twelve.
+- **Unique protection:** not established. A read of the tests and production
+  branches names a cheaper survivor for each; the two reconciliation cases
+  kept their place because no survivor failed.
+- **Alternatives tried:** plan 995 slice 5 (2026-12-09): with the rebase
+  adapter bypassed in `owned-suffix-reconciliation.mjs`, the sibling-backlog
+  case and its named survivor in `publication-racing-suffix.test.mjs` both
+  stayed green and only `execution-increment-publication-done-records` failed;
+  with `--validated-candidate` ignored, every case stayed green, the
+  validated-candidate case included. The three resume cases were not reached.
+- **Decision or evidence needed:** for the two reconciliation cases, a fault
+  that makes the case itself fail, which shows what it protects; for the
+  three resume cases, the survivor-under-fault check plan 995 applied to
+  their siblings.
+
+### evaluation-shell-shared-setup
+
+- **Affected test or fixture:**
+  `Distribution/evaluation/tests/delivery-evidence/delivery-evidence-return-transport.sh`
+  (payload install per family-entry run, in
+  `delivery_evidence_install_payload`) and the counterexample set shared by
+  `Distribution/evaluation/tests/git-publication/support/git-publication-native-substitute-one-shot-counterexamples.sh`.
+- **Observed cost and conditions:** the transport check took 28.5 s locally
+  after plan 995 (2026-12-09, load 6), 7.5–9 s of it in the payload install
+  each of its 20 family-entry runs performs; the shared counterexample set
+  costs about 13 s of 148 s across the one-shot checks.
+- **Unique protection:** each scenario's verdict from a fresh installed
+  payload, and each one-shot journey's rejection of the shared
+  counterexamples.
+- **Alternatives tried:** none executed. Sharing one install across the 20
+  separate processes needs a cross-process cache in the evaluation tool; seven
+  of the one-shot journeys carry counterexample sets of their own, so the
+  shared set is under 15% of their time.
+- **Decision or evidence needed:** whether a payload cache keyed by the
+  payload's identity is acceptable in the evaluation tool, with the transport
+  check timed before and after; merging the two `node` observers of a
+  counterexample replay is untried.
