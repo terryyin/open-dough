@@ -28,6 +28,8 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Use the test optimization scale to optim…](seeds/SEED-477-ad-hoc-work.md#ad-hoc-work) — SEED-477#ad-hoc-work
+
 ## Backlog list
 
 - [Keep the Node group inside its run deadline](seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline) — SEED-464#keep-the-node-group-inside-its-run-deadline
