@@ -1,0 +1,202 @@
+# Remove the redundant story review journeys
+
+**Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
+
+**Source:** [Remove the redundant story review journeys](../../seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys)
+
+## Goal and scope
+
+Developers waiting on the E2E Test group's review shard get the same
+protection of Review changes about 50–60 s of CI case time sooner, from
+fewer real journeys, each rule keeping one owner.
+
+Preserved promises: every removed, merged or narrowed journey keeps a named
+survivor that fails under a deliberate fault in its rule; each review
+feature keeps at least one real E2E journey for its wiring (one-shot run
+choice, refresh, Story Branch landing, completed review, recently-done
+one-shot review, review folders); the default test timeout, the shard
+layout and product behavior stay.
+
+Excluded: product code; the other six families in SEED-478, each its own
+queued story; fixture-template sharing in review support
+(`ordinaryJourneyCompletedHistory`, `nestedRepository`), which names no
+saving.
+
+Failures and flakes in any slice follow the shared
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Architecture
+
+- [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
+  slices only remove from test support; a merged journey reuses the page
+  objects and data builders its sources already use, and support left
+  without callers is deleted. `storedReviewChoices` is an existing MakeMe
+  composition, not a new wrapper.
+- [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e):
+  survivors in `dashboard/backend-tests` and `dashboard/frontend-tests`
+  keep the rules; no new E2E case is added.
+
+## Evidence
+
+- **Selection.** CI run 48241987106 attempt 1, per-case seconds from its
+  `e2e-failure-output-<n>` reports, read during plan 996 discovery at
+  `c05622808`. Between `c05622808` and this plan's base `79e424286`, no
+  file under `e2e/review/`, `BT/review/`, the named `FT` survivors,
+  `dashboard/src/storyReviewLandedRun.ts` or
+  `dashboard/server/storyReview.ts` changed;
+  `dashboard/test-support/support/oneShotReviewChoices.ts` lost seven lines
+  only. Survivor line numbers below hold at the base.
+- **Arrangement cost.** `storedReviewChoices`
+  (`dashboard/test-support/support/storedReviewChoices.ts`) writes one
+  legacy record and up to three captured records beside the server with no
+  native launch; `capturedReviewChoices` and `reviewChoices`
+  (`oneShotReviewChoices.ts`) launch real Codex sessions in turn.
+
+## Measure and saving worth keeping
+
+- **Cases and survivors** decide each slice: each removed, merged or
+  trimmed journey, its survivor, the fault, and the survivor's failure.
+- **Case count and CI seconds.** The slice records cases before and after
+  in its proof files, and wrap-up reads the published revision's `e2e`
+  review shard per-case seconds against run 48241987106.
+- **Smallest saving worth keeping:** at least one journey removed, merged
+  or trimmed with a survivor that failed under its fault. A journey whose
+  survivor stays green keeps its place and the slice records it.
+
+## Decisive premises
+
+| Premise | Consuming operation and observation | Result |
+| --- | --- | --- |
+| The line numbers and survivors the seed names still describe the base. | `git diff --stat c05622808 79e424286` over the review specs, review survivors and the two named product files; read 2026-12-09. | Settled: unchanged, except seven deleted lines in `oneShotReviewChoices.ts`. |
+| `storedReviewChoices` can arrange a legacy run beside captured runs without native launches, and the real page lists them together. | `story-review-one-shot-choice-refresh.spec.ts` case 1 arranges with `storedReviewChoices` and asserts `expectRunKeys([third, first, legacy])` (62) in the review page; green in CI run 48288113013 at `9976aad27`, with no `e2e/` or `dashboard/` change between it and the base. | Settled by that retained run. |
+| Each journey a slice removes or narrows repeats a rule its named survivor proves. | The slice's fault run, per journey. | Bounded per journey: a survivor that passes under its fault keeps the journey. |
+
+## Method for every slice
+
+1. Count the cases in the slice's proof files before any edit.
+2. For each journey the slice removes, merges or narrows, apply the named
+   scratch fault, run the survivor, and proceed only when it fails. Revert
+   the fault and confirm `git status` shows only intended edits.
+3. Make the smallest change. Apply
+   [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md),
+   [`dough-page-objects`](../../../.agents/skills/dough-page-objects/SKILL.md)
+   and the review page object entry
+   [`reviewChangesPage.ts`](../../../dashboard/test-support/reviewChangesPage.ts)
+   before changing a test. Delete fixtures, helpers, imports and exports
+   left without callers.
+4. Run the slice's proof three consecutive times when it changed how a
+   journey waits or arranges; once otherwise. Return the case counts and
+   the removal table (journey, survivor, fault, result).
+
+Proof commands run from the workspace root with
+`env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES` before
+each `npm run`. `BT` is `dashboard/backend-tests`, `FT` is
+`dashboard/frontend-tests`.
+
+## Ordered slices
+
+### 1. One-shot run choices keep one real journey per rule
+
+Type: Structure
+Status: planned
+
+Expected saving: two cases removed and two journeys rebuilt without native
+launches, about 35 s on CI.
+
+| Change | CI s | Survivor | Fault and failing command |
+| --- | --- | --- | --- |
+| Remove `story-review-one-shot-choice-refresh.spec.ts` cases 1 and 2; case 3 (132–147) stays as Refresh wiring; delete `recoveredChoice` if left unused | 14.9 | `BT/review/story-review-stored-runs.spec.ts` (99–103, 111–118, 180–185); `FT/intent/intent-story-compare-done.spec.ts:119` (141–148) | `preferredReviewRun` in `dashboard/src/storyReviewLandedRun.ts` prefers the oldest captured run; `npm run --silent test:dashboard:backend -- backend-tests/review/story-review-stored-runs.spec.ts` fails at 118 or 184 |
+| Rebuild `story-review-one-shot-choice.spec.ts` on `storedReviewChoices(dashboard, origin, ["first", "second"])`, keeping its keyboard choice of each captured run and of the legacy run beside them; drop `test.setTimeout(60_000)` and the launch-only `request.reporting` assertion | ~10 | the rebuilt journey itself; `review/story-review-one-shot-unavailable.spec.ts` (37–55); BT stored-runs (99–103) | `reviewLandedRunsOf` in `storyReviewLandedRun.ts` drops runs without a landing; `npm run --silent test:dashboard:backend -- backend-tests/review/story-review-stored-runs.spec.ts` and `npm run --silent test:e2e -- review/story-review-one-shot-unavailable.spec.ts` fail |
+| `story-review-one-shot-choice-races.spec.ts`: arrange with `storedReviewChoices(dashboard, origin, ["first", "second", "third"])` instead of `capturedReviewChoices` (32–37); held review and file responses stay | ~5 | the races journey itself | none; the rule is unchanged, only its arrangement |
+
+Rebuilding rather than removing the one-shot choice journey keeps a legacy
+run chosen beside captured runs in the real page, which no other journey
+does.
+
+Surviving proof: the table's survivors, each failed under its fault.
+
+Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-one-shot && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-stored-runs.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-done.spec.ts`
+
+### 2. A Story Branch landing review shares one landed arrangement
+
+Type: Structure
+Status: planned
+
+Expected saving: one case and one `landedStoryBranch` arrangement, about
+10 s on CI.
+
+Smallest change: `story-review-story-branch-landed.spec.ts` becomes the
+first phase of `story-review-recorded-landing.spec.ts`, before its
+workspace retires (61–62): the Published completion default, the run list
+offering execution before refinement, each choice's range on
+`origin/main`, and the picker choosing the latest run. Assertions the
+recorded-landing phase already makes are not repeated. The merged case
+keeps `test.setTimeout(90_000)`.
+
+| Change | CI s | Survivor | Fault and failing command |
+| --- | --- | --- | --- |
+| Merge `story-review-story-branch-landed.spec.ts` into `story-review-recorded-landing.spec.ts` | 13.8 | `BT/review/story-review-historical-choice.spec.ts:50`; merged recorded-landing journey (78) | the historical default in `dashboard/server/storyReview.ts`; `npm run --silent test:dashboard:backend -- backend-tests/review/story-review-historical-choice.spec.ts` fails |
+
+Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-recorded-landing.spec.ts review/story-review-story-branch-landed.spec.ts && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-historical-choice.spec.ts`
+
+### 3. Completed story review keeps its published-completion journey
+
+Type: Structure
+Status: planned
+
+Expected saving: one case and one trimmed tail, about 11.5 s on CI.
+
+| Change | CI s | Survivor | Fault and failing command |
+| --- | --- | --- | --- |
+| Remove `e2e/review/story-review-completed-merge-edits.spec.ts` | 8.5 | `BT/review/story-review-completed-merge-edits.spec.ts` (131–179); page label `review/story-review-trunk-own-flagged.spec.ts` (24–35) | stop marking the conflict file mixed (`includesTrunkFrom`); `npm run --silent test:dashboard:backend -- backend-tests/review/story-review-completed-merge-edits.spec.ts` fails at 152 |
+| Trim `story-review-completed.spec.ts` missing-capture tail (115–149) | ~3 | `BT/review/story-review-historical-choice.spec.ts` (65–73) | Whole story follows a retained landing whose capture repository is missing, in `dashboard/server/storyReview.ts`; the BT spec fails |
+
+Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-completed review/story-review-trunk-own-flagged.spec.ts && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-completed-merge-edits.spec.ts backend-tests/review/story-review-historical-choice.spec.ts`
+
+### 4. Recently done review inspects the delivered story once
+
+Type: Structure
+Status: planned
+
+Expected saving: repeated inspections and closing steps, about 10 s on CI.
+
+| Change | CI s | Survivor | Fault and failing command |
+| --- | --- | --- | --- |
+| `recently-done-one-shot-review.spec.ts` "an unfinished attention session…": of its three `inspectDelivered` (45–122) calls (213, 221, 230), keep one full pass; the other two assert only that review opens on the landed run's base and revision | ~5 | the kept full pass | the case itself; no fault |
+| `sessions/recently-done-published-sessions.spec.ts` case 1: trim 184–188 | ~2 | named in the slice's return after reading what 184–188 asserts | the slice names it, or the step stays |
+| `review/story-review-offline.spec.ts`: trim 89–92 | ~1.5 | as above | as above |
+| `sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts`: trim 117–136 | ~1.5 | as above | as above |
+
+The three small trims were named by discovery without a survivor; each
+goes only when execution names a survivor that fails under a fault.
+
+Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/recently-done-one-shot-review.spec.ts sessions/recently-done-published-sessions.spec.ts review/story-review-offline.spec.ts sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts`
+
+### 5. Review folders show, collapse and expand in one journey
+
+Type: Structure
+Status: planned
+
+Expected saving: one case and its repository arrangement, about 4 s on CI.
+
+Smallest change: `story-review-tree.spec.ts` and
+`story-review-tree-collapse.spec.ts` become one folders journey keeping
+each step of both, in one review of one arranged repository.
+
+Surviving proof: every step of both journeys, now in one.
+
+Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-tree`
+
+## Current decisions
+
+- Slice 1 rebuilds `story-review-one-shot-choice.spec.ts` on stored
+  records instead of removing it, keeping the only real-page choice of a
+  legacy run beside captured runs.
+
+## Planning review
+
+Slice-plan refinement was not needed: five independent slices, each over
+its own review specs, with no shared support change. Remaining concern:
+slice 4's three small trims have no named survivor yet; each is bounded by
+its own fault run and stays when none fails, so sizing does not depend on
+it.

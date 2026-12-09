@@ -4,33 +4,22 @@ status: active
 planted: 2026-12-09
 planted_during: SEED-477 wrap-up; discovery named more removable E2E cost than its eight slices reached
 trigger_when: selected from the product backlog
-scope: one story
+scope: seven stories, one per family of E2E candidates
 ---
 
 # SEED-478 — Remove the remaining redundant end-to-end journeys
-
-<a id="remove-the-remaining-redundant-e2e-journeys"></a>
-
-### Remove the remaining redundant end-to-end journeys
-
-**Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-#### Goal
 
 Developers waiting on the E2E Test group lose about 250 s more of CI case
 time that protects nothing extra. Plan 996 (SEED-477, 2026-12-09) removed
 17 of 803 cases and one process per dashboard start; its six read-only
 discovery passes named further journeys contained in a sibling or proved
 at a lower layer, and waits that sit on Playwright's one-second retry
-steps, which its eight slices did not reach.
+steps, which its eight slices did not reach. Each family below is one
+small story.
 
-#### Scope
+Shared across the stories:
 
-- The candidates below, each with the survivor and scratch fault discovery
-  named. Estimates are CI seconds from run 48241987106 and are unmeasured;
+- Estimates are CI seconds from run 48241987106 and are unmeasured;
   survivor lines and fault places come from reading at `c05622808` and
   were never run.
 - Plan 996's method holds: the fault runs against the survivor before a
@@ -38,35 +27,62 @@ steps, which its eight slices did not reach.
   (cases, polls ending on a retry boundary) decide each change, because
   hosted run-to-run spread (shared cases ran 8–9% slower between two green
   runs that day) exceeds any one change.
-- Split by family when taken: waits, start recovery, review, agent launch
-  in `sessions/`, the launch dialog's Codex variants, and the Cursor merges
-  are each a small story's worth.
-- Out of scope: the page's request waits and the first navigation's cold
-  bundle load, which are live entries of
+- Out of scope for every story: the page's request waits and the first
+  navigation's cold bundle load, which are live entries of
   `.planning/TEST-OPTIMIZATION-CANDIDATES.md`; Running Cursor sidebar
   sizing, which needs new Dashboard Frontend cases on that divider before
   any E2E case can go (about 55 s).
+- `BT` is `dashboard/backend-tests`, `FT` is `dashboard/frontend-tests`.
+
+<a id="remove-the-remaining-redundant-e2e-journeys"></a>
+
+### Remove the redundant story review journeys
+
+**Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/997-remove-redundant-story-review-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"80b2ba015cc6c410f199c506c5e353c7213cbec4807e97a4e34d285f566ec9be","plan":"6e3a2343e0b98c4668da22e33524275e9da9126e49c5bd6b27549007c4e33822"}}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's review shard get the same
+protection of Review changes about 50–60 s of CI case time sooner, from
+fewer real journeys, each rule keeping one owner.
+
+#### Scope
+
+- Remove, merge or trim the review journeys listed under Candidates when
+  the named survivor fails under the named scratch fault.
+- Every review feature keeps at least one real E2E journey for its wiring:
+  one-shot run choice, refresh, Story Branch landing, completed review,
+  recently-done one-shot review, and review folders.
+- A merged journey keeps every assertion of both sources that no survivor
+  owns, and stays inside the default timeout or the source's own
+  `test.setTimeout`.
+- Scope limits: product code, the review page objects' public steps except
+  where a removed journey leaves one without callers, and review support
+  used only to build fixtures without a measured saving
+  (`ordinaryJourneyCompletedHistory`'s fresh `new Date()`, the
+  `nestedRepository` argument).
+
+#### Key examples
+
+- `story-review-one-shot-choice.spec.ts` is removed when
+  `storyReviewLandedRun.ts` `reviewLandedRunsOf` dropping runs without a
+  landing fails `review/story-review-one-shot-unavailable.spec.ts` and
+  `BT/review/story-review-stored-runs.spec.ts`; if either stays green, the
+  journey stays and the result is recorded.
+- `story-review-story-branch-landed.spec.ts` becomes the first phase of
+  `story-review-recorded-landing.spec.ts`, before its workspace retires,
+  so one `landedStoryBranch` arrangement serves both.
+- `story-review-one-shot-choice-races.spec.ts` keeps its held review and
+  file responses but arranges its three runs with `storedReviewChoices`
+  instead of three real native launches.
+- `recently-done-one-shot-review.spec.ts`'s unfinished-attention case runs
+  the full `inspectDelivered` once; the other two passes assert only that
+  the review opens on the landed run's base and revision.
 
 #### Candidates
-
-**Waits (about 35 s).** `expect.poll` and web assertions retry at 100, 250,
-500 ms and then every second. On CI 67 polls ended on the 1.85, 2.85 or
-3.85 s boundary (run 48288113013; about 51 s of overshoot), and 3 of 437
-poll sites set `intervals`.
-
-- expect.poll retries at 100,250,500 then every 1000ms; CI durations cluster at 1.85/2.85/3.85s. Only 3 of ~434 .poll( sites pass intervals. Sites: dashboard/test-support/support/cursorSessionRecovery.ts:46,54,133,135,174,176,177; heldCursorExecutions.ts; keptCursorTurn.ts:68,76; startSessionPage.ts:49-64 (web assertion toHaveCount(0), 1.84-2.95s in 21 cases; fix by awaiting the start's settlement first as startAndSettle does).
-- five feedback-maintenance cases start an unused `dashboard` fixture server (page->baseURL->dashboard, dashboardTest.ts:203) beside their own serverOn(origin, github, "preview"): give the spec a test whose dashboard fixture is the serverOn server (as dashboard/test-support/keptStartJourney.ts:51-72). ~8s.
-- polls: push.isHeld() polls at responsive-session-reconciliation.spec.ts:66, -reconciliation-kept:127, -recovery-restart:61,149, -start:82, -start-codex:56 -> `await push.whenHeld()` (startOrigin.ts:209). launchedInput (support/feedbackMaintenanceServer.ts:110-112) intervals [100]. afterFurtherListings (support/sessionAlerts.ts:73-78; 26 call sites). attempt polls -reconciliation-kept:132, -recovery:137 -> settledOutcome (acceptedAttempts.ts:71).
-- responsive-session-recovery-verification.spec.ts waits launchTimeoutMs 3000 with launched-hang: use launchWaitEnd: true + dashboard.heldClaudePid() poll intervals [100] + dashboard.endLaunchWait() as dashboard/test-support/claudeVerification.ts:47-59 (3.5s per remaining case).
-- responsive-session-recovery.spec.ts warning case (14.1): startTimeoutMs 3000 -> 500 (as agent-launch-start-session-recovery.spec.ts:55); trim reload repeat l.90-97 (survivor agent-launch-second-server.spec.ts).
-
-**Start recovery (about 30 s).** Paths under `e2e/launches/`; `BT` is `dashboard/backend-tests`.
-
-- responsive-session-recovery-verification.spec.ts "Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout" (12.3): merge into agent-launch-claude-verification.spec.ts case 1 (l.105-123): add decoy dashboard.claudeListsSession({ name, cwd: <execution checkout>, startedAt: Date.now() }) before Recheck (as its case 2 l.137-146) + assert kept start gone. Fault: claudeLaunchedSessions (dashboard/server/claudeHost.ts:35) match `project` too.
-- feedback-maintenance-due-row.spec.ts case 1 (25.4): trim l.90-122 manual Start session segment and l.81-88 repeated page read (~7s, medium-low). Survivors BT due-admission l.194-201, 217-243.
-- low: feedback-maintenance-launch restart segment l.89-101; reconciliation case 1 closing reload l.166-178.
-
-**Review (about 58–70 s).**
 
 - review/story-review-one-shot-choice-refresh.spec.ts cases 1,2 (6.9+8.0): remove, keep case 3 (l.132-147) as wiring. Survivors: BT/review/story-review-stored-runs.spec.ts (l.99-103,111-118,180-185); FT/intent/intent-story-compare-done.spec.ts (test at l.119, asserts ~141-148). Fault: dashboard/src/storyReviewLandedRun.ts preferredReviewRun prefer oldest captured -> stored-runs l.184/118 fail. If removing case 1, move `expectRunKeys([third, first, legacy])` (l.62) concern: see cand 2. Unused after: recoveredChoice.
 - review/story-review-one-shot-choice.spec.ts (14.9, setTimeout 60s): remove (or rebuild on storedReviewChoices, ~5s). Survivors: FT compare-done l.48,83,106; BT stored-runs l.99-103; review/story-review-one-shot-unavailable.spec.ts l.37-55 (legacy gap); review/story-review-one-shot.spec.ts l.35-74. Fault: storyReviewLandedRun.ts reviewLandedRunsOf drop runs without landing -> one-shot-unavailable legacy case + stored-runs l.99 fail. Doubt: no survivor chooses a legacy run beside captured ones in the real page.
@@ -77,9 +93,74 @@ poll sites set `intervals`.
 - review/story-review-tree.spec.ts + story-review-tree-collapse.spec.ts: merge into one folders journey (~4s).
 - review/story-review-completed.spec.ts (10.8): trim missing-capture tail l.115-149; survivor BT/review/story-review-historical-choice.spec.ts l.65-73. ~3s high.
 - small: sessions/recently-done-published-sessions.spec.ts case 1 trim l.184-188 (~2s); story-review-offline l.89-92 (~1.5s); recently-done-sessions-review-cue-ad-hoc l.117-136 (~1.5s).
-- ordinaryJourneyCompletedHistory() stamps new Date() in description (freshYuiCompletion) -> never shares a template; nestedRepository arg variance; expandContextAddNoteHistory could use line-follow-up history.
 
-**Agent launch in `sessions/` (about 26–42 s).**
+<a id="settle-e2e-waits-before-the-retry-back-off"></a>
+
+### Settle E2E waits before the retry back-off
+
+**Identity:** SEED-478#settle-e2e-waits-before-the-retry-back-off
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group stop paying about 35 s of CI case
+time for polls and web assertions that overshoot onto Playwright's
+one-second retry steps, or that wait out a fixed timeout.
+
+#### Candidates
+
+`expect.poll` and web assertions retry at 100, 250, 500 ms and then every
+second. On CI 67 polls ended on the 1.85, 2.85 or 3.85 s boundary (run
+48288113013; about 51 s of overshoot), and 3 of 437 poll sites set
+`intervals`.
+
+- expect.poll retries at 100,250,500 then every 1000ms; CI durations cluster at 1.85/2.85/3.85s. Only 3 of ~434 .poll( sites pass intervals. Sites: dashboard/test-support/support/cursorSessionRecovery.ts:46,54,133,135,174,176,177; heldCursorExecutions.ts; keptCursorTurn.ts:68,76; startSessionPage.ts:49-64 (web assertion toHaveCount(0), 1.84-2.95s in 21 cases; fix by awaiting the start's settlement first as startAndSettle does).
+- five feedback-maintenance cases start an unused `dashboard` fixture server (page->baseURL->dashboard, dashboardTest.ts:203) beside their own serverOn(origin, github, "preview"): give the spec a test whose dashboard fixture is the serverOn server (as dashboard/test-support/keptStartJourney.ts:51-72). ~8s.
+- polls: push.isHeld() polls at responsive-session-reconciliation.spec.ts:66, -reconciliation-kept:127, -recovery-restart:61,149, -start:82, -start-codex:56 -> `await push.whenHeld()` (startOrigin.ts:209). launchedInput (support/feedbackMaintenanceServer.ts:110-112) intervals [100]. afterFurtherListings (support/sessionAlerts.ts:73-78; 26 call sites). attempt polls -reconciliation-kept:132, -recovery:137 -> settledOutcome (acceptedAttempts.ts:71).
+- responsive-session-recovery-verification.spec.ts waits launchTimeoutMs 3000 with launched-hang: use launchWaitEnd: true + dashboard.heldClaudePid() poll intervals [100] + dashboard.endLaunchWait() as dashboard/test-support/claudeVerification.ts:47-59 (3.5s per remaining case).
+- responsive-session-recovery.spec.ts warning case (14.1): startTimeoutMs 3000 -> 500 (as agent-launch-start-session-recovery.spec.ts:55); trim reload repeat l.90-97 (survivor agent-launch-second-server.spec.ts).
+
+<a id="remove-redundant-start-recovery-journeys"></a>
+
+### Remove redundant start recovery journeys
+
+**Identity:** SEED-478#remove-redundant-start-recovery-journeys
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's launches shards stop paying
+about 30 s of CI case time for start-recovery steps a sibling or a
+Dashboard Backend case already proves.
+
+#### Candidates
+
+Paths under `e2e/launches/`.
+
+- responsive-session-recovery-verification.spec.ts "Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout" (12.3): merge into agent-launch-claude-verification.spec.ts case 1 (l.105-123): add decoy dashboard.claudeListsSession({ name, cwd: <execution checkout>, startedAt: Date.now() }) before Recheck (as its case 2 l.137-146) + assert kept start gone. Fault: claudeLaunchedSessions (dashboard/server/claudeHost.ts:35) match `project` too.
+- feedback-maintenance-due-row.spec.ts case 1 (25.4): trim l.90-122 manual Start session segment and l.81-88 repeated page read (~7s, medium-low). Survivors BT due-admission l.194-201, 217-243.
+- low: feedback-maintenance-launch restart segment l.89-101; reconciliation case 1 closing reload l.166-178.
+
+<a id="remove-redundant-session-launch-journeys"></a>
+
+### Remove redundant agent launch journeys in Sessions
+
+**Identity:** SEED-478#remove-redundant-session-launch-journeys
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's sessions shards stop paying
+about 26–42 s of CI case time for agent-launch journeys in `e2e/sessions/`
+that a sibling or a lower layer already proves.
+
+#### Candidates
 
 - sessions/agent-launch-done-question.spec.ts case 2 "a completed report marks done at once only while…" (10.3s): remove; move only step (f) (unfinished+read asks "reported unfinished work", Keep open leaves report read, lines ~216-218) into case 1 REPLACING step (g) (do not add on top; case 1 has setTimeout 60s). Survivors: sessions/agent-launch-done-question-follows.spec.ts card case (l.97 still-working question, 103-107 gone at Ready, 132-137 one-click mark); BT/sessions/done-question-rule.spec.ts rows l.24-84 (add "Session unavailable, no report" row if (g) goes). Fault: dashboard/src/sessionShown.ts unfinishedIntention: delete `if (completion?.outcome === "completed") return undefined;` -> follows l.105 + rule spec row 1 fail. ~8s.
 - sessions/agent-launch-recent-delete-unavailable.spec.ts (7.2s): remove. Survivors: FT/sessions/agent-launch-story-card-delete.spec.ts l.93-112; FT/sessions/agent-launch-story-card-delete-problems.spec.ts l.62-73; BT/sessions/agent-launch-delete.spec.ts l.111-163; real wiring sessions/agent-launch-recent-delete.spec.ts l.181-208. Fault: dashboard/server/launchRecordDeletion.ts remove `return { kind: "state-known", record: joined }` branch (l.32) -> BT test.each fails; dashboard/src/sessionRecordActions.tsx stop offering Delete record for unavailable -> FT l.105-108.
@@ -89,7 +170,25 @@ poll sites set `intervals`.
 - sessions/agent-launch-recent-sessions.spec.ts (10.7): trim other-project step l.162-192 and "Reading sessions…" step l.194-204 (~3.5s). Survivors: sessions/agent-launch-attention-taken.spec.ts l.113-124; sessions/agent-launch-story-card-session-states.spec.ts l.164-172; sessions/sessions-sidebar-reading.spec.ts l.58-61,81-83.
 - low: merge attention+attention-taken (~4s); trim recent-delete two of four deletions (~2.5s); codex-observation second 14-state check after reload l.213 (~1.5-2s); agent-completion-execution duplicate reload l.92-93 (~1s, high).
 
-**Launch dialog, remaining variants (about 45 s).** Paths under `e2e/launches/`.
+<a id="remove-redundant-launch-dialog-variants"></a>
+
+### Remove redundant launch dialog variants
+
+**Identity:** SEED-478#remove-redundant-launch-dialog-variants
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's launches shards stop paying
+about 45 s of CI case time for launch-dialog variants, mostly Codex model
+and effort, that Dashboard Backend boundary or Frontend dialog cases
+already prove.
+
+#### Candidates
+
+Paths under `e2e/launches/`.
 
 - agent-launch-execution-checkout-warning.spec.ts: remove refinement tuple (l.41) (5.6s, medium). Survivors: execution variant (94,118,137,149); agent-launch-start-session-existing-changes.spec.ts:87; agent-launch-session-choices.spec.ts:79; BT/sessions/agent-launch-session-options.spec.ts l.131-132. Fault: dashboard/server/launchSessionPolicy.ts emit --auto-land for review landing -> BT fails.
 - agent-launch-ad-hoc-attachments-codex.spec.ts (5.3s): merge into agent-launch-ad-hoc-attachments-continuation.spec.ts (add startsWith(`${text}\n\nAttached images:\n1. `) on turns[0]; l.70,80,94,97). Format: BT/launches/developer-part.spec.ts l.15-30.
@@ -102,9 +201,24 @@ poll sites set `intervals`.
 - agent-launch-story-card.spec.ts: remove phone touch submission (3.7s, medium-low).
 - agent-launch-ad-hoc.spec.ts: remove "starting with an empty field sends no instruction" (3.5s, medium). Survivor BT model-boundary:150; fault dashboard/server/unattachedInput.ts.
 - agent-launch-base-ci-unread.spec.ts merge (3s, low).
-Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Codex execution…" never touches the page (boundary mode) -> backend by placement rule.
+- Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Codex execution…" never touches the page (boundary mode) -> backend by placement rule.
 
-**Cursor merges and trims (about 40 s).**
+<a id="merge-contained-cursor-session-journeys"></a>
+
+### Merge contained Cursor session journeys
+
+**Identity:** SEED-478#merge-contained-cursor-session-journeys
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's sessions shards stop paying
+about 40 s of CI case time for Cursor session journeys contained in a
+sibling or proved by a Dashboard Backend case.
+
+#### Candidates
 
 - sessions/agent-session-cursor.spec.ts: merge "held waiting screen: reads Needs input" (5.4) into the settle case at l.218 (move waitingFor state check l.185-188; same reading asserted l.224-228); remove "held cancelled-follow-up screen: reads Ready for review" (5.0): survivors BT/sessions/cursor-session-classification.spec.ts:39, BT/sessions/cursor-session-alerts.spec.ts:169 (l.182), page wording agent-session-cursor.spec.ts:50 (l.64). Fault: dashboard/server/hosts/cursor/idleScreen.ts cursorSessionLabel treat Cancelled history as not at follow-up prompt -> BT alerts.
 - sessions/cursor-session-scope-continuation.spec.ts:218 "a Default session's recovery carries no scope" (9.2): merge into sessions/cursor-session-recovery.spec.ts:68 by adding expectContinuationWithoutScope(record, cursor, resumed) (resume args asserted l.98-103). Fault: dashboard/server/hosts/cursor/recoveryResume.ts cursorResumeKeepRequest pass scope env/--model without configScope.
@@ -112,7 +226,23 @@ Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Cod
 - sessions/cursor-sessions-sidebar-navigation.spec.ts "in a wide window…" (6.9): merge into cursor-runner-sessions.spec.ts:55 working case (add keyboardWithin(terminal), sidebar visible, header expanded, entries count 1).
 - sessions/agent-session-cursor-done.spec.ts:41 (6.4): merge into case at l.101 (move signal/call-count checks l.66-70 and doneProblem undefined as step before Stop).
 
-**Production watcher chains (about 12 s).**
+<a id="trim-the-production-watcher-chains"></a>
+
+### Trim the production watcher chains
+
+**Identity:** SEED-478#trim-the-production-watcher-chains
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+#### Goal
+
+Developers waiting on the E2E Test group's runtime shard stop paying about
+12 s of CI case and hook time for production-watcher chain steps run in
+sequence where they could overlap, or a retried build another layer
+proves.
+
+#### Candidates
 
 - updates case 1 (22.8): e2e/runtime/productionUpdateJourney.ts:103-163; split startWatcherNativeCodex (dashboard/test-support/support/watcherNativeCodex.ts) so env (:41-56) returns before daemon("start") (:78); move "Start development" (:153-157) and daemon start after watcher start (:159-163). 3-5 s. Doubt: ensureCursorRunner start lock.
 - browser launch after watcher spawn in beforeAll (~3 s per chain hook time; cold workers only): production-watcher.spec.ts:57-60; productionWatcherMachine.ts:85-88,142-148,153-155; production-watcher-failures.spec.ts:55-72,79-83; production-watcher-setup-lifetime.spec.ts:15.
