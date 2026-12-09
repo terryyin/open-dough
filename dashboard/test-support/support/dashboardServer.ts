@@ -73,7 +73,8 @@ export async function startDashboardServer(
     typeof previewBuild === "function" ? await previewBuild() : previewBuild;
   const serverBundle = served.bundle ? await sharedServerBundle() : undefined;
   const ownsMachine = options.machine === undefined;
-  const cursorRunner = options.cursorRunner ?? "real";
+  const cursorRunner =
+    options.cursorRunner ?? (ownsMachine ? "stand-in" : "real");
   if (cursorRunner === "stand-in" && !ownsMachine) {
     throw new Error(
       "A Cursor runner stand-in needs a harness-owned machine; caller-owned restart machines keep the real runner.",

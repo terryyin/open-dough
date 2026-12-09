@@ -48,7 +48,8 @@ import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
 
-test.use({ projectFolders: ["open-dough"] });
+// These journeys read the Cursor runner's held sessions.
+test.use({ projectFolders: ["open-dough"], cursorRunner: "real" });
 
 test("the header shows the recorded agent's portrait left of its two rows, proportionate to both, named by the agent, and none without an agent or a portrait", async ({
   page,

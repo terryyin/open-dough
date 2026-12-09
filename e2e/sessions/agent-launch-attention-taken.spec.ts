@@ -41,12 +41,7 @@ import {
 import { markDoneAnyway } from "../../dashboard/test-support/support/markDone.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 
-// Cursor operations are outside this journey's proof; the harness
-// stand-in skips an unused real runner while keeping the built preview.
-test.use({
-  projectFolders: ["open-dough", "doughnut"],
-  cursorRunner: "stand-in",
-});
+test.use({ projectFolders: ["open-dough", "doughnut"] });
 
 const one = "1 session needs attention";
 

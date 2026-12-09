@@ -36,7 +36,8 @@ import {
   workspaceMissing,
 } from "../../dashboard/src/sessionAccess.ts";
 
-test.use({ projectFolders: ["open-dough"] });
+// These journeys read the Cursor runner's held sessions.
+test.use({ projectFolders: ["open-dough"], cursorRunner: "real" });
 let journey: StoryColumnsJourney;
 test.beforeAll(async () => {
   journey = await publishStoryColumnsJourney();

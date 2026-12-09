@@ -2,6 +2,7 @@ import { spawn, type SpawnOptions } from "node:child_process";
 import { once } from "node:events";
 import {
   chmod,
+  constants,
   copyFile,
   mkdtemp,
   readdir,
@@ -119,10 +120,11 @@ test.for([
 test("keeps the deployment containing a live executable with an overridden argv0", async () => {
   const root = await deployments();
   makeMe.theWorkspace(root).withDirectory(served).please();
-  const executable = path.join(root, served, "sleep");
-  await copyFile("/bin/sleep", executable);
+  // A copy of this runtime: macOS may refuse to run a copied system binary.
+  const executable = path.join(root, served, "runtime");
+  await copyFile(process.execPath, executable, constants.COPYFILE_FICLONE);
   const { child } = childProcess(
-    ["3600"],
+    ["-e", "setInterval(() => {}, 1_000_000)"],
     { argv0: "deployment-user" },
     executable,
   );

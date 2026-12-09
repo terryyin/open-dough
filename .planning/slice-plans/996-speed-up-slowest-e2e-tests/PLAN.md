@@ -185,7 +185,7 @@ result. Survivor line numbers are from `c05622808`. `BT` is
 ### 1. Dashboards that own their machine start beside a stand-in Cursor runner
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: one Node process fewer per dashboard start in every case
 that does not use Cursor; about 140 ms of a 381 ms local start, and on CI an
@@ -404,3 +404,21 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   and `e2e/terminals/agent-terminal-avatar.spec.ts:53`. Those two files
   name the real runner in slice 1. Every other Cursor journey already runs
   on a caller-owned machine and keeps the real runner unasked.
+- **Slice 1 result.** Dashboard Backend reaches Cursor through an owned
+  machine in one more place, `savedCursorTerminal.ts` (the two
+  `backend-tests/terminals/agent-terminal-cursor*.spec.ts` files), which
+  now names the real runner. Measure: of 803 E2E cases, the three files
+  above start a real runner through the fixture and every other
+  fixture-started dashboard starts none (it started one per server before);
+  per start, 242 ms against 381 ms median inside one run. Local proof ran
+  the whole E2E group before the two spec edits (799 of 803, the four named
+  failures), then those files and the two attention specs (6 of 6), and the
+  whole Dashboard Backend group. In the first backend run, at load 20–29,
+  18 other files failed on 5 s case timeouts and passed when rerun at load
+  10; CI decides them.
+- **Copied system binary refused locally.** On 2026-12-09 this machine
+  (macOS 26.6.2) began ending a copy of `/bin/sleep` or `/bin/echo` with
+  SIGKILL at launch, which failed
+  `backend-tests/runtime/production-deployment-cleanup.spec.ts:119`
+  repeatably and independently of this plan. The case now runs a clone of
+  the Node runtime inside the deployment; three consecutive passes.

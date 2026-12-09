@@ -23,6 +23,7 @@ export async function withSavedCursorTerminal(
   try {
     server = await startDashboardServer({
       mode: "boundary",
+      cursorRunner: "real",
       pathPrefix: [cursor.binDir],
       extraEnv: { ...cursor.env },
     });

@@ -110,9 +110,9 @@ export const test = base.extend<{
   // Whether the journey ends launch waits itself (`dashboard.endLaunchWait`);
   // harness meaning on `startDashboardServer`.
   launchWaitEnd: boolean;
-  // `stand-in` when Cursor operations are outside the proof; default `real`.
-  // Same boundary as `startDashboardServer`'s `cursorRunner` option.
-  cursorRunner: DashboardCursorRunner;
+  // `real` when Cursor operations are in the proof; harness default and
+  // meaning live on `startDashboardServer`'s `cursorRunner` option.
+  cursorRunner: DashboardCursorRunner | undefined;
   liveServer: string | undefined;
   // When true (the default), the context pre-holds both stream slots so
   // existing check journeys keep proving check delivery. Stream journeys set
@@ -133,7 +133,7 @@ export const test = base.extend<{
   revisionCheckReuseMs: [undefined, { option: true }],
   observationClock: [false, { option: true }],
   launchWaitEnd: [false, { option: true }],
-  cursorRunner: ["real", { option: true }],
+  cursorRunner: [undefined, { option: true }],
   liveServer: [undefined, { option: true }],
   preholdRevisionStreamSlots: [true, { option: true }],
   // Playwright's fixture API requires the empty destructuring pattern.

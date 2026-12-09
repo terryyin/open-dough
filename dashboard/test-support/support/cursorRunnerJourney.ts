@@ -48,8 +48,8 @@ export function runnersFor(home: string): number {
     .length;
 }
 
-// Harness `cursorRunner: "stand-in"`: accepting address owned by this worker,
-// with no real runnerMain process for the home.
+// Harness stand-in runner, the default on an owned machine: accepting
+// address owned by this worker, with no real runnerMain process for the home.
 export function expectCursorRunnerStandIn(home: string): void {
   assert.equal(runnersFor(home), 0);
   assert.equal(readCursorRunnerAddress(home)?.pid, process.pid);

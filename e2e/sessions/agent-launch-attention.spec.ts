@@ -23,12 +23,7 @@ import {
 import { openWithOpenSessions } from "../../dashboard/test-support/storyCardOpenSessions.ts";
 import { expectCursorRunnerStandIn } from "../../dashboard/test-support/support/cursorRunnerJourney.ts";
 
-// Cursor operations are outside this journey's proof; the harness
-// stand-in skips an unused real runner while keeping the built preview.
-test.use({
-  projectFolders: ["open-dough", "doughnut"],
-  cursorRunner: "stand-in",
-});
+test.use({ projectFolders: ["open-dough", "doughnut"] });
 
 const one = "1 session needs attention";
 
@@ -56,6 +51,7 @@ test.describe("a story's card counts the sessions that need attention", () => {
     } = await openWithOpenSessions(page, dashboard, columnsJourney);
     const expectCounted = attentionCountsOn(board, card);
     await expectCounted({});
+    // A journey outside Cursor starts no real runner beside its built preview.
     expectCursorRunnerStandIn(dashboard.home);
     const facts = await publishedFactsOf(card(readyStory));
     await markNotReloaded(page);
