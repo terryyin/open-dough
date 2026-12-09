@@ -40,7 +40,7 @@ Shared across the stories:
 
 **Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/997-remove-redundant-story-review-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"80b2ba015cc6c410f199c506c5e353c7213cbec4807e97a4e34d285f566ec9be","plan":"6e3a2343e0b98c4668da22e33524275e9da9126e49c5bd6b27549007c4e33822"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/998-remove-redundant-story-review-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"80b2ba015cc6c410f199c506c5e353c7213cbec4807e97a4e34d285f566ec9be","plan":"6e3a2343e0b98c4668da22e33524275e9da9126e49c5bd6b27549007c4e33822"}}
 ```
 
 #### Goal
