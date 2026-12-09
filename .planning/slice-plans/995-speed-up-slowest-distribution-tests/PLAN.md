@@ -94,8 +94,8 @@ slowest 30%.
 | --- | --- | --- | --- |
 | `dough-execute-plan` CI observer and delivery journeys | 697 s / 393 | checkout identity asked per mailbox per listing | 1 |
 | `dough-story-wrap-up`, `dough-land`, `dough-story-refinement` | 397 s / 138 | same identity reads; backlog rebase-state asked twice per check | 1, 2 |
-| every family using `makeMe.aRepository` | 290.8 s of builds | each process rebuilds a history another process built | 3 |
-| evaluation one-shot journeys | 147.7 s / 3 | shared counterexample set run for three journeys; two `node` processes per observation | 4 |
+| every family using `makeMe.aRepository` | 290.8 s of builds | each process rebuilds a history another process built | 4 |
+| every test and CLI that starts `git` by name | 12,311 traced in the Node group; every shell check | Apple's launcher asks `xcrun` on each call | 3 |
 | evaluation delivery-evidence transport and scheduling | 81.3 s / 2 | to attribute: payload install per scenario, whole-tree hashing per replay | 5 |
 | evaluation native-guidance supplier checks | 80.9 s / 3 | starting state rebuilt per check (75 Git calls); recorded candidate `paused-supplier-starting-state` | 6 |
 | lint and format tool runs | 62.4 s / 36 | real ESLint, Prettier and tsc runs to prove file selection; recorded candidate `format-changed-files-file-selection` | 7 |
@@ -104,7 +104,7 @@ slowest 30%.
 Recorded candidates this plan leaves live because each needs a typed
 in-process entry point for an installed CLI: `trunk-closure-finish-journeys`,
 `native-admission-candidate-identity`, `claim-agent-push-race-journeys`, and
-`repository-history-build-per-revision` (slice 3 removes its repeated builds,
+`repository-history-build-per-revision` (slice 4 removes its repeated builds,
 not the per-revision cost).
 
 ## Decisive premises
@@ -113,8 +113,8 @@ not the per-revision cost).
 | --- | --- | --- |
 | One identity read per checkout per process leaves every mailbox, hook, delivery, wrap-up and landing test green. | 2026-12-09, `4539a40ab`: scratch memo of `checkoutIdentity` by root in `ci-mailbox-location.mjs`, then `bash scripts/test.sh` over `Distribution/tests/skills/dough-execute-plan/*.test.mjs`, `dough-story-wrap-up/*.test.mjs` and `dough-land/*.test.mjs` with the caller trace. | See Learnings, "Premise run for slice 1". |
 | `git rev-parse` answers several `--git-path` questions in one process. | 2026-12-09, Git on this machine, scratch repository: `git rev-parse --git-path rebase-merge --git-path rebase-apply`. | Printed `.git/rebase-merge` and `.git/rebase-apply` on two lines. Settled. |
-| The same repository description is built by many processes of one run. | 2026-12-09, temporary timing lines in `repositoryTemplate` over the whole Node group. | 440 builds, 242 distinct keys, 44 keys built 242 times. Settled. Whether a copied template from another process is indistinguishable to its tests is bounded by slice 3's whole-group run. |
-| The shared one-shot counterexample set runs for more than one journey. | Read `git-publication-native-substitute-one-shot.sh:76-91` and the `*_state_counterexamples` definitions: the result, queued and auto-land journeys have no own set and fall through to `run_one_shot_state_counterexamples` (17 rejections). | Presence of the repetition is settled. That each signal is journey-independent is settled per signal by slice 4's fault step; a signal whose fault stays green on the retained journey keeps its repeat. |
+| The same repository description is built by many processes of one run. | 2026-12-09, temporary timing lines in `repositoryTemplate` over the whole Node group. | 440 builds, 242 distinct keys, 44 keys built 242 times. Settled. Whether a copied template from another process is indistinguishable to its tests is bounded by slice 4's whole-group run. |
+| The developer-tool Git started directly is the binary the launcher runs and is faster. | 2026-12-09, this machine: `xcrun -f git` names `/Library/Developer/CommandLineTools/usr/bin/git`; 80 calls of `rev-parse --git-dir` each way; alternated runs of four tests with that directory placed before `/usr/bin` on `PATH` in a scratch copy of `ed3446d2c`. | 13.8 ms against 5.0 ms per call; all four tests passed both ways with the timings in slice 3. Settled for those four; every other consumer is bounded by slice 3's whole-suite run. |
 | Slices 5 to 7 name a removable cause. | Not yet attributed below the check. | Open, bounded by each slice's first step: attribution decides the change or records the stop. No later slice depends on them. |
 
 ## Method for every slice
@@ -172,24 +172,67 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 2. Backlog operation state asked of Git once
 
 Type: Structure
-Status: planned
+Status: done
 
-Expected saving: at least 600 of the 1,472 traced `gitPath` processes
-(`rebase-merge` 638 and `rebase-apply` 631 are asked as a pair), more if one
-CLI run checks the state repeatedly.
+Expected saving: about half of the 1,289 traced rebase-state `gitPath`
+processes (`rebase-merge` 638 and `rebase-apply` 631 are asked as a pair).
 
 Smallest change: in
 `Distribution/src/skills/dough-product-backlog/scripts/product-backlog-git-operation-state.mjs`,
-ask both rebase state paths in one `rev-parse`, and where the caller trace
-shows one CLI run checking operation state several times, read it once for
-that run. Git is still asked; no path is assumed.
+ask both rebase state paths in one `rev-parse`. Git is still asked on every
+check; no path is assumed and nothing is cached.
 
 Surviving proof: the `product-backlog-git-*.test.mjs` rebase, merge and
-operation-state tests keep their assertions unchanged.
+operation-state tests keep their assertions unchanged, plus one new case in
+`product-backlog-git-rebase.test.mjs` for a rebase stopped under the apply
+backend (it lives in `product-backlog-git-rebase-state.test.mjs` after the
+refactor pass split the file at 250 lines).
 
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-product-backlog/*.test.mjs Distribution/tests/skills/dough-story-refinement/*.test.mjs`
+Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/product-backlog-*.test.mjs Distribution/tests/skills/dough-story-refinement/*.test.mjs Distribution/tests/skills/dough-land/*.test.mjs`
 
-### 3. Described repositories built once per run
+### 3. Tests start the developer-tool Git directly on macOS
+
+Type: Structure
+Status: planned
+
+Expected saving: at least 10% of local wall time on Git-heavy tests; no CI
+effect, because Linux has no launcher. Measured at planning (2026-12-09,
+scratch copy of `ed3446d2c`, load 8–10, three alternated runs, launcher then
+direct): `git-publication-native-one-shot-workspaces.sh` 33.1, 34.3, 34.3 s
+against 28.6, 25.1, 25.5 s; `product-backlog-git-rebase.test.mjs` 3.25, 2.44,
+2.51 s against 1.75, 1.40, 1.35 s; `native-guidance-check-paused-supplier.sh`
+18.2, 14.8, 14.3 s against 14.9, 12.4, 12.4 s; `trunk-closure-owner.test.mjs`
+10.1, 9.1, 8.9 s against 10.0, 7.9, 8.1 s.
+
+Smallest change: on macOS, Apple's `/usr/bin/git` is a launcher that asks
+`xcrun` for the developer-tool Git on every call (13.8 ms against 5.0 ms for
+`rev-parse --git-dir` here), and every test and installed CLI under test
+starts `git` by name. `scripts/test-environment.bash`, which only
+`scripts/test.sh` sources, resolves that developer-tool Git once per run
+when the launcher is the first `git` on `PATH`, and places its directory on
+`PATH` immediately before `/usr/bin`, so the same binary the launcher would
+run starts directly and anything earlier on `PATH` still wins. Linux, a Git
+earlier on `PATH`, and an unresolved developer tool leave `PATH` as it is. A
+symlink to that Git is not used: through one, Apple's Git reports another
+`--exec-path`.
+
+Surviving proof: every test keeps its assertions; tests that name the
+launcher or `xcrun` (`publication-git-executable.test.mjs` and the fixtures
+that set their own `PATH`) stay green unchanged. One new runner case in
+`Distribution/tests/test-runner/` shows a job's `git` is not the launcher on
+macOS and that a `git` placed earlier on `PATH` still wins.
+
+Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/test-runner/*.test.mjs Distribution/tests/skills/dough-execute-plan/publication-git-executable.test.mjs && bash scripts/test.sh`
+
+Local gate: the whole-suite run above takes about eleven minutes; run it
+once after the focused files pass, from a fully awake machine on AC power
+under `caffeinate -s -i`, with `NO_COLOR`, `FORCE_COLOR` and
+`GIT_ALTERNATE_OBJECT_DIRECTORIES` unset, and record its wall time and
+`uptime` against the baseline (690.7 s at load 5–11 on `4539a40ab`). Check
+with `pmset -g batt` and `uptime`; above load 20 the run's failures are
+classified against a rerun of the failing files before any repair.
+
+### 4. Described repositories built once per run
 
 Type: Structure
 Status: planned
@@ -222,30 +265,6 @@ after the focused files pass, from a fully awake machine on AC power under
 `GIT_ALTERNATE_OBJECT_DIRECTORIES` unset. Check with `pmset -g batt` and
 `uptime`; above load 20 the run's failures are classified against a rerun of
 the failing files before any repair.
-
-### 4. One-shot counterexamples run once per shared assessor
-
-Type: Structure
-Status: planned
-
-Expected saving: at least 30 s of the 147.7 s the three one-shot checks take
-locally.
-
-Smallest change: under
-`Distribution/evaluation/tests/git-publication/support/`, the result journey
-runs `run_one_shot_state_counterexamples`; the queued and auto-land journeys
-keep their passing run, their own stream counterexamples and the declared
-text counterexamples. Then, if xtrace attribution shows the two `node`
-observers dominating an observation, read both from one process in
-`git_publication_fixture_observe_one_shot`'s test-side callers without
-changing what the observation prints.
-
-Surviving proof: for each of the 17 signals, a scratch fault in that signal's
-rule in `Distribution/evaluation/cases/git-publication/git-publication-native-one-shot.sh`
-fails the result journey's counterexample run. A signal whose fault stays
-green there keeps its run on the journey that catches it.
-
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/evaluation/tests/git-publication/git-publication-native-one-shot-results.sh Distribution/evaluation/tests/git-publication/git-publication-native-one-shot-reviews.sh Distribution/evaluation/tests/git-publication/git-publication-native-one-shot-workspaces.sh`
 
 ### 5. Delivery-evidence transport and scheduling replays without repeated setup
 
@@ -330,9 +349,9 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
 
 | Promise | Owner | Observation |
 | --- | --- | --- |
-| The same Git question is asked once per operation (key example 1) | slices 1, 2 | traced process count for the named caller, before and after, over the proof files |
-| One run builds a described repository once and copies stay independent (key example 2) | slice 3 | the new two-process case; whole Node group green |
-| One journey runs the shared counterexamples and each signal still fails under a fault (key example 3) | slice 4 | removal list: fault per signal failed the retained run |
+| Both rebase state directories come from one Git process with the same answers (key example 1) | slice 2 | traced process count before and after; the apply-backend case |
+| One run builds a described repository once and copies stay independent (key example 2) | slice 4 | the new two-process case; whole Node group green |
+| Local runs start the developer-tool Git directly and every test stays green (key example 3) | slice 3 | the new runner case; whole suite green; wall time against the baseline |
 | Every removed or narrowed test keeps a failing-under-fault survivor | each slice's step 2 | removal list in the slice return |
 | The touched family is faster by the saving worth keeping | each slice's steps 1 and 4 | alternated before and after figures with load |
 | Slow costs already recorded get a new approach or stay recorded with what was tried | slices 5 to 7 and the candidate record at close | `.planning/TEST-OPTIMIZATION-CANDIDATES.md` |
@@ -341,11 +360,11 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
 ## Current decisions
 
 - Execute in Trunk Mode; each kept slice publishes to main on its own.
-- Order: the three Node-wide causes first, because they reach 321 files that
-  hold slow cases; then the shell families by local time; deletions last so
-  they include what earlier slices orphan.
-- No target time was given. Checkpoint rule: after slice 3, read the
-  published revision's CI artifacts and re-rank. Slices 4 to 7 are
+- Order: the suite-wide causes first, because they reach 321 files that
+  hold slow cases and every shell check; then the shell families by local
+  time; deletions last so they include what earlier slices orphan.
+- No target time was given. Checkpoint rule: after slice 4, read the
+  published revision's CI artifacts and re-rank. Slices 5 to 7 are
   independent of that result and of each other; each is kept only on its own
   measured gain, and a slice whose attribution finds no removable cause
   stops with its finding recorded in the candidate record.
@@ -394,4 +413,33 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   is a product latency question, not a test one; it goes to the candidate
   record with the measurement.
 
+- **Slice 2 result** (2026-12-09): one `rev-parse` for both rebase state
+  paths took the traced rebase-state processes from 744 to 373 over its 48
+  measure files (all traced `git` 1,764 to 1,393), proof green. The plan's
+  first proof glob matched no file; the backlog tests live in
+  `Distribution/tests/support/product-backlog-*.test.mjs`.
+- **One-shot counterexample slice replaced** (2026-12-09). Stamped timing in
+  a scratch copy (load 11–14): the three one-shot checks spend about 60 s in
+  journeys and 102 s in counterexamples, but the set shared by the result,
+  queued and auto-land journeys costs 11.5 s, part of 23.8 s and 5.4 s.
+  Running it once removes about 13 s of 148 s (9%), under the 15% worth
+  keeping, and the queued journey has its own closure branch inside the
+  shared set. The seven journeys with their own sets hold the rest. The
+  slice gave way to slice 3; the finding goes to the candidate record. The
+  story's third key example is no longer pursued by this plan.
+- **Apple's Git launcher** costs about 9 ms per call on this machine, and
+  the product already avoids it for its own publication calls
+  (`git-executable.mjs`). Tests and the CLIs they start do not, which is
+  what slice 3 removes for local runs.
+
 ## Story obligations
+
+### G1. Apply-backend rebase state has no retained proof
+Reported: slice 2 — "No test under `Distribution/tests` runs `git rebase --apply`. The apply and both-directories answers rest only on the unretained scratch observation."
+Story clause: "removes repeated work without changing an answer"
+Disposition: proved by slice 2: `Distribution/tests/support/product-backlog-git-rebase-state.test.mjs`, "rebase stopped under a project's apply backend is reported in progress and identified by real revisions", which fails when `rebase-apply` is dropped from the paths asked or the two names are swapped
+
+### G2. A Git directory path holding a newline is misread
+Reported: slice 2 — "`gitPaths` splits Git's answer by line, so such a path would be misread by `rebaseStateDirectory` where the old single calls were not."
+Story clause: "removes repeated work without changing an answer"
+Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": only a checkout whose own Git directory path holds a newline character is affected; no supported setup or key example creates one

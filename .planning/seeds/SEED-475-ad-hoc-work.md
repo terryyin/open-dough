@@ -12,7 +12,7 @@ scope: one story
 
 **Identity:** SEED-475#ad-hoc-work
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"1538a54865a624b070eaa1215b5452e6629526299d5ffd359971c527cea0db83","plan":"a973be9d599f94584d2c823ad93ef6307c44b34cde8c4c4227850e9797fcdf12"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c982f54d30cf891f894816ddf1154fdfdc76784902196259c016357d2a18a303","plan":"33466339faabc194428fccfe82fe879c3dc67e6b450b74262a9e75d56c01e4fc"}}
 ```
 
 #### Goal
@@ -20,9 +20,9 @@ scope: one story
 Developers running the Distribution tests wait less for the same protection.
 The slowest 30% of its tests (826 of 2,752, each 588 ms or more locally) hold
 92% of the suite's test time. Their shared avoidable costs go: Git questions
-asked again for an answer already in hand, repository histories rebuilt by
-every test process, and counterexample runs repeated across journeys that
-share one assessor. Code and tests that protect nothing go with them.
+asked again for an answer already in hand, Apple's Git launcher consulted
+on every call of a local run, and repository histories rebuilt by every
+test process. Code and tests that protect nothing go with them.
 
 #### Scope
 
@@ -52,13 +52,13 @@ share one assessor. Code and tests that protect nothing go with them.
 
 #### Key examples
 
-- A coordinator's observer listing reads twelve mailboxes for one checkout.
-  It asks Git for that checkout's identity once, not twelve times, and
-  matches the same mailboxes.
+- The backlog tool checks whether a rebase is in progress. It asks Git for
+  both rebase state directories in one process instead of two and gives the
+  same answer for the merge and apply backends.
 - Fifty-seven test processes describe the same one-revision published
   repository. The run builds it once; each process copies it and gets an
   independent repository with the same revisions.
-- The one-shot result, queued and auto-land journeys share one observer,
-  assessor and set of seventeen real-state counterexamples. One of them runs
-  the set; a fault in any one signal still fails that run, and every journey
-  keeps its passing run.
+- On macOS a local run's first `git` is Apple's launcher. The runner starts
+  the developer-tool Git the launcher would run directly, a Git-heavy check
+  finishes in about three quarters of the time, and a `git` placed earlier
+  on `PATH` still wins.

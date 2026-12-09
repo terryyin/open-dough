@@ -11,19 +11,10 @@
 // exercised here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { makeMe } from "./makeMe.mjs";
+import { backlogOf } from "./product-backlog-fixture.mjs";
 import {
-  backlogOf,
-  direction,
-  linkedEntries,
-} from "./product-backlog-fixture.mjs";
-import {
-  checkoutOf,
-  commitBranch,
-  commitOn,
   headSha,
   isMidRebase,
-  linkedWorktree,
   parentCount,
   rebaseStop,
   refSha,
@@ -32,36 +23,15 @@ import {
   stageResolution,
   unresolvedPaths,
 } from "./product-backlog-git-fixture.mjs";
+import {
+  buildConflictingFeature,
+  destRenamedC,
+  featureRenamedC,
+  itemD,
+  resolvedC,
+} from "./product-backlog-git-rebase-fixture.mjs";
 
 const itemC = "- [Item C](seeds/C.md#c)";
-const itemD = "- [Item D](seeds/D.md#d)";
-const destRenamedC = "- [Item C, dest renamed](seeds/C.md#c)";
-const featureRenamedC = "- [Item C, feature renamed](seeds/C.md#c)";
-const resolvedC = "- [Item C, resolved by hand](seeds/C.md#c)";
-
-// Builds the shared starting shape every case here rebases: `main` holds the
-// ancestor; `dest` is one further real commit on `main` (the destination
-// being rebased onto); `feature` is a branch off the original ancestor with
-// two further real commits — the first renames Item C incompatibly with
-// `dest`'s own rename, so its replay must conflict, and the second adds an
-// unrelated entry, so it can only reach `dest` by being replayed after the
-// first is resolved. `feature` is left checked out, holding both commits,
-// with nothing rebased yet.
-async function buildConflictingFeature(t) {
-  const repo = await checkoutOf(
-    t,
-    makeMe.aRepository
-      .withRevision("ancestor", {
-        backlog: { queued: linkedEntries("C"), direction },
-      })
-      .please(),
-  );
-  commitBranch(repo, "dest", backlogOf([], [destRenamedC]), "dest renames C");
-  repo.git(["checkout", "-q", "-b", "feature"]);
-  commitOn(repo, backlogOf([], [featureRenamedC]), "feature renames C");
-  commitOn(repo, backlogOf([], [featureRenamedC, itemD]), "feature adds D");
-  return repo;
-}
 
 test("rebase stops a genuine textual conflict on the first replayed commit, identified by real revisions", async (t) => {
   const repo = await buildConflictingFeature(t);
@@ -211,40 +181,4 @@ test("rebase's human recovery refuses a staged candidate that does not match the
     true,
     "still stopped, nothing replayed further",
   );
-});
-
-test("rebase stops on real revisions and continues to completion when run from a linked Git worktree", async (t) => {
-  // In a linked worktree `.git` is a file, and the rebase's own state
-  // directory is that worktree's, not a directory under the checkout. The
-  // stop can only name the replayed commit, and `continue` can only find the
-  // rebase it resumes, by reading that state where Git really keeps it.
-  const repo = await buildConflictingFeature(t);
-  const firstCommit = repo.git(["rev-parse", "feature^"]).trim();
-  const destTip = refSha(repo, "dest");
-  repo.git(["checkout", "-q", "main"]);
-  const worktree = linkedWorktree(t, repo, "feature");
-
-  const stopped = await runRebase(worktree, ["rebase", "--ref", "dest"]);
-
-  assert.equal(stopped.code, 1);
-  assert.equal(isMidRebase(worktree), true, "this worktree is mid-rebase");
-  assert.notEqual(unresolvedPaths(worktree), "", "the path is left unmerged");
-  const output = stopped.stdout + stopped.stderr;
-  assert.ok(output.includes(firstCommit), "names the replayed commit's sha");
-  assert.ok(output.includes(destTip), "names the real destination");
-
-  const decided = backlogOf([], [resolvedC]);
-  stageResolution(worktree, decided);
-  const accepted = await runRebase(worktree, ["continue"]);
-
-  assert.equal(accepted.code, 0, accepted.stdout + accepted.stderr);
-  assert.match(accepted.stdout + accepted.stderr, /rebase completed/);
-  assert.equal(isMidRebase(worktree), false, "the rebase finished");
-  assert.equal(worktree.read(), backlogOf([], [resolvedC, itemD]));
-  assert.equal(
-    worktree.git(["merge-base", "feature", "dest"]).trim(),
-    destTip,
-    "feature now sits on top of dest",
-  );
-  assert.equal(refSha(worktree, "feature"), headSha(worktree));
 });
