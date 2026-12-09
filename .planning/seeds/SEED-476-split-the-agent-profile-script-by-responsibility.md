@@ -15,7 +15,7 @@ scope: one story
 
 **Identity:** SEED-476#split-the-agent-profile-script-by-responsibility
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/991-split-the-agent-profile-script-by-responsibility/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"bcf322c9acb739d06d99a0c2131da5de2812d8ad82dc0f83c10e3d408d04a6c0","plan":"0998ce9941962d25057207bc64b08e8d12db9c837297ef181088d93183720b14"}}
 ```
 
 #### Goal
@@ -30,23 +30,44 @@ touches it stops the refactor pass.
 
 #### Scope
 
-- Structure only; product behavior and the published profile format stay as
-  they are.
-- Separate three responsibilities: the name collections and rotation
-  (`agentNames`, `nerdAgentNames`, `agentCollections`, `agentRotationFor`,
-  `selectAgentName`), the Git identity (`agentIdentity`, `agentNameOf`),
-  and the published profile document (`renderAgentProfile`,
-  `parseAgentProfile`, `parseAgentProfileFile`, `profileAgentName`, the
-  host, mode and activity vocabularies and their validation).
-- 36 production files import the script (16 in `Distribution/src`, 12 in
-  `dashboard/server`, 8 in `dashboard/src`), and so do test and test-support
-  files; each takes its names from the module that owns them.
-- Withdraw the `agentActivities` export, which nothing outside the script
-  reads. SEED-475 left it exported because touching the file stopped the
-  refactor pass (`df6fdbbf7`).
+- Structure only: preserve the current behavior, Git author spelling,
+  profile paths, settings, and published profile format (including legacy
+  execution records without an activity field).
+- One owner for each responsibility: name collections and rotation
+  (`agentNames`, `nerdAgentNames`, `agentCollections`, `agentSettingsPath`,
+  `agentRotationFor`, `selectAgentName`); Git identity (`agentIdentity`,
+  `agentNameOf`, and the directory used to form the returned profile path);
+  and the published profile document (`renderAgentProfile`, `parseAgentProfile`,
+  `parseAgentProfileFile`, `profileAgentName`, hosts, modes, activities and
+  validation).
+- The workflow, Dashboard server and frontend, and test consumers of the
+  source module import from the owning module, without a compatibility
+  re-export. Keep all three modules usable from the browser and Node.
+- Withdraw the externally unused `agentActivities` export, which SEED-475
+  left in place because touching the file stopped its refactor pass
+  (`df6fdbbf7`).
+- Keep all edited checked files within the existing 250-line refactor
+  limit. Necessary cohesive splits of oversized importers are included.
+  Preserve all existing test cases and their assertions.
+- Excluded: changes to assignment allocation, name collections, profile
+  validation, Dashboard presentation, or the released installation.
+  Installed managed copies and historical evaluation captures stay as they
+  are until their own release/update or evidence lifecycle calls for change.
+- The local gate for longer affected-suite checks requires an awake Mac on
+  AC power under `caffeinate -s -i` (repository AGENTS.md).
 
 #### Key examples
 
-- Every checked file that results holds at most 250 lines.
-- `npm run typecheck:distribution`, `npm run typecheck:dashboard` and the
-  tests that import the script pass with no test case changed.
+- Given either configured rotation and previously allocated names, selecting
+  the next available agent returns the same name or the same exhausted or
+  invalid-setting result as before.
+- Given a known agent in either collection, resolving the Git identity or
+  its published profile filename returns the same spelling, email and path;
+  unknown names are handled as before.
+- Given a preparation or execution assignment, rendering and reading its
+  profile produces the same bytes, facts and validation errors; the legacy
+  execution spelling and absence of unreported values remain unchanged.
+- A maintainer following an import to change rotation, identity, or profile
+  reading reaches the responsibility's own module; every checked resulting
+  file is at most 250 lines. Both typechecks and affected tests pass without
+  changing any test case.
