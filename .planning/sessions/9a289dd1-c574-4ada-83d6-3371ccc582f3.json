@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "9a289dd1-c574-4ada-83d6-3371ccc582f3",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-09T13:29:14.155Z",
+  "story": "SEED-476#split-the-agent-profile-script-by-responsibility",
+  "ranges": [
+    {
+      "base": "d45d98beabef54ffb1b62e3f37f65f8e3cc40875",
+      "candidate": "6eb7cd3908be24462d8c45c687d2bf12ff21cccb"
+    }
+  ]
+}
