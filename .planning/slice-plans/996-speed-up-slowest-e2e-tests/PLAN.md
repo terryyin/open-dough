@@ -235,7 +235,7 @@ of the `observation/` consumers.
 ### 3. The launch-command evaluation prepares its pinned workspace once
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: one clone and `npm ci` of the pinned revision per run, if
 the probe shows at least 15 s of each 75 s case there.
@@ -434,3 +434,15 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashbo
   `observation/` and `stories/` (196 cases), every consumer outside them
   (16 cases), and three consecutive passes of the 33 `observation/`
   consumer files (81 cases each), load 12–13.
+- **Slice 3 result: nothing changed.** Probe of one ordinary case, turn 1
+  (load 8–11): 28.8 s, of which clone 1.8 s, `npm ci` 1.7 s (2.7 s with an
+  empty npm cache) and the rest of materializing 1.5 s; the historical
+  backend suite 11.2 s and the historical E2E suite 11.7 s. Clone and
+  install are 17% of the case, below the 15 s threshold, and an APFS clone
+  copy of the prepared workspace costs 2.9 s, about what it would replace.
+  Left as a candidate: turn 2 reruns the 28-test historical backend suite
+  on inputs its protective diff does not touch (about 11 s locally per
+  case), but the shared observer `case_observe_proof`
+  (`Distribution/evaluation/cases/guidance-checks/launch-command-tests/case.bash`)
+  and the spec's `backend-turn-2.json` assertion make that a change to the
+  observer's contract.
