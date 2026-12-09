@@ -456,3 +456,19 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   no-notification check needs the worker). `createPolledHistory` and
   `currentFacts` moved to `ci-excluded-revision-polled-history-fixtures.mjs`
   (fixtures file 258 → 194 lines).
+
+## Execution complete
+
+Product advice: keep the delivered savings and accept the reduced margin for
+now. Locally the kept slices cut the touched families by about 30 s; CI after
+slices 1–3 measured 22.3 s normalized, short of the 120 s target. Further
+margin needs either a cheaper shared candidate identity for native admission
+comparisons or the `finish` testability redesign for trunk-closure journeys
+(about 60 s), both outside this story. Before 2026-12-16, move dashboard
+frontend fixtures with fixed `completedAt`/`markedDoneAt` dates inside
+Recently done's 30-day window to clock-relative dates (or confirm they do not
+depend on it): recently-done session attribution, published counterpart and
+card membership (window ends 2026-12-16), follow-up pages and
+selected-taken-follow-up (2026-12-17), selected-taken-terminal (2026-12-30)
+and selected-ongoing-terminal (2027-01-02). Process review is deferred into
+wrap-up behind its Intent Coverage check.
