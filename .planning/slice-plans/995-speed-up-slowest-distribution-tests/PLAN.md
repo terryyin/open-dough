@@ -96,10 +96,10 @@ slowest 30%.
 | `dough-story-wrap-up`, `dough-land`, `dough-story-refinement` | 397 s / 138 | same identity reads; backlog rebase-state asked twice per check | 1, 2 |
 | every family using `makeMe.aRepository` | 290.8 s of builds | each process rebuilds a history another process built | 4 |
 | every test and CLI that starts `git` by name | 12,311 traced in the Node group; every shell check | Apple's launcher asks `xcrun` on each call | 3 |
-| evaluation delivery-evidence transport and scheduling | 81.3 s / 2 | to attribute: payload install per scenario, whole-tree hashing per replay | 5 |
-| evaluation native-guidance supplier checks | 80.9 s / 3 | starting state rebuilt per check (75 Git calls); recorded candidate `paused-supplier-starting-state` | 6 |
-| lint and format tool runs | 62.4 s / 36 | real ESLint, Prettier and tsc runs to prove file selection; recorded candidate `format-changed-files-file-selection` | 7 |
-| unreferenced code | none | one script, two exports | 8 |
+| evaluation delivery-evidence transport and scheduling | 81.3 s / 2 | payload install per scenario is 7.5–9 s of the transport check | none: see Learnings |
+| evaluation native-guidance supplier checks | 80.9 s / 3 | starting state rebuilt per check (75 Git calls); recorded candidate `paused-supplier-starting-state` | none: see Learnings |
+| lint and format tool runs | 62.4 s / 36 | real ESLint, Prettier and tsc runs; recorded candidate `format-changed-files-file-selection` | none: see Learnings |
+| unreferenced code | none | one script, two exports | 5 |
 
 Recorded candidates this plan leaves live because each needs a typed
 in-process entry point for an installed CLI: `trunk-closure-finish-journeys`,
@@ -115,7 +115,6 @@ not the per-revision cost).
 | `git rev-parse` answers several `--git-path` questions in one process. | 2026-12-09, Git on this machine, scratch repository: `git rev-parse --git-path rebase-merge --git-path rebase-apply`. | Printed `.git/rebase-merge` and `.git/rebase-apply` on two lines. Settled. |
 | The same repository description is built by many processes of one run. | 2026-12-09, temporary timing lines in `repositoryTemplate` over the whole Node group. | 440 builds, 242 distinct keys, 44 keys built 242 times. Settled. Whether a copied template from another process is indistinguishable to its tests is bounded by slice 4's whole-group run. |
 | The developer-tool Git started directly is the binary the launcher runs and is faster. | 2026-12-09, this machine: `xcrun -f git` names `/Library/Developer/CommandLineTools/usr/bin/git`; 80 calls of `rev-parse --git-dir` each way; alternated runs of four tests with that directory placed before `/usr/bin` on `PATH` in a scratch copy of `ed3446d2c`. | 13.8 ms against 5.0 ms per call; all four tests passed both ways with the timings in slice 3. Settled for those four; every other consumer is bounded by slice 3's whole-suite run. |
-| Slices 5 to 7 name a removable cause. | Not yet attributed below the check. | Open, bounded by each slice's first step: attribution decides the change or records the stop. No later slice depends on them. |
 
 ## Method for every slice
 
@@ -193,7 +192,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 3. Tests start the developer-tool Git directly on macOS
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: at least 10% of local wall time on Git-heavy tests; no CI
 effect, because Linux has no launcher. Measured at planning (2026-12-09,
@@ -222,7 +221,7 @@ that set their own `PATH`) stay green unchanged. One new runner case in
 `Distribution/tests/test-runner/` shows a job's `git` is not the launcher on
 macOS and that a `git` placed earlier on `PATH` still wins.
 
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/test-runner/*.test.mjs Distribution/tests/skills/dough-execute-plan/publication-git-executable.test.mjs && bash scripts/test.sh`
+Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/test-runner/*.sh Distribution/tests/skills/dough-execute-plan/publication-git-executable.test.mjs && bash scripts/test.sh`
 
 Local gate: the whole-suite run above takes about eleven minutes; run it
 once after the focused files pass, from a fully awake machine on AC power
@@ -238,7 +237,10 @@ Type: Structure
 Status: planned
 
 Expected saving: about 200 of 440 template builds; 123.6 s of 290.8 s traced
-build time; `commitDeclaredRevision` processes roughly halved.
+build time; `commitDeclaredRevision` processes roughly halved. On CI this
+slice is the first repair of the Node group's run deadline (see Current
+decisions): the published revision's `test-times-distribution-node` sum
+shows how much of the 77 s it removes.
 
 Smallest change: `repositoryTemplate` in
 `Distribution/tests/support/repository-fixture.mjs` takes its template from a
@@ -257,7 +259,7 @@ one new case in `repository-fixture.test.mjs`: two processes given one store
 materialize the same description, the history is built once, and each copy
 is independent.
 
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/repository-*.test.mjs Distribution/tests/test-runner/*.test.mjs && OPEN_DOUGH_TEST_GROUP=distribution-node bash scripts/test.sh`
+Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/repository-*.test.mjs Distribution/tests/test-runner/*.sh && OPEN_DOUGH_TEST_GROUP=distribution-node bash scripts/test.sh`
 
 Local gate: the whole-group run above takes about ten minutes; run it once,
 after the focused files pass, from a fully awake machine on AC power under
@@ -266,66 +268,7 @@ after the focused files pass, from a fully awake machine on AC power under
 `uptime`; above load 20 the run's failures are classified against a rerun of
 the failing files before any repair.
 
-### 5. Delivery-evidence transport and scheduling replays without repeated setup
-
-Type: Structure
-Status: planned
-
-Expected saving: at least 15 s of the 81.3 s
-`delivery-evidence-return-transport.sh` and `proof-scheduling-native.sh` take
-locally.
-
-Smallest change: first attribute both checks by line with the xtrace timer.
-Then remove the largest repeated setup it shows and nothing else: the
-payload installed per scenario becomes one install copied per scenario, or
-`proof_state` hashes only the files a replay step can change. If neither
-holds 15% of its check, stop and record the attribution.
-
-Surviving proof: both checks keep every case and scenario and every
-assertion; only how their starting state is produced changes.
-
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/evaluation/tests/delivery-evidence/delivery-evidence-return-transport.sh Distribution/evaluation/tests/delivery-evidence/proof-scheduling-native.sh`
-
-### 6. Supplier checks start from one built state
-
-Type: Structure
-Status: planned
-
-Expected saving: at least 15 s of the 80.9 s the paused-supplier,
-unblocked-supplier and supplier-watch checks take locally.
-
-Smallest change: the recorded candidate `paused-supplier-starting-state`:
-`supplier-fixture.sh` builds its starting repositories once per check and
-each scenario copies them, instead of replaying about 75 Git calls per
-scenario. If attribution shows another cause holding more, take that one and
-record the difference.
-
-Surviving proof: the three checks keep every scenario and assertion.
-
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-paused-supplier.sh Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-unblocked-supplier.sh Distribution/evaluation/tests/native-guidance-checks/native-guidance-check-supplier-watch.sh`
-
-### 7. Lint and format file selection proved without the tools
-
-Type: Structure
-Status: planned
-
-Expected saving: at least 20 s of the 62.4 s the lint and format tests take
-locally.
-
-Smallest change: the recorded candidate
-`format-changed-files-file-selection`: `scripts/lint.mjs` and the changed-file
-formatter expose which files each tool receives as a function of the changed
-paths; selection variants move to cases over that function. One real run per
-tool per entry point stays, so ESLint, Prettier and tsc are still proven to
-run and to fail the command.
-
-Surviving proof: per moved variant, a scratch fault in the selection rule
-fails the new selection case; the retained real run fails when its tool is
-given a file with a real violation.
-
-Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/lint-authored.test.mjs Distribution/tests/support/format-changed-files.test.mjs Distribution/tests/support/pre-commit-lint-hook.test.mjs Distribution/tests/support/pre-commit-typecheck-hook.test.mjs Distribution/tests/support/lint-file-set.test.mjs`
-
-### 8. Unreferenced code removed
+### 5. Unreferenced code removed
 
 Type: Structure
 Status: planned
@@ -337,8 +280,8 @@ any tracked file; `product-backlog.mjs add` is the maintained entry), the
 unused export `publishSettings` in
 `workspace-publication-startup-test-fixtures.mjs`, and `identityLine` in
 `product-backlog-identity.mjs` with the cases that only read it, unless a
-production reader turns up. Repeat the reference scan after slices 1 to 7
-and delete what they orphaned.
+production reader turns up. Repeat the reference scan after slice 4 and
+delete what the earlier slices orphaned.
 
 Surviving proof: `npm run typecheck:distribution` and the importing test
 files stay green; a repeated scan finds no reference to a deleted name.
@@ -354,8 +297,8 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
 | Local runs start the developer-tool Git directly and every test stays green (key example 3) | slice 3 | the new runner case; whole suite green; wall time against the baseline |
 | Every removed or narrowed test keeps a failing-under-fault survivor | each slice's step 2 | removal list in the slice return |
 | The touched family is faster by the saving worth keeping | each slice's steps 1 and 4 | alternated before and after figures with load |
-| Slow costs already recorded get a new approach or stay recorded with what was tried | slices 5 to 7 and the candidate record at close | `.planning/TEST-OPTIMIZATION-CANDIDATES.md` |
-| No reference remains to deleted code | slice 8 | repeated reference scan |
+| Slow costs already recorded get a new approach or stay recorded with what was tried | slice 3 for their Git calls; the candidate record at close | `.planning/TEST-OPTIMIZATION-CANDIDATES.md` |
+| No reference remains to deleted code | slice 5 | repeated reference scan |
 
 ## Current decisions
 
@@ -363,11 +306,26 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
 - Order: the suite-wide causes first, because they reach 321 files that
   hold slow cases and every shell check; then the shell families by local
   time; deletions last so they include what earlier slices orphan.
-- No target time was given. Checkpoint rule: after slice 4, read the
-  published revision's CI artifacts and re-rank. Slices 5 to 7 are
-  independent of that result and of each other; each is kept only on its own
-  measured gain, and a slice whose attribution finds no removable cause
-  stops with its finding recorded in the candidate record.
+- No target time was given. Checkpoint after slice 3 (2026-12-09): the
+  whole suite fell 14.3% locally. Measured against that result, the three
+  shell-family slices first planned no longer hold a saving worth keeping
+  (see Learnings), so they are withdrawn and their findings go to the
+  candidate record. Slice 4 remains as the one independent Node-wide cause;
+  slice 5 removes unreferenced code. After slice 4, read the published
+  revision's CI artifacts and record the CI figures.
+- **CI repair owed (2026-12-09).** Run 48220090011 on `bd3d01a39` failed:
+  the Distribution Node group exhausted its 320 s run deadline with 540 of
+  590 files finished. The cause is not slice 3 (Linux keeps its `PATH`; the
+  shell group passed with the new check): the runner was slow, every file
+  taking 1.44–2.00 times its time in run 48200231077 (median 1.75). The
+  group has no margin for that: 6 of the last 19 main runs reached 302–313 s
+  and 5 of them failed. Four job slots stay full (file-time sum over step
+  time is 3.95), so on a 1.7 times runner the group fits 305 s only when its
+  sum on an ordinary runner is at most 709 s, against 786.3 s: at least 77 s
+  less. Repair by removing Node-group work, slice 4 first; after its
+  publication read the group's sum from CI and, while it stays above 709 s,
+  take the next Node-group cause before any other work. A further CI job or
+  a longer deadline is a maintainer decision and is not taken here.
 - The remaining cost after this plan is the installed CLIs run as real child
   processes (about 2,000 `node` CLI starts in the Node group). Removing it
   means typed in-process entry points per CLI, which changes where process
@@ -446,6 +404,18 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   validation and no dedicated check. One home for both harnesses changes
   what every dashboard service run receives, so its proof is the dashboard
   groups; it goes to wrap-up as a follow-up.
+- **Three shell-family slices withdrawn at the slice 3 checkpoint**
+  (2026-12-09). Transport and scheduling: by-line timing of
+  `delivery-evidence-return-transport.sh` after slice 3 (28.5 s, load 6)
+  puts 7.5–9 s in the payload install each of its 20 family-entry runs
+  performs; sharing one install across those separate processes needs a
+  cross-process cache in the evaluation tool for under 1% of the shell
+  group. Supplier checks: their recorded cost is the fixture's 75 Git
+  calls, which slice 3 already made cheaper (paused-supplier 18.2, 14.8,
+  14.3 s to 14.9, 12.4, 12.4 s), and a lighter starting state changes the
+  case basis that saved native baselines rest on. Lint and format tool
+  runs: the candidate record already sizes a file-selection seam at about
+  4 s; the first plan's 20 s had no measurement behind it.
 
 ## Story obligations
 
@@ -467,7 +437,7 @@ Disposition: no user cost "Developers running the Distribution tests wait less f
 ### G4. Linux keeps its PATH unobserved on Linux
 Reported: slice 3 — "Linux is unverified by a real Linux run; CI on the published revision is the real observation."
 Story clause: "On macOS a local run's first `git` is Apple's launcher"
-Disposition: return
+Disposition: proved by slice 3: `Distribution/tests/test-runner/test-runner-git-executable.sh`, which passed in the Distribution Shell Tests job of CI run 48220090011 on `bd3d01a39` (Ubuntu 24.04), where it asserts the check's `PATH` is the caller's
 
 ### G5. Two unchanged-PATH branches have no case
 Reported: slice 3 — "Two unchanged-`PATH` branches have no case and are covered by reading the code only: `xcrun` answering nothing usable, and `/usr/bin` absent from `PATH`."
