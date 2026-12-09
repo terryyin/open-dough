@@ -158,7 +158,7 @@ function draftStream(found, stage) {
 
 // Adds the retained attempt at `attemptDir` to `corpus`. Returns the report
 // lines; throws a Refusal naming what is missing.
-export function addToCorpus(attemptDir, corpus = defaultCorpus) {
+function addToCorpus(attemptDir, corpus = defaultCorpus) {
   const found = readRetainedAttempt(attemptDir);
   const { attempt } = found;
   const entry = join(found.host, found.caseId, basename(attempt));

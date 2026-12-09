@@ -38,7 +38,7 @@ function run(command) {
 }
 
 // Schedules `job`'s target attempt and runs its covered command.
-export function scheduleTargetAttempt(statePath, job) {
+function scheduleTargetAttempt(statePath, job) {
   const state = journal(statePath);
   const order = state.sequence + 1; // creation sequence, never an ID comparison
   const report = resolve(`${statePath}.reports`, `${order}.json`);

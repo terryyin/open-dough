@@ -4,10 +4,7 @@
 
 import { posix } from "node:path";
 import type { renderEntry } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
-import {
-  identityLine,
-  splitHref,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
+import { splitHref } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -42,7 +39,7 @@ function publishedAt(
         files: {
           [posix.join(".planning", taken.href)]: `# ${taken.title}
 
-${identityLine(taken.identity)}
+**Identity:** ${taken.identity}
 
 Whole-document correction home without a story-state block.
 `,

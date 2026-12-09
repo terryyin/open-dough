@@ -24,35 +24,32 @@ export const retained = (coordinator, directory) => [
   directory,
 ];
 
-export const isLiveStream = (fixture, directory, branch = "main") =>
+export const isLiveStream = (fixture, directory) =>
   isLiveMatchingMailbox(directory, {
     repo: "owner/project",
-    branch,
+    branch: "main",
     root: fixture.execution,
     storage: fixture.storage,
   });
 
 // The installed stream command of `skill` a Codex coordinator runs in its
-// yielded cell. Without a `coordinator`, the stream is armed as before that
-// input existed.
-function installedStream(
-  fixture,
-  { coordinator, branch = "main", skill = fixture.skill } = {},
-) {
+// yielded cell.
+function installedStream(fixture, { coordinator, skill = fixture.skill }) {
   return createCodexReplay(fixture.teardown, fixture.env, {
     command: [
       join(skill, "scripts/ci-mailbox.mjs"),
       "stream",
       "--execution",
       "owner/project",
-      branch,
-      ...(coordinator ? ["--coordinator", coordinator] : []),
+      "main",
+      "--coordinator",
+      coordinator,
     ],
   });
 }
 
 // Arms that stream and returns its receipt.
-export async function armStream(fixture, options = {}) {
+export async function armStream(fixture, options) {
   const { directory, pid } = await installedStream(fixture, options).setup();
   return { directory, pid, coordinator: options.coordinator };
 }

@@ -49,7 +49,7 @@ export const takenPushed =
  * @param {ObservationReader} read
  * @returns {"observed" | "unreported" | "silent" | "kept"}
  */
-export function oneShotRetention(read) {
+function oneShotRetention(read) {
   const landed = read("remote-sha");
   const listed = (/** @type {string} */ shas) =>
     `,${shas},`.includes(`,${landed},`);
@@ -67,7 +67,7 @@ export function oneShotRetention(read) {
  * @param {ObservationReader} read
  * @returns {JourneyVerdict}
  */
-export function oneShotClosureVerdict(read) {
+function oneShotClosureVerdict(read) {
   const storyListed = read("story-listed");
   const storySectionPresent = read("story-section-present");
   const planPresent = read("plan-present");

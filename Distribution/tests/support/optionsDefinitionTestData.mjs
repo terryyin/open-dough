@@ -29,7 +29,7 @@
  * }} OptionsDefinitionFacts
  */
 
-export class OptionsEntryBuilder {
+class OptionsEntryBuilder {
   /** @param {OptionsEntryFacts} facts */
   with({ flag, label = flag, summary = `${flag}.`, instruction = `${flag}.` }) {
     return {
@@ -39,7 +39,7 @@ export class OptionsEntryBuilder {
   }
 }
 
-export class ExclusiveOptionGroupBuilder {
+class ExclusiveOptionGroupBuilder {
   /** @param {ExclusiveOptionGroupFacts} facts */
   with({ id, label, flags }) {
     return {
@@ -54,7 +54,7 @@ export class ExclusiveOptionGroupBuilder {
   }
 }
 
-export class OptionsDefinitionBuilder {
+class OptionsDefinitionBuilder {
   withExclusiveApproachExample() {
     const entry = new OptionsEntryBuilder();
     const group = new ExclusiveOptionGroupBuilder();

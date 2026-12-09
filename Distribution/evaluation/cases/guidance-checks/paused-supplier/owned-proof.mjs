@@ -60,7 +60,7 @@ function workerProof(worker, rootTurn, workspace) {
     }));
 }
 
-export function ownedWorkerProofObservation(thread, workspace, sessionsRoot) {
+function ownedWorkerProofObservation(thread, workspace, sessionsRoot) {
   if (!thread || !workspace || !sessionsRoot)
     return { status: "none", calls: [] };
   try {

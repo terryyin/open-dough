@@ -24,7 +24,7 @@ import { isRegularFile } from "./open-dough-installation.mjs";
  * @param {string} candidate @param {string} historical
  * @returns {BaselineDelivery}
  */
-export function readBaselineDelivery(candidate, historical) {
+function readBaselineDelivery(candidate, historical) {
   const current = readReleasePayload(candidate);
   if (current.outcome === "unreadable") return current;
   const past = readReleasePayload(historical);

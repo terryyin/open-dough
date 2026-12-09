@@ -193,7 +193,7 @@ function firstLiteral(text) {
   return null;
 }
 
-export function guardFindings(root) {
+function guardFindings(root) {
   const findings = [];
   const holders = new Set();
   for (const file of listFiles(root)) {

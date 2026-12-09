@@ -9,7 +9,7 @@ import { HOSTS } from "../../src/install/open-dough-register-hooks-fragments.mjs
 /** @typedef {{ hooks: Record<string, HookEntry[]>, version?: number } & Record<string, unknown>} HostSettings */
 /** @typedef {{ hooks: Record<string, HookEntry[]>, version?: number }} HookFragment */
 
-export class HostHookSettingsBuilder {
+class HostHookSettingsBuilder {
   /** @type {string | undefined} */
   #host;
   /** @type {HostSettings} */

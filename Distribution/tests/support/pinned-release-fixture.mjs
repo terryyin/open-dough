@@ -13,8 +13,7 @@ import { applyRelease, smallReleaseFixture } from "./small-release-fixture.mjs";
 
 /** @typedef {import("./small-release-fixture.mjs").SmallReleaseFixture} SmallReleaseFixture */
 
-export const releaseHelperPath =
-  "Distribution/src/install/open-dough-release.sh";
+const releaseHelperPath = "Distribution/src/install/open-dough-release.sh";
 
 /** @param {string} checkout @param {string[]} args */
 export function gitText(checkout, ...args) {

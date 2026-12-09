@@ -2,7 +2,7 @@
 /** @typedef {import("../../../dashboard/src/storyNote.ts").StoryNote} StoryNote */
 /** @typedef {import("../../../dashboard/src/storyNote.ts").StoryNoteContext} StoryNoteContext */
 
-export class StoryNoteBuilder {
+class StoryNoteBuilder {
   /** @type {StoryNote} */
   #note = {
     id: "34800000-0000-4000-8000-000000000001",
@@ -48,7 +48,7 @@ export class StoryNoteBuilder {
 
 // The machine notes store document (`story-notes.json`) as data: project →
 // story identity → notes, newest first.
-export class StoredStoryNotesBuilder {
+class StoredStoryNotesBuilder {
   /** @type {Record<string, Record<string, StoryNote[]>>} */
   #document = {};
 

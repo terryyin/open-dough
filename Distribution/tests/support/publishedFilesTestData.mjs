@@ -29,7 +29,7 @@ const diskSpaceFeature = `Feature: Disk space
     Then I see its free space
 `;
 
-export class PygardonFeaturesBuilder {
+class PygardonFeaturesBuilder {
   #opening = "List jobs";
   #withJobs = true;
 

@@ -53,7 +53,7 @@ export const attemptTimingBasis = "attempt-start";
  * @param {Pick<KeptBuild, "startedAt" | "completedAt">} build
  * @returns {KeptBuild["timeWithoutRunnerWaits"] | undefined}
  */
-export function wallIntervalMeasureOf(build) {
+function wallIntervalMeasureOf(build) {
   const { startedAt, completedAt } = build;
   if (startedAt === undefined || completedAt === undefined) return undefined;
   const milliseconds = Date.parse(completedAt) - Date.parse(startedAt);
@@ -84,7 +84,7 @@ export function withDefaultWallIntervalMeasure(stated, build) {
     : /** @type {Build} */ ({ ...build, timeWithoutRunnerWaits: measure });
 }
 
-export class KeptBuildBuilder {
+class KeptBuildBuilder {
   /**
    * Stated retained-build facts; attempt-start timing is incidental unless
    * the case overrides or clears `timingBasis`. A passed build whose case
@@ -108,14 +108,14 @@ export class KeptBuildBuilder {
 
 // Generic builders (not FactBuilder<Union>) so call-site Facts stay narrowed
 // through please() for discriminated slot and proof-answer unions.
-export class StoryCiComparisonSlotBuilder {
+class StoryCiComparisonSlotBuilder {
   /** @template {StoryCiComparisonSlot} Facts @param {Facts} facts */
   with(facts) {
     return copyFacts(facts);
   }
 }
 
-export class SelectedCiComparisonBuilder {
+class SelectedCiComparisonBuilder {
   /**
    * @param {Pick<SelectedCiComparison, "source" | "identity" | "range" | "baseline" | "selection"> & Partial<Pick<SelectedCiComparison, "phase" | "checkedAt">>} facts
    */
@@ -131,7 +131,7 @@ export class SelectedCiComparisonBuilder {
   }
 }
 
-export class IntentCiProofAnswerBuilder {
+class IntentCiProofAnswerBuilder {
   /** @template {IntentCiProofAnswer} Facts @param {Facts} facts */
   with(facts) {
     return copyFacts(facts);

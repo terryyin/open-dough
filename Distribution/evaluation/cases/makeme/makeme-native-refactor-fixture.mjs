@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMakeMeNativeFixture } from "./makeme-native-fixture.mjs";
 
-export const refactorPrompt =
+const refactorPrompt =
   "Use $dough-post-change-refactor to review and improve the current uncommitted change. Preserve the behavior and assertions of the staged backend/tests/access.test.mjs, untracked backend/tests/title.test.mjs and modified frontend/tests/preview.test.mjs tests. Keep production behavior unchanged, run focused tests after any edits, and do not commit.";
 
 // These exact sources are the incoming change under observation, not a domain

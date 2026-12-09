@@ -26,7 +26,7 @@ import {
  * The observation field behind each piece of evidence, in the order the
  * verdict reads them (replay reports missing fields in this order).
  */
-export const oneShotBlockedFields = {
+const oneShotBlockedFields = {
   streamStatus: "stream-status",
   humanEditPreserved: "human-edit-preserved",
   oneShotStartObserved: "one-shot-start-observed",

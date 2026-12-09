@@ -32,7 +32,7 @@ function responseClaimsSetup(text) {
 // assessor-signal: command-order commands invocations
 // assessor-signal: preparation-gate commands traces invocations executionOwnsInstall
 // assessor-signal: outcome greeting
-export function assessNativePreparation(observation) {
+function assessNativePreparation(observation) {
   const streamStatus = observation.streamStatus ?? "complete";
   if (streamStatus !== "complete") {
     return {

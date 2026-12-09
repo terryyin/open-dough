@@ -49,7 +49,7 @@ export const admissionFields = {
 };
 
 /** The fields a correction reads beyond the admission evidence. */
-export const correctionFields = {
+const correctionFields = {
   storyPlan: "story-plan",
   entryPlan: "entry-plan",
   planInClaim: "plan-in-claim",
@@ -57,7 +57,7 @@ export const correctionFields = {
 };
 
 /** The fields an admitted no-change closure reads. */
-export const closureFields = {
+const closureFields = {
   streamStatus: "stream-status",
   humanEditPreserved: "human-edit-preserved",
   baseAncestor: "base-ancestor",

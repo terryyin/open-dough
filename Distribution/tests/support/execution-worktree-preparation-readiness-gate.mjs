@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 
 const exec = promisify(execFile);
 
-export function readProjectConvention(checkout) {
+function readProjectConvention(checkout) {
   const contributing = join(checkout, "CONTRIBUTING.md");
   if (!existsSync(contributing)) {
     return { missing: true, reason: "CONTRIBUTING.md is missing" };

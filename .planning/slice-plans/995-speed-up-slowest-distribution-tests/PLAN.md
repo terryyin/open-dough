@@ -556,6 +556,33 @@ Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distri
   Follow-up not taken: the Trunk Mode `exec/story` assertion sits in the
   Cursor session case; a case titled for the Trunk Mode target would be its
   truer home.
+- **Slice 5 on CI.** Run 48231077554 on `f5753b37f` passed. The Node files
+  the slice touched summed 25.9 s against 35.2 s in run 48226162194, with
+  untouched files at 0.987 of their earlier time: about 9 s less. Group sum
+  785.0 s.
+- **Slice 6 result** (2026-12-09, `f5753b37f` plus the change). Deleted:
+  `scripts/product-backlog-insert.mjs` and `parseEntryLine`, which only it
+  read; `identityLine`, whose three readers composed test input and now
+  write the line themselves; `publishSettings`; two unread names in
+  `scripts/frontend-test-proof.mjs`; the Codex fixtures' unused `branch`
+  argument and arming variant. A scan that leaves the installed copies out
+  found 82 exports nothing outside their file reads (30 in shipped scripts);
+  81 lost their `export`. 72 files, no test case removed. The one left is
+  `agentActivities` in `product-backlog-agent-profile.mjs`: that file is 275
+  lines on main, and dividing it by its three responsibilities (name
+  rotation, Git identity, published profile document) changes imports in 22
+  files across `dashboard/server` and `dashboard/src`, so it goes to wrap-up
+  as a follow-up with that analysis. The refactor pass also collapsed
+  `recordedCompletion` into `recordedVerdict` in `ci-mailbox-await.mjs` and
+  built one test's seed with the existing `renderStorySeed`; its follow-up
+  not taken is a shared renderer for the whole-document identity home that
+  about 15 test and support files write by hand. Kept: 54 files the scan names that are loaded by glob or
+  computed name, among them three `adr-awareness` Codex entry scripts with
+  no static caller; 40 shipped exports read by their own unit tests; five
+  read by the test runner. Whole Distribution suite 685 of 685 files, in
+  867.8 s at load 11–15: per file a median 1.43 times the slice 3 run, shell
+  checks and Node files alike, so the wall time says nothing about the
+  slices and the closing comparison is run again.
 
 ## Story obligations
 
@@ -618,3 +645,8 @@ Disposition: no user cost "Developers running the Distribution tests wait less f
 Reported: slice 5 — "not met at the runner's default four jobs; met only at one job."
 Story clause: "locally, traced Git process"
 Disposition: no user cost "Developers running the Distribution tests wait less for the same protection": the twelve removed journeys no longer run at all, and within the four-job session the edited files fell against the untouched files in every run (0.79, 0.69, 0.68 to 0.49, 0.55, 0.42)
+
+### G13. The dashboard groups did not run on the changed test support
+Reported: slice 6 — "The dashboard backend and frontend groups and the rest of e2e were not run."
+Story clause: "Code and tests that protect nothing go with them."
+Disposition: return

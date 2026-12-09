@@ -48,7 +48,7 @@ function evaluateDocumentedCell(cell, bindings) {
   )(...Object.values(bindings));
 }
 
-export function documentedCodexHostBinding() {
+function documentedCodexHostBinding() {
   const [cell] = documentedCodexHostBindings();
   assert.match(cell, /tools\.exec_command/);
   assert.match(cell, /yield_control/);
@@ -56,7 +56,7 @@ export function documentedCodexHostBinding() {
   return cell;
 }
 
-export function documentedCodexStopBinding() {
+function documentedCodexStopBinding() {
   const [, cell] = documentedCodexHostBindings();
   assert.match(cell, /ci-mailbox\.mjs stop/);
   assert.doesNotMatch(cell, /write_stdin/);

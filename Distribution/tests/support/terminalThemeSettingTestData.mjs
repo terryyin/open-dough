@@ -5,7 +5,7 @@
 
 /** @typedef {import("../../../dashboard/src/terminalThemeSetting.ts").TerminalThemeSetting} TerminalThemeSetting */
 
-export class TerminalThemeSettingBuilder {
+class TerminalThemeSettingBuilder {
   /** @param {TerminalThemeSetting} facts */
   with(facts) {
     return {

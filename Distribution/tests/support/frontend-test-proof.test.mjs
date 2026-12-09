@@ -8,10 +8,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { makeMe } from "./makeMe.mjs";
-import {
-  FRONTEND_TEST_PROOF_FILE,
-  renderFrontendTestProof,
-} from "../../../scripts/frontend-test-proof.mjs";
+import { renderFrontendTestProof } from "../../../scripts/frontend-test-proof.mjs";
 
 const script = fileURLToPath(
   new URL("../../../scripts/frontend-test-proof.mjs", import.meta.url),
@@ -170,7 +167,7 @@ test("failed evidence stays failed in the report wording", () => {
 test("the CLI writes the report and refuses missing or invalid summaries", (t) => {
   const directory = temporary(t);
   const summaryPath = join(directory, "summary.json");
-  const out = join(directory, FRONTEND_TEST_PROOF_FILE);
+  const out = join(directory, "frontend-test-proof.md");
   const summary = makeMe.aCiProofSummary
     .ofRun({ runId: 7, runAttempt: 2, revision })
     .withEntries(makeMe.aCiProofEntry.at(entry).counting(2).timed(50).please())

@@ -2,7 +2,7 @@ import { makeMe } from "../../support/makeMe.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   awaitProcessExit,
@@ -182,16 +182,6 @@ export async function remoteProfiles(workspace) {
 // Trunk path of the named rotation agent's profile.
 export function profilePath(name) {
   return `${planningDirectory}/${agentIdentity(name).path}`;
-}
-
-// Commits the project's setting file to remote trunk.
-export async function publishSettings(trunk, text) {
-  const path = join(trunk.integration, ".planning/open-dough.json");
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-  await git(trunk.integration, "add", path);
-  await git(trunk.integration, "commit", "--quiet", "-m", "settings");
-  await git(trunk.integration, "push", "--quiet", "origin", "HEAD:main");
 }
 
 // Publishes one trunk commit per named profile in the given order.

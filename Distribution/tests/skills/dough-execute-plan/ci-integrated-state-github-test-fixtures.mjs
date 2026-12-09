@@ -41,7 +41,7 @@ const coveredJob = (runId, attempt, status, conclusion) =>
     })
     .please();
 
-export function integratedStateGithub(t) {
+function integratedStateGithub(t) {
   const github = instrumentedGithubFixture(t, { runs: [], attempts: {} });
   const runs = new Map();
   const attemptJobs = {};

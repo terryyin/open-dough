@@ -60,7 +60,7 @@ function repositoryAtGate(t, project, observation, gate, env) {
 
 // `gate` resolves with the number of jobs the runner had started when it
 // first found every job slot occupied with a check still queued.
-export function repositoryAtSlotGate(t, project, observation, limit, env = {}) {
+function repositoryAtSlotGate(t, project, observation, limit, env = {}) {
   const { run, atGate } = repositoryAtGate(
     t,
     project,

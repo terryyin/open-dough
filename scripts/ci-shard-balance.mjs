@@ -109,7 +109,7 @@ const sum = (values) => values.reduce((total, value) => total + value, 0);
  * @param {string[]} discovered repository-relative files
  * @param {Map<string, number[]>} seconds repository-relative label → per-run seconds
  */
-export function shardReport(declaration, discovered, seconds) {
+function shardReport(declaration, discovered, seconds) {
   const files = [...new Set(discovered)];
   const medians = new Map(
     files
@@ -141,7 +141,7 @@ const s = (value) => `${Math.round(value)} s`;
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** The report's printed lines. */
-export function formatReport(group, times, report) {
+function formatReport(group, times, report) {
   const { used, skipped } = times;
   const { shards, even, untimed, slow } = report;
   const skippedNote =

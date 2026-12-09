@@ -99,7 +99,7 @@ export class IntentLocationBuilder {
   }
 }
 
-export class AnsweredIntentLocationBuilder {
+class AnsweredIntentLocationBuilder {
   /** @type {IntentLocationBuilder} */
   #declaration;
   /** @type {readonly string[]} */

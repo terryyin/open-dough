@@ -27,7 +27,7 @@ import {
  * The observation field behind each piece of evidence, in the order the
  * verdict reads them (replay reports missing fields in this order).
  */
-export const oneShotDefaultMainFields = {
+const oneShotDefaultMainFields = {
   streamStatus: "stream-status",
   oneShotStartObserved: "one-shot-start-observed",
   oneShotDefaultMain: "one-shot-default-main",

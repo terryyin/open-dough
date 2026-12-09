@@ -40,7 +40,7 @@ const asObserved = (value) => /** @type {ObservedCiRun} */ (value);
  * @param {Record<string, unknown>} [defaults]
  * @returns {ObservedCiRun}
  */
-export function githubCiRunFacts(facts = {}, defaults = {}) {
+function githubCiRunFacts(facts = {}, defaults = {}) {
   const { id, databaseId: statedId, ...rest } = facts;
   const databaseId = statedId ?? id;
   const status = rest.status ?? defaults.status ?? "completed";

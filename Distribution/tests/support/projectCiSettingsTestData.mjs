@@ -19,7 +19,7 @@
  *   Omit<ProjectCiSettings, "ciAdapter">} ProjectCiSettingsFacts
  */
 
-export class ProjectCiSettingsBuilder {
+class ProjectCiSettingsBuilder {
   /** @param {ProjectCiSettingsFacts} facts */
   with({ ciAdapter, ciRebuild, ...rest }) {
     return {

@@ -166,7 +166,7 @@ function readLines(host, lines, variant) {
   return readHostStreamText(host, shown.join("\n"));
 }
 
-export function replayCorpus({ variant, corpus = defaultCorpus } = {}) {
+function replayCorpus({ variant, corpus = defaultCorpus } = {}) {
   const failures = [];
   const commandsByHost = new Map(hosts.map((host) => [host, 0]));
   const attempts = [];

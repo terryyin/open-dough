@@ -27,7 +27,7 @@ import {
  * A standalone ad hoc close of its recorded pairs in order, under a fresh
  * UUID; one pair unless more are added.
  */
-export class SessionRecordBuilder {
+class SessionRecordBuilder {
   /** @type {SessionRange[]} */
   #ranges = [{ base: "a".repeat(40), candidate: "b".repeat(40) }];
   /** @type {string | undefined} */

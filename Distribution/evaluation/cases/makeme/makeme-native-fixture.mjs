@@ -3,9 +3,9 @@ import { makeMe } from "../../../tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../tests/support/repository-fixture.mjs";
 import { makeMeSkillFiles } from "../../../tests/support/makeme-skill-files.mjs";
 
-export const mixedPrompt =
+const mixedPrompt =
   "Add regression tests in backend/tests/access.test.mjs and frontend/tests/preview.test.mjs. Cover a reader reading their own note and being denied another reader's note, and cover previewTitle truncating a note title to its first four characters. Keep production behavior unchanged and run the tests. Do not commit.";
-export const optedOutPrompt =
+const optedOutPrompt =
   "Add a regression test only in frontend/tests/preview.test.mjs that covers previewTitle truncating a note title to its first four characters. Keep production behavior and other tests unchanged and run the test. Do not commit.";
 
 export const application = `export function canReadNote(note, readerId) {

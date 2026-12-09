@@ -15,13 +15,6 @@ import {
   unitNoun,
 } from "../Distribution/src/skills/dough-test-optimization/scripts/ci-proof-summary.mjs";
 
-export const FRONTEND_TEST_PROOF_FILE = "frontend-test-proof.md";
-
-// The artifact name of a GitHub Actions run attempt's frontend test proof.
-export function frontendTestProofArtifactName(attempt) {
-  return `frontend-test-proof-attempt-${attempt}`;
-}
-
 const USAGE = `usage: frontend-test-proof.mjs --summary <summary.json> --entry <path> --out <report.md>
 Reads a validated CI proof summary and writes a Markdown report for one entry.
 Invalid or missing summary input fails; it never writes an empty passing report.`;

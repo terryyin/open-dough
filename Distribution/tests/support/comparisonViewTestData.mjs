@@ -11,7 +11,7 @@ import { PublishedSourceBuilder } from "./publishedSourceTestData.mjs";
  */
 
 // These exact-fact builders have no mutable state or defaults.
-export const comparisonViewFacts = {
+const comparisonViewFacts = {
   /** @returns {FactBuilder<ComparisonEndpointProof>} */
   get aComparisonEndpointProof() {
     return { with: copyFacts };
@@ -132,7 +132,7 @@ class PublishedWorkAtBuilder {
   }
 }
 
-export class StoryCiComparisonBuilder {
+class StoryCiComparisonBuilder {
   /** @template {import("../../../dashboard/src/storyCiComparison.ts").StoryCiComparisonAnswer} Facts @param {Facts} facts */
   with(facts) {
     return copyFacts(facts);

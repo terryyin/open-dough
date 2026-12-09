@@ -138,7 +138,7 @@ export function cursorSession({
  * A host session on its own, named by its ID unless stated.
  * @template {ClaudeSession | CodexSession | CursorSession} Session
  */
-export class HostSessionBuilder {
+class HostSessionBuilder {
   /** @type {(name: string) => Session} */
   #session;
   /** @type {string} */

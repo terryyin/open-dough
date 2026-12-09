@@ -4,7 +4,6 @@
 // re-identifies the work, so the same identity addresses it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { identityLine } from "../../src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
 import { makeMe } from "./makeMe.mjs";
 import {
   addArguments,
@@ -15,6 +14,7 @@ import {
   scratchProject,
   takenEntry,
 } from "./product-backlog-fixture.mjs";
+import { renderStorySeed } from "./published-seed.mjs";
 
 test("add records an identity the link no longer spells", async (t) => {
   // The seed was renamed and the story's anchor changed after this identity
@@ -34,20 +34,11 @@ test("add records an identity the link no longer spells", async (t) => {
   projectFile(
     project,
     "seeds/release-the-guidance.md",
-    `---
-id: SEED-002
----
-
-# Release the guidance
-
-<a id="tagged-release-notes"></a>
-
-### Publish the release notes with the tagged release
-
-${identityLine(relocated.identity)}
-
-Ship the notes once tagging completes.
-`,
+    renderStorySeed(
+      relocated,
+      "Ship the notes once tagging completes.",
+      "Release the guidance",
+    ),
   );
 
   const added_ = await run(

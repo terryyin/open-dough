@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export function flattenObservation(observation) {
+function flattenObservation(observation) {
   return Object.entries(observation)
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}\n`)
     .join("");

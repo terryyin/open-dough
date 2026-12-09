@@ -21,7 +21,7 @@ import {
  * }} ProjectRevision
  */
 
-export class ProjectRevisionBuilder {
+class ProjectRevisionBuilder {
   /** @type {string | undefined} */
   #label;
   /** @type {RevisionFacts | undefined} */

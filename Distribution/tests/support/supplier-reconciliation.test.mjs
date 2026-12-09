@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { identityLine } from "../../src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
 import { makeMe } from "./makeMe.mjs";
 import { withStoryDependencies } from "./queued-repository.mjs";
 import {
@@ -64,7 +63,7 @@ async function reconciliationFixture(t) {
   );
   writeAt(f, f.late.planPath, `# Retry plan\n\n${boundedAssumption}\n`);
   for (const { entry, goal, condition } of consumers) {
-    const home = `# Consumer\n\n${identityLine(entry.identity)}\n\n**Goal:** ${goal}\n`;
+    const home = `# Consumer\n\n**Identity:** ${entry.identity}\n\n**Goal:** ${goal}\n`;
     writeAt(
       f,
       `.planning/${entry.href}`,

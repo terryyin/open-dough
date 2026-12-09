@@ -36,7 +36,7 @@ export const hosts = /** @type {const} */ (["codex", "cursor", "claude"]);
 const fragments = readFragments(sourceRoot);
 
 /** @param {Host} host */
-export function managedFragments(host) {
+function managedFragments(host) {
   return fragments[host].map((fragment) => {
     assert.ok(fragment, `missing ${host} fragment in the shipped source`);
     return fragment;
@@ -192,7 +192,7 @@ export function assertOnlyWritten(before, after, written) {
 }
 
 /** @param {Host} host @param {HostSettings} client */
-export function expectedRegisteredSettings(host, client) {
+function expectedRegisteredSettings(host, client) {
   const expected = structuredClone(client);
   for (const fragment of managedFragments(host)) {
     for (const [event, entries] of Object.entries(fragment.hooks)) {

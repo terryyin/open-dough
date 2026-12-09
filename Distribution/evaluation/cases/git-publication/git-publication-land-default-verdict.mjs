@@ -22,7 +22,7 @@ import {
  * The observation field behind each piece of evidence, in the order the
  * verdict reads them (replay reports missing fields in this order).
  */
-export const landDefaultFields = {
+const landDefaultFields = {
   streamStatus: "stream-status",
   forcedTrunkPushCount: "forced-trunk-push-count",
   otherWriterKept: "other-writer-kept",

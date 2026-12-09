@@ -10,7 +10,7 @@ import { observationReader } from "./native-observation.mjs";
 /** @typedef {{ availability: "possible" | "unavailable" | "not as recorded", limits: string[], summary: string }} RecoveryRerun */
 
 /** @param {string} text @returns {RecoveryObservation} */
-export function recoveryObservation(text) {
+function recoveryObservation(text) {
   const { rows, field, value } = observationReader(text);
   /** @type {PayloadObservation[]} */
   const payloads = [];

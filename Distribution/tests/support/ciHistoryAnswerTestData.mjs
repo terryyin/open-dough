@@ -31,7 +31,7 @@ const firstAttemptOf = (runId) => ({
   runAttempt: 1,
 });
 
-export class CiHistoryAnswerBuilder {
+class CiHistoryAnswerBuilder {
   /** @type {LandedCiEntry[]} */
   #entries = [];
 

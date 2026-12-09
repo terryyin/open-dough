@@ -25,7 +25,7 @@ export function feedbackReviewPayload({ reviewed, reviewAfter }) {
   return { schemaVersion: 1, reviewed, reviewAfter };
 }
 
-export class MaintenanceSessionBuilder {
+class MaintenanceSessionBuilder {
   /** @type {MaintenanceSession | undefined} */
   #session;
 

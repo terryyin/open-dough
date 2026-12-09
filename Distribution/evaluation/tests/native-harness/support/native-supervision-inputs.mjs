@@ -14,7 +14,7 @@ const listFile = (sourceRoot) =>
  * @param {string} sourceRoot
  * @returns {string[]}
  */
-export function nativeSupervisionInputs(sourceRoot) {
+function nativeSupervisionInputs(sourceRoot) {
   const text = readFileSync(listFile(sourceRoot), "utf8");
   const match = /^native_run_supervision_inputs=\(\n([\s\S]*?)^\)\s*$/m.exec(
     text,
@@ -35,7 +35,7 @@ export function nativeSupervisionInputs(sourceRoot) {
 }
 
 /** True when pathspec already materializes rel (exact or as a parent tree). */
-export function pathCovers(pathspec, rel) {
+function pathCovers(pathspec, rel) {
   return rel === pathspec || rel.startsWith(`${pathspec}/`);
 }
 

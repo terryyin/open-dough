@@ -21,7 +21,7 @@ import {
  * The observation field behind each piece of evidence, in the order the
  * verdict reads them (replay reports missing fields in this order).
  */
-export const ownedStartupFields = {
+const ownedStartupFields = {
   streamStatus: "stream-status",
   startupCalls: "startup-cli-count",
   integrationFlags: "integration-flag-count",

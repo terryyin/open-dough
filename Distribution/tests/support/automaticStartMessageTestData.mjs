@@ -6,7 +6,7 @@
 // stated.
 /** @typedef {import("../../../dashboard/src/automaticStartMessage.ts").AutomaticStartMessage} AutomaticStartMessage */
 
-export class AutomaticStartMessageBuilder {
+class AutomaticStartMessageBuilder {
   /** @type {Omit<AutomaticStartMessage, "id"> & { id?: string }} */
   #message = {
     project: "open-dough",

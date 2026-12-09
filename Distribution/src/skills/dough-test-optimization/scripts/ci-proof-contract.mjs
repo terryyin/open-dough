@@ -25,7 +25,7 @@ export {
   unitNoun,
 } from "./ci-proof-evidence.mjs";
 
-export const FRAGMENT_SCHEMA_VERSION = 2;
+const FRAGMENT_SCHEMA_VERSION = 2;
 export const SUMMARY_SCHEMA_VERSION = 2;
 
 // The most bytes of a CI proof summary Intent reads, from either proof
