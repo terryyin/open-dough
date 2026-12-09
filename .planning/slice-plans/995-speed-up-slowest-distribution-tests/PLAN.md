@@ -377,6 +377,26 @@ files stay green; a repeated scan finds no reference to a deleted name.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:distribution && bash scripts/test.sh Distribution/tests/skills/dough-product-backlog/*.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup*.test.mjs`
 
+## Execution complete
+
+Product advice: The pass cut local Distribution file time by about 12% on a
+114-file back-to-back sample (shell files 18.6% less, Node files 5.6% less)
+and left the CI `distribution-node` sum where it was (786.3 s before, 785.0 s
+after slice 5). What remains in the Node group is the cost of starting the
+installed scripts as child processes, which no test-support change removes.
+
+- Decide the Node group's margin against its 320 s deadline: slow runners
+  still miss it. Raising the deadline to about 400 s is the cheapest repair;
+  splitting the group takes a CI job slot; typed in-process entry points for
+  the installed scripts are the only option that removes the time
+  (`installed-cli-child-processes` in the candidate record).
+- Reorganize `product-backlog-agent-profile.mjs` by responsibility (rotation,
+  Git identity, published profile document) before its `agentActivities`
+  export can be withdrawn.
+- The macOS direct-Git rule now lives in `scripts/test-environment.bash` and
+  in `bindSelectedGit` of `dashboard/test-support/support/serviceRunSetup.ts`;
+  the two agree today and a change to one needs the other.
+
 ## Proof map
 
 | Promise | Owner | Observation |
