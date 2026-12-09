@@ -88,15 +88,23 @@ Product behavior is unchanged.
 
 **Identity:** SEED-464#keep-the-node-group-inside-its-run-deadline
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/997-keep-the-node-group-inside-its-run-deadline/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"bad68cdc6e6a46c35df1e19dfffa1513ebc1b5cf5022721e2ef8ad6b2c4b796b","plan":"b4eeb402b45502eb576b6cb337f90ad4f5d86116c87d31e7795760384bb63427"}}
 ```
 
 **Goal:** A maintainer's main CI run stays green when GitHub gives the
 Distribution Node group a slow runner. Today the group fails on its 320 s
 run deadline there with every finished file passing.
 
-**Scope:** choose and apply one way to give the group margin. The evidence
-is in the Current decisions of
+**Scope:** extend only the Distribution Node group's absolute run deadline
+from 320 to 400 seconds from the established setup epoch, with an eight-minute
+outer job timeout so the runner can finish cleanup and retain diagnostic
+reports. The maintainer selected the deadline option on 2026-12-09. Keep
+the Shell group's 320-second cutoff and six-minute outer timeout, the
+180-second setup and per-file safety limits, and the same test selection,
+job count, proof artifacts and failure semantics. Do not split the workload,
+change test coverage, or introduce in-process CLI entry points.
+
+Evidence from the Current decisions of
 `9ab5ab6e1b811f9e60505d79ed5f7ce93a0b81d3:.planning/slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md`:
 
 - Run 48220090011 on `bd3d01a39` stopped at the deadline with 540 of 590
@@ -104,27 +112,19 @@ is in the Current decisions of
   48200231077 (median 1.75).
 - 6 of 19 main runs before 2026-12-09 reached 302–313 s and 5 of them
   failed.
-- The group's four job slots stay full, so on a 1.7 times runner it fits
-  305 s only when its file-time sum on an ordinary runner is at most 709 s.
-  The sum was 786.3 s before SEED-475 and 785.0 s after it: test-support
-  changes did not move it, because the time is the installed scripts and
-  their Git calls started as child processes.
-
-Options, the choice being the maintainer's:
-
-1. Raise the Node group's run deadline from 320 s to about 400 s in
-   `.github/workflows/ci.yml`. Recommended: one line, no job slot, and a
-   slow runner still reports within seven minutes.
-2. Split the Node group across two jobs. This takes one of the 20 job
-   slots and needs a measured wall-time gain first.
-3. Give the installed scripts typed in-process entry points so their tests
-   start no child process (`installed-cli-child-processes` in
-   `.planning/TEST-OPTIMIZATION-CANDIDATES.md`). This is the only option
-   that removes the time, it changes where process boundaries are proved,
-   and it is larger than one story.
+- Four job slots stay full; an ordinary 785 s aggregate file time at 1.75
+  times slowdown requires roughly 344 s of test work at full occupancy,
+  before setup and scheduling overhead. A 400 s cutoff provides margin
+  without another CI job. This addresses the observed slowdown, not an
+  unbounded runner or setup failure.
 
 **Key examples:**
 
-- On a runner where every Node file takes 1.75 times its ordinary time, the
-  Node group finishes and reports its results before its deadline.
-- A Node file that hangs is still stopped and named by the group's deadline.
+- On a runner where the Node workload takes 1.75 times its ordinary time
+  and setup plus overhead fit the remaining allowance, the group can finish
+  and publish all its results instead of stopping at 320 seconds.
+- A Node file that hangs is still stopped and named by the per-file or
+  group deadline; the group fails and retains diagnostic proof, rather than
+  being cancelled before reports are kept.
+- The Shell group still stops at its original cutoff; ordinary Node
+  completion and genuine test failures still report immediately.
