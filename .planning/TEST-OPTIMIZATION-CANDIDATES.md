@@ -156,3 +156,56 @@
   needs workspace and `onto` state, so a direct case needs a seam taking those
   as inputs.
 - **Decision or evidence needed:** a focused before/after of that change.
+
+### native-admission-candidate-identity
+
+- **Affected test or fixture:** `Distribution/evaluation/tests/native-harness/native-admission-reuse.test.mjs`
+  and `support/native-admission-reuse-gap-cases.mjs`, through the fixture's
+  `compare` into `compareAdmission`
+  (`Distribution/evaluation/src/native-admission-reuse*.mjs`).
+- **Observed cost and conditions:** 20.4 s on slow-runner CI run 47827680971
+  (`e89f498e3`); locally about 0.5 s per comparison and 1.1 s per case of
+  source-layer copy (2026-12-09, load 4–10).
+- **Unique protection:** each admission-reuse gap verdict against a real
+  candidate identity and installed payload.
+- **Alternatives tried:** plan 994 slice 4 ran the comparisons in process; it
+  saved only node startup (about 0.1 s per call) and failed its timing gate
+  (before 18.6 / 17.1 / 16.9 s, after 17.2 / 16.9 / 16.5 s). Narrowing the
+  copied layer was ruled out: `candidateIdentity` hashes an import closure
+  traced at runtime from `execution-start.mjs`, not a small static subset.
+- **Decision or evidence needed:** a production seam that computes the
+  candidate identity once per fixture (or accepts a precomputed identity),
+  with a before/after of the file.
+
+### trunk-closure-finish-journeys
+
+- **Affected test or fixture:** the installed `finish` journeys under
+  `Distribution/tests/skills/dough-story-wrap-up/` (trunk closure, story
+  closure, `trunk-closure-inherited-completion.test.mjs`).
+- **Observed cost and conditions:** the trunk-closure family summed 132.4 s
+  over 103 cases on slow-runner CI run 47827680971 (`e89f498e3`); plan 994
+  estimated about 60 s removable.
+- **Unique protection:** finish publication, held failures and replacement
+  observers through the installed CLI and a real observer process.
+- **Alternatives tried:** plan 994 slice 2 moved four inherited-completion
+  variants to observer and completion-gate cases. "A stale parent success
+  replaced by a running attempt" stayed: no other case fails when the listed
+  run overrides the current attempt.
+- **Decision or evidence needed:** a testability redesign of `finish` (an
+  in-process typed handler with real Git but no installed CLI or observer
+  process), and a module-level case for current-attempt precedence.
+
+### format-changed-files-file-selection
+
+- **Affected test or fixture:** `Distribution/tests/support/format-changed-files.test.mjs`
+  and the pre-commit hook tests, which run real `npm`, ESLint, Prettier and
+  `tsc` through `scripts/lint.mjs`.
+- **Observed cost and conditions:** 39.2 s over 23 cases on slow-runner CI
+  run 47827680971 (`e89f498e3`).
+- **Unique protection:** the real formatter and lint tool runs on the files a
+  commit changes.
+- **Alternatives tried:** none; plan 994 excluded them because their time is
+  the tool runs they prove. A file-selection seam in `scripts/lint.mjs` would
+  save about 4 s.
+- **Decision or evidence needed:** a seam that proves file selection without
+  the tool run, with a before/after of the family.
