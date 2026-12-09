@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Restore the Distribution Node Tests deadline margin](seeds/SEED-472-ad-hoc-work.md#ad-hoc-work) — SEED-472#ad-hoc-work ([plan](slice-plans/994-restore-distribution-node-deadline/PLAN.md))
-
 ## Backlog list
 
 - [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window
