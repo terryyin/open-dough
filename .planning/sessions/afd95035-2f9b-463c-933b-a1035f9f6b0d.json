@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "afd95035-2f9b-463c-933b-a1035f9f6b0d",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-09T13:26:22.839Z",
+  "story": "SEED-464#keep-the-node-group-inside-its-run-deadline",
+  "ranges": [
+    {
+      "base": "ecb924d33d57c1215692339bde14e7596478ecc4",
+      "candidate": "9dadbe80167f5e4c7d897225e5a2c9a9ad5c91a6"
+    }
+  ]
+}
