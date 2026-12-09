@@ -32,6 +32,8 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Keep the Node group inside its run deadline](seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline) — SEED-464#keep-the-node-group-inside-its-run-deadline
+- [Split the agent profile script by responsibility](seeds/SEED-476-split-the-agent-profile-script-by-responsibility.md#split-the-agent-profile-script-by-responsibility) — SEED-476#split-the-agent-profile-script-by-responsibility
 - [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window
 - [Keep registered inherited failures unread](seeds/SEED-474-keep-registered-inherited-failures-unread.md#keep-registered-inherited-failures-unread) — SEED-474#keep-registered-inherited-failures-unread
 - [Keep successful practices out of process findings](seeds/SEED-010-learn-from-execution-retrospectives.md#keep-successful-practices-out-of-process-findings) — SEED-010#keep-successful-practices-out-of-process-findings

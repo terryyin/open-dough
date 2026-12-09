@@ -81,3 +81,50 @@ differs from the candidate.
 `Distribution/tests/skills/dough-execute-plan/execution-increment-publication.test.mjs`
 ([plan](../slice-plans/990-publish-the-exact-candidate-from-a-moved-workspace/PLAN.md)).
 Product behavior is unchanged.
+
+<a id="keep-the-node-group-inside-its-run-deadline"></a>
+
+### Keep the Node group inside its run deadline
+
+**Identity:** SEED-464#keep-the-node-group-inside-its-run-deadline
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** A maintainer's main CI run stays green when GitHub gives the
+Distribution Node group a slow runner. Today the group fails on its 320 s
+run deadline there with every finished file passing.
+
+**Scope:** choose and apply one way to give the group margin. The evidence
+is in the Current decisions of
+`9ab5ab6e1b811f9e60505d79ed5f7ce93a0b81d3:.planning/slice-plans/995-speed-up-slowest-distribution-tests/PLAN.md`:
+
+- Run 48220090011 on `bd3d01a39` stopped at the deadline with 540 of 590
+  files finished; every file took 1.44–2.00 times its time in run
+  48200231077 (median 1.75).
+- 6 of 19 main runs before 2026-12-09 reached 302–313 s and 5 of them
+  failed.
+- The group's four job slots stay full, so on a 1.7 times runner it fits
+  305 s only when its file-time sum on an ordinary runner is at most 709 s.
+  The sum was 786.3 s before SEED-475 and 785.0 s after it: test-support
+  changes did not move it, because the time is the installed scripts and
+  their Git calls started as child processes.
+
+Options, the choice being the maintainer's:
+
+1. Raise the Node group's run deadline from 320 s to about 400 s in
+   `.github/workflows/ci.yml`. Recommended: one line, no job slot, and a
+   slow runner still reports within seven minutes.
+2. Split the Node group across two jobs. This takes one of the 20 job
+   slots and needs a measured wall-time gain first.
+3. Give the installed scripts typed in-process entry points so their tests
+   start no child process (`installed-cli-child-processes` in
+   `.planning/TEST-OPTIMIZATION-CANDIDATES.md`). This is the only option
+   that removes the time, it changes where process boundaries are proved,
+   and it is larger than one story.
+
+**Key examples:**
+
+- On a runner where every Node file takes 1.75 times its ordinary time, the
+  Node group finishes and reports its results before its deadline.
+- A Node file that hangs is still stopped and named by the group's deadline.

@@ -628,3 +628,12 @@ Concrete defect — The backend runner's focused selection used a declared title
 ## DD-669 local facet — The repository's focused-proof preamble omits the typecheck its commit hook enforces
 
 [AGENTS.md](AGENTS.md#test-automation) composes delegated focused proof as `npm run --silent lint -- --authored &&` before the runner, while `.githooks/pre-commit` also runs `typecheck:dashboard` / `typecheck:distribution` for staged sources. Five executions (plans 924, 935, 940, 972, 978; 2026-12-01 to 2026-12-04, 0.3.117 to 0.3.120) passed focused proof and then paid six refused deliveries on TS errors; each coordinator added the typecheck to later briefs, but the learning did not reach new sessions. The shared facet (delegated proof lacks a static check delivery enforces) stays at [DD-669 in DearDough](DearDough.md#dd-669), retained qualified at [ODF-329](docs/maintainer/findings/ODF-329.md#response-observation-2026-12-07). Recorded 2026-12-07. **Follow-up:** delivered 2026-12-08 by SEED-345#report-every-static-refusal-in-focused-proof (`602234635`, `fce735f0d`): `lint --authored` lints read-only without a fix preview and runs the hook's typechecks for script changes. Record any recurrence in later executions here.
+
+<a id="dd-700"></a>
+
+## DD-700 — Authored lint passes shell files the delivery formatter refuses
+
+Concrete defect — [AGENTS.md](AGENTS.md#test-automation) puts `npm run --silent lint -- --authored` before focused proof so that the lint errors guarded delivery would refuse stop it first. `checkAuthored` in `scripts/lint.mjs` runs ESLint and the typechecks only; `shellcheck` and `shfmt` run in the fix, staged and whole-tree modes. A changed shell file therefore passes focused proof carrying findings the formatter refuses.
+
+### Occurrences
+- Execution: SEED-475#ad-hoc-work (plan 995, first implementation `a12606e30`); 2026-12-09, before `bd3d01a39` was committed at 03:20Z, Claude Code 2.1.340, claude-fable-5-2, release 0.3.122. Slice 3’s focused proof passed on `scripts/test-environment.bash` and three new shell checks. Delivery’s `npm run --silent format` then refused on SC2312: one command substitution inside `[[ ]]` and two passed as direct arguments. Effect: one refused delivery, then a second run of the 13-file focused proof and of the PATH-equivalence script after the substitutions were assigned to variables. No story queued.
