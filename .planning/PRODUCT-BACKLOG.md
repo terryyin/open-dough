@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Speed up the slowest end-to-end tests](seeds/SEED-477-ad-hoc-work.md#ad-hoc-work) — SEED-477#ad-hoc-work ([plan](slice-plans/996-speed-up-slowest-e2e-tests/PLAN.md))
-
 ## Backlog list
 
 - [Remove the remaining redundant end-to-end journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys
