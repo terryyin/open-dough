@@ -15,7 +15,7 @@ scope: one story
 
 **Identity:** SEED-473#keep-dashboard-done-fixtures-inside-their-window
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/999-keep-dashboard-done-fixtures-inside-their-window/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"92979c3caf8ad30e824d242e6a456aca057874b0d9d7e54ead44f0a62a36116d","plan":"24937289e414723db2573ab96ccb46e9476b0bdad05444f0f1948c6525d09cf4"}}
 ```
 
 #### Goal
@@ -28,26 +28,42 @@ lost its Story A card because its fixture completed the story at a fixed
 
 #### Scope
 
-- Frontend specs and page objects that give fixed `completedAt` or
-  `markedDoneAt` dates to records Recently done or session retention reads.
-  Candidates found on 2026-12-09, with the date each leaves the window:
-  recently-done session attribution, published counterpart and card
-  membership (2026-12-16); `follow-up-page.ts`, the `follow-up-*.spec.ts`
-  files and `selected-taken-follow-up.spec.ts` (2026-12-17);
-  `selected-taken-terminal.spec.ts` (2026-12-30);
-  `selected-ongoing-terminal.spec.ts` (2027-01-02).
-- Each either moves to a clock-relative date (`minutesAgo` from
-  `Distribution/tests/support/testDataDefaults.mjs`) or is shown not to depend
-  on the window. Fixed dates that only label or order records stay.
+- Dashboard frontend fixtures whose fixed done or session dates feed a
+  wall-clock window. A run of the whole frontend group on 2026-12-09 with the
+  browser clock 40 days ahead failed 36 cases in 10 files, all green at no
+  offset. They trace to three fixture sources:
+  - `sessions/recently-done-card-membership-mount-page.ts`: `catalogs`
+    completes stories at `2026-11-16T1x` (a template literal), and its
+    follow-up launches carry fixed dates. It feeds card membership, the
+    stories' review coverage and session review, and Intent's session review
+    opening, session scope titles and story session details (2026-12-16).
+  - `sessions/recently-done-card-membership-transition-mount.spec.ts`: its
+    follow-ups are marked done at fixed 2026-11-16 times (2026-12-16).
+  - `launches/follow-up-page.ts` and the `follow-up-*.spec.ts` files that
+    mark done at 2026-11-17: availability, note handoff and session choices
+    (2026-12-17).
+- Each moves to clock-relative dates (`minutesAgo` from
+  `Distribution/tests/support/testDataDefaults.mjs`, which reads the clock
+  once when the module loads), keeping the records' order. Fixed dates that
+  only label or order records, or that no window reads, stay. The same run
+  showed recently-done session attribution, published counterpart,
+  `selected-taken-follow-up`, `selected-taken-terminal` and
+  `selected-ongoing-terminal` do not depend on the window; they stay.
+- No fixture date is later than 2026-12-09, so every fixed date leaves the
+  30-day window by 2027-01-08, inside the 40-day check.
+- Scope limit: no permanent shifted-clock suite or CI job. The 40-day check
+  runs as a scratch observation during execution.
 
 #### Key examples
 
-- With the page clock or system date moved 40 days ahead, every listed spec
-  still passes.
+- With the browser clock 40 days ahead before the specs load, the whole
+  dashboard frontend group passes; today the card membership, review
+  coverage and follow-up toolbar cases fail there.
+- `catalogs` lists its stories newest first after the change, as before.
 - A spec whose fixed date only names a check time, not a done record's age,
   keeps that date.
 
 #### Evaluation
 
-The listed specs pass under a date 40 days ahead of today, and
-dashboard-frontend stays green on main after 2026-12-16.
+The dashboard frontend group passes with the browser clock 40 days ahead,
+and dashboard-frontend stays green on main after 2026-12-16.
