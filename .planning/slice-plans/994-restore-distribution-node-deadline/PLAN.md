@@ -221,7 +221,7 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
 ### 3. Excluded-revision verdict changes proven over polled history
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: about 7 s CI; local about 6 s (journey cases 1.48, 1.92,
 1.66, 1.78 s against about 0.2 s each when polled).
@@ -362,7 +362,9 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   ci-host-hook Claude redelivery case failed). Cursor's "--session-json with
   its conversation_id" guidance was proven only by a removed Cursor copy; the
   kept Cursor `md-owner-gaps` journey now asserts it and fails under a fault
-  in that text. CI normalized saving: pending its published run.
+  in that text. CI normalized saving (run 48190046386, `054b77d6e`, runner
+  factor 0.647 over 565 unchanged files): 8.7 s (28.8 s baseline against
+  9.9 s).
 - Slice 2 (local, 2026-12-09, `054b77d6e`, load 15–25): inherited-completion
   file 19.6 / 21.3 / 25.0 / 22.4 s before against 12.7 / 15.6 / 17.8 / 14.2 s
   after. Removed, each with its survivor failing under the fault (faults in
@@ -378,4 +380,23 @@ Proof: `npm run --silent lint -- --authored && bash scripts/test.sh Distribution
   failed). Kept "a stale parent success replaced by a running attempt": under
   `{...current, ...run}` its named survivor stayed green. A module-level case
   asserting that the current attempt, not the listed run, decides would let
-  it go later. CI normalized saving: pending its published run.
+  it go later. Correction from slice 3: dropping only the `undiscovered` guard
+  fails nothing, because `provenInterval`'s `if (!proven.length) return;`
+  also enforces exact authority; with both dropped, the polled "late exact
+  failure" case fails and is now the survivor for that removal. CI run
+  48192392786 at `985096b46` hit the 320 s test deadline (this story's subject)
+  and failed one dashboard-frontend case (repaired separately).
+- Slice 3 (local, 2026-12-09, `985096b46`): `ci-excluded-revision` file 16.8 /
+  17.4 / 16.5 / 16.3 / 16.0 / 16.9 s before (load 13–20) against 13.1 / 13.1 /
+  13.9 / 13.3 s after (load 9–15), about 3.3 s rather than 6 s. New
+  `ci-excluded-revision-poll-cases.mjs` (running source to failure, rerun
+  replaces the inherited result, late exact failure wins, later validated
+  descendant), each failing under a fault: pending as success; outcome from
+  the listed run instead of the current attempt (only the polled rerun case
+  failed; the journey copy stayed green); both exact-authority guards
+  dropped; integrated-success branch disabled in
+  `ci-mailbox-effective-coverage.mjs`. Removed the matching three journeys;
+  kept "three excluded pushes …" and the unregistered-owner journey (its
+  no-notification check needs the worker). `createPolledHistory` and
+  `currentFacts` moved to `ci-excluded-revision-polled-history-fixtures.mjs`
+  (fixtures file 258 → 194 lines).

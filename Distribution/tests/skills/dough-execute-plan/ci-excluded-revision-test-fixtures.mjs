@@ -1,18 +1,12 @@
 // Published histories whose later pushes the workflow's push trigger may
 // exclude, for the observer's inherited evidence (ci-excluded-revision.mjs):
-// a real installed observer journey over GitHub-shaped provider facts, and a
-// plain local history polled directly at the coverage boundary.
+// a real installed observer journey over GitHub-shaped provider facts. The
+// local history polled directly lives in
+// ci-excluded-revision-polled-history-fixtures.mjs.
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { effectiveCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-effective-coverage.mjs";
-import { observeRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-coverage.mjs";
-import {
-  readRevisionCoverage,
-  registerPushedRevision,
-} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { hostSessionOwner } from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
 import { claimMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-observer-owner.mjs";
 import {
@@ -22,7 +16,6 @@ import {
 import { listedADozenMore } from "./ci-integrated-state-github-test-fixtures.mjs";
 import { createIntegratedStateJourney } from "./ci-integrated-state-journey-test-fixtures.mjs";
 import { git, revParse } from "./publication-test-fixtures.mjs";
-import { run } from "./watch-ci-test-fixtures.mjs";
 
 const exec = promisify(execFile);
 
@@ -39,7 +32,7 @@ jobs:
     steps:
       - run: true
 `;
-const planningIgnored = workflowIgnoring(".planning/**");
+export const planningIgnored = workflowIgnoring(".planning/**");
 const session = { session_id: "excluded-revision-coordinator" };
 
 async function publishExcludedHistory(journey, sourceRun, interveningPushes) {
@@ -67,7 +60,7 @@ export const running = async () => ({ state: "in_progress" });
 export const endSourceRun = async (journey, { a, run }, failed) =>
   journey.recordRun(a, { ...(await ran(journey, failed)(a)), id: run });
 
-async function commitFiles(checkout, files) {
+export async function commitFiles(checkout, files) {
   for (const [file, body] of Object.entries(files)) {
     mkdirSync(dirname(join(checkout, file)), { recursive: true });
     writeFileSync(join(checkout, file), body);
@@ -199,60 +192,3 @@ export async function createExcludedRevisionJourney(t, options) {
       ),
   };
 }
-
-// A local history with its own mailbox records, polled directly: `listed`
-// are the provider's listed runs and `current(run)` its current attempt.
-export async function createPolledHistory(t, workflow = planningIgnored) {
-  const root = mkdtempSync(join(tmpdir(), "excluded-revision-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const repoDir = join(root, "repo");
-  const directory = join(root, "mailbox");
-  mkdirSync(repoDir);
-  mkdirSync(directory);
-  await git(repoDir, "init", "-q", "-b", "main");
-  await git(repoDir, "config", "user.email", "test@example.test");
-  await git(repoDir, "config", "user.name", "Test");
-  const commit = (files) => commitFiles(repoDir, files);
-  const pushed = await commit({ [workflowPath]: workflow, "src.txt": "1" });
-  const record = (sha) =>
-    readRevisionCoverage(directory).find((revision) => revision.sha === sha);
-  return {
-    repoDir,
-    directory,
-    commit,
-    // The pushed basis and its listed green push run.
-    pushed,
-    pushedRun: run({ databaseId: 71, headSha: pushed }),
-    planning: (name) => commit({ [`.planning/${name}.md`]: name }),
-    register: (sha) => registerPushedRevision(directory, sha),
-    // A registered planning-only revision on top of the history so far.
-    async registeredPlanning(name) {
-      const sha = await commit({ [`.planning/${name}.md`]: name });
-      registerPushedRevision(directory, sha);
-      return sha;
-    },
-    record,
-    effective: (sha, now) => effectiveCoverage(record(sha), now),
-    poll: ({
-      listed = [],
-      current = async (listedRun) => ({ ...listedRun, ...currentFacts }),
-      at = 1_000,
-      ...lookups
-    } = {}) =>
-      observeRevisionCoverage(
-        directory,
-        [],
-        { repo: "owner/repo", branch: "main", root: repoDir },
-        at,
-        {
-          discoverIntegratedCandidates: async () => listed,
-          readCurrentAttempt: current,
-          pushExclusionPolicy: pushPolicy,
-          ...lookups,
-        },
-      ),
-  };
-}
-
-// What the GitHub reader adds to a current attempt of the selected workflow.
-export const currentFacts = { check: "ci.yml", context: "push" };

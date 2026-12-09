@@ -16,7 +16,7 @@ import {
 import {
   createPolledHistory,
   currentFacts,
-} from "./ci-excluded-revision-test-fixtures.mjs";
+} from "./ci-excluded-revision-polled-history-fixtures.mjs";
 import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 
 test("renewed accepted queue progress preserves known integrated success, but a different late successful attempt cannot reopen its cap", async (t) => {

@@ -1,6 +1,8 @@
 // A story target whose planning-only pushes GitHub starts no run for: the
 // installed observer follows them to the revision that actually ran, and the
-// installed read-only wait answers for the requested revision from it.
+// installed read-only wait answers for the requested revision from it. How the
+// verdict changes as a rerun, an exact run or a validated descendant appears is
+// proven over polled history (ci-excluded-revision-poll-cases.mjs).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkMailboxWorkerLiveness } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-worker-process.mjs";
@@ -88,66 +90,4 @@ test("a running source is followed to its failure without notifying its unregist
   assert.equal(receipt.effectiveEvidence.inherited.sha, a);
   assert.equal(receipt.effectiveEvidence.inherited.runId, run);
   assert.deepEqual(readMailboxEvents(directory), []);
-});
-
-test("a rerun of the green source replaces the inherited result with the current attempt", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const { a, run, d } = await publishExcludedPush(journey, ran(journey));
-  const directory = await journey.observe(d);
-  await journey.inheritedOutcome(directory, d, "success");
-
-  journey.recordRun(a, { state: "in_progress", attempt: 2, id: run });
-  await journey.inheritedOutcome(directory, d, "pending", 2);
-  const { recordedVerdict } = await journey.installedModule(
-    "ci-mailbox-await.mjs",
-  );
-  assert.equal(recordedVerdict(directory, d), undefined);
-
-  journey.recordRun(a, {
-    ...(await ran(journey, true)(a)),
-    attempt: 2,
-    id: run,
-  });
-  const receipt = await journey.awaitRevision(directory, d);
-  assert.equal(receipt.verdict, "failure");
-  assert.equal(receipt.effectiveEvidence.inherited.attempt, 2);
-});
-
-test("a late exact failure at the requested revision wins over the inherited green", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const { d } = await publishExcludedPush(journey, ran(journey));
-  const directory = await journey.observe(d);
-  await journey.inheritedOutcome(directory, d, "success");
-
-  const exact = journey.recordRun(d, await ran(journey, true)(d));
-  await journey.awaitCoverage(
-    directory,
-    d,
-    ({ state }) => state === "failure",
-    "D's own failed attempt",
-  );
-  const receipt = await journey.awaitRevision(directory, d);
-  assert.equal(receipt.verdict, "failure");
-  assert.equal(receipt.effectiveEvidence.source, "exact");
-  assert.equal(receipt.effectiveEvidence.revision.checkedBy.runId, exact);
-});
-
-test("a later validated descendant still completes a revision behind a failed source", async (t) => {
-  const journey = await createExcludedRevisionJourney(t);
-  const { d } = await publishExcludedPush(journey, ran(journey, true));
-  const e = await journey.publish({ "e.txt": "e" });
-  const eRun = journey.recordRun(e, await ran(journey)(e));
-  const directory = await journey.observe(d);
-
-  await journey.awaitCoverage(
-    directory,
-    d,
-    ({ integrated }) => integrated?.state === "success",
-    "E validating D",
-  );
-  const awaited = await journey.awaitRevision(directory, d);
-  assert.equal(awaited.verdict, "success");
-  assert.equal(awaited.effectiveEvidence.source, "integrated_state");
-  assert.equal(awaited.effectiveEvidence.validated.sha, e);
-  assert.equal(awaited.effectiveEvidence.validated.runId, eRun);
 });

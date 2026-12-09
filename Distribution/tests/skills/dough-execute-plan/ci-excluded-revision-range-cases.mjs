@@ -11,6 +11,8 @@ import { listRegisteredRevisions } from "../../../src/skills/dough-execute-plan/
 import {
   createPolledHistory,
   currentFacts,
+} from "./ci-excluded-revision-polled-history-fixtures.mjs";
+import {
   workflowIgnoring,
   workflowPath,
 } from "./ci-excluded-revision-test-fixtures.mjs";

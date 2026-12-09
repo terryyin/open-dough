@@ -6,7 +6,7 @@ import { test } from "node:test";
 import {
   createPolledHistory,
   currentFacts,
-} from "./ci-excluded-revision-test-fixtures.mjs";
+} from "./ci-excluded-revision-polled-history-fixtures.mjs";
 import { git } from "./publication-test-fixtures.mjs";
 
 test("a cancelled source attempt leaves the requested revision unresolved as incomplete, naming that source", async (t) => {
