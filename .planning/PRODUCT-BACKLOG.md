@@ -28,6 +28,8 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Use the test optimization skill to optim…](seeds/SEED-475-ad-hoc-work.md#ad-hoc-work) — SEED-475#ad-hoc-work
+
 ## Backlog list
 
 - [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window
