@@ -33,6 +33,7 @@ import {
   queuedStories as queued,
 } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { openDoughWorkingSessions } from "../../dashboard/test-support/storyCardOpenSessions.ts";
+import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { storyWorkflow } from "../../dashboard/test-support/storyColumnsPage.ts";
 import {
   briefDoneRenameWait,
@@ -84,66 +85,82 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
     expectListed = storyCardSessionListing(page, opened.card, listed);
     await expectListed();
   });
-  test("a card lists each unclosed session beside its Start actions through Preparing, each reloaded", async ({
+  test("a card keeps its unclosed sessions in place of Starts through Preparing and Taken, each reloaded", async ({
     page,
     dashboard,
   }) => {
-    const { action, settled, show, card } = opened;
-    const { recentlyDone } = parts(page);
-    const launches = () => dashboard.claudeLaunchCalls();
-
-    const newest = storyCardSessions(card(readyStory)).first();
-    await expectSessionReads(newest, workingByCardBorder);
-    await expect(newest).not.toContainText(readyStory);
-    await expectListed();
-    await expectStartsReplaced(action, queued);
-    await expect(sessionEntriesIn(recentlyDone)).toHaveCount(0);
-    expect(launches()).toEqual([]);
-
-    await test.step("a Preparing card keeps its sessions, each in the card's text, and notes Start refinement", async () => {
-      await show(columnsJourney.preparing);
-      await expectMembership(page, { taken: [], backlog: queued });
-      await expect(
-        card(readyStory).getByText("Preparing", { exact: true }),
-      ).toBeVisible();
+    await test.step("Then the queued card lists its working session", async () => {
+      const newest = storyCardSessions(opened.card(readyStory)).first();
+      await expectSessionReads(newest, workingByCardBorder);
+      await expect(newest).not.toContainText(readyStory);
+    });
+    await test.step("And queued cards list their own sessions in place of Starts", async () => {
       await expectListed();
-      await expectStartsReplaced(action, queued);
-      await expectSessionEntryInCardText(storyCardSessions(card(readyStory)));
-
-      await page.reload();
-      await settled();
-      await expectListed();
+      await expectStartsReplaced(opened.action, queued);
+      await expect(sessionEntriesIn(parts(page).recentlyDone)).toHaveCount(0);
+    });
+    await test.step("And no sessions have launched", () => {
+      expect(dashboard.claudeLaunchCalls()).toEqual([]);
     });
 
-    expect(launches()).toEqual([]);
-  });
+    await test.step("When origin publishes Preparing", async () => {
+      await opened.show(columnsJourney.preparing);
+    });
+    await test.step("Then Preparing keeps the story in Backlog", async () => {
+      await expectMembership(page, { taken: [], backlog: queued });
+      await expect(
+        opened.card(readyStory).getByText("Preparing", { exact: true }),
+      ).toBeVisible();
+    });
+    await test.step("And sessions stay beside the card's text in place of Starts", async () => {
+      await expectListed();
+      await expectStartsReplaced(opened.action, queued);
+      await expectSessionEntryInCardText(
+        storyCardSessions(opened.card(readyStory)),
+      );
+    });
+    await test.step("When the developer reloads the Preparing card", async () => {
+      await page.reload();
+      await opened.settled();
+      await expectListed();
+    });
+    await test.step("Then no sessions have launched", () => {
+      expect(dashboard.claudeLaunchCalls()).toEqual([]);
+    });
 
-  test("the published Take shows the story under Taken, whose card keeps every session in the card's text and offers no Start, through reload", async ({
-    page,
-    dashboard,
-  }) => {
-    const { action, settled, show } = opened;
-    const { taken } = parts(page);
-    const launches = () => dashboard.claudeLaunchCalls();
-    await show(columnsJourney.taken);
     const backlog = [takenStory, notRefinedStory];
-    await expectMembership(page, { taken: [readyStory], backlog });
-    const takenStoryCard = taken.getByRole("article", { name: readyStory });
-    await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
-    await expectListed([readyStory, ...backlog]);
-    await expectStartsReplaced(action, backlog);
-    await expect(
-      takenStoryCard.getByRole("button", { name: /^Start / }),
-    ).toHaveCount(0);
-    await expectSessionEntryInCardText(
-      storyCardSessions(takenStoryCard).first(),
-    );
-    await page.reload();
-    await expectMembership(page, { taken: [readyStory], backlog });
-    await settled();
-    await expectListed([readyStory, ...backlog]);
-
-    expect(launches()).toEqual([]);
+    await test.step("When origin publishes the Take", async () => {
+      await opened.show(columnsJourney.taken);
+    });
+    const takenStoryCard =
+      await test.step("Then the story moves to Taken", async () => {
+        await expectMembership(page, { taken: [readyStory], backlog });
+        return storyCard(parts(page).taken, readyStory);
+      });
+    await test.step("And its own session stays with it", async () => {
+      await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
+    });
+    await test.step("And every card keeps its own sessions and no Start", async () => {
+      await expectListed([readyStory, ...backlog]);
+      await expectStartsReplaced(opened.action, backlog);
+      await expect(
+        takenStoryCard.getByRole("button", { name: /^Start / }),
+      ).toHaveCount(0);
+    });
+    await test.step("And the Taken session is in its card's text", async () => {
+      await expectSessionEntryInCardText(
+        storyCardSessions(takenStoryCard).first(),
+      );
+    });
+    await test.step("When the developer reloads the Taken card", async () => {
+      await page.reload();
+      await expectMembership(page, { taken: [readyStory], backlog });
+      await opened.settled();
+    });
+    await test.step("Then every card still lists its own sessions", async () => {
+      await expectListed([readyStory, ...backlog]);
+      expect(dashboard.claudeLaunchCalls()).toEqual([]);
+    });
   });
 
   test("published completion moves open sessions into the Done card, and Mark as done retains a session on its unfinished Backlog card", async ({

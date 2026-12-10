@@ -133,6 +133,8 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 2, `fa82003f37bdcddffb5ab9a8bcb6871bb79b78df` on the execution branch.
 
+**Accepted increment:** slice 3, `ce95f062614dd32a3aee10b6c48b4a2be8424e7a` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -266,7 +268,7 @@ One case removed.
 ### 4. One card listing journey follows Preparing into Taken
 
 Type: Structure
-Status: planned
+Status: done
 
 In `agent-launch-story-card-sessions.spec.ts` share case 1's existing
 `beforeEach` arrangement with case 2: after Preparing and reload,
@@ -282,6 +284,21 @@ and checks Taken; retain the original if it does not fit default timeout.
 One case / ~6 s.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/agent-launch-story-card-sessions.spec.ts`
+
+**Accepted local proof:** single original fixture and expected map through
+queued, actual Preparing, reload, actual Taken, reload. Both phases keep
+exact membership, entries/IDs/counts/uniqueness, Start absence and card
+text colour, no launches; third case unchanged. Pre-retirement 3/3 E2E
+green; replaying Preparing in the merged Take phase failed at the intended
+Taken membership assertion (expected Story B, got []); restored original
+bytes, list 3→2. Three consecutive AC controls passed authored lint and
+2/2 E2E (7.3, 9.1, 14.4 s wall); default timeout unchanged. No stale
+selector, no new support. Evidence `s4-report.md`,
+`s4-taken-membership-fault.log.run.json`, `s4-final-ac-{1,2,3}.log.run.json`.
+Refactor pass not required: subject spec only, existing fixture/page
+objects, no new rule or duplicate owner, formatted 243 lines. Slice 5
+must honor headroom by retaining distinct checks and removing only
+duplication, or keep the standalone case as planned. One case removed.
 
 ### 5. Unavailable Done keeps its explanation in the existing card history journey
 
