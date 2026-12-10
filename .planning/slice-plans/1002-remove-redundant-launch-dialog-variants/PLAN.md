@@ -145,6 +145,7 @@ yet; establish proof as directed below, or keep the case.
 - Slice 4 accepted on the story branch: `d80aaafc99313760a5f1791279dfc28b5d55d4ce`.
 - Slice 5 accepted on the story branch: `ed83a95f58e343dca14deface2016f8418f949f3`.
 - Slice 6 accepted on the story branch: `7fdd91c465d9a3876ce7b0514f348ae438ddbfee`.
+- Slice 7 accepted on the story branch: `163700668aa13af5fd7bd49a48fd1cc327b89bc0`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -484,3 +485,25 @@ removal requires the actual receiving proof and no loss of unique
 assertions, not an assumption that a merge works. The observed blank
 case timing failure has a bounded repair owner in slice 1, not a
 waiver or justification for deleting the assertion.
+
+
+## Execution complete
+
+Product advice: no change. Seven distinct real E2E arrangements removed
+(33.6 discovery CI case seconds, not measured shard saving). Each receiving
+proof discriminated the nominated regression before the source retired, then
+passed restored and final focused checks. Four added lower-layer cases exercise
+typed admission and mounted dialog/request conversion rather than adding
+multi-service setups. The existing real launch/checkout/terminal/native
+journeys drove the consolidation and uniquely observable outcomes remain.
+The seven attributable implementation SHAs above are the whole story change;
+the Take and sibling landings are provenance, not implementation. Aggregate
+diff contains only tests and the plan, no production/support/runner or timeout
+changes. The separate Codex zero-turn, retained option disappearance, narrow
+touch and base-CI cases remain as intended. Accepted ADR 0002 and cited North
+Star boundary rules hold; the wider temporary directions still apply to
+active work, so retain them. Independent refactor reviews found no additional
+residue or proof gap. No correction, queue reorder or new optimization candidate
+is supported by this delivery. Full applicable CI remains pending until the
+completion receipt; process review is selected and deferred into wrap-up
+for the automatic targeted Intent Coverage check.
