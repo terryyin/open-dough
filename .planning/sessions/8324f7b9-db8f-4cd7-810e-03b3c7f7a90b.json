@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8324f7b9-db8f-4cd7-810e-03b3c7f7a90b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-10T11:55:09.156Z",
+  "story": "SEED-478#remove-redundant-session-launch-journeys",
+  "ranges": [
+    {
+      "base": "77047b2c8b69e601b327e9bc1a628328c62313da",
+      "candidate": "69113594c1cc0da3f7a52fbae80526b2d8a9d9ae"
+    }
+  ]
+}
