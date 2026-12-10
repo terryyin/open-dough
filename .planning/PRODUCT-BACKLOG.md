@@ -31,10 +31,10 @@ intent introduced or affected by a newly developed story.
 - [Remove the redundant story review journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys ([plan](slice-plans/998-remove-redundant-story-review-journeys/PLAN.md))
 - [Remove redundant agent launch journeys in Sessions](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-session-launch-journeys) — SEED-478#remove-redundant-session-launch-journeys ([plan](slice-plans/1000-remove-redundant-session-launch-journeys/PLAN.md))
 - [Keep the Node group inside its run deadline](seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline) — SEED-464#keep-the-node-group-inside-its-run-deadline ([plan](slice-plans/997-keep-the-node-group-inside-its-run-deadline/PLAN.md))
+- [Settle E2E waits before the retry back-off](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#settle-e2e-waits-before-the-retry-back-off) — SEED-478#settle-e2e-waits-before-the-retry-back-off ([plan](slice-plans/1001-settle-e2e-waits-before-the-retry-back-off/PLAN.md))
 
 ## Backlog list
 
-- [Settle E2E waits before the retry back-off](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#settle-e2e-waits-before-the-retry-back-off) — SEED-478#settle-e2e-waits-before-the-retry-back-off
 - [Remove redundant launch dialog variants](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-launch-dialog-variants) — SEED-478#remove-redundant-launch-dialog-variants
 - [Merge contained Cursor session journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#merge-contained-cursor-session-journeys) — SEED-478#merge-contained-cursor-session-journeys
 - [Remove redundant start recovery journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-start-recovery-journeys) — SEED-478#remove-redundant-start-recovery-journeys
