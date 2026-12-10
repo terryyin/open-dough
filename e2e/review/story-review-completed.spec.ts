@@ -16,11 +16,7 @@ import {
   expectSelected,
 } from "../../dashboard/test-support/storyCardSelection.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import path from "node:path";
-import {
-  advanceCompletedTrunk,
-  keepUnusableCompletedCapture,
-} from "../../dashboard/test-support/support/completedStoryVisibleActions.ts";
+import { advanceCompletedTrunk } from "../../dashboard/test-support/support/completedStoryVisibleActions.ts";
 import { ordinaryJourneyCompletedHistory } from "../../dashboard/test-support/support/completedFollowUpHistory.ts";
 import { renameExecutionCheckout } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 
@@ -28,7 +24,6 @@ test.use({ originRepository: ordinaryJourneyCompletedHistory() });
 
 test("a CLI-completed story without a local launch opens fixed published changes and file diffs after trunk advances and its checkout moves", async ({
   page,
-  dashboard,
   origin,
 }) => {
   const completion =
@@ -115,36 +110,4 @@ test("a CLI-completed story without a local launch opens fixed published changes
   await test.step("Given the execution checkout is restored", () => {
     moved.restore();
   });
-  await test.step("And a retained landing has a missing capture repository", () => {
-    keepUnusableCompletedCapture(dashboard, origin, {
-      workspace: path.join(origin.project, ".worktrees", "missing-completed"),
-      completion,
-      baseline: origin.revision("interleaving"),
-    });
-  });
-  const withRun = await test.step("When I refresh the comparison choices", () =>
-    reopened.refreshAndAnswer());
-  await test.step("Then Whole story keeps the published completion's original files", async () => {
-    expect(withRun.answer).toMatchObject({
-      kind: "published",
-      completion,
-      files: published.files,
-    });
-    await withRun.comparison.expectChosen("Whole story");
-  });
-  await test.step("When I choose the landed run", () =>
-    withRun.landedRun.chooseLatest());
-  await test.step("Then the review shows the fixed landing revision", () =>
-    withRun.landedRun.expectShown(completion));
-  await test.step("When I switch back to Whole story", () =>
-    withRun.comparison.choose("Whole story"));
-  await test.step("Then Whole story is selected again", () =>
-    withRun.comparison.expectChosen("Whole story"));
-  await test.step("When I select the added file again", () =>
-    withRun.files.choose("Added [literal]*.txt"));
-  await test.step("Then it still shows the original published diff", () =>
-    withRun.diffs.expectShows(
-      "Added [literal]*.txt",
-      "+delivered on another machine",
-    ));
 });

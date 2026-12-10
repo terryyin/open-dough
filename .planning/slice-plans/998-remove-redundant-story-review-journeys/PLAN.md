@@ -170,7 +170,7 @@ Accepted proof (slice 2):
 ### 3. Completed story review keeps its published-completion journey
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: one case and one trimmed tail, about 11.5 s on CI.
 
@@ -181,6 +181,18 @@ Expected saving: one case and one trimmed tail, about 11.5 s on CI.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-completed review/story-review-trunk-own-flagged.spec.ts && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-completed-merge-edits.spec.ts backend-tests/review/story-review-historical-choice.spec.ts`
 
+
+Accepted proof (slice 3):
+- E2E 3 → 2, backend 11 unchanged. Mixed-marker removal fault failed
+  completed-merge-edits at 152 and three other cases. Missing-capture-specific
+  default fault failed historical-choice at 69; both restored byte-for-byte.
+- Removed the completed merge-edits journey and trimmed the missing-capture
+  tail; published completion and mixed qualifier wiring remain real E2E.
+  Passing composed proof: authored lint/typecheck, E2E 2, backend 11.
+- Refactor disposition: only subject specs changed, no support left unused
+  or other candidate. Retained arrangements/waits and defaults unchanged.
+  Raw report and run record: checkout evidence directory
+  `slice3-complete.md`, `slice3-proof-1.log.run.json`.
 ### 4. Recently done review inspects the delivered story once
 
 Type: Structure
@@ -221,9 +233,10 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- revi
   `origin/main` target, publisher `dashboard-territory.local-open-dough`.
   Accepted claim/base `091d939ff2851e3a92411e9e27c8308ec9621bc3`.
   Slice 1 accepted at `38606f638249d7645b512547136090f3b0cf6976`.
+  Slice 2 accepted at `799ee5ae71f1dc01668059fe6c715d22b442205d`.
   Codex CI observer for the execution branch: coordinator
-  `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-oTmvc1`,
-  PID 90959, host cell g7:2 and session 92055.
+  `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-MAmnJ7`,
+  PID 46654, host cell g19:2 and session 98830.
 
 - Slice 1 rebuilds `story-review-one-shot-choice.spec.ts` on stored
   records instead of removing it, keeping the only real-page choice of a
