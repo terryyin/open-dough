@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsubomi-chan",
+  "email": "tsubomi-chan@example.org",
+  "identity": "SEED-478#remove-the-remaining-redundant-e2e-journeys",
+  "mode": "story-branch",
+  "branch": "codex/remove-the-redundant-story-review-journeys",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

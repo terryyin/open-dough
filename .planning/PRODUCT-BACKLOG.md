@@ -28,9 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Remove the redundant story review journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys ([plan](slice-plans/998-remove-redundant-story-review-journeys/PLAN.md))
+
 ## Backlog list
 
-- [Remove the redundant story review journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys
 - [Settle E2E waits before the retry back-off](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#settle-e2e-waits-before-the-retry-back-off) — SEED-478#settle-e2e-waits-before-the-retry-back-off
 - [Remove redundant agent launch journeys in Sessions](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-session-launch-journeys) — SEED-478#remove-redundant-session-launch-journeys
 - [Remove redundant launch dialog variants](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-launch-dialog-variants) — SEED-478#remove-redundant-launch-dialog-variants
