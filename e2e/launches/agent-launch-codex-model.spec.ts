@@ -1,7 +1,7 @@
 // Real dialogs, stores and native requests: the story shape starts installed
-// work; the ad-hoc shape and the vanished-model case read the worker's launch
-// journey. The substitute supplies catalog pages and native identities, never
-// dashboard records. Refinement's selection survives its retained start in
+// work; the vanished-model case also owns ad hoc native creation with a
+// discovered model and effort. The substitute supplies catalog pages and
+// native identities, never dashboard records. Refinement's selection survives its retained start in
 // ./agent-launch-preparation-codex.spec.ts; effort launches are
 // ./agent-launch-codex-effort.spec.ts; catalog reading and effort choices in
 // the dialog alone are
@@ -16,10 +16,8 @@ import {
   stored,
 } from "../../dashboard/test-support/support/codexStart.ts";
 import { test as journeyTest } from "../../dashboard/test-support/support/codexLaunch.ts";
-import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -27,59 +25,10 @@ import { openInstalledStoryBoard } from "../../dashboard/test-support/installedS
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
-import type { LaunchDialog } from "../../dashboard/test-support/support/launchDialog.ts";
 
-// The ad-hoc and vanished-model cases use codexLaunch.ts, which gives no
-// execution checkout; Start session needs the one an installed origin makes.
+// The vanished-model case uses codexLaunch.ts, which gives no execution
+// checkout; Start session needs the one an installed origin makes.
 test.use({ projectFolders: ["open-dough"] });
-
-// The catalog, read one page at a time, lists every Native model.
-async function expectNativeModelsListed(launch: LaunchDialog) {
-  await expect(launch.model.locator("option")).toHaveText([
-    "Use Codex setting",
-    "Native Sol",
-    "Native Luna",
-  ]);
-}
-
-// The one launch record and native creation carry the chosen model and effort.
-async function expectLunaCreation(
-  home: string,
-  codexProtocol: FakeCodex,
-  workspace: string,
-  firstInput: "confirmed" | "not-requested",
-) {
-  await expect
-    .poll(
-      () =>
-        existsSync(launchStoreFile(home))
-          ? stored(home)[0]?.firstInput?.state
-          : undefined,
-      { timeout: 30_000 },
-    )
-    .toBe(firstInput);
-  const record = stored(home)[0];
-  expect(record?.request.model).toBe("native-luna");
-  expect(record?.request.effort).toBe("low");
-  expect(
-    codexProtocol.calls.filter((c) => c.method === "thread/start"),
-  ).toEqual([
-    {
-      method: "thread/start",
-      params: {
-        cwd: workspace,
-        model: "native-luna",
-        config: { model_reasoning_effort: "low" },
-      },
-    },
-  ]);
-  expect(
-    codexProtocol.calls.some(
-      (c) => c.method === "model/list" && c.params["cursor"] === "1",
-    ),
-  ).toBe(true);
-  return record;
-}
 
 test("execution chooses a discovered model before preparation and native creation", async ({
   page,
@@ -106,7 +55,11 @@ test("execution chooses a discovered model before preparation and native creatio
       "execution",
     )
   ).chooseHost("codex");
-  await expectNativeModelsListed(launch);
+  await expect(launch.model.locator("option")).toHaveText([
+    "Use Codex setting",
+    "Native Sol",
+    "Native Luna",
+  ]);
   await launch.chooseModel("native-luna");
   await launch.chooseEffort("low");
   await expect(launch.dialog).toContainText("Host supplied Luna description");
@@ -126,46 +79,40 @@ test("execution chooses a discovered model before preparation and native creatio
   };
   await launch.start();
   const workspace = path.join(origin.project, ".worktrees/story-a");
-  const record = await expectLunaCreation(
-    dashboard.home,
-    codexProtocol,
-    workspace,
-    "confirmed",
-  );
+  await expect
+    .poll(
+      () =>
+        existsSync(launchStoreFile(dashboard.home))
+          ? stored(dashboard.home)[0]?.firstInput?.state
+          : undefined,
+      { timeout: 30_000 },
+    )
+    .toBe("confirmed");
+  const record = stored(dashboard.home)[0];
+  expect(record?.request.model).toBe("native-luna");
+  expect(record?.request.effort).toBe("low");
+  expect(
+    codexProtocol.calls.filter((c) => c.method === "thread/start"),
+  ).toEqual([
+    {
+      method: "thread/start",
+      params: {
+        cwd: workspace,
+        model: "native-luna",
+        config: { model_reasoning_effort: "low" },
+      },
+    },
+  ]);
+  expect(
+    codexProtocol.calls.some(
+      (c) => c.method === "model/list" && c.params["cursor"] === "1",
+    ),
+  ).toBe(true);
   expect(await origin.takenProfiles()).toEqual([
     expect.objectContaining({ host: "codex", model: "native-luna" }),
   ]);
   expect(record?.start?.workspace).toBe(workspace);
 });
-
-journeyTest(
-  "ad-hoc chooses a discovered model before native creation",
-  async ({ page, dashboard, launchJourney, codexProtocol: fixture }) => {
-    if (!fixture) throw new Error("Native fixture missing");
-    const codexProtocol = fixture;
-    codexProtocol.modelPageSize = 1;
-    await openTakenBacklog(page, launchJourney);
-    const launch = await openProjectLaunch(page, "Open Dough", "codex");
-    await expectNativeModelsListed(launch);
-    await launch.chooseModel("native-luna");
-    await launch.chooseEffort("low");
-    await expect(launch.dialog).toContainText("Host supplied Luna description");
-    await launch.start();
-    const record = await expectLunaCreation(
-      dashboard.home,
-      codexProtocol,
-      path.join(dashboard.home, "git", "open-dough"),
-      "not-requested",
-    );
-    expect(
-      codexProtocol.calls.filter((c) => c.method === "turn/start"),
-    ).toEqual([]);
-    expect(record?.firstInput).toMatchObject({
-      state: "not-requested",
-      intent: "blank",
-    });
-  },
-);
 
 journeyTest(
   "a vanished explicit model is explained; deliberate default and former dynamic labels remain safe in the real UI",
@@ -177,7 +124,9 @@ journeyTest(
       model: dynamicId,
       displayName: "Native dynamic model",
       description: "Host description",
-      supportedReasoningEfforts: [],
+      supportedReasoningEfforts: [
+        { reasoningEffort: "low", description: "Quick" },
+      ],
     };
     codexProtocol.models = [dynamic];
     await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
@@ -208,10 +157,50 @@ journeyTest(
     codexProtocol.history = [];
     await openProjectLaunch(page, "Open Dough", "codex");
     await launch.chooseModel(dynamicId);
+    await launch.chooseEffort("low");
+    expect(
+      codexProtocol.calls.filter((c) => c.method === "thread/start"),
+    ).toHaveLength(1);
+    const earlierCallCount = codexProtocol.calls.length;
+    expect(stored(dashboard.home)).toHaveLength(1);
     await launch.start();
+    await expect
+      .poll(() =>
+        codexProtocol.calls.filter((c) => c.method === "thread/start"),
+      )
+      .toHaveLength(2);
+    expect(
+      codexProtocol.calls
+        .slice(earlierCallCount)
+        .filter((c) => c.method === "thread/start"),
+    ).toEqual([
+      {
+        method: "thread/start",
+        params: {
+          cwd: path.join(dashboard.home, "git", "open-dough"),
+          model: dynamicId,
+          config: { model_reasoning_effort: "low" },
+        },
+      },
+    ]);
     await expect
       .poll(() => stored(dashboard.home)[1]?.firstInput?.state)
       .toBe("not-requested");
+    const records = stored(dashboard.home);
+    expect(records).toHaveLength(2);
+    expect(records[1]?.request).toMatchObject({
+      model: dynamicId,
+      effort: "low",
+    });
+    expect(records[1]?.firstInput).toMatchObject({
+      state: "not-requested",
+      intent: "blank",
+    });
+    expect(
+      codexProtocol.calls
+        .slice(earlierCallCount)
+        .filter((c) => c.method === "turn/start"),
+    ).toEqual([]);
     codexProtocol.models = [];
     await reloadUntilRead(page);
     await expect(parts(page).taken).toContainText(

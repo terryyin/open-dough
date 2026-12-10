@@ -142,6 +142,7 @@ yet; establish proof as directed below, or keep the case.
 - Slice 1 accepted on the story branch: `171817362c33c1a3de6d02aa64d066ee62e49a4d`.
 - Slice 2 accepted on the story branch: `ed5b9968a4b8c126fae8585e4452cc127631acf1`.
 - Slice 3 accepted on the story branch: `33b9ce6cfb5997cd75ec29a4f0ec964135a12c22`.
+- Slice 4 accepted on the story branch: `d80aaafc99313760a5f1791279dfc28b5d55d4ce`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -337,7 +338,7 @@ with workflow push concurrency; no unresolved failure.
 
 ### 5. Explicit model and effort retain one ad hoc native creation owner
 Type: Structure
-Status: planned
+Status: done
 
 `agent-launch-codex-model.spec.ts`: execution case remains the real
 paginated catalog, names/descriptions, durable model/effort before first
@@ -363,6 +364,21 @@ native launch. Keep edited spec <=250 lines; if no equivalent receiving
 proof, leave the standalone case. ~5 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/launches/agent-launch-codex-effort-boundary.spec.ts backend-tests/launches/agent-launch-codex-model-boundary.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/launches/launch-model-effort.spec.ts && npm run --silent test:e2e -- launches/agent-launch-codex-model.spec.ts`
+
+Delivered proof (slice 5; 4.5 active minutes): dynamic ad hoc real
+success selects supported low effort with dynamic model; exact one
+additional native thread/start with chosen model/effort and checkout,
+second saved record chosen pair, not-requested/blank and zero added
+turn/start. Both native model and effort omission scratches fail at
+new exact thread/start delta; restored and green before deletion,
+source/receiver/execution ran with source still present. Real paginated
+execution retains catalog descriptions, installed workspace/native
+pair, durable pre-input/published profile; now single-use prior
+helpers inlined. Vanished/default/label checks retained. Final authored
+lint, 12 BT, 6 FT, 2 E2E green; listing 3 → 2 (~5 discovery seconds).
+209 lines, no new wrapper/product/timeout changes, references checked.
+Independent refactor already clean; all proof retained. Evidence:
+`open-dough/evidence/slice5-return.md` in checkout Git directory.
 
 ### 6. Stale explicit effort and vanished model preserve the real catalog refusal/retry path
 Type: Structure
