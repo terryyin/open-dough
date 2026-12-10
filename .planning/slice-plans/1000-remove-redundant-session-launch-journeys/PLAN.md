@@ -131,6 +131,8 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 1, `7142a78ed022b7895609b1c83ac30b13c833b0fe` on the execution branch.
 
+**Accepted increment:** slice 2, `fa82003f37bdcddffb5ab9a8bcb6871bb79b78df` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -209,7 +211,7 @@ wrapper or duplicate owner, under 250 formatted lines. One case removed.
 ### 3. Unavailable deletion uses the same rule and keeps a known Done record
 
 Type: Structure
-Status: planned
+Status: done
 
 Remove `agent-launch-recent-delete-unavailable.spec.ts` only after the
 specific state-known race has an owner. BT `agent-launch-delete.spec.ts`
@@ -241,6 +243,25 @@ redundant E2E file. If the race cannot be shown on the actual done card,
 keep the source. ~7.2 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/agent-launch-delete.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/sessions/agent-launch-story-card-delete.spec.ts frontend-tests/sessions/agent-launch-story-card-delete-problems.spec.ts && npm run --silent test:e2e -- sessions/agent-launch-recent-delete.spec.ts`
+
+**Accepted local proof:** mounted real completed card starts with the
+unmarked unavailable refinement session, confirms its deletion, receives
+the typed state-known answer with Done timestamp for the asked original
+session; exact same key and one retained entry, Done reading, no actions,
+sidebar removed. Existing board paging exposes the actual card while
+sidebar is open (initial off-viewport mount corrected, no timeout change).
+Omitting `replaceRecord(answer.record)` failed both this case and the
+Working state-known case at their expected state readings; restored exact
+product bytes. Preparation BT and FT fault evidence still matches unchanged
+survivors. Full pre-retirement green: 6 BT/8 FT/1 E2E; list 2→1 after
+retirement, comment points to FT owners, all four real deletion paths
+unchanged. Three consecutive AC controls passed authored lint/typechecks,
+6 BT/8 FT/1 E2E each (13.1, 10.8, 11.5 s E2E wall). Evidence
+`s3-report.md`, `s3-state-known-fault-full.log.run.json`,
+`s3-final-ac-{1,2,3}.log.run.json`. Refactor pass not required: only
+subject specs, one stale comment in named survivor, reuse typed rule and
+mounted UI/page boundary, no wrapper or duplicate owner; sizes within 250.
+One case removed.
 
 ### 4. One card listing journey follows Preparing into Taken
 

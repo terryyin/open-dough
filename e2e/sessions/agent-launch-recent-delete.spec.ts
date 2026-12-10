@@ -9,7 +9,8 @@ import { launchStoreFile } from "../../dashboard/test-support/support/launchStor
 // list, then to its done card or the section. The sidebar offers no deletion, nor
 // do Working/Done entries. Origin owns placement; the dashboard drives fake-claude.
 // The question, Keep, Escape and their focus: ../../dashboard/frontend-tests/sessions/agent-launch-story-card-delete.spec.ts.
-// Session unavailable: ./agent-launch-recent-delete-unavailable.spec.ts.
+// Session unavailable: ../../dashboard/frontend-tests/sessions/agent-launch-story-card-delete.spec.ts.
+// A completed card's state-known delete answer: ../../dashboard/frontend-tests/sessions/agent-launch-story-card-delete-problems.spec.ts.
 
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
