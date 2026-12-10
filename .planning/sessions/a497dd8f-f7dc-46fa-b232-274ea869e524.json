@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "a497dd8f-f7dc-46fa-b232-274ea869e524",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-10T12:08:41.387Z",
+  "story": "SEED-478#remove-redundant-launch-dialog-variants",
+  "ranges": [
+    {
+      "base": "3453329e957c6aafb0a955c0fb1fca61c1d5f076",
+      "candidate": "f0f4f3fe71a82c4aff75ed376fab0bf1510e3feb"
+    }
+  ]
+}
