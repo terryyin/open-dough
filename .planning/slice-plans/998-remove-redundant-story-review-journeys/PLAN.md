@@ -234,7 +234,7 @@ Accepted proof (slice 4):
 ### 5. Review folders show, collapse and expand in one journey
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: one case and its repository arrangement, about 4 s on CI.
 
@@ -246,6 +246,18 @@ Surviving proof: every step of both journeys, now in one.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-tree`
 
+
+Accepted proof (slice 5):
+- E2E 2 → 1. One arrangement; all nine original named step bodies
+  retained byte-for-byte, including full-path labels, styles, nested
+  expansion/counts, held selected diff, Refresh and reopen. The shared
+  initial changed-only/count observation occurs once. No separate
+  fault needed for the plan's literal same-case survivor.
+- All three focused runs passed authored lint/typecheck and E2E 1.
+  Refactor disposition: only subject specs changed; no unused support
+  or independent candidate. File 245 lines, unchanged timeout.
+  Raw evidence: `slice5-complete.md` and
+  `slice5-proof-{1,2,3}.log.run.json`.
 ## Current decisions
 
 - Execution: Story Branch Mode, `codex/remove-the-redundant-story-review-journeys`,
@@ -254,6 +266,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- revi
   Slice 1 accepted at `38606f638249d7645b512547136090f3b0cf6976`.
   Slice 2 accepted at `799ee5ae71f1dc01668059fe6c715d22b442205d`.
   Slice 3 accepted at `0eba97017929d3a0cd68e6c47ec401f732e542f0`.
+  Slice 4 accepted at `115d020d4856a5eca658596ccced3ba00e91009b`.
   Codex CI observer for the execution branch: coordinator
   `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-MAmnJ7`,
   PID 46654, host cell g19:2 and session 98830.
