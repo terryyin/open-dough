@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import { userEvent, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import type {
+  ExistingChangesFound,
+  LaunchChoices,
+  MachineAnswer,
+} from "../../src/agentLaunch.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryLaunches } from "./story-card-launch-page.ts";
 
@@ -105,4 +110,131 @@ test("execution without an establishing skill gives no Take or workspace promise
   await expect
     .element(dialog.getByText(/publishes|\.worktrees\//))
     .not.toBeInTheDocument();
+});
+
+test("refinement review of existing changes keeps its draft and policy through Back and sends the current confirmation", async () => {
+  const entry = makeMe.aWorkEntry
+    .with({ identity: "SEED-A#a", title: "Refine this story" })
+    .please();
+  const source = makeMe.aPublishedSource.openDough.please();
+  const answer: MachineAnswer = {
+    ...makeMe.aMachineAnswer.please(),
+    sessionPolicies: [
+      { source: source.id, workflow: "refinement", host: "claude" },
+    ],
+  };
+  const { refinement, start } = await mountStoryLaunches(entry, {
+    offerRead: { answer, held: false },
+  });
+  const first: ExistingChangesFound = {
+    kind: "existing-changes",
+    paths: ["notes.txt"],
+    count: 1,
+    fingerprint: "a".repeat(64),
+  };
+  const current = { ...first, fingerprint: "b".repeat(64) };
+  start
+    .mockResolvedValueOnce(first)
+    .mockResolvedValueOnce(first)
+    .mockResolvedValueOnce(current)
+    .mockResolvedValueOnce(true);
+
+  await refinement.click();
+  const {
+    dialog,
+    instruction,
+    start: submit,
+  } = launchDialog("Start refinement in Claude Code");
+  const oneShot = dialog.getByRole("radio", { name: "One-shot" });
+  const checkout = dialog.getByRole("radio", { name: "Execution checkout" });
+  const review = dialog.getByRole("radio", { name: "Wait for review" });
+  await instruction.fill("Tidy the notes.");
+  await oneShot.click();
+  await checkout.click();
+  await expect.element(review).toBeChecked();
+  await expect
+    .element(submit)
+    .toHaveAccessibleDescription(
+      "Execution checkout · One-shot · Wait for review No assignment is published; the recorded refinement waits for review and nothing is pushed.",
+    );
+
+  const choices: LaunchChoices = {
+    host: "claude",
+    instruction: "Tidy the notes.",
+    policy: {
+      tracking: "one-shot",
+      workspace: "default-checkout",
+      landing: "review",
+    },
+  };
+  const heading = dialog.getByRole("heading", {
+    name: "Existing changes in the execution checkout",
+  });
+  const back = dialog.getByRole("button", { name: "Back" });
+  const proceed = dialog.getByRole("button", {
+    name: "Continue with existing changes",
+  });
+  await submit.click();
+  await expect.element(heading).toHaveFocus();
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(start.mock.lastCall?.slice(0, 3)).toEqual([
+    source.id,
+    entry,
+    "refinement",
+  ]);
+  expect(start.mock.lastCall?.[3]).toMatchObject(choices);
+  expect(start.mock.lastCall?.[3]).not.toHaveProperty("existingChanges");
+  await expect
+    .element(dialog.getByText("Wait for review remains selected."))
+    .toBeVisible();
+  await back.click();
+  await expect.element(submit).toHaveFocus();
+  await expect.element(instruction).toHaveValue(choices.instruction);
+  await expect.element(oneShot).toBeChecked();
+  await expect.element(checkout).toBeChecked();
+  await expect.element(review).toBeChecked();
+  expect(start).toHaveBeenCalledTimes(1);
+
+  await submit.click();
+  await expect.element(heading).toHaveFocus();
+  expect(start).toHaveBeenCalledTimes(2);
+  expect(start.mock.lastCall?.slice(0, 3)).toEqual([
+    source.id,
+    entry,
+    "refinement",
+  ]);
+  expect(start.mock.lastCall?.[3]).toMatchObject(choices);
+  expect(start.mock.lastCall?.[3]).not.toHaveProperty("existingChanges");
+  await proceed.click();
+  await expect
+    .element(dialog.getByRole("status"))
+    .toHaveTextContent(
+      "The changes in the execution checkout changed after they were shown; review them again.",
+    );
+  await expect.element(heading).toHaveFocus();
+  expect(start).toHaveBeenCalledTimes(3);
+  expect(start.mock.lastCall?.slice(0, 3)).toEqual([
+    source.id,
+    entry,
+    "refinement",
+  ]);
+  expect(start.mock.lastCall?.[3]).toMatchObject({
+    ...choices,
+    existingChanges: first.fingerprint,
+  });
+  await expect
+    .element(dialog.getByText("Wait for review remains selected."))
+    .toBeVisible();
+  await proceed.click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(start).toHaveBeenCalledTimes(4);
+  expect(start.mock.lastCall?.slice(0, 3)).toEqual([
+    source.id,
+    entry,
+    "refinement",
+  ]);
+  expect(start.mock.lastCall?.[3]).toMatchObject({
+    ...choices,
+    existingChanges: current.fingerprint,
+  });
 });

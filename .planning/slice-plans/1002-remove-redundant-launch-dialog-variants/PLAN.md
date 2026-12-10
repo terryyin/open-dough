@@ -139,6 +139,7 @@ yet; establish proof as directed below, or keep the case.
   the integration target. Starting revision `769ed30dcaf903ec8c1a08a2aa71962488da5012`.
 - Published claim and initial branch base `b12ff650d43ed76f5e47c34f7424bd231f670143`.
   Locked npm install and dashboard typecheck succeeded in this checkout.
+- Slice 1 accepted on the story branch: `171817362c33c1a3de6d02aa64d066ee62e49a4d`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -199,7 +200,7 @@ already clean, no edits or invalidated proof. Evidence in checkout
 
 ### 2. One-shot refinement's review warning retains the policy and fingerprint
 Type: Structure
-Status: planned
+Status: done
 
 `e2e/launches/agent-launch-execution-checkout-warning.spec.ts`: remove
 only the refinement/Wait for review tuple after equivalent proof. Keep
@@ -234,6 +235,27 @@ cannot be preserved without overbuilding, leave the refinement tuple.
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/agent-launch-session-options.spec.ts backend-tests/launches/ad-hoc-existing-changes-start.spec.ts backend-tests/launches/story-existing-changes-start.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/launches/story-card-launch-dialogs.spec.ts && node --test Distribution/tests/skills/dough-execute-plan/default-checkout-session.test.mjs && npm run --silent test:e2e -- launches/agent-launch-execution-checkout-warning.spec.ts launches/agent-launch-start-session-existing-changes.spec.ts launches/agent-launch-session-choices.spec.ts`
 (Use the new focused BT path only if the case is added; retain the
 original E2E if equivalent proof is not established.)
+
+Delivered proof (slice 2; 7.7 active minutes): new
+`story-existing-changes-start.spec.ts` exercises the typed real
+`AgentLaunches.accept` → `unconfirmedStart` via actual ProjectRefresh
+and dirty installed origin. Initial and stale fingerprint refuse with
+no attempts, native calls or publication; current fingerprint admits
+one refinement in the actual checkout with review flags, draft, saved
+policy and unchanged origin/Git. A refinement-specific guard bypass
+failed the first warning assertion. Mounted SelectedBacklogStarts in
+`story-card-launch-dialogs.spec.ts` holds choices/draft on Back, warns
+again, sends first then current fingerprint on Continue; a review-only
+confirmation omission failed its exact callback assertion. Both restored
+and lower-layer controls passed, original refinement E2E passed before
+removal. Remaining execution/auto-land and clean cases preserve their
+observations and titles; final authored lint, 16 BT, 5 FT, 3 installed
+node and 4 E2E passed. Same listing 5 → 4 (~5.6 discovery seconds).
+123/188/171 lines, no new wrapper or production diff; comments/references
+updated. Independent refactor already clean; no edits. Evidence:
+`open-dough/evidence/slice2-return.md` in checkout Git directory.
+Sibling settle-waits landed at fc7a48cc; affected only unrelated
+feedback/recovery/alerts journeys, no dependent proof invalidation.
 
 ### 3. Codex first attachment input is observed on the continuation journey
 Type: Structure
