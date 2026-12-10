@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d255572d-110b-425f-91c8-b7d7844da7c5",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-10T23:56:52.555Z",
+  "story": "SEED-478#remove-redundant-start-recovery-journeys",
+  "ranges": [
+    {
+      "base": "962e33941acb82314303084366a00852cc5bdc39",
+      "candidate": "c22de19fa1e25a1b0ec86cc9a8a09bd8be550210"
+    }
+  ]
+}
