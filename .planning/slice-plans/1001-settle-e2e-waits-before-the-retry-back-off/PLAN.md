@@ -262,7 +262,22 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 4. Feedback maintenance pages start only the server they use
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `eea419fe0`, locked Node/macOS AC/two workers):
+**retained**. Baseline and three consecutive candidate runs each passed
+6/6 with authored lint. Per-case HTML shows five unneeded dashboard
+setups/teardowns reduced from 5/5 to 0/0 (1.120 s baseline fixture work);
+the stream Settings case retains 1/1 on every run, all context/FakeGitHub/
+page setup and guard counts unchanged. Absolute intended server navigation,
+authorization sequence, restart ports, original due/launch/report/Settings
+observations and cleanup unchanged. Whole-case sums 24.987 vs
+24.111/30.259/26.965 s under shared-host variation, not a proven net elapsed
+gain; deterministic removal meets the independent fixture criterion.
+Evidence `s4-return.md`, four records/HTML/per-case fixture metrics in Git
+evidence. Existing fixture option only in subject specs, no refactor
+candidate; no change to fixture implementation. Continue to scheduled
+native/record and listing waits with separate timing decisions.
 
 Override baseURL to empty for the two feedback-maintenance launch specs and
 only the no-project describe of

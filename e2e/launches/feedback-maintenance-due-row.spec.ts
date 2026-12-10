@@ -28,6 +28,8 @@ import {
   openSettings,
 } from "../../dashboard/test-support/feedbackMaintenanceDuePage.ts";
 
+test.use({ baseURL: "" });
+
 const confirmation = (server: DashboardServer) =>
   boardConfirmation(homeReviewRepository(server.home), "main");
 

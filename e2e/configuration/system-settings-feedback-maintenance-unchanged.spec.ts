@@ -144,6 +144,8 @@ test.describe("with a stream", () => {
 });
 
 test.describe("without configured projects", () => {
+  test.use({ baseURL: "" });
+
   let fixture: ReturnType<typeof projectConfigurationMachine>;
   test.beforeEach(() => {
     fixture = projectConfigurationMachine();
