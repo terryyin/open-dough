@@ -469,3 +469,62 @@ existing observations/page actions, with narrower or removed waits.
 Refinement was not needed: eight bounded independently measured slices with
 one existing seam per responsibility and all story examples mapped. No
 remaining slice-specific concern identified.
+
+## Delivered outcome review
+
+Original ready contract at `d3fbb41d8`; attributable branch increments
+`6fdaa92fb` (1), `8a22262de` (2), `eea419fe0` (3),
+`03661a24b` (4), `24a631cc3` (5), `261d986fc` (6),
+`780738d8b` (7), `991933d16` (8). Merge `5fcf7961f` incorporates
+the independently owned Node deadline/review sibling changes at
+`5588874b0`; do not attribute its upstream product changes to this
+story. Final reviewed story diff against that trunk parent is six
+spec files, no production/support changes or case removals.
+
+Hosted comparison: [baseline run 48288113013](https://github.com/terryyin/open-dough/actions/runs/48288113013)
+at `9976aad27` vs [successful run 48580572059](https://github.com/terryyin/open-dough/actions/runs/48580572059)
+at `5fcf7961f`, both attempt 1, retained HTML reports from six shards.
+Matching names by file, describe path and title; 784→779 passed cases
+suite-wide (independent review sibling reduction), one skipped each,
+all 15 focused matched cases passed. Same selected operations:
+
+| Retained family | Before (seconds / count) | After |
+| --- | --- | --- |
+| Both Claude cases, hidden→uncertain incl. control and settle | 8.758 | 1.845 |
+| Both Claude whole-case sum | 19.351 | 13.144 |
+| Warning, hidden→slowSince | 3.440 | 0.163 |
+| Warning, hidden→body end incl. reload/launch | 7.496 | 5.271 |
+| Warning whole case | 10.833 | 9.004 |
+| Five unwanted dashboard fixtures | 5 starts + 5 closes / 4.143 | 0 / 0 |
+| Same five whole-case sum | 62.203 | 51.551 |
+| Unchanged Settings stream fixture | 1 start + 1 close | 1 start + 1 close |
+
+Chosen case sum 18.688 s lower for the eight retained optimization
+cases in these two CI snapshots; the targeted controlled-wait/whole
+warning interval and omitted fixture work account for 13.281 s observed
+difference. This is not a causal wall-clock claim: differing shard
+workload and shared runner variation remain. Local repeat comparisons,
+including raw moved waits, establish the retention decisions. All
+remaining original assertions, exact held/accepted cue, warning display
+and owner reload, fake native/Git boundaries, intended preview and
+guard/cleanup, and notifier-probe+actual answer/sidebar assertions remain.
+No timings counted for reverted experiments or notifier race repair.
+Full hosted extraction and per-case results in checkout Git evidence
+(`ci-matched-waits.py`, `ci-matched-waits.txt`, both downloaded reports),
+recoverable by the linked hosted runs. No implementation finding requiring
+a correction; no new wrappers, no production or test-boundary change.
+These are real service/installed-start workflows, not isolated service
+details added to E2E. Independent redundancy candidates already owned by
+SEED-478 siblings are not duplicated. Alignment: Accepted ADR 0002 and
+0010, the named North Star topics and no unproved savings or weakening
+of protection. Process review selected and deferred to wrap-up pending
+the opted-in protection-risk intent check.
+
+## Execution complete
+
+Product advice: no change to the remaining backlog priorities. Directly
+eliminating unnecessary setup and deliberate deadlines yielded supported
+savings; faster generic retry/settlement waits frequently moved cost
+rather than reducing it. Keep the remaining independently motivated
+redundancy and watcher stories separate; don't assume their potential
+savings from this experiment.
