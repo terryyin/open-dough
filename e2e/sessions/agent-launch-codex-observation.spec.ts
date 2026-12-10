@@ -146,8 +146,8 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
   const sidebar = sessionsSidebarParts(page);
   await sidebar.button.click();
   const recent = parts(page).recentlyDone;
-  const check = async () => {
-    for (const [id, , , words] of cases) {
+  const check = async (selected: readonly (typeof cases)[number][] = cases) => {
+    for (const [id, , , words] of selected) {
       await expectSessionReads(
         sessionEntryShowing(card(notRefinedStory), id),
         onItsStoryCard(words),
@@ -213,7 +213,9 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
   await reloadUntilRead(page);
   await expect(sidebar.button).toBeVisible();
   await openSessionsSidebar(page);
-  await check();
+  await check(
+    cases.filter(([id]) => ["approval", "retained", "new-flag"].includes(id)),
+  );
   const responses = await states(dashboard);
   expect(
     responses.find((r) => r.session.sessionId === "retained")?.sessionState,

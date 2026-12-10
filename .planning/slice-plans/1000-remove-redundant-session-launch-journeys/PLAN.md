@@ -139,6 +139,8 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 5, `c66761084ad875c1031f254f53ef619cfa427a22` on the execution branch.
 
+**Accepted increment:** slice 6, `bcd0e8f5df7a010500ade1239430cd291eb9cd29` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -394,7 +396,7 @@ Repeated steps removed; same case count.
 ### 7. Codex's native matrix is checked in full once, with reload proof
 
 Type: Structure
-Status: planned
+Status: done
 
 In `agent-launch-codex-observation.spec.ts` (245 lines), keep the first
 full `check()`, after reload use the same check for a representative
@@ -413,6 +415,21 @@ persistence obligation not owned by the common re-read and those
 representatives, keep it. ~1.5–2 s; same case count.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/agent-launch-codex-observation-status.spec.ts && npm run --silent test:e2e -- sessions/agent-launch-codex-observation.spec.ts`
+
+**Accepted local proof:** first full 14-row matrix unchanged; after real
+reload same check for approval/retained/new-flag plus direct
+unreadable-blank and missing/unavailable, Done history and total/attention
+counts. Record bytes, retained native response, single daemon/passive
+protocol and both later live transitions unchanged. Shared reread and
+placement have no state-specific persistence behavior. Preparation
+unrecognized-flag fault remains applicable to unchanged first full matrix
+and two BT cases; same rule and fixture sources. Same selection 1→1,
+11 repeated row checks removed. AC restored control passed authored
+lint/typechecks, 2 BT/1 E2E (9.1 s E2E wall, one worker due to high load);
+no arrangement/wait change. Evidence `s7-report.md`,
+`s7-final-ac.log.run.json`. Refactor pass not required: subject spec,
+existing same check reused, no duplicate responsibility, formatted 247
+lines; no selector change.
 
 ### 8. Execution completion proves continued terminal access through one reload
 
