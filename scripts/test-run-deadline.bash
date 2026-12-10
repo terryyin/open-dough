@@ -1,10 +1,11 @@
 # Absolute CI run cutoff for scripts/test.sh. When OPEN_DOUGH_TEST_DEADLINE_MS
-# names an absolute epoch in milliseconds (CI's 320-second allowance established
-# with setup), the shared terminate and TIMEOUT report path stops the whole
-# selected run: running groups end, queued checks do not start, started
-# unfinished jobs stay failed with timing, and unstarted selected jobs get an
-# unfinished outcome without invented time. Proof may release the wait early by
-# writing the run wait FIFO. Source after scripts/test-job-deadline.bash.
+# names an absolute epoch in milliseconds (CI's group-specific allowance from
+# .github/workflows/ci.yml, established with setup), the shared terminate and
+# TIMEOUT report path stops the whole selected run: running groups end, queued
+# checks do not start, started unfinished jobs stay failed with timing, and
+# unstarted selected jobs get an unfinished outcome without invented time.
+# Proof may release the wait early by writing the run wait FIFO. Source after
+# scripts/test-job-deadline.bash.
 # shellcheck shell=bash
 # source_dir, output_root, labels, job_pids, and per-job deadline arrays come
 # from scripts/test.sh / scripts/test-job-deadline.bash. run_deadline_hit is

@@ -41,8 +41,8 @@ jobs:
     with:
       group: distribution-node
       case-report: true
-      run-seconds: 320
-      job-minutes: 6
+      run-seconds: 400
+      job-minutes: 8
 
   # Keep lint and type-checks outside the browser test groups' deadlines.
   lint:

@@ -177,6 +177,30 @@ Report measured new headroom separately from the slow-run projection; do not
 require another unusually slow production runner or claim that a normal
 green run proves that condition.
 
+**Accepted local Slice 2 proof:** `open-dough/evidence/slice2-worker-report.md`
+and `slice2-local.log.run.json` at base `430dfe875f9f7be847c8226dc758e3e9d850fe63`;
+15 unfiltered named checks with authored lint/typechecks passed under AC and
+caffeinate. Actual Bash emitted the same 180 s setup epoch, Shell 320 s
+(140000 ms interval), Node 400 s (220000 ms interval), and correct step
+names/6- and 8-minute caps. Controlled expiry of a running Node hang with
+one queued Node check failed and named both, ended the hanging PID, recorded
+failed/unfinished outcomes with timing only for the started work; actual
+Node fragment and summary replay retained present file part, missing case
+part, and exact failed/other files. The original per-file safety proof passed.
+Both actual selected file lists match Slice 1 exactly (93 Shell, 593 Node).
+
+At 12 s setup and 199 s tests × 1.75, projected finish is 360.25 s from the
+epoch (40.25 past old cutoff, 39.75 inside new); with proportionately slower
+setup 369.25 s (30.75 inside new). These are projections. Runner's Node cap
+leaves 80 s after cutoff; Shell remains 40 s. Independent refactor separated
+Node projection into its own named test, consolidated documentation, and
+renewed authored lint and focused budget proof (`slice2-refactor-local.log`,
+exit 0). Scratch copy reverting only Node run-seconds to 320 (outer cap still
+8 min) failed both exact emitted deadline and projected-finish assertions,
+Shell passed (`slice2-refactor-old-budget.log`, expected exit 1). Other gate
+boundaries unchanged; no duplicate run needed. Slice clock paused at 5.8
+active minutes. Exact hosted observation still due before done.
+
 ## Story obligations
 
 ### G1. Hosted lead reader rejects Distribution group IDs

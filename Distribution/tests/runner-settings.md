@@ -43,8 +43,10 @@ Each scheduled job also carries a fixed 180-second wall-clock safety deadline
 from its start; see [the runner](README.md#runner). That limit stops hung work
 and frees admission when a whole run ends.
 In CI, `OPEN_DOUGH_TEST_DEADLINE_MS` is the absolute epoch (milliseconds) for
-the group's 320-second run cutoff established with setup in
-`.github/workflows/ci.yml`, mirroring the browser test groups' model. Local named
+the group's run cutoff established with setup in
+`.github/workflows/distribution-test-group.yml`, as supplied by
+`.github/workflows/ci.yml`: 320 seconds for Shell (six-minute outer job cap)
+and 400 seconds for Node (eight-minute outer job cap). Local named
 checks omit it by default and keep only the per-job safety limit.
 `OPEN_DOUGH_TEST_RUN_DEADLINE_READY=<file>` receives the run wait-FIFO and
 remaining whole seconds when that cutoff is armed, so a check can expire it

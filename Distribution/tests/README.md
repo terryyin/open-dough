@@ -118,19 +118,19 @@ however long the run continues, and lets other queued checks continue under
 ordinary failure behavior (`Distribution/tests/support/test-runner-deadline.test.mjs`,
 `Distribution/tests/support/test-runner-deadline-continuation.test.mjs`,
 `Distribution/tests/support/test-runner-deadline-elapsed.test.mjs`). In CI the test group
-also ends at the 320-second absolute epoch established with setup
-(`OPEN_DOUGH_TEST_DEADLINE_MS`), before the six-minute outer cancellation:
-running groups stop through the same bounded cleanup and TIMEOUT reporting
+also ends at the absolute epoch established with setup
+(`OPEN_DOUGH_TEST_DEADLINE_MS`), before the group's outer cancellation
+(see the separate Shell and Node allowances in [runner-settings.md](runner-settings.md)).
+Running process groups stop through the same bounded cleanup and TIMEOUT reporting
 path, queued checks do not start, started unfinished jobs stay `failed` with
 timing, and selected unstarted checks are recorded as `unfinished` with no
 invented duration so CI proof retains them as other
 (`Distribution/tests/support/test-runner-deadline-cutoff.test.mjs`,
 `Distribution/tests/support/test-runner-deadline-cutoff-proof.test.mjs`). Local named checks
-omit that run cutoff by default. Outcome and times consumers are documented in
-[runner-settings.md](runner-settings.md). `npm test` execs the runner
+omit that run cutoff by default. `npm test` execs the runner
 (`package.json`) and CI's test step execs `npm`, so a signal sent only to the
 step's top process, as a cancelled Actions run does, still reaches the runner
-(see that step's comment in `.github/workflows/ci.yml`).
+(see that step's comment in `.github/workflows/distribution-test-group.yml`).
 
 ## Waits, fixtures, and teardown
 
