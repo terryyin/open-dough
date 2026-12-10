@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   agentIdentity,
+  profileAgentName,
+} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import {
   agentNames,
   agentRotationFor,
   nerdAgentNames,
-  profileAgentName,
   selectAgentName,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 
 test("rotation holds 29 distinct names starting at Yui and ending at Rina", () => {
   assert.equal(agentNames.length, 29);

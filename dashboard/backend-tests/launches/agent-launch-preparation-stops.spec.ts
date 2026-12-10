@@ -12,7 +12,7 @@ import {
   expect,
   test,
 } from "vitest";
-import { agentNames } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNames } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import {

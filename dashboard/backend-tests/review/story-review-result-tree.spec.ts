@@ -4,7 +4,7 @@
 // ../intent/authenticated-read-project-browse.spec.ts.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { agentSettingsPath } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentSettingsPath } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { resultAnswer } from "../../server/storyReviewResultAnswer.ts";
 
 test("each Intent location the result declares answers only the files it selects", async () => {

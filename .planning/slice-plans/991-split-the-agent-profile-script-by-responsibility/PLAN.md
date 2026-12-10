@@ -72,12 +72,20 @@ had no local `node_modules` during preparation; use the checkout-bound
 locked-dependency setup before execution's first gate. Do not assume the
 integration checkout's installed dependencies are this checkout's.
 
+## Execution context
+
+Story Branch: `codex/split-the-agent-profile-script-by-responsibility` in the
+established owned worktree, `origin/main`; Take at `89bf27b5bd004bd2f61f30cda59dc159f68db819`.
+Locked `npm ci` and authored lint succeeded in this checkout. Installed CI
+workflow resolution returned HTTP 404 despite direct authenticated workflow
+visibility; no observer established. Local proof remains required.
+
 ## Ordered slices
 
 ### 1. Name collections and assignment rotation have one owner
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure: directly own the evidenced oversized-script correction from
 SEED-475 wrap-up. Extract the name collections, known-name list, settings
@@ -100,6 +108,16 @@ Search source-wide for imports of the moved symbols from the old module;
 none remain except unchanged historical/installed artifacts. Verify sizes
 after formatting. The profile-module transitive purity test still traverses
 the extracted dependency.
+
+Execution proof: moved blocks and all 13 edited test/helper bodies compared
+exactly against the base (import declarations excepted). No stale moved
+imports; independent refactor passed without edits. Named Distribution
+profile/allocation and 11 fixture-reader/startup files passed; Dashboard
+backend 9 files / 36 cases and frontend 6 files / 13 cases passed. All used
+authored lint and existing named runners; logs and literal commands are in
+the checkout Git evidence directory (`slice1-implementation-report.md`).
+AC and headroom checked; heavy runs sequenced with competing E2E work.
+E2E consumers remain owned by slice 2's final suites.
 
 ### 2. Git identity and published document each have one owner
 

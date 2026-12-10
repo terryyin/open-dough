@@ -5,10 +5,8 @@
 // assignment is what a published profile records, never a sign that the agent
 // is working now.
 
-import {
-  agentCollections,
-  profileAgentName,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { profileAgentName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentCollections } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import type {
   ProfileAssignment,
   ProfileAssignments,

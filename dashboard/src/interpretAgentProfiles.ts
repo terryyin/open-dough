@@ -6,9 +6,9 @@ import {
   agentHosts,
   agentIdentity,
   agentModes,
-  agentRotationFor,
   parseAgentProfileFile,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentRotationFor } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import type { PublishedProfiles } from "./authenticatedProfileRead.ts";
 import { attributionLoading } from "./assignmentAttribution.ts";
 import type {

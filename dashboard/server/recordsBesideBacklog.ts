@@ -21,9 +21,9 @@ import type { ListedPath, PinnedTexts } from "./pinnedTexts.ts";
 import type { PinnedLister, PinnedReader } from "./reachablePaths.ts";
 import {
   agentProfileDirectory,
-  agentSettingsPath,
   profileAgentName,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { doneRecordDirectory } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { doneCatalogPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-catalog.mjs";
 import {

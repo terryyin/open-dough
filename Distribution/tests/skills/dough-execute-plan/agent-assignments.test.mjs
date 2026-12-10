@@ -11,7 +11,7 @@ import { selectAgent } from "../../../src/skills/dough-execute-plan/scripts/agen
 import {
   agentSettingsPath,
   nerdAgentNames,
-} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../support/repository-fixture.mjs";
 import { backlogPath } from "../../support/repositoryTestData.mjs";

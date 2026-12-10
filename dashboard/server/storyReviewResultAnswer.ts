@@ -1,6 +1,6 @@
 // What a story result answers from its admitted tree: the named comparison
 // pins the revision, and the tree's files and Intent settings shape the read.
-import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { locationSelectsRepositoryPath } from "../src/intentLocationSelection.ts";
 import type { StoryReviewResult } from "../src/storyReviewResult.ts";
 import { gitProblem } from "./gitRunner.ts";

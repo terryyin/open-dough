@@ -4,7 +4,7 @@
 // ./intentLocationSelection.ts. Settings and listings use the same admitted
 // tree as Project Intent browse.
 
-import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { readingPathAt } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { textAtTree, trackedFiles } from "./gitTreeFiles.ts";

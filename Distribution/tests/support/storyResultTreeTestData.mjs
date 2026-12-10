@@ -2,7 +2,7 @@
 // A story result's admitted tree held in memory (makeMe.aStoryResultTree):
 // its revision, the files it tracks and whether each reads as text, as the
 // result's answer reads them (dashboard/server/storyReviewResultAnswer.ts).
-import { agentSettingsPath } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentSettingsPath } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import {
   IntentLocationBuilder,
   IntentSettingsBuilder,

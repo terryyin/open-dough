@@ -1,6 +1,6 @@
 import { expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { agentNames } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNames } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { expectDocumentStill } from "./board-accessibility.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { positionKey } from "../../test-support/component-mount/framePreferences.ts";

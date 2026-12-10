@@ -4,10 +4,8 @@
 // releasing and abandoning stay with the production CLI.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  agentNames,
-  renderAgentProfile,
-} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { renderAgentProfile } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNames } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { integrationDeveloper } from "../../support/repository-fixture.mjs";
 import {

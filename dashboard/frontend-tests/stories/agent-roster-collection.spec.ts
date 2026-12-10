@@ -2,10 +2,12 @@ import { expect, onTestFinished, test } from "vitest";
 import { page } from "vitest/browser";
 import {
   agentIdentity,
-  agentNames,
-  nerdAgentNames,
   renderAgentProfile,
 } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import {
+  agentNames,
+  nerdAgentNames,
+} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";

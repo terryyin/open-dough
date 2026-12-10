@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import {
-  agentNameOf,
   agentNames,
   nerdAgentNames,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import "./agent-portrait.css";
 
 const portraitsPerAtlas = 6;

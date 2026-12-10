@@ -5,14 +5,16 @@
 import { basename, dirname, join } from "node:path";
 import {
   agentIdentity,
-  agentRotationFor,
-  agentSettingsPath,
   agentProfileDirectory,
   parseAgentProfile,
   parseAgentProfileFile,
   profileAgentName,
-  selectAgentName,
 } from "../../dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import {
+  agentRotationFor,
+  agentSettingsPath,
+  selectAgentName,
+} from "../../dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import { git } from "./publication-git.mjs";
 import { stopped } from "./workspace-publication-ownership.mjs";
 
