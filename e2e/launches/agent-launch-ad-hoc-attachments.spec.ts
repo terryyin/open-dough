@@ -4,7 +4,7 @@
 // path under the test HOME's launch-attachments folder holding its bytes
 // (SEED-204 E1 / commitments 5b, 5c). Text before the list is
 // ../../dashboard/backend-tests/launches/developer-part.spec.ts and Codex's
-// ./agent-launch-ad-hoc-attachments-codex.spec.ts; pasting text and refused
+// ./agent-launch-ad-hoc-attachments-continuation.spec.ts; pasting text and refused
 // images are ../../dashboard/frontend-tests/launches/launch-attachments.spec.ts.
 
 import { createHash } from "node:crypto";

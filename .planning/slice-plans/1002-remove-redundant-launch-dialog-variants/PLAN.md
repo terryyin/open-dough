@@ -140,6 +140,7 @@ yet; establish proof as directed below, or keep the case.
 - Published claim and initial branch base `b12ff650d43ed76f5e47c34f7424bd231f670143`.
   Locked npm install and dashboard typecheck succeeded in this checkout.
 - Slice 1 accepted on the story branch: `171817362c33c1a3de6d02aa64d066ee62e49a4d`.
+- Slice 2 accepted on the story branch: `ed5b9968a4b8c126fae8585e4452cc127631acf1`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -259,7 +260,7 @@ feedback/recovery/alerts journeys, no dependent proof invalidation.
 
 ### 3. Codex first attachment input is observed on the continuation journey
 Type: Structure
-Status: planned
+Status: done
 
 `agent-launch-ad-hoc-attachments-continuation.spec.ts` already arranges
 the same picked PNG and text, native refusal before acknowledgement, the
@@ -279,6 +280,19 @@ comment in `agent-launch-ad-hoc-attachments.spec.ts` to name the new
 owner, retain the ordinary Claude attachment path. ~5.3 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/launches/developer-part.spec.ts && npm run --silent test:e2e -- launches/agent-launch-ad-hoc-attachments-continuation.spec.ts launches/agent-launch-ad-hoc-attachments.spec.ts`
+
+Delivered proof (slice 3; 3.4 active minutes): attachment continuation
+now asserts first native text item type/exact developer prefix, blank
+line and numbered list; extracted path's name/root/bytes matched persisted
+attachments and awaiting input. Same project/host dialog. Source and
+receiver both passed before deletion; scratch developerPart header fault
+failed the exact prefix assertion, restored and receiver green before
+deletion. Resend exact params, two calls, one store/no claims and same
+attempt remain; separate Claude attachment path unchanged except comment.
+Final authored lint, 4 BT and 2 E2E green; exact listing 3 → 2 (~5.3
+discovery seconds); file removed, all live references checked, 117/103
+lines. Independent refactor already clean, no edits or invalidated proof.
+Evidence: `open-dough/evidence/slice3-return.md` in checkout Git directory.
 
 ### 4. Refused native launch has one shared retry journey and its answer variant
 Type: Structure
