@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "3680871e-ce25-4b69-89a4-e0009b611e33",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-10T15:15:47.927Z",
+  "story": "SEED-478#remove-the-remaining-redundant-e2e-journeys",
+  "ranges": [
+    {
+      "base": "091d939ff2851e3a92411e9e27c8308ec9621bc3",
+      "candidate": "38606f638249d7645b512547136090f3b0cf6976"
+    },
+    {
+      "base": "38606f638249d7645b512547136090f3b0cf6976",
+      "candidate": "799ee5ae71f1dc01668059fe6c715d22b442205d"
+    },
+    {
+      "base": "799ee5ae71f1dc01668059fe6c715d22b442205d",
+      "candidate": "0eba97017929d3a0cd68e6c47ec401f732e542f0"
+    },
+    {
+      "base": "0eba97017929d3a0cd68e6c47ec401f732e542f0",
+      "candidate": "115d020d4856a5eca658596ccced3ba00e91009b"
+    },
+    {
+      "base": "115d020d4856a5eca658596ccced3ba00e91009b",
+      "candidate": "3468cf271c0e58fc2f762cfacfc30935ec71e2d9"
+    },
+    {
+      "base": "3468cf271c0e58fc2f762cfacfc30935ec71e2d9",
+      "candidate": "b038ba417b0e917e1c412b727396c7039256dfbe"
+    },
+    {
+      "base": "b038ba417b0e917e1c412b727396c7039256dfbe",
+      "candidate": "70b53e7a9c239a2643eae80ce6fc00082ac9dc49"
+    }
+  ]
+}

@@ -8,6 +8,8 @@
 
 import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
+import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
+import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { policyOf } from "../../dashboard/src/agentLaunch.ts";
 import type { StartRecord } from "../../dashboard/server/startStore.ts";
@@ -31,7 +33,7 @@ import {
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
-test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 3_000 });
+test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
 
 // Where this machine keeps its execution starts.
 function startsFileOf(dashboard: { home: string }) {
@@ -66,12 +68,17 @@ test("Recheck records the session listed in the start's workspace, not one of th
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story, takenStory } = await openStories(page, origin);
+  const acceptance = nextAcceptedAttemptId(page);
   await startExecution(story);
+  const attemptId = await acceptance;
   await expect
-    .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
-      timeout: 60_000,
+    .poll(() => dashboard.heldClaudePid(), {
+      timeout: 30_000,
+      intervals: [100],
     })
-    .toBe("uncertain");
+    .toBeDefined();
+  await dashboard.endLaunchWait();
+  expect((await settledOutcome(dashboard, attemptId)).kind).toBe("uncertain");
   const [call] = dashboard.claudeLaunchCalls();
   const [workspace] = worktrees(origin);
   expect(call?.cwd).toBe(
@@ -111,13 +118,18 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
   const { story } = await openStories(page, origin);
   const launch = await pressStoryStart(story, "execution");
   await launch.choose("Tracking", "One-shot");
+  const acceptance = nextAcceptedAttemptId(page);
   await launch.start();
   await launch.expectHidden();
+  const attemptId = await acceptance;
   await expect
-    .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
-      timeout: 60_000,
+    .poll(() => dashboard.heldClaudePid(), {
+      timeout: 30_000,
+      intervals: [100],
     })
-    .toBe("uncertain");
+    .toBeDefined();
+  await dashboard.endLaunchWait();
+  expect((await settledOutcome(dashboard, attemptId)).kind).toBe("uncertain");
   expect((await attempts(dashboard))[0]?.publication.kind).toBe("none");
   const kept = keptStart(dashboard);
   expect(policyOf(kept ?? {}).tracking).toBe("one-shot");

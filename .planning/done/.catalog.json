@@ -8,6 +8,24 @@
       "blob": "c7207b3eda0f1bf811f46a3d23ae06d4b7247386"
     },
     {
+      "fileName": "SEED-478_settle-e2e-waits-before-the-retry-back-off.json",
+      "identity": "SEED-478#settle-e2e-waits-before-the-retry-back-off",
+      "completedAt": "2026-12-10T16:21:00.674Z",
+      "blob": "e9255504bf04093babafbad9727780ec9503c48f"
+    },
+    {
+      "fileName": "SEED-464_keep-the-node-group-inside-its-run-deadline.json",
+      "identity": "SEED-464#keep-the-node-group-inside-its-run-deadline",
+      "completedAt": "2026-12-10T15:10:29.203Z",
+      "blob": "bb06949a0661114ad3c2c60245eb9e261121422d"
+    },
+    {
+      "fileName": "SEED-478_remove-the-remaining-redundant-e2e-journeys.json",
+      "identity": "SEED-478#remove-the-remaining-redundant-e2e-journeys",
+      "completedAt": "2026-12-10T15:05:13.646Z",
+      "blob": "7d11d17e66a8f15af3fd49a40e16a94b6f9339a9"
+    },
+    {
       "fileName": "SEED-477_ad-hoc-work.json",
       "identity": "SEED-477#ad-hoc-work",
       "completedAt": "2026-12-09T11:20:07.489Z",

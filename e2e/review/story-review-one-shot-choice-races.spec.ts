@@ -1,44 +1,32 @@
 // Older actual review/file responses cannot answer a later retained choice.
 import {
-  test as base,
+  test,
   expect,
-} from "../../dashboard/test-support/support/codexStart.ts";
-import { capturedReviewChoices } from "../../dashboard/test-support/support/oneShotReviewChoices.ts";
+  storedReviewChoices,
+} from "../../dashboard/test-support/support/storedReviewChoices.ts";
 import { openCapturedReview } from "../../dashboard/test-support/support/oneShotReview.ts";
 import { holdNextReviewResponse } from "../../dashboard/test-support/support/holdReviewResponse.ts";
 import {
   storyReviewEndpoint,
   storyReviewFileEndpoint,
 } from "../../dashboard/src/storyReviewContract.ts";
-// Prepare immutable installed Codex and preview inputs before the case's
-// private origin and its real native launches begin.
-const test = base.extend({
-  originRepository: async (
-    { queuedCodexPreviewReady, originRepository },
-    use,
-  ) => {
-    await Promise.resolve(queuedCodexPreviewReady);
-    await use(originRepository);
-  },
-});
 
 test("delayed run and file responses leave the later run selected through narrow layout and the file toggle", async ({
   page,
   dashboard,
   origin,
-  codexProtocol,
 }) => {
-  if (codexProtocol === undefined) throw new Error("No native fixture");
-  const { first, second, newest } = await capturedReviewChoices(
+  const { first, second, third } = await storedReviewChoices(
     dashboard,
     origin,
-    codexProtocol,
-    ["first", "second", "newest"],
+    ["first", "second", "third"],
   );
+  const secondLanding = second.record.landing;
+  if (secondLanding === undefined) throw new Error("Missing captured landing");
   const review = await openCapturedReview(page, origin);
   const { files, diffs } = review;
   await review.comparison.expectChosen("Whole story");
-  await files.expectOnlyChangedFile(`Added ${newest.name}.txt`);
+  await files.expectOnlyChangedFile(`Added ${third.name}.txt`);
   await review.landedRun.choose(first.key);
   await files.choose("Added first.txt");
   await diffs.expectLines("added", ["+first.txt"]);
@@ -53,7 +41,7 @@ test("delayed run and file responses leave the later run selected through narrow
     await review.landedRun.choose(second.key);
     expect(await (await heldRun.ready).json()).toMatchObject({
       selectedRun: second.key,
-      tree: second.receipt.revision,
+      tree: secondLanding.revision,
     });
     await review.landedRun.choose(first.key);
     await files.choose("Added first.txt");

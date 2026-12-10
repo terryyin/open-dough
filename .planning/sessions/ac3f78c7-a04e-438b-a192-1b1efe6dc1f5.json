@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "ac3f78c7-a04e-438b-a192-1b1efe6dc1f5",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-10T15:33:02.970Z",
+  "story": "SEED-464#keep-the-node-group-inside-its-run-deadline",
+  "ranges": [
+    {
+      "base": "3453329e957c6aafb0a955c0fb1fca61c1d5f076",
+      "candidate": "0296b44f26cc8133815c9bf11eb5ccd9428a23fd"
+    },
+    {
+      "base": "0296b44f26cc8133815c9bf11eb5ccd9428a23fd",
+      "candidate": "430dfe875f9f7be847c8226dc758e3e9d850fe63"
+    },
+    {
+      "base": "430dfe875f9f7be847c8226dc758e3e9d850fe63",
+      "candidate": "7c2af5d1e0735b2b621ffc3c53b71c22b15b6679"
+    },
+    {
+      "base": "7c2af5d1e0735b2b621ffc3c53b71c22b15b6679",
+      "candidate": "d7a8be0255a708fe4a66e4d6c40ffe0f367fbeeb"
+    },
+    {
+      "base": "d7a8be0255a708fe4a66e4d6c40ffe0f367fbeeb",
+      "candidate": "16a8cb13a19a93ca3afed0b5cc1a7908a3449438"
+    },
+    {
+      "base": "16a8cb13a19a93ca3afed0b5cc1a7908a3449438",
+      "candidate": "7893de36a5702f5dccffb03493bb86759d26ad11"
+    }
+  ]
+}

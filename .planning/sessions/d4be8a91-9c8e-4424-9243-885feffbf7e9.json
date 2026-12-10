@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d4be8a91-9c8e-4424-9243-885feffbf7e9",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-10T12:01:05.248Z",
+  "story": "SEED-478#settle-e2e-waits-before-the-retry-back-off",
+  "ranges": [
+    {
+      "base": "7dc1b5911a3abbcab1a80d0597dc3009c3a9f9b5",
+      "candidate": "d03982750a392609ba709126ae838296dc4b92bb"
+    }
+  ]
+}

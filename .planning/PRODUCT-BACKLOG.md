@@ -28,16 +28,13 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Remove the redundant story review journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys ([plan](slice-plans/998-remove-redundant-story-review-journeys/PLAN.md))
+- [Remove redundant launch dialog variants](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-launch-dialog-variants) — SEED-478#remove-redundant-launch-dialog-variants ([plan](slice-plans/1002-remove-redundant-launch-dialog-variants/PLAN.md))
 
 ## Backlog list
 
-- [Settle E2E waits before the retry back-off](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#settle-e2e-waits-before-the-retry-back-off) — SEED-478#settle-e2e-waits-before-the-retry-back-off
-- [Remove redundant launch dialog variants](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-launch-dialog-variants) — SEED-478#remove-redundant-launch-dialog-variants
 - [Merge contained Cursor session journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#merge-contained-cursor-session-journeys) — SEED-478#merge-contained-cursor-session-journeys
 - [Remove redundant start recovery journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-start-recovery-journeys) — SEED-478#remove-redundant-start-recovery-journeys
 - [Trim the production watcher chains](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#trim-the-production-watcher-chains) — SEED-478#trim-the-production-watcher-chains
-- [Keep the Node group inside its run deadline](seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline) — SEED-464#keep-the-node-group-inside-its-run-deadline
 - [Split the agent profile script by responsibility](seeds/SEED-476-split-the-agent-profile-script-by-responsibility.md#split-the-agent-profile-script-by-responsibility) — SEED-476#split-the-agent-profile-script-by-responsibility
 - [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window
 - [Keep registered inherited failures unread](seeds/SEED-474-keep-registered-inherited-failures-unread.md#keep-registered-inherited-failures-unread) — SEED-474#keep-registered-inherited-failures-unread

@@ -13,6 +13,7 @@ import {
   browserWorkflow,
   evaluated,
   distributionGroups,
+  distributionWorkflow,
   workflow,
   summaryAction,
   locations,
@@ -67,6 +68,10 @@ test("a pull request's CI proof names the head revision, not the merge commit", 
   const revision = revisionUnderPullRequest(workflow, { headSha, mergeSha });
   assert.equal(
     revisionUnderPullRequest(browserWorkflow, { headSha, mergeSha }),
+    revision,
+  );
+  assert.equal(
+    revisionUnderPullRequest(distributionWorkflow, { headSha, mergeSha }),
     revision,
   );
   const run = runAttempt(t, { revision });
@@ -160,11 +165,24 @@ test("each Distribution job runs its Intent group and keeps timing even when the
     distributionGroups.map(({ job }) => job),
     ["distribution-shell", "distribution-node"],
   );
-  for (const { job, suite, timing, proof } of distributionGroups) {
+  assert.equal(jobs(distributionWorkflow).size, 1);
+  for (const { job, inputs, suite, timing, proof } of distributionGroups) {
     assert.match(timing, /\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/);
-    assert.equal(input(timing, "name"), `test-times-${job}`);
+    assert.equal(
+      evaluated(input(timing, "name"), { inputs }),
+      `test-times-${job}`,
+    );
     assert.equal(input(timing, "path"), input(suite, "OPEN_DOUGH_TEST_TIMES"));
-    assert.equal(input(suite, "OPEN_DOUGH_TEST_GROUP"), job);
+    assert.equal(
+      evaluated(input(suite, "OPEN_DOUGH_TEST_GROUP"), { inputs }),
+      job,
+    );
+    assert.match(suite, /name: Run Distribution Tests\n/);
+    assert.match(suite, /run: exec npm run test$/);
+    assert.equal(
+      evaluated(input(proof[0], "case-report"), { inputs }),
+      evaluated(input(suite, "OPEN_DOUGH_TEST_CASE_OUTCOMES"), { inputs }),
+    );
     assert.equal(input(proof[0], "source-root"), "Distribution");
   }
 });

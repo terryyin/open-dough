@@ -34,94 +34,6 @@ Shared across the stories:
   any E2E case can go (about 55 s).
 - `BT` is `dashboard/backend-tests`, `FT` is `dashboard/frontend-tests`.
 
-<a id="remove-the-remaining-redundant-e2e-journeys"></a>
-
-### Remove the redundant story review journeys
-
-**Identity:** SEED-478#remove-the-remaining-redundant-e2e-journeys
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/998-remove-redundant-story-review-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"80b2ba015cc6c410f199c506c5e353c7213cbec4807e97a4e34d285f566ec9be","plan":"6e3a2343e0b98c4668da22e33524275e9da9126e49c5bd6b27549007c4e33822"}}
-```
-
-#### Goal
-
-Developers waiting on the E2E Test group's review shard get the same
-protection of Review changes about 50–60 s of CI case time sooner, from
-fewer real journeys, each rule keeping one owner.
-
-#### Scope
-
-- Remove, merge or trim the review journeys listed under Candidates when
-  the named survivor fails under the named scratch fault.
-- Every review feature keeps at least one real E2E journey for its wiring:
-  one-shot run choice, refresh, Story Branch landing, completed review,
-  recently-done one-shot review, and review folders.
-- A merged journey keeps every assertion of both sources that no survivor
-  owns, and stays inside the default timeout or the source's own
-  `test.setTimeout`.
-- Scope limits: product code, the review page objects' public steps except
-  where a removed journey leaves one without callers, and review support
-  used only to build fixtures without a measured saving
-  (`ordinaryJourneyCompletedHistory`'s fresh `new Date()`, the
-  `nestedRepository` argument).
-
-#### Key examples
-
-- `story-review-one-shot-choice.spec.ts` is removed when
-  `storyReviewLandedRun.ts` `reviewLandedRunsOf` dropping runs without a
-  landing fails `review/story-review-one-shot-unavailable.spec.ts` and
-  `BT/review/story-review-stored-runs.spec.ts`; if either stays green, the
-  journey stays and the result is recorded.
-- `story-review-story-branch-landed.spec.ts` becomes the first phase of
-  `story-review-recorded-landing.spec.ts`, before its workspace retires,
-  so one `landedStoryBranch` arrangement serves both.
-- `story-review-one-shot-choice-races.spec.ts` keeps its held review and
-  file responses but arranges its three runs with `storedReviewChoices`
-  instead of three real native launches.
-- `recently-done-one-shot-review.spec.ts`'s unfinished-attention case runs
-  the full `inspectDelivered` once; the other two passes assert only that
-  the review opens on the landed run's base and revision.
-
-#### Candidates
-
-- review/story-review-one-shot-choice-refresh.spec.ts cases 1,2 (6.9+8.0): remove, keep case 3 (l.132-147) as wiring. Survivors: BT/review/story-review-stored-runs.spec.ts (l.99-103,111-118,180-185); FT/intent/intent-story-compare-done.spec.ts (test at l.119, asserts ~141-148). Fault: dashboard/src/storyReviewLandedRun.ts preferredReviewRun prefer oldest captured -> stored-runs l.184/118 fail. If removing case 1, move `expectRunKeys([third, first, legacy])` (l.62) concern: see cand 2. Unused after: recoveredChoice.
-- review/story-review-one-shot-choice.spec.ts (14.9, setTimeout 60s): remove (or rebuild on storedReviewChoices, ~5s). Survivors: FT compare-done l.48,83,106; BT stored-runs l.99-103; review/story-review-one-shot-unavailable.spec.ts l.37-55 (legacy gap); review/story-review-one-shot.spec.ts l.35-74. Fault: storyReviewLandedRun.ts reviewLandedRunsOf drop runs without landing -> one-shot-unavailable legacy case + stored-runs l.99 fail. Doubt: no survivor chooses a legacy run beside captured ones in the real page.
-- review/story-review-story-branch-landed.spec.ts (13.8): merge into review/story-review-recorded-landing.spec.ts (both pay landedStoryBranch, setTimeout 90s) as first phase before workspace retirement (l.61-62). ~10s. Fault: dashboard/server/storyReview.ts historical default -> BT/review/story-review-historical-choice.spec.ts l.50 + recorded-landing l.78.
-- review/story-review-completed-merge-edits.spec.ts (8.5): remove. Survivor: BT/review/story-review-completed-merge-edits.spec.ts l.131-179; page label: review/story-review-trunk-own-flagged.spec.ts l.24-35. Fault: stop marking conflict file mixed (includesTrunkFrom) -> BT l.152.
-- review/recently-done-one-shot-review.spec.ts "unfinished attention session…" (18.8): inspectDelivered (l.45-122) runs 3x (l.213,221,230): keep one full pass, others assert only review opens + landed run base->revision. ~5s, high.
-- review/story-review-one-shot-choice-races.spec.ts (18.2): replace capturedReviewChoices (3 real launches, l.32-37) with storedReviewChoices(dashboard, origin, ["first","second","third"]) (TS/support/storedReviewChoices.ts). ~5s.
-- review/story-review-tree.spec.ts + story-review-tree-collapse.spec.ts: merge into one folders journey (~4s).
-- review/story-review-completed.spec.ts (10.8): trim missing-capture tail l.115-149; survivor BT/review/story-review-historical-choice.spec.ts l.65-73. ~3s high.
-- small: sessions/recently-done-published-sessions.spec.ts case 1 trim l.184-188 (~2s); story-review-offline l.89-92 (~1.5s); recently-done-sessions-review-cue-ad-hoc l.117-136 (~1.5s).
-
-<a id="settle-e2e-waits-before-the-retry-back-off"></a>
-
-### Settle E2E waits before the retry back-off
-
-**Identity:** SEED-478#settle-e2e-waits-before-the-retry-back-off
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-#### Goal
-
-Developers waiting on the E2E Test group stop paying about 35 s of CI case
-time for polls and web assertions that overshoot onto Playwright's
-one-second retry steps, or that wait out a fixed timeout.
-
-#### Candidates
-
-`expect.poll` and web assertions retry at 100, 250, 500 ms and then every
-second. On CI 67 polls ended on the 1.85, 2.85 or 3.85 s boundary (run
-48288113013; about 51 s of overshoot), and 3 of 437 poll sites set
-`intervals`.
-
-- expect.poll retries at 100,250,500 then every 1000ms; CI durations cluster at 1.85/2.85/3.85s. Only 3 of ~434 .poll( sites pass intervals. Sites: dashboard/test-support/support/cursorSessionRecovery.ts:46,54,133,135,174,176,177; heldCursorExecutions.ts; keptCursorTurn.ts:68,76; startSessionPage.ts:49-64 (web assertion toHaveCount(0), 1.84-2.95s in 21 cases; fix by awaiting the start's settlement first as startAndSettle does).
-- five feedback-maintenance cases start an unused `dashboard` fixture server (page->baseURL->dashboard, dashboardTest.ts:203) beside their own serverOn(origin, github, "preview"): give the spec a test whose dashboard fixture is the serverOn server (as dashboard/test-support/keptStartJourney.ts:51-72). ~8s.
-- polls: push.isHeld() polls at responsive-session-reconciliation.spec.ts:66, -reconciliation-kept:127, -recovery-restart:61,149, -start:82, -start-codex:56 -> `await push.whenHeld()` (startOrigin.ts:209). launchedInput (support/feedbackMaintenanceServer.ts:110-112) intervals [100]. afterFurtherListings (support/sessionAlerts.ts:73-78; 26 call sites). attempt polls -reconciliation-kept:132, -recovery:137 -> settledOutcome (acceptedAttempts.ts:71).
-- responsive-session-recovery-verification.spec.ts waits launchTimeoutMs 3000 with launched-hang: use launchWaitEnd: true + dashboard.heldClaudePid() poll intervals [100] + dashboard.endLaunchWait() as dashboard/test-support/claudeVerification.ts:47-59 (3.5s per remaining case).
-- responsive-session-recovery.spec.ts warning case (14.1): startTimeoutMs 3000 -> 500 (as agent-launch-start-session-recovery.spec.ts:55); trim reload repeat l.90-97 (survivor agent-launch-second-server.spec.ts).
-
 <a id="remove-redundant-start-recovery-journeys"></a>
 
 ### Remove redundant start recovery journeys
@@ -151,32 +63,81 @@ Paths under `e2e/launches/`.
 
 **Identity:** SEED-478#remove-redundant-launch-dialog-variants
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1002-remove-redundant-launch-dialog-variants/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e0947f5df442fed6d550afaea8da34741488c05eac7af0ccb66a9f8cc9668040","plan":"2f2d359a53ea5c677e2bb5436ceb60bbfdbdb0424fbbd7d59e5c5dc6cd03fd57"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group's launches shards stop paying
-about 45 s of CI case time for launch-dialog variants, mostly Codex model
-and effort, that Dashboard Backend boundary or Frontend dialog cases
-already prove.
+Developers waiting on the E2E Test group's launches shards get the same
+launch-dialog protection with fewer real arrangements, especially for
+Codex model and effort. The seven selected candidates originally accounted
+for about 34 CI case seconds; this is a conditional saving, not a wall-time
+target or a reason to remove a non-redundant case.
 
-#### Candidates
+#### Scope
 
-Paths under `e2e/launches/`.
+- Consolidate or remove the named refinement checkout warning, Codex image
+  attachment, Claude refusal, Codex stale effort, explicit model and
+  effort-only, and Claude blank-input cases only with discriminating
+  surviving proof. Keep a representative real page-to-server journey for
+  each responsibility, with the lower layer owning parameter/answer
+  variants. Move otherwise unique observations to the receiving proof.
+- The shared fault method applies: demonstrate that the survivor fails at
+  the intended promise with a scratch fault, revert the fault, then check
+  the normal journey. When the candidate has no equivalent owner, or the
+  consolidation cannot preserve its observations at the existing timeout,
+  keep it. Failures already present on the base still require diagnosis
+  and repair under the shared failure policy.
+- Test-only changes (including needed lower-layer cases and obsolete
+  support cleanup). No production behavior changes, new support wrappers,
+  longer deadlines, shard rebalancing or changes to other SEED-478
+  families. Long local checks run fully awake on AC under
+  `caffeinate -s -i`; check competing workload before launch.
+- Keep the other investigated candidates: the zero-turn Codex journey's
+  restart/Done/reopen checks are a distinct lifecycle; the partial and
+  total disappearance of retained options have distinct successful ends
+  and Cancel clears retained choices; phone touch checks a distinct
+  input/acceptance path; rate-limited and empty base-CI answers have
+  different reasons and recovery paths. A backend-only Codex recovery
+  case's runner placement is a separate decision, not deletion proof.
+  Do not trade those promises for the speculative balance of the
+  original ~45 s estimate.
 
-- agent-launch-execution-checkout-warning.spec.ts: remove refinement tuple (l.41) (5.6s, medium). Survivors: execution variant (94,118,137,149); agent-launch-start-session-existing-changes.spec.ts:87; agent-launch-session-choices.spec.ts:79; BT/sessions/agent-launch-session-options.spec.ts l.131-132. Fault: dashboard/server/launchSessionPolicy.ts emit --auto-land for review landing -> BT fails.
-- agent-launch-ad-hoc-attachments-codex.spec.ts (5.3s): merge into agent-launch-ad-hoc-attachments-continuation.spec.ts (add startsWith(`${text}\n\nAttached images:\n1. `) on turns[0]; l.70,80,94,97). Format: BT/launches/developer-part.spec.ts l.15-30.
-- agent-launch-ad-hoc-problems.spec.ts: remove `refused` entry (l.40), keep untrusted + hang (5.1s, high). Survivors: untrusted sibling l.72-94; BT/launches/agent-launch-boundary.spec.ts l.172-193; FT/launches/ad-hoc-start-session-answer.spec.ts l.216-240. Fault: hosts/claude/launch.ts classify refused exit as folder-not-trusted -> BT fails.
-- agent-launch-codex-stale-effort.spec.ts: remove (5.1s, medium). Survivors: BT/launches/agent-launch-codex-effort-boundary.spec.ts l.159-181; FT/launches/launch-host-catalog.spec.ts:13; e2e agent-launch-codex-model.spec.ts:171. Fault: admitLaunchSettings skip supported-effort check -> BT fails.
-- agent-launch-codex-model.spec.ts: remove "ad-hoc chooses a discovered model before native creation" (5.0s). Survivors: same spec execution case l.84/129; BT codex-effort-boundary l.92-118; BT/launches/agent-launch-codex-model-boundary.spec.ts:141; FT launch-model-effort.spec.ts:73. Fault: omit model from thread/start params (dashboard/server/hosts/codex/).
-- agent-launch-ad-hoc-codex.spec.ts: blank variant end after first reload (l.156-158) (~4.5s, low-medium; doubt: zero-turn done/reopen covered nowhere else).
-- agent-launch-options-kept.spec.ts: merge two cases (~4.5s, medium; Cancel clears retained choices doubt).
-- agent-launch-codex-effort.spec.ts: remove "effort-only ad hoc dialog uses the configured model while omitting model override" (4.0s, high). Survivor: BT codex-effort-boundary l.92-118,185-196. Fault: add configured model to thread/start when only effort asked -> BT l.110.
-- agent-launch-story-card.spec.ts: remove phone touch submission (3.7s, medium-low).
-- agent-launch-ad-hoc.spec.ts: remove "starting with an empty field sends no instruction" (3.5s, medium). Survivor BT model-boundary:150; fault dashboard/server/unattachedInput.ts.
-- agent-launch-base-ci-unread.spec.ts merge (3s, low).
-- Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Codex execution…" never touches the page (boundary mode) -> backend by placement rule.
+#### Key examples
+
+- A dirty checkout's one-shot refinement with Wait for review shows the
+  changes before launch, preserves selection and draft through Back,
+  re-asks when the fingerprint changes, then starts the installed
+  refinement in that checkout without automatic landing or publication.
+  The execution and ad hoc dirty-checkout journeys keep the shared
+  confirmation wiring; the refinement-specific policy and warning must
+  still have proof before removing its tuple.
+- The Codex attachment recovery journey observes the exact first
+  `turn/start` text item (typed text, blank line, numbered copied path),
+  stored path and bytes, and resends the identical input after a refusal.
+  Once it owns those first-send observations, the separate attachment
+  success case need not repeat them.
+- Claude refuses or does not trust the checkout: both explanations are
+  correct, no session is created, and an enabled Start can retry. Keep
+  the real untrusted retry and uncertain/hang journeys plus the
+  discriminating refused boundary and mounted answer.
+- Explicit stale Codex effort refuses before creation even if the dialog
+  was valid on opening; the next opening with unavailable discovery
+  offers a deliberate retry without either override. A vanished model
+  still has its own real UI journey, and the stale-effort explanation
+  and default submission keep owning observations.
+- The discovered-model pair and effort-only settings reach the native
+  request and saved record; effort-only reads the actual configured
+  model without adding a model override. Blank ad hoc input creates no
+  turn; instructed input is sent after durable identity. Preserve the
+  real model-selection, dynamic model, workspace confirmation and
+  established-workspace validation journeys, plus discriminating
+  ad hoc choices and native boundary checks.
+- Claude Start with no draft starts no native instruction, keeps the
+  admitted session's reporting context and default timestamped title,
+  and opens its terminal. The existing blank terminal journey can
+  receive the absent-instruction and stored-context checks rather than
+  another real launch.
 
 <a id="merge-contained-cursor-session-journeys"></a>
 

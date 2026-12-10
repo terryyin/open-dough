@@ -86,8 +86,4 @@ test("a synced Taken review stays readable while origin is unreachable and advan
     await online.files.expectTreeRows(["src", "  a.ts", "d.md", "more.md"]);
     await online.expectNoText("Review not refreshed:");
   });
-  await test.step("And src/a.ts stays selected with its diff", async () => {
-    await online.files.expectSelected(changedFile);
-    await online.diffs.expectShows(changedFile, "+a one");
-  });
 });

@@ -76,21 +76,6 @@ export class ReviewLandedRun {
     );
   }
 
-  async expectRunKeys(keys: readonly string[]) {
-    const list = await openReviewScope(this.#review);
-    await expect
-      .poll(() =>
-        this.#choices().evaluateAll((choices) =>
-          choices.map(({ id }) =>
-            decodeURIComponent(id.split("-run:")[1] ?? ""),
-          ),
-        ),
-      )
-      .toEqual(keys);
-    await list.press("Escape");
-    return this;
-  }
-
   async expectRunCount(count: number) {
     const list = await openReviewScope(this.#review);
     await expect(this.#choices()).toHaveCount(count);
