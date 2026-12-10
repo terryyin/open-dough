@@ -267,6 +267,7 @@ Accepted proof (slice 5):
   Slice 2 accepted at `799ee5ae71f1dc01668059fe6c715d22b442205d`.
   Slice 3 accepted at `0eba97017929d3a0cd68e6c47ec401f732e542f0`.
   Slice 4 accepted at `115d020d4856a5eca658596ccced3ba00e91009b`.
+  Slice 5 accepted at `3468cf271c0e58fc2f762cfacfc30935ec71e2d9`.
   Codex CI observer for the execution branch: coordinator
   `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-MAmnJ7`,
   PID 46654, host cell g19:2 and session 98830.
@@ -289,3 +290,20 @@ its own review specs, with no shared support change. Remaining concern:
 slice 4's three small trims have no named survivor yet; each is bounded by
 its own fault run and stays when none fails, so sizing does not depend on
 it.
+
+## Execution complete
+
+Product advice: no change. The five test-only increments delivered the
+selected scope: five E2E cases removed (17 → 12 across all affected files),
+two native-launch arrangements replaced with stored records, and three
+repeated inspection sequences trimmed. Lower-layer fault checks and
+same-case survivors retain the named rules, and every real review feature
+still has E2E wiring. The failed-save sequence remains intact because its
+combined cue rule has no precise survivor. No product, shard, or timeout
+change, and no new support wrappers. The aggregate implementation diff
+and accepted proof reveal no correction requiring a follow-up; the six
+queued sibling families remain independent. Hosted timing and final CI
+are pending.
+
+Process review is selected and deferred to wrap-up with the automatic
+Intent Coverage check (test consolidation risk).
