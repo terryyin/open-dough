@@ -131,7 +131,7 @@ that a sibling or a lower layer already proves.
 
 **Identity:** SEED-478#merge-contained-cursor-session-journeys
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1001-merge-contained-cursor-session-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"00f25ae0d1fbeaff8d5caf88ef47390976af60c90c111baeae5f445519b122da","plan":"ff3203d5df0f9b47c348b9624da4bd3d590acc836e4cd8063f1644a3fbca05b5"}}
 ```
 
 #### Goal
@@ -140,13 +140,56 @@ Developers waiting on the E2E Test group's sessions shards stop paying
 about 40 s of CI case time for Cursor session journeys contained in a
 sibling or proved by a Dashboard Backend case.
 
-#### Candidates
+#### Scope
 
-- sessions/agent-session-cursor.spec.ts: merge "held waiting screen: reads Needs input" (5.4) into the settle case at l.218 (move waitingFor state check l.185-188; same reading asserted l.224-228); remove "held cancelled-follow-up screen: reads Ready for review" (5.0): survivors BT/sessions/cursor-session-classification.spec.ts:39, BT/sessions/cursor-session-alerts.spec.ts:169 (l.182), page wording agent-session-cursor.spec.ts:50 (l.64). Fault: dashboard/server/hosts/cursor/idleScreen.ts cursorSessionLabel treat Cancelled history as not at follow-up prompt -> BT alerts.
-- sessions/cursor-session-scope-continuation.spec.ts:218 "a Default session's recovery carries no scope" (9.2): merge into sessions/cursor-session-recovery.spec.ts:68 by adding expectContinuationWithoutScope(record, cursor, resumed) (resume args asserted l.98-103). Fault: dashboard/server/hosts/cursor/recoveryResume.ts cursorResumeKeepRequest pass scope env/--model without configScope.
-- sessions/cursor-sessions-sidebar-resize-lasting.spec.ts:43 (19.0): drop loop l.103-131 (2x3.6s); replace keyDivider("ArrowUp", 40) l.61 with dragDivider(-2000). ~8.5s medium.
-- sessions/cursor-sessions-sidebar-navigation.spec.ts "in a wide window…" (6.9): merge into cursor-runner-sessions.spec.ts:55 working case (add keyboardWithin(terminal), sidebar visible, header expanded, entries count 1).
-- sessions/agent-session-cursor-done.spec.ts:41 (6.4): merge into case at l.101 (move signal/call-count checks l.66-70 and doneProblem undefined as step before Stop).
+- Merge or remove the named Cursor journeys in `e2e/sessions/`: the
+  held waiting and cancelled-follow-up screens, the Default session's
+  recovery, the lasting-resize bound loop, the wide-window held-row open
+  and the card Mark-as-done case. The estimates are hypotheses, not a
+  guarantee of wall-time savings.
+- Keep each behavior's discriminating proof: a removal needs a failing
+  survivor under its scratch fault, then a green control; a merge keeps
+  every otherwise unique observation under its original setup conditions.
+  A candidate whose survivor does not discriminate stays. Do not lose
+  coverage to hit a time or case-count target.
+- Preserve product behavior, default timeouts and shard layout. Test-only
+  changes, including obsolete support cleanup. The lasting-resize trim is
+  in scope only as a trim of repeated steps: it adds no Dashboard Frontend
+  divider cases, which stay with the out-of-scope sizing work above.
+- Scope limits: the other SEED-478 families, shared waits, and every other
+  Cursor session case (scoped continuation, recovery variants, held
+  trust screen, terminal Mark as done, narrow-window held row).
+
+#### Key examples
+
+- A held Cursor screen waiting on a question reads Needs input with its
+  question; after the follow-up prompt accepts the pending instruction it
+  reads Ready for review. One journey proves both, including the loaded
+  waiting state's question. A cancelled-and-failed history above the
+  follow-up prompt reads Ready for review without its own journey, because
+  the screen classification and the alerting cases fail when Cancelled
+  history stops counting as the follow-up prompt, and the Ready for review
+  page wording stays in the surviving follow-up case.
+- A Default session, recorded with no configuration scope, is recovered
+  from the stopped, idle composer; the one resumed client carries the
+  shared configuration, with no scoped directory or model flag, beside the
+  continuation text and arguments the recovery case already proves. A
+  scoped session's recovery cases stay.
+- The chosen split of the Running Cursor sessions sidebar lasts through a
+  window too short for both lists and recovers with more room. A split set
+  to its top bound by one long drag replaces the key presses, and the
+  repeated top and bottom bound steps go unless a fault is found that only
+  they catch.
+- In a wide window, choosing a held, working row opens that client's
+  terminal with the keyboard inside it, keeps the sidebar open with the
+  section expanded, and the saved session remains the list's one entry,
+  all in the held-row case; the narrow window, where the sidebar closes,
+  stays its own case.
+- Marking an active Cursor session done from its card moves it to Done
+  history leaving it working, sends the held client no hang-up and starts
+  no native call, and records no Done problem; it then reads Working with
+  Stop, and Stop works. One journey proves it; the terminal's own Mark as
+  done stays.
 
 <a id="trim-the-production-watcher-chains"></a>
 
