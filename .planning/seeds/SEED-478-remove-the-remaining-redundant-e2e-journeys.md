@@ -40,22 +40,71 @@ Shared across the stories:
 
 **Identity:** SEED-478#remove-redundant-start-recovery-journeys
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1002-remove-redundant-start-recovery-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c74bfad17bf823d71c4a051b7f48105dd8035f01c21ba1f55905575cbdefde2b","plan":"00602b6561dc5410e87246893107fc6186ba4a32875ac4cfe8a1848624f23bb2"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group's launches shards stop paying
-about 30 s of CI case time for start-recovery steps a sibling or a
-Dashboard Backend case already proves.
+Developers waiting on the E2E Test group's launches shards get faster
+feedback with the same startup-recovery and feedback-maintenance protection.
+The discovery estimated about 30 s of CI case time; the two supported
+candidates account for roughly 19 s of that hypothesis, not a guaranteed
+wall-time saving.
 
-#### Candidates
+#### Scope
 
-Paths under `e2e/launches/`.
+- Consolidate the normal tracked Claude Recheck case into the existing
+  Claude-verification success journey. Keep the same-name checkout decoy,
+  established workspace and spent-start observations, as well as the
+  receiving case's held published read and action reconciliation.
+- Move the developer's maintenance invocation into the existing real
+  installed ad hoc Start session journey. Keep the manual request unmarked,
+  classified running, and admitted to its own story. Trim that repeated
+  launch and the repeated incomplete row/settings reads from the automatic
+  due-date journey only when the actual sessions answer and surviving rule
+  and UI proofs retain their promises.
+- Keep each otherwise unique observation and a representative real
+  page-to-server journey. Establish failing survivor proof under a relevant
+  scratch fault and a green control before retiring evidence. Leave a
+  candidate intact when equivalent proof or useful savings cannot be shown.
+  Count cases and removed expensive steps; compare like-for-like timings.
+  Preserve product behavior, isolated real Git and synthetic host boundaries,
+  default test deadlines and shard layout; no new support wrappers.
+- Scope limits: retain the one-shot Recheck policy case, the feedback
+  maintenance restart while an automatic session is open (including the
+  original reporting command reaching the replaced server), and the
+  reconciled Take's final reload (including no redundant ancestry request).
+  These last two lower-confidence candidates exercise distinct lifecycle
+  boundaries. Other SEED-478 families and shared wait optimization are outside
+  this story.
 
-- responsive-session-recovery-verification.spec.ts "Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout" (12.3): merge into agent-launch-claude-verification.spec.ts case 1 (l.105-123): add decoy dashboard.claudeListsSession({ name, cwd: <execution checkout>, startedAt: Date.now() }) before Recheck (as its case 2 l.137-146) + assert kept start gone. Fault: claudeLaunchedSessions (dashboard/server/claudeHost.ts:35) match `project` too.
-- feedback-maintenance-due-row.spec.ts case 1 (25.4): trim l.90-122 manual Start session segment and l.81-88 repeated page read (~7s, medium-low). Survivors BT due-admission l.194-201, 217-243.
-- low: feedback-maintenance-launch restart segment l.89-101; reconciliation case 1 closing reload l.166-178.
+#### Key examples
+
+- A tracked execution start publishes its Take and launches Claude in its
+  established workspace. Although the launch answer is uncertain, its
+  listing contains the real session and a recent same-name session in the
+  execution checkout. Recheck records only the workspace session with the
+  exact start facts, clears the spent start and uncertainty, and never
+  launches a second time. The held earlier published read does not suppress
+  the fresh reconciliation read; the card's actions and session listing
+  settle correctly. A one-shot Recheck still keeps its own policy.
+- An automatic maintenance session is running, then reports quietly with
+  its due date unchanged. After the next real check the sessions answer
+  says incomplete, not done. The row and settings display these same
+  incomplete words for the separately retained unavailable-after-restart
+  case; the direct rule checks distinguish done-after-read from a read
+  after the session started that still finds the served date.
+- A developer enters the maintenance invocation through Start session. The
+  real admitted ad hoc record has no automatic due marker; the project's row
+  says running. An open manual invocation holds the due check and counts
+  as running even when an earlier automatic date was served; Done releases
+  the invocation without serving a date. The lower-layer session, row and
+  due-check proofs keep that distinction.
+- When the due date advances after the automatic report, the project row
+  clears and settings show the next due date and last automatic launch
+  done. No extra automatic launch, notification or REST watch-list read
+  occurs. The separate report-before-next-check and unavailable-after-
+  restart cases retain their own observations.
 
 <a id="remove-redundant-session-launch-journeys"></a>
 
