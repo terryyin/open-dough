@@ -141,6 +141,12 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 6, `bcd0e8f5df7a010500ade1239430cd291eb9cd29` on the execution branch.
 
+**Accepted increment:** slice 7, `1b409d36668eedb9667150529e6597dfc4d67a33` on the execution branch.
+CI run 48582857834 for slice 6 was cancelled at 15:43:59 UTC after the
+slice 7 run 48583957313 began at 15:43:39; all terminal jobs were success
+or cancelled, consistent with ci.yml cancel-in-progress. No failing job
+or repair obligation. Slice 3–5 branch runs completed successfully.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -434,7 +440,7 @@ lines; no selector change.
 ### 8. Execution completion proves continued terminal access through one reload
 
 Type: Structure
-Status: planned
+Status: done
 
 `agent-completion-execution.spec.ts`: remove the second identical
 `reloadUntilRead(page)` and `expectCurrentTakenTerminalOffered(entries)`
@@ -447,6 +453,17 @@ post-report assertion, 83; reuse while unchanged). No other behavior between the
 what is under test. ~1 s.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/agent-completion-execution.spec.ts`
+
+**Accepted local proof:** removed only second identical reload/current
+terminal assertion. First real post-report reload/access unchanged,
+matching preparation `currentTerminalOf` completed-report fault that
+failed there. Receipt, no doneAt/unread report, no native calls, explicit
+Done, absent terminal controls and original retained Done entry all
+unchanged. List 1→1; removed a wait, so three AC controls passed authored
+lint/typechecks and 1 E2E each (6.1, 13.0, 9.3 s wall). Evidence
+`s8-report.md`, `s8-final-ac-{1,2,3}.log.run.json`. Refactor pass not
+required: two-line subject spec deletion, no changed support or selector,
+103 lines. One repeated step removed.
 
 ## Planning review
 
