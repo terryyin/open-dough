@@ -232,7 +232,22 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 3. Owner-side slow-start warning uses a short fixture threshold
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `8a22262de`, locked Node/macOS AC/two workers):
+**retained**. Two baselines and three consecutive candidate runs each
+passed 2/2 with lint; only warning describe threshold changed 3000→500 ms,
+as in the existing analogous case. Actual post-dialog-to-slowSince wait
+3.072/3.015 s vs 0.958/0.079/0.451 s; whole subsequent warning journey
+through release, real launch and final assertions 5.017/4.402 vs
+2.900/3.112/3.150 s. Conservative 1.252 s saving including subsequent
+operations, beyond combined repeat spread, no claim of comparable whole-
+case savings under fluctuating setup and unchanged control times.
+Displayed two minutes, warning once, no recovery/early launch, reload
+and one launch with same expected revision/record all unchanged. Evidence
+`s3-return.md`, five run records/HTML/metrics/intervals in checkout Git
+evidence. One-line subject-spec fixture override using existing convention;
+no refactor candidate. The five unused server setups remain direct gain.
 
 In the warning-only describe of `responsive-session-recovery.spec.ts`
 use 500 ms rather than 3,000 (as `agent-launch-start-session-recovery`
