@@ -528,3 +528,28 @@ savings; faster generic retry/settlement waits frequently moved cost
 rather than reducing it. Keep the remaining independently motivated
 redundancy and watcher stories separate; don't assume their potential
 savings from this experiment.
+
+## Closure inputs
+
+Intent Coverage at `c6d2ac2f29e78459229bfd03d0f8593a396d386f`:
+Caught, no follow-up. The selected normal-launch Recheck test independently
+observed the maintained assertion reject a same-name execution-checkout
+decoy when the workspace selection was deliberately faulted, then passed
+after restoration. Full verbatim report is carried into the Done record.
+Branch receipt: `c6d2ac2f` published; CI skipped its records-only changes,
+validated at `5fcf7961f` (run 48580572059 attempt 1), confirmed shutdown.
+
+Deferred process review completed from the actual run evidence and the
+Intent Coverage disposition. The 42 local proof commands totalled 2965.31
+seconds including authored checks and Backend where selected. The 17
+candidate commands in the five reverted timing families totalled 1699.855
+seconds; no assertion in a retained timing candidate was weakened. These
+costs are observed, not a claim that the stability or comparison runs were
+all avoidable: shared-host variation required bounded matched comparisons,
+and one run exposed an independent race which was fixed. Future timing
+leads should be screened on complete consuming intervals, not apparent
+poll-step disappearance, before paying for retention proof. The plan
+already required such comparisons and a trial stop, and no new distinct
+instruction defect or unsupported process finding is established. No
+DearDough edit or new correction; existing candidate records and still
+needed North Star directions remain. Product advice unchanged.
