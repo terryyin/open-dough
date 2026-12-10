@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yumi-chan",
+  "email": "yumi-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-478#settle-e2e-waits-before-the-retry-back-off",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
