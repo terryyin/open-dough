@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-478_remove-redundant-launch-dialog-variants.json",
+      "identity": "SEED-478#remove-redundant-launch-dialog-variants",
+      "completedAt": "2026-12-10T17:32:23.573Z",
+      "blob": "39b3a1847af1cd96dfd8d3a9f8d6ffc14a2c2abf"
+    },
+    {
       "fileName": "SEED-464_keep-the-node-group-inside-its-run-deadline.json",
       "identity": "SEED-464#keep-the-node-group-inside-its-run-deadline",
       "completedAt": "2026-12-10T15:10:29.203Z",
@@ -3126,12 +3132,6 @@
       "identity": "SEED-261#map-installation-and-native-test-data",
       "completedAt": "2026-11-10T18:02:40.880Z",
       "blob": "9d2369bbfb6530207129ec79012eba0b86cb7b63"
-    },
-    {
-      "fileName": "SEED-296_prove-repeat-destination-cue-restarts.json",
-      "identity": "SEED-296#prove-repeat-destination-cue-restarts",
-      "completedAt": "2026-11-10T15:31:40.437Z",
-      "blob": "2e0e2dd9a1eb656ea8d367a502ca4343ae9e8b5f"
     }
   ],
   "unreadable": []
