@@ -196,7 +196,7 @@ Accepted proof (slice 3):
 ### 4. Recently done review inspects the delivered story once
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: repeated inspections and closing steps, about 10 s on CI.
 
@@ -212,6 +212,25 @@ goes only when execution names a survivor that fails under a fault.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/recently-done-one-shot-review.spec.ts sessions/recently-done-published-sessions.spec.ts review/story-review-offline.spec.ts sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts`
 
+
+Accepted proof (slice 4):
+- E2E remains 6 cases. Pending unread-card phase keeps full
+  `inspectDelivered`; failed/recovered phases open review, choose latest
+  and check exact base and revision, heading and existing transitions.
+- Trimmed repeated local published-session second range: same UUID/range
+  path and original no-local second range remain; fault choosing first
+  range for "1" failed published-session-ranges at 64 and 112.
+- Trimmed repeated online selection/diff after recovery: offline checks
+  remain and trunk-own-changes still checks selection after successful
+  Refresh; a fault clearing selection failed its assertion at 89.
+- Retained ad hoc failed-save steps: no survivor directly checks both
+  session cues after rejected story-level save. Both faults restored;
+  the three planned proof chains passed lint/typecheck and E2E 6,
+  and extra restored survivor proof passed backend 6 and E2E 1.
+- Refactor disposition: subject specs only; no dead support or new
+  candidate. Raw evidence: `slice4-complete.md`,
+  `slice4-proof-{1,2,3}.log.run.json` and
+  `slice4-restored-survivors.log.run.json`.
 ### 5. Review folders show, collapse and expand in one journey
 
 Type: Structure
@@ -234,9 +253,17 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- revi
   Accepted claim/base `091d939ff2851e3a92411e9e27c8308ec9621bc3`.
   Slice 1 accepted at `38606f638249d7645b512547136090f3b0cf6976`.
   Slice 2 accepted at `799ee5ae71f1dc01668059fe6c715d22b442205d`.
+  Slice 3 accepted at `0eba97017929d3a0cd68e6c47ec401f732e542f0`.
   Codex CI observer for the execution branch: coordinator
   `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-MAmnJ7`,
   PID 46654, host cell g19:2 and session 98830.
+
+- CI coordination: run 48569121933 attempt 1 at slice 3 SHA hit
+  Distribution Node Tests' 320 s absolute run cutoff. The exact repair is
+  currently owned by the Taken `SEED-464#keep-the-node-group-inside-its-run-deadline`
+  story, worktree `keep-the-node-group-inside-its-run-deadline`, agent Nao-chan
+  (plan 997, branch commit 0296b44f2). Preserve that owner's changes and
+  retain final CI requirement; no duplicate deadline repair here.
 
 - Slice 1 rebuilds `story-review-one-shot-choice.spec.ts` on stored
   records instead of removing it, keeping the only real-page choice of a
