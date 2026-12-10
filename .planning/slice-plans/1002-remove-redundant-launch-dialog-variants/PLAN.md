@@ -141,6 +141,7 @@ yet; establish proof as directed below, or keep the case.
   Locked npm install and dashboard typecheck succeeded in this checkout.
 - Slice 1 accepted on the story branch: `171817362c33c1a3de6d02aa64d066ee62e49a4d`.
 - Slice 2 accepted on the story branch: `ed5b9968a4b8c126fae8585e4452cc127631acf1`.
+- Slice 3 accepted on the story branch: `33b9ce6cfb5997cd75ec29a4f0ec964135a12c22`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -296,7 +297,7 @@ Evidence: `open-dough/evidence/slice3-return.md` in checkout Git directory.
 
 ### 4. Refused native launch has one shared retry journey and its answer variant
 Type: Structure
-Status: planned
+Status: done
 
 Remove the refused data entry of `agent-launch-ad-hoc-problems.spec.ts`
 only: untrusted owns the same no-session/no-terminal, button focus and
@@ -315,6 +316,24 @@ UI semantics, cover those at that mounted boundary before removal.
 ~5.1 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/launches/agent-launch-boundary.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/launches/ad-hoc-start-session-answer.spec.ts && npm run --silent test:e2e -- launches/agent-launch-ad-hoc-problems.spec.ts`
+
+Delivered proof (slice 4; 3.8 active minutes): refused E2E variant
+retired only after exact native refusal vs trust explanations at
+`agent-launch-boundary.spec.ts` classification/no-record boundary;
+scratch refusal advice changed to trust advice failed at exact
+explanation despite unchanged reason. Restored; preparation numeric
+classification and mounted refusal wording fault observations remain
+compatible. Existing mounted refusal direction/accessible explanation
+and retained shared trust retry/no native/session/terminal/duplicate
+claim and hang progress retain other observations. Before removal
+7 BT, 4 FT, 3 E2E green; final authored lint, 7 BT, 4 FT, 2 E2E
+green. Exact listing 3 → 2 (~5.1 discovery seconds), retained titles
+and assertions unchanged, 249/118 lines. Independent refactor already
+clean. Evidence: `open-dough/evidence/slice4-return.md` (checkout Git
+directory). CI run 48593615165 for slice 2 was superseded by slice 3
+run 48595216307; all test and lint jobs of the former succeeded and
+only aggregate ci-proof was cancelled after successor started, consistent
+with workflow push concurrency; no unresolved failure.
 
 ### 5. Explicit model and effort retain one ad hoc native creation owner
 Type: Structure

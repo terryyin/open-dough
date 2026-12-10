@@ -181,11 +181,10 @@ describe("a published story launching without an installed start", () => {
       if (answer?.kind !== "failed")
         throw new Error(`Expected a failure: ${JSON.stringify(answer)}`);
       expect(answer.reason).toBe(reason);
-      expect(answer.explanation).toContain("Run `claude` in that folder once");
-      expect(answer.explanation).toContain("~/git/open-dough");
-      expect(answer.explanation).not.toContain(home);
-      expect(answer.explanation).not.toContain(
-        "secret-marker-from-claude-stderr",
+      expect(answer.explanation).toBe(
+        scenario === "refused"
+          ? "Claude Code refused to start a session in ~/git/open-dough. Run `claude` in that folder once to see why."
+          : "Claude Code does not trust ~/git/open-dough yet. Run `claude` in that folder once and accept the trust prompt.",
       );
       expect(native.claudeCalls().map(({ argv }) => argv[0])).toEqual(["--bg"]);
       expect(await keptRecords(source.id)).toEqual([]);
