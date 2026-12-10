@@ -524,3 +524,19 @@ or retirement advised. Existing queued SEED-478 families retain their
 scope and priority. Process review selected and deferred to wrap-up after
 the configured Intent Coverage check. Hosted CI for the repaired revision
 remains pending at review return.
+
+### Wrap-up measurement
+
+Repaired product candidate `c777bce7127e2729a66a0a19fea069b657c6be9d`
+passed CI run 48589911172 attempt 1. The same affected selection totals
+7 cases / 71.628 summed case seconds, versus the 12 / 110.058 baseline
+from 48241987106/1 (38.430 seconds less). The preceding complete test
+candidate measured 70.308 seconds. Neither is elapsed CI time or a
+controlled estimate of average cost; both observed case-time sums are
+consistent with the planned saving. No shard configuration change.
+The records-only execution-complete SHA 6023d331 inherited the successful
+repair run under CI paths-ignore; observer stopped confirmed, 0 unread.
+
+Intent Coverage checked at `6023d331a1a03c9d3f91415f2e9a6587cdf43e53`: Caught (project placement FT exact key fault), no follow-up. Full report and disposition will be retained in the Done record.
+
+Deferred process review complete: Intent Coverage Caught with no follow-up; one local preflight enforcement defect recorded in DearDough DD-702 (one invalid battery-powered run, corrected after AC restoration). The 1000-line log retained all finding evidence, removing only ten recoverable structural blanks. No product or backlog recommendation.
