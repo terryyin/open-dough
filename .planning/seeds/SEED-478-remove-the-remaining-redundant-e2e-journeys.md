@@ -255,32 +255,81 @@ that a sibling or a lower layer already proves.
 
 **Identity:** SEED-478#remove-redundant-launch-dialog-variants
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1002-remove-redundant-launch-dialog-variants/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e0947f5df442fed6d550afaea8da34741488c05eac7af0ccb66a9f8cc9668040","plan":"2f2d359a53ea5c677e2bb5436ceb60bbfdbdb0424fbbd7d59e5c5dc6cd03fd57"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group's launches shards stop paying
-about 45 s of CI case time for launch-dialog variants, mostly Codex model
-and effort, that Dashboard Backend boundary or Frontend dialog cases
-already prove.
+Developers waiting on the E2E Test group's launches shards get the same
+launch-dialog protection with fewer real arrangements, especially for
+Codex model and effort. The seven selected candidates originally accounted
+for about 34 CI case seconds; this is a conditional saving, not a wall-time
+target or a reason to remove a non-redundant case.
 
-#### Candidates
+#### Scope
 
-Paths under `e2e/launches/`.
+- Consolidate or remove the named refinement checkout warning, Codex image
+  attachment, Claude refusal, Codex stale effort, explicit model and
+  effort-only, and Claude blank-input cases only with discriminating
+  surviving proof. Keep a representative real page-to-server journey for
+  each responsibility, with the lower layer owning parameter/answer
+  variants. Move otherwise unique observations to the receiving proof.
+- The shared fault method applies: demonstrate that the survivor fails at
+  the intended promise with a scratch fault, revert the fault, then check
+  the normal journey. When the candidate has no equivalent owner, or the
+  consolidation cannot preserve its observations at the existing timeout,
+  keep it. Failures already present on the base still require diagnosis
+  and repair under the shared failure policy.
+- Test-only changes (including needed lower-layer cases and obsolete
+  support cleanup). No production behavior changes, new support wrappers,
+  longer deadlines, shard rebalancing or changes to other SEED-478
+  families. Long local checks run fully awake on AC under
+  `caffeinate -s -i`; check competing workload before launch.
+- Keep the other investigated candidates: the zero-turn Codex journey's
+  restart/Done/reopen checks are a distinct lifecycle; the partial and
+  total disappearance of retained options have distinct successful ends
+  and Cancel clears retained choices; phone touch checks a distinct
+  input/acceptance path; rate-limited and empty base-CI answers have
+  different reasons and recovery paths. A backend-only Codex recovery
+  case's runner placement is a separate decision, not deletion proof.
+  Do not trade those promises for the speculative balance of the
+  original ~45 s estimate.
 
-- agent-launch-execution-checkout-warning.spec.ts: remove refinement tuple (l.41) (5.6s, medium). Survivors: execution variant (94,118,137,149); agent-launch-start-session-existing-changes.spec.ts:87; agent-launch-session-choices.spec.ts:79; BT/sessions/agent-launch-session-options.spec.ts l.131-132. Fault: dashboard/server/launchSessionPolicy.ts emit --auto-land for review landing -> BT fails.
-- agent-launch-ad-hoc-attachments-codex.spec.ts (5.3s): merge into agent-launch-ad-hoc-attachments-continuation.spec.ts (add startsWith(`${text}\n\nAttached images:\n1. `) on turns[0]; l.70,80,94,97). Format: BT/launches/developer-part.spec.ts l.15-30.
-- agent-launch-ad-hoc-problems.spec.ts: remove `refused` entry (l.40), keep untrusted + hang (5.1s, high). Survivors: untrusted sibling l.72-94; BT/launches/agent-launch-boundary.spec.ts l.172-193; FT/launches/ad-hoc-start-session-answer.spec.ts l.216-240. Fault: hosts/claude/launch.ts classify refused exit as folder-not-trusted -> BT fails.
-- agent-launch-codex-stale-effort.spec.ts: remove (5.1s, medium). Survivors: BT/launches/agent-launch-codex-effort-boundary.spec.ts l.159-181; FT/launches/launch-host-catalog.spec.ts:13; e2e agent-launch-codex-model.spec.ts:171. Fault: admitLaunchSettings skip supported-effort check -> BT fails.
-- agent-launch-codex-model.spec.ts: remove "ad-hoc chooses a discovered model before native creation" (5.0s). Survivors: same spec execution case l.84/129; BT codex-effort-boundary l.92-118; BT/launches/agent-launch-codex-model-boundary.spec.ts:141; FT launch-model-effort.spec.ts:73. Fault: omit model from thread/start params (dashboard/server/hosts/codex/).
-- agent-launch-ad-hoc-codex.spec.ts: blank variant end after first reload (l.156-158) (~4.5s, low-medium; doubt: zero-turn done/reopen covered nowhere else).
-- agent-launch-options-kept.spec.ts: merge two cases (~4.5s, medium; Cancel clears retained choices doubt).
-- agent-launch-codex-effort.spec.ts: remove "effort-only ad hoc dialog uses the configured model while omitting model override" (4.0s, high). Survivor: BT codex-effort-boundary l.92-118,185-196. Fault: add configured model to thread/start when only effort asked -> BT l.110.
-- agent-launch-story-card.spec.ts: remove phone touch submission (3.7s, medium-low).
-- agent-launch-ad-hoc.spec.ts: remove "starting with an empty field sends no instruction" (3.5s, medium). Survivor BT model-boundary:150; fault dashboard/server/unattachedInput.ts.
-- agent-launch-base-ci-unread.spec.ts merge (3s, low).
-- Note: agent-launch-codex-recovery.spec.ts "a restarted Dashboard continues a Codex execution…" never touches the page (boundary mode) -> backend by placement rule.
+#### Key examples
+
+- A dirty checkout's one-shot refinement with Wait for review shows the
+  changes before launch, preserves selection and draft through Back,
+  re-asks when the fingerprint changes, then starts the installed
+  refinement in that checkout without automatic landing or publication.
+  The execution and ad hoc dirty-checkout journeys keep the shared
+  confirmation wiring; the refinement-specific policy and warning must
+  still have proof before removing its tuple.
+- The Codex attachment recovery journey observes the exact first
+  `turn/start` text item (typed text, blank line, numbered copied path),
+  stored path and bytes, and resends the identical input after a refusal.
+  Once it owns those first-send observations, the separate attachment
+  success case need not repeat them.
+- Claude refuses or does not trust the checkout: both explanations are
+  correct, no session is created, and an enabled Start can retry. Keep
+  the real untrusted retry and uncertain/hang journeys plus the
+  discriminating refused boundary and mounted answer.
+- Explicit stale Codex effort refuses before creation even if the dialog
+  was valid on opening; the next opening with unavailable discovery
+  offers a deliberate retry without either override. A vanished model
+  still has its own real UI journey, and the stale-effort explanation
+  and default submission keep owning observations.
+- The discovered-model pair and effort-only settings reach the native
+  request and saved record; effort-only reads the actual configured
+  model without adding a model override. Blank ad hoc input creates no
+  turn; instructed input is sent after durable identity. Preserve the
+  real model-selection, dynamic model, workspace confirmation and
+  established-workspace validation journeys, plus discriminating
+  ad hoc choices and native boundary checks.
+- Claude Start with no draft starts no native instruction, keeps the
+  admitted session's reporting context and default timestamped title,
+  and opens its terminal. The existing blank terminal journey can
+  receive the absent-instruction and stored-context checks rather than
+  another real launch.
 
 <a id="merge-contained-cursor-session-journeys"></a>
 
