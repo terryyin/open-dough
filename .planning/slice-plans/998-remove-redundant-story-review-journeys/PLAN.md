@@ -135,7 +135,7 @@ Accepted proof (slice 1):
 ### 2. A Story Branch landing review shares one landed arrangement
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: one case and one `landedStoryBranch` arrangement, about
 10 s on CI.
@@ -154,6 +154,19 @@ keeps `test.setTimeout(90_000)`.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-recorded-landing.spec.ts review/story-review-story-branch-landed.spec.ts && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-historical-choice.spec.ts`
 
+
+Accepted proof (slice 2):
+- E2E 2 → 1, backend 6 unchanged. The merged journey checks exact
+  execution/refinement metadata and picker labels before retirement,
+  then the published comparison, file diffs, remote request count,
+  Proof, Refresh and retained record after retirement.
+- Historical-default bypass fault: all six historical-choice backend
+  assertions failed (49, 69, and four at 136); byte-for-byte restoration.
+  All three composed proof runs passed lint/typecheck, E2E 1 and backend 6.
+- Refactor disposition: only subject specs changed; reviewed combined
+  219-line journey and caller search, no new support or refactor candidate.
+  Retained individual 90-second timeout. Run records in checkout Git
+  evidence directory: `slice2-complete.md`, `slice2-proof-{1,2,3}.log.run.json`.
 ### 3. Completed story review keeps its published-completion journey
 
 Type: Structure
@@ -207,6 +220,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- revi
 - Execution: Story Branch Mode, `codex/remove-the-redundant-story-review-journeys`,
   `origin/main` target, publisher `dashboard-territory.local-open-dough`.
   Accepted claim/base `091d939ff2851e3a92411e9e27c8308ec9621bc3`.
+  Slice 1 accepted at `38606f638249d7645b512547136090f3b0cf6976`.
   Codex CI observer for the execution branch: coordinator
   `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-oTmvc1`,
   PID 90959, host cell g7:2 and session 92055.
