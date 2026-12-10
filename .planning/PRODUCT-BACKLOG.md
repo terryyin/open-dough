@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Remove the redundant story review journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-the-remaining-redundant-e2e-journeys) — SEED-478#remove-the-remaining-redundant-e2e-journeys ([plan](slice-plans/998-remove-redundant-story-review-journeys/PLAN.md))
-- [Remove redundant agent launch journeys in Sessions](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-session-launch-journeys) — SEED-478#remove-redundant-session-launch-journeys ([plan](slice-plans/1000-remove-redundant-session-launch-journeys/PLAN.md))
 
 ## Backlog list
 
