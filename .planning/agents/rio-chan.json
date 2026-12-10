@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-478#merge-contained-cursor-session-journeys",
+  "host": "cursor",
+  "model": "auto"
+}
