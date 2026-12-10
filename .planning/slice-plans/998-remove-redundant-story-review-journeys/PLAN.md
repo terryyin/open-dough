@@ -302,8 +302,46 @@ still has E2E wiring. The failed-save sequence remains intact because its
 combined cue rule has no precise survivor. No product, shard, or timeout
 change, and no new support wrappers. The aggregate implementation diff
 and accepted proof reveal no correction requiring a follow-up; the six
-queued sibling families remain independent. Hosted timing and final CI
-are pending.
+queued sibling families remain independent. Hosted timing and final CI were pending at the retrospective.
 
-Process review is selected and deferred to wrap-up with the automatic
-Intent Coverage check (test consolidation risk).
+### Hosted outcome
+
+The implementation revision `3468cf271c0e58fc2f762cfacfc30935ec71e2d9`
+passed push CI run 48572543632 attempt 1; the plan-only completion
+commit `b038ba417b0e917e1c412b727396c7039256dfbe` was excluded by
+the workflow and inherited that success with confirmed observer shutdown.
+Run 48571416831 was explicitly superseded by this implementation push.
+
+Both timing reports came from successful push run attempts, same six-shard
+E2E selection (review is shard 5; the two affected sessions specs shard 6).
+Playwright per-case durations from archived `e2e-failure-output-5` and
+`e2e-failure-output-6`:
+
+| Scope | Baseline 48241987106 attempt 1 (7e6b45ace) | Candidate 48572543632 attempt 1 (3468cf271) | Observed difference |
+| --- | ---: | ---: | ---: |
+| Affected review files | 14 cases, 164.110 s | 9 cases, 73.185 s | −5 cases, −90.925 s |
+| All affected files (including sessions) | 17 cases, 204.516 s | 12 cases, 101.661 s | −5 cases, −102.855 s |
+
+These are summed case seconds, not shard wall-clock savings. The unchanged
+ad hoc review-cue case also ran faster (14.880 → 10.727 s), so host variation
+contributes to the observed difference; the supported durable change is
+five fewer journeys, two cheaper arrangements and three shortened
+sequences with protected rules. No exact causal seconds claim is made.
+The observed outcome exceeds the smallest worthwhile saving.
+
+### Wrap-up review
+
+Intent Coverage (check at 3468cf271): Caught. Clearing the story's retained
+folder arrangement only on reopening Intent caused the merged journey to
+fail its collapsed-server assertion at 238; the real browser showed the
+expanded row and child. Baseline and restored focused checks passed.
+No follow-up for that promise; the report will be retained in the Done record.
+
+Deferred process review: completed using the current execution transcript,
+slice-clock and proof evidence. The two AC interruptions paused rather than
+waived the explicit local-gate condition; retained proof avoided repeating
+completed fault checks. The deliberate faults, bounded repeated proofs and
+one retained optional sequence were required evidence decisions, not
+defects in process. The Node deadline failure had an active exact repair
+owner and the final implementation passed hosted CI. No additional
+supported process finding or product correction requires a record.
