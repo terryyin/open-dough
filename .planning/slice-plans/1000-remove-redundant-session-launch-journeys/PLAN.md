@@ -147,6 +147,35 @@ slice 7 run 48583957313 began at 15:43:39; all terminal jobs were success
 or cancelled, consistent with ci.yml cancel-in-progress. No failing job
 or repair obligation. Slice 3–5 branch runs completed successfully.
 
+**Accepted increment:** slice 8, `329b1ac5cd2f2003c2c91eb38c6ffdc5c28d2058`
+on the execution branch. CI run 48585066016 attempt 1 successful; the
+earlier slice 7 owned CI failure remains owed until repair is accepted.
+
+**CI repair:** run 48583957313 attempt 1, shard 1 job 149285278862,
+outside a test: a detached actual Cursor runner survived worker exit.
+[Diagnosis](diagnosis-ci-runner-leak.md): exact historical HOME/writer
+not logged; real StartOrigin final cleanup omitted explicit runner stop,
+and a controlled scheduling/recreation probe reproduced the orphan.
+Fixture-only owner fix validates current address and exact actual HOME
+before signaling; foreign/stand-in and intermediate dashboard restart
+untouched, no leak-guard relaxation. Forced ownership regression red
+before/green after; separate peer-home guard fault failed as expected
+and restored. 13 BT, 15 E2E replay incl implicated launch family and
+completion, all 13 monitored runner PIDs departed; final 5 BT green.
+Independent refactor found no candidate, no edits, accepted proof
+unchanged. Evidence `ci-runner-leak-repair-report.md` and
+`ci-runner-leak-repair-{backend,e2e,peer-fault,final}.log.run.json`.
+Hosted CI remains required; if leak recurs inspect actual run-owned HOME
+and starter, not merely rerun.
+
+**Measured implementation candidate:** retained CI summaries successful
+runs 48241987106/1 (baseline 7e6b45ace) and 48585066016/1 (329b1ac5c);
+unchanged CI selection. The eight affected specs' 12 cases totalled
+110.058 case seconds; after removal/trims six surviving specs' 7 cases
+totalled 70.308 case seconds (39.750 less in this comparison). This is
+case time, not elapsed CI or stable average; timing spread remains a
+limit. Recheck final published candidate/accepted integration if available.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
