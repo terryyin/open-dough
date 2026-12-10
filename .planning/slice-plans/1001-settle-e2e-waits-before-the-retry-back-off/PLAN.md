@@ -421,7 +421,24 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 8. Direct Start session journeys read the actual completed start
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-11, `780738d8b`, locked Node/macOS AC/two workers):
+**candidate reverted**, last bounded experiment. Baseline and three
+consecutive candidate runs passed 9/9 with lint, eight quiet observations
+and all original cases/held-read release ordering/terminal/record
+assertions. Quiet sums fell 19.677 to 0.924–1.349 s but raw gap after
+click grew 0.173 to 14.768–26.836 s. Seven affected-case sums 37.889
+vs 48.957/35.875/56.300 s; best 2.014 s within 20.425 s repeat spread.
+Click through terminal (three cases) 7.088 vs 10.000/11.916/8.093 s.
+No independent saving established; no extra trials after moved-wait
+result. All source changes restored and original selection intact.
+Evidence `s8-return.md`, four records/HTML/metrics/reverted patch in
+Git evidence. Planning-only refactor disposition. No remaining trial
+in this story; total local retained conservative wait reduction
+4.748 + 1.252 s in the two deadline/fixture scenarios and deterministic
+elimination of five redundant server lifecycles (not 35 s claimed
+as elapsed). Notifier race repair is not a speedup.
 
 Use startAndSettle before startedSession in the real completed starts of
 agent-launch-ad-hoc-cursor, -attachments-cursor, -cursor-split-screen,
