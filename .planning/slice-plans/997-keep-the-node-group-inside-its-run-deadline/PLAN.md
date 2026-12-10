@@ -134,17 +134,19 @@ both displayed 320 s. No lost reports, no extra jobs.
 The installed optimization lead reader rejects group IDs as filesystem path
 prefixes on both this run and historical baseline `f60e61c8a` (run
 48200231077 attempt 1); identical `entries[3].evidence[0].files[0].path is not
-a relative path inside distribution-shell` diagnosis. This reader defect
-predates the extraction; exact retained summary and independent selection
-comparison establish the planned artifact preservation without relying on
-that reader. Retrospective owns advice for the separate reader defect; no
-change to its contract in this story. Evidence files remain in checkout-bound
+a relative path inside distribution-shell` diagnosis. This mismatch
+predates the extraction. The installed release 0.3.122 lacks `sourceRoot`
+validation and scope handling already implemented in source by `138387a1f`.
+The current source reader accepted this exact summary with 686 timed files
+and 2656 Node cases (case durations absent as before). Exact retained summary
+and independent selection comparison establish artifact preservation; no
+new product correction is needed, and no release/installation is in scope. Evidence files remain in checkout-bound
 `open-dough/evidence/slice1-hosted-*` and `*-selected.txt`/`*-reported.txt`.
 
 ### 2. Slow Node runners get margin while hangs still report
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the same selected Node workload and a runner taking 1.75 times
 ordinary test time → CI establishes the run epoch → ordinary and slow
@@ -199,14 +201,30 @@ exit 0). Scratch copy reverting only Node run-seconds to 320 (outer cap still
 8 min) failed both exact emitted deadline and projected-finish assertions,
 Shell passed (`slice2-refactor-old-budget.log`, expected exit 1). Other gate
 boundaries unchanged; no duplicate run needed. Slice clock paused at 5.8
-active minutes. Exact hosted observation still due before done.
+active minutes.
+
+**Accepted hosted Slice 2 evidence:** progress `7c2af5d1e0735b2b621ffc3c53b71c22b15b6679`,
+exact run 48573690996 attempt 1 succeeded (12 jobs). Node epoch started
+14:56:00 UTC, suite 14:56:10–14:59:28 (198 s), report retention completed
+14:59:32: observed 208 s to suite finish, **192 s remaining** before the
+400 s epoch cutoff (188 s after retention). Shell epoch 14:56:12, suite
+14:56:21–14:59:56 (215 s), reports finished 14:59:58: 224 s to suite finish,
+**96 s remaining** before 320 s. Both hosted deadline step labels reflect
+their budgets, both suites and report actions succeeded, separate times,
+fragments and summary retained. Exact summary has present part 1 for Shell
+93/93 passed files, Node 593/593 passed files and 2655 passed/0 failed/3 other
+cases; exact sorted path comparisons with Slice 1 selection are empty.
+Current source lead reader accepts this exact attempt (686 timed files,
+2658 untimed Node cases); no proof loss. This is a normal run, not direct
+measurement of an unusually slow runner. Observed headroom and the
+360.25–369.25 s historical projection are separate evidence.
 
 ## Story obligations
 
 ### G1. Hosted lead reader rejects Distribution group IDs
 Reported: slice 1 — "The installed optimization lead reader rejects group IDs as filesystem path prefixes on both this run and historical baseline."
 Story clause: "the same test selection, job count, proof artifacts and failure semantics."
-Disposition: proved by slice 1: exact run 48569208832 attempt 1; separate timing and fragment artifacts, expected summary units and complete part 1, and exact selected/reported paths for both groups establish preserved proof. The reader rejects the historical baseline too; its independent defect remains review advice.
+Disposition: proved by slice 1: exact run 48569208832 attempt 1; separate timing and fragment artifacts, expected summary units and complete part 1, and exact selected/reported paths for both groups establish preserved proof. The installed reader rejects the historical baseline too; the current source reader with the already-delivered sourceRoot support accepts the exact hosted summary.
 
 ## Proof map
 
