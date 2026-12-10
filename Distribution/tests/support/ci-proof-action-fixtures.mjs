@@ -8,6 +8,9 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 export const workflow = read(".github/workflows/ci.yml");
 // The reusable workflow the sharded browser test groups call.
 export const browserWorkflow = read(".github/workflows/browser-test-group.yml");
+export const distributionWorkflow = read(
+  ".github/workflows/distribution-test-group.yml",
+);
 export const fragmentsAction = read(
   ".github/actions/ci-proof-fragments/action.yml",
 );
@@ -55,8 +58,15 @@ export const stepInputs = (step) =>
 // VALUE, a producer step's input or environment value, with the expressions
 // it uses evaluated for one PART of PARTS on a runner whose temporary
 // directory is TEMP, given the INPUTS its caller passes a reusable workflow.
-export const evaluated = (value, { temp, part, parts, inputs = {} }) =>
+export const evaluated = (
+  value,
+  { temp = "${{ runner.temp }}", part, parts, inputs = {} },
+) =>
   value
+    .replace(
+      /\$\{\{ inputs\.([a-z-]+) && format\('\{0\}\/([^']+)', runner\.temp\) \|\| '' \}\}/g,
+      (...[, name, file]) => (inputs[name] === "true" ? `${temp}/${file}` : ""),
+    )
     .replaceAll("${{ runner.temp }}", temp)
     .replaceAll("${{ strategy.job-total }}", String(parts))
     .replace(/\$\{\{ matrix\.[a-z]+ \}\}/g, String(part))
@@ -119,24 +129,22 @@ export const browserGroups = [...workflowJobs]
 // The jobs that keep CI proof fragments: their part counts, suite steps and
 // fragment steps, plus the matrix axis and reusable workflow inputs when used.
 const browserSteps = stepsOf(browserWorkflow, "shard");
+const distributionSteps = stepsOf(distributionWorkflow, "tests");
 export const distributionGroups = [...workflowJobs]
   .filter(([, lines]) =>
-    lines.includes("      - uses: ./.github/actions/keep-distribution-reports"),
+    lines.includes("    uses: ./.github/workflows/distribution-test-group.yml"),
   )
-  .map(([job, lines]) => {
-    const jobSteps = steps(lines);
-    return {
-      job,
-      parts: 1,
-      suite: suiteOf(jobSteps),
-      proof: keptFragments(jobSteps),
-      retention: reportAction(jobSteps),
-      timing: reportSteps(jobSteps).find((step) =>
-        step.includes("name: Keep per-job test times"),
-      ),
-      inputs: {},
-    };
-  });
+  .map(([job, lines]) => ({
+    job,
+    parts: 1,
+    suite: suiteOf(distributionSteps),
+    proof: keptFragments(distributionSteps),
+    retention: reportAction(distributionSteps),
+    timing: reportSteps(distributionSteps).find((step) =>
+      step.includes("name: Keep per-job test times"),
+    ),
+    inputs: callerInputs(lines),
+  }));
 
 export const producers = [
   ...distributionGroups,
@@ -183,8 +191,9 @@ export function declaredPart(job, part, temp, parts) {
     inputs: declared.inputs,
   };
   const [step] = declared.proof;
+  const setting = input(declared.suite, "OPEN_DOUGH_TEST_GROUP");
   return {
-    setting: input(declared.suite, "OPEN_DOUGH_TEST_GROUP"),
+    setting: setting && evaluated(setting, context),
     inputs: Object.fromEntries(
       Object.entries(stepInputs(step)).map(([name, value]) => [
         name,

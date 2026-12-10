@@ -15,6 +15,7 @@ trap 'rm -rf -- "${temporary_dir}"' EXIT
 script="${source_dir}/scripts/ci-container.sh"
 workflow="${source_dir}/.github/workflows/ci.yml"
 browser_workflow="${source_dir}/.github/workflows/browser-test-group.yml"
+distribution_workflow="${source_dir}/.github/workflows/distribution-test-group.yml"
 browser_install=$(sed -n 's/^      run: \(node scripts\/setup-native\.mjs browser\)$/\1/p' \
   "${source_dir}/.github/actions/install-chromium/action.yml")
 [[ -n ${browser_install} ]]
@@ -40,8 +41,8 @@ if [[ -z ${ubuntu_version} || -z ${node_version} ]]; then
 fi
 
 # Every job's runner and every Node setup in the workflows must agree.
-sed -n 's/^[[:space:]]*runs-on:[[:space:]]*//p' "${workflow}" "${browser_workflow}" > "${temporary_dir}/runners"
-sed -n 's/^[[:space:]]*run: bash scripts\/setup-ci-node\.sh[[:space:]]*//p' "${workflow}" "${browser_workflow}" > "${temporary_dir}/nodes"
+sed -n 's/^[[:space:]]*runs-on:[[:space:]]*//p' "${workflow}" "${browser_workflow}" "${distribution_workflow}" > "${temporary_dir}/runners"
+sed -n 's/^[[:space:]]*run: bash scripts\/setup-ci-node\.sh[[:space:]]*//p' "${workflow}" "${browser_workflow}" "${distribution_workflow}" > "${temporary_dir}/nodes"
 expect_in_log "${temporary_dir}/runners" -Fx -- "ubuntu-${ubuntu_version}"
 expect_in_log "${temporary_dir}/nodes" -Fx -- ".node-version"
 if grep -vFx -- "ubuntu-${ubuntu_version}" "${temporary_dir}/runners" \

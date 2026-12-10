@@ -1,12 +1,6 @@
-// A story's review shows its changed files under their folders, of Story A's
-// worktree changing nested files, a chain of single folders, a root file, and
-// a rename across folders (../../dashboard/test-support/support/storyReviewWorktree.ts). Every folder
-// shows expanded; a chain is one folder row; the rename sits once under its
-// new folder and its old folder is absent. Each file shows by its name alone,
-// its kind told by the name's style, a modified one's distinct from plain;
-// its control is named, and titled, by its kind and full path, and selecting
-// a nested file heads its diff with them.
-// Folders collapse and expand in ./story-review-tree-collapse.spec.ts.
+// A story's changed files sit under their folders, with kind and path cues.
+// Folders collapse and expand without losing the reader's place, even across
+// Refresh and returning to Intent.
 
 import {
   diffHeading,
@@ -29,7 +23,7 @@ import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/sup
 
 test.use({ originRepository: nestedRepository("added\nconst example = 1;\n") });
 
-test("a story's changed files show by name under their folders", async ({
+test("a story's changed files show under folders that collapse and expand", async ({
   page,
   dashboard,
   origin,
@@ -40,7 +34,8 @@ test("a story's changed files show by name under their folders", async ({
   });
   keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
-  const { files, diffs } = await openIntentReviewChanges(page, card);
+  const review = await openIntentReviewChanges(page, card);
+  const { files, diffs } = review;
   await files.showOnlyChanged();
   await files.expectChangedFileCount(6);
 
@@ -133,5 +128,118 @@ test("a story's changed files show by name under their folders", async ({
         level: 3,
       }),
     ).toHaveText("Renamed old/a.ts → new/a.ts");
+  });
+
+  await test.step("a collapsed folder hides its rows and tells its count, and expanding restores them as they were", async () => {
+    // A nested folder collapsed first stays collapsed inside its parent.
+    // A collapsed folder is named by its name and count.
+    await files.folder("server").click();
+    await expect(files.folder("server")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await files.folder("dashboard").click();
+    await expect(files.folder("dashboard")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await files.expectTreeRows([
+      "dashboard 3 files",
+      "docs",
+      "  adrs",
+      "    drafts",
+      "      0009-tree.md",
+      "new",
+      "  a.ts",
+      "README.md",
+    ]);
+    // The row shows the number; the words after it are read aloud only.
+    const count = files
+      .folderName("dashboard 3 files")
+      .locator(".story-review-folder-count");
+    await expect(count).toHaveText("3 files");
+    await expect(count.locator(".visually-hidden")).toHaveText(" files");
+    await expect(files.row("Added dashboard/src/a.tsx")).toBeHidden();
+    await files.expectChangedFileCount(6);
+    await expect(files.tree).toHaveAccessibleName("Repository files");
+
+    await files.folder("dashboard").press("Enter");
+    await expect(files.folder("dashboard")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await files.expectTreeRows([
+      "dashboard",
+      "  server 1 file",
+      "  src",
+      "    a.tsx",
+      "    b.ts",
+      "docs",
+      "  adrs",
+      "    drafts",
+      "      0009-tree.md",
+      "new",
+      "  a.ts",
+      "README.md",
+    ]);
+    await files.folder("server").press("Enter");
+    await expect(files.folder("server")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await files.expectTreeRows(nestedTreeRows);
+  });
+
+  await test.step("collapsing the folder holding the selected file keeps its diff", async () => {
+    await files.row("Modified dashboard/src/b.ts").click();
+    const diff = diffs.toRead("Modified dashboard/src/b.ts");
+    await expect(diff.getByText("+more", { exact: true })).toBeVisible();
+    await files.folder("src").click();
+    await expect(files.folder("src")).toHaveAttribute("aria-expanded", "false");
+    await expect(files.row("Modified dashboard/src/b.ts")).toBeHidden();
+    await expect(diffHeading(diff, { level: 3 })).toHaveText(
+      "Modified dashboard/src/b.ts",
+    );
+    await expect(diff.getByText("+more", { exact: true })).toBeVisible();
+    await files.folder("src").click();
+    await expect(files.row("Modified dashboard/src/b.ts")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  await test.step("Refresh keeps the collapsed folder in the published pair", async () => {
+    await files.folder("server").click();
+    await review.refresh();
+    await review.expectFeedback(/^Review refreshed:/);
+    await files.expectTreeRows([
+      "dashboard",
+      "  server 1 file",
+      "  src",
+      "    a.tsx",
+      "    b.ts",
+      "docs",
+      "  adrs",
+      "    drafts",
+      "      0009-tree.md",
+      "new",
+      "  a.ts",
+      "README.md",
+    ]);
+    await expect(files.folder("server")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  await test.step("returning to Intent restores the kept expansion and diff", async () => {
+    await review.backToBoard();
+    const reopened = await openIntentReviewChanges(page, card);
+    await expect(reopened.files.folder("server")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await reopened.files.expectSelected("Modified dashboard/src/b.ts");
+    await reopened.diffs.expectShows("Modified dashboard/src/b.ts", "+more");
   });
 });

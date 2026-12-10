@@ -8,7 +8,7 @@ import {
 import { browserGroupConfigs } from "./browserGroupConfigs.mjs";
 import {
   browserWorkflow,
-  distributionGroups,
+  distributionWorkflow,
   jobs,
   root,
   steps,
@@ -16,10 +16,10 @@ import {
 } from "./ci-proof-action-fixtures.mjs";
 
 test("Distribution CI runs without Chromium cache or setup", () => {
-  for (const { job } of distributionGroups) {
-    const distribution = jobs(workflow).get(job).join("\n");
-    assert.doesNotMatch(distribution, /chromium|playwright|steps\.browser/i);
-  }
+  assert.doesNotMatch(
+    distributionWorkflow,
+    /chromium|playwright|steps\.browser/i,
+  );
 });
 
 test("backend CI skips Chromium and E2E CI runs the Playwright runner checks once", () => {
