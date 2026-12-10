@@ -36,7 +36,7 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
 test.describe("a start past its warning threshold", () => {
-  test.use({ startTimeoutMs: 3_000 });
+  test.use({ startTimeoutMs: 500 });
 
   test("warns once, keeps progressing through reload with no recovery, and launches automatically once", async ({
     page,

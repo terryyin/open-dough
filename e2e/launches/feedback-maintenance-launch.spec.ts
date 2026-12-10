@@ -37,6 +37,8 @@ import {
   watchListDue,
 } from "../../dashboard/test-support/support/feedbackMaintenanceServer.ts";
 
+test.use({ baseURL: "" });
+
 async function sessionsSidebar(page: Page, server: DashboardServer) {
   await page.goto(server.baseURL);
   const { button, entry } = sessionsSidebarParts(page);
