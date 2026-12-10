@@ -218,7 +218,9 @@ test("an unfinished attention session stays on its Done card and supplies review
     { persistent: true },
   );
   await expect(unread).toContainText("This done story could not be read.");
-  const failed = await inspectDelivered(page, unread, receipt, origin.origin);
+  const failed = await openIntentReviewChanges(page, unread);
+  await failed.landedRun.chooseLatest();
+  await failed.landedRun.expectShown(receipt.base, receipt.revision);
   await failed.expectStory(queuedIdentity);
   await failed.backToBoard();
   held.release();
@@ -227,7 +229,9 @@ test("an unfinished attention session stays on its Done card and supplies review
   await expect(card).toBeVisible();
   await expect(sessionEntriesIn(card)).toHaveCount(1);
   await expect(columnCountOf(recent)).toHaveText("1 entry");
-  const readable = await inspectDelivered(page, card, receipt, origin.origin);
+  const readable = await openIntentReviewChanges(page, card);
+  await readable.landedRun.chooseLatest();
+  await readable.landedRun.expectShown(receipt.base, receipt.revision);
   await readable.expectStory("Story A");
   const saved = stored(dashboard.home).find(
     (each) => each.request.reporting?.reference === receipt.reference,

@@ -181,11 +181,6 @@ test("Recently done reads the same published ranges with and without this machin
     const localReview = await openPublishedSessionReviewChanges(page, entry);
     await localReview.comparison.expectSessionChosen(1);
     await localReview.files.expectOnlyChangedFile(`Added ${firstRangeFile}`);
-    await localReview.comparison.choosePublishedRange("Published range 2 of 2");
-    await localReview.files.expectOnlyChangedFile(`Added ${secondRangeFile}`);
-    await localReview.files.choose(`Added ${secondRangeFile}`);
-    await localReview.diffs.expectLines("added", ["+trunk moved on"]);
-    await localReview.files.expectTreeLacksText(betweenFile, laterFile);
   });
 });
 

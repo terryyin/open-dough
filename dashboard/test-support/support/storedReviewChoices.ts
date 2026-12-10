@@ -44,7 +44,7 @@ const captures = {
 } as const;
 type Name = keyof typeof captures;
 
-export async function storedCapturedChoice(
+async function storedCapturedChoice(
   dashboard: DashboardServer,
   origin: StartOrigin,
   name: Name,
