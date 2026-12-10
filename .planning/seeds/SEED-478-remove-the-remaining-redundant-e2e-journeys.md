@@ -100,27 +100,63 @@ fewer real journeys, each rule keeping one owner.
 
 **Identity:** SEED-478#settle-e2e-waits-before-the-retry-back-off
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1001-settle-e2e-waits-before-the-retry-back-off/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"45bc5618de98c9bac150106db10f45c448e2fe0fc375b69fdd3689e4e5cf34bc","plan":"f5b8eebbd6fd4abc68fc9ab12eb9dc663e41032f99257fffe6e06df50c1f9357"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group stop paying about 35 s of CI case
-time for polls and web assertions that overshoot onto Playwright's
-one-second retry steps, or that wait out a fixed timeout.
+Developers waiting on the E2E Test group receive the same trustworthy
+verdicts sooner. Remove avoidable startup settlement, polling back-off and
+unused server cost, with about 35 CI case-seconds as the discovery estimate
+rather than a guaranteed wall-time saving.
 
-#### Candidates
+#### Scope
 
-`expect.poll` and web assertions retry at 100, 250, 500 ms and then every
-second. On CI 67 polls ended on the 1.85, 2.85 or 3.85 s boundary (run
-48288113013; about 51 s of overshoot), and 3 of 437 poll sites set
-`intervals`.
+- Observe actual held origin pushes and accepted-attempt settlement on the
+  responsive-start journeys instead of waiting through generic poll retries.
+  Keep every intermediate-state observation before settling its attempt.
+- End deliberately hung Claude verification launches once the fake has
+  listed the session and reached its held state; shorten the fixture's
+  owner-side slow-start threshold without changing the warning's displayed
+  two-minute meaning.
+- Avoid starting an unused dashboard server alongside a manually owned
+  server in the five feedback-maintenance page cases. Preserve isolation,
+  the explicit server lifecycle, fake GitHub and real page network guard.
+- Match expensive native launch, session listing and Cursor runner polls to
+  the observed cue; use actual accepted start settlement before asserting
+  the quiet action row in completed ad-hoc starts. Keep the same actual
+  page, kept-record, terminal, notice and absence assertions.
+- Keep default test timeouts and existing individual test overrides.
+  Keep faster alternatives only with comparable measurements and three
+  consecutive focused passes after synchronization changes; a trial that
+  offers no gain or loses protection is reverted.
+- Scope limits: production code, global polling defaults, broad fixture
+  redesign, test case/assertion removal (including the owner-side warning
+  reload, whose non-owner second-server counterpart is not equivalent),
+  page-request waits, first-navigation cold bundle work, and the other
+  six stories. Already-fast polls need no change.
 
-- expect.poll retries at 100,250,500 then every 1000ms; CI durations cluster at 1.85/2.85/3.85s. Only 3 of ~434 .poll( sites pass intervals. Sites: dashboard/test-support/support/cursorSessionRecovery.ts:46,54,133,135,174,176,177; heldCursorExecutions.ts; keptCursorTurn.ts:68,76; startSessionPage.ts:49-64 (web assertion toHaveCount(0), 1.84-2.95s in 21 cases; fix by awaiting the start's settlement first as startAndSettle does).
-- five feedback-maintenance cases start an unused `dashboard` fixture server (page->baseURL->dashboard, dashboardTest.ts:203) beside their own serverOn(origin, github, "preview"): give the spec a test whose dashboard fixture is the serverOn server (as dashboard/test-support/keptStartJourney.ts:51-72). ~8s.
-- polls: push.isHeld() polls at responsive-session-reconciliation.spec.ts:66, -reconciliation-kept:127, -recovery-restart:61,149, -start:82, -start-codex:56 -> `await push.whenHeld()` (startOrigin.ts:209). launchedInput (support/feedbackMaintenanceServer.ts:110-112) intervals [100]. afterFurtherListings (support/sessionAlerts.ts:73-78; 26 call sites). attempt polls -reconciliation-kept:132, -recovery:137 -> settledOutcome (acceptedAttempts.ts:71).
-- responsive-session-recovery-verification.spec.ts waits launchTimeoutMs 3000 with launched-hang: use launchWaitEnd: true + dashboard.heldClaudePid() poll intervals [100] + dashboard.endLaunchWait() as dashboard/test-support/claudeVerification.ts:47-59 (3.5s per remaining case).
-- responsive-session-recovery.spec.ts warning case (14.1): startTimeoutMs 3000 -> 500 (as agent-launch-start-session-recovery.spec.ts:55); trim reload repeat l.90-97 (survivor agent-launch-second-server.spec.ts).
+#### Key examples
+
+- A real Take reaches a held origin hook; the responsive page still protects
+  its story until release. After release the exact accepted attempt settles,
+  and the original page-close/reopen case still observes reconciliation
+  only on its new page, with a single launch and publication.
+- A normal or one-shot Claude launch lists a session and hangs. End the
+  harness's launch wait at that cue, observe uncertain, and Recheck records
+  the session from the start's workspace rather than a same-named decoy.
+  The one-shot variant retains its policy and publishes no Take. The owner
+  warning case still warns once, stays protected across reload and launches
+  once after release.
+- A feedback-maintenance case navigates to the server it started; only that
+  server boots. Its automatic launch and due-date/notification assertions
+  remain, including after restart. The separate Settings stream case keeps
+  its own normal dashboard fixture.
+- When the runner keeps the expected Cursor session, the journey proceeds
+  promptly without losing held-session identity or scope. After an accepted
+  ad-hoc start settles the page independently shows quiet actions and the
+  same session/terminal; held trust, waiting, confirmed/unconfirmed input
+  and deliberately delayed initial reads still exercise their original state.
 
 <a id="remove-redundant-start-recovery-journeys"></a>
 
