@@ -27,8 +27,7 @@ removed it with destructuring, then the same gate exited 0 (run record
 `open-dough/evidence/slice1-local-repair.log.run.json`). All 15 named files
 (13 Node, 2 shell) were selected by `scripts/test-jobs.sh`. The slice clock
 paused at 4.5 active minutes. Independent refactor review found no candidates;
-no edits or renewed tests were needed. Hosted proof is pending the progress
-publication.
+no edits or renewed tests were needed. Hosted proof is recorded under Slice 1.
 
 ## Goal and scope
 
@@ -94,7 +93,7 @@ take about 369 s. See the source's observed failed run and file sums.
 ### 1. Distribution jobs share one cohesive workflow without changing their budgets
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure: put both Distribution group job bodies behind one reusable workflow
 with explicit group identity and case-report choice, using their current
@@ -116,6 +115,31 @@ Distribution jobs, their group-specific file/case outcomes and timing
 artifacts, no lost proof, and the timing reporter recognizes both. The
 hosted observation is the probe: a different roster, lost report or
 incompatible job name stops slice 2; settle it under the failure policy.
+
+**Accepted Slice 1 evidence:** published progress `0296b44f26cc8133815c9bf11eb5ccd9428a23fd`
+on the execution branch; exact hosted CI run 48569208832 attempt 1 succeeded.
+Twelve jobs, including exactly `Distribution Shell Tests / tests` and
+`Distribution Node Tests / tests`; both suite and report steps succeeded.
+The actual artifact list includes both `test-times-distribution-*`, both
+`ci-proof-fragments-distribution-*-1-attempt-1`, and the attempt summary.
+A bounded read of the summary confirmed the revision and present part 1:
+Shell 93/93 files passed; Node 593/593 files passed, 2653 cases passed,
+0 failed, 3 other. `scripts/test-jobs.sh` with each actual group setting
+selected exactly the reported 93 and 593 file paths (sorted diff empty).
+The hosted jobs JSON replayed through the production `scripts/ci-job-times.sh`
+using the existing read-only gh stand-in boundary: one logical group each,
+Node 229 s from job start (91 s headroom), Shell 211 s (109 s headroom),
+both displayed 320 s. No lost reports, no extra jobs.
+
+The installed optimization lead reader rejects group IDs as filesystem path
+prefixes on both this run and historical baseline `f60e61c8a` (run
+48200231077 attempt 1); identical `entries[3].evidence[0].files[0].path is not
+a relative path inside distribution-shell` diagnosis. This reader defect
+predates the extraction; exact retained summary and independent selection
+comparison establish the planned artifact preservation without relying on
+that reader. Retrospective owns advice for the separate reader defect; no
+change to its contract in this story. Evidence files remain in checkout-bound
+`open-dough/evidence/slice1-hosted-*` and `*-selected.txt`/`*-reported.txt`.
 
 ### 2. Slow Node runners get margin while hangs still report
 
@@ -152,6 +176,13 @@ revision's hosted CI Node and Shell terminal evidence and retained reports.
 Report measured new headroom separately from the slow-run projection; do not
 require another unusually slow production runner or claim that a normal
 green run proves that condition.
+
+## Story obligations
+
+### G1. Hosted lead reader rejects Distribution group IDs
+Reported: slice 1 — "The installed optimization lead reader rejects group IDs as filesystem path prefixes on both this run and historical baseline."
+Story clause: "the same test selection, job count, proof artifacts and failure semantics."
+Disposition: proved by slice 1: exact run 48569208832 attempt 1; separate timing and fragment artifacts, expected summary units and complete part 1, and exact selected/reported paths for both groups establish preserved proof. The reader rejects the historical baseline too; its independent defect remains review advice.
 
 ## Proof map
 
