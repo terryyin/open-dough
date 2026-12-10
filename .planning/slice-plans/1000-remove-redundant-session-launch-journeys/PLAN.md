@@ -115,12 +115,26 @@ Claude/Codex/Cursor plus isolated Git origin; no real native session changes.
   Wrap-up compare published E2E case times with run 48241987106, not an
   unsupported total wall-time claim.
 
+## Execution context
+
+Story Branch Mode; identity SEED-478#remove-redundant-session-launch-journeys,
+publisher dashboard-territory.local-open-dough, agent Kaoru-chan.
+Owned workspace `/Users/terryyin/git/open-dough/.worktrees/remove-redundant-agent-launch-journeys-in-sessio`,
+branch `codex/remove-redundant-agent-launch-journeys-in-sessio`, origin/main;
+starting revision `b638a347a2e88b625a6ae047be8fb66b886b5bbc`, published Take
+`7dc1b5911a3abbcab1a80d0597dc3009c3a9f9b5`. Checkout-local npm ci and
+Playwright list succeeded. CI: GitHub Actions CI (`ci.yml`), terryyin/open-dough,
+execution branch, Codex coordinator `kaoru-chan-seed-478-sessions`,
+stream `/tmp/dough-ci-501/watch-wrSsYM`, pid 46856, cell g20:4, session 28427.
+Prior stream stopped on the AC interruption, no unread events. Retain
+per-slice local proof records in Git's `open-dough/evidence` directory.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
 
 Type: Structure
-Status: planned
+Status: done
 
 Move (f) from `agent-launch-done-question.spec.ts` case 2 into case 1
 instead of (g), not in addition: story B reports unfinished and becomes
@@ -137,6 +151,23 @@ E2E cases fail. For the new row, scratch wrong unavailable wording in the
 rule and confirm it distinguishes the no-report row. One case / ~8 s.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/done-question-rule.spec.ts && npm run --silent test:e2e -- sessions/agent-launch-done-question`
+
+**Accepted local proof:** four selected E2E cases became three. The new
+unavailable/no-report typed row alone failed under incorrect fallback wording
+(1/8 BT failed); the transferred f question failed on the candidate with
+incorrect unfinished wording at the intended question assertion. Both
+faults reverted. Existing completed-report fault evidence remains valid.
+After AC returned, candidate with source case still present passed 8 BT/4
+E2E, then three consecutive restored final controls passed 8 BT/3 E2E
+(13.6, 14.4, 18.1 s E2E wall), with authored lint/typechecks and AC before
+and after. The b/h/e/d observations and 60 s individual timeout remained,
+f checks exact question plus persisted read receipt, g is now pure BT, c/a
+remain in both follows journeys. No test selector changed; no product or
+support changes. Evidence: `s1-report.md`, `s1-list-before.log`,
+`s1-list-after.log`, `s1-final-ac-{1,2,3}.log.run.json`. Refactor pass
+not required: confined to subject specs, existing typed rule and page
+objects, no new duplicate owner or dead support, both files under 250
+lines. One case removed; timing estimate not yet measured in CI.
 
 ### 2. Card and terminal Done questions follow live readings in one journey
 

@@ -122,6 +122,8 @@ test("a session not reported complete asks first with its situation; Keep open a
   // the first Mark as done only as that limit expired.
   test.setTimeout(60_000);
   const { storyA, storyB } = await launchedStories(dashboard, origin);
+  await storyB.report({ outcome: "unfinished" });
+  dashboard.claudeSessionBecomes(storyB.sessionId, "done-live");
   const { entryOf } = await openPage(page, origin);
   const entryA = entryOf(titleA);
   const entryB = entryOf(titleB);
@@ -147,15 +149,27 @@ test("a session not reported complete asks first with its situation; Keep open a
     );
   });
 
-  await test.step("(g) Session unavailable, never reported: asks with that reading", async () => {
-    dashboard.claudeSessionBecomes(storyB.sessionId, "forgotten");
-    await reloadUntilRead(page);
-    await expect(sessionStateOf(entryB)).toHaveText("Session unavailable");
+  await test.step("(f) Given an unread unfinished report on a session ready for review", async () => {
+    await expect(sessionUnreadReportOf(entryB)).toHaveText(
+      "Unread report: Unfinished work",
+    );
+    await expect(sessionStateOf(entryB)).toHaveText("Ready for review");
+  });
+
+  await test.step("When the developer reads its report and keeps it open", async () => {
+    await markReportRead(entryB);
     await expectAskedThenKept(
       dashboard,
       entryB,
-      "This session has not reported its work complete. It reads Session unavailable.",
+      "This session reported unfinished work.",
     );
+  });
+
+  await test.step("Then Keep open leaves the same report read", async () => {
+    await expect(sessionUnreadReportOf(entryB)).toHaveCount(0);
+    const record = await recordOf(dashboard, storyB.sessionId);
+    expect(record?.completion?.receipt).toBeDefined();
+    expect(record?.reportRead).toBe(record?.completion?.receipt);
   });
 
   await test.step("(d) Needs input: asks that it is waiting for your input; confirming stops it as Mark as done does, without typing a rename into its prompt", async () => {
@@ -179,58 +193,5 @@ test("a session not reported complete asks first with its situation; Keep open a
     ]);
     const done = await recordOf(dashboard, storyA.sessionId);
     expect(done?.doneAt).toBeDefined();
-  });
-});
-
-test("a completed report marks done at once only while the session neither works nor waits; an unfinished report asks and Keep open leaves it read", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  const { storyA, storyB } = await launchedStories(dashboard, origin);
-  await storyA.report();
-  await storyB.report({ outcome: "unfinished" });
-  dashboard.claudeSessionBecomes(storyB.sessionId, "done-live");
-  const { entryOf } = await openPage(page, origin);
-  const entryA = entryOf(titleA);
-  const entryB = entryOf(titleB);
-  const before = dashboard.claudeStopCalls().length;
-
-  await test.step("(c) reported completed, read, then Working: asks that it is still working", async () => {
-    await markReportRead(entryA);
-    await expectSessionReads(entryA, workingByCardBorder);
-    await expectAskedThenKept(dashboard, entryA, stillWorking);
-  });
-
-  await test.step("(f) reported unfinished, read, Ready for review: asks that it reported unfinished work; Keep open leaves the report read", async () => {
-    await expect(sessionUnreadReportOf(entryB)).toHaveText(
-      "Unread report: Unfinished work",
-    );
-    await markReportRead(entryB);
-    await expect(sessionStateOf(entryB)).toHaveText("Ready for review");
-    await expectAskedThenKept(
-      dashboard,
-      entryB,
-      "This session reported unfinished work.",
-    );
-    await expect(sessionUnreadReportOf(entryB)).toHaveCount(0);
-    const record = await recordOf(dashboard, storyB.sessionId);
-    expect(record?.reportRead).toBe(record?.completion?.receipt);
-  });
-
-  await test.step("(a) reported completed with a reminder, read, Ready for review: one click marks it done", async () => {
-    dashboard.claudeSessionBecomes(storyA.sessionId, "done-live");
-    await reloadUntilRead(page);
-    await expect(sessionStateOf(entryA)).toHaveText("Ready for review");
-    const shortId = shortIdOf(dashboard, storyA.sessionId);
-
-    await markDone(entryA);
-
-    await expect(entryA).toHaveCount(0);
-    const doneA = await shownDoneSessionEntriesOf(page, titleA);
-    await expect(sessionStateOf(doneA)).toHaveText("Done");
-    expect(dashboard.claudeStopCalls().slice(before)).toEqual([
-      expect.objectContaining({ argv: ["stop", shortId] }),
-    ]);
   });
 });
