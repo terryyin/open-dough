@@ -344,7 +344,26 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 6. Cursor runner cues avoid the one-second retry steps
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `5fcf7961f`, locked Node/macOS AC/two workers):
+**all three cadence experiments reverted**. Two baselines and three
+consecutive candidate runs each passed 24/24 E2E + 2/2 Backend with
+authored lint, same case/85 poll/fixture counts. Target sums seconds:
+runner 9 polls baseline 16.535–18.322 vs candidate 18.788–19.166;
+records 3 polls 5.565–5.568 vs 5.805–9.701; trust 2 polls 3.734–3.756 vs
+3.117–5.964. Controls and fixture timings varied materially with load
+10.08–16.76, and the restored warm baseline remained faster than the
+candidate family; no gain beyond repeat spread for any target.
+No assertion, deadline or file change retained, no test failures.
+Evidence `s6-return.md`, five run records/HTML/metrics and reverted
+patch in Git evidence. Planning-only refactor disposition. The next
+quiet-row family has a distinct actual-acceptance seam and 42 old
+observations; still worth testing, without counting this slice's
+estimate towards savings. Trunk Node deadline supplier was merged
+cleanly at `5fcf7961f` from `5588874b0`; incoming review sibling and
+CI changes do not invalidate earlier focused proof. The previous
+branch run at `24a631cc3` was cancelled when this merge published.
 
 In `support/cursorSessionRecovery.ts`, target expectRunnerKeeps and
 launchSecondHeldSession's record count: same last-held session key and
