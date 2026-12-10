@@ -129,6 +129,8 @@ stream `/tmp/dough-ci-501/watch-wrSsYM`, pid 46856, cell g20:4, session 28427.
 Prior stream stopped on the AC interruption, no unread events. Retain
 per-slice local proof records in Git's `open-dough/evidence` directory.
 
+**Accepted increment:** slice 1, `7142a78ed022b7895609b1c83ac30b13c833b0fe` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -172,7 +174,7 @@ lines. One case removed; timing estimate not yet measured in CI.
 ### 2. Card and terminal Done questions follow live readings in one journey
 
 Type: Structure
-Status: planned
+Status: done
 
 Combine the two cases of `agent-launch-done-question-follows.spec.ts`
 using two distinct launched stories under one origin/page. Reuse
@@ -189,6 +191,20 @@ phase if the first fails first). If the merged journey needs a longer
 timeout, leave two cases. Estimated ~4.5 s, one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/agent-launch-done-question-follows.spec.ts sessions/agent-launch-done-question.spec.ts`
+
+**Accepted local proof:** merged card A/terminal B, separate native IDs and
+entries, both reports read, Working/Needs input/Ready question transitions,
+no stop before confirmation, exact stops and Done entries, terminal stays
+attached then closes with no reattachment, two original marked-Done records.
+Pre-retirement 3/3 E2E green. Completed-return fault failed at the absent
+question assertion independently in card A and terminal B (B-only gated
+fault after A succeeds); both reverted. Same list 3→2, three final
+AC-powered controls with authored lint/typechecks and 2/2 E2E each (17.2,
+14.0, 10.1 s wall). Existing default timeout, no selector/title consumers.
+Evidence `s2-report.md`, `s2-{card,terminal}-fault.log.run.json`,
+`s2-final-ac-{1,2,3}.log.run.json`. Refactor pass not required: subject
+spec only, existing page objects and rule, unused helper removed, no new
+wrapper or duplicate owner, under 250 formatted lines. One case removed.
 
 ### 3. Unavailable deletion uses the same rule and keeps a known Done record
 
