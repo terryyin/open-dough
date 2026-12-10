@@ -131,11 +131,28 @@ yet; establish proof as directed below, or keep the case.
 - Focused proof commands below compose authored lint and each selected
   runner; apply the local gate and one-worker selection as needed.
 
+## Execution context
+
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`,
+  agent Mihiro-chan, workspace `/Users/terryyin/git/open-dough/.worktrees/remove-redundant-launch-dialog-variants`,
+  branch `codex/remove-redundant-launch-dialog-variants`; origin/main is
+  the integration target. Starting revision `769ed30dcaf903ec8c1a08a2aa71962488da5012`.
+- Published claim and initial branch base `b12ff650d43ed76f5e47c34f7424bd231f670143`.
+  Locked npm install and dashboard typecheck succeeded in this checkout.
+- CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
+  `codex/remove-redundant-launch-dialog-variants`. Coordinator
+  `mihiro-1002-9be09f74`, observer directory
+  `/tmp/dough-ci-501/watch-K0FDbc`, PID 81071, session 51288, cell g48:18.
+- Local gate: AC power verified, 16-core host with load ~15 and another
+  story's E2E proof in progress. Use sequential one-worker focused proof
+  under caffeinate, defer heavy suites to CI and reconsider workload
+  before each expensive run.
+
 ## Ordered slices
 
 ### 1. Blank Claude input has one terminal-opening journey and reliable settlement
 Type: Structure
-Status: planned
+Status: done
 
 Replace the redundant empty-field case of
 `e2e/launches/agent-launch-ad-hoc.spec.ts` (108–135) only after the
@@ -162,6 +179,23 @@ Update the terminal spec comment that points to the removed arguments
 case. ~3.5 s / one E2E case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/agent-completion-input.spec.ts backend-tests/launches/agent-launch-model-boundary.spec.ts && npm run --silent test:e2e -- launches/agent-launch-ad-hoc.spec.ts terminals/agent-launch-ad-hoc-terminal.spec.ts`
+
+Delivered proof (slice 1; 3.8 active minutes): the source's premature count
+was replaced by `startedSession(page)` while both blank journeys still ran;
+source and receiver passed (2). The receiver uses the existing launch wait
+and quiet settlement, asserts one native call with no instruction and
+timestamped name, and observes the exact stored session's borrowed
+workspace/no policy, omitted instruction and reporting landing-context
+path. Scratch faults in `unattachedInput.ts` and `completionReporting.ts`
+failed at the new native instruction and stored landingContext assertions
+respectively; both restored and recipient green before removal. Matching
+BT preparation proof still valid. Final authored lint, 10 BT and 5 E2E
+passed with one worker, AC, caffeinate, as specified. Identical listing
+6 → 5 cases; estimated 3.5 CI case seconds, not measured wall time.
+Terminal comment updated; live remaining spec references intact; no
+production diff, no wrapper, 137/228 lines. Independent refactor:
+already clean, no edits or invalidated proof. Evidence in checkout
+`open-dough/evidence/slice1-return.md` (Git path).
 
 ### 2. One-shot refinement's review warning retains the policy and fingerprint
 Type: Structure

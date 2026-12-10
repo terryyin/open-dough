@@ -12,6 +12,7 @@ import {
 // only and returns the keyboard to Start session. The synthetic `claude`
 // (./fixtures/fake-claude) echoes what is typed; the real one is never reached.
 
+import path from "node:path";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { test as installedTest } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -45,6 +46,7 @@ import {
 import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import { openWhileStarting } from "../../dashboard/test-support/support/adHocTerminalStartup.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
+import { expectBorrowedLaunch } from "../../dashboard/test-support/support/unattachedLaunchAssertions.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -65,8 +67,8 @@ installedTest.describe("a scrollable Board", () => {
 
   // Accepted cost: one real ad hoc launch, the only full proof that a session
   // started with nothing typed opens in the terminal at once with the keyboard
-  // in it. Its arguments are proved in
-  // ../launches/agent-launch-ad-hoc.spec.ts.
+  // in it. The same admitted blank launch proves the native arguments and
+  // its retained request, title and reporting context.
   installedTest(
     "starting with nothing typed opens the session in the terminal with the keyboard in it, and Close returns the keyboard to Start session",
     async ({ page, dashboard, origin }) => {
@@ -96,6 +98,7 @@ installedTest.describe("a scrollable Board", () => {
 
       const entry = sessionEntriesIn(taken);
       await expect(entry).toHaveCount(1, { timeout: launchWaitMs });
+      await expectQuietAdHocActionsRow(page);
       const sessionId = await sessionNamedBy(entry);
       const launch = keptLaunchRecords(dashboard).find(
         (record) =>
@@ -103,6 +106,27 @@ installedTest.describe("a scrollable Board", () => {
       );
       if (launch === undefined || !("session" in launch))
         throw new Error("Missing admitted terminal launch.");
+      const nativeLaunches = dashboard.claudeLaunches();
+      expect(nativeLaunches).toHaveLength(1);
+      const [started] = nativeLaunches;
+      expect(started).not.toHaveProperty("instruction");
+      expect(started?.name).toMatch(
+        /^Open Dough · Ad hoc · Ad hoc work — \d{1,2} \w{3}, \d\d:\d\d$/,
+      );
+      expect((await expectBorrowedLaunch(dashboard))?.session.sessionId).toBe(
+        sessionId,
+      );
+      expect(launch.request).not.toHaveProperty("instruction");
+      const reporting = launch.request.reporting;
+      if (reporting === undefined) throw new Error("Missing reporting.");
+      expect(reporting.landingContext).toBe(
+        path.join(
+          dashboard.home,
+          ".open-dough/dashboard/reporting",
+          reporting.reference,
+          "landing-context.json",
+        ),
+      );
       const title = launch.request.title;
       await expect(
         taken.getByRole("article", { name: title, exact: true }),
