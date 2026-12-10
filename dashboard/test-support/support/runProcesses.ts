@@ -30,7 +30,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cursorRunnerDirectoryVariable } from "../../server/hosts/cursor/runnerPaths.ts";
 import { endRunningProcesses, processAlive } from "./processGroup.ts";
 
 export const runIdVariable = "OPEN_DOUGH_DASHBOARD_RUN_ID";
@@ -166,7 +165,9 @@ function runnerLocation(
           )?.[1] ?? null);
     if (value(runIdVariable) !== runId) return "unavailable";
     const home = value("HOME");
-    const starterDirectory = value(cursorRunnerDirectoryVariable);
+    // The controlled runner probe copies this standalone lifecycle module;
+    // read the runner's environment protocol without loading product modules.
+    const starterDirectory = value("OPEN_DOUGH_CURSOR_RUNNER_DIRECTORY");
     return {
       home,
       homeExists: home === null ? null : existsSync(home),
