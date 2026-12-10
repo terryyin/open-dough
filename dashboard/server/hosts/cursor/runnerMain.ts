@@ -52,8 +52,9 @@ const directory = starterDirectory ?? cursorRunnerDirectory();
 let stopping = false;
 
 async function prepareRunnerDirectory(): Promise<void> {
-  if (starterDirectory !== undefined && !existsSync(starterDirectory)) {
-    process.exit(0);
+  if (starterDirectory !== undefined) {
+    if (!existsSync(starterDirectory)) process.exit(0);
+    return;
   }
   if (!existsSync(directory)) await mkdir(directory, { recursive: true });
 }
