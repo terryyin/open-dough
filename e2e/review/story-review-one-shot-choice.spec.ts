@@ -1,22 +1,20 @@
-// Every retained run is a keyboard choice beside the live workspace.
+// Every retained run is a keyboard choice.
 import {
   test,
   expect,
-  stored,
-} from "../../dashboard/test-support/support/codexStart.ts";
-import { reviewChoices } from "../../dashboard/test-support/support/oneShotReviewChoices.ts";
+  storedReviewChoices,
+} from "../../dashboard/test-support/support/storedReviewChoices.ts";
 import { openCapturedReview } from "../../dashboard/test-support/support/oneShotReview.ts";
 
 test("keyboard choices show each retained captured or legacy run from their recorded landing comparisons", async ({
   page,
   dashboard,
   origin,
-  codexProtocol,
 }) => {
-  // Three real launches must settle in order before the browser opens review.
-  test.setTimeout(60_000);
-  if (codexProtocol === undefined) throw new Error("No native fixture");
-  const choices = await reviewChoices(dashboard, origin, codexProtocol);
+  const choices = await storedReviewChoices(dashboard, origin, [
+    "first",
+    "second",
+  ]);
   const review = await openCapturedReview(page, origin);
   const { answer } = review;
   expect(answer.kind).toBe("landed");
@@ -35,9 +33,11 @@ test("keyboard choices show each retained captured or legacy run from their reco
     await files.expectOnlyChangedFile(`Added ${run.name}.txt`);
     await files.choose(`Added ${run.name}.txt`);
     await diffs.expectLines("added", [`+${run.name}.txt`]);
+    const landing = run.record.landing;
+    if (landing === undefined) throw new Error("Missing captured landing");
     await landedRun.expectShown(
-      run.receipt.base,
-      run.receipt.revision,
+      landing.base,
+      landing.revision,
       "Refinement launched",
       "origin/main",
     );
@@ -50,10 +50,5 @@ test("keyboard choices show each retained captured or legacy run from their reco
   await landedRun.expectLaunchedAt(choices.legacy.launchedAt);
   await files.expectNoBrowser();
   await diffs.expectAbsent();
-  expect(
-    stored(dashboard.home).find(
-      (record) => record.session.sessionId === choices.legacy.session.sessionId,
-    )?.request.reporting,
-  ).toBeUndefined();
   await review.backToBoard();
 });

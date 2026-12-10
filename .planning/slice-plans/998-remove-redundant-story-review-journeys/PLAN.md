@@ -98,7 +98,7 @@ each `npm run`. `BT` is `dashboard/backend-tests`, `FT` is
 ### 1. One-shot run choices keep one real journey per rule
 
 Type: Structure
-Status: planned
+Status: done
 
 Expected saving: two cases removed and two journeys rebuilt without native
 launches, about 35 s on CI.
@@ -117,6 +117,21 @@ Surviving proof: the table's survivors, each failed under its fault.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-one-shot && npm run --silent test:dashboard:backend -- backend-tests/review/story-review-stored-runs.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-done.spec.ts`
 
+Accepted proof (slice 1):
+- E2E 9 → 7; two Refresh journeys removed, two choice journeys rebuilt
+  on stored records without native launches. Backend 3 and frontend 4
+  cases remain.
+- Oldest-capture scratch fault: stored-runs failures at 118, 184 and 211;
+  missing-landing fault: stored-runs failures at 99 and 217, and
+  unavailable E2E legacy review failed to open (no comparison available).
+  Both faults restored byte-for-byte; races retained their held response
+  assertions. The retained Refresh E2E still exercises expiration and deletion.
+- All three consecutive focused chains passed authored lint/typecheck,
+  E2E 7, backend 3, frontend 4. Independent refactor removed the unused
+  `expectRunKeys` page-object step; authored lint/typecheck passed again,
+  with behavioral proof unchanged. No product code or timeout defaults changed.
+- Raw fault and proof run records: checkout Git evidence directory,
+  `slice1-complete.md` and `slice1-proof-{1,2,3}.log.run.json`.
 ### 2. A Story Branch landing review shares one landed arrangement
 
 Type: Structure
@@ -188,6 +203,13 @@ Surviving proof: every step of both journeys, now in one.
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-tree`
 
 ## Current decisions
+
+- Execution: Story Branch Mode, `codex/remove-the-redundant-story-review-journeys`,
+  `origin/main` target, publisher `dashboard-territory.local-open-dough`.
+  Accepted claim/base `091d939ff2851e3a92411e9e27c8308ec9621bc3`.
+  Codex CI observer for the execution branch: coordinator
+  `tsubomi-3680871e`, directory `/tmp/dough-ci-501/watch-oTmvc1`,
+  PID 90959, host cell g7:2 and session 92055.
 
 - Slice 1 rebuilds `story-review-one-shot-choice.spec.ts` on stored
   records instead of removing it, keeping the only real-page choice of a
