@@ -144,6 +144,7 @@ yet; establish proof as directed below, or keep the case.
 - Slice 3 accepted on the story branch: `33b9ce6cfb5997cd75ec29a4f0ec964135a12c22`.
 - Slice 4 accepted on the story branch: `d80aaafc99313760a5f1791279dfc28b5d55d4ce`.
 - Slice 5 accepted on the story branch: `ed83a95f58e343dca14deface2016f8418f949f3`.
+- Slice 6 accepted on the story branch: `7fdd91c465d9a3876ce7b0514f348ae438ddbfee`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -428,7 +429,7 @@ in checkout Git directory.
 
 ### 7. Effort-only request delegates model selection at the native boundary
 Type: Structure
-Status: planned
+Status: done
 
 Remove only `agent-launch-codex-effort.spec.ts`'s effort-only ad hoc
 case (67–116) when a mounted `LaunchDialog` variant submits an
@@ -454,6 +455,23 @@ offering or selected effort is ignored, then green with fault reverted.
 ~4 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/launches/agent-launch-codex-effort-boundary.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/launches/launch-native-effort.spec.ts frontend-tests/launches/launch-model-effort.spec.ts frontend-tests/launches/responsive-unattached-startup.spec.ts && npm run --silent test:e2e -- launches/agent-launch-codex-effort.spec.ts launches/agent-launch-codex-model.spec.ts launches/agent-launch-ad-hoc-codex.spec.ts`
+
+Delivered proof (slice 7; 7.3 active minutes): mountCatalogDialog
+with configured native-sol submits explicit ultra and nonblank text,
+model omitted in actual LaunchChoices and requestedSettings. Mounted
+real StartSession/useMountedLaunchAttempts calls typed accept with
+same effort/text, no model/terminal attachment, exact source/workflow.
+Existing BT effort-only native configuration, thread parameters,
+durable identity/first-input now asserts persisted model absent and
+confirmed input. Independent scratch injection of configured model,
+omission of requested effort, ad hoc-only effort omission and stored
+model injection all failed the actual receiving assertions; restored
+and controls green with original E2E still present. Final authored
+lint, 7 BT, 15 FT, 6 E2E green; listing 7 → 6 (~4 discovery seconds).
+Remaining established-workspace/confirmation and ad hoc native paths
+unchanged, no new wrapper/product/timeout, 203/201/112 lines before
+format. Independent refactor already clean. Evidence:
+`open-dough/evidence/slice7-return.md` (checkout Git directory).
 
 ## Planning review
 
