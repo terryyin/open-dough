@@ -137,6 +137,8 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 4, `878a2518cdc0cb78caa595bd996e717d9cbe3304` on the execution branch.
 
+**Accepted increment:** slice 5, `c66761084ad875c1031f254f53ef619cfa427a22` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -353,7 +355,7 @@ or duplicate owner, receiving formatted 249 lines. One case removed.
 ### 6. Retained launch listing keeps project and first-read proof elsewhere
 
 Type: Structure
-Status: planned
+Status: done
 
 Trim `agent-launch-recent-sessions.spec.ts`'s two tails (162–192, 194–204)
 only with the named survivors. Preserve the initial retained/open card
@@ -372,6 +374,22 @@ independent retained-session assertion unproved, retain that step. Remove
 only now-unused imports/fixture project setup. ~3.5 s.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- frontend-tests/sessions/board-done-session-placement.spec.ts && npm run --silent test:e2e -- sessions/agent-launch-recent-sessions.spec.ts sessions/agent-launch-attention-taken.spec.ts sessions/agent-launch-story-card-session-states.spec.ts sessions/sessions-sidebar-reading.spec.ts`
+
+**Accepted local proof:** both redundant tails removed; initial
+retained/open card arrangement, exact refinement ID, distinct composed
+IDs/entry names, Open terminal, column membership and no extra Recently
+done/launch unchanged. Slice 5 owns exact retained history reload. Real
+project-switch and read continuity survive the attention/states cases;
+same-identity placement FT discriminates project filter, both full
+sidebar first-read/answer cases discriminate early empty wording. Named
+survivors and their product paths byte-identical to preparation source.
+No new fault run needed. Same selection 5→5 E2E; reduced unused second
+project fixture so three AC controls passed lint, 6 FT/5 E2E (33.3,
+22.1, 40.7 s E2E wall). One invalid workers argument refused before
+tests; corrected command. Evidence `s6-report.md`,
+`s6-final-ac-{1,2-corrected,3}.log.run.json`. Refactor pass not required:
+subject spec only, no new support or duplicate owner, 160 lines.
+Repeated steps removed; same case count.
 
 ### 7. Codex's native matrix is checked in full once, with reload proof
 
