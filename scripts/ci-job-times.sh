@@ -5,7 +5,8 @@
 # (read-only; it starts no run). A group job is a job with a step whose name
 # ends `deadlines` and a test step (`Run the group's browser tests`,
 # `Run Dashboard Backend Tests` or `Run Distribution Tests`); its group is its
-# name without the trailing ` / shard i/n` or ` (i/n)`, and its deadline is the last `(<n> seconds)` in
+# name without the trailing ` / shard i/n` or ` (i/n)` (or ` / tests` for
+# the Distribution groups), and its deadline is the last `(<n> seconds)` in
 # that step name. A job's seconds run from its start to the end of its test
 # step. A run where a group job's test step did not finish is not counted for
 # that group, and each group is judged only over runs at its newest job count.
@@ -91,6 +92,8 @@ read_run_jobs() {
       group = $1
       sub(/ \/ shard [0-9]+\/[0-9]+$/, "", group)
       sub(/ \([0-9]+\/[0-9]+\)$/, "", group)
+      if (group ~ /^Distribution (Shell|Node) Tests \/ tests$/)
+        sub(/ \/ tests$/, "", group)
       if ($3 == "" || $4 == "") {
         printf "%s\t%s\tunfinished\n", order, group
         next

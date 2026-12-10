@@ -28,22 +28,35 @@ jobs:
   # Distribution groups are declared in .planning/open-dough.json.
   distribution-shell:
     name: Distribution Shell Tests
+    uses: ./.github/workflows/distribution-test-group.yml
+    with:
+      group: distribution-shell
+      case-report: false
+      run-seconds: 320
+      job-minutes: 6
+
+  distribution-node:
+    name: Distribution Node Tests
+    uses: ./.github/workflows/distribution-test-group.yml
+    with:
+      group: distribution-node
+      case-report: true
+      run-seconds: 320
+      job-minutes: 6
+
+  # Keep lint and type-checks outside the browser test groups' deadlines.
+  lint:
+    name: Lint and type-check
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - &checkout-history
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
-      # Shared job-start epochs: slow setup shortens the test step; self-stop keeps reports.
-      - &distribution-deadlines
-        name: Start prerequisite acquisition (180 seconds) and test-run (320 seconds) deadlines
-        run: |
-          started=$(( $(date +%s) * 1000 ))
-          echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( started + 180000 ))" >> "$GITHUB_ENV"
-          echo "OPEN_DOUGH_TEST_DEADLINE_MS=$(( started + 320000 ))" >> "$GITHUB_ENV"
-      # Restoring the existing npm cache and installing Node share one minute.
+      # Counts from the job's start, as in the test jobs.
+      - name: Start prerequisite acquisition deadline (180 seconds)
+        run: echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( $(date +%s) * 1000 + 180000 ))" >> "$GITHUB_ENV"
       - &node-deadline
         name: Start Node and npm cache deadline (60 seconds)
         run: echo "OPEN_DOUGH_NODE_DEADLINE_MS=$(( $(date +%s) * 1000 + 60000 ))" >> "$GITHUB_ENV"
@@ -65,67 +78,9 @@ jobs:
         run: &diagnose-node |
           echo '::error::Infrastructure setup: Node or npm cache acquisition failed within its 60-second deadline. Restore GitHub Releases, nodejs.org, or cache connectivity and rerun setup before checks.'
           exit 1
+      # Written out rather than aliased: the workflow checks read `run:` lines.
       - &install-npm
         name: Install npm dependencies
-        id: npm
-        run: node scripts/setup-native.mjs npm
-      # Cancellation signals only this step's pid; `exec` makes npm/the runner that process.
-      - name: Run Distribution Tests
-        id: suite
-        env:
-          OPEN_DOUGH_TEST_GROUP: distribution-shell
-          OPEN_DOUGH_TEST_TIMES: ${{ runner.temp }}/test-times.txt
-          OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
-        run: exec npm run test
-      - uses: ./.github/actions/keep-distribution-reports
-        if: ${{ !cancelled() }}
-        with:
-          group: distribution-shell
-          suite-outcome: ${{ steps.suite.outcome }}
-
-  distribution-node:
-    name: Distribution Node Tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 6
-    steps:
-      - *checkout-history
-      - *distribution-deadlines
-      - *node-deadline
-      - *npm-cache
-      - *setup-node
-      - *diagnose-node-and-cache
-      - *install-npm
-      - name: Run Distribution Tests
-        id: suite
-        env:
-          OPEN_DOUGH_TEST_GROUP: distribution-node
-          OPEN_DOUGH_TEST_TIMES: ${{ runner.temp }}/test-times.txt
-          OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
-          OPEN_DOUGH_TEST_CASE_OUTCOMES: ${{ runner.temp }}/test-case-outcomes.txt
-        run: exec npm run test
-      - uses: ./.github/actions/keep-distribution-reports
-        if: ${{ !cancelled() }}
-        with:
-          group: distribution-node
-          case-report: ${{ runner.temp }}/test-case-outcomes.txt
-          suite-outcome: ${{ steps.suite.outcome }}
-
-  # Keep lint and type-checks outside the browser test groups' deadlines.
-  lint:
-    name: Lint and type-check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 6
-    steps:
-      - *checkout-history
-      # Counts from the job's start, as in the test jobs.
-      - name: Start prerequisite acquisition deadline (180 seconds)
-        run: echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( $(date +%s) * 1000 + 180000 ))" >> "$GITHUB_ENV"
-      - *node-deadline
-      - *npm-cache
-      - *setup-node
-      - *diagnose-node-and-cache
-      # Written out rather than aliased: the workflow checks read `run:` lines.
-      - name: Install npm dependencies
         id: npm
         run: node scripts/setup-native.mjs npm
       - name: Install shell lint tools

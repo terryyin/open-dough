@@ -4,6 +4,32 @@
 
 **Source:** [Keep the Node group inside its run deadline](../../seeds/SEED-464-optimize-distribution-test-feedback.md#keep-the-node-group-inside-its-run-deadline)
 
+## Execution context
+
+Story Branch Mode; checkout `codex/keep-the-node-group-inside-its-run-deadline`,
+origin `refs/heads/main` integration, ordinary publication to the execution branch.
+Publisher `dashboard-territory.local-open-dough`; agent Nao-chan. Take accepted
+at `3453329e957c6aafb0a955c0fb1fca61c1d5f076` on both targets. Trunk claim CI
+unobserved. Locked `npm ci` and `npm run --silent lint -- --authored` succeeded
+in this checkout. CI source `terryyin/open-dough`, `ci.yml` (CI), push.
+Observer `nao-chan-ac3f78c7`: `/tmp/dough-ci-501/watch-oTXdVs`, PID 46965,
+stream session 53986, cell g21:4, observing the execution branch. Prior stream
+stopped cleanly with no registered increments or unread events.
+
+Slice 1 implementation was preserved uncommitted during the AC interruption.
+Resumed 2026-12-10 at 22:28 +08 with AC restored and awake, 16 CPUs, load
+3.92 and system-wide memory free 47%. The source freshness read at
+`d3fbb41d88131f9fd3993b3acc1596c34b8d2069` was unchanged. Worker report is
+in checkout-bound `open-dough/evidence/slice1-worker-report.md` with changed
+paths, YAML semantic comparison, syntax checks, and the focused gate command.
+First authored gate stopped before tests on one unused callback parameter;
+removed it with destructuring, then the same gate exited 0 (run record
+`open-dough/evidence/slice1-local-repair.log.run.json`). All 15 named files
+(13 Node, 2 shell) were selected by `scripts/test-jobs.sh`. The slice clock
+paused at 4.5 active minutes. Independent refactor review found no candidates;
+no edits or renewed tests were needed. Hosted proof is pending the progress
+publication.
+
 ## Goal and scope
 
 Give the Distribution Node group the selected 400-second absolute cutoff
@@ -143,7 +169,7 @@ before test edits. Run from the execution checkout following authored format
 and lint, with Homebrew Bash 5 on this macOS host. The focused proof is:
 
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/test-runner-deadline.test.mjs Distribution/tests/support/test-runner-deadline-cutoff.test.mjs Distribution/tests/support/test-runner-deadline-cutoff-proof.test.mjs Distribution/tests/support/ci-proof-declaration.test.mjs Distribution/tests/support/ci-proof-actions.test.mjs Distribution/tests/ci/distribution-ci-proof.test.mjs Distribution/tests/ci/ci-job-times.sh Distribution/tests/ci/ci-container-workflow.sh Distribution/tests/support/browser-group-shards.test.mjs Distribution/tests/support/dashboard-declared-shards.test.mjs
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/test-runner-deadline.test.mjs Distribution/tests/support/test-runner-deadline-cutoff.test.mjs Distribution/tests/support/test-runner-deadline-cutoff-proof.test.mjs Distribution/tests/support/ci-proof-declaration.test.mjs Distribution/tests/support/ci-proof-actions.test.mjs Distribution/tests/ci/distribution-ci-proof.test.mjs Distribution/tests/ci/ci-job-times.sh Distribution/tests/ci/ci-container-workflow.sh Distribution/tests/support/browser-group-shards.test.mjs Distribution/tests/support/dashboard-declared-shards.test.mjs Distribution/tests/support/distribution-workflow-budget.test.mjs Distribution/tests/support/ci-runner-checks.test.mjs Distribution/tests/support/ci-browser-groups.test.mjs Distribution/tests/support/ci-lint-job.test.mjs Distribution/tests/support/ci-proof-frontend-report.test.mjs
 ```
 
 Add the focused workflow budget case to that command if a separate file is

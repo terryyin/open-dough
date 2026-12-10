@@ -116,6 +116,16 @@ group thin 6 240 200 220 230 210 5:290
 group late 2 160 170 180 165 175 160
 group dashboard-backend 1 200 150 unfinished 170 180 3:190
 group sparse 2 60 50 55 52 - -
+# The shared workflow prefixes the called job's name with the caller's.
+# Existing direct-job history must still be counted as the same groups.
+for run in 201 202 203; do
+  job "${run}" 'Distribution Shell Tests / tests' 'Run Distribution Tests' 70
+  job "${run}" 'Distribution Node Tests / tests' 'Run Distribution Tests' 170
+done
+for run in 204 205 206; do
+  job "${run}" 'Distribution Shell Tests' 'Run Distribution Tests' 60
+  job "${run}" 'Distribution Node Tests' 'Run Distribution Tests' 150
+done
 start=$(at 0)
 proved=$(at 20)
 for run in "${runs[@]}" 207; do
@@ -151,6 +161,8 @@ Recent trunk CI job times: 6 successful ci.yml runs on main, 2026-09-25T11:00:00
 Seconds run from job start to the end of the test step. A group could drop one
 job only over at least 5 runs at its job count, with the projection's headroom
 at least its spread, the reserve for runner-speed variation.
+Distribution Node Tests: 1 job over 6 runs, slowest job 150-170 s, deadline 300 s, headroom 130, keep
+Distribution Shell Tests: 1 job over 6 runs, slowest job 60-70 s, deadline 300 s, headroom 230, keep
 Distribution Tests: 3 jobs over 6 runs, slowest job 100-120 s, deadline 300 s, headroom 180; 2 jobs would take 145-175 s, headroom 125, spread 30, could drop one
 dashboard-backend: 1 job over 4 runs, slowest job 150-200 s, deadline 300 s, headroom 100, keep
 late: 2 jobs over 6 runs, slowest job 160-180 s, deadline 300 s, headroom 120; 1 job would take 310-350 s, headroom -50, spread 40, keep
