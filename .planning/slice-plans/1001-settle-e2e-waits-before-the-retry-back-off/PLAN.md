@@ -159,7 +159,26 @@ do not treat an overloaded pass as a timing win.
 ### 1. Responsive starts reach their actual hold and settlement
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `d3fbb41d8`, Node 24.21.0, locked install,
+macOS AC, two workers): **tested and reverted; no measurable net gain**.
+The exact recipe below passed all 12/12 cases in each of two baselines and
+three consecutive candidate runs. The eight named generic poll steps
+disappeared, with the same ordered held/intermediate and browser/record
+assertions. Cold baseline affected-seven-case sum 46.359 s was confounded by
+worker preparation and unchanged control cases; warm interleaved baseline
+31.946 s compared with 31.926/31.448/37.109 s for the candidate (whole family
+51.688 vs 50.611/50.957/59.959 s, load ~6.5–9.2). Time moved into the
+necessary actual hold/settlement and, occasionally, the later transfer
+poll. The best warm-case gain 0.498 s was within spread. No source edits
+retained and no test failure; don't count any of this estimate as saved.
+Evidence is retained in this checkout's Git evidence directory
+(`s1-return.md`, five run records, HTML/metrics and reverted patch). The
+other measured leads still justify independent experiments: deliberately
+held deadlines, five redundant fixtures, and scheduled/runner/quiet-row
+waits are distinct from this moved settlement cost. Reassess after each.
+Refactor disposition: planning evidence only; no refactor scope.
 
 Replace the six `push.isHeld()` polls in responsive-session-reconciliation,
 -reconciliation-kept, -recovery-restart (two), -start, and -start-codex with
