@@ -1,0 +1,83 @@
+name: Distribution test group
+
+on:
+  workflow_call:
+    inputs:
+      group:
+        description: Distribution Intent group ID, naming its reports.
+        type: string
+        required: true
+      case-report:
+        description: Whether the group publishes Node case outcomes.
+        type: boolean
+        required: true
+      run-seconds:
+        description: Absolute test-run cutoff in seconds from the setup epoch.
+        type: number
+        required: true
+      job-minutes:
+        description: Outer job timeout, leaving time to stop and retain reports.
+        type: number
+        required: true
+
+permissions:
+  contents: read
+
+# The revision a run's CI proof names, as ci.yml names it.
+env:
+  CI_PROOF_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.job-minutes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Shared job-start epochs: slow setup shortens the test step; self-stop keeps reports.
+      - name: Start prerequisite acquisition (180 seconds) and test-run (${{ inputs.run-seconds }} seconds) deadlines
+        env:
+          RUN_SECONDS: ${{ inputs.run-seconds }}
+        run: |
+          started=$(( $(date +%s) * 1000 ))
+          echo "OPEN_DOUGH_SETUP_DEADLINE_MS=$(( started + 180000 ))" >> "$GITHUB_ENV"
+          echo "OPEN_DOUGH_TEST_DEADLINE_MS=$(( started + RUN_SECONDS * 1000 ))" >> "$GITHUB_ENV"
+      # Restoring the existing npm cache and installing Node share one minute.
+      - name: Start Node and npm cache deadline (60 seconds)
+        run: echo "OPEN_DOUGH_NODE_DEADLINE_MS=$(( $(date +%s) * 1000 + 60000 ))" >> "$GITHUB_ENV"
+      - name: Restore npm cache
+        uses: actions/setup-node@v7
+        id: npm-cache
+        timeout-minutes: 1
+        with:
+          cache: npm
+      - name: Install pinned Node
+        id: node
+        timeout-minutes: 1
+        run: bash scripts/setup-ci-node.sh .node-version
+      - name: Diagnose Node acquisition failure
+        if: failure() && (steps.node.outcome == 'failure' || steps.npm-cache.outcome == 'failure')
+        run: |
+          echo '::error::Infrastructure setup: Node or npm cache acquisition failed within its 60-second deadline. Restore GitHub Releases, nodejs.org, or cache connectivity and rerun setup before checks.'
+          exit 1
+      - name: Install npm dependencies
+        id: npm
+        run: node scripts/setup-native.mjs npm
+      # Cancellation signals only this step's pid; `exec` makes npm/the runner that process.
+      - name: Run Distribution Tests
+        id: suite
+        env:
+          OPEN_DOUGH_TEST_GROUP: ${{ inputs.group }}
+          OPEN_DOUGH_TEST_TIMES: ${{ runner.temp }}/test-times.txt
+          OPEN_DOUGH_TEST_OUTCOMES: ${{ runner.temp }}/test-outcomes.txt
+          OPEN_DOUGH_TEST_CASE_OUTCOMES: ${{ inputs.case-report && format('{0}/test-case-outcomes.txt', runner.temp) || '' }}
+        run: exec npm run test
+      - uses: ./.github/actions/keep-distribution-reports
+        if: ${{ !cancelled() }}
+        with:
+          group: ${{ inputs.group }}
+          case-report: ${{ inputs.case-report && format('{0}/test-case-outcomes.txt', runner.temp) || '' }}
+          suite-outcome: ${{ steps.suite.outcome }}
