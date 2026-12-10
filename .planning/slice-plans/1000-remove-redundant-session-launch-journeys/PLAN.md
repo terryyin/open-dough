@@ -505,3 +505,22 @@ above; unresolved candidate discrimination or merged timings are guarded
 by the explicit keep-original decisions, not assumed. The small optional
 trims cannot extend the plan beyond its scope or compromise the unique
 coverage.
+
+## Execution complete
+
+Product advice: no change. The eight delivered structure slices realize
+the selected goal without a production change: five cases retired and
+remaining duplicate steps trimmed, each with its named surviving proof.
+The actual published slice-8 comparison was 12→7 cases and 110.058→70.308
+case seconds on the specified matched selection, not a claim of overall
+CI wall-time gain. The CI repair c777bce7127e2729a66a0a19fea069b657c6be9d
+adds only owner-fixture cleanup and two fault-proven backend guards;
+it leaves the reviewed session promises and assertions intact. No
+unaddressed product/refactor finding or additional correction is supported.
+The result is aligned with ADR 0002 (fast feedback, directly testable
+domain seams) and ADR 0010 (evidenced gain, quality tradeoff bounded).
+All shared North Star topics remain useful to other stories; no reordering
+or retirement advised. Existing queued SEED-478 families retain their
+scope and priority. Process review selected and deferred to wrap-up after
+the configured Intent Coverage check. Hosted CI for the repaired revision
+remains pending at review return.
