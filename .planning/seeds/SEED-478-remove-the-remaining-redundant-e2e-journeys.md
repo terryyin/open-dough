@@ -151,7 +151,7 @@ Paths under `e2e/launches/`.
 
 **Identity:** SEED-478#remove-redundant-session-launch-journeys
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1000-remove-redundant-session-launch-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"74148e383ca5c0955846002c37a83499b19202985b2183db6215abfb477d06ff","plan":"4c2d377c3f0bbbc0dbca43ed52e14f1db51f3c6c8a5177a8bbf85890bc2dafdf"}}
 ```
 
 #### Goal
@@ -160,15 +160,58 @@ Developers waiting on the E2E Test group's sessions shards stop paying
 about 26–42 s of CI case time for agent-launch journeys in `e2e/sessions/`
 that a sibling or a lower layer already proves.
 
-#### Candidates
+#### Scope
 
-- sessions/agent-launch-done-question.spec.ts case 2 "a completed report marks done at once only while…" (10.3s): remove; move only step (f) (unfinished+read asks "reported unfinished work", Keep open leaves report read, lines ~216-218) into case 1 REPLACING step (g) (do not add on top; case 1 has setTimeout 60s). Survivors: sessions/agent-launch-done-question-follows.spec.ts card case (l.97 still-working question, 103-107 gone at Ready, 132-137 one-click mark); BT/sessions/done-question-rule.spec.ts rows l.24-84 (add "Session unavailable, no report" row if (g) goes). Fault: dashboard/src/sessionShown.ts unfinishedIntention: delete `if (completion?.outcome === "completed") return undefined;` -> follows l.105 + rule spec row 1 fail. ~8s.
-- sessions/agent-launch-recent-delete-unavailable.spec.ts (7.2s): remove. Survivors: FT/sessions/agent-launch-story-card-delete.spec.ts l.93-112; FT/sessions/agent-launch-story-card-delete-problems.spec.ts l.62-73; BT/sessions/agent-launch-delete.spec.ts l.111-163; real wiring sessions/agent-launch-recent-delete.spec.ts l.181-208. Fault: dashboard/server/launchRecordDeletion.ts remove `return { kind: "state-known", record: joined }` branch (l.32) -> BT test.each fails; dashboard/src/sessionRecordActions.tsx stop offering Delete record for unavailable -> FT l.105-108.
-- sessions/agent-launch-story-card-sessions.spec.ts case 2 "the published Take shows the story under Taken…" (8.3s): merge into case 1 as third test.step (today's lines 128-144 unchanged). ~6s. Case 3 stays separate.
-- sessions/agent-launch-story-card-done.spec.ts (4.9s): remove. Survivors: story-card-sessions case 3 l.204-221; launches/agent-launch-story-card-open-session.spec.ts l.93-103; BT/sessions/agent-launch-done-stop.spec.ts l.97 (rename cause); sessions/agent-launch-done-question.spec.ts l.171-175; BT/sessions/session-reading-rule.spec.ts l.62. Fault: dashboard/server/doneMarks.ts drop doneProblem when session no longer listed -> done-stop BT fails. Check expectEntries (recentlyDoneColumn.ts) / standaloneSessionName for other users.
-- sessions/agent-launch-done-question-follows.spec.ts card+terminal cases (7.9+8.5): merge to one journey with two launched stories (~4.5s, medium-low).
-- sessions/agent-launch-recent-sessions.spec.ts (10.7): trim other-project step l.162-192 and "Reading sessions…" step l.194-204 (~3.5s). Survivors: sessions/agent-launch-attention-taken.spec.ts l.113-124; sessions/agent-launch-story-card-session-states.spec.ts l.164-172; sessions/sessions-sidebar-reading.spec.ts l.58-61,81-83.
-- low: merge attention+attention-taken (~4s); trim recent-delete two of four deletions (~2.5s); codex-observation second 14-state check after reload l.213 (~1.5-2s); agent-completion-execution duplicate reload l.92-93 (~1s, high).
+- Remove or consolidate the named Done-question, Delete record, card
+  membership and unavailable-Done journeys in Sessions. Trim repeated
+  project/read, Codex-state and execution-completion assertions only where
+  their surviving proof covers the same promise. The estimates are
+  hypotheses, not a guarantee of wall-time savings.
+- Keep each behavior's discriminating proof: a conditional removal needs
+  a failing survivor under its scratch fault, then a green control; a merge
+  keeps every otherwise unique observation. Keep a representative real
+  page-to-server journey for each behavior. When a proposed survivor does
+  not discriminate, find an equivalent proof within the slice or keep the
+  candidate. Do not lose coverage to hit a time or case-count target.
+- Preserve product behavior, real native-host substitutes, default timeouts
+  (the existing individual 60 s override stays where needed), and shard
+  layout. Test-only changes, including necessary lower-layer cases and
+  obsolete support cleanup. Long local checks run with the machine awake on
+  AC power under `caffeinate -s -i`.
+- Scope limits: the other SEED-478 families and shared waits; leave the
+  lower-confidence attention+attention-taken merger and the two-of-four
+  recent-delete trim alone. The former combines independent attention
+  transitions and the latter has distinct focus/column destinations.
+
+#### Key examples
+
+- A read unfinished report on an idle card asks about unfinished work;
+  Keep open leaves the same report read. Transfer that step to the
+  surviving question case instead of adding another launch; keep the
+  no-report unavailable wording in the pure rule case. Completed-report
+  Working/Needs input/Ready transitions and one-click Done still run on
+  card and terminal.
+- An unavailable entry offers Delete record and disappears from its card
+  and sidebar after confirmation, without stopping the host. If the
+  session became marked Done since the read of a completed story's card,
+  it keeps its record there and leaves the sidebar; prove that specific
+  state-known response on the mounted page before dropping the E2E
+  variant. The real unknown-state deletion journey keeps its focus and
+  store checks.
+- When origin advances Queued → Preparing → Taken, the same sessions
+  remain on their cards with the right Start actions, through reload at
+  each transition. One arrangement replaces two. Published completion
+  remains a separate journey. Its Done-history phase also keeps the
+  unavailable session's rename explanation, retry and absent terminal;
+  another real journey already proves the ordinary available Done action.
+- Switching projects and reading an unanswered first session listing
+  remain proved in the surviving project-switch and sidebar journeys,
+  plus an identical-identity cross-project rule check. Trim only repeated
+  observations; keep the independent retained-session layout checks.
+- For the wide Codex state matrix, retain one full check plus a
+  representative post-reload check, counts and later live transitions.
+  A quiet Cursor execution completion keeps its terminal through a reload
+  before explicit Done; a second identical reload need not repeat it.
 
 <a id="remove-redundant-launch-dialog-variants"></a>
 
