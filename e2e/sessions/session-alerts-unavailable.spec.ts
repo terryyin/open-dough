@@ -72,7 +72,9 @@ async function openSidebar(server: DashboardServer, page: Page) {
 test.describe("a working notifier", () => {
   test("leaves the open sidebar without a note", async ({ server, page }) => {
     await expect.poll(() => server.notifierProbes().length).toBe(2);
-    expect(await alertsAnswered(server)).toEqual({ available: true });
+    await expect
+      .poll(() => alertsAnswered(server))
+      .toEqual({ available: true });
     const { heading } = await openSidebar(server, page);
     await expect(heading).toBeVisible();
     await expect(noteOf(page)).toHaveCount(0);

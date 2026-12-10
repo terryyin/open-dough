@@ -295,7 +295,39 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 5. Scheduled machine checks are observed at their cadence
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `03661a24b`, locked Node/macOS AC/two workers):
+**cadence experiments reverted; race repair retained**. Native-call and
+listing cadence candidates did not establish a gain beyond spread (launch
+4-poll sum 7.428–23.550 baseline/repaired baseline vs 7.003–15.179 s
+candidate; listing 12-poll sum 3.740–9.380 vs 3.352–4.714 s).
+Initial kept-record sum 0.486 s, too fast to justify the trial. Host load
+5.35–19.33 and case/fixture variation prevented a net gain claim.
+Eight runs passed 12/12, one candidate failed 11/12: the working notifier
+case counted two logged probe invocations before the server consumed
+probe completion, so its answer was still Checking. The repaired
+subject spec keeps the exact two-probe predicate but polls the actual
+available answer, then observes the original sidebar as before. The
+fake logs before exit, while the server awaits probe completion; this
+is a real independent race, not waived proof. Three final repair-only
+runs passed 12/12; both cadence helper files restored, no timing gain
+claimed. Evidence `s5-return.md`, nine records/HTML/metrics and failed
+trace in checkout Git evidence. Confined subject-spec observation fix,
+same existing actual-answer poll as other notifier cases; no separate
+refactor candidate. Remaining runner/quiet-row experiments still target
+distinct costs (especially 42 quiet-row observations); headroom must
+be reconsidered before each run.
+
+CI coordination: run 48575797119 attempt 1 at `03661a24b` hit the
+Distribution Node group's 320 s absolute cutoff (unfinished running
+and not-started files; no separate assertion failure in that job).
+Nao-chan's SEED-464#keep-the-node-group-inside-its-run-deadline owns
+this precise repair (hosted proof accepted at `d7a8be025`); trunk
+`5588874b0` incorporates its closure and declares 400 s Node, 320 s
+Shell. No duplicate deadline edit. At pinned trunk, the settled
+SEED-478 review sibling changes only review and recently-done
+published-session test files/support; no affected slice behavior.
 
 The maintenance and notification harnesses both check every 100 ms:
 `feedbackMaintenanceServer.ts` launchedInput's actual native-launch and
