@@ -12,6 +12,10 @@ import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { expect, test as base } from "../dashboardTest.ts";
 import { installFakeCodex, type FakeCodex } from "./fakeCodex.ts";
+import {
+  observeFixtureOwner,
+  observeFixtureOwnerRemoval,
+} from "./fixtureRunnerObservation.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { expectAdHocReportingInput } from "./reportingInputAssertions.ts";
 import type { LaunchRecord } from "../../src/agentLaunch.ts";
@@ -34,10 +38,14 @@ export async function codexProtocol(
 
 export const test = base.extend({
   // eslint-disable-next-line no-empty-pattern
-  machine: async ({}, use) => {
+  machine: async ({}, use, testInfo) => {
     const machine = mkdtempSync(path.join(tmpdir(), "dough-codex's space-"));
+    const attachOwnership = observeFixtureOwner(machine, testInfo);
     await use(machine);
+    observeFixtureOwnerRemoval(machine, "before-owner-removal");
     rmSync(machine, { recursive: true, force: true });
+    observeFixtureOwnerRemoval(machine, "after-owner-removal");
+    await attachOwnership();
   },
   codexProtocol,
 });
