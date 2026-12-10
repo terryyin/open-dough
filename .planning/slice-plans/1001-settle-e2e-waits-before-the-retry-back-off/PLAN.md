@@ -198,7 +198,25 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 2. Hung Claude verification ends at the known launch cue
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10, `6fdaa92fb`, same locked Node/macOS AC/two-worker
+recipe): **retained**. Two matching baselines and three consecutive
+candidate runs each passed 2/2 with authored lint. Both cases keep the
+listed-then-hung cue, settle uncertain against the exact accepted attempt
+and independently observe original Recheck, workspace/decoy and one-shot
+policy/no-Take assertions. Post-dialog-hidden through uncertain elapsed
+(including raw controlled-wait and settledOutcome overhead) was
+8.040/9.156 s baseline vs 2.665/3.292/2.453 s candidate: conservative
+4.748 s summed wait saving beyond observed repeat spread. Whole-case sums
+12.728/14.430 vs 9.122/16.183/10.051 s; the second candidate's unrelated
+worker and fixture preparation inflated its case cost. Same fixture and
+case counts; no guaranteed wall-time gain. Evidence `s2-return.md`, five
+run records/HTML/metrics/intervals in checkout Git evidence. No new
+responsibility: the two explicit test sequences keep the relevant cue in
+the scenario and reuse existing controls and settlement; confined subject
+spec, no new helper/representation or refactor candidate. Next independent
+warning/deadline and fixture opportunities remain justified.
 
 `responsive-session-recovery-verification.spec.ts`: set `launchWaitEnd: true`
 instead of `launchTimeoutMs: 3_000`; capture acceptance, wait for held
