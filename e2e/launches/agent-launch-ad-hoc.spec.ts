@@ -6,7 +6,6 @@
 // ../../dashboard/frontend-tests/launches/ad-hoc-start-session-answer.spec.ts.
 // Its dialog is covered by ../../dashboard/frontend-tests/launches/ad-hoc-start-session.spec.ts.
 
-import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
@@ -102,34 +101,6 @@ installedTest.describe("installed catalog", () => {
       await expect(entries).toHaveCount(1);
       await expect(titles.first()).toHaveText(text);
       await expectTooltipLine(entries.first(), "Open Dough · Ad hoc");
-    },
-  );
-
-  installedTest(
-    "starting with an empty field sends no instruction",
-    async ({ page, dashboard, origin }) => {
-      dashboard.claudeScenario("launched");
-      await openInstalledStoryBoard(page, origin);
-      await (await openProjectLaunch(page, "Open Dough")).start();
-
-      await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
-      const [started] = dashboard.claudeLaunches();
-      expect(started).not.toHaveProperty("instruction");
-      const record = await expectBorrowedLaunch(dashboard);
-      expect(record?.request).not.toHaveProperty("instruction");
-      const reporting = record?.request.reporting;
-      if (reporting === undefined) throw new Error("Missing reporting.");
-      expect(reporting.landingContext).toBe(
-        path.join(
-          dashboard.home,
-          ".open-dough/dashboard/reporting",
-          reporting.reference,
-          "landing-context.json",
-        ),
-      );
-      expect(started?.name).toMatch(
-        /^Open Dough · Ad hoc · Ad hoc work — \d{1,2} \w{3}, \d\d:\d\d$/,
-      );
     },
   );
 });

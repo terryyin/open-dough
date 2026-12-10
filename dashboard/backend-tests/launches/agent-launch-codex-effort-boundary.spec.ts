@@ -121,11 +121,14 @@ for (const [settings, instruction] of [
       home,
       origin: reportingOrigin,
     });
-    if ("effort" in settings && !("model" in settings))
+    if ("effort" in settings && !("model" in settings)) {
       expect(paramsFor("config/read")).toContainEqual({
         cwd: native.cwd,
         includeLayers: false,
       });
+      expect(record()?.request).not.toHaveProperty("model");
+      expect(record()?.firstInput?.state).toBe("confirmed");
+    }
   });
 }
 

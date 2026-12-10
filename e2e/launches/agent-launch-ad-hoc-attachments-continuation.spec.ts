@@ -1,5 +1,6 @@
-// Unconfirmed Codex first input continued from Startup recovery resends the
-// same Attached images paths while those files still exist (SEED-204 E7 /
+// Codex ad hoc first input puts typed text and the numbered Attached images
+// list in its text item. Continued from Startup recovery, an unconfirmed
+// input resends the same bytes while those files still exist (SEED-204 E7 /
 // commitments 9a, 9c, 9d, 9e).
 
 import { existsSync, readFileSync } from "node:fs";
@@ -41,6 +42,7 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
   ]);
   const text = "Why is this card clipped?";
   const launch = await openProjectLaunch(page, "Open Dough", "codex");
+  await launch.showsName("Start a session in Open Dough in Codex");
   await launch.fillDraft(text);
   await launch.attach(picked);
   await launch.start();
@@ -63,21 +65,24 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
     .toBe("awaiting");
   const [uncertain] = await attempts(dashboard);
   const saved = stored(dashboard.home)[0];
-  const attachments = saved?.request.attachments ?? [];
-  expect(attachments).toHaveLength(1);
-  const [attachedPath] = attachments;
-  if (attachedPath === undefined) throw new Error("Missing attachment path.");
+  const initialTurns = native.calls.filter(
+    (call) => call.method === "turn/start",
+  );
+  expect(initialTurns).toHaveLength(1);
+  const [turn] = initialTurns;
+  const input = turn?.params["input"] as
+    Array<{ type: string; text?: string }> | undefined;
+  expect(input?.[0]?.type).toBe("text");
+  const prompt = input?.[0]?.text ?? "";
+  const prefix = `${text}\n\nAttached images:\n1. `;
+  expect(prompt.slice(0, prefix.length)).toBe(prefix);
+  // Ad hoc can append reporting after the developer part's numbered list.
+  const attachedPath = prompt.slice(prefix.length).split("\n\n")[0] ?? "";
   expectCopiedAttachmentPath(attachedPath, dashboard.home, "1-card.png");
+  expect(saved?.request.attachments).toEqual([attachedPath]);
   expect(readFileSync(attachedPath)).toEqual(pngA);
   const firstInput = saved?.firstInput;
-  expect(firstInput).toMatchObject({ state: "awaiting" });
-  expect(
-    firstInput !== undefined &&
-      "instruction" in firstInput &&
-      typeof firstInput.instruction === "string"
-      ? firstInput.instruction
-      : "",
-  ).toContain(attachedPath);
+  expect(firstInput).toMatchObject({ state: "awaiting", instruction: prompt });
 
   native.refuseInput = false;
   await recovery
@@ -91,10 +96,7 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
     .poll(() => native.calls.filter((call) => call.method === "turn/start"))
     .toHaveLength(2);
   const turns = native.calls.filter((call) => call.method === "turn/start");
-  expect(turns[1]?.params).toEqual(turns[0]?.params);
-  const resent = turns[1]?.params["input"] as
-    Array<{ type: string; text?: string }> | undefined;
-  expect(resent?.[0]?.text).toContain(attachedPath);
+  expect(turns[1]?.params).toEqual(turn?.params);
   expect(existsSync(attachedPath)).toBe(true);
   expect(readFileSync(attachedPath)).toEqual(pngA);
   expect(listedMachineDirs(launchAttachmentsRoot(dashboard.home))).toHaveLength(

@@ -4,6 +4,9 @@
 // which stays enabled to start again, and it lists no session, opens no
 // terminal, and shows on no backlog card. The page's own dashboard server
 // launches the synthetic `claude`; the real one is never reached.
+// The refused answer variant is distinguished in
+// ../../dashboard/backend-tests/launches/agent-launch-boundary.spec.ts
+// and ../../dashboard/frontend-tests/launches/ad-hoc-start-session-answer.spec.ts.
 
 import {
   expect,
@@ -25,25 +28,6 @@ import {
 } from "../../dashboard/test-support/startSessionPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
-// The admitted story stays published and its kept start resumes on the same
-// Start request, under the same story.
-const kept =
-  " The Taken story was published. Continue or the same Start request can resume in the execution checkout ~/git/open-dough on branch main.";
-const failures = [
-  {
-    scenario: "untrusted",
-    words: `Launch failed: Claude Code does not trust ~/git/open-dough yet. Run claude in that folder once and accept the trust prompt.${
-      kept
-    }`,
-  },
-  {
-    scenario: "refused",
-    words: `Launch failed: Claude Code refused to start a session in ~/git/open-dough. Run claude in that folder once to see why.${
-      kept
-    }`,
-  },
-] as const;
-
 async function startAdHoc(page: Page) {
   return (await openProjectLaunch(page, "Open Dough")).start();
 }
@@ -56,46 +40,46 @@ async function expectNothingStarted(page: Page, launch: LaunchDialog) {
   await expect(parts(page).adHocStarted).toHaveCount(0);
 }
 
-for (const { scenario, words } of failures) {
-  test(`${scenario}: the toolbar says Launch failed and why beneath Start session, which stays enabled with the keyboard on it, and a later start launches and clears it`, async ({
-    page,
-    dashboard,
-    origin,
-  }) => {
-    dashboard.claudeScenario(scenario);
-    const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
-    const button = startSession(page, "Open Dough");
-    const problem = parts(page).dashboardLaunchProblem;
+test("untrusted: the toolbar says Launch failed and why beneath Start session, which stays enabled with the keyboard on it, and a later start launches and clears it", async ({
+  page,
+  dashboard,
+  origin,
+}) => {
+  dashboard.claudeScenario("untrusted");
+  const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
+  const button = startSession(page, "Open Dough");
+  const problem = parts(page).dashboardLaunchProblem;
 
-    const launch = await startAdHoc(page);
+  const launch = await startAdHoc(page);
 
-    await expect(problem).toHaveText(words, {
-      timeout: launchWaitMs,
-    });
-    await expect(problem.locator("code")).toHaveText("claude");
-    await expect(button).toBeEnabled();
-    await expect(button).toBeFocused();
-    await expect(button).toHaveAccessibleDescription(
-      /Run claude in that folder once/,
-    );
-    await expectNothingStarted(page, launch);
-    await expect(page.locator(".launch-problem")).toHaveCount(1);
-    await expect(storyCardSessions(card)).toHaveCount(0);
-    expect(dashboard.claudeCalls()).toHaveLength(1);
-    await expectDirectionOpensAcrossRow(page);
-    const claim = await origin.originGit("rev-parse", "main");
+  // The admitted story stays published and the same Start can resume it.
+  await expect(problem).toHaveText(
+    "Launch failed: Claude Code does not trust ~/git/open-dough yet. Run claude in that folder once and accept the trust prompt. The Taken story was published. Continue or the same Start request can resume in the execution checkout ~/git/open-dough on branch main.",
+    { timeout: launchWaitMs },
+  );
+  await expect(problem.locator("code")).toHaveText("claude");
+  await expect(button).toBeEnabled();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAccessibleDescription(
+    /Run claude in that folder once/,
+  );
+  await expectNothingStarted(page, launch);
+  await expect(page.locator(".launch-problem")).toHaveCount(1);
+  await expect(storyCardSessions(card)).toHaveCount(0);
+  expect(dashboard.claudeCalls()).toHaveLength(1);
+  await expectDirectionOpensAcrossRow(page);
+  const claim = await origin.originGit("rev-parse", "main");
 
-    dashboard.claudeScenario("launched");
-    await startAdHoc(page);
+  dashboard.claudeScenario("launched");
+  await startAdHoc(page);
 
-    await expect(page.locator(".launch-problem")).toHaveCount(0);
-    await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
-    await expect(terminalPanel(page)).toHaveCount(1);
-    await expect(parts(page).adHocStarted).toHaveCount(0);
-    await expect(button).toHaveAccessibleDescription("");
-    expect(await origin.originGit("rev-parse", "main")).toBe(claim);
-  });
-}
+  await expect(page.locator(".launch-problem")).toHaveCount(0);
+  await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
+  await expect(terminalPanel(page)).toHaveCount(1);
+  await expect(parts(page).adHocStarted).toHaveCount(0);
+  await expect(button).toHaveAccessibleDescription("");
+  expect(await origin.originGit("rev-parse", "main")).toBe(claim);
+});
 
 test.describe("when Claude Code does not answer within the launch wait", () => {
   test.use({ launchTimeoutMs: 3_000 });
