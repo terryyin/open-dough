@@ -382,7 +382,27 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 7. A session-reading journey starts after the accepted start settles
 
 Type: Structure
-Status: planned
+Status: done
+
+Execution (2026-12-10/11, `261d986fc`, locked Node/macOS AC/two workers):
+**candidate reverted**. Exact six-spec selection 22 cases (preparation
+B's 24 included two Settings cases); both baselines and three consecutive
+candidate runs passed 22/22 with lint, all 42 quiet checks and original
+entry/terminal/held/stop/done observations. Quiet-check sum dropped
+43.520–44.117 to 2.844–3.755 s, but measured Start click through first
+quiet including raw settlement grew 45.409–46.287 to 50.271–74.856 s,
+Start through terminal 56.160–58.162 to 67.735–98.826 s and affected
+21-case sums 102.984–110.776 to 121.922–175.079 s. Load 10.92–14.83
+and fixture/control spread prevent attributing slower times solely
+to candidate, but no gain demonstrated; wait moved, not saved.
+All eight candidate files restored; no failing checks. Evidence
+`s7-return.md`, five records/HTML/metrics/patch in Git evidence.
+Plan-only refactor disposition. Slice 8 remains one bounded, smaller
+independent family of direct launch and delayed-read variants, where
+the actual click→read path differs from the shared session reader.
+Its 17 other quiet checks are a lead, not an expected saving; this
+last experiment must compare full elapsed intervals/case sums and
+revert without extra trials if this moved-cost finding repeats.
 
 `support/cursorSessionReading.ts` openTakenCursorSession already opens and
 reads the started session. Pass the fixture DashboardServer (not a new server)
