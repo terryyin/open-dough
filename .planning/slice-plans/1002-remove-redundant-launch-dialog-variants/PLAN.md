@@ -143,6 +143,7 @@ yet; establish proof as directed below, or keep the case.
 - Slice 2 accepted on the story branch: `ed5b9968a4b8c126fae8585e4452cc127631acf1`.
 - Slice 3 accepted on the story branch: `33b9ce6cfb5997cd75ec29a4f0ec964135a12c22`.
 - Slice 4 accepted on the story branch: `d80aaafc99313760a5f1791279dfc28b5d55d4ce`.
+- Slice 5 accepted on the story branch: `ed83a95f58e343dca14deface2016f8418f949f3`.
 - CI: GitHub Actions `terryyin/open-dough` / `ci.yml` (CI), push target
   `codex/remove-redundant-launch-dialog-variants`. Coordinator
   `mihiro-1002-9be09f74`, observer directory
@@ -382,7 +383,7 @@ Independent refactor already clean; all proof retained. Evidence:
 
 ### 6. Stale explicit effort and vanished model preserve the real catalog refusal/retry path
 Type: Structure
-Status: planned
+Status: done
 
 `agent-launch-codex-stale-effort.spec.ts`: before removal preserve its
 specific stale-effort refusal and intentional unavailable-catalog default
@@ -408,6 +409,22 @@ stale-effort case. No helper/wrapper to disguise overlong scenarios.
 ~5.1 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/launches/agent-launch-codex-effort-boundary.spec.ts && npm run --silent test:dashboard:frontend -- frontend-tests/launches/launch-host-catalog.spec.ts frontend-tests/launches/launch-native-effort.spec.ts && npm run --silent test:e2e -- launches/agent-launch-codex-model.spec.ts`
+
+Delivered proof (slice 6; 4.3 active minutes): changing catalog real
+journey now selects native-sol/ultra then removes only its offered
+effort; actual stale refusal and zero threads precede the separate
+vanished model refusal/no threads. Unavailable catalog shows Retry,
+both choices blank; deliberate default starts exactly one native
+default-only thread and saved request omits model/effort. Catalog
+restored before dynamic chosen pair, blank/no-turn and literal label
+observations, execution unchanged. Source/receiver/execution passed
+with source present; scratch Codex effortBlocked bypass failed the
+stale refusal assertion (different native-side answer), restored and
+green before deletion. Final authored lint, 7 BT, 6 FT, 2 E2E green;
+listing 3 → 2 (~5.1 discovery seconds), model spec 241 lines, no new
+wrapper, timeout/product changes or stale live refs. Independent
+refactor already clean. Evidence: `open-dough/evidence/slice6-return.md`
+in checkout Git directory.
 
 ### 7. Effort-only request delegates model selection at the native boundary
 Type: Structure

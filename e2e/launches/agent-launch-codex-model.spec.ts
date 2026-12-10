@@ -1,7 +1,7 @@
 // Real dialogs, stores and native requests: the story shape starts installed
-// work; the vanished-model case also owns ad hoc native creation with a
-// discovered model and effort. The substitute supplies catalog pages and
-// native identities, never dashboard records. Refinement's selection survives its retained start in
+// work; the changing-catalog case also owns ad hoc refusal/retry and native
+// creation with a discovered model and effort. The substitute supplies catalog
+// pages and native identities, never dashboard records. Refinement's selection survives its retained start in
 // ./agent-launch-preparation-codex.spec.ts; effort launches are
 // ./agent-launch-codex-effort.spec.ts; catalog reading and effort choices in
 // the dialog alone are
@@ -15,7 +15,10 @@ import {
   expect,
   stored,
 } from "../../dashboard/test-support/support/codexStart.ts";
-import { test as journeyTest } from "../../dashboard/test-support/support/codexLaunch.ts";
+import {
+  expectOneThreadStarted,
+  test as journeyTest,
+} from "../../dashboard/test-support/support/codexLaunch.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
@@ -26,7 +29,7 @@ import { catalogOrigin } from "../../dashboard/test-support/support/catalogProje
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 
-// The vanished-model case uses codexLaunch.ts, which gives no execution
+// The changing-catalog case uses codexLaunch.ts, which gives no execution
 // checkout; Start session needs the one an installed origin makes.
 test.use({ projectFolders: ["open-dough"] });
 
@@ -115,7 +118,7 @@ test("execution chooses a discovered model before preparation and native creatio
 });
 
 journeyTest(
-  "a vanished explicit model is explained; deliberate default and former dynamic labels remain safe in the real UI",
+  "stale effort and a vanished model are explained; deliberate default and former dynamic labels remain safe in the real UI",
   async ({ page, dashboard, codexProtocol: fixture }) => {
     if (!fixture) throw new Error("Native fixture missing");
     const codexProtocol = fixture;
@@ -128,9 +131,25 @@ journeyTest(
         { reasoningEffort: "low", description: "Quick" },
       ],
     };
-    codexProtocol.models = [dynamic];
     await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
-    const launch = await openProjectLaunch(page, "Open Dough", "codex");
+    let launch = await openProjectLaunch(page, "Open Dough", "codex");
+    await (await launch.chooseModel("native-sol")).chooseEffort("ultra");
+    codexProtocol.models = codexProtocol.models.map((item) => ({
+      ...item,
+      supportedReasoningEfforts: item.supportedReasoningEfforts.filter(
+        (effort) => effort.reasoningEffort !== "ultra",
+      ),
+    }));
+    await launch.start();
+    await expect(page.locator(".start-session-answer")).toContainText(
+      "no longer supported",
+    );
+    expect(
+      codexProtocol.calls.filter((c) => c.method === "thread/start"),
+    ).toEqual([]);
+
+    codexProtocol.models = [dynamic];
+    launch = await openProjectLaunch(page, "Open Dough", "codex");
     await launch.chooseModel(dynamicId);
     codexProtocol.models = [];
     await launch.start();
@@ -140,7 +159,12 @@ journeyTest(
     expect(
       codexProtocol.calls.filter((c) => c.method === "thread/start"),
     ).toEqual([]);
-    await openProjectLaunch(page, "Open Dough", "codex");
+    codexProtocol.catalogError = { code: -32000, message: "Unavailable" };
+    launch = await openProjectLaunch(page, "Open Dough", "codex");
+    await expect(
+      launch.dialog.getByRole("button", { name: "Retry model choices" }),
+    ).toBeVisible();
+    await expect(launch.effort).toHaveValue("");
     await expect(launch.model).toHaveValue("");
     await launch.start();
     await expect
@@ -151,11 +175,17 @@ journeyTest(
       )
       .toBe("not-requested");
     await closeSidePanel(terminalPanel(page));
+    expectOneThreadStarted(
+      codexProtocol,
+      path.join(dashboard.home, "git", "open-dough"),
+    );
     expect(stored(dashboard.home)[0]?.request).not.toHaveProperty("model");
+    expect(stored(dashboard.home)[0]?.request).not.toHaveProperty("effort");
+    delete codexProtocol.catalogError;
     codexProtocol.models = [dynamic];
     codexProtocol.threadId = "dynamic-model-thread";
     codexProtocol.history = [];
-    await openProjectLaunch(page, "Open Dough", "codex");
+    launch = await openProjectLaunch(page, "Open Dough", "codex");
     await launch.chooseModel(dynamicId);
     await launch.chooseEffort("low");
     expect(
