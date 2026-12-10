@@ -135,6 +135,8 @@ per-slice local proof records in Git's `open-dough/evidence` directory.
 
 **Accepted increment:** slice 3, `ce95f062614dd32a3aee10b6c48b4a2be8424e7a` on the execution branch.
 
+**Accepted increment:** slice 4, `878a2518cdc0cb78caa595bd996e717d9cbe3304` on the execution branch.
+
 ## Ordered slices
 
 ### 1. A read unfinished report retains its question and read state
@@ -303,7 +305,7 @@ duplication, or keep the standalone case as planned. One case removed.
 ### 5. Unavailable Done keeps its explanation in the existing card history journey
 
 Type: Structure
-Status: planned
+Status: done
 
 Use `agent-launch-story-card-sessions.spec.ts` case 3's existing
 uncompleted Backlog card/history phase (not the just-completed card).
@@ -330,6 +332,23 @@ wrapper. `expectEntries` and `standaloneSessionName` have other users and
 must stay. ~4.9 s / one case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/agent-launch-done-stop.spec.ts backend-tests/sessions/session-reading-rule.spec.ts && npm run --silent test:e2e -- sessions/agent-launch-story-card-sessions.spec.ts launches/agent-launch-story-card-open-session.spec.ts`
+
+**Accepted local proof:** same unfinished Backlog refinement marked Done
+after a real read of its forgotten native state, separate from completed
+card's actual terminal journey. Exact rename explanation, Done state, retry
+enabled, no Open terminal, Start, zero additional attach/stop calls, same
+retained key/count/disclosure, unique board placement, exactly the earlier
+Story C Recently done card and entry after reload. Kept distinct earlier
+Preparing/Taken and terminal observations, compacted immediate duplicate
+assertions only. Pre-retirement 13 BT/4 E2E green, removing final
+`doneProblem` options failed receiver at expected cause, restored product
+and full pre-retirement proof green. List 4→3 including live-card survivor.
+Three final AC controls passed lint/typechecks, 13 BT/3 E2E each (27.6,
+20.8, 34.8 s E2E wall; 1,2,2 workers due to host load). No timeout change.
+Evidence `s5-report.md`, `s5-cause-fault.log.run.json`,
+`s5-final-ac-{1,2,3}.log.run.json`. Refactor pass not required: subject
+spec and stale comment in survivor, existing page objects, no new wrapper
+or duplicate owner, receiving formatted 249 lines. One case removed.
 
 ### 6. Retained launch listing keeps project and first-read proof elsewhere
 
