@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
   closeSync,
+  existsSync,
   mkdtempSync,
   openSync,
   readdirSync,
@@ -29,15 +30,24 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { cursorRunnerDirectoryVariable } from "../../server/hosts/cursor/runnerPaths.ts";
 import { endRunningProcesses, processAlive } from "./processGroup.ts";
 
 export const runIdVariable = "OPEN_DOUGH_DASHBOARD_RUN_ID";
+
+type RunnerLocation = {
+  readonly home: string | null;
+  readonly homeExists: boolean | null;
+  readonly starterDirectory: string | null;
+  readonly starterDirectoryExists: boolean | null;
+};
 
 export type RunProcess = {
   readonly pid: number;
   readonly command: string;
   // Elapsed time as `ps` shows it, `[[dd-]hh:]mm:ss`.
   readonly age: string;
+  readonly runnerLocation?: RunnerLocation | "unavailable";
 };
 
 // Gives this process, and so every process it starts from now on, a new run
@@ -133,6 +143,43 @@ export function processesOfRun(runId: string): RunProcess[] {
     .map((pid) => ({ pid, command: commandOf(pid), age: ageOf(pid) }));
 }
 
+// Only inspect a runner that the run's final sweep has already selected.
+// Linux's NUL-delimited environment preserves exact paths; macOS ps emits
+// words, so a value is read up to the next environment assignment.
+function runnerLocation(
+  pid: number,
+  runId: string,
+): RunnerLocation | "unavailable" {
+  try {
+    const linux = process.platform === "linux";
+    const listing = linux
+      ? readFileSync(`/proc/${String(pid)}/environ`, "utf8")
+      : ps(["eww", "-p", String(pid), "-o", "command="], pid).trim();
+    const value = (key: string): string | null =>
+      linux
+        ? (listing
+            .split("\0")
+            .find((entry) => entry.startsWith(`${key}=`))
+            ?.slice(key.length + 1) ?? null)
+        : (listing.match(
+            new RegExp(`(?:^|\\s)${key}=(.*?)(?=\\s[A-Za-z_]\\w*=|$)`),
+          )?.[1] ?? null);
+    if (value(runIdVariable) !== runId) return "unavailable";
+    const home = value("HOME");
+    const starterDirectory = value(cursorRunnerDirectoryVariable);
+    return {
+      home,
+      homeExists: home === null ? null : existsSync(home),
+      starterDirectory,
+      starterDirectoryExists:
+        starterDirectory === null ? null : existsSync(starterDirectory),
+    };
+  } catch {
+    // An unavailable diagnostic must never prevent the existing sweep.
+    return "unavailable";
+  }
+}
+
 // Ends every process still running under this run identity and returns what
 // it ended. Processes still finishing their own exit -- a server's group
 // killed as its worker exited, a runner whose removed directory it is about
@@ -150,18 +197,28 @@ export async function endRunProcesses(
     remaining = processesOfRun(runId);
   }
   if (remaining.length === 0) return [];
+  const survivors = remaining.map((survivor) =>
+    /[/]runnerMain\.(?:mjs|ts)(?:\s|$)/.test(survivor.command)
+      ? { ...survivor, runnerLocation: runnerLocation(survivor.pid, runId) }
+      : survivor,
+  );
   await endRunningProcesses(
     remaining.map(({ pid }) => pid),
     { graceMs: 5_000, pollMs: 50 },
   );
-  return remaining;
+  return survivors;
 }
 
-// One line per ended process, for the failure that names them.
+// Names ended processes and any runner location captured before termination.
 export function describeRunProcesses(processes: readonly RunProcess[]): string {
   return processes
     .map(
-      ({ pid, command, age }) => `  pid ${String(pid)} (up ${age}): ${command}`,
+      ({ pid, command, age, runnerLocation }) =>
+        `  pid ${String(pid)} (up ${age}): ${command}${
+          runnerLocation === undefined
+            ? ""
+            : `\n    runner location at sweep: ${JSON.stringify(runnerLocation)}`
+        }`,
     )
     .join("\n");
 }
