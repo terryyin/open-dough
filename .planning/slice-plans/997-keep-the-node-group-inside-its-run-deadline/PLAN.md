@@ -219,6 +219,18 @@ Current source lead reader accepts this exact attempt (686 timed files,
 measurement of an unusually slow runner. Observed headroom and the
 360.25–369.25 s historical projection are separate evidence.
 
+## Execution complete
+
+Product advice: no change. Aggregate implementation and proof cover the
+selected outcome without increased job count, workload split or weakened
+failure semantics. Separate sourceRoot-aware proof reading is already
+implemented in source; installed older release guidance is not a new
+correction. No E2E test change; workflow declarations and real runner/action
+replay are the relevant boundaries. The current direction and backlog
+priorities remain supported. Process review remains selected and deferred to
+wrap-up for the configured targeted Intent Coverage check of the relocated
+Node case-report assertion.
+
 ## Story obligations
 
 ### G1. Hosted lead reader rejects Distribution group IDs
