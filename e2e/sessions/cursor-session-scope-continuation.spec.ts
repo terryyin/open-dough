@@ -41,7 +41,7 @@ import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTa
 test.use({ cursorSubmitPaintMs: 300 });
 
 const scopeRefusal =
-  "The Cursor configuration saved for this session is missing or cannot be read";
+  "The Grok Build configuration saved for this session is missing or cannot be read";
 
 test("recovery and terminal open resume a scoped session through its recorded scope, preserving a deliberate default change", async ({
   page,
@@ -179,7 +179,7 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   await entry.getByRole("button", { name: "Recover" }).click();
   await expect(entry).toContainText(scopeRefusal);
   await expect(entry).toContainText(
-    "not continued with your shared Cursor configuration",
+    "not continued with your shared Grok Build configuration",
   );
   expect(cursor.attaches()).toHaveLength(attachesBefore);
   expect(cursor.calls()).toHaveLength(callsBefore);
@@ -192,7 +192,7 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   const panel = terminalPanel(page);
   await expect(panel).toContainText(scopeRefusal);
   await expect(panel).toContainText(
-    "not continued with your shared Cursor configuration",
+    "not continued with your shared Grok Build configuration",
   );
   await expect(panel).toContainText("Nothing was started.");
   await expect(panel).not.toContainText("The session could not be attached");

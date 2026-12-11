@@ -51,12 +51,12 @@ function commandFailure(
     signal.reason.name === "TimeoutError"
   )
     return new CursorModelLookupError(
-      "Cursor CLI timed out while listing models.",
+      "Grok Build CLI timed out while listing models.",
     );
   if (error.code === "ENOENT")
     return new CursorModelLookupError(
       "Intent could not find cursor-agent on its PATH.",
-      "Check the Cursor CLI installation, then retry.",
+      "Check the Grok Build CLI installation, then retry.",
     );
   if (error.code === "EACCES")
     return new CursorModelLookupError(
@@ -65,16 +65,16 @@ function commandFailure(
     );
   if (/^(?:Error:\s*)?Authentication required\b/imu.test(stderr))
     return new CursorModelLookupError(
-      "Cursor CLI requires sign-in.",
+      "Grok Build CLI requires sign-in.",
       "Run cursor-agent login, then retry.",
     );
   const reason =
     typeof error.code === "number"
-      ? `Cursor CLI exited with code ${String(error.code)} while listing models.`
-      : "Intent could not complete the Cursor CLI model lookup.";
+      ? `Grok Build CLI exited with code ${String(error.code)} while listing models.`
+      : "Intent could not complete the Grok Build CLI model lookup.";
   return new CursorModelLookupError(
     reason,
-    "Run cursor-agent models for details, then retry, or use your Cursor setting.",
+    "Run cursor-agent models for details, then retry, or use your Grok Build setting.",
   );
 }
 
@@ -86,7 +86,7 @@ export async function cursorOptions(
   const listed = listedCursorModels(run.stdout);
   if (listed.length === 0)
     throw new CursorModelLookupError(
-      "Cursor CLI returned no recognizable models.",
+      "Grok Build CLI returned no recognizable models.",
     );
   return { models: projectCursorModels(listed) };
 }

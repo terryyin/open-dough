@@ -1,4 +1,4 @@
-// Running Cursor sessions opens from the Sessions sidebar without a terminal.
+// Running Grok Build sessions opens from the Sessions sidebar without a terminal.
 // Choosing a listed row opens that same client. An absent/unreachable runner
 // lists nothing and starts no agent. A later answer's label and membership
 // reaching the expanded list is in ./cursor-runner-sessions-quiet-rate.spec.ts.
@@ -66,7 +66,7 @@ for (const { screen, label, terminal } of held) {
     const { sidebar, region, header, entries, heldRows } =
       await openRunningList(page);
     await expect(shownTerminal).toHaveCount(0);
-    await expect(region).toContainText("The Cursor runner is running.");
+    await expect(region).toContainText("The Grok Build runner is running.");
     const row = heldRows(/Open Dough/);
     await expect(row).toContainText("Ad hoc");
     await expect(row).toContainText(label);
@@ -109,7 +109,7 @@ refused(
     await stopCursorRunner(dashboard.home);
     const shownTerminal = terminalPanel(page);
     const { region, listed } = await openRunningList(page);
-    await expect(region).toContainText("The Cursor runner is not running.");
+    await expect(region).toContainText("The Grok Build runner is not running.");
     await expect(listed).toHaveCount(0);
     await expect(region.getByRole("button")).toHaveCount(1);
     await expect(shownTerminal).toHaveCount(0);
@@ -132,7 +132,7 @@ refused(
       const shownTerminal = terminalPanel(page);
       const { region, listed } = await openRunningList(page);
       await expect(region).toContainText(
-        "The Cursor runner cannot be reached.",
+        "The Grok Build runner cannot be reached.",
       );
       await expect(listed).toHaveCount(0);
       await expect(region.getByRole("button")).toHaveCount(1);

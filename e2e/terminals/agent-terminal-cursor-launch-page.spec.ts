@@ -39,7 +39,7 @@ import { watchTerminalSockets } from "../../dashboard/test-support/support/termi
 
 const instruction = "hold this launch";
 const notice =
-  "Cursor is still working on this session's launch prompt. The terminal opens when it finishes.";
+  "Grok Build is still working on this session's launch prompt. The terminal opens when it finishes.";
 
 test("an instructed Cursor start takes its instruction with no terminal joined, and Open terminal joins that run and accepts typing", async ({
   page,

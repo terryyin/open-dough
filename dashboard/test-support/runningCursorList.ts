@@ -1,4 +1,4 @@
-// The Sessions sidebar's Running Cursor sessions section as a reader meets it:
+// The Sessions sidebar's Running Grok Build sessions section as a reader meets it:
 // its header, the runner's sentence and held rows, and the divider beside the
 // session list. Browser-only: it starts no runner, held client or server, so
 // synthetic-answer journeys share it with native-runner ones. Opening the
@@ -14,7 +14,7 @@ export function runningCursorParts(page: Page) {
   const { sidebar, button, entries, heading, list } =
     sessionsSidebarParts(page);
   const region = sidebar.getByRole("region", {
-    name: "Running Cursor sessions",
+    name: "Running Grok Build sessions",
   });
   return {
     sidebar,
@@ -22,13 +22,13 @@ export function runningCursorParts(page: Page) {
     entries,
     heading,
     region,
-    header: region.getByRole("button", { name: "Running Cursor sessions" }),
+    header: region.getByRole("button", { name: "Running Grok Build sessions" }),
     // The two areas that scroll on their own.
     list,
     body: region.locator(".running-cursor-body"),
     // The divider between them, while expanded.
     divider: sidebar.getByRole("separator", {
-      name: "Running Cursor sessions divider",
+      name: "Running Grok Build sessions divider",
       exact: true,
     }),
     // Every held session the section lists.
@@ -43,7 +43,7 @@ export function runningCursorParts(page: Page) {
 
 export type RunningCursorParts = ReturnType<typeof runningCursorParts>;
 
-// Opens the Sessions sidebar and expands Running Cursor sessions, pressing
+// Opens the Sessions sidebar and expands Running Grok Build sessions, pressing
 // Sessions and the section header only where either is still closed.
 export async function openRunningList(page: Page): Promise<RunningCursorParts> {
   const shown = runningCursorParts(page);

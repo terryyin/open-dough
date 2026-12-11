@@ -49,11 +49,11 @@ export function LaunchReasoningEffort({
   const blocked = effortBlocked(options, model, effort, host);
   const hasEmptyEffort = efforts.some((item) => item.effort === "");
   const setting =
-    host === "cursor" ? "your Cursor setting" : "the Codex setting";
+    host === "cursor" ? "your Grok Build setting" : "the Codex setting";
   const emptyLabel =
     host === "cursor"
       ? model === ""
-        ? "Use your Cursor setting"
+        ? "Use your Grok Build setting"
         : "Choose a listed effort"
       : "Use Codex setting";
   return (
@@ -95,7 +95,7 @@ export function LaunchReasoningEffort({
                 : effort === ""
                   ? host === "cursor"
                     ? model === ""
-                      ? "Cursor starts with your current Cursor model setting."
+                      ? "Grok Build starts with your current Grok Build model setting."
                       : hasEmptyEffort
                         ? efforts.find((item) => item.effort === "")
                             ?.description

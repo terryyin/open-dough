@@ -75,7 +75,7 @@ test.each([
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "The selected reasoning effort is no longer supported by this model. Choose a supported effort or use your Cursor setting.",
+      "The selected reasoning effort is no longer supported by this model. Choose a supported effort or use your Grok Build setting.",
   });
   expect(cursor.calls()).toEqual([]);
 });
@@ -86,7 +86,7 @@ test("a launch naming a model Cursor does not list is refused before create-chat
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "The selected Cursor model is no longer available. Choose another model or use your Cursor setting.",
+      "The selected Grok Build model is no longer available. Choose another model or use your Grok Build setting.",
   });
   expect(cursor.modelReads()).toHaveLength(1);
   expect(cursor.calls()).toEqual([]);

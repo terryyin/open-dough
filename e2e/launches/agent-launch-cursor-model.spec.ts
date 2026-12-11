@@ -25,7 +25,7 @@ import { expectAdHocReportingInput } from "../../dashboard/test-support/support/
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 const sessionNote = "The chosen model applies to this session only.";
 const laterSessionsWarning =
-  "Cursor also saves a chosen model as your Cursor setting for later sessions.";
+  "Grok Build also saves a chosen model as your Grok Build setting for later sessions.";
 
 test("execution on a Cursor-listed model sends it on the prompted run only, scopes it to this session, and says the choice applies to this session", async ({
   page,
@@ -51,7 +51,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   ).chooseHost("cursor");
   const { dialog, model: models } = launch;
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
+    "Default (your Grok Build setting)",
     "Auto",
     "GPT-5.2",
   ]);
@@ -59,9 +59,9 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     await models
       .locator("option")
       .evaluateAll((options) => options.map((option) => option.textContent)),
-  ).toEqual(["Default (your Cursor setting)", "Auto", "GPT-5.2"]);
+  ).toEqual(["Default (your Grok Build setting)", "Auto", "GPT-5.2"]);
   await expect(dialog).toContainText(
-    "Cursor starts with your current Cursor model setting.",
+    "Grok Build starts with your current Grok Build model setting.",
   );
   await expect(dialog).not.toContainText(sessionNote);
   await expect(dialog).not.toContainText(laterSessionsWarning);
@@ -145,18 +145,18 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   const { dialog, model: models } = launch;
   const unreadable =
-    "Cursor model choices could not be read. Retry, or use your Cursor setting.";
+    "Grok Build model choices could not be read. Retry, or use your Grok Build setting.";
   const retry = dialog.getByRole("button", { name: "Retry model choices" });
   await expect(dialog).toContainText(unreadable);
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
+    "Default (your Grok Build setting)",
   ]);
   const failedReads = cursor.modelReads().length;
 
   cursor.listModels(cursorModels);
   await retry.click();
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
+    "Default (your Grok Build setting)",
     "Auto",
     "GPT-5.2",
   ]);

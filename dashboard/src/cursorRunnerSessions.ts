@@ -29,13 +29,13 @@ export function cursorRunnerSentence(
 ): string {
   switch (runner) {
     case "reading":
-      return "Reading the Cursor runner…";
+      return "Reading the Grok Build runner…";
     case "running":
-      return "The Cursor runner is running.";
+      return "The Grok Build runner is running.";
     case "not-running":
-      return "The Cursor runner is not running.";
+      return "The Grok Build runner is not running.";
     case "unreachable":
-      return "The Cursor runner cannot be reached.";
+      return "The Grok Build runner cannot be reached.";
   }
 }
 

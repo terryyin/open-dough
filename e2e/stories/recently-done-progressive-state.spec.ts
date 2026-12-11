@@ -166,7 +166,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
   });
 });
 
-test("Show latest 10 while a Running Cursor sessions row's published Done story is still read supersedes the journey; once read nothing reveals it, and choosing the row again does", async ({
+test("Show latest 10 while a Running Grok Build sessions row's published Done story is still read supersedes the journey; once read nothing reveals it, and choosing the row again does", async ({
   afterGitHubStops,
   page,
   dashboard,

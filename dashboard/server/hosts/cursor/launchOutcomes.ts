@@ -21,7 +21,7 @@ export function notInstalled(): HostLaunch {
   return {
     kind: "failed",
     reason: "not-installed",
-    explanation: `Cursor (\`${cursorAgent}\`) was not found on this machine. Install and authenticate it, then start again.`,
+    explanation: `Grok Build (\`${cursorAgent}\`) was not found on this machine. Install and authenticate it, then start again.`,
   };
 }
 
@@ -31,7 +31,7 @@ export function missingLaunchPath(workspace: string): HostLaunch {
     return {
       kind: "failed",
       reason: "folder-not-found",
-      explanation: `The Cursor workspace ${workspace} was not found on this machine. No agent was started.`,
+      explanation: `The Grok Build workspace ${workspace} was not found on this machine. No agent was started.`,
     };
   }
   return notInstalled();
@@ -42,7 +42,7 @@ export function runnerUnreachable(): HostLaunch {
     kind: "failed",
     reason: "unavailable",
     explanation:
-      "The Cursor runner on this machine could not be reached. No agent was started.",
+      "The Grok Build runner on this machine could not be reached. No agent was started.",
   };
 }
 
@@ -65,7 +65,8 @@ export function noSessionId(): HostLaunch {
   return {
     kind: "uncertain",
     reason: "unconfirmed",
-    explanation: "Cursor did not print a session id. No prompt was submitted.",
+    explanation:
+      "Grok Build did not print a session id. No prompt was submitted.",
   };
 }
 
@@ -74,7 +75,8 @@ export function timedOut(session: CursorSession | undefined): HostLaunch {
     return {
       kind: "uncertain",
       reason: "timed-out",
-      explanation: "Cursor did not answer in time. No session id was printed.",
+      explanation:
+        "Grok Build did not answer in time. No session id was printed.",
     };
   }
   return {

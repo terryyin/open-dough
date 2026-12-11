@@ -95,7 +95,7 @@ test("Cursor recovery offers Recheck and Continue without another host's native-
   await expect
     .element(
       recovery.getByRole("heading", {
-        name: "Ad hoc session · session start in Cursor",
+        name: "Ad hoc session · session start in Grok Build",
       }),
     )
     .toBeVisible();

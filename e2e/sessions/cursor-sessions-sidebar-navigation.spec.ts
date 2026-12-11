@@ -1,4 +1,4 @@
-// Navigating with Running Cursor sessions in the Sessions sidebar. Choosing a
+// Navigating with Running Grok Build sessions in the Sessions sidebar. Choosing a
 // held row opens that client's terminal as the runner spec does
 // (../../../e2e/sessions/cursor-runner-sessions.spec.ts), on a narrow window closing the sidebar
 // lying over the page, while the saved session stays the session list's own.

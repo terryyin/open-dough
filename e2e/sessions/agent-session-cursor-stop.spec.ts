@@ -111,7 +111,7 @@ workingCursorTest(
         again,
         dashboard.home,
         sessionId,
-        "the hangup could not be delivered to the Cursor runner",
+        "the hangup could not be delivered to the Grok Build runner",
         "may still be held and working",
       );
       expect(record.doneAt).toBeUndefined();
@@ -158,7 +158,7 @@ workingCursorTest(
         again,
         dashboard.home,
         sessionId,
-        "the hangup could not be delivered to the Cursor runner",
+        "the hangup could not be delivered to the Grok Build runner",
         "may still be held and working",
       );
       expect(record.doneAt).toBeDefined();
@@ -171,7 +171,7 @@ workingCursorTest(
 );
 
 workingCursorTest(
-  "a stop the Cursor runner still holds past confirmation reads unconfirmed with the remaining state named and retains its explanation",
+  "a stop the Grok Build runner still holds past confirmation reads unconfirmed with the remaining state named and retains its explanation",
   async ({ page, dashboard, origin, cursor }) => {
     // The runner stand-in is installed before the session opens, so the
     // stop's confirmation reads pass through it; holding them while the

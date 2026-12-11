@@ -165,7 +165,7 @@ test("done and completed sessions offer no Recover", async ({
   await expect(entry).toHaveCount(1);
   await expectReadingWithoutScreenLabel(
     entry,
-    "Activity unknown: Cursor has no passive status for this session",
+    "Activity unknown: Grok Build has no passive status for this session",
   );
   await expect(entry.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect(entry).toContainText("Unread report");

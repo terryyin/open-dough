@@ -43,7 +43,7 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
   await launch.expectHidden();
 
   const explanation =
-    "Cursor is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.";
+    "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.";
   await expect(page.locator(".start-session-answer")).toContainText(
     explanation,
   );

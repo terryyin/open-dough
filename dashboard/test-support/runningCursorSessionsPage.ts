@@ -1,4 +1,4 @@
-// The setup Running Cursor sessions specs share: one session the Cursor runner
+// The setup Running Grok Build sessions specs share: one session the Cursor runner
 // holds, launched as the page would, and the page showing the published Open
 // Dough project. The held client and the cursor-agent are the fixture
 // ./support/cursorStart.ts uses. The section's parts are

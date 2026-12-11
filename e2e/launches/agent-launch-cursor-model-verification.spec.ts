@@ -36,7 +36,7 @@ test("Start execution explains that Cursor sign-in failed during model verificat
   await launch.start();
 
   await expect(card).toContainText(
-    "Launch failed: Cursor model choices could not be verified. Cursor CLI requires sign-in. Run cursor-agent login, then retry. Nothing was launched.",
+    "Launch failed: Grok Build model choices could not be verified. Grok Build CLI requires sign-in. Run cursor-agent login, then retry. Nothing was launched.",
   );
   await expect(card).not.toContainText("Private diagnostic from Cursor.");
   await expect(await storyStart(card, "execution")).toBeEnabled();

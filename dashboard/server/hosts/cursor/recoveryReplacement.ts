@@ -84,7 +84,7 @@ export async function replaceCannotLoadChat(
             state: "uncertain" as const,
             instruction,
             explanation:
-              "Cursor has not confirmed the first prompt. Continue the recorded session before starting again.",
+              "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
           },
         }),
   };
@@ -117,8 +117,8 @@ export async function replaceCannotLoadChat(
       kind: "failed",
       explanation:
         kept.kind === "missing"
-          ? `Cursor (\`${cursorAgent}\`) was not found on this machine. No replacement agent was left running.`
-          : "The Cursor runner on this machine could not be reached. No replacement agent was left running.",
+          ? `Grok Build (\`${cursorAgent}\`) was not found on this machine. No replacement agent was left running.`
+          : "The Grok Build runner on this machine could not be reached. No replacement agent was left running.",
       record: await launches.stateOf(source, saved),
     };
   }
@@ -128,7 +128,7 @@ export async function replaceCannotLoadChat(
       explanation:
         kept.kind === "exited" && kept.text.trim() !== ""
           ? kept.text.trim()
-          : "Cursor could not start the replacement session. No replacement agent was left running.",
+          : "Grok Build could not start the replacement session. No replacement agent was left running.",
       record: await launches.stateOf(source, saved),
     };
   }

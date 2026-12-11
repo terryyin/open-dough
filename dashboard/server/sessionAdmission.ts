@@ -198,7 +198,10 @@ export async function recoverRequest(
     throw new RefusedRequest(400, "The recover request is malformed.");
   }
   if (parsed.data.host !== "cursor") {
-    throw new RefusedRequest(400, "Only a Cursor session can be recovered.");
+    throw new RefusedRequest(
+      400,
+      "Only a Grok Build session can be recovered.",
+    );
   }
   const source = knownSource(parsed.data.source);
   const session = { sessionId: parsed.data.session, host: parsed.data.host };
@@ -219,7 +222,7 @@ export async function recoverRequest(
   ) {
     throw new RefusedRequest(
       400,
-      "This session is already held by the Cursor runner.",
+      "This session is already held by the Grok Build runner.",
     );
   }
   return { kind: "recover" as const, source, record };

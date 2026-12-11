@@ -57,7 +57,7 @@ for (const text of ["", "why is the CI slow?"]) {
     });
     await page.goto("/");
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
-    await launch.showsName("Start a session in Open Dough in Cursor");
+    await launch.showsName("Start a session in Open Dough in Grok Build");
     await expect(launch.model).toHaveValue("");
     if (!blank) await launch.fillDraft(text);
     await launch.start();
@@ -167,7 +167,7 @@ test("a blank Cursor Start session with a chosen model is refused before a clien
 
   await launch.expectHidden();
   await expect(parts(page).dashboardLaunchProblem).toHaveText(
-    "Launch failed: Cursor applies a chosen model with the first instruction. Add an instruction, or use your Cursor setting. Nothing was launched.",
+    "Launch failed: Grok Build applies a chosen model with the first instruction. Add an instruction, or use your Grok Build setting. Nothing was launched.",
   );
   await expect(startSession(page, "Open Dough")).toBeEnabled();
   await expect(parts(page).recentlyDone.getByRole("article")).toHaveCount(0);

@@ -55,7 +55,9 @@ workingCursorTest(
     );
 
     const running = await openRunningList(page);
-    await expect(running.region).toContainText("The Cursor runner is running.");
+    await expect(running.region).toContainText(
+      "The Grok Build runner is running.",
+    );
     await expect(running.heldRows(/Open Dough/)).toHaveCount(2);
     expect(readCursorRunnerAddress(dashboard.home)?.pid).toBe(
       runnerBefore?.pid,
@@ -102,7 +104,7 @@ workingCursorTest(
     );
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);
     expect(cursor.attaches()).toHaveLength(3);
-    // Sidebar stayed open from the earlier Running Cursor sessions read;
+    // Sidebar stayed open from the earlier Running Grok Build sessions read;
     // wait for the new session to join the two held rows there.
     await expect(running.heldRows(/Open Dough/)).toHaveCount(3);
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);

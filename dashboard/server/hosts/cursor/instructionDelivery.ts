@@ -7,5 +7,5 @@ import { shellCommand } from "../../../src/sessionCapabilities.ts";
 export function instructionDeliveryTimedOutExplanation(
   session: CursorSession,
 ): string {
-  return `Cursor did not show it took the instruction in time. Session ${session.sessionId} is kept. Continue with \`${shellCommand(session.continuation.args)}\`.`;
+  return `Grok Build did not show it took the instruction in time. Session ${session.sessionId} is kept. Continue with \`${shellCommand(session.continuation.args)}\`.`;
 }

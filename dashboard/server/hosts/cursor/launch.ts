@@ -75,7 +75,8 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "failed",
       reason: "unavailable",
-      explanation: "Cursor was not given a first prompt. Nothing was launched.",
+      explanation:
+        "Grok Build was not given a first prompt. Nothing was launched.",
     };
   }
   if (prompt === undefined && listedModel !== undefined) {
@@ -96,7 +97,7 @@ export const launchCursor: LaunchHost["launch"] = async (
       kind: "failed",
       reason: "unavailable",
       explanation:
-        "Cursor's current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your Cursor configuration, then start again. Nothing was launched.",
+        "Grok Build's current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your Grok Build configuration, then start again. Nothing was launched.",
     };
   }
   const abandonScope = async (): Promise<void> => {
@@ -134,7 +135,7 @@ export const launchCursor: LaunchHost["launch"] = async (
           state: "uncertain",
           instruction: prompt,
           explanation:
-            "Cursor has not confirmed the first prompt. Continue the recorded session before starting again.",
+            "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
         };
   try {
     await record.session(session, first);
@@ -194,7 +195,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Cursor kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
+      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
     };
   }
   return { kind: "launched", session, sessionState: { kind: "unknown" } };

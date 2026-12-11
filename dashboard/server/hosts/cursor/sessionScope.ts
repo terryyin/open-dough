@@ -94,7 +94,7 @@ export function recordedCursorSessionScope(
       kind: "unavailable",
       scope: configScope,
       explanation:
-        "The Cursor configuration saved for this session is missing or cannot be read, so the session was not continued with your shared Cursor configuration. Nothing was started.",
+        "The Grok Build configuration saved for this session is missing or cannot be read, so the session was not continued with your shared Grok Build configuration. Nothing was started.",
     };
   }
   return {

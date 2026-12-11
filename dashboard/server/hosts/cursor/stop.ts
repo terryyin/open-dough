@@ -29,7 +29,7 @@ export async function stopCursor(
   const delivered = await hangupCursorClient(session, undefined, signal);
   if (!delivered) {
     throw new HostOperationFailure(
-      "Stop unconfirmed: the hangup could not be delivered to the Cursor runner, so this session may still be held and working.",
+      "Stop unconfirmed: the hangup could not be delivered to the Grok Build runner, so this session may still be held and working.",
     );
   }
   const deadline = Date.now() + confirmWaitMs;
@@ -46,7 +46,7 @@ export async function stopCursor(
     if (held === undefined) return;
     if (Date.now() >= deadline || signal.aborted) {
       throw new HostOperationFailure(
-        `Stop unconfirmed: the Cursor runner still holds this session (${held.label}); it may still be working.`,
+        `Stop unconfirmed: the Grok Build runner still holds this session (${held.label}); it may still be working.`,
       );
     }
     await sleep(confirmPollMs);

@@ -50,7 +50,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   });
   const launch = await pressStoryStart(queued, "execution");
   await launch.chooseHost("cursor");
-  await launch.showsName("Start execution in Cursor");
+  await launch.showsName("Start execution in Grok Build");
   await expect(launch.model).toHaveValue("");
   await launch.fillDraft("Implement the selected slice.");
   await launch.start();

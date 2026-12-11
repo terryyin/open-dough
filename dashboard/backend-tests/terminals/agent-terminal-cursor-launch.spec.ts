@@ -21,7 +21,7 @@ import { processRunning } from "../../test-support/support/processGroup.ts";
 
 const instruction = "hold this launch";
 const notice =
-  "Cursor is still working on this session's launch prompt. The terminal opens when it finishes.";
+  "Grok Build is still working on this session's launch prompt. The terminal opens when it finishes.";
 const unconfirmed =
   "This launch's recorded conversation has a first input that is not confirmed, so no other conversation was started. Check the recorded conversation for that input.";
 

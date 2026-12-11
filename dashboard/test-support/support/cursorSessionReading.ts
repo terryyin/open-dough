@@ -23,12 +23,12 @@ import { expectCurrentTakenTerminalOffered } from "../currentTakenTerminal.ts";
 export const instruction = "inspect this session";
 
 export const unknownWords =
-  "Activity unknown: Cursor has no passive status for this session";
+  "Activity unknown: Grok Build has no passive status for this session";
 
 export function expectCursorUnknownWording(): void {
   expect(hostDescriptions.cursor.unknownObservation).toEqual({
     label: "Activity unknown",
-    note: "Cursor has no passive status for this session",
+    note: "Grok Build has no passive status for this session",
   });
   expect(unknownWords).not.toContain("session list could not be read");
   expect(unknownWords).not.toContain("Continue this conversation in Codex");

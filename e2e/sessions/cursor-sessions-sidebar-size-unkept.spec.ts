@@ -1,5 +1,5 @@
 // Where this browser keeps no usable height for the Sessions sidebar's
-// Running Cursor sessions (./cursor-sessions-sidebar-size-kept.spec.ts), because the
+// Running Grok Build sessions (./cursor-sessions-sidebar-size-kept.spec.ts), because the
 // kept value is unusable or storage is refused, the two lists start at an
 // equal share and still resize, for the page's lifetime where nothing can be
 // kept, without error. The held session and the crowded lists are

@@ -37,14 +37,14 @@ async function afterKeep(
     return {
       kind: "failed",
       explanation:
-        "The Cursor runner on this machine could not be reached. No agent was started.",
+        "The Grok Build runner on this machine could not be reached. No agent was started.",
       record: await joined(),
     };
   }
   if (kept.kind === "missing") {
     return {
       kind: "failed",
-      explanation: `Cursor (\`${cursorAgent}\`) was not found on this machine. No agent was started.`,
+      explanation: `Grok Build (\`${cursorAgent}\`) was not found on this machine. No agent was started.`,
       record: await joined(),
     };
   }
@@ -52,7 +52,7 @@ async function afterKeep(
     return {
       kind: "failed",
       explanation:
-        "Cursor could not resume this session. No agent was left running.",
+        "Grok Build could not resume this session. No agent was left running.",
       record: await joined(),
     };
   }
@@ -68,7 +68,7 @@ async function afterKeep(
       kind: "failed",
       explanation:
         text === ""
-          ? "Cursor exited before the session could be recovered. No agent was left running."
+          ? "Grok Build exited before the session could be recovered. No agent was left running."
           : text,
       record: await joined(),
     };
@@ -99,7 +99,7 @@ export async function recoverCursorSession(
   if (record.session.host !== "cursor") {
     return {
       kind: "failed",
-      explanation: "Only a Cursor session can be recovered this way.",
+      explanation: "Only a Grok Build session can be recovered this way.",
     };
   }
   const workspace = record.session.continuation.workspace;

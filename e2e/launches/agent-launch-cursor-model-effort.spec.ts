@@ -40,7 +40,7 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
   await page.goto("/");
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(launch.model.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
+    "Default (your Grok Build setting)",
     "Auto",
     "GPT-5.2",
     "Fixture Orb Low",

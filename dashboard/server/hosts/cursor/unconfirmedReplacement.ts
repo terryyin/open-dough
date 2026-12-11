@@ -42,7 +42,7 @@ export const recoverUnconfirmedCursor: NonNullable<
       kind: "failed",
       reason: "refused",
       explanation:
-        "Only a Cursor session can be started again this way. Nothing was started.",
+        "Only a Grok Build session can be started again this way. Nothing was started.",
     };
   }
   const held = await readCursorRunnerSessions();
@@ -103,7 +103,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     state: "uncertain",
     instruction,
     explanation:
-      "Cursor has not confirmed the first prompt. Continue the recorded session before starting again.",
+      "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
   });
   const kept = await keepCursorClient({
     command: cursorAgent,
@@ -127,7 +127,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Cursor kept session ${session.sessionId}. The first prompt was not confirmed.`,
+      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed.`,
     };
   }
   await recording.session(session, entered);

@@ -63,7 +63,7 @@ workingCursorTest(
     makeRecordedRunnerProofStale(dashboard.home);
     const shownTerminal = terminalPanel(page);
     const { region, heldRows } = await openRunningList(page);
-    await expect(region).toContainText("The Cursor runner is running.");
+    await expect(region).toContainText("The Grok Build runner is running.");
     const row = heldRows(/Open Dough/);
     await expect(row).toContainText("working");
     await expect(shownTerminal).toHaveCount(0);
@@ -124,7 +124,9 @@ replacementTest(
     // Open terminal is incidental; call/attach counts already cover spawn.
     makeRecordedRunnerProofStale(dashboard.home);
     const running = await openRunningList(page);
-    await expect(running.region).toContainText("The Cursor runner is running.");
+    await expect(running.region).toContainText(
+      "The Grok Build runner is running.",
+    );
     await expect(running.heldRows(/Open Dough/)).toHaveCount(2);
     await expect(terminalPanel(page)).toHaveCount(0);
     await running.button.click();
@@ -238,7 +240,7 @@ replacementTest(
 
     const runningAgain = await openRunningList(page);
     await expect(runningAgain.region).toContainText(
-      "The Cursor runner is running.",
+      "The Grok Build runner is running.",
     );
     await expect(runningAgain.heldRows(/Open Dough/)).toHaveCount(3);
   },

@@ -61,7 +61,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   const launchDialog = await (
     await pressStoryStart(card, "refinement")
   ).chooseHost("cursor");
-  await launchDialog.showsName("Start refinement in Cursor");
+  await launchDialog.showsName("Start refinement in Grok Build");
   await expect(launchDialog.model).toHaveValue("");
   await (await launchDialog.fillDraft(instruction)).start();
 

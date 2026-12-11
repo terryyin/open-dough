@@ -194,7 +194,7 @@ Accepted 2026-12-11. The restart and environment specs passed, including a saved
 ### 5. The host the developer reads is named Grok Build
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the developer opens the launch dialog, a model error, or the
 Sessions sidebar's running-sessions section → the tool is named Grok Build.
@@ -210,6 +210,8 @@ reading a changed sentence, including:
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/launches/agent-launch-cursor-model.spec.ts e2e/sessions/cursor-runner-sessions.spec.ts e2e/sessions/cursor-sessions-sidebar-navigation.spec.ts
 ```
+
+Accepted 2026-12-11. Lint and the dashboard backend and frontend specs that read the renamed sentences passed. The end-to-end set that reads them exited 0 (45 tests), including the launch dialog, model catalog, runner sentences, and the running-sessions section. Host id `cursor` and `cursor-agent` stay. The matched screen "Cursor could not load this chat." stays. Refactor skipped: the sentences stay in the existing catalog, runner wording, and explanation owners. No new representation.
 
 ## Current decisions
 
