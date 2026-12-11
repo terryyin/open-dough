@@ -142,10 +142,10 @@ export function processesOfRun(runId: string): RunProcess[] {
     .map((pid) => ({ pid, command: commandOf(pid), age: ageOf(pid) }));
 }
 
-// Inspect only a runner selected by the final sweep or recorded by a fixture
-// at its own machine address. Linux's NUL-delimited environment preserves exact
-// paths; macOS ps emits words, so read up to the next environment assignment.
-export function runnerLocation(
+// Only inspect a runner that the run's final sweep has already selected.
+// Linux's NUL-delimited environment preserves exact paths; macOS ps emits
+// words, so a value is read up to the next environment assignment.
+function runnerLocation(
   pid: number,
   runId: string,
 ): RunnerLocation | "unavailable" {

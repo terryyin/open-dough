@@ -19,10 +19,6 @@ import {
 } from "./fakeGitHub.ts";
 import { publishes } from "./publishedRepository.ts";
 import { dashboardFixtureLifetime } from "./dashboardFixtureLifetime.ts";
-import {
-  observeFixtureRunnerClose,
-  observeFixtureRunnerStart,
-} from "./fixtureRunnerObservation.ts";
 import { standInCursorRunner } from "./cursorRunnerStandIn.ts";
 import { testServerPort } from "./testServerPort.ts";
 import {
@@ -193,11 +189,6 @@ export async function startDashboardServer(
       throw error;
     });
 
-  observeFixtureRunnerStart(
-    options.machine,
-    resources.home,
-    server.child.pid ?? 0,
-  );
   return {
     baseURL,
     origin: baseURL,
@@ -220,7 +211,6 @@ export async function startDashboardServer(
     async close() {
       await server.stop();
       await closeOwned();
-      observeFixtureRunnerClose(options.machine);
     },
   };
 }
