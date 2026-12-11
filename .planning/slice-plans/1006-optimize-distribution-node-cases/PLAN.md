@@ -238,4 +238,10 @@ the subject of the cases; keep only if corroborating case time improves.
   not a comparable whole-suite local before/after. Selective
   `npm run format`, authored lint/typechecks and diff check passed.
 
+- Retrospective found three pure ledger forwarding wrappers against
+  North Star. Replaced with production calls and explicit inputs, moved
+  three retention cases intact into the existing proof file; independent
+  review settled residue. Authored lint + slice 1 command passed 9/9 in
+  1.027 s; no worker-count/protection change.
+
 ## Story obligations

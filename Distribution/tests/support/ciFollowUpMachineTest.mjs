@@ -6,12 +6,6 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { enterEnvironment } from "../skills/dough-execute-plan/fixture-teardown-test-fixtures.mjs";
-import {
-  registerFollowUpReceipt,
-  spendRepeat,
-} from "../../../dashboard/server/ciFollowUpAdmission.ts";
-import { updateRepeat } from "../../../dashboard/server/ciFollowUpRetention.ts";
-import { followUpKey } from "../../../dashboard/server/ciFollowUpStore.ts";
 
 export function repeatMachine(t) {
   const home = mkdtempSync(path.join(tmpdir(), "ci-follow-up-"));
@@ -22,17 +16,6 @@ export function repeatMachine(t) {
     file: path.join(home, ".open-dough/dashboard/ci-follow-up.json"),
   };
 }
-export const registerLanding = ({ project, landing }) =>
-  registerFollowUpReceipt(project, landing);
-
-export const spendAllowance = ({ project, landing, request }) =>
-  spendRepeat(project, landing, request);
-
-export const updateObservedRepeat = ({ project, landing }) =>
-  updateRepeat(followUpKey(project, landing), (request) => ({
-    ...request,
-    outcome: { ...request.outcome, explanation: "observer updated" },
-  }));
 // The machine's follow-up ledger as exactly these bytes, before any process.
 export function holdLedgerBytes(machine, bytes) {
   mkdirSync(path.dirname(machine.file), { recursive: true });
