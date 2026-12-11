@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Shunka-chan",
+  "email": "shunka-chan@example.org",
+  "identity": "SEED-478#merge-contained-cursor-session-journeys",
+  "mode": "story-branch",
+  "branch": "cursor/merge-contained-cursor-session-journeys",
+  "host": "cursor",
+  "model": "auto"
+}
