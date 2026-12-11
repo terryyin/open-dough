@@ -383,3 +383,36 @@ seconds are not measured savings. Baseline CI run 48241987106
 do not attribute a whole-shard delta to this story. Branch CI pending
 at review. Product queue priorities unchanged; process review selected
 and deferred until automatic protection-risk Intent Coverage in wrap-up.
+
+## Wrap-up evidence
+
+Branch completion receipt: accepted `7994d98c053d0dab5bb41068bc0eea061a6509a3`;
+record-only push excluded by `ci.yml`; inherited successful revision
+`eb4106d6b2e5394a768c7ca56f2aeff054f2bf28`, CI run 48687041566
+attempt 1, confirmed observer shutdown. Four-spec case sums from that
+run's `e2e-times-*` artifacts: Claude verification 20.4s, responsive
+recovery verification 6.5s, ad hoc 11.9s, due-row 35.2s, total 74.0s
+versus 119.4s in discovery run 48241987106. Observed difference 45.4s,
+not attributable wall-time savings (different CI snapshots and conditions).
+
+Intent Coverage: Caught, checked completed revision 7994d98c0. Actual
+unmodified receiving browser assertion at
+`feedback-maintenance-due-row.spec.ts:77` fails with received
+undefined rather than incomplete for the unchanged served date when
+`countsAsDone` mistakenly accepts equality of scheduled and due dates.
+Baseline 10.6s, fault detected at exact assertion with real launch and
+report, restored 7.0s; scratch retired. Full verbatim report and
+no-follow-up disposition will be in the Done record. No new or stronger
+test needed. Independent coverage is bounded to that promise.
+
+Deferred process review completed using this invocation's actual run
+history. Preparation fault observations reused where the paths remained
+unchanged; a fresh wrong-marker check and the independent coverage check
+caught the intended faults. Three control runs exposed a real
+asynchronous assertion race and repaired its cause, not by retrying to
+green. Slice-clock reports stayed within the active-minute cap. The
+external AC-power hold and daemon restart preserved the completed branch
+and clean scratch; elapsed coverage cost includes that hold, not agent
+effort. No unresolved process finding or follow-up. No product queue
+change or North Star retirement: all cited topics still constrain
+other active work. No new unresolved test-optimization candidate.
