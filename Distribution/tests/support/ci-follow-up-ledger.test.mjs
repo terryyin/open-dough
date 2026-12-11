@@ -1,35 +1,43 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { followUpKey } from "../../../dashboard/server/ciFollowUpStore.ts";
+import {
+  followUpKey,
+  readFollowUps,
+} from "../../../dashboard/server/ciFollowUpStore.ts";
+import { withOriginalFollowUpSamples } from "../../../dashboard/server/ciFollowUpRetention.ts";
+import {
+  keepLandedCiResolution,
+  readLandedCiHistory,
+} from "../../../dashboard/server/landedCiHistoryStore.ts";
 import { repeatLedgerFacts } from "./ciFollowUpLedgerFacts.mjs";
 import { makeMe } from "./makeMe.mjs";
 import {
   holdLedgerBytes,
   repeatMachine,
-  ledgerAction,
   ledgerProcess,
+  runLedgerProcess,
+  registerLanding,
+  spendAllowance,
+  updateObservedRepeat,
 } from "./ciFollowUpMachineTest.mjs";
 
 const inputs = repeatLedgerFacts;
-const spends = async (home, facts) =>
-  (await ledgerAction(home, { ...facts, action: "spend" })).answer;
-
 test("a saved untagged GitHub request remains spent and readable after upgrade", async (t) => {
   const machine = repeatMachine(t),
     facts = inputs();
-  await ledgerAction(machine.home, { ...facts, action: "register" });
-  await ledgerAction(machine.home, { ...facts, action: "spend" });
+  await registerLanding(facts);
+  await spendAllowance(facts);
   const legacy = JSON.parse(readFileSync(machine.file, "utf8"));
   const key = followUpKey(facts.project, facts.landing);
   delete legacy.landings[key].request.provider;
   holdLedgerBytes(machine, JSON.stringify(legacy));
-  const read = await ledgerAction(machine.home, { action: "read" });
-  assert.deepEqual(read.answer.document.landings[key].request, {
+  const read = await readFollowUps();
+  assert.deepEqual(read.document.landings[key].request, {
     ...facts.request,
     provider: "github",
   });
-  assert.equal(await spends(machine.home, facts), false);
+  assert.equal(await spendAllowance(facts), false);
 });
 
 test("after an upgrade each earlier receipt keeps its recorded admission and a newly recorded receipt is spent once", async (t) => {
@@ -59,20 +67,22 @@ test("after an upgrade each earlier receipt keeps its recorded admission and a n
       ]),
     }),
   );
-  await ledgerAction(machine.home, { ...fresh, action: "register" });
-  assert.equal(await spends(machine.home, unadmitted), false);
-  assert.equal(await spends(machine.home, admitted), true);
-  assert.equal(await spends(machine.home, fresh), true);
-  assert.equal(await spends(machine.home, fresh), false);
-  assert.equal(await spends(machine.home, unrecorded), false);
+  await registerLanding(fresh);
+  assert.equal(await spendAllowance(unadmitted), false);
+  assert.equal(await spendAllowance(admitted), true);
+  assert.equal(await spendAllowance(fresh), true);
+  assert.equal(await spendAllowance(fresh), false);
+  assert.equal(await spendAllowance(unrecorded), false);
 });
 
 test("two independent processes serialize spend; restart, duplicate aliases and workflow changes share one cap", async (t) => {
   const machine = repeatMachine(t),
     facts = inputs();
-  await ledgerAction(machine.home, { ...facts, action: "register" });
+  await registerLanding(facts);
   const answers = await Promise.all(
-    [1, 2].map(() => ledgerAction(machine.home, { ...facts, action: "spend" })),
+    [1, 2].map(() =>
+      runLedgerProcess(machine.home, { ...facts, action: "spend" }),
+    ),
   );
   assert.deepEqual(answers.map((answer) => answer.answer).sort(), [
     false,
@@ -88,14 +98,15 @@ test("two independent processes serialize spend; restart, duplicate aliases and 
       .with({ ...facts.request, workflow: "changed.yml" })
       .please(),
   };
-  await ledgerAction(machine.home, { ...alias, action: "register" });
+  await registerLanding(alias);
   assert.equal(
-    (await ledgerAction(machine.home, { ...alias, action: "spend" })).answer,
+    (await runLedgerProcess(machine.home, { ...alias, action: "spend" }))
+      .answer,
     false,
   );
-  const read = await ledgerAction(machine.home, { action: "read" });
+  const read = await readFollowUps();
   assert.equal(
-    Object.values(read.answer.document.landings)[0].request.workflow,
+    Object.values(read.document.landings)[0].request.workflow,
     "ci.yml",
   );
 });
@@ -103,7 +114,7 @@ test("two independent processes serialize spend; restart, duplicate aliases and 
 test("interruption after durable spend and before submission never resends", async (t) => {
   const machine = repeatMachine(t),
     facts = inputs();
-  await ledgerAction(machine.home, { ...facts, action: "register" });
+  await registerLanding(facts);
   const interrupted = ledgerProcess(machine.home, {
     ...facts,
     action: "crash-before-send",
@@ -121,7 +132,8 @@ test("interruption after durable spend and before submission never resends", asy
   interrupted.child.kill("SIGKILL");
   assert.equal((await interrupted.terminal).signal, "SIGKILL");
   assert.equal(
-    (await ledgerAction(machine.home, { ...facts, action: "spend" })).answer,
+    (await runLedgerProcess(machine.home, { ...facts, action: "spend" }))
+      .answer,
     false,
   );
 });
@@ -129,28 +141,25 @@ test("interruption after durable spend and before submission never resends", asy
 test("unreadable allowance bytes survive observer updates and spends plus restart without reset", async (t) => {
   const machine = repeatMachine(t),
     facts = inputs();
-  await ledgerAction(machine.home, { ...facts, action: "register" });
-  await ledgerAction(machine.home, { ...facts, action: "spend" });
+  await registerLanding(facts);
+  await spendAllowance(facts);
   const corrupt = '{"spent":';
   holdLedgerBytes(machine, corrupt);
-  for (const action of [
-    { ...facts, action: "update" },
-    { ...facts, action: "spend" },
-  ]) {
-    assert.equal((await ledgerAction(machine.home, action)).ok, false);
+  for (const action of [updateObservedRepeat, spendAllowance]) {
+    await assert.rejects(action(facts));
     assert.equal(readFileSync(machine.file, "utf8"), corrupt);
   }
   assert.equal(
-    (await ledgerAction(machine.home, { action: "read" })).answer.kind,
+    (await runLedgerProcess(machine.home, { action: "read" })).answer.kind,
     "unreadable",
   );
 });
 
 test("history eviction and faster workflow representation restore the original once without another baseline sample", async (t) => {
-  const machine = repeatMachine(t),
-    facts = inputs();
-  await ledgerAction(machine.home, { ...facts, action: "register" });
-  await ledgerAction(machine.home, { ...facts, action: "spend" });
+  repeatMachine(t);
+  const facts = inputs();
+  await registerLanding(facts);
+  await spendAllowance(facts);
   const rebuilt = makeMe.aLandedCiHistory
     .recording(
       facts.landing,
@@ -165,18 +174,14 @@ test("history eviction and faster workflow representation restore the original o
         .please(),
     )
     .please();
-  const answer = await ledgerAction(machine.home, {
-    ...facts,
-    action: "samples",
-    history: rebuilt,
-  });
+  const answer = await withOriginalFollowUpSamples(facts.project, rebuilt);
   assert.equal(
-    answer.answer.landings[facts.landing.receipt].observed.build,
+    answer.landings[facts.landing.receipt].observed.build,
     "run/71/1",
   );
-  assert.deepEqual(answer.answer.builds["run/71/1"], facts.request.original);
+  assert.deepEqual(answer.builds["run/71/1"], facts.request.original);
   assert.equal(
-    Object.values(answer.answer.landings).filter(
+    Object.values(answer.landings).filter(
       (landing) => landing.observed.build === "run/72/2",
     ).length,
     0,
@@ -195,21 +200,18 @@ test("unreadable follow-up evidence blocks a rebuilt later attempt from replacin
     .please();
   const resolution = makeMe.aLandedCiResolution.measuring(repeat).please();
   holdLedgerBytes(machine, "{unreadable");
-  const answer = await ledgerAction(machine.home, {
-    ...facts,
-    action: "resolution",
+  const answer = await keepLandedCiResolution(
+    facts.project,
+    facts.landing,
     resolution,
-    order: [facts.landing.revision],
-  });
-  assert.equal(
-    answer.answer.landings[facts.landing.receipt].observed.kind,
-    "gap",
+    [facts.landing.revision],
   );
+  assert.equal(answer.landings[facts.landing.receipt].observed.kind, "gap");
   assert.match(
-    answer.answer.landings[facts.landing.receipt].observed.explanation,
+    answer.landings[facts.landing.receipt].observed.explanation,
     /original attempt selection is unavailable/,
   );
-  assert.equal(Object.keys(answer.answer.builds).length, 0);
+  assert.equal(Object.keys(answer.builds).length, 0);
 });
 
 test("an already retained exact original at attempt2 remains readable when the follow-up ledger is unreadable", async (t) => {
@@ -219,23 +221,14 @@ test("an already retained exact original at attempt2 remains readable when the f
     .with({ ...facts.request.original, runAttempt: 2 })
     .please();
   const resolution = makeMe.aLandedCiResolution.measuring(original).please();
-  await ledgerAction(machine.home, {
-    ...facts,
-    action: "resolution",
-    resolution,
-    order: [facts.landing.revision],
-  });
+  await keepLandedCiResolution(facts.project, facts.landing, resolution, [
+    facts.landing.revision,
+  ]);
   holdLedgerBytes(machine, "{unreadable");
-  const retained = await ledgerAction(machine.home, {
-    ...facts,
-    action: "history",
-  });
+  const retained = await readLandedCiHistory(facts.project);
   assert.equal(
-    retained.answer.landings[facts.landing.receipt].observed.build,
+    retained.landings[facts.landing.receipt].observed.build,
     "run/71/2",
   );
-  assert.equal(
-    retained.answer.builds["run/71/2"].completedAt,
-    original.completedAt,
-  );
+  assert.equal(retained.builds["run/71/2"].completedAt, original.completedAt);
 });

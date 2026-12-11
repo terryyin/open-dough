@@ -56,7 +56,7 @@ Failures and flakes follow the shared
 
 ### 1. Durable ledger without incidental worker launches
 Type: Structure
-Status: planned
+Status: done
 Proof: Same real ledger/repository history contracts and every assertion;
 retain independent workers for simultaneous spend, crash-before-send and
 restart. Measure worker launches and elapsed over
@@ -92,8 +92,10 @@ candidate on every compare, share only immutable capture identity keyed by
 host and exact original revision; all cases own mutable files. Keep changed,
 missing, malformed, added and removed provenance assertions. Compare
 `npm run --silent lint -- --authored && node --test --test-concurrency=1 Distribution/evaluation/tests/native-harness/native-admission-reuse.test.mjs`.
-Hypothesis: remove repeated baseline hashing, ~2–3 seconds. Reject if
-revision/host do not establish capture identity or elapsed gain is inconclusive.
+Hypothesis: remove repeated baseline hashing and derive the source layer from
+the real full-checkout identity manifest plus runtime harness sources, instead
+of copying broad dashboard and test trees. Reject if the narrowed candidate
+cannot prove its manifest equals the full checkout or elapsed gain is inconclusive.
 
 ### 5. Batch published repository history construction
 Type: Structure
@@ -109,11 +111,26 @@ Gate: reduced Git starts with >=10% focused gain; widen ordinary Node and
 affected dashboard history consumers before publishing, otherwise reject.
 Do not take a consequential product Git identity shortcut.
 
+### 6. Register observed mailbox revisions without incidental CLI starts
+Type: Structure
+Status: planned
+Proof: Arrange a real mailbox through the production read and registration
+entry points; preserve checkout/storage validation and exact accepted SHA.
+Keep the dedicated installed registration receipt/argument test and live
+observer workers. Measure
+`npm run --silent lint -- --authored && node --test --test-concurrency=1 Distribution/tests/skills/dough-execute-plan/{ci-codex-delivery-acknowledgment,ci-mailbox-await,ci-mailbox-complete,ci-mailbox-completion-budget,ci-mailbox-completion-unavailable,ci-mailbox-denied-inspection,ci-target-branch-worktree}.test.mjs`.
+Hypothesis: remove 22 setup CLI invocations whose wire boundary is not
+the subject of the cases; keep only if corroborating case time improves.
+
 ## Current decisions
 
 - Established isolated workspace, branch codex/use-the-test-optimization-skill-to-optimize-the,
   Trunk Mode, origin main, accepted base 1349ecb0e0a184335825080021e572ee6e8a8c38.
-  Auto-land with launch landing context on first publication.
+  Auto-land with launch landing context captured on preparation publication
+  (63da5f2ef31b13e84ddb869d3a6282aaad5d4a69, accepted on main).
+  Observer on workflow ci.yml (ID 351271804), coordinator seed480-optimize,
+  directory /tmp/dough-ci-501/watch-C9Iunf, PID 36246, Codex cell g28:25,
+  command stream session 43918. Later publications omit landing context.
 - Scope from user and earlier profile prioritizes cases likely within slowest
   30%; no current exact ranking until requested profile evidence exists.
 - Keep earlier candidate dispositions unless the experiments settle them.
@@ -122,8 +139,103 @@ Do not take a consequential product Git identity shortcut.
 
 ## Learnings
 
-None yet.
+- Slice 1 (baseline revision 63da5f2ef, Node 24.21.0, serial runner,
+  Bash 5/direct developer Git, AC/caffeinate, warm installed dependencies):
+  before 5.07/6.12/5.94 s (load 4.65–6.19); after 1.08/1.07/1.06 s
+  (load 6.29–6.83), 82% focused median reduction. Sum of case durations
+  median 5.499→0.776 s. 37 worker starts became 6. All 9 cases passed
+  three times, authored lint + typechecks and slice command passed.
+  Actual separate workers remain for simultaneous spend, alias spend,
+  crash-before-send + restarted spend and restart read after corruption.
+  All other assertions use real ledger/history domain entry points and
+  private per-case HOME. No production edits.
+- Slice 4's manifest discovery on the source tree found 605 input hashes.
+  The actual harness needs some non-manifest runtime sources (import
+  closure tracer, shell helpers, evaluation cases); include those roots
+  instead of guessing a static import set. Full original source layer
+  ~3,076 files/13.1 MB; new layer 997/4.8 MB. The fixture checks real
+  identity equality on each host and original committed revision; every
+  compare still hashes the mutated candidate and runs its assessor.
+  Before 23.16/21.86 s; after 13.22/10.40/10.40 s at equal or higher
+  load; all ten cases passed. The first narrowed attempts failed on
+  missing evaluation runtime sources; the final design includes them.
+  Independent review confirms private candidates and independently proved
+  identity discovery. Authored lint +
+  `bash scripts/test.sh Distribution/evaluation/tests/native-harness/native-admission-reuse.test.mjs Distribution/evaluation/tests/native-harness/native-import-closure.test.mjs Distribution/evaluation/tests/native-harness/native-evidence-identity.sh`
+  passed.
+- Slice 2: serial Node 24.21.0, same normalized Git environment and
+  selection, baseline 33.710/31.587 s, after 26.001/28.192 s, median
+  32.649→27.097 s (17.0%); after start load 17.91/13.33 vs 4.45/7.53.
+  All 43 cases passed twice; replacement selector and findings proofs
+  passed before predecessor removal. Seven incidental lint runner CLI
+  and two formatter starts removed; six npm/tsc typecheck pairs and 15
+  tool invocations no longer repeat work. Existing tool-boundary
+  substitute records 41 calls via lightweight shell, not Node. Isolated
+  interleaving (7 cases each) old/new/old/new 4.611/3.285/4.397/3.326 s
+  (median −26.6%); concurrency, arguments and actual failure joins
+  remain. Real tool integration, authored/staged immutability, changed
+  and whole-tree dispatch, type-aware diagnostics and typechecks
+  survive. Slice command including authored lint passed. Independent
+  disposable-clone proof: the retained passing authored CLI case fails
+  on the committed non-fixable finding if authored mode selects all;
+  the replacement deleted-shell case fails if both Git deletion query
+  and missing-file guard are disabled. Both baseline/restored cases
+  passed; faults never touched the owned checkout.
+- Slice 3: serial runner baseline 65/65, 71.18 s, after 65/65, 57.42 s.
+  Load and unchanged control variation make raw family delta inconclusive.
+  Four alternating fresh real fixture A/B setup pairs give first
+  publication median 274→54 ms (30→11 Git built-ins) and later
+  observed publication 174.5→40 ms (26→8). 24 incidental CLI calls
+  removed across 19 cases, ~4.4 s projected registration/setup savings
+  and 446 fewer traced Git invocations. Two focused repeats of changed
+  scenarios passed. Real finish, representative actual deliver/finish
+  flows, recovery/reconciliation, owner and session evidence stay.
+  Independent review verified the same production registration and
+  session-evidence contracts. It tightened the setup with an explicit
+  accepted SHA registration assertion.
+- Slice 6: baseline 59/59 twice (19.66,23.81 s wall, load 14.56–18.07);
+  after three consecutive 59/59 (18.54,16.63,16.39 s, load 10.45–14.54).
+  Whole-family attribution uncertain under load. Alternating actual CLI
+  vs direct registration on independent real mailboxes with identical
+  22 SHAs: totals 1260→139 ms and 2001→159 ms (load 12.28–12.74);
+  coverage records exactly equal. 22 incidental process starts removed,
+  1.12–1.84 s measured registration-work saving. CLI receipt/argument
+  proofs, mailbox checkout/storage validation and true observer workers
+  retained; slice composed command passed.
+- Slice 5: final focused serial proof passed 43/43 including three new
+  history equivalence, ignore and absent abandoned-side object proofs.
+  Original selection 40 cases, 33.07 s; final 27.12 s with extra cases
+  and lower host load, so raw family elapsed not fully attributable.
+  Traced Git built-ins 2,501→2,350, commits 83→55, pushes 75→50, pack-objects
+  78→53 despite the added proof. Alternated four actual old/new
+  fixture-builder pairs in one process with exact fixed commit maps:
+  1 published revision + workspace 98.75→76.7 ms, 22→15 Git built-ins;
+  4 revisions 196.35→59.2 ms, 43→9; 10 revisions 476.75→63.3 ms,
+  97→9. New real bare-origin fast-import and independent local clone
+  use existing revision rendering, mode rules and native identity parsing;
+  ordinary path for index-rule, unreachable remote-object, collision,
+  in-place/layer and snapshot-extension cases. Independent review led
+  to explicit remote reachability fallback and absent-side proof. No
+  product Git commands were substituted. Affected dashboard proof
+  `npm run --silent lint -- --authored && npm run test:dashboard:backend -- --workers=1 authenticated-read-path-history.spec.ts story-review-published-taken.spec.ts published-session-combined-history-order.spec.ts ci-comparison-published-endpoints.spec.ts`
+  passed 18/18 (4 files, 20.65 s). Initial incorrect Distribution-only
+  environment suppressed dashboard's isolated HOME Git URL routing,
+  evidenced by remote HTTPS child and 5 s timeout; repaired the proof
+  environment (not timeouts or product behavior), then native wrapper
+  passed.
+- Case focus check using retained focused baseline outputs (not a
+  new profile): at the historical plan 995 588 ms cutoff, lint 24/43
+  in both runs, ledger 4–5/9, mailbox 10–15/59, native admission
+  8–10/10 reported cases, closure 37/65, Git fixture selection 16/40
+  (overlaps closure). The cutoff is historical mixed-scope; no claim
+  that these are the exact current Node top 30%.
+
+- Final ordinary Node gate: AC-powered awake macOS, Bash 5 first on PATH,
+  `caffeinate -s -i env OPEN_DOUGH_TEST_GROUP=distribution-node npm run test`
+  (ordinary four-job mode; standard file and case outcome reports).
+  All 595 files and 2,662 reported cases passed, wall 277.26 s;
+  file sums 1,086.2 s. This is an after-only ordinary verification,
+  not a comparable whole-suite local before/after. Selective
+  `npm run format`, authored lint/typechecks and diff check passed.
 
 ## Story obligations
-
-None.

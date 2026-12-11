@@ -1,17 +1,38 @@
-// Technical process boundary for the real machine ledger, isolated from HOME.
+// The real machine ledger, isolated per case; process boundaries only for
+// independently running or restarted machines.
 import { fork } from "node:child_process";
 import { once } from "node:events";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { enterEnvironment } from "../skills/dough-execute-plan/fixture-teardown-test-fixtures.mjs";
+import {
+  registerFollowUpReceipt,
+  spendRepeat,
+} from "../../../dashboard/server/ciFollowUpAdmission.ts";
+import { updateRepeat } from "../../../dashboard/server/ciFollowUpRetention.ts";
+import { followUpKey } from "../../../dashboard/server/ciFollowUpStore.ts";
+
 export function repeatMachine(t) {
   const home = mkdtempSync(path.join(tmpdir(), "ci-follow-up-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
+  enterEnvironment(t, { HOME: home });
   return {
     home,
     file: path.join(home, ".open-dough/dashboard/ci-follow-up.json"),
   };
 }
+export const registerLanding = ({ project, landing }) =>
+  registerFollowUpReceipt(project, landing);
+
+export const spendAllowance = ({ project, landing, request }) =>
+  spendRepeat(project, landing, request);
+
+export const updateObservedRepeat = ({ project, landing }) =>
+  updateRepeat(followUpKey(project, landing), (request) => ({
+    ...request,
+    outcome: { ...request.outcome, explanation: "observer updated" },
+  }));
 // The machine's follow-up ledger as exactly these bytes, before any process.
 export function holdLedgerBytes(machine, bytes) {
   mkdirSync(path.dirname(machine.file), { recursive: true });
@@ -39,7 +60,7 @@ export function ledgerProcess(home, input) {
   child.send(input);
   return { child, message, terminal };
 }
-export async function ledgerAction(home, input) {
+export async function runLedgerProcess(home, input) {
   const process = ledgerProcess(home, input);
   const message = await process.message;
   const terminal = await process.terminal;
