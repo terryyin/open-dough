@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-476_split-the-agent-profile-script-by-responsibility.json",
+      "identity": "SEED-476#split-the-agent-profile-script-by-responsibility",
+      "completedAt": "2026-12-11T07:28:07.343Z",
+      "blob": "5018425039c5b7e14dc5613f68c277f14e0c0022"
+    },
+    {
       "fileName": "SEED-478_remove-redundant-start-recovery-journeys.json",
       "identity": "SEED-478#remove-redundant-start-recovery-journeys",
       "completedAt": "2026-12-11T06:30:59.310Z",
@@ -3126,12 +3132,6 @@
       "identity": "SEED-310#show-trunk-test-scope-timing-history",
       "completedAt": "2026-11-11T10:23:39.117Z",
       "blob": "cbdf2edbb249f0d0deafbe35947f3eef7640370f"
-    },
-    {
-      "fileName": "SEED-302_make-remaining-test-domain-setup-express-intent.json",
-      "identity": "SEED-302#make-remaining-test-domain-setup-express-intent",
-      "completedAt": "2026-11-11T06:43:41.436Z",
-      "blob": "c6ffccc4e3ffd6ff755ccdb823d38a8e8f48fb84"
     }
   ],
   "unreadable": []
