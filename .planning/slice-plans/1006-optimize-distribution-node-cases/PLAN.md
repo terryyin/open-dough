@@ -244,4 +244,27 @@ the subject of the cases; keep only if corroborating case time improves.
   review settled residue. Authored lint + slice 1 command passed 9/9 in
   1.027 s; no worker-count/protection change.
 
+- CI run 48814730122 at 9e581f03d, E2E shard 5 failed the warning
+  age (expected 2, observed 0 minutes). Reproduced deterministically by
+  observing the early slow warning before advancing the paused clock;
+  system-time change alone does not render or reannounce a slow phase.
+  Repair holds real acceptance/session reads until server acceptedAt and
+  slowSince are observed, advances clock, then releases in finally and
+  asserts exactly one of any slow warning. Authored lint + `npm run
+  test:e2e -- e2e/launches/responsive-session-recovery.spec.ts --workers=1`
+  passed 2/2 three consecutive times; independent review retained exact
+  warning, reload, progress, no recovery, and one launch. No timeout change.
+- CI Node job at d7c4d2022 run 48815499107 passed 595 files, 2,659 passed
+  cases + three other outcomes, 806.9 summed file seconds vs baseline
+  777.8. Ledger 13.7→2.8s, lint family 52.8→41.4s, admission 14.3→11.8s;
+  closure/mailbox raw sums were slightly higher. Independent static
+  unchanged-import closure controls (86 files) 33.7→35.1s; raw timing
+  varies, no demonstrated full-suite speedup. Retained paired local gains
+  remain the attributable measurements.
+- Independent targeted Intent Coverage at 9e581f03d: Caught. Bypassing
+  importer reachability fallback actually leaked an abandoned object
+  (bare cat-file -e status 0 vs 1); maintained absence assertion failed;
+  baseline/restored pass and scratch removed. Git proof unchanged by
+  subsequent ledger and browser repair. No new or stronger proof needed.
+
 ## Story obligations

@@ -18,6 +18,7 @@ import {
 } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   expectProtected,
+  holdAcceptanceAnswers,
   openStories,
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
@@ -29,8 +30,13 @@ import {
 import {
   passCheckPace,
   reloadUntilRead,
+  untilPageAnsweredButChangeWaits,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
+import { holdSessionReads } from "../../dashboard/test-support/sessionStatePace.ts";
+import {
+  pressStoryStart,
+  storyInspect,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
@@ -47,15 +53,34 @@ test.describe("a start past its warning threshold", () => {
     await pausePageClockAt(page, new Date());
     const { story, takenStory, other } = await openStories(page, origin);
     const announced = await recordAnnouncements(page);
+    const warningAnnouncements = async () =>
+      (await announced()).filter((words) =>
+        words.includes("Still starting after"),
+      );
     const reads = countMachineReads(page);
-    await startExecution(story);
-    const [accepted] = await attempts(dashboard);
-    if (accepted === undefined) throw new Error("The start was not accepted");
-    // Only the browser's elapsed-time display advances; the real start stays held.
-    await page.clock.setSystemTime(Date.parse(accepted.acceptedAt) + 120_000);
-    await expect
-      .poll(async () => (await attempts(dashboard))[0]?.slowSince)
-      .toBeDefined();
+    const launch = await pressStoryStart(story, "execution");
+    await untilPageAnsweredButChangeWaits(page);
+    // Neither the acceptance nor a sessions read may show the slow warning
+    // before the browser's elapsed-time clock advances. Changing system time
+    // alone does not render the warning again or repeat its announcement.
+    const acceptance = await holdAcceptanceAnswers(page);
+    const sessions = await holdSessionReads(page);
+    try {
+      await launch.start();
+      await acceptance.reached;
+      const [accepted] = await attempts(dashboard);
+      if (accepted === undefined) throw new Error("The start was not accepted");
+      await expect
+        .poll(async () => (await attempts(dashboard))[0]?.slowSince)
+        .toBeDefined();
+      expect(await warningAnnouncements()).toEqual([]);
+      // Only the browser's elapsed-time display advances; the real start stays held.
+      await page.clock.setSystemTime(Date.parse(accepted.acceptedAt) + 120_000);
+    } finally {
+      acceptance.release();
+      sessions.answer();
+    }
+    await launch.expectHidden();
     const [slow] = await attempts(dashboard);
     expect(slow).toMatchObject({
       owned: true,
@@ -73,16 +98,12 @@ test.describe("a start past its warning threshold", () => {
     });
     await expect(story).not.toContainText("Started here, no session yet");
     await expect
-      .poll(async () =>
-        (await announced()).filter((words) => words.includes(warning)),
-      )
+      .poll(warningAnnouncements)
       .toEqual([`Story A: execution start. ${warning}`]);
     const readsBefore = reads();
     await passCheckPace(page);
     await expect.poll(reads).toBeGreaterThan(readsBefore);
-    expect(
-      (await announced()).filter((words) => words.includes(warning)),
-    ).toHaveLength(1);
+    expect(await warningAnnouncements()).toHaveLength(1);
     await expect(story).not.toContainText(needsReconciliation);
     await expect(parts(page).startupRecovery).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
