@@ -66,6 +66,11 @@ const cases: readonly {
     sessionState: makeMe.aSessionState.loaded("review").please(),
     says: "This session has not reported its work complete. It reads Ready for review.",
   },
+  {
+    reading: "unavailable, no report",
+    sessionState: makeMe.aSessionState.unavailable().please(),
+    says: "This session has not reported its work complete. It reads Session unavailable.",
+  },
 ];
 
 for (const { reading, sessionState, outcome, says } of cases) {

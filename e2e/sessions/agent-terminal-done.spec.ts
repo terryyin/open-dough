@@ -10,7 +10,7 @@
 // through a reload. How the boundary renames and stops the session is
 // ../../dashboard/backend-tests/sessions/agent-launch-done.spec.ts, how the
 // page reopens it is ./agent-terminal-done-reopen.spec.ts, a card entry's own
-// Mark as done is ./agent-launch-story-card-done.spec.ts, and a refused or
+// Mark as done is ./agent-launch-story-card-sessions.spec.ts, and a refused or
 // late mark, pending answers and what the question decides by are
 // ../../dashboard/frontend-tests/sessions/agent-terminal-done*.spec.ts. The
 // page's own dashboard server drives the synthetic `claude`; the real one is

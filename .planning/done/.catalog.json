@@ -8,6 +8,12 @@
       "blob": "39b3a1847af1cd96dfd8d3a9f8d6ffc14a2c2abf"
     },
     {
+      "fileName": "SEED-478_remove-redundant-session-launch-journeys.json",
+      "identity": "SEED-478#remove-redundant-session-launch-journeys",
+      "completedAt": "2026-12-10T16:26:50.307Z",
+      "blob": "c7207b3eda0f1bf811f46a3d23ae06d4b7247386"
+    },
+    {
       "fileName": "SEED-478_settle-e2e-waits-before-the-retry-back-off.json",
       "identity": "SEED-478#settle-e2e-waits-before-the-retry-back-off",
       "completedAt": "2026-12-10T16:21:00.674Z",

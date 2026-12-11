@@ -1,7 +1,25 @@
-import { expect, test } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { startOrigin } from "../../test-support/support/startOrigin.ts";
+import {
+  ensureCursorRunner,
+  readCursorRunnerSessions,
+} from "../../server/hosts/cursor/runnerClient.ts";
+import {
+  cursorRunnerDirectory,
+  readCursorRunnerAddress,
+  writeCursorRunnerAddress,
+} from "../../server/hosts/cursor/runnerPaths.ts";
+import { liveRunner } from "../../test-support/support/cursorRunnerJourney.ts";
+import {
+  endRunningProcesses,
+  processRunning,
+  signal,
+} from "../../test-support/support/processGroup.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 
 // One queued story of its own: no run-wide description starts this way.
@@ -136,4 +154,67 @@ test("origins extending the run-wide prefix name its commit and their own later 
     first.cleanup();
     second.cleanup();
   }
+});
+
+test("retiring an origin ends its runner even if the directory reappears before the runner can read its removal", async () => {
+  const origin = await startOrigin(queuedReadyRepository().please());
+  const home = path.join(origin.machine, "home");
+  let runnerPid: number | undefined = undefined;
+  onTestFinished(async () => {
+    if (runnerPid !== undefined && processRunning(runnerPid)) {
+      signal(runnerPid, "SIGCONT");
+      await endRunningProcesses([runnerPid]);
+    }
+    origin.cleanup();
+  });
+  expect(await ensureCursorRunner(home)).toBe(true);
+  const { pid } = await liveRunner(home);
+  runnerPid = pid;
+
+  // Hold the detached runner across retirement and a late directory creation,
+  // so it cannot happen to observe the home missing in its polling interval.
+  process.kill(pid, "SIGSTOP");
+  await expect
+    .poll(() =>
+      spawnSync("ps", ["-o", "stat=", "-p", String(pid)], {
+        encoding: "utf8",
+      }).stdout.trim(),
+    )
+    .toMatch(/^T/);
+  origin.cleanup();
+  mkdirSync(cursorRunnerDirectory(home), { recursive: true });
+  process.kill(pid, "SIGCONT");
+
+  await expect.poll(() => processRunning(pid), { timeout: 3_000 }).toBe(false);
+});
+
+test("retiring an origin leaves a live runner owned by another home alone", async () => {
+  const retiring = await startOrigin(queuedReadyRepository().please());
+  onTestFinished(() => {
+    retiring.cleanup();
+  });
+  const kept = await startOrigin(queuedReadyRepository().please());
+  const home = path.join(kept.machine, "home");
+  let runnerPid: number | undefined = undefined;
+  onTestFinished(async () => {
+    if (runnerPid !== undefined && processRunning(runnerPid)) {
+      signal(runnerPid, "SIGCONT");
+      await endRunningProcesses([runnerPid]);
+    }
+    kept.cleanup();
+  });
+  expect(await ensureCursorRunner(home)).toBe(true);
+  const { pid } = await liveRunner(home);
+  runnerPid = pid;
+  const address = readCursorRunnerAddress(home);
+  if (address === undefined) throw new Error("No live runner address");
+  writeCursorRunnerAddress(path.join(retiring.machine, "home"), address);
+
+  retiring.cleanup();
+
+  expect(await readCursorRunnerSessions(home)).toEqual({
+    kind: "running",
+    sessions: [],
+  });
+  expect(readCursorRunnerAddress(home)?.pid).toBe(pid);
 });
