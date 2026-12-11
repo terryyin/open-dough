@@ -1,6 +1,8 @@
 // Start session's optional text goes to the selected project's execution checkout; the
-// session reads under its Taken story card and in the sidebar. The real
-// boundary launches synthetic Claude (../../dashboard/test-support/fixtures/fake-claude);
+// session reads under its Taken story card and in the sidebar. A manual
+// feedback-maintenance invocation is unmarked but makes its project's row
+// running. The real boundary launches synthetic Claude
+// (../../dashboard/test-support/fixtures/fake-claude);
 // titles are ../../dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts.
 // Start session placement and availability are covered by
 // ../../dashboard/frontend-tests/launches/ad-hoc-start-session-answer.spec.ts.
@@ -10,6 +12,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
+import { row } from "../../dashboard/test-support/feedbackMaintenanceDuePage.ts";
 import {
   chooseProject,
   expectMembership,
@@ -53,12 +56,12 @@ const openJourney = (page: Page, launchJourney: LaunchJourney) =>
 installedTest.describe("installed catalog", () => {
   installedTest.use({ originRepository: queuedDashboardRepository().please() });
   installedTest(
-    "starting with text sends it in the Open Dough folder and lists the session under its story and in the sidebar",
+    "starting with text sends the maintenance invocation in the Open Dough folder, lists the session under its story and in the sidebar, and shows maintenance running",
     async ({ page, dashboard, origin }) => {
       dashboard.claudeScenario("launched");
       await origin.takenByAnotherAgent();
       await openInstalledStoryBoard(page, origin);
-      const text = "why is the CI slow on main?";
+      const text = "/maintain-feedback-cycle";
       const { recentlyDone } = parts(page);
       const stories = () =>
         expectMembership(page, {
@@ -81,9 +84,16 @@ installedTest.describe("installed catalog", () => {
       await expect(entry.locator(".record-identity")).toHaveCount(0);
 
       expectNamedAdHocCall(dashboard, "open-dough", "Open Dough", text);
-      expect(await admittedStory(origin, text)).toMatchObject({
-        identity: launchStoryIdentity(await expectBorrowedLaunch(dashboard)),
+      const record = await expectBorrowedLaunch(dashboard);
+      expect(record?.request).toMatchObject({
+        workflow: "ad-hoc",
+        instruction: text,
       });
+      expect(record?.request).not.toHaveProperty("maintenance");
+      expect(await admittedStory(origin, text)).toMatchObject({
+        identity: launchStoryIdentity(record),
+      });
+      await expect(row(page)).toHaveText("Feedback maintenance is running");
 
       await stories();
       await expect(

@@ -157,6 +157,7 @@ CI: GitHub Actions `ci.yml` (CI, ID 351271804), branch
 `start-recovery-journeys-24e8e823`, yielded cell `g11:6`, session
 `81316`, directory `/tmp/dough-ci-501/watch-BZfZMp`, PID 8334.
 The initial trunk Take is unobserved by this branch observer.
+Slice 1 accepted branch revision: `c95406f4be7ecf617d0e0f77f7fbeb47e0416680`.
 
 ## Ordered slices
 
@@ -218,7 +219,7 @@ No named supplier/sibling dependency affects this proof.
 ### 2. The real manual maintenance launch shares the existing ad hoc journey
 
 Type: Structure
-Status: planned
+Status: done
 
 In the installed-catalog case of `agent-launch-ad-hoc.spec.ts` replace its
 Open Dough text with the real maintenance invocation
@@ -248,6 +249,39 @@ eliminates one real manual admission/start/Done arrangement rather than
 eliminating manual proof. No new E2E case.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- --workers=1 backend-tests/launches/feedback-maintenance-due-admission.spec.ts backend-tests/launches/ad-hoc-start-labels.spec.ts && npm run --silent test -- Distribution/tests/support/feedback-maintenance-sessions.test.mjs Distribution/tests/support/feedback-maintenance-row.test.mjs Distribution/tests/support/feedback-maintenance-state.test.mjs && npm run --silent test:e2e -- --workers=2 --reporter=line launches/feedback-maintenance-due-row.spec.ts launches/agent-launch-ad-hoc.spec.ts`
+
+Accepted slice 2: the installed-catalog existing ad hoc journey now
+enters padded maintenance text, proves exact native input/name/cwd,
+admitted identity, unmarked normalized record and current running row
+while preserving placement/terminal/Starts/sidebar; Pygardon unchanged.
+Preparation classification fault remains applicable to identical route and
+lower rule checks. Before deleting the manual segment, the receiving
+case passed (12.3s), temporary valid marker fault in production
+`launchRecord` failed exactly at absent maintenance property with
+actual `{due:"2026-12-10"}`; original bytes restored and green (14.7s).
+The typed backend page admission rejects a marker; real due-check
+holds/release on Done and typed sessions/row/state checks preserve
+manual no-due, earlier incomplete automatic date and Done distinction.
+Existing terminal Done wire proof unchanged. Automatic case preserves
+running row/settings, actual quiet report and persisted Done, admitted
+revision, incomplete sessions answer and its page reads, new date,
+cleared row and Settings next date/last automatic Done, no REST or
+notifier calls. One full extra launch/second admission/Done and two
+dashboard opens removed; receiver needs no extra launch. All four-spec
+count 9 → 9; two revised titles still selected, no external live selectors
+affected. Full composed proof above: backend 11 passed, three named
+Node files exit 0, E2E 5 passed (24.1s); repeat same E2E family twice
+5 passed (31.3s, 30.3s) with lint/typechecks. Before slice family 5
+passed (31.5s), same local filters/2 workers/AC/lock, changing load
+13.4/13.8/12.4 baseline, 15.3/14.7/13.5, 14.6/14.8/13.7,
+16.2/14.9/13.8 candidate starts; timings overlap, no causal speedup claim.
+The removed complete expensive operation supports the change.
+Retain original individual timeout until slice 3. Proof records
+`slice2-{baseline,baseline-list,candidate-list,candidate-1,candidate-2,candidate-3,receiver-before,marker-fault,receiver-restored}.log.run.json`,
+`slice2-marker-fault-{trace.zip,error-context.md}`, and `slice2-report.md`
+in checkout Git evidence. Refactor disposition: both subject specs only,
+no new duplication or support responsibilities, no orphan imports, file
+sizes 147/201; no separate pass. No sibling dependency affects proof.
 
 ### 3. An unchanged date retains incomplete proof without repeated page reads
 
