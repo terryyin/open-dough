@@ -82,7 +82,7 @@ Slices 2–4 may still show the name Cursor. Slice 5 replaces that interim label
 ### 1. Record the signed-in listing and a real session command
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Grok Build 2.0.15 is installed and the developer can sign in → the
 developer runs the steps below → the plan's premise row records the signed-in
