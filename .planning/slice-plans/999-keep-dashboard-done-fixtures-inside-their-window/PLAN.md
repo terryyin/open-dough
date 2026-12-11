@@ -36,7 +36,12 @@ Locked npm install, native prerequisites and dashboard typecheck passed.
 CI source GitHub Actions `terryyin/open-dough`, `ci.yml` (CI), push to the
 execution branch. Take on trunk unobserved; yielded observer
 `hibiki-473-c2f798f6`, mailbox `/tmp/dough-ci-501/watch-Zz9Kua`,
-PID 2591, shell session 77282, cell g12:13. Evidence location:
+PID 2591, shell session 77282, cell g12:13. Slice 1 published to the
+execution branch at `655835c36ae6be8b8cc188ae6b1ef522f3de7307`. Its CI
+coverage succeeded (run 48682793082, attempt 1). After server restart, the
+old observer was stopped with no unread events and confirmed process exit.
+Same coordinator rearmed mailbox `/tmp/dough-ci-501/watch-RSY8u2`, PID
+37425, shell session 16836, cell 5. Evidence location:
 `git rev-parse --git-path open-dough/evidence`.
 
 ## Shifted-clock check
@@ -125,16 +130,23 @@ or generation changes. Independent refactor complete.
 ### 2. Follow-up fixtures mark done relative to the clock
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the shifted-clock check at 40 days → the whole dashboard frontend
 group runs → it passes.
 
-Sources: `launches/follow-up-page.ts` (`completedAt` and `markedDoneAt` at
-2026-11-17) and the fixed `markedDoneAt` dates in
-`launches/follow-up-availability.spec.ts` and
-`launches/follow-up-session-choices.spec.ts`; `follow-up-note-handoff.spec.ts`
-reads them through the page.
+Sources: `launches/follow-up-page.ts`'s `mountDoneFollowUps` catalog,
+whose `Date.UTC(2026, 10, 28 - index, 12)` reaches
+`useRecentlyDone` → `recentDoneRecords` → `isWithinDoneWindow`.
+Inspection corrected the originally named November 17 sources: direct
+`done(story)` merely labels the context, direct `markedDoneAt` fixtures
+exercise session access or presence, and its Board `closedSession` is an
+already observed retained record, bypassing server retention. Published
+sessions have a separate window; none of those fixed retained marks reads
+it. The story explicitly retains dates that no window reads.
+The catalog now uses `minutesAgo((index + 1) * 24 * 60)`; distinct daily
+ages of 1–11 days preserve newest-first order and the oldest-selection
+Show latest 10 case.
 
 Proof: the three follow-up files at 40 days and at 0, then the whole group at
 40 and at 0 under the local gate, with the shifted-clock check applied, then
@@ -149,12 +161,28 @@ Repeat each with `VITE_SCRATCH_AHEAD_DAYS=0`. The whole-group run is the broader
 check because the moved fixtures are shared page objects that other journeys
 may import.
 
+Accepted slice 2 proof: all three planned files passed 15/15 at each
+offset. Full frontend group passed **377 files and 1142 tests** at each
+offset (234.59 s Vitest at +40, 212.54 s at zero); both authored lint and
+dashboard/distribution typechecks passed. Run records:
+`slice2-ahead{40,0}.log.run.json` and
+`slice2-full-ahead{40,0}.log.run.json` and their logs; focused report
+`slice2-implementation.md` under the evidence location.
+Mac on AC and awake, 16 cores, 48 GiB, free memory 43–45%, load ~16–18;
+the runner's local-suite admission serialized each whole run with other
+worktrees, under `caffeinate -s -i`, bounded 40-minute deadlines including
+admission. No test failures. Scratch file and config line removed; no
+product changes. Independent refactor: none — already clean. Slice 2's
+selected toolbar journey observes eligibility, composer identity, focus
+and selection across collapsing the eleventh entry. No named siblings
+affect the slice; freshness unchanged at `7e412bb9d9856bb9b7b7fee321bfc6f26f3bec0f`.
+
 ## Proof map
 
 | Promise | Slice | Proof |
 | --- | --- | --- |
 | Card, review and Intent session journeys pass 40 days ahead | 1 | Seven-file shifted-clock run |
-| `catalogs` keeps its newest-first order | 1 | The card membership cases that read the order, at 0 and 40 |
+| `catalogs` keeps its newest-first order | 1 | Monotonic timestamp calculation and builder order; existing dedicated ordering case at 0 and 40 |
 | Follow-up toolbar journeys pass 40 days ahead | 2 | Three-file shifted-clock run |
 | The whole frontend group passes 40 days ahead and today | 2 | Whole-group runs at 40 and 0 |
 | dashboard-frontend stays green on main after 2026-12-16 | 2 | Hosted CI after landing |

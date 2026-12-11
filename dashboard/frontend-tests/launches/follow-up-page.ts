@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
 import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
@@ -180,9 +181,7 @@ export async function mountDoneFollowUps({
         makeMe.aDoneRecord
           .completed({
             ...story,
-            completedAt: new Date(
-              Date.UTC(2026, 10, 28 - index, 12),
-            ).toISOString(),
+            completedAt: minutesAgo((index + 1) * 24 * 60),
           })
           .please(),
       ),
