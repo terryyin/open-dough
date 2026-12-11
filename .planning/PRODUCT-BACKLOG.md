@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Trim the production watcher chains](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#trim-the-production-watcher-chains) — SEED-478#trim-the-production-watcher-chains ([plan](slice-plans/1003-trim-the-production-watcher-chains/PLAN.md))
-
 ## Backlog list
 
 - [Keep registered inherited failures unread](seeds/SEED-474-keep-registered-inherited-failures-unread.md#keep-registered-inherited-failures-unread) — SEED-474#keep-registered-inherited-failures-unread

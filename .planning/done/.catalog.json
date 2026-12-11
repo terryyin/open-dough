@@ -8,6 +8,12 @@
       "blob": "5018425039c5b7e14dc5613f68c277f14e0c0022"
     },
     {
+      "fileName": "SEED-478_trim-the-production-watcher-chains.json",
+      "identity": "SEED-478#trim-the-production-watcher-chains",
+      "completedAt": "2026-12-11T07:19:49.241Z",
+      "blob": "3b24630f868225fed3cb38b779e515798d38822d"
+    },
+    {
       "fileName": "SEED-478_remove-redundant-start-recovery-journeys.json",
       "identity": "SEED-478#remove-redundant-start-recovery-journeys",
       "completedAt": "2026-12-11T06:30:59.310Z",
