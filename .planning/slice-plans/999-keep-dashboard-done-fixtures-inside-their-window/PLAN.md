@@ -24,6 +24,21 @@ Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md) and
 their selectors enable them for the edited files. Failures follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
 
+## Execution context
+
+Story Branch Mode, `codex/keep-dashboard-done-fixtures-inside-their-window`
+in the established linked worktree of that name, integration checkout
+`/Users/terryyin/git/open-dough`, origin/main. Publisher:
+`dashboard-territory.local-open-dough`; Hibiki-chan. Initial revision
+`46eef83e79502f8655d080e2038b7360fe43c230`; published Take and
+execution-branch base `fc69fba8b67daf2ebd0fd6594f53855b11aa1f4f`.
+Locked npm install, native prerequisites and dashboard typecheck passed.
+CI source GitHub Actions `terryyin/open-dough`, `ci.yml` (CI), push to the
+execution branch. Take on trunk unobserved; yielded observer
+`hibiki-473-c2f798f6`, mailbox `/tmp/dough-ci-501/watch-Zz9Kua`,
+PID 2591, shell session 77282, cell g12:13. Evidence location:
+`git rev-parse --git-path open-dough/evidence`.
+
 ## Shifted-clock check
 
 The scratch observation behind every slice's proof. It shifts the browser's
@@ -70,7 +85,7 @@ Local gate: run full-group checks from a fully awake machine on AC power under
 ### 1. Recently done card fixtures complete relative to the clock
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the shifted-clock check at 40 days → the card membership, card
 membership transition, review coverage, session review and Intent session
@@ -92,6 +107,20 @@ npm run --silent lint -- --authored && VITE_SCRATCH_AHEAD_DAYS=40 env -u NO_COLO
 ```
 
 Repeat with `VITE_SCRATCH_AHEAD_DAYS=0`.
+
+Accepted slice 1 proof: both planned seven-file runs passed 31/31 cases, at
+40 and 0 days. Independent refactor removed an extra order assertion from a
+membership-only test; the two-file recheck (membership plus the dedicated
+`recently-done-story-card-sessions-mount.spec.ts` ordering case) passed 6/6
+at both offsets, with the other six files' proof unchanged.
+`catalogs` assigns `minutesAgo(110 + index * 60)`, strictly descending
+completion timestamps from one module-load clock; DoneCatalogBuilder
+preserves input and map order. All relative launch/done chronology is
+preserved. Authored lint and typechecks passed; scratch files and config
+edit reverted. Reports and terminal run records: `slice1-implementation.md`,
+`slice1-ahead{40,0}.log.run.json`, `refactor1-review.md`,
+`refactor1-ahead{40,0}.log.run.json` in the evidence location. No product
+or generation changes. Independent refactor complete.
 
 ### 2. Follow-up fixtures mark done relative to the clock
 

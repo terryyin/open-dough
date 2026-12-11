@@ -2,6 +2,7 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import {
   catalogs,
   followUp,
@@ -29,11 +30,11 @@ test("a Done story counts its open follow-ups as they close and reopen in place"
   const earlier = "Explain the pause controls";
   const firstOpen = followUp(first, undefined);
   const secondOpen = followUp(second, undefined);
-  const firstDone = followUp(first, "2026-11-16T13:10:00.000Z");
-  const secondDone = followUp(second, "2026-11-16T13:11:00.000Z");
+  const firstDone = followUp(first, minutesAgo(40));
+  const secondDone = followUp(second, minutesAgo(39));
   const withOtherFollowUps = () =>
     makeMe.aMachineAnswer
-      .observingDone(followUp(earlier, "2026-11-16T13:00:00.000Z"))
+      .observingDone(followUp(earlier, minutesAgo(50)))
       .observingOpen(
         followUp("Document column focus", undefined, {
           identity: other.identity,

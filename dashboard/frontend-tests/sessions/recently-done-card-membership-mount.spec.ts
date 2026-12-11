@@ -5,6 +5,7 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import { sessionListing } from "../../src/sessionListing.ts";
 import { sessionKey } from "../../src/sessionReference.ts";
@@ -31,8 +32,8 @@ test("card and file follow-ups of one story share its Done card, newest first, a
   await mountSessions(
     makeMe.aMachineAnswer
       .observingDone(
-        followUp(cardTitle, "2026-11-16T13:00:00.000Z", { bound: true }),
-        followUp(fileTitle, "2026-11-16T13:05:00.000Z", { file: true }),
+        followUp(cardTitle, minutesAgo(50), { bound: true }),
+        followUp(fileTitle, minutesAgo(45), { file: true }),
       )
       .please(),
     catalogs({ "open-dough": [source] }),
@@ -56,11 +57,11 @@ test("another story's and another project's closed follow-ups stay off the card"
   await mountSessions(
     makeMe.aMachineAnswer
       .observingDone(
-        followUp(ownTitle, "2026-11-16T13:20:00.000Z"),
-        followUp(otherTitle, "2026-11-16T13:21:00.000Z", {
+        followUp(ownTitle, minutesAgo(30)),
+        followUp(otherTitle, minutesAgo(29), {
           identity: other.identity,
         }),
-        followUp(otherProjectTitle, "2026-11-16T13:22:00.000Z", {
+        followUp(otherProjectTitle, minutesAgo(28), {
           project: "doughnut",
         }),
       )
@@ -82,7 +83,7 @@ test("a closed follow-up whose source card is not listed leaves no Board entry",
   await mountSessions(
     makeMe.aMachineAnswer
       .observingDone(
-        followUp(title, "2026-11-16T13:30:00.000Z", {
+        followUp(title, minutesAgo(20), {
           identity: "SEED-399#unlisted-source",
         }),
       )
@@ -100,9 +101,9 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
   const own = makeMe.aLaunchRecord
     .executing(source)
     .inClaudeSession({ sessionId: "source-own-session" })
-    .launchedAt("2026-11-16T11:50:00.000Z")
+    .launchedAt(minutesAgo(120))
     .completedWith({ message: "" })
-    .markedDoneAt("2026-11-16T11:55:00.000Z")
+    .markedDoneAt(minutesAgo(115))
     .please();
   const retained = makeMe.anObservedLaunch
     .of(own)
@@ -120,7 +121,7 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
     makeMe.aMachineAnswer
       .observing(sessionListing(retained))
       .observingUnavailable(
-        followUp(followTitle, "2026-11-16T13:40:00.000Z", { bound: true }),
+        followUp(followTitle, minutesAgo(10), { bound: true }),
       )
       .please(),
     { ...catalogs({ "open-dough": [source] }), readRetainedSession },
