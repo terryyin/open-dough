@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
@@ -64,54 +64,32 @@ test("Markdown and ignored planning changes need no lint tools or dependencies",
 test("format changes exactly the edited and new eligible files and is idempotent", async (t) => {
   const fixture = await formatFixture(t);
   write(join(fixture, "src/edited.mjs"), "export const  edited = {a:2};\n");
-  write(join(fixture, "src/new.mjs"), "export const  fresh = {b:3};\n");
+  write(join(fixture, "src/new file.mjs"), "export const  fresh = {b:3};\n");
   const before = snapshot(fixture);
 
   const first = npm(fixture, "format");
 
   assert.equal(first.status, 0, first.output);
   assert.match(first.output, /src\/edited\.mjs/);
-  assert.match(first.output, /src\/new\.mjs/);
+  assert.match(first.output, /src\/new file\.mjs/);
   assert.doesNotMatch(first.output, /untouched\.mjs/);
   assert.equal(
     readFileSync(join(fixture, "src/edited.mjs"), "utf8"),
     "export const edited = { a: 2 };\n",
   );
   assert.equal(
-    readFileSync(join(fixture, "src/new.mjs"), "utf8"),
+    readFileSync(join(fixture, "src/new file.mjs"), "utf8"),
     "export const fresh = { b: 3 };\n",
   );
   const formatted = snapshot(fixture);
   assert.deepEqual(changedPaths(before, formatted), [
     "src/edited.mjs",
-    "src/new.mjs",
+    "src/new file.mjs",
   ]);
   const second = npm(fixture, "format");
   assert.equal(second.status, 0, second.output);
   assert.doesNotMatch(second.output, /untouched\.mjs/);
   assert.deepEqual(snapshot(fixture), formatted);
-});
-
-test("format skips a deleted shell file and preserves a filename containing a space", async (t) => {
-  const fixture = await formatFixture(t, {
-    files: { "scripts/deleted.sh": '#!/bin/sh\nprintf "%s\\n" old\n' },
-  });
-  rmSync(join(fixture, "scripts/deleted.sh"));
-  write(
-    join(fixture, "fixtures/with space.mjs"),
-    "export const  spaced = 1;\n",
-  );
-
-  const result = npm(fixture, "format");
-
-  assert.equal(result.status, 0, result.output);
-  assert.doesNotMatch(result.output, /deleted\.sh|untouched\.mjs/);
-  assert.match(result.output, /fixtures\/with space\.mjs/);
-  assert.equal(existsSync(join(fixture, "scripts/deleted.sh")), false);
-  assert.equal(
-    readFileSync(join(fixture, "fixtures/with space.mjs"), "utf8"),
-    "export const spaced = 1;\n",
-  );
 });
 
 test("format fails with remaining findings after automatic fixes are rechecked", async (t) => {
@@ -178,31 +156,6 @@ test("format includes index-only differences without changing staged content", a
     '{ "indexOnly": 1 }\n',
   );
   assert.equal(gitOk(fixture, "show", ":src/index-only.json"), staged);
-});
-
-test("selective ignore filtering honors root-anchored patterns for untracked files", async (t) => {
-  const fixture = await formatFixture(t);
-  write(
-    join(fixture, ".prettierignore"),
-    `${readFileSync(join(fixture, ".prettierignore"), "utf8")}/root-only.json\n`,
-  );
-  gitOk(fixture, "add", ".prettierignore");
-  gitOk(fixture, "commit", "--quiet", "-m", "root-only ignore");
-  write(join(fixture, "root-only.json"), '{"root":1}\n');
-  write(join(fixture, "src/root-only.json"), '{"nested":1}\n');
-
-  const result = npm(fixture, "format");
-
-  assert.equal(result.status, 0, result.output);
-  assert.equal(
-    readFileSync(join(fixture, "root-only.json"), "utf8"),
-    '{"root":1}\n',
-  );
-  assert.equal(
-    readFileSync(join(fixture, "src/root-only.json"), "utf8"),
-    '{ "nested": 1 }\n',
-  );
-  assert.match(result.output, /src\/root-only\.json/);
 });
 
 test(

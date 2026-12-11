@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
+import { collectAuthoredFindings } from "../../../scripts/lint-eslint.mjs";
+import { selectLintFiles } from "../../../scripts/lint-file-selection.mjs";
 import {
   changedPaths,
   env,
@@ -71,33 +73,6 @@ test("authored lint fails on a new file's finding the formatter cannot fix", asy
   assert.match(result.output, /src\/new\.mjs[\s\S]*no-return-assign/);
 });
 
-test("authored lint lists a dashboard file's fixable finding and passes", async (t) => {
-  const fixture = await authoredFixture(t);
-  write(join(fixture, "dashboard/server/probe.ts"), shorthandProbe);
-
-  const result = lintAuthored(fixture);
-
-  assert.equal(result.status, 0, result.output);
-  assert.match(
-    result.output,
-    /dashboard\/server\/probe\.ts[\s\S]*object-shorthand/,
-  );
-  assert.doesNotMatch(result.output, /no-unsafe|TypeError/);
-});
-
-test("authored lint fails on a dashboard file's type-aware finding", async (t) => {
-  const fixture = await authoredFixture(t);
-  write(join(fixture, "dashboard/server/parsed.ts"), unsafeAssignment);
-
-  const result = lintAuthored(fixture);
-
-  assert.equal(result.status, 1, result.output);
-  assert.match(
-    result.output,
-    /dashboard\/server\/parsed\.ts[\s\S]*no-unsafe-assignment/,
-  );
-});
-
 test("authored lint passes fixable and unformatted changes without writing", async (t) => {
   const fixture = await authoredFixture(t);
   write(join(fixture, "src/ok.mjs"), violation);
@@ -107,17 +82,11 @@ test("authored lint passes fixable and unformatted changes without writing", asy
   const result = lintAuthored(fixture);
 
   assert.equal(result.status, 0, result.output);
+  assert.match(
+    result.output,
+    /npm run format will fix:[\s\S]*src\/ok\.mjs[\s\S]*no-var/,
+  );
   assert.deepEqual(changedPaths(before, snapshot(fixture)), []);
-});
-
-test("authored lint checks only the change set", async (t) => {
-  const fixture = await authoredFixture(t);
-  write(join(fixture, "src/ok.mjs"), "export const ok = 2;\n");
-
-  const result = lintAuthored(fixture);
-
-  assert.equal(result.status, 0, result.output);
-  assert.doesNotMatch(result.output, /committed\.mjs/);
 });
 
 test("authored lint passes a clean tree without any linter installed", async (t) => {
@@ -168,4 +137,44 @@ test("authored lint passes a clean script change through the typechecks", async 
   const result = lintAuthored(fixture);
 
   assert.equal(result.status, 0, result.output);
+});
+
+async function authoredFindings(fixture) {
+  const { eslintFiles } = await selectLintFiles(fixture, "changed");
+  return collectAuthoredFindings(eslintFiles, { cwd: fixture, env });
+}
+
+test("authored findings list a dashboard file's fixable finding without introducing a type error", async (t) => {
+  const fixture = await authoredFixture(t);
+  write(join(fixture, "dashboard/server/probe.ts"), shorthandProbe);
+
+  const findings = await authoredFindings(fixture);
+
+  assert.equal(findings.failed, false);
+  assert.ok(
+    !findings.fixable.some(({ ruleId }) => ruleId.includes("no-unsafe")),
+  );
+  assert.ok(
+    findings.fixable.some(
+      ({ filePath, ruleId }) =>
+        filePath.endsWith("dashboard/server/probe.ts") &&
+        ruleId === "object-shorthand",
+    ),
+  );
+});
+
+test("authored findings refuse a dashboard file's type-aware finding", async (t) => {
+  const fixture = await authoredFixture(t);
+  write(join(fixture, "dashboard/server/parsed.ts"), unsafeAssignment);
+
+  const findings = await authoredFindings(fixture);
+
+  assert.equal(findings.failed, true);
+  assert.ok(
+    findings.refused.some(
+      ({ filePath, ruleId }) =>
+        filePath.endsWith("dashboard/server/parsed.ts") &&
+        ruleId === "@typescript-eslint/no-unsafe-assignment",
+    ),
+  );
 });

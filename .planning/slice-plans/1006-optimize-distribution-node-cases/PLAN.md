@@ -66,7 +66,7 @@ removable. No production behavior change.
 
 ### 2. Check lint file selection directly against real Git
 Type: Structure
-Status: planned
+Status: done
 Proof: Preserve production selector's path and ignore behavior, real staged
 immutability and representative CLI dispatch, lint/format/typecheck results.
 Replacement boundary is domain-owned selection module using real Git.

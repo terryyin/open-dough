@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, readFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -50,7 +50,6 @@ async function wholeTreeRun(
       .withRevision("whole tree", {
         backlog: null,
         files: {
-          "src/first.mjs": "export const first = 1;\n",
           "src/second.json": '{ "second": 2 }\n',
           "scripts/first.sh": "#!/bin/sh\nexit 0\n",
           "scripts/second with space.sh": "#!/bin/sh\nexit 0\n",
@@ -61,7 +60,9 @@ async function wholeTreeRun(
     { dependencies: false },
   );
   const environment = toollessEnv(t);
-  const calls = join(environment.PATH, "calls.jsonl");
+  write(join(fixture, "src/first.mjs"), "export const first = 1;\n");
+  const calls = join(environment.PATH, "calls");
+  mkdirSync(calls);
   for (const tool of tools) {
     if (tool === missingTool) continue;
     const executable = join(environment.PATH, tool);
@@ -69,14 +70,15 @@ async function wholeTreeRun(
     // discovery and lint orchestration run unchanged.
     write(
       executable,
-      `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
-const tool = ${JSON.stringify(tool)};
-appendFileSync(process.env.LINT_CALLS, JSON.stringify({ tool, args: process.argv.slice(2) }) + "\\n");
-if (process.env.LINT_FAIL_TOOL === tool) {
-  console.error(tool + ": deliberate finding");
-  process.exitCode = 1;
-}
+      `#!/bin/sh
+tool=${tool}
+# A separate NUL-delimited record per invocation preserves every argument
+# without concurrent append races or booting another Node interpreter.
+printf '%s\\0' "$tool" "$@" > "$LINT_CALLS/$tool-$$"
+if [ "$LINT_FAIL_TOOL" = "$tool" ]; then
+  printf '%s\\n' "$tool: deliberate finding" >&2
+  exit 1
+fi
 `,
     );
     chmodSync(executable, 0o755);
@@ -92,7 +94,12 @@ if (process.env.LINT_FAIL_TOOL === tool) {
   return {
     status: result.status,
     output: result.stdout + result.stderr,
-    calls: readFileSync(calls, "utf8").trim().split("\n").map(JSON.parse),
+    calls: readdirSync(calls).map((file) => {
+      const [tool, ...args] = readFileSync(join(calls, file), "utf8")
+        .split("\0")
+        .slice(0, -1);
+      return { tool, args };
+    }),
   };
 }
 

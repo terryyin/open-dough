@@ -41,6 +41,9 @@ export const shellToolsMissing =
 
 const runnerFiles = [
   "scripts/lint.mjs",
+  "scripts/lint-file-selection.mjs",
+  "scripts/lint-eslint.mjs",
+  "scripts/lint-tool-process.mjs",
   "eslint.config.mjs",
   "eslint.ignores.mjs",
   ".gitignore",
