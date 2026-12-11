@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sessionId": "7e695f6f-2d73-4569-b8ea-b0ae8015f224",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T00:58:38.905Z",
+  "story": "SEED-478#remove-redundant-session-launch-journeys",
+  "ranges": [
+    {
+      "base": "7dc1b5911a3abbcab1a80d0597dc3009c3a9f9b5",
+      "candidate": "7142a78ed022b7895609b1c83ac30b13c833b0fe"
+    },
+    {
+      "base": "7142a78ed022b7895609b1c83ac30b13c833b0fe",
+      "candidate": "fa82003f37bdcddffb5ab9a8bcb6871bb79b78df"
+    },
+    {
+      "base": "fa82003f37bdcddffb5ab9a8bcb6871bb79b78df",
+      "candidate": "ce95f062614dd32a3aee10b6c48b4a2be8424e7a"
+    },
+    {
+      "base": "ce95f062614dd32a3aee10b6c48b4a2be8424e7a",
+      "candidate": "878a2518cdc0cb78caa595bd996e717d9cbe3304"
+    },
+    {
+      "base": "878a2518cdc0cb78caa595bd996e717d9cbe3304",
+      "candidate": "c66761084ad875c1031f254f53ef619cfa427a22"
+    },
+    {
+      "base": "c66761084ad875c1031f254f53ef619cfa427a22",
+      "candidate": "bcd0e8f5df7a010500ade1239430cd291eb9cd29"
+    },
+    {
+      "base": "bcd0e8f5df7a010500ade1239430cd291eb9cd29",
+      "candidate": "1b409d36668eedb9667150529e6597dfc4d67a33"
+    },
+    {
+      "base": "1b409d36668eedb9667150529e6597dfc4d67a33",
+      "candidate": "329b1ac5cd2f2003c2c91eb38c6ffdc5c28d2058"
+    },
+    {
+      "base": "329b1ac5cd2f2003c2c91eb38c6ffdc5c28d2058",
+      "candidate": "c777bce7127e2729a66a0a19fea069b657c6be9d"
+    },
+    {
+      "base": "c777bce7127e2729a66a0a19fea069b657c6be9d",
+      "candidate": "6023d331a1a03c9d3f91415f2e9a6587cdf43e53"
+    },
+    {
+      "base": "6023d331a1a03c9d3f91415f2e9a6587cdf43e53",
+      "candidate": "e01267e7ce04291069a5b52a7347acc1a9564613"
+    },
+    {
+      "base": "e01267e7ce04291069a5b52a7347acc1a9564613",
+      "candidate": "6bab8b24d1e504db847d7920b9331d9922ccebc6"
+    },
+    {
+      "base": "6bab8b24d1e504db847d7920b9331d9922ccebc6",
+      "candidate": "bead2f581a622b4145fa68b0b77e3febf9f5cd1f"
+    },
+    {
+      "base": "bead2f581a622b4145fa68b0b77e3febf9f5cd1f",
+      "candidate": "e1e45c1a09b67944322526d77c4bac366034c32f"
+    },
+    {
+      "base": "e1e45c1a09b67944322526d77c4bac366034c32f",
+      "candidate": "fd7d4b7a82bad002559856e4d282d2106611d370"
+    },
+    {
+      "base": "fd7d4b7a82bad002559856e4d282d2106611d370",
+      "candidate": "a4596b575c25c4618e259683128bdb3cb2a86959"
+    },
+    {
+      "base": "a4596b575c25c4618e259683128bdb3cb2a86959",
+      "candidate": "5c20698664181346c7d6e361106127838c354b2a"
+    }
+  ]
+}
