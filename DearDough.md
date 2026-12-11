@@ -988,13 +988,13 @@ Concrete defect — The plan's no-overlap gate was satisfied at launch but other
   - Observed effect: full 653 s run failed; a 1221 s single-worker full repeat passed 2352 cases with one existing opt-in skip. Required prelaunch checks did not prevent later contention.
   - Inference: a shared, sustained admission decision for expensive focused and full local work would address the observed gap; the precise workload threshold remains a maintainer decision.
 
-## DD-704 — CI workflow resolution disagrees with the authenticated CLI
-Concrete defect — Execute Plan runtime setup requires a verified workflow selector. The installed diagnostic through the request owner rejected the same repository/workflow that direct authenticated `gh api` read successfully.
+## DD-704 — CI setup used a repository spelling inconsistent with the authorized remote
+Concrete defect — Execute Plan runtime setup must derive the repository from the authorized push destination. The coordinator supplied `terryin/open-dough` rather than the verified `terryyin/open-dough` while direct CLI checks used the correct spelling.
 ### Occurrences
 - Execution: SEED-476#split-the-agent-profile-script-by-responsibility (plan 991, first implementation `e866cfdd4`)
   - Timestamp: unknown
   - Tool: Codex
   - Open Dough release: 0.3.122 (installed VERSION at Take `89bf27b5b`)
-  - Evidence: 2026-12-11 execution context in plan 991 at `322e4841`: `ci-github-diagnostic.mjs workflow terryin/open-dough` returned HTTP 404 while `gh api repos/terryyin/open-dough/actions/workflows/ci.yml` returned workflow CI, ID 351271804. Retry after a new request-owner generation returned the same failure.
-  - Observed effect: no checkout-bound observer established; ordinary publication accepted with explicit unobserved coverage; review/closure cannot claim CI success.
-  - Inference: the verifier/request-owner access path disagrees with the direct CLI; cause is not established. Do not treat direct visibility as a successful observer receipt.
+  - Evidence: 2026-12-11 plan 991 at `322e4841` recorded HTTP 404 for the mistyped selector. After integration `733a2a828`, deriving repo from `git remote get-url origin` produced `terryyin/open-dough`; the same installed diagnostic returned CI, ID 351271804, active.
+  - Observed effect: story-branch pushes initially unobserved; trunk observer armed after correcting the repository. Earlier claim that the provider and CLI disagreed for the same repo was incorrect.
+  - Inference: use the derived repository string in every diagnostic, observer and delivery command; the 404 was a coordinator input error, not evidence of a request-owner defect.
