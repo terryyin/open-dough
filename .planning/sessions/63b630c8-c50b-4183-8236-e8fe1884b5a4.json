@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "63b630c8-c50b-4183-8236-e8fe1884b5a4",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-11T09:46:34.159Z",
+  "story": "SEED-479#launch-grok-build-from-the-dashboard",
+  "ranges": [
+    {
+      "base": "d724ee7fbb880fc5a88566387d747c24cc556eac",
+      "candidate": "9ef25758fcc557eb5f6076dc4632d53d364cb6d5"
+    }
+  ]
+}
