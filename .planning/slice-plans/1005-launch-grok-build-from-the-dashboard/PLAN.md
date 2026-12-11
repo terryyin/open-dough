@@ -228,3 +228,11 @@ grammar, and the name change is a single later slice rather than a second
 outcome inside the launch work. No remaining slice-specific concern. Slices
 2–4 showing the name Cursor until slice 5 is the interim label that slice
 replaces.
+
+## Execution complete
+
+Product advice: no change. The dashboard names this host Grok Build in the
+launch dialog, model catalog, runner sentences, and running-sessions section.
+Host id `cursor` and `cursor-agent` stay. The load-chat screen contract and
+ADR 0008 stay with their existing owners. Hosted CI for the implementation
+revision was still pending at review.
