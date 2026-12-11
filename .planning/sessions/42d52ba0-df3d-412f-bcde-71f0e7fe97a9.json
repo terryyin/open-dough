@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "42d52ba0-df3d-412f-bcde-71f0e7fe97a9",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T09:52:24.008Z",
+  "story": "SEED-010#keep-successful-practices-out-of-process-findings",
+  "ranges": [
+    {
+      "base": "f855ddad2c0a2f3022a4e1645d7b95c04a976775",
+      "candidate": "5ac27f096a8c02ee810836eca3df04e75c2638f2"
+    },
+    {
+      "base": "5ac27f096a8c02ee810836eca3df04e75c2638f2",
+      "candidate": "5df1df2fd2277603eaae17a614bb8c3c8267f727"
+    },
+    {
+      "base": "5df1df2fd2277603eaae17a614bb8c3c8267f727",
+      "candidate": "2b10d09cd0c505dcf58e3e16d7781f0788f7f9e3"
+    }
+  ]
+}
