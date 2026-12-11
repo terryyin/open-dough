@@ -292,3 +292,35 @@ pending. The returned Intent Coverage finding is resolved by restoring
 the original proof and verifying the same fault, not by queueing a future
 repair. Deferred process review remains a wrap-up duty; no new independent
 coverage probe is needed.
+
+## Wrap-up disposition
+
+Restored implementation `a3a65b84cc2327b573df8b81ccc11a6f7f6b8ebe` passed
+[CI run 48734216822, attempt 1](https://github.com/terryyin/open-dough/actions/runs/48734216822).
+Records-only `7dc1324d98874c8f3ead5f4c14c053bde8eb5702` inherited that
+green run; execution observer shutdown confirmed, no unread failure.
+Restored runtime-shard case sums: 9 failure cases / 41.001 s, 7 update
+cases / 68.326 s (retained proof summary). Compared with the baseline
+39.088 s and 58.618 s, both unchanged chains vary substantially between
+runs. No measured saving or net code change.
+
+Intent Coverage checked `9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d`,
+verdict **Confirmed missing test path**; original maintained retry
+journey restored with the same independent fault caught on the restored
+candidate, current applicability established by the named failure and
+passing original controls. No outstanding proof gap or follow-up; no
+coverage loss accepted for trunk. The full report and this disposition
+will be retained in the Done record.
+
+Deferred process review completed using the coordinator history and
+worker reports. AC pause/resume was required by the plan and protected
+valid proof; stopping the slower overlap pair avoided repeating an
+already failed guard. The initial proof generalized a related baseline
+invariant to a distinct omitted retry transition; the wrap-up probe
+caught this before landing, costing a reopened increment and further
+verification. Recorded the ODF-074 planning-premise occurrence in
+DearDough.md (bounded 1000 physical lines, one already-accounted bare
+pointer pruned with recoverable prior revision). No new skill changes
+or product priorities recommended. No temporary global North Star topic
+has been realized by this no-change execution; no still-live optimization
+candidate or deferred story promise is identified.
