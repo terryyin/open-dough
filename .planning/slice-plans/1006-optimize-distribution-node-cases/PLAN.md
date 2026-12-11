@@ -283,7 +283,20 @@ Implementation review: six optimization increments d6ebc72e7, 8268aeb62,
 and owned CI synchronization repair 15d73d9e5 are accepted on main. Independent
 review, matching fault evidence, all ordinary local Node cases, representative
 backend and three consecutive repaired browser runs support preservation.
-CI at the final code revision remains pending.
+Final CI run 48816869447 attempt 1, code 15d73d9e5bc5bbdaf2b85b7f25201c619706430c,
+passed. Execution-complete 1b9dd0ba was path-excluded; inherited success with
+confirmed observer shutdown, no unread actionable failures. Final source lead
+reader confirms run identity and the same case-timing gap (2,662 untimed).
+Node group: 595 files, 2,659 passed cases and 3 other, 748.0 summed CI file
+seconds vs baseline 777.8; test step wall 190 vs 197 s (job wall 215 vs
+233). Intermediate successful Node job was 806.9 summed seconds / 207 s step,
+so the final observed -29.8 file-seconds and -7 s step are not a controlled
+whole-suite elapsed claim. Baseline→final CI sums: ledger 13.7→3.0, lint
+52.8→43.6, admission 14.3→10.6, closure 63.3→56.5, mailbox 22.1→21.0
+seconds; selection adds three parity cases. Remaining leading files include
+real formatter, lint, native comparison and closure gates; live candidates
+record remaining shared setup/CLI costs. Stop this pass at measured focused
+gains, not at a guessed percentile ranking.
 
 Process review: DD-701 recurred on 48757089767 using the installed reader;
 the verified source reader recovered the actual proof. DearDough.md is at
