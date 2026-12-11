@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Keep successful practices out of process findings](seeds/SEED-010-learn-from-execution-retrospectives.md#keep-successful-practices-out-of-process-findings) — SEED-010#keep-successful-practices-out-of-process-findings ([plan](slice-plans/1004-keep-successful-practices-out-of-process-findings/PLAN.md))
-
 ## Backlog list
 
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me

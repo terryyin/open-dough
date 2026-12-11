@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_keep-successful-practices-out-of-process-findings.json",
+      "identity": "SEED-010#keep-successful-practices-out-of-process-findings",
+      "completedAt": "2026-12-11T09:44:07.594Z",
+      "blob": "7865f6b8fa51b8170b50c1eb39d84a4de767be7d"
+    },
+    {
       "fileName": "SEED-474_keep-registered-inherited-failures-unread.json",
       "identity": "SEED-474#keep-registered-inherited-failures-unread",
       "completedAt": "2026-12-11T09:41:20.045Z",
