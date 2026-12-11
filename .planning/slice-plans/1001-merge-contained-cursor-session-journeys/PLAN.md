@@ -192,7 +192,9 @@ block the other slices.
 Product advice: no change. The seven specs list 22 cases (27 before), each
 merge was caught by its discriminating fault in the receiving case, and
 slice 5's two further faults were each caught by the trimmed case and its
-neighboring spec. The only unobserved remainder is the top/bottom-bound
-320×256 combination, left to the layout spec's zoomed window and the in-case
-too-short step. Process review is deferred into wrap-up with the intent
-coverage check this test consolidation triggers.
+neighboring spec. Its Intent Coverage check then found a fault that all three
+specs missed (a narrow, zoomed, too-short window losing the chosen split), so
+the lasting-resize case gained one 320×256 step before its recovery step; the
+same fault now fails that case at the recovery observation. The loop's
+top/bottom bound values are still left to the resize spec's clamp and the
+in-case too-short step. Process review is deferred into wrap-up.

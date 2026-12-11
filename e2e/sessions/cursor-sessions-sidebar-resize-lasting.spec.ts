@@ -77,6 +77,12 @@ test("where the window is too short for both floors, the divider offers no range
     ]);
   });
 
+  await test.step("a narrow window too short for both floors offers no range either", async () => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await expect(divider).toBeDisabled();
+    await expectEveryControlReachable(sidebar);
+  });
+
   await test.step("more room offers the range again and recovers the chosen split", async () => {
     await page.setViewportSize(wide);
     await expect(divider).toBeEnabled();
