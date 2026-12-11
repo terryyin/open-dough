@@ -41,7 +41,7 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(launch.model.locator("option")).toHaveText([
     "Default (your Cursor setting)",
-    "Auto (default)",
+    "Auto",
     "GPT-5.2",
     "Fixture Orb Low",
     "Fixture Luna Medium",

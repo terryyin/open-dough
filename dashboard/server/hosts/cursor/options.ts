@@ -1,13 +1,34 @@
-// `cursor-agent models` prints a header, one `<id> - <name>` line per model,
-// and a `Tip:` line. It needs no workspace. Effort variants are projected from
-// listed ids into base models with per-model efforts. Some names end with
-// U+200B, which `String.prototype.trim` keeps.
+// `cursor-agent models` prints a preamble, then one bullet per model:
+// `* <id>`, `- <id>`, or `<id> (<note>)`. `(default)` marks the current
+// default and is not a display name. A different parenthetical is the name.
+// It needs no workspace. Effort variants are projected from listed ids into
+// base models with per-model efforts. Some names end with U+200B, which
+// `String.prototype.trim` keeps.
 import type { ExecException } from "node:child_process";
 import type { LaunchHostOptions } from "../../../src/launchHostOptions.ts";
 import { execCursor } from "./exec.ts";
 import { projectCursorModels } from "./modelIds.ts";
 
-const modelLine = /^([A-Za-z0-9][\w.-]*) - (.+)$/u;
+const modelLine = /^[*+-]\s+(\S+)(?:\s+\(([^)]*)\))?\s*$/u;
+
+export function listedCursorModels(
+  stdout: string,
+): { model: string; name: string }[] {
+  const listed: { model: string; name: string }[] = [];
+  for (const line of stdout.split(/\r?\n/u)) {
+    const match = modelLine.exec(line.trim());
+    if (match?.[1] === undefined) continue;
+    const model = match[1].replace(/[\s\u200B]+$/u, "");
+    if (model === "") continue;
+    const note = match[2]?.replace(/[\s\u200B]+$/u, "");
+    const name =
+      note !== undefined && note !== "" && note.toLowerCase() !== "default"
+        ? note
+        : model;
+    listed.push({ model, name });
+  }
+  return listed;
+}
 
 // Only these messages are safe to send to the browser. Native output can
 // contain credentials or machine details.
@@ -62,16 +83,7 @@ export async function cursorOptions(
 ): Promise<LaunchHostOptions> {
   const run = await execCursor(["models"], undefined, signal);
   if (run.error !== null) throw commandFailure(run.error, run.stderr, signal);
-  const listed: { model: string; name: string }[] = [];
-  for (const line of run.stdout.split(/\r?\n/u)) {
-    const match = modelLine.exec(line.trim());
-    if (match?.[1] === undefined || match[2] === undefined) continue;
-    const name = match[2].replace(/[\s\u200B]+$/u, "");
-    listed.push({
-      model: match[1],
-      name: name === "" ? match[1] : name,
-    });
-  }
+  const listed = listedCursorModels(run.stdout);
   if (listed.length === 0)
     throw new CursorModelLookupError(
       "Cursor CLI returned no recognizable models.",

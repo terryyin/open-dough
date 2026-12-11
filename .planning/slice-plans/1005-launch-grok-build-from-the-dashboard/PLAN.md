@@ -62,7 +62,8 @@ in (`grok about` reported User Email "Not logged in").
 | --- | --- |
 | Signed-out `cursor-agent models` exits 0 and prints a preamble plus `* default (default)`, and the dashboard treats that as no models. | `cursorOptions(AbortSignal.timeout(10000))` from `dashboard/server/hosts/cursor/options.ts` via `node --experimental-strip-types`. Threw `CursorModelLookupError`: "Cursor CLI returned no recognizable models." Stdout was the signed-out listing; stderr was empty. |
 | `create-chat` is not a subcommand, and `--workspace` is not a flag. `--session-id`, `--resume`, and `--cwd` are documented. | `grok help create-chat` printed `unrecognized subcommand 'create-chat'`. `grok --help` has no `--workspace`. The same help documents `--session-id` for a new UUID, `--resume`, and `--cwd`. |
-| A signed-in `models` listing uses the same `* <id> (<name>)` lines, and a new session can be created and resumed without `create-chat` or `--workspace`. | Not observed. Bounded by slice 1. Slice 1's recorded transcript and argv are what slices 2–4 consume. |
+| Signed in as terry@odd-e.com on 2026-12-11, `cursor-agent models` exits 0. After the preamble (`You are logged in with cursor.com.`, `Default model: grok-4.7`, `Available models:`), models are bullets: `  - <id>`, and the current default is `  * grok-4.7 (default)`. `(default)` marks the current default. The offered name is the id unless another parenthetical is present. | Same CLI as the rows above, after `cursor-agent login`. Stderr was empty. Slices 2–4 consume this grammar. A parenthetical other than `default` remains a display name so the existing fixture names still parse. |
+| A new session is `cursor-agent --session-id <uuid> --cwd <dir>`. Resume is `cursor-agent --resume <uuid> --cwd <dir>`. Neither uses `create-chat` or `--workspace`. | Scratch `/tmp/grok-session-probe-Vl8Q`, id `f563a162-37c8-40e2-8ec3-78f8210ed225`. Create printed `pong` and resume printed `ack`, both exit 0. The probe also passed `--max-turns 1 --output-format plain -p` so the process exited. The dashboard types the prompt into the pty and does not pass `-p`. `--model` stays on the first client when a model is chosen. |
 
 ## Outside-in proof
 
@@ -89,6 +90,9 @@ developer runs the steps below → the plan's premise row records the signed-in
 different listing grammar, or a create/resume that still needs `create-chat`
 or `--workspace`, stops slices 2–4 until this plan is revised to that result.
 
+Recorded 2026-12-11. The signed-in listing is the bullet grammar in the
+premises, and create/resume use `--session-id`/`--resume` with `--cwd`.
+
 The developer does these steps. The agent cannot sign in or start a billed
 session for them.
 
@@ -106,13 +110,14 @@ the time. No product edit in this slice.
 ### 2. The dialog lists the models the CLI prints
 
 Type: Behavior
-Status: planned
+Status: done
 
-Behavior: `cursor-agent models` prints the grammar slice 1 recorded, including
-the signed-out `* default (default)` listing → the developer opens this host's
-launch dialog → each printed model is offered by its printed name, and the
-dialog does not say the model list could not be read. The dialog may still
-say Cursor until slice 5.
+Behavior: `cursor-agent models` prints the bullet grammar slice 1 recorded,
+including the signed-out `* default (default)` listing and signed-in
+`  - <id>` / `  * <id> (default)` lines → the developer opens this host's
+launch dialog → each printed model is offered by its id, or by a
+parenthetical that is not `default`, and the dialog does not say the model
+list could not be read. The dialog may still say Cursor until slice 5.
 
 Change `cursorOptions` in place so it reads that grammar and ignores the
 preamble. Keep one grammar, the one slice 1 records. Update the lines
@@ -130,6 +135,11 @@ the dialog.
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/agent-launch-cursor-model-verification.spec.ts dashboard/backend-tests/launches/agent-launch-cursor-model-admission.spec.ts
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/launches/agent-launch-cursor-model.spec.ts e2e/launches/agent-launch-cursor-model-verification.spec.ts
 ```
+
+Accepted 2026-12-11 from this checkout. The backend command passed 8 tests.
+The e2e command exited 0; a passing run stays silent. Refactor skipped: the
+parser stays in `options.ts`, the existing listing writer emits these bullets,
+and the old `<id> - <name>` grammar is gone.
 
 ### 3. A start keeps a new Grok Build session
 

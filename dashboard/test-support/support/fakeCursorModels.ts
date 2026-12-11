@@ -7,7 +7,7 @@ export type CursorModelListing =
 
 // The second name ends with U+200B, as some observed names do.
 export const cursorModels = [
-  { model: "auto", name: "Auto (default)" },
+  { model: "auto", name: "Auto" },
   { model: "gpt-5.2", name: "GPT-5.2​" },
 ] as const;
 
@@ -38,7 +38,9 @@ export function writeCursorModelListing(
     [
       "Available models",
       "",
-      ...models.map(({ model, name }) => `${model} - ${name}`),
+      ...models.map(({ model, name }) =>
+        name === model ? `  - ${model}` : `  - ${model} (${name})`,
+      ),
       "",
       "Tip: a fixture line - not a model",
       "",

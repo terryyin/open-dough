@@ -52,14 +52,14 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   const { dialog, model: models } = launch;
   await expect(models.locator("option")).toHaveText([
     "Default (your Cursor setting)",
-    "Auto (default)",
+    "Auto",
     "GPT-5.2",
   ]);
   expect(
     await models
       .locator("option")
       .evaluateAll((options) => options.map((option) => option.textContent)),
-  ).toEqual(["Default (your Cursor setting)", "Auto (default)", "GPT-5.2"]);
+  ).toEqual(["Default (your Cursor setting)", "Auto", "GPT-5.2"]);
   await expect(dialog).toContainText(
     "Cursor starts with your current Cursor model setting.",
   );
@@ -161,7 +161,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   await retry.click();
   await expect(models.locator("option")).toHaveText([
     "Default (your Cursor setting)",
-    "Auto (default)",
+    "Auto",
     "GPT-5.2",
   ]);
   expect(cursor.modelReads().length).toBe(failedReads + 1);
