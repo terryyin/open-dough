@@ -1,12 +1,10 @@
-// An execution start whose installed start published its Take and established
-// a workspace, and whose Claude Code launch then did not answer within the
-// launch wait, settled by Recheck under Startup recovery
-// (../../dashboard/server/launchVerification.ts): the session counted as the launch's is
-// the one Claude Code lists in that workspace, never one of the same name in
-// the execution checkout. Against the same real bare origin and installed starts
-// as ./responsive-session-recovery.spec.ts.
+// An execution start that publishes no Take and whose Claude Code launch
+// does not answer within the launch wait, settled by Recheck under Startup
+// recovery (../../dashboard/server/launchVerification.ts): the launch keeps
+// its one-shot policy. Tracked starts' workspace verification is exercised
+// in ./agent-launch-claude-verification.spec.ts.
 
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
@@ -18,9 +16,7 @@ import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectRecoveryOffered,
   recheckStartup,
-  startExecution,
   subject,
-  worktrees,
 } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   openStories,
@@ -60,54 +56,6 @@ function onlyKeptLaunch(dashboard: { home: string }) {
     throw new Error("Expected a kept launch");
   return record;
 }
-
-test("Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  dashboard.claudeScenario("launched-hang");
-  const { story, takenStory } = await openStories(page, origin);
-  const acceptance = nextAcceptedAttemptId(page);
-  await startExecution(story);
-  const attemptId = await acceptance;
-  await expect
-    .poll(() => dashboard.heldClaudePid(), {
-      timeout: 30_000,
-      intervals: [100],
-    })
-    .toBeDefined();
-  await dashboard.endLaunchWait();
-  expect((await settledOutcome(dashboard, attemptId)).kind).toBe("uncertain");
-  const [call] = dashboard.claudeLaunchCalls();
-  const [workspace] = worktrees(origin);
-  expect(call?.cwd).toBe(
-    realpathSync(path.join(origin.project, ".worktrees", workspace ?? "")),
-  );
-  const kept = keptStart(dashboard);
-  expect(kept?.start).toBeDefined();
-  const [listed] = dashboard.claudeListing();
-  const argv = call?.argv ?? [];
-  // The same name, since the launch was accepted, in the execution checkout.
-  dashboard.claudeListsSession({
-    name: argv[argv.indexOf("--name") + 1] ?? "",
-    cwd: realpathSync(origin.project),
-    startedAt: Date.now(),
-  });
-  await expectRecoveryOffered(page);
-
-  await recheckStartup(page, subject);
-  await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  expect((await attempts(dashboard))[0]?.outcome).toEqual({
-    kind: "launched",
-    session: { host: "claude", sessionId: listed?.sessionId },
-  });
-  const record = onlyKeptLaunch(dashboard);
-  expect(record.start).toEqual(kept?.start);
-  expect(record.preparation).toBeUndefined();
-  expect(keptStart(dashboard)).toBeUndefined();
-  expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
-});
 
 test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot policy on the launch it records", async ({
   page,

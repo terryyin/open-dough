@@ -140,12 +140,30 @@ No new test boundary is needed.
   landed CI case sums with the seed's run 48241987106; distinguish
   estimates, counts, measured case time and wall time.
 
+## Execution context
+
+Established Dashboard Take: story-branch mode, publisher
+`dashboard-territory.local-open-dough`, agent Eimi-chan, checkout
+`/Users/terryyin/git/open-dough/.worktrees/remove-redundant-start-recovery-journeys`,
+branch `codex/remove-redundant-start-recovery-journeys`, remote `origin`,
+trunk `main`, starting revision `7acb3a807657fa3a60804ff008a8253be24e4a1f`.
+Accepted Take and branch base `f2cd20674ac5b2a7ee9faa05b0a1defd893bb022`.
+Checkout-local `npm ci --offline --silent` and authored lint passed.
+No change to the relevant preparation routes between the preparation
+revision and Take. Existing replanning authority retained.
+
+CI: GitHub Actions `ci.yml` (CI, ID 351271804), branch
+`codex/remove-redundant-start-recovery-journeys`, coordinator
+`start-recovery-journeys-24e8e823`, yielded cell `g11:6`, session
+`81316`, directory `/tmp/dough-ci-501/watch-BZfZMp`, PID 8334.
+The initial trunk Take is unobserved by this branch observer.
+
 ## Ordered slices
 
 ### 1. One tracked Recheck preserves workspace identity and consumes its start
 
 Type: Structure
-Status: planned
+Status: done
 
 Consolidate the first case of `responsive-session-recovery-verification.spec.ts`
 into `agent-launch-claude-verification.spec.ts` case 1. Take the already
@@ -172,6 +190,30 @@ SHA. Drop just the first source case and now-unused imports/helper
 One E2E case removed (~12.3 estimated CI case seconds).
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- --workers=2 --reporter=line launches/agent-launch-claude-verification.spec.ts launches/responsive-session-recovery-verification.spec.ts`
+
+Accepted slice 1: both subject specs only. Actual Story B cwd, one
+native call, held read, refused accept, recovery disappearance, one card
+session before and after published reconciliation, Inspect, settled attempt,
+one launch with actual published revision, full kept start equality, no
+preparation and no remaining start are explicit receiving observations.
+Preparation fault observations match the same receiver/route and assertions;
+no relevant product/fixture change since preparation, so reused. The
+source's one-shot and the other receiving cases remain. Same four-spec
+list selection 10 → 9 (two-spec Recheck family 5 → 4); one entire native
+launch and fixture arrangement removed. Searched titles/stems: no external
+executable selector changes, updated source comment. Same literal focused
+command above under the wrapper: baseline 5 passed (38.6s), candidates
+4 passed (18.1s, 11.0s, 11.3s), all exit 0 with authored lint/typechecks.
+Host AC/awake, same lock, filters and workers; competing worktrees, load
+16.6/13.0/10.2 baseline and 17.2/14.7/11.4, 19.3/16.3/12.3,
+16.1/16.4/12.7 candidate starts, changing cache/load prevent causal
+wall-time attribution. Savings supported by one full launch removed;
+12.3 CI case-seconds remains an estimate. Proof records
+`slice1-{baseline,baseline-list,candidate-list,candidate-1,candidate-2,candidate-3}.log.run.json`
+and `slice1-report.md` in checkout Git evidence. Refactor disposition:
+subject specs only, no new duplication, responsibilities, support seams,
+unused imports or size candidate (223/94 lines); no independent pass.
+No named supplier/sibling dependency affects this proof.
 
 ### 2. The real manual maintenance launch shares the existing ad hoc journey
 
