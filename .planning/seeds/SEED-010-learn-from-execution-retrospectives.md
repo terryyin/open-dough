@@ -67,14 +67,14 @@ obligations passed.
 
 **Identity:** SEED-010#keep-successful-practices-out-of-process-findings
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1004-keep-successful-practices-out-of-process-findings/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"8039d76758383a48fbb38e7960e2a6010315c2b781702aecc3bf406285f49c12","plan":"2dc01f8e60eee198f8d7b19d45b83498edbe2c1c53e2920e20bd6940ecb72ac2"}}
 ```
 
-- **Beneficiary and outcome.** A maintainer running the feedback cycle sees
-  only findings that may need a response. An execution retrospective mentions
-  a useful practice in its report without recording a process finding, and
-  records one only as a proposed guidance change when the practice should
-  become a rule.
+- **Goal.** A maintainer running the feedback cycle spends review effort on
+  supported process problems and uncertainties that may merit a response,
+  rather than deciding what to do with successful practices. Preserve useful
+  positive learning in the execution retrospective's report/handoff, without
+  creating a process finding solely to retain it.
 - **Evidence.** The 2026-12-07 cycle reconciled and cataloged ODF-606 and
   ODF-607, successful practices with no response needed, and asked for a
   decision on each; they were pruned on 2026-12-09 (recovery
@@ -84,14 +84,41 @@ obligations passed.
   what a process review identifies, and
   `references/process-finding-recording.md` files them under **Other** and
   says "Record supported one-offs, practices, …".
-- **Scope.** The shipped retrospective guidance and its recording reference in
-  `Distribution/src`, following author-open-dough-skills. **Other** keeps
-  friction without an established expectation and unclear causes. Existing
-  practice entries in client logs are left to the feedback cycle's pruning.
-- **Key examples.** A slice where read-only CI diagnosis ran alongside work
-  yields a report sentence and no DearDough entry. A practice the reviewer
-  thinks every project should follow yields a proposed guidance change with
-  its evidence, not a finding. A friction observation with an unclear cause is
-  still recorded under **Other**.
-- **Evaluation.** Record the containing release; in the next feedback cycles
-  after adoption, no new finding records only a successful practice.
+- **Scope.** When process review is enabled, distinguish report-only
+  learning from recordable findings before log access or classification.
+  Mention evidenced useful practices and their limits in the existing
+  review report/context; when the reviewer recommends making a practice
+  prescribed guidance, report the concrete proposed change and supporting
+  evidence for decision, not a DearDough entry just for the practice.
+  **Other** still records evidenced friction without an established
+  expectation and observations with unclear causes. Preserve distinct
+  supported problems even when they were encountered during a successful
+  practice; no known remedy or established expectation is required for
+  recording friction. Existing review selection, exemptions, evidence and
+  recording/retention rules for eligible findings, and completion attention
+  remain intact. Change the shipped retrospective guidance and its recording
+  reference in `Distribution/src`, following author-open-dough-skills.
+  Exclude migration or pruning of existing logs, changes to feedback
+  maintenance, new storage or categories, release/client update, and
+  changes to the reviewed practice itself.
+- **Key examples.**
+  - A process review of read-only CI diagnosis alongside slice work, with
+    evidence of benefit and no distinct process problem or recommendation,
+    retains a report sentence with its limits. It does not open, create or
+    change DearDough or add an occurrence to an earlier practice finding.
+  - A reviewer recommends prescribing a useful practice (for example,
+    budgeted trials for high-impact guidance changes); the report proposes
+    the specific rule, evidence and conditions for adoption, but no finding
+    is recorded solely for the successful practice and no rule is adopted
+    automatically.
+  - When process history shows friction with an unclear cause, the review
+    still records the qualified observation as **Other**, even if the same
+    execution also demonstrates a successful practice. Distinct supported
+    conflicts and defects retain their existing categories.
+- **Evaluation.** Record the containing release and verified adoption when
+  available. In subsequent feedback cycles, check for new finding records
+  solely about a successful practice. Sample eligible process reviews
+  independently of DearDough entries, including reviews without entries, to
+  check that supported problems are still recorded and evidence of useful
+  practices is retained in review context. Report coverage and limits; absence
+  of new entries alone does not establish the improvement.
