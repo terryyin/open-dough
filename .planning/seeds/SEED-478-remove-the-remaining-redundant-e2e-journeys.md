@@ -34,139 +34,61 @@ Shared across the stories:
   any E2E case can go (about 55 s).
 - `BT` is `dashboard/backend-tests`, `FT` is `dashboard/frontend-tests`.
 
-<a id="remove-redundant-start-recovery-journeys"></a>
-
-### Remove redundant start recovery journeys
-
-**Identity:** SEED-478#remove-redundant-start-recovery-journeys
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-#### Goal
-
-Developers waiting on the E2E Test group's launches shards stop paying
-about 30 s of CI case time for start-recovery steps a sibling or a
-Dashboard Backend case already proves.
-
-#### Candidates
-
-Paths under `e2e/launches/`.
-
-- responsive-session-recovery-verification.spec.ts "Recheck records the session listed in the start's workspace, not one of the same name in the execution checkout" (12.3): merge into agent-launch-claude-verification.spec.ts case 1 (l.105-123): add decoy dashboard.claudeListsSession({ name, cwd: <execution checkout>, startedAt: Date.now() }) before Recheck (as its case 2 l.137-146) + assert kept start gone. Fault: claudeLaunchedSessions (dashboard/server/claudeHost.ts:35) match `project` too.
-- feedback-maintenance-due-row.spec.ts case 1 (25.4): trim l.90-122 manual Start session segment and l.81-88 repeated page read (~7s, medium-low). Survivors BT due-admission l.194-201, 217-243.
-- low: feedback-maintenance-launch restart segment l.89-101; reconciliation case 1 closing reload l.166-178.
-
-<a id="remove-redundant-session-launch-journeys"></a>
-
-### Remove redundant agent launch journeys in Sessions
-
-**Identity:** SEED-478#remove-redundant-session-launch-journeys
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1000-remove-redundant-session-launch-journeys/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"74148e383ca5c0955846002c37a83499b19202985b2183db6215abfb477d06ff","plan":"4c2d377c3f0bbbc0dbca43ed52e14f1db51f3c6c8a5177a8bbf85890bc2dafdf"}}
-```
-
-#### Goal
-
-Developers waiting on the E2E Test group's sessions shards stop paying
-about 26–42 s of CI case time for agent-launch journeys in `e2e/sessions/`
-that a sibling or a lower layer already proves.
-
-#### Scope
-
-- Remove or consolidate the named Done-question, Delete record, card
-  membership and unavailable-Done journeys in Sessions. Trim repeated
-  project/read, Codex-state and execution-completion assertions only where
-  their surviving proof covers the same promise. The estimates are
-  hypotheses, not a guarantee of wall-time savings.
-- Keep each behavior's discriminating proof: a conditional removal needs
-  a failing survivor under its scratch fault, then a green control; a merge
-  keeps every otherwise unique observation. Keep a representative real
-  page-to-server journey for each behavior. When a proposed survivor does
-  not discriminate, find an equivalent proof within the slice or keep the
-  candidate. Do not lose coverage to hit a time or case-count target.
-- Preserve product behavior, real native-host substitutes, default timeouts
-  (the existing individual 60 s override stays where needed), and shard
-  layout. Test-only changes, including necessary lower-layer cases and
-  obsolete support cleanup. Long local checks run with the machine awake on
-  AC power under `caffeinate -s -i`.
-- Scope limits: the other SEED-478 families and shared waits; leave the
-  lower-confidence attention+attention-taken merger and the two-of-four
-  recent-delete trim alone. The former combines independent attention
-  transitions and the latter has distinct focus/column destinations.
-
-#### Key examples
-
-- A read unfinished report on an idle card asks about unfinished work;
-  Keep open leaves the same report read. Transfer that step to the
-  surviving question case instead of adding another launch; keep the
-  no-report unavailable wording in the pure rule case. Completed-report
-  Working/Needs input/Ready transitions and one-click Done still run on
-  card and terminal.
-- An unavailable entry offers Delete record and disappears from its card
-  and sidebar after confirmation, without stopping the host. If the
-  session became marked Done since the read of a completed story's card,
-  it keeps its record there and leaves the sidebar; prove that specific
-  state-known response on the mounted page before dropping the E2E
-  variant. The real unknown-state deletion journey keeps its focus and
-  store checks.
-- When origin advances Queued → Preparing → Taken, the same sessions
-  remain on their cards with the right Start actions, through reload at
-  each transition. One arrangement replaces two. Published completion
-  remains a separate journey. Its Done-history phase also keeps the
-  unavailable session's rename explanation, retry and absent terminal;
-  another real journey already proves the ordinary available Done action.
-- Switching projects and reading an unanswered first session listing
-  remain proved in the surviving project-switch and sidebar journeys,
-  plus an identical-identity cross-project rule check. Trim only repeated
-  observations; keep the independent retained-session layout checks.
-- For the wide Codex state matrix, retain one full check plus a
-  representative post-reload check, counts and later live transitions.
-  A quiet Cursor execution completion keeps its terminal through a reload
-  before explicit Done; a second identical reload need not repeat it.
-
-<a id="merge-contained-cursor-session-journeys"></a>
-
-### Merge contained Cursor session journeys
-
-**Identity:** SEED-478#merge-contained-cursor-session-journeys
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-#### Goal
-
-Developers waiting on the E2E Test group's sessions shards stop paying
-about 40 s of CI case time for Cursor session journeys contained in a
-sibling or proved by a Dashboard Backend case.
-
-#### Candidates
-
-- sessions/agent-session-cursor.spec.ts: merge "held waiting screen: reads Needs input" (5.4) into the settle case at l.218 (move waitingFor state check l.185-188; same reading asserted l.224-228); remove "held cancelled-follow-up screen: reads Ready for review" (5.0): survivors BT/sessions/cursor-session-classification.spec.ts:39, BT/sessions/cursor-session-alerts.spec.ts:169 (l.182), page wording agent-session-cursor.spec.ts:50 (l.64). Fault: dashboard/server/hosts/cursor/idleScreen.ts cursorSessionLabel treat Cancelled history as not at follow-up prompt -> BT alerts.
-- sessions/cursor-session-scope-continuation.spec.ts:218 "a Default session's recovery carries no scope" (9.2): merge into sessions/cursor-session-recovery.spec.ts:68 by adding expectContinuationWithoutScope(record, cursor, resumed) (resume args asserted l.98-103). Fault: dashboard/server/hosts/cursor/recoveryResume.ts cursorResumeKeepRequest pass scope env/--model without configScope.
-- sessions/cursor-sessions-sidebar-resize-lasting.spec.ts:43 (19.0): drop loop l.103-131 (2x3.6s); replace keyDivider("ArrowUp", 40) l.61 with dragDivider(-2000). ~8.5s medium.
-- sessions/cursor-sessions-sidebar-navigation.spec.ts "in a wide window…" (6.9): merge into cursor-runner-sessions.spec.ts:55 working case (add keyboardWithin(terminal), sidebar visible, header expanded, entries count 1).
-- sessions/agent-session-cursor-done.spec.ts:41 (6.4): merge into case at l.101 (move signal/call-count checks l.66-70 and doneProblem undefined as step before Stop).
-
 <a id="trim-the-production-watcher-chains"></a>
 
 ### Trim the production watcher chains
 
 **Identity:** SEED-478#trim-the-production-watcher-chains
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1003-trim-the-production-watcher-chains/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d104b1e190fc28f6f5818affc4ff71f4a29a277f3ef085b13cddef4b31966552","plan":"400d501a3267e0803105671addaf0ae8d8c54523063185df74dd18b897860de8"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group's runtime shard stop paying about
-12 s of CI case and hook time for production-watcher chain steps run in
-sequence where they could overlap, or a retried build another layer
-proves.
+Developers waiting on the E2E Test group's runtime shard get the same
+production-watcher protection with less CI case time: the update chain's
+native daemon and development start overlap the watcher's first
+activation, and the failures chain drops a retried-build journey its
+remaining steps and a Dashboard Backend case already prove. Together about
+9 s of the seed's 12 s hypothesis; unmeasured in CI.
 
-#### Candidates
+#### Scope
 
-- updates case 1 (22.8): e2e/runtime/productionUpdateJourney.ts:103-163; split startWatcherNativeCodex (dashboard/test-support/support/watcherNativeCodex.ts) so env (:41-56) returns before daemon("start") (:78); move "Start development" (:153-157) and daemon start after watcher start (:159-163). 3-5 s. Doubt: ensureCursorRunner start lock.
-- browser launch after watcher spawn in beforeAll (~3 s per chain hook time; cold workers only): production-watcher.spec.ts:57-60; productionWatcherMachine.ts:85-88,142-148,153-155; production-watcher-failures.spec.ts:55-72,79-83; production-watcher-setup-lifetime.spec.ts:15.
-- production-watcher-failures.spec.ts "after a failed build the same commit is retried until it builds" (5.7, medium): delete :103-112; remove fault-build before D published (before :192); :148 expects "WORKING A". Survivors: dashboard/backend-tests/runtime/production-watcher-policy.spec.ts :88-94; production-update-selection.spec.ts:54-61; e2e failures :152-160. Fault: dashboard/server/productionUpdates.mjs prepare() catch :60-62 add `if (selected) updates.activated(selected)` -> policy spec :90. Doubt: no case then shows a failed build later succeeding end to end.
-- failures "an unexpectedly ended preview…" :221-225 start development alongside activation (1-1.5 s).
+- In the production update journey, prepare the isolated native Codex
+  home and environment before the watcher starts, and start its daemon
+  and the development dashboard while the watcher's first activation
+  runs. Every step and observation stays; cleanup ownership holds when
+  setup fails part way.
+- Remove "after a failed build the same commit is retried until it
+  builds". The chain then serves WORKING A through C's failed preview
+  start, clears the build fault before D publishes, and scopes each
+  retry-report wait to output written after its own trigger, so an
+  earlier "Keeping A" line cannot satisfy a later wait.
+- Keep a change only when its chain replays green three consecutive
+  times and, for an overlap, interleaved timing shows the case faster.
+  Preserve product behavior, real npm/build/preview steps, the isolated
+  native daemon, default test deadlines (the existing individual
+  real-deployment overrides stay) and shard layout. Test-only changes; no
+  new support wrappers.
+- Scope limits: the other SEED-478 families and shared waits; the other
+  failures-chain cases. Two discovery candidates stay as they are, each on
+  local evidence from 2026-12-11: opening the chains' browser pages after
+  the watcher spawns (a cold local launch costs 0.2–0.4 s, and overlapping
+  it would bypass the shared worker `browser` fixture with a second launch
+  path), and starting development during the ended-preview case's
+  activation (three interleaved pairs were all slower, because it
+  competes with the watcher's real build).
+
+#### Key examples
+
+- The update journey publishes A and installs development, then starts
+  the watcher. While A builds, the native daemon and development start;
+  the watcher serves A, the later held start drains through the daemon and
+  settles, and every replacement and shared-record check passes as before.
+- A failures chain with the build fault present keeps serving WORKING A
+  and reports B's transient build failure. C's failed preview start then
+  restores WORKING A, reported by a new "Keeping A" line after that
+  restoration, and C's retry serves WORKING C.
+- A failed build that wrongly moved the update baseline fails the
+  remaining chain at C's failed preview start; any failed preparation
+  counted as activated fails the Dashboard Backend watcher-policy case.

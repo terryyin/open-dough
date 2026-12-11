@@ -89,8 +89,6 @@ test("execution completion keeps its Taken terminal available until wrap-up, thr
   expect(reported?.doneAt).toBeUndefined();
   await expect(sessionUnreadReportOf(card)).toHaveCount(0);
   expect(cursor.calls()).toHaveLength(before);
-  await reloadUntilRead(page);
-  await expectCurrentTakenTerminalOffered(entries);
   // Explicit developer Done remains authoritative before wrap-up.
   await markDone(card);
   await expect(currentTakenTerminalControl(entries)).toHaveCount(0);

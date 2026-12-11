@@ -15,39 +15,43 @@ scope: one story
 
 **Identity:** SEED-474#keep-registered-inherited-failures-unread
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1004-keep-registered-inherited-failures-unread/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"fcd1f8cc5b7b62ab7873894dab0441b9b6618f130079960467fe0eae40bbff74","plan":"ceacc22c66ebc7b2110b18cf9b40c4f649d87534ca09698cf9073426b8590510"}}
 ```
 
 #### Goal
 
-A coordinator completing a revision that CI skipped still receives its own
-source's failure as an actionable notification. When an excluded revision's
-inherited source failed and this execution registered it,
-`complete-revision` must leave that source's `CI_FAILURE` unread, not only
-return a failure verdict and retain the observer.
+A coordinator completing an excluded revision whose inherited CI source
+failed still receives its own source's failure as an actionable notification.
+Protect that guarantee against regressions: completion must leave the source's
+`CI_FAILURE` unread, not merely return a failure verdict and retain observation.
 
 #### Scope
 
-- Proof only, unless the proof exposes a product defect. No maintained check
-  pairs a real `CI_FAILURE` on a registered inherited source with a
-  delivery-progress assertion: the Intent Coverage check at `bff77b058`
-  marked that event read in `completeRevision`
-  (`Distribution/src/skills/dough-execute-plan/scripts/ci-mailbox-complete.mjs`)
-  and all 15 cases of `ci-excluded-revision-poll-cases.mjs`,
-  `ci-excluded-revision-completion-cases.mjs` and
-  `ci-mailbox-complete-retain-cases.mjs` stayed green.
-  `ci-mailbox-complete-retain-cases.mjs` proves the unread rule only for exact
-  failures. The gap predates SEED-472.
+- Strengthen proof of the existing completion contract for a failed inherited
+  source registered by this execution. Exercise the actual mailbox delivery
+  state, not just a receipt field or the presence of a recorded event.
+- Preserve inherited-source identity, failure verdict and observer retention.
+  The intent-coverage finding in
+  [SEED-472's done record](../done/SEED-472_ad-hoc-work.json) at `bff77b058`
+  shows that acknowledging the event on this path escaped all 15 examined
+  cases; the gap predates SEED-472. No product defect was observed.
+- Proof only unless the new proof exposes a defect. Exact failures, failures
+  owned by another writer, success, and observer recovery keep their existing
+  protection; no new completion policies, lifecycle journeys or host-delivery
+  machinery are in scope.
 
 #### Key examples
 
-- A `CI_FAILURE` for the registered source is published before
-  `complete(tip)` over polled history: the receipt is a failure, delivery
-  progress is unchanged and the event is still unread.
-- The same case fails when `completeRevision` records delivery progress for
-  an inherited registered failure.
+- This execution registered source A; CI failed A and its actionable failure
+  event is unread. An excluded descendant D inherits A's result.
+  Completing D returns failure from registered A, retains the observer,
+  leaves delivery progress unchanged and leaves A's specific event unread.
+- The check distinguishes a regression that acknowledges the inherited
+  registered failure while returning the same failure receipt and retention:
+  the check fails with that fault and passes with the original behavior.
 
 #### Evaluation
 
-The new case fails under that fault and passes on trunk, at the cost of an
-in-process case (about 0.1 s).
+One inexpensive in-process case exercises completion over polled local Git
+history, real mailbox persistence and an explicitly published failure event.
+Only the external provider facts and worker liveness are substituted.

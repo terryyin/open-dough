@@ -1,8 +1,4 @@
-// A bare origin and execution checkout with source skills installed for real
-// execution-start journeys. The caller names the repository description the
-// origin starts with; with none, it holds an empty valid backlog. The fake
-// HOME under machine routes the catalog URL to this local origin
-// (./fixtureOriginRoute.ts). No fixture operation reaches a network.
+// Private origin and installed checkout for real starts; HOME routes its catalog locally.
 
 import { execFile } from "node:child_process";
 import {
@@ -25,6 +21,9 @@ import {
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
+import { readCursorRunnerAddress } from "../../server/hosts/cursor/runnerPaths.ts";
+import { runnerEnvironment } from "./cursorRunnerJourney.ts";
+import { signal } from "./processGroup.ts";
 import { initializeStartOrigin } from "./startOriginInitialization.ts";
 import type { ReleasedInstallation } from "./taggedInstallation.ts";
 import {
@@ -51,25 +50,18 @@ export type StartOrigin = {
   readonly machine: string;
   readonly origin: string;
   readonly project: string;
-  // The commit each revision the description names became on the origin.
   readonly revisions: StartRevisions;
-  // The commit the description's revision `name` became.
   revision(name: string): string;
   originGit(...args: string[]): Promise<string>;
   takenProfiles(): Promise<Record<string, unknown>[]>;
-  // Runs the real start for another publisher and returns the claimed agent.
   takenByAnotherAgent(identity?: string): Promise<string>;
-  // Publishes another agent's declared Take onto trunk from the project
-  // checkout, as that agent's start publishes it (`takeRevision`: authored
-  // by the agent, committed by the developer), then checks the claim out in
-  // the agent's linked worktree with its author config, where a start leaves
-  // it (./startOriginTakes.ts). Answers the claim commit it published.
+  // Publishes another agent's Take to trunk, with the agent's authorship
+  // and developer's committer, then leaves its authored linked worktree
+  // at the claim (./startOriginTakes.ts). Answers the published claim.
   publishTake(take: DeclaredTake): Promise<DeclaredTakenStart>;
-  // Holds every push to origin on its `pre-receive` hook until released;
-  // cleanup refuses a push still held.
+  // Holds every push on `pre-receive` until released or cleaned.
   holdPushes(): PushHold;
-  // Publishes a declared revision from the execution checkout onto trunk and
-  // returns the published revision.
+  // Publishes a declared checkout revision onto trunk and returns it.
   publishRevision(revision: RevisionFacts): Promise<string>;
   cleanup(): void;
 };
@@ -197,9 +189,8 @@ export async function startOrigin(
       const held = path.join(machine, "push-held");
       const released = path.join(machine, "push-released");
       const hook = path.join(origin, "hooks", "pre-receive");
-      // The hold also ends once cleanup removes the machine: a cleanup right
-      // after release can delete the marker before the hook polls it, and the
-      // push would otherwise outlive the run.
+      // Removal also releases the hold: cleanup may remove the marker before
+      // the hook polls, and the push must not outlive the run.
       writeFileSync(
         hook,
         `#!/bin/sh\ntouch '${held}'\nwhile [ ! -e '${released}' ] && [ -d '${machine}' ]; do sleep 0.2; done\n[ -e '${released}' ]\n`,
@@ -228,6 +219,20 @@ export async function startOrigin(
       publishRevision,
     }),
     cleanup() {
+      // Intermediate dashboard closes retain the runner; the origin owns
+      // its exit, not a poll that might miss removal of the directory.
+      const pid = readCursorRunnerAddress(home)?.pid;
+      try {
+        if (
+          pid !== undefined &&
+          pid !== process.pid &&
+          runnerEnvironment(home)["HOME"] === home &&
+          readCursorRunnerAddress(home)?.pid === pid
+        )
+          signal(pid, "SIGTERM");
+      } catch {
+        // An absent or stale runner is no process this origin may signal.
+      }
       rmSync(machine, { recursive: true, force: true });
     },
   };

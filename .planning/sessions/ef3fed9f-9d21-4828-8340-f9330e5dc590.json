@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "ef3fed9f-9d21-4828-8340-f9330e5dc590",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-11T00:45:55.465Z",
+  "story": "SEED-478#trim-the-production-watcher-chains",
+  "ranges": [
+    {
+      "base": "fc69fba8b67daf2ebd0fd6594f53855b11aa1f4f",
+      "candidate": "790c791b25424f556c63a12310793f015d643539"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e300048f-f484-4ad2-a64b-59538a70929f",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-10T23:55:12.717Z",
+  "story": "SEED-478#merge-contained-cursor-session-journeys",
+  "ranges": [
+    {
+      "base": "70454239a80dc497d9a413aaa2907ae13df9f91e",
+      "candidate": "c5135bbfe59cf3db7b00c501f90111f9fe7c87fa"
+    }
+  ]
+}

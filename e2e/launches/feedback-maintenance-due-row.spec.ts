@@ -3,14 +3,11 @@ import type { DashboardServer } from "../../dashboard/test-support/support/dashb
 import { feedbackWatchListPath } from "../../dashboard/src/feedbackReview.ts";
 import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
-import { markDone } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
-import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
   answeredRow,
-  invocation,
   launchedInput,
   maintenanceRecords,
   serveWatchListHistory,
@@ -19,7 +16,6 @@ import {
   watchListDue,
 } from "../../dashboard/test-support/support/feedbackMaintenanceServer.ts";
 import { reportingThrough } from "../../dashboard/test-support/support/reportedLaunch.ts";
-import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { startOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   row,
@@ -45,11 +41,10 @@ function expectNoWatchListRequests({
   ).toEqual([]);
 }
 
-test("the row says running while the automatic session is open and, once it ends without the date advancing, that it is still due; a developer's Start session with the invocation runs, and an advanced date clears both lines", async ({
+test("the automatic session's row says running, its quiet report leaves an unchanged date incomplete in the sessions answer, and the row clears when the date advances", async ({
   page,
   github,
 }) => {
-  test.setTimeout(2 * launchWaitMs);
   const origin = await startOrigin(queuedReadyRepository().please());
   const moving = await serveWatchListHistory(origin, github);
   const due = dayFromToday(-1);
@@ -80,49 +75,8 @@ test("the row says running while the automatic session is open and, once it ends
     await expect
       .poll(() => answeredRow(server))
       .toEqual({ kind: "incomplete", due });
-    await openDashboard(page, server, admitted);
-    await expect(row(page)).toHaveText(
-      `Feedback maintenance due since ${due}; its automatic session did not complete`,
-    );
-    await openSettings(page, server);
-    await expect(settingsLine(page)).toHaveText(
-      `Due since ${due}. Last automatic launch: did not complete (due ${due}).`,
-    );
 
-    // The developer starts the cycle by hand through the ordinary dialog.
-    await openDashboard(page, server, admitted);
-    const launch = await openProjectLaunch(page, "Open Dough");
-    await launch.fillDraft(invocation);
-    await launch.start();
-    await expect
-      .poll(() => server.claudeLaunchCalls().length, { timeout: launchWaitMs })
-      .toBe(2);
-    await expect
-      .poll(async () => (await maintenanceRecords(server)).length)
-      .toBe(2);
-    // The developer's own launch, which serves no due date.
-    const manual = (await maintenanceRecords(server)).find(
-      ({ request }) =>
-        request.workflow === "ad-hoc" && request.maintenance === undefined,
-    );
-    expect(manual?.request).toMatchObject({
-      workflow: "ad-hoc",
-      instruction: invocation,
-    });
-    const manuallyAdmitted = await moving.descendantOf(admitted);
-    await openDashboard(page, server, manuallyAdmitted);
-    await expect(row(page)).toHaveText("Feedback maintenance is running");
-
-    // The manual run is marked done and the cycle's advanced date published.
-    expect(
-      (
-        await markDone(server, {
-          source: "open-dough",
-          session: manual?.session.sessionId,
-        })
-      ).status,
-    ).toBe(200);
-
+    // The automatic cycle's advanced date is published.
     const next = dayFromToday(6);
     const advanced = await moving.publish(watchListDue(next));
     await expect
@@ -135,7 +89,7 @@ test("the row says running while the automatic session is open and, once it ends
       `Next due ${next}. Last automatic launch: done (due ${due}).`,
     );
     expectNoWatchListRequests(moving);
-    expect(server.claudeLaunchCalls()).toHaveLength(2);
+    expect(server.claudeLaunchCalls()).toHaveLength(1);
     expect(server.notifierCalls()).toEqual([]);
   } finally {
     await server.close();

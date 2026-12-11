@@ -2,15 +2,19 @@
 // launch wait, settled by Recheck under Startup recovery
 // (../../dashboard/server/launchVerification.ts): Claude Code's own session listing is
 // read once, and the one session it lists with the launch's name, started in
-// its folder since the launch was accepted and held by no other launch
-// record, is recorded as the launch's; a readable listing with none settles
+// its established workspace (not the execution checkout) since the launch
+// was accepted and held by no other launch record, is recorded as the
+// launch's; a readable listing with none settles
 // it as not launched. An unreadable listing, or two such sessions, keep the
 // story protected with why. Recheck never launches again; the synthetic
 // `claude` (./fixtures/fake-claude) stands in for Claude Code.
 
 import type { Page } from "@playwright/test";
+import { realpathSync } from "node:fs";
 import path from "node:path";
+import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { startStore } from "../../dashboard/server/startStore.ts";
 import {
   accept,
   attempts,
@@ -93,12 +97,21 @@ test("Recheck records the one session the uncertain launch started, and the card
   // The read the uncertain settling asks is still under way when Recheck
   // answers, so the read asked after the launch settled must still follow.
   await holdReadsSinceLaunchUntilVerified(page);
-  const { card, start, showPublished, attemptId } = await uncertainLaunch(
-    page,
-    dashboard,
-    origin,
+  const { card, start, showPublished, attemptId, name, cwd } =
+    await uncertainLaunch(page, dashboard, origin);
+  expect(cwd).toBe(
+    realpathSync(path.join(origin.project, ".worktrees", "story-b")),
   );
+  const starts = startStore("execution", dashboard.home);
+  const kept = await starts.kept("open-dough", identityB);
+  expect(kept?.start).toBeDefined();
   const [listed] = dashboard.claudeListing();
+  // The same name, since the launch was accepted, in the execution checkout.
+  dashboard.claudeListsSession({
+    name,
+    cwd: realpathSync(origin.project),
+    startedAt: Date.now(),
+  });
   await expect(card).toContainText("Startup needs reconciliation");
   expect(await answerKind(accept(dashboard, storyRequest))).toBe("failed");
 
@@ -107,12 +120,14 @@ test("Recheck records the one session the uncertain launch started, and the card
   await expect(card).not.toContainText("Startup needs reconciliation");
   await expect(start).toHaveCount(0);
   await showPublished();
+  await expect(storyCardSessions(card)).toHaveCount(1);
   await expect(await storyInspect(card)).toBeEnabled();
   expect((await attemptOf(dashboard, attemptId)).outcome).toEqual({
     kind: "launched",
     session: { host: "claude", sessionId: listed?.sessionId },
   });
-  expect(stored(dashboard.home)).toMatchObject([
+  const records = stored(dashboard.home);
+  expect(records).toMatchObject([
     {
       session: { host: "claude", sessionId: listed?.sessionId },
       start: {
@@ -121,6 +136,9 @@ test("Recheck records the one session the uncertain launch started, and the card
       },
     },
   ]);
+  expect(records[0]?.start).toEqual(kept?.start);
+  expect(records[0]?.preparation).toBeUndefined();
+  expect(await starts.kept("open-dough", identityB)).toBeUndefined();
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 

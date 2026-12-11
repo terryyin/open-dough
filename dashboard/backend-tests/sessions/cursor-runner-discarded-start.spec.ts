@@ -13,7 +13,10 @@ import {
   ensureCursorRunner,
   stopCursorRunner,
 } from "../../server/hosts/cursor/runnerClient.ts";
-import { cursorRunnerDirectory } from "../../server/hosts/cursor/runnerPaths.ts";
+import {
+  cursorRunnerDirectory,
+  readCursorRunnerAddress,
+} from "../../server/hosts/cursor/runnerPaths.ts";
 import { cursorRunnerChildEnvironment } from "../../server/hosts/cursor/runnerProcess.ts";
 import { runnersFor } from "../../test-support/support/cursorRunnerJourney.ts";
 import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
@@ -45,6 +48,66 @@ test("a runner exits when its starter directory was removed before it started", 
     rmSync(root, { recursive: true, force: true });
   });
   await expect.poll(() => child.exitCode, { timeout: 15_000 }).toBe(0);
+  expect(existsSync(directory)).toBe(false);
+});
+
+test("a runner cannot recreate a starter directory removed just after its first existence check", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "dough-runner-discarded-"));
+  const home = path.join(root, "home");
+  const directory = cursorRunnerDirectory(home);
+  mkdirSync(directory, { recursive: true });
+  const removed = path.join(root, "owner-removed");
+  // Reproduce the external owner removing its home between the runner's
+  // observation and its next directory operation, without unrelated timing.
+  const interleave = `
+    import fs from "node:fs";
+    import { syncBuiltinESMExports } from "node:module";
+    const exists = fs.existsSync;
+    fs.existsSync = (file) => {
+      const found = exists(file);
+      if (found && file === ${JSON.stringify(directory)}) {
+        fs.existsSync = exists;
+        syncBuiltinESMExports();
+        fs.rmSync(${JSON.stringify(home)}, { recursive: true, force: true });
+        fs.writeFileSync(${JSON.stringify(removed)}, "");
+      }
+      return found;
+    };
+    syncBuiltinESMExports();
+  `;
+  const child = spawn(
+    process.execPath,
+    [
+      "--experimental-transform-types",
+      "--no-warnings",
+      "--import",
+      `data:text/javascript,${encodeURIComponent(interleave)}`,
+      runnerMain,
+    ],
+    {
+      stdio: "ignore",
+      env: cursorRunnerChildEnvironment(process.env, home),
+    },
+  );
+  const exited = new Promise<number | null>((resolve) => {
+    child.once("exit", resolve);
+  });
+  onTestFinished(async () => {
+    if (child.exitCode === null) child.kill("SIGKILL");
+    await exited;
+    rmSync(root, { recursive: true, force: true });
+  });
+  await expect.poll(() => existsSync(removed), { timeout: 3_000 }).toBe(true);
+  await expect
+    .poll(
+      () =>
+        child.exitCode ??
+        (readCursorRunnerAddress(home) === undefined
+          ? "starting"
+          : "recreated runner"),
+      { timeout: 3_000 },
+    )
+    .toBe(0);
   expect(existsSync(directory)).toBe(false);
 });
 

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "c2f798f6-d4cd-4607-bfee-73b3ae4104f0",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T01:36:13.514Z",
+  "story": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+  "ranges": [
+    {
+      "base": "fc69fba8b67daf2ebd0fd6594f53855b11aa1f4f",
+      "candidate": "655835c36ae6be8b8cc188ae6b1ef522f3de7307"
+    },
+    {
+      "base": "655835c36ae6be8b8cc188ae6b1ef522f3de7307",
+      "candidate": "45859eca8a5f7297a044b2fa043ad93aa6a1da59"
+    },
+    {
+      "base": "45859eca8a5f7297a044b2fa043ad93aa6a1da59",
+      "candidate": "fd4bb76cc71777bd902a5f289b259444b232f98d"
+    },
+    {
+      "base": "fd4bb76cc71777bd902a5f289b259444b232f98d",
+      "candidate": "e22a559e17a3fefe0a908c01d8ca43276c4926bc"
+    }
+  ]
+}

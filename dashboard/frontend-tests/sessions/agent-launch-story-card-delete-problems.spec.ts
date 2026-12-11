@@ -1,9 +1,14 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
+import { sessionKey } from "../../src/sessionReference.ts";
+import { boardReading } from "../navigation/board-reading-page.ts";
+import { boardWork } from "../navigation/board-work.ts";
+import { doneCard, heldSessions } from "./recently-done-column-page.ts";
 import {
   execution,
   mountSessionCards,
@@ -70,6 +75,69 @@ test("a click that finds the state known keeps the record and says so beside the
     .toHaveTextContent("This session's state is now known");
   await expectKnownSession();
   await expect.element(recentExecution).not.toBeInTheDocument();
+});
+
+test("deletion that finds a session marked Done keeps the same entry on its completed story's card and removes it from the sidebar", async () => {
+  const catalog = makeMe.aDoneCatalog
+    .holding([
+      makeMe.aDoneRecord
+        .completed({ ...readyStory, completedAt: minutesAgo(10) })
+        .please(),
+    ])
+    .please();
+  const launch = makeMe.aLaunchRecord
+    .refining(readyStory)
+    .launchedAt(minutesAgo(20));
+  const unavailableState = makeMe.aSessionState.unavailable().please();
+  const unavailable = makeMe.anObservedLaunch
+    .of(launch.please())
+    .withSessionState(unavailableState)
+    .please();
+  const marked = makeMe.anObservedLaunch
+    .of(launch.markedDone().please())
+    .withSessionState(unavailableState)
+    .please();
+  const deleteRecord = vi.fn<MachineReadSource["deleteRecord"]>(() =>
+    Promise.resolve({ kind: "state-known", record: marked }),
+  );
+  await mountSessionCards({
+    reading: sessionsReading("unavailable", unavailable),
+    published: boardWork([], { done: catalog.done }),
+    done: catalog.doneReads,
+    deleteRecord,
+  });
+  const session = cardSession(doneCard(readyStory.title), "Refinement session");
+  const sidebarHeading = sidebar.getByRole("heading", {
+    name: readyStory.title,
+  });
+  const key = sessionKey(unavailable.session);
+  await userEvent.click(sidebarButton);
+  await expect.element(sidebarHeading).toBeVisible();
+  await boardReading.control("Recently done").click();
+  await expect
+    .poll(() => boardReading.inReadingRoom(session.entry.element()))
+    .toBe(true);
+  await session.reads("Session unavailable");
+  await expect
+    .element(session.entry)
+    .toHaveAttribute("data-shows-session", key);
+  await session.askToDelete();
+  expect(deleteRecord).not.toHaveBeenCalled();
+
+  await userEvent.click(session.confirm);
+
+  await session.reads("Done");
+  await expect
+    .element(session.entry)
+    .toHaveAttribute("data-shows-session", key);
+  expect(heldSessions(readyStory.title).all()).toHaveLength(1);
+  await expect.element(session.actions).not.toBeInTheDocument();
+  await expect.element(session.remove).not.toBeInTheDocument();
+  await expect.element(sidebarHeading).not.toBeInTheDocument();
+  expect(deleteRecord).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ session: unavailable.session }),
+  );
+  expect(deleteRecord.mock.calls[0]?.[0].doneAt).toBeUndefined();
 });
 
 test("a refused delete reports its first failure in the persistent card entry status, retains buttons and focus, and retries without success speech", async () => {

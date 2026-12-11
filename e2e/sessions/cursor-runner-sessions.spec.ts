@@ -24,6 +24,7 @@ import {
   test as cursorTest,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { occupyRunner } from "../../dashboard/test-support/support/cursorRunnerJourney.ts";
+import { keyboardWithin } from "../../dashboard/test-support/pageShortcutsPage.ts";
 import { stopCursorRunner } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
 
 type Screen = "working" | "waiting" | "trust";
@@ -62,7 +63,8 @@ for (const { screen, label, terminal } of held) {
     await showPageWithTaken(page, origin);
     const shownTerminal = terminalPanel(page);
     await expect(shownTerminal).toHaveCount(0);
-    const { sidebar, region, heldRows } = await openRunningList(page);
+    const { sidebar, region, header, entries, heldRows } =
+      await openRunningList(page);
     await expect(shownTerminal).toHaveCount(0);
     await expect(region).toContainText("The Cursor runner is running.");
     const row = heldRows(/Open Dough/);
@@ -82,6 +84,13 @@ for (const { screen, label, terminal } of held) {
     await expect(terminalScreenParts(shownTerminal).rows).toContainText(
       terminal,
     );
+    if (screen === "working") {
+      // A wide window keeps the sidebar open beside the opened terminal.
+      expect(await keyboardWithin(shownTerminal)).toBe(true);
+      await expect(sidebar).toBeVisible();
+      await expect(header).toHaveAttribute("aria-expanded", "true");
+      await expect(entries).toHaveCount(1);
+    }
     expect(cursor.attaches()).toHaveLength(1);
     expect(cursor.attaches()[0]?.pid).toBe(pid);
     expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);

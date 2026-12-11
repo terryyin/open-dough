@@ -1,7 +1,10 @@
 // The public run-process observation keeps a complete large listing, isolates
 // ownership, and refuses a failed observation instead of claiming none remain.
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import {
+  existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -11,12 +14,14 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { cursorRunnerDirectoryVariable } from "../../server/hosts/cursor/runnerPaths.ts";
 import {
   endGroup,
   processAlive,
   spawnGroupLeader,
 } from "../../test-support/support/processGroup.ts";
 import {
+  describeRunProcesses,
   endRunProcesses,
   processesOfRun,
   runIdVariable,
@@ -147,3 +152,54 @@ test("a failed process observation fails visibly and removes private resources w
     fixture.remove();
   }
 });
+
+test.each([true, false])(
+  "a swept runner's location is observed before termination (starter exists: %s)",
+  async (starterExists) => {
+    const root = mkdtempSync(path.join(tmpdir(), "run-process-runner-"));
+    const home = path.join(root, "owner's space");
+    const starterDirectory = path.join(home, ".open-dough", "dashboard");
+    mkdirSync(starterExists ? starterDirectory : home, { recursive: true });
+    const runId = randomUUID();
+    const entry = path.join(root, "runnerMain.mjs");
+    writeFileSync(
+      entry,
+      `import { rmSync } from "node:fs";
+process.on("SIGTERM", () => {
+  rmSync(process.env.HOME, { recursive: true, force: true });
+  process.exit(0);
+});
+console.log("ready");
+setInterval(() => {}, 1000);
+`,
+    );
+    const runner = spawnGroupLeader(process.execPath, [entry], {
+      env: {
+        ...process.env,
+        HOME: home,
+        [cursorRunnerDirectoryVariable]: starterDirectory,
+        [runIdVariable]: runId,
+        PRIVATE_FIXTURE_SENTINEL: "should-not-appear-in-run-diagnostics",
+      },
+    });
+    try {
+      await once(runner.stdout, "data");
+      const survivors = await endRunProcesses(runId, { settleMs: 0 });
+      expect(survivors.map(({ pid }) => pid)).toEqual([runner.pid]);
+      const failure = describeRunProcesses(survivors);
+      expect(failure).toContain(
+        JSON.stringify({
+          home,
+          homeExists: true,
+          starterDirectory,
+          starterDirectoryExists: starterExists,
+        }),
+      );
+      expect(failure).not.toContain("should-not-appear-in-run-diagnostics");
+      expect(existsSync(home)).toBe(false);
+    } finally {
+      await endGroup(runner);
+      rmSync(root, { recursive: true, force: true });
+    }
+  },
+);

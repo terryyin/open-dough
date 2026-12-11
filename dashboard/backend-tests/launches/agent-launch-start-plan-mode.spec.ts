@@ -2,7 +2,7 @@
 // mode, and how it reads the mode the command accepted.
 import { renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect } from "vitest";
+import { describe, expect } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { started } from "../../server/launchStart.ts";
@@ -14,7 +14,6 @@ import {
   queuedTitle,
   startOrigin,
   trunkDecidedRepository,
-  type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { pinnedRelease } from "../../test-support/support/taggedInstallation.ts";
 
@@ -24,42 +23,43 @@ const story = { identity: queuedIdentity, title: queuedTitle };
 const defaultRequest = makeMe.aLaunchRequest.executing(story).please();
 
 describe("an installation released without plan selection", () => {
-  let released: StartOrigin;
-  beforeAll(async () => {
-    released = await startOrigin(repository, {
-      host: "codex",
-      release: pinnedRelease,
-    });
-  });
-  afterAll(() => {
-    released.cleanup();
-  });
+  // Preparing the real pinned release can exceed the default on a cold CI checkout.
+  test(
+    "keeps the explicit Story Branch request",
+    { timeout: 30_000 },
+    async ({ onTestFinished }) => {
+      const released = await startOrigin(repository, {
+        host: "codex",
+        release: pinnedRelease,
+      });
+      onTestFinished(() => {
+        released.cleanup();
+      });
+      const home = path.join(released.machine, "home");
+      const result = await started(
+        source,
+        makeMe.aLaunchRequest.executing({ ...story, host: "codex" }).please(),
+        { path: released.project, shown: "~/git/open-dough" },
+        new StartProgress(),
+        {
+          store: () => startStore("execution", home),
+          env: { ...process.env, HOME: home },
+        },
+        "start-attempt",
+      );
 
-  test("keeps the explicit Story Branch request", async () => {
-    const home = path.join(released.machine, "home");
-    const result = await started(
-      source,
-      makeMe.aLaunchRequest.executing({ ...story, host: "codex" }).please(),
-      { path: released.project, shown: "~/git/open-dough" },
-      new StartProgress(),
-      {
-        store: () => startStore("execution", home),
-        env: { ...process.env, HOME: home },
-      },
-      "start-attempt",
-    );
-
-    expect(result).toMatchObject({
-      kind: "established",
-      handoff: { established: { start: { mode: "story-branch" } } },
-    });
-    expect(await released.takenProfiles()).toEqual([
-      expect.objectContaining({
-        mode: "story-branch",
-        branch: "codex/prepare-the-queued-start",
-      }),
-    ]);
-  });
+      expect(result).toMatchObject({
+        kind: "established",
+        handoff: { established: { start: { mode: "story-branch" } } },
+      });
+      expect(await released.takenProfiles()).toEqual([
+        expect.objectContaining({
+          mode: "story-branch",
+          branch: "codex/prepare-the-queued-start",
+        }),
+      ]);
+    },
+  );
 });
 
 test.extend({ originRepository: trunkDecidedRepository })(

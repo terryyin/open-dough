@@ -1,7 +1,9 @@
-import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
 import { doneRecordFileName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
+import { stopCursorRunner } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
+import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import {
   expect,
   test as preparationTest,
@@ -22,6 +24,7 @@ import {
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -30,8 +33,8 @@ import { performCheckoutWork } from "../../Distribution/tests/support/repository
 async function clonePublishedWork(
   dashboard: DashboardServer,
   origin: StartOrigin,
+  machine: string,
 ) {
-  const machine = mkdtempSync(path.join(origin.machine, "fresh-reader-"));
   const clone = path.join(machine, "home", "git", "open-dough");
   mkdirSync(path.dirname(clone), { recursive: true });
   git(machine, "clone", "--quiet", origin.origin, clone);
@@ -56,15 +59,30 @@ const test = preparationTest.extend<{
   openFreshClone: () => ReturnType<typeof clonePublishedWork>;
 }>({
   openFreshClone: async ({ dashboard, origin }, use) => {
+    const machine = mkdtempSync(path.join(origin.machine, "fresh-reader-"));
+    const home = path.join(machine, "home");
     let reader: DashboardServer | undefined;
     try {
       await use(async () => {
-        const opened = await clonePublishedWork(dashboard, origin);
+        const opened = await clonePublishedWork(dashboard, origin, machine);
         reader = opened.reader;
         return opened;
       });
     } finally {
-      await reader?.close();
+      try {
+        await reader?.close();
+      } finally {
+        // A caller-owned machine keeps its runner across server closes.
+        const pid = readCursorRunnerAddress(home)?.pid;
+        await stopCursorRunner(home);
+        if (reader !== undefined) expect(pid).toBeDefined();
+        await expect
+          .poll(() => processRunning(pid), {
+            message: `fresh reader runner ${pid} at ${home} exited`,
+          })
+          .toBe(false);
+        rmSync(machine, { recursive: true, force: true });
+      }
     }
   },
 });

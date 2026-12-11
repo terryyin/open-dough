@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "24e8e823-3e4e-4fe5-b9e2-896ad79c707e",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T06:41:50.377Z",
+  "story": "SEED-478#remove-redundant-start-recovery-journeys",
+  "ranges": [
+    {
+      "base": "f2cd20674ac5b2a7ee9faa05b0a1defd893bb022",
+      "candidate": "c95406f4be7ecf617d0e0f77f7fbeb47e0416680"
+    },
+    {
+      "base": "c95406f4be7ecf617d0e0f77f7fbeb47e0416680",
+      "candidate": "ddd27811ac178469c19d9067be3d5c580d4bc38c"
+    },
+    {
+      "base": "ddd27811ac178469c19d9067be3d5c580d4bc38c",
+      "candidate": "eb4106d6b2e5394a768c7ca56f2aeff054f2bf28"
+    },
+    {
+      "base": "eb4106d6b2e5394a768c7ca56f2aeff054f2bf28",
+      "candidate": "7994d98c053d0dab5bb41068bc0eea061a6509a3"
+    },
+    {
+      "base": "7994d98c053d0dab5bb41068bc0eea061a6509a3",
+      "candidate": "a2df8d978a1ab70b503a99afec2f2c9e37f2b0d4"
+    }
+  ]
+}

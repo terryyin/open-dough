@@ -2,10 +2,34 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-478_remove-redundant-start-recovery-journeys.json",
+      "identity": "SEED-478#remove-redundant-start-recovery-journeys",
+      "completedAt": "2026-12-11T06:30:59.310Z",
+      "blob": "ff37d37a7294a8f346d21a76b4775ee5daa6eaf2"
+    },
+    {
+      "fileName": "SEED-478_merge-contained-cursor-session-journeys.json",
+      "identity": "SEED-478#merge-contained-cursor-session-journeys",
+      "completedAt": "2026-12-11T01:26:25.583Z",
+      "blob": "d3b59b27668760b6e16b01b75cb9d84f5f33a2a3"
+    },
+    {
+      "fileName": "SEED-473_keep-dashboard-done-fixtures-inside-their-window.json",
+      "identity": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+      "completedAt": "2026-12-11T01:22:57.018Z",
+      "blob": "9cdc4dcc8e78be554c676eaea774b6569a2f4d90"
+    },
+    {
       "fileName": "SEED-478_remove-redundant-launch-dialog-variants.json",
       "identity": "SEED-478#remove-redundant-launch-dialog-variants",
       "completedAt": "2026-12-10T17:32:23.573Z",
       "blob": "39b3a1847af1cd96dfd8d3a9f8d6ffc14a2c2abf"
+    },
+    {
+      "fileName": "SEED-478_remove-redundant-session-launch-journeys.json",
+      "identity": "SEED-478#remove-redundant-session-launch-journeys",
+      "completedAt": "2026-12-10T16:26:50.307Z",
+      "blob": "c7207b3eda0f1bf811f46a3d23ae06d4b7247386"
     },
     {
       "fileName": "SEED-478_settle-e2e-waits-before-the-retry-back-off.json",
@@ -3108,36 +3132,6 @@
       "identity": "SEED-302#make-remaining-test-domain-setup-express-intent",
       "completedAt": "2026-11-11T06:43:41.436Z",
       "blob": "c6ffccc4e3ffd6ff755ccdb823d38a8e8f48fb84"
-    },
-    {
-      "fileName": "SEED-304_show-one-ci-proof-row-per-location.json",
-      "identity": "SEED-304#show-one-ci-proof-row-per-location",
-      "completedAt": "2026-11-11T02:10:56.251Z",
-      "blob": "84c7afc19b6c730a7b2c8955f072a3305a567e51"
-    },
-    {
-      "fileName": "SEED-306_show-ci-time-without-runner-waits-for-matrix-jobs.json",
-      "identity": "SEED-306#show-ci-time-without-runner-waits-for-matrix-jobs",
-      "completedAt": "2026-11-11T01:55:45.948Z",
-      "blob": "98c3e5b17f7893f810bb73990fee06b0221ae6d6"
-    },
-    {
-      "fileName": "SEED-305_keep-ci-wall-time-history-readable-across-dashboard-updates.json",
-      "identity": "SEED-305#keep-ci-wall-time-history-readable-across-dashboard-updates",
-      "completedAt": "2026-11-11T01:31:51.013Z",
-      "blob": "ceee0b57010bbd8cabdce1cb44d7f279942bc3aa"
-    },
-    {
-      "fileName": "SEED-285_retry-a-slow-landed-ci-build.json",
-      "identity": "SEED-285#retry-a-slow-landed-ci-build",
-      "completedAt": "2026-11-10T23:17:16.439Z",
-      "blob": "2f732cb4e3ef3e1821f78de7b98b57f1c37a77fd"
-    },
-    {
-      "fileName": "SEED-261_map-installation-and-native-test-data.json",
-      "identity": "SEED-261#map-installation-and-native-test-data",
-      "completedAt": "2026-11-10T18:02:40.880Z",
-      "blob": "9d2369bbfb6530207129ec79012eba0b86cb7b63"
     }
   ],
   "unreadable": []

@@ -3,10 +3,12 @@ import { entryTerminalControl } from "../../dashboard/test-support/terminalScree
 // session while active story cards hold their open sessions, on a
 // committed origin from ../../dashboard/test-support/launchJourney.ts: an
 // retained entry names its story, workflow, launch time, and session with Open
-// terminal; two sessions of one story remain distinct in their current homes;
-// and another project's sessions are not listed, through
-// reloads and project switches; until the page first reads them, it says it
-// is reading them. That entries stay through Preparing, the
+// terminal; two sessions of one story remain distinct in their current homes.
+// Project switching: ./agent-launch-attention-taken.spec.ts and
+// ./agent-launch-story-card-session-states.spec.ts; project placement:
+// ../../dashboard/frontend-tests/sessions/board-done-session-placement.spec.ts.
+// First-read wording: ./sessions-sidebar-reading.spec.ts.
+// That entries stay through Preparing, the
 // Take, and completion is ./agent-launch-story-card-sessions.spec.ts, and each
 // entry's state is
 // ../../dashboard/backend-tests/sessions/session-reading-rule.spec.ts.
@@ -14,7 +16,6 @@ import { entryTerminalControl } from "../../dashboard/test-support/terminalScree
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import {
-  chooseProject,
   storyCardSessions,
   storyCardSessionName,
   storyCardSessionOf,
@@ -24,10 +25,6 @@ import {
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  doughnutSharedTitle,
-  sharedStoryIdentity,
-} from "../../dashboard/test-support/doughnutProject.ts";
-import {
   notRefinedIdentity,
   notRefinedStory,
   publishStoryColumnsJourney,
@@ -36,7 +33,6 @@ import {
   takenStory,
   type StoryColumnsJourney,
 } from "../../dashboard/test-support/launchJourney.ts";
-import { holdSessionReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import {
   openStoryColumnsJourney,
   type Workflow,
@@ -48,7 +44,7 @@ import {
 } from "../../dashboard/test-support/support/markDone.ts";
 
 test.use({
-  projectFolders: ["open-dough", "doughnut"],
+  projectFolders: ["open-dough"],
   extraEnv: briefDoneRenameWait,
 });
 
@@ -61,7 +57,7 @@ test.describe("retained launches in their current column homes", () => {
     (columnsJourney as StoryColumnsJourney | undefined)?.cleanup(),
   );
 
-  test("lists the closed launch in the unfinished card's Done history and open launches on their cards with workflow, time, session, and Open terminal, only under their own project", async ({
+  test("lists the closed launch in the unfinished card's Done history and open launches on their cards with workflow, time, session, and Open terminal", async ({
     page,
     dashboard,
   }) => {
@@ -157,50 +153,6 @@ test.describe("retained launches in their current column homes", () => {
         "data-story-card",
         notRefinedIdentity,
       );
-    });
-
-    await test.step("another project lists only its own launches, and reloading or returning lists these again", async () => {
-      await chooseProject(page, "Doughnut");
-      await expectMembership(page, {
-        taken: [],
-        backlog: [doughnutSharedTitle],
-      });
-      await expect(entries).toHaveCount(0);
-      const { sessionId } = await composeSession(dashboard, "doughnut", {
-        identity: sharedStoryIdentity,
-        title: doughnutSharedTitle,
-      });
-      await page.reload();
-      await settled();
-      await expect(entries).toHaveCount(0);
-      const doughnutSession = storyCardSessionOf(
-        card(doughnutSharedTitle),
-        "Execution",
-      );
-      await expect(doughnutSession).toHaveAccessibleName(
-        storyCardSessionName("Execution"),
-      );
-      expect(await sessionNamedBy(doughnutSession)).toBe(sessionId);
-
-      await chooseProject(page, "Open Dough");
-      await expectMembership(page, { taken: [], backlog: queued });
-      await expectEntries(sessions);
-      await page.reload();
-      await expectMembership(page, { taken: [], backlog: queued });
-      await expectEntries(sessions);
-      await expect(recent).not.toContainText(doughnutSharedTitle);
-    });
-
-    await test.step("a page whose first read of the sessions has not answered says it is reading them, then lists them", async () => {
-      const { answer } = await holdSessionReads(page);
-      await page.reload();
-      await expectMembership(page, { taken: [], backlog: queued });
-      await expect(recent).toContainText("Reading sessions…");
-      await expect(recent).not.toContainText("No sessions launched");
-      await expect(entries).toHaveCount(0);
-      answer();
-      await expectEntries(sessions);
-      await expect(recent).not.toContainText("Reading sessions…");
     });
 
     expect(dashboard.claudeLaunchCalls()).toEqual([]);

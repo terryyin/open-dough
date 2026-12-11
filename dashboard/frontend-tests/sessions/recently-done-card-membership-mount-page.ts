@@ -52,7 +52,7 @@ export function followUp(
       followUp: story.please(),
     })
     .inClaudeSession({ sessionId: title.replaceAll(" ", "-") })
-    .launchedAt("2026-11-16T12:30:00.000Z");
+    .launchedAt(minutesAgo(80));
   if (doneAt !== undefined) record.markedDoneAt(doneAt);
   return record.please();
 }
@@ -64,7 +64,7 @@ export function catalogs(listed: Record<string, (typeof source)[]>) {
     makeMe.aDoneRecord
       .completed({
         ...story,
-        completedAt: `2026-11-16T1${String(2 - index)}:00:00.000Z`,
+        completedAt: minutesAgo(110 + index * 60),
       })
       .please();
   const done = Object.fromEntries(
