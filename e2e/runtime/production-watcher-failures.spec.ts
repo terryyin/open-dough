@@ -1,5 +1,4 @@
-// One live chain keeps A through failed B and C, then serves C through origin
-// recovery and fatal D.
+// One live A/B/C chain keeps its served C through origin recovery and fatal D.
 // Each fault preserves actual npm/build/preview; SIGHUP belongs to restart.
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -87,16 +86,29 @@ test("a failed build keeps working production", async () => {
   if (watcher === undefined) throw new Error("No watcher");
   const { fixture, page } = started();
   await writeFile(faultCause(fixture.home, "build"), "transient build cause");
-  const before = watcher.output().length;
   const b = await fixture.publish(
     fixture.markerChanges("WORKING B"),
     "Working B",
   );
-  const retry = await keptForRetry(watcher, servedCommit, before);
+  await keptForRetry(watcher, servedCommit);
   expect(watcher.output()).toContain("TRANSIENT build FAILURE");
   expect(watcher.output()).toContain(`Production update failed for ${b}`);
-  expect(retry[0]).toContain(`Keeping ${servedCommit} at ${served.url};`);
+  expect(watcher.output()).toContain(
+    `Keeping ${servedCommit} at ${served.url}`,
+  );
   await expectStillServing(served, page, "WORKING A");
+  latestCommit = b;
+});
+
+test("after a failed build the same commit is retried until it builds", async () => {
+  if (watcher === undefined) throw new Error("No watcher");
+  const { fixture, page } = started();
+  await rm(faultCause(fixture.home, "build"));
+  served = await productionReplacement(watcher, served, latestCommit);
+  expect(preparations(watcher, latestCommit)).toBeGreaterThanOrEqual(2);
+  await page.reload();
+  await expect(page).toHaveTitle("WORKING B");
+  servedCommit = latestCommit;
 });
 
 let cFault: string;
@@ -123,16 +135,17 @@ test("a failed preview start restores the working commit", async () => {
   if (watcher === undefined) throw new Error("No watcher");
   const { page } = started();
   const c = latestCommit;
-  const before = watcher.output().length;
   served = await productionReplacement(watcher, served, servedCommit, true);
-  const retry = await keptForRetry(watcher, servedCommit, before);
+  await keptForRetry(watcher, servedCommit);
   expect(watcher.output()).toContain("TRANSIENT preview FAILURE");
-  expect(retry[0]).toContain(`Keeping ${servedCommit} at ${served.url};`);
+  expect(watcher.output()).toContain(
+    `Keeping ${servedCommit} at ${served.url}`,
+  );
   expect(watcher.output()).not.toContain(
     `Production dashboard ${c} at ${served.url}`,
   );
   await page.reload();
-  await expect(page).toHaveTitle("WORKING A");
+  await expect(page).toHaveTitle("WORKING B");
   await rm(cFault);
 });
 
@@ -149,14 +162,15 @@ test("after a failed preview start the same commit is retried until it serves", 
 test("an unavailable origin keeps production and checks resume when it returns", async () => {
   if (watcher === undefined) throw new Error("No watcher");
   const { fixture, page } = started();
-  const before = watcher.output().length;
   await rename(fixture.origin, `${fixture.origin}.unavailable`);
-  const retry = await keptForRetry(watcher, servedCommit, before);
+  await keptForRetry(watcher, servedCommit);
   expect(watcher.output()).toContain(
     `git ls-remote -- ${fixture.origin} refs/heads/main failed`,
   );
   await expectStillServing(served, page, "WORKING C");
-  expect(retry[0]).toContain(`Keeping ${servedCommit} at ${served.url};`);
+  expect(watcher.output()).toContain(
+    `Keeping ${servedCommit} at ${served.url}`,
+  );
   await rename(`${fixture.origin}.unavailable`, fixture.origin);
   const checks = watcher.checks();
   await watcher.waitForChecks(checks);
@@ -173,7 +187,6 @@ test("a failed candidate whose restoration also fails reports both causes, exits
     watcher,
     productionDeployments(fixture.home),
   );
-  await rm(faultCause(fixture.home, "build"));
   await writeFile(faultCause(fixture.home, "preview"), "start cause");
   await writeFile(faultCause(fixture.home, "preview", "c"), "start cause");
   const d = await fixture.publish(

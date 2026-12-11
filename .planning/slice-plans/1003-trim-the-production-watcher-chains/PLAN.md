@@ -113,7 +113,7 @@ PID 47183, session 36186, yielded cell g21:8.
 - Slice 1 records-only increment accepted on the execution branch at
   `81e437fde6263d12fe9b775d47ef125ec1074922`; its delivery reused the
   observer. Claim and branch remain owned.
-- Slice 2 accepted proof: resumed after AC restored (14:26), verified
+- Slice 2 initial candidate proof (subsequently rejected by coverage): resumed after AC restored (14:26), verified
   the same candidate and unchanged production bytes. Previous observer
   stopped with no unread events; new execution-branch observer, same
   coordinator, mailbox `/tmp/dough-ci-501/watch-w1zTsF`, PID 33583,
@@ -196,16 +196,83 @@ proof loops, each in one chain with at most one support change, and every
 receiver, fault and control is observed above. No remaining slice-specific
 concern.
 
-## Execution complete
+## Published CI case-time observation
 
-Product advice: No change to product priorities. The startup-overlap
-optimization did not survive its timing guard. The failure-chain trim
-and fresh retry-report observations passed the planned proof and independent
-refactor checks; no runtime product behavior changed. Do not infer overall
-CI wall-time savings. Implementation revision
-`1412abb80fd8dedaf9c3d20ceedb0e4333f8f399` is published on the execution
-branch with applicable CI pending. Wrap-up's selected Intent Coverage
-check owns one targeted probe of the removed build-retry journey's surviving
-protection, followed by the deferred process review and runtime-shard timing
-comparison. No new product or architecture decision is warranted by the
-accepted implementation evidence.
+Execution completion receipt: records-only `9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d`
+had no run; its implementation predecessor
+`1412abb80fd8dedaf9c3d20ceedb0e4333f8f399` passed CI push run
+[48730558603, attempt 1](https://github.com/terryyin/open-dough/actions/runs/48730558603).
+Branch observer shutdown confirmed, no unread failure evidence. Compared the
+embedded Playwright report from shard 3 of this run against successful
+[48241987106, attempt 1](https://github.com/terryyin/open-dough/actions/runs/48241987106)
+(`7e6b45ace`); both workflow selections use e2e/intent and e2e/runtime.
+Case-duration sums (not shard wall time):
+
+| Chain | Baseline | Published |
+| --- | ---: | ---: |
+| Failure cases | 9 / 39.088 s | 8 / 39.279 s |
+| Update cases (unchanged) | 7 / 58.618 s | 7 / 60.248 s |
+
+The removed case itself cost 5.674 s in the baseline; variability in
+remaining cases offsets that cost in this single published comparison.
+The unchanged update chain also took 1.630 s more. No aggregate saving is
+demonstrated by these two runs, and no total wall-time reduction is claimed.
+The old baseline had an additional unrelated watcher case (6 vs 5 in
+production-watcher.spec.ts), so the four-spec count is not compared across
+these two attempts; local matched discovery was 22 to 21.
+
+## Intent Coverage finding and rejection decision
+
+The selected independent scratch check at `9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d`
+confirmed a missing path. A fault that remembers a failed staging commit and
+suppresses its next same-commit preparation (without moving the baseline)
+survived the trimmed 4 BT and 8 E2E cases. The isolated historical retry
+witness, after clearing B's build cause and observing two further successful
+checks of main, failed preparations >=2 (actual 1). Restored runtime passed
+the witness 3/3 and the maintained controls; full report
+`/tmp/seed478-intent-coverage.0YkHoT/report.md`. The independent fault is
+distinct from the plan's two caught wrong-baseline faults. The premise that
+removing the original journey preserves its retry protection is false.
+No actual product defect was observed. Published timing comparison above
+also showed no aggregate case-time reduction.
+
+Reopen slice 2 for the plan's conditional no-change outcome: restore the
+two exact test/support files from the pre-slice revision
+`81e437fde6263d12fe9b775d47ef125ec1074922`; retain the original retry
+journey, wait semantics and all other coverage. Verify the restored existing
+journey catches the same fault (its expected B replacement after clearing the
+fault cannot occur), restore the production scratch bytes, replay the
+original full focused control and confirm the original 22-case discovery.
+No new optimization, wrapper, timeout, product change or follow-up scope.
+The restoration candidate is byte-exact to both original source files and
+does not change runtime production code. Baseline and final full focused
+controls passed 4/4 BT and 9/9 E2E; the same independent scratch fault
+failed only the restored original "after a failed build the same commit
+is retried until it builds" case, awaiting B activation. Two preceding
+cases passed, actual output showed one B preparation, transient build
+failure, Keeping A and no B activation. Independent witness confirms
+the wrong outcome even with two further polls; original runtime and all
+files restored exactly. Discovery again lists 22 watcher cases. All
+long proof on awake AC. Evidence open-dough/evidence in checkout Git
+directory: slice-2-restoration-report.md,
+s2-restoration-{baseline,fault,control,case-list}.log.run.json.
+No fresh refactor edits: byte-exact restoration of the independently
+reviewed paths, no new concept, caller, or behavior to refactor. Reassessment
+settles G1 without a follow-up: both trial changes rejected, original
+protection remains. Clock paused at 9.7 active minutes.
+
+New execution-branch observer after prior confirmed shutdown: same
+coordinator, mailbox /tmp/dough-ci-501/watch-yPpjZY, PID 57585,
+session 30055, cell g2:49. Prior accepted tip
+9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d. Continue ordinary guarded
+delivery and completion on the restored candidate.
+
+## Story obligations
+
+### G1. Same-commit build retry is no longer observed
+
+Reported: slice 2 — "The examined maintained tests therefore omit the same-commit build-retry transition."
+
+Story clause: "Developers waiting on the E2E Test group's runtime shard get the same production-watcher protection with less CI case time"
+
+Disposition: proved by slice 2: restored historical retry case at e2e/runtime/production-watcher-failures.spec.ts:103, original full green controls and same retry-suppression fault rejected at its B replacement wait; independent witness confirms missing B preparation after fault clear.
