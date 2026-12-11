@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_keep-successful-practices-out-of-process-findings.json",
+      "identity": "SEED-010#keep-successful-practices-out-of-process-findings",
+      "completedAt": "2026-12-11T09:44:07.594Z",
+      "blob": "7865f6b8fa51b8170b50c1eb39d84a4de767be7d"
+    },
+    {
       "fileName": "SEED-476_split-the-agent-profile-script-by-responsibility.json",
       "identity": "SEED-476#split-the-agent-profile-script-by-responsibility",
       "completedAt": "2026-12-11T07:28:07.343Z",
