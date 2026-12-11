@@ -186,3 +186,13 @@ blocking concern: faults, receivers and controls are observed above. The
 one unverified remainder is slice 5's top/bottom-bound 320×256 steps; the
 plan bounds it by keeping the loop when a fault needs it, and it does not
 block the other slices.
+
+## Execution complete
+
+Product advice: no change. The seven specs list 22 cases (27 before), each
+merge was caught by its discriminating fault in the receiving case, and
+slice 5's two further faults were each caught by the trimmed case and its
+neighboring spec. The only unobserved remainder is the top/bottom-bound
+320×256 combination, left to the layout spec's zoomed window and the in-case
+too-short step. Process review is deferred into wrap-up with the intent
+coverage check this test consolidation triggers.
