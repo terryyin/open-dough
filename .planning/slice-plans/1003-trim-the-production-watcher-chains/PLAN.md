@@ -82,6 +82,34 @@ BT as `env -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:b
 - Wrap-up compares published runtime-shard case times with run
   48241987106; it claims no total wall-time saving.
 
+## Execution context and accepted proof
+
+Story Branch Mode, checkout `/Users/terryyin/git/open-dough/.worktrees/trim-the-production-watcher-chains`,
+branch `codex/trim-the-production-watcher-chains`, origin/main target.
+Publisher `dashboard-territory.local-open-dough`, Maki-chan; starting revision
+`78be31ff537fbc69e0ca1cda9d58f683ec45929c`. Take and initial branch publication
+`debe169686c859b6c4367b5dfba0df9c6646c2b0`. Checkout-bound
+`npm ci --offline` and authored lint passed with Node 24.21.0.
+GitHub Actions `terryyin/open-dough`, workflow `ci.yml` (CI, 351271804),
+push to the execution branch. Codex observer coordinator
+`seed478-trim-watcher-b5451be7`, mailbox `/tmp/dough-ci-501/watch-gr4qGk`,
+PID 47183, session 36186, yielded cell g21:8.
+
+- Slice 1: **evidenced no-change**. Baseline count: 22 tests in four watcher
+  specs. Both full update-chain runs (baseline and overlap) passed 7/7, with
+  no flaky cases. Same authored-lint-prefixed proof, JSON reporter, AC power.
+  First comparable pair: baseline 15.658 s (1/5/15-minute load before
+  20.46/16.41/14.62, after 17.33/16.05/14.58); overlap 20.456 s
+  (before 14.70/15.47/14.43, after 21.60/17.72/15.46). The slowdown
+  invalidates the every-pair timing guard; no affirmative evidence justified
+  discarding it. Stop rather than select faster pairs. Restored both support
+  files byte-for-byte, so all original lifecycle and workflow observations
+  stand. No retained savings or code change; no test failure. No further
+  overlap runs required to reject the candidate. Evidence (checkout Git
+  directory `open-dough/evidence`): `slice-1-report.md`, `s1-base-1.log.run.json`,
+  `s1-overlap-1.log.run.json`, `s1-case-list-before-line.log.run.json`.
+  Refactor skipped: no code diff.
+
 ## Ordered slices
 
 The two slices are independent; each leaves its chain intact when its guard
@@ -90,7 +118,7 @@ fails.
 ### 1. The update chain's native daemon and development start during the watcher's first activation
 
 Type: Structure
-Status: planned
+Status: done
 
 In `dashboard/test-support/support/watcherNativeCodex.ts`,
 `startWatcherNativeCodex` keeps preparing the private home, `bin` link and
