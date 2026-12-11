@@ -96,7 +96,7 @@ guard fails. Order is by confidence, so the last is the first to drop.
 ### 1. One held-screen journey proves waiting and its settle; the cancelled screen leaves
 
 Type: Structure
-Status: planned
+Status: done
 
 In `agent-session-cursor.spec.ts`, add the loaded waiting state check
 (`waitingFor` with the question) to the settle case right after its first

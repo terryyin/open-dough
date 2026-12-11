@@ -43,7 +43,6 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
-import type { CursorScreen } from "../../dashboard/test-support/support/fakeCursor.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 
@@ -134,63 +133,22 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
   expect(readLog(dashboard.codex.env["FAKE_CODEX_CLI_LOG"])).toBe("");
 });
 
-const heldScreens: readonly {
-  readonly screen: CursorScreen;
-  readonly reading: string;
-  readonly needsAttention: boolean;
-  readonly state: Record<string, string>;
-}[] = [
-  {
-    screen: "working",
-    reading: "Working",
-    needsAttention: false,
-    state: { kind: "available", availability: "loaded", activity: "working" },
-  },
-  {
-    screen: "waiting",
-    reading: `Needs input: ${cursorQuestion}`,
-    needsAttention: true,
-    state: {
+test.describe("a held working screen", () => {
+  test.use({ cursorScreen: "working" });
+
+  test("the session entry reads Working", async ({ page, origin, cursor }) => {
+    const recent = await openTakenCursorSession(page, origin);
+    await expectNormalizedReading(recent, onItsStoryCard("Working"), false);
+    const answer = await projectedSessions(page);
+    expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
       kind: "available",
       availability: "loaded",
-      activity: "waiting",
-      waitingFor: cursorQuestion,
-    },
-  },
-  {
-    // Cancelled and failed history above the follow-up prompt proves
-    // neither failure nor interruption: the same review reading.
-    screen: "cancelled-follow-up",
-    reading: "Ready for review",
-    needsAttention: true,
-    state: { kind: "available", availability: "loaded", activity: "review" },
-  },
-];
-
-for (const { screen, reading, needsAttention, state } of heldScreens) {
-  test.describe(`a held ${screen} screen`, () => {
-    test.use({ cursorScreen: screen });
-
-    test(`the session entry reads ${reading}`, async ({
-      page,
-      origin,
-      cursor,
-    }) => {
-      const recent = await openTakenCursorSession(page, origin);
-      await expectNormalizedReading(
-        recent,
-        onItsStoryCard(reading),
-        needsAttention,
-      );
-      const answer = await projectedSessions(page);
-      expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual(
-        state,
-      );
-      expect(agentCalls(cursor)).toEqual([["create-chat"]]);
-      expect(cursor.attaches()).toHaveLength(1);
+      activity: "working",
     });
+    expect(agentCalls(cursor)).toEqual([["create-chat"]]);
+    expect(cursor.attaches()).toHaveLength(1);
   });
-}
+});
 
 test.describe("a held trust screen", () => {
   test.use({ cursorScreen: "trust" });
@@ -226,6 +184,13 @@ test.describe("a held waiting screen that settles to the follow-up prompt", () =
       `Needs input: ${cursorQuestion}`,
       true,
     );
+    const waiting = await projectedSessions(page);
+    expect(cursorRecord(waiting, cursor.sessionId)?.sessionState).toEqual({
+      kind: "available",
+      availability: "loaded",
+      activity: "waiting",
+      waitingFor: cursorQuestion,
+    });
     cursor.setAttachMode("follow-up");
     await reloadUntilRead(page);
     await expectNormalizedReading(recent, "Ready for review", true);
