@@ -110,6 +110,38 @@ PID 47183, session 36186, yielded cell g21:8.
   `s1-overlap-1.log.run.json`, `s1-case-list-before-line.log.run.json`.
   Refactor skipped: no code diff.
 
+- Slice 1 records-only increment accepted on the execution branch at
+  `81e437fde6263d12fe9b775d47ef125ec1074922`; its delivery reused the
+  observer. Claim and branch remain owned.
+- Slice 2 accepted proof: resumed after AC restored (14:26), verified
+  the same candidate and unchanged production bytes. Previous observer
+  stopped with no unread events; new execution-branch observer, same
+  coordinator, mailbox `/tmp/dough-ci-501/watch-w1zTsF`, PID 33583,
+  session 20966, cell g2:3.
+  All three plan-focused composed runs passed 4/4 BT and 8/8 E2E on AC,
+  plus the restored green control. Scoped retry waits for B, C and origin
+  to their respective offsets, kept A through C failure, removed B's
+  build cause before D. Scratch build-only wrong-baseline fault failed
+  C restoration: logs showed B was restored instead of A; BT general
+  wrong-baseline fault failed policy's baseline deep equality. Both
+  scratch changes restored byte-for-byte. Final discovery 21 cases in
+  four specs, exactly one fewer than baseline 22. No runtime product
+  changes or stale active selector. Independent refactor found C's
+  exact-URL assertion could still use B's old report; all three exact
+  URL assertions now inspect the fresh matched retry report. Three new
+  lint-prefixed E2E runs passed 8/8; unchanged BT/discriminator and
+  discovery observations remain applicable (build fault fails before
+  C's changed assertion, B's recorded report passes it).
+  Files 217/237 lines. Active slice time 6.6 minutes.
+  Retained proof in checkout Git directory `open-dough/evidence`:
+  `slice-2-report.md`, `slice-2-refactor-report.md`,
+  `s2-green-{1,2,3}.log.run.json`, `s2-build-fault.log.run.json`,
+  `s2-general-fault.log.run.json`, `s2-restored-control.log.run.json`,
+  `s2-case-list-after.log.run.json`, `s2-refactor-green-{1,2,3}.log.run.json`.
+  Pause history in `slice-2-paused-power.md` (power gate respected).
+  Full CI and comparison with run 48241987106 remain wrap-up duties.
+
+
 ## Ordered slices
 
 The two slices are independent; each leaves its chain intact when its guard
@@ -139,7 +171,7 @@ Proof: `npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR 
 ### 2. The failures chain drops the retried-build journey and scopes its retry-report waits
 
 Type: Structure
-Status: planned
+Status: done
 
 Give `keptForRetry` in `dashboard/test-support/support/productionWatcher.ts`
 an optional `after` output offset, matching through `observeWatcherOutput`

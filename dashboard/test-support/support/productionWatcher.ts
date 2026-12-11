@@ -9,7 +9,11 @@ import { dashboardCommand } from "./dashboardCommand.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { productionDeployments } from "./machineRecordNames.ts";
 import { processRunning } from "./processGroup.ts";
-import { waitForWatcherFile, waitForWatcherOutput } from "./watcherEvents.ts";
+import {
+  observeWatcherOutput,
+  waitForWatcherFile,
+  waitForWatcherOutput,
+} from "./watcherEvents.ts";
 
 // Budget for one case that awaits a real deployment (git fetch, npm ci, Vite
 // build, preview start): about twice the slowest such case serially (27 s),
@@ -174,11 +178,18 @@ export function outputCount(
 }
 
 // Waits until the watcher keeps serving `commit` after a failed update or
-// check and will retry on a later check.
-export function keptForRetry(watcher: ProductionWatcher, commit: string) {
-  return waitForWatcherOutput(
+// check and will retry on a later check, optionally after a trigger.
+export function keptForRetry(
+  watcher: ProductionWatcher,
+  commit: string,
+  after = 0,
+) {
+  const expected = new RegExp(
+    `Keeping ${commit} at \\S+; retrying on a later check\\.`,
+  );
+  return observeWatcherOutput(
     watcher,
-    new RegExp(`Keeping ${commit} at \\S+; retrying on a later check\\.`),
+    (output) => expected.exec(output.slice(after)) ?? undefined,
   );
 }
 
