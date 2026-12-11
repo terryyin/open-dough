@@ -29,7 +29,7 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Launch Grok Build from the dashboard](seeds/SEED-479-launch-grok-build-from-the-dashboard.md#launch-grok-build-from-the-dashboard) — SEED-479#launch-grok-build-from-the-dashboard ([plan](slice-plans/1005-launch-grok-build-from-the-dashboard/PLAN.md))
-- [Use the test optimization skill to optim…](seeds/SEED-480-ad-hoc-work.md#ad-hoc-work) — SEED-480#ad-hoc-work
+- [Use the test optimization skill to optim…](seeds/SEED-480-ad-hoc-work.md#ad-hoc-work) — SEED-480#ad-hoc-work ([plan](slice-plans/1006-optimize-distribution-node-cases/PLAN.md))
 
 ## Backlog list
 
