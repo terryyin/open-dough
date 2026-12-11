@@ -41,48 +41,37 @@ const wide = { width: 1440, height: 900 };
 
 test.use({ cursorScreen: "working" });
 
-for (const { name, size } of [
-  { name: "a wide window", size: wide },
-  { name: "a narrow window", size: { width: 700, height: 900 } },
-]) {
-  test(`in ${name}, choosing a held row opens that client's terminal`, async ({
-    page,
-    dashboard,
-    origin,
-    cursor,
-  }) => {
-    await page.setViewportSize(size);
-    const pid = await holdSession(dashboard, cursor);
-    await showPage(page, origin);
-    const terminal = terminalPanel(page);
-    const { sidebar, entries, header, list, heldRows } =
-      await openRunningList(page);
-    const row = heldRows(/Open Dough/);
-    await expect(row).toContainText("working");
-    // The saved session stays the session list's one entry beside its row.
-    await expect(entries).toHaveCount(1);
-    await expect(
-      list.getByRole("button", { name: instruction, exact: true }),
-    ).toBeVisible();
-    await expect(terminal).toHaveCount(0);
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+test("in a narrow window, choosing a held row opens that client's terminal", async ({
+  page,
+  dashboard,
+  origin,
+  cursor,
+}) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  const pid = await holdSession(dashboard, cursor);
+  await showPage(page, origin);
+  const terminal = terminalPanel(page);
+  const { sidebar, entries, list, heldRows } = await openRunningList(page);
+  const row = heldRows(/Open Dough/);
+  await expect(row).toContainText("working");
+  // The saved session stays the session list's one entry beside its row.
+  await expect(entries).toHaveCount(1);
+  await expect(
+    list.getByRole("button", { name: instruction, exact: true }),
+  ).toBeVisible();
+  await expect(terminal).toHaveCount(0);
+  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
 
-    await row.click();
-    await expect(terminalScreenParts(terminal).rows).toContainText(
-      "ctrl+c to stop",
-    );
-    expect(await keyboardWithin(terminal)).toBe(true);
-    if (size.width <= 800) {
-      await expect(sidebar).toBeHidden();
-    } else {
-      await expect(sidebar).toBeVisible();
-      await expect(header).toHaveAttribute("aria-expanded", "true");
-    }
-    expect(cursor.attaches()).toHaveLength(1);
-    expect(cursor.attaches()[0]?.pid).toBe(pid);
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
-  });
-}
+  await row.click();
+  await expect(terminalScreenParts(terminal).rows).toContainText(
+    "ctrl+c to stop",
+  );
+  expect(await keyboardWithin(terminal)).toBe(true);
+  await expect(sidebar).toBeHidden();
+  expect(cursor.attaches()).toHaveLength(1);
+  expect(cursor.attaches()[0]?.pid).toBe(pid);
+  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+});
 
 test.describe("with two projects", () => {
   test.use({ projectFolders: ["open-dough"] });

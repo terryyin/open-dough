@@ -131,7 +131,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sess
 ### 3. The wide-window held row opens its terminal inside the working held-row case
 
 Type: Structure
-Status: planned
+Status: done
 
 In `cursor-runner-sessions.spec.ts`, after the working iteration's terminal
 text check add `keyboardWithin(shownTerminal)`, sidebar visible, the
