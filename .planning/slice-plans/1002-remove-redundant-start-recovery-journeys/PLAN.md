@@ -158,6 +158,7 @@ CI: GitHub Actions `ci.yml` (CI, ID 351271804), branch
 `81316`, directory `/tmp/dough-ci-501/watch-BZfZMp`, PID 8334.
 The initial trunk Take is unobserved by this branch observer.
 Slice 1 accepted branch revision: `c95406f4be7ecf617d0e0f77f7fbeb47e0416680`.
+Slice 2 accepted branch revision: `ddd27811ac178469c19d9067be3d5c580d4bc38c`.
 
 ## Ordered slices
 
@@ -286,7 +287,7 @@ sizes 147/201; no separate pass. No sibling dependency affects proof.
 ### 3. An unchanged date retains incomplete proof without repeated page reads
 
 Type: Structure
-Status: planned
+Status: done
 
 In `feedback-maintenance-due-row.spec.ts` case 1 keep the automatic
 running row/settings, real quiet report, persisted done receipt,
@@ -308,6 +309,45 @@ focused controls sustain that. Slices 2 and 3 together were estimated
 ~7 CI case seconds, not measured savings.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent test -- Distribution/tests/support/feedback-maintenance-state.test.mjs Distribution/tests/support/feedback-maintenance-row.test.mjs && npm run --silent test:e2e -- --workers=2 --reporter=line launches/feedback-maintenance-due-row.spec.ts launches/agent-launch-ad-hoc.spec.ts`
+
+Accepted slice 3: actual sessions response after quiet report, persisted
+Done and matching admitted revision still distinguish incomplete at the
+unchanged date; exact same page words retained in unchanged restart/
+unavailable case, settings and Board use the shared status functions.
+Direct state/row rule proof and preparation `countsAsDone` fault remain
+applicable; no changed rule or fixture. Preserve advanced published
+revision, absent row, next date/last automatic Done, one launch, no REST
+watch-list reads or notification. Repeated Board/Settings opens each
+3 → 2 in first case, no equivalent work added on that path. Removed
+individual timeout; all three due-row cases passed at default.
+Four-spec list 9 → 9, title updated and still selected, no live external
+selectors. Slice 2 E2E family controls 24.1/31.3/30.3s are the nearby
+baseline. First slice 3 candidate Node/lint green, all 3 due-row cases
+green, but existing receiving ad hoc entry count failed: trace shows
+locator assertion started before accept response and real launch
+settlement arrived only ~179ms before 5s count deadline; snapshot
+already running but still reading published work. Repaired causal
+synchronization in slice 2 subject with existing `startAndSettle`
+(actual launched outcome, dialog hidden) and move the existing
+membership observation before entry, not a sleep or timeout increase.
+Native, actual record/marker/identity, running row, placement and
+sidebar observations unchanged. After repair composed proof passed both
+Node files, 5 E2E (35.0s); two consecutive same family controls 5
+passed (29.5s, 42.7s). Load 14.3/15.5/14.4, 19.2/16.5/14.9,
+17.2/17.1/15.4; AC awake, same locks/filters/workers, other owners'
+proof and changing load/cache prevent a causal wall time claim.
+Changed effect is meaningful removal of duplicated reads plus correct
+order, not a measured gain; one prior race diagnosed and repaired.
+All authored lint/typechecks passed. Proof records
+`slice3-{baseline-list,candidate-list,final-list,candidate-1,repaired-1,repaired-2,repaired-3}.log.run.json`
+and `slice3-report.md`, original failure context/trace
+`slice3-candidate-1-ad-hoc-{error-context.md,failure-trace.zip}` in Git
+evidence. Refactor disposition: subject specs only (191/152 lines),
+existing helpers reused, no new duplicate, wrapper or responsibilities,
+no orphan imports; no separate pass. Fresh trunk `7e412bb9`: no
+affected named sibling. Incoming unrelated Cursor runner retirement/
+diagnostics change only fixture cleanup/runner sweep, not Claude start
+or maintenance arranging/observing routes; full integration CI covers it.
 
 ## Planning review
 

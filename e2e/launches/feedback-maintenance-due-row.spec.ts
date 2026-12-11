@@ -16,7 +16,6 @@ import {
   watchListDue,
 } from "../../dashboard/test-support/support/feedbackMaintenanceServer.ts";
 import { reportingThrough } from "../../dashboard/test-support/support/reportedLaunch.ts";
-import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { startOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   row,
@@ -42,11 +41,10 @@ function expectNoWatchListRequests({
   ).toEqual([]);
 }
 
-test("the row says running while the automatic session is open, incomplete when it ends without advancing the date, and clears when the date advances", async ({
+test("the automatic session's row says running, its quiet report leaves an unchanged date incomplete in the sessions answer, and the row clears when the date advances", async ({
   page,
   github,
 }) => {
-  test.setTimeout(2 * launchWaitMs);
   const origin = await startOrigin(queuedReadyRepository().please());
   const moving = await serveWatchListHistory(origin, github);
   const due = dayFromToday(-1);
@@ -77,14 +75,6 @@ test("the row says running while the automatic session is open, incomplete when 
     await expect
       .poll(() => answeredRow(server))
       .toEqual({ kind: "incomplete", due });
-    await openDashboard(page, server, admitted);
-    await expect(row(page)).toHaveText(
-      `Feedback maintenance due since ${due}; its automatic session did not complete`,
-    );
-    await openSettings(page, server);
-    await expect(settingsLine(page)).toHaveText(
-      `Due since ${due}. Last automatic launch: did not complete (due ${due}).`,
-    );
 
     // The automatic cycle's advanced date is published.
     const next = dayFromToday(6);

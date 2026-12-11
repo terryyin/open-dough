@@ -11,7 +11,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
+import {
+  openProjectLaunch,
+  startAndSettle,
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { row } from "../../dashboard/test-support/feedbackMaintenanceDuePage.ts";
 import {
   chooseProject,
@@ -71,13 +74,16 @@ installedTest.describe("installed catalog", () => {
 
       const launch = await openProjectLaunch(page, "Open Dough");
       await launch.fillDraft(`  ${text}  `);
-      await launch.start();
+      const outcome = await startAndSettle(page, dashboard, launch);
+      expect(outcome.kind).toBe("launched");
+      // The accepted launch publishes a Taken story. Wait for that published
+      // membership before checking where its session entry is rendered.
+      await stories();
 
       const card = storyCard(parts(page).taken, text);
       const entry = sessionEntriesIn(card);
       await expect(sessionEntriesIn(recentlyDone)).toHaveCount(0);
       await expect(entry).toHaveCount(1);
-      await launch.expectHidden();
       await expect(entry).toHaveAccessibleName("Ad hoc session");
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(text);
       await expectCurrentTakenTerminalOffered(entry);
@@ -95,7 +101,6 @@ installedTest.describe("installed catalog", () => {
       });
       await expect(row(page)).toHaveText("Feedback maintenance is running");
 
-      await stories();
       await expect(
         parts(page).board.getByRole("list", { name: "Sessions" }),
       ).toHaveCount(1);
