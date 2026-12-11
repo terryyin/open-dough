@@ -184,6 +184,7 @@ maintenance E2E: 5/5 passed, lint/typechecks passed. No duplicate repair.
 Evidence in checkout Git directory: `slice2-implementation-report.md`,
 `slice2-full-*`, `slice2-frontend-batch-*`, `slice2-e2e-reconciled*`,
 and retained failing trace. Own implementation and unchanged proof reused.
+Intent Coverage at `adfefb9ad`: Caught (wrong worktree author email); no follow-up.
 
 ## Local gates and proof ownership
 
