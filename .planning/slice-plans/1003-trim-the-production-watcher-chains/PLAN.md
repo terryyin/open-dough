@@ -195,3 +195,17 @@ Slice-plan refinement was not needed: there are two independent, small
 proof loops, each in one chain with at most one support change, and every
 receiver, fault and control is observed above. No remaining slice-specific
 concern.
+
+## Execution complete
+
+Product advice: No change to product priorities. The startup-overlap
+optimization did not survive its timing guard. The failure-chain trim
+and fresh retry-report observations passed the planned proof and independent
+refactor checks; no runtime product behavior changed. Do not infer overall
+CI wall-time savings. Implementation revision
+`1412abb80fd8dedaf9c3d20ceedb0e4333f8f399` is published on the execution
+branch with applicable CI pending. Wrap-up's selected Intent Coverage
+check owns one targeted probe of the removed build-retry journey's surviving
+protection, followed by the deferred process review and runtime-shard timing
+comparison. No new product or architecture decision is warranted by the
+accepted implementation evidence.
