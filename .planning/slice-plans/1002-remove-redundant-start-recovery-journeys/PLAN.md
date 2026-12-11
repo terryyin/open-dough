@@ -159,6 +159,7 @@ CI: GitHub Actions `ci.yml` (CI, ID 351271804), branch
 The initial trunk Take is unobserved by this branch observer.
 Slice 1 accepted branch revision: `c95406f4be7ecf617d0e0f77f7fbeb47e0416680`.
 Slice 2 accepted branch revision: `ddd27811ac178469c19d9067be3d5c580d4bc38c`.
+Slice 3 accepted branch revision: `eb4106d6b2e5394a768c7ca56f2aeff054f2bf28`.
 
 ## Ordered slices
 
@@ -361,3 +362,24 @@ compared during execution as above; no assured timing or deletion assumed.
 No remaining blocking slice-specific concern: candidate retirement
 conditions preserve all independent promises if a proposed reduction does
 not pan out.
+
+## Execution complete
+
+Product advice: no change. The three attributable subject-spec increments
+above preserve the intentional real browser/service boundaries and the
+two-layer proof; no production changes, test-support expansion or new
+correction warranted. This is E2E-proof-led test optimization, not new
+product behavior. Review against ADRs 0002, 0008 and 0010 and the cited
+North Star: nine rather than ten selected cases; two redundant real
+launches/admissions and repeated Board/Settings reads removed, default
+timeout restored, observed timing race fixed at real launch settlement
+and published membership rather than a wider deadline. No remaining
+unsettled local proof or refactoring residue. The measured local wall
+times do not isolate a speed improvement; 12.3 + ~7 estimated CI case
+seconds are not measured savings. Baseline CI run 48241987106
+`e2e-times-*` artifacts: four-spec case sums 16.4 (Claude verification),
+36.3 (responsive recovery verification), 14.3 (ad hoc) and 52.4
+(due-row), total 119.4s. Compare available landed result at wrap-up;
+do not attribute a whole-shard delta to this story. Branch CI pending
+at review. Product queue priorities unchanged; process review selected
+and deferred until automatic protection-risk Intent Coverage in wrap-up.
