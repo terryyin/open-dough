@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Nana-chan",
+  "email": "nana-chan@example.org",
+  "identity": "SEED-474#keep-registered-inherited-failures-unread",
+  "mode": "story-branch",
+  "branch": "codex/keep-registered-inherited-failures-unread",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
