@@ -172,7 +172,7 @@ Accepted 2026-12-11. Backend handoff, admission, and the terminal launch, exit, 
 ### 4. Opening a recorded session uses the current resume command
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a session stored with host `cursor`, a session id, and a workspace,
 including one whose continuation still contains `--workspace` → the developer
@@ -188,6 +188,8 @@ dough-page-objects as in slice 3. Typecheck when a signature changes.
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:backend -- dashboard/backend-tests/sessions/cursor-runner-restart-shapes.spec.ts
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/sessions/cursor-session-recovery.spec.ts e2e/sessions/cursor-session-recovery-replacement.spec.ts
 ```
+
+Accepted 2026-12-11. The restart and environment specs passed, including a saved `--workspace` command resumed as `--cwd` and `--resume`. The recovery end-to-end specs exited 0. Refactor skipped: both readers call the argv `command.ts` already shares.
 
 ### 5. The host the developer reads is named Grok Build
 

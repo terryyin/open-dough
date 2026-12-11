@@ -15,8 +15,10 @@
 import { spawn } from "node:child_process";
 import net from "node:net";
 import { expect, onTestFinished, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { computeRunnerBuildId } from "../../server/hosts/cursor/runnerBuild.ts";
 import { ensureCursorRunner } from "../../server/hosts/cursor/runnerClient.ts";
+import { cursorResumeKeepRequest } from "../../server/hosts/cursor/recoveryResume.ts";
 import { readCursorRunnerAddress } from "../../server/hosts/cursor/runnerPaths.ts";
 import {
   keepWorkingClient,
@@ -96,4 +98,25 @@ test("a port reused after the runner died does not revive its stale address", as
   expect(fresh?.port).not.toBe(stale.port);
   expect(fresh?.buildId).toBe(computeRunnerBuildId());
   expect(squatter.listening).toBe(true);
+});
+
+test("a saved resume command that still says --workspace is resumed with --cwd", () => {
+  const workspace = "/tmp/recorded-workspace";
+  const sessionId = "6f1e8c2a-9b34-4d5e-8f70-1a2b3c4d5e6f";
+  const record = makeMe.aLaunchRecord
+    .adHoc({ title: "Recorded resume" })
+    .inCursorSession({
+      sessionId,
+      continuation: {
+        workspace,
+        args: ["cursor-agent", "--workspace", workspace, "--resume", sessionId],
+      },
+    })
+    .please();
+  expect(cursorResumeKeepRequest(record, "open-dough").args).toEqual([
+    "--cwd",
+    workspace,
+    "--resume",
+    sessionId,
+  ]);
 });
