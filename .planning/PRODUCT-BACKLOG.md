@@ -33,7 +33,6 @@ intent introduced or affected by a newly developed story.
 - [Merge contained Cursor session journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#merge-contained-cursor-session-journeys) — SEED-478#merge-contained-cursor-session-journeys ([plan](slice-plans/1001-merge-contained-cursor-session-journeys/PLAN.md))
 - [Remove redundant start recovery journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-start-recovery-journeys) — SEED-478#remove-redundant-start-recovery-journeys ([plan](slice-plans/1002-remove-redundant-start-recovery-journeys/PLAN.md))
 - [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window ([plan](slice-plans/999-keep-dashboard-done-fixtures-inside-their-window/PLAN.md))
-- [Trim the production watcher chains](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#trim-the-production-watcher-chains) — SEED-478#trim-the-production-watcher-chains ([plan](slice-plans/1003-trim-the-production-watcher-chains/PLAN.md))
 
 ## Backlog list
 
