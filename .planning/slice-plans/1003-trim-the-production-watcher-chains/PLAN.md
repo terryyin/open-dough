@@ -276,3 +276,19 @@ Reported: slice 2 — "The examined maintained tests therefore omit the same-com
 Story clause: "Developers waiting on the E2E Test group's runtime shard get the same production-watcher protection with less CI case time"
 
 Disposition: proved by slice 2: restored historical retry case at e2e/runtime/production-watcher-failures.spec.ts:103, original full green controls and same retry-suppression fault rejected at its B replacement wait; independent witness confirms missing B preparation after fault clear.
+
+## Execution complete
+
+Product advice: No change to product priorities or product code. Both
+planned optimizations were rejected on evidence, per their conditional
+guards. The original watcher chains and all 22 cases are restored exactly.
+The separate same-commit stage retry suppression fault escaped the trimmed
+candidate and is caught by the restored maintained retry case. Do not
+claim the estimated CI saving; the rejected candidate's published case-time
+comparison did not show an aggregate reduction. No speculative alternative
+optimization or weakening of coverage is authorized. Restored candidate
+`a3a65b84cc2327b573df8b81ccc11a6f7f6b8ebe` is published; applicable CI
+pending. The returned Intent Coverage finding is resolved by restoring
+the original proof and verifying the same fault, not by queueing a future
+repair. Deferred process review remains a wrap-up duty; no new independent
+coverage probe is needed.
