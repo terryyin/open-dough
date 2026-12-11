@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e33cfecd-1696-47e2-9174-90201c9951c9",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-11T06:31:20.304Z",
+  "story": "SEED-010#keep-successful-practices-out-of-process-findings",
+  "ranges": [
+    {
+      "base": "46f5af89f2f90c85bd268f256e23ebd5089d7f45",
+      "candidate": "f41940809b1cb775ba1194c57a6d79f972e4a95b"
+    }
+  ]
+}
