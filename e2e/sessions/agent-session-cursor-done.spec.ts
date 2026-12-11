@@ -39,38 +39,6 @@ const localDoneWording =
 const closeOpenTerminal = (page: Page) => closeTerminal(terminalPanel(page));
 
 workingCursorTest(
-  "Mark as done moves an active Cursor session to its Taken story's Done history and leaves it working",
-  async ({ page, dashboard, origin, cursor }) => {
-    const entry = await openTakenCursorSession(page, origin);
-    await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, workingByCardBorder, false);
-    const client = cursor.attaches()[0];
-    expect(client).toBeDefined();
-    await expect(
-      (await sessionActions(entry)).getByRole("button", { name: "Stop" }),
-    ).toHaveCount(1);
-    await expect(markAsDone(entry)).toHaveCount(1);
-    const signalsBefore = cursor.signals(client?.pid ?? 0);
-    const callsBefore = cursor.calls().length;
-
-    const recent = await markLocallyDone(page, instruction, entry);
-
-    await expect(recent).toContainText(localDoneWording);
-    await expect(recent).not.toContainText("could not be stopped");
-    const record = keptRecord(dashboard.home);
-    expect(record.session.sessionId).toBe(cursor.sessionId);
-    expect(record.doneAt).toBeDefined();
-    expect(record.doneProblem).toBeUndefined();
-    expect(record.stopUnconfirmed).toBeUndefined();
-    // No hangup reached the held fake client and no new native call ran:
-    // the session was not stopped by the mark.
-    expect(cursor.signals(client?.pid ?? 0)).toBe(signalsBefore);
-    expect(cursor.signals(client?.pid ?? 0)).not.toContain("SIGHUP");
-    expect(cursor.calls()).toHaveLength(callsBefore);
-  },
-);
-
-workingCursorTest(
   "Mark as done from the terminal moves an active Cursor session to its Taken story's Done history and leaves it working",
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
@@ -106,14 +74,30 @@ workingCursorTest(
     await expectNormalizedReading(entry, workingByCardBorder, false);
     const client = cursor.attaches()[0];
     expect(client).toBeDefined();
+    await expect(
+      (await sessionActions(entry)).getByRole("button", { name: "Stop" }),
+    ).toHaveCount(1);
+    await expect(markAsDone(entry)).toHaveCount(1);
+    const signalsBefore = cursor.signals(client?.pid ?? 0);
+    const callsBefore = cursor.calls().length;
 
     const recent = await markLocallyDone(page, instruction, entry);
-    expect(keptRecord(dashboard.home).doneAt).toBeDefined();
+
+    await expect(recent).toContainText(localDoneWording);
+    await expect(recent).not.toContainText("could not be stopped");
+    const marked = keptRecord(dashboard.home);
+    expect(marked.doneAt).toBeDefined();
+    expect(marked.doneProblem).toBeUndefined();
+    expect(marked.stopUnconfirmed).toBeUndefined();
+    // No hangup reached the held fake client and no new native call ran:
+    // the session was not stopped by the mark.
+    expect(cursor.signals(client?.pid ?? 0)).toBe(signalsBefore);
+    expect(cursor.signals(client?.pid ?? 0)).not.toContain("SIGHUP");
+    expect(cursor.calls()).toHaveLength(callsBefore);
 
     // Still held and working: the done entry shows that native state as
     // it is, not a termination claim, and Stop stays available.
     await expectNormalizedReading(recent, "Working", false);
-    await expect(recent).toContainText(localDoneWording);
     await expect(
       (await sessionActions(recent)).getByRole("button", { name: "Stop" }),
     ).toHaveCount(1);

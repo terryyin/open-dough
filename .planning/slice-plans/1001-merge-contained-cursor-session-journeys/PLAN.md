@@ -148,7 +148,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sess
 ### 4. One Cursor card Mark-as-done journey proves local done, working and Stop
 
 Type: Structure
-Status: planned
+Status: done
 
 In `agent-session-cursor-done.spec.ts`, move the card case's observations
 into the "later observed still held/working" case: Stop and Mark as done
