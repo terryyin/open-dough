@@ -268,3 +268,27 @@ the subject of the cases; keep only if corroborating case time improves.
   subsequent ledger and browser repair. No new or stronger proof needed.
 
 ## Story obligations
+
+## Execution complete
+
+Product advice: No backlog reorder or new product correction. Preserve the
+remaining live candidates. For the next exact percentile pass, use retained
+individual Node case durations or explicitly authorize a full case profile;
+the current CI evidence times files only. Focused improvements are measured,
+but neither exact current percentile membership nor overall local elapsed
+speedup has been established.
+
+Implementation review: six optimization increments d6ebc72e7, 8268aeb62,
+4a4b3a024, fc8e1bf96, 5d831b266, 9e581f03d, direct-ledger cleanup d7c4d2022,
+and owned CI synchronization repair 15d73d9e5 are accepted on main. Independent
+review, matching fault evidence, all ordinary local Node cases, representative
+backend and three consecutive repaired browser runs support preservation.
+CI at the final code revision remains pending.
+
+Process review: DD-701 recurred on 48757089767 using the installed reader;
+the verified source reader recovered the actual proof. DearDough.md is at
+its 1,000-line ceiling and this recurrence adds no sufficiently higher-priority
+learning to justify removing another record; log unchanged. Keep suite-specific
+Git environment confined to its runner (the misconfigured dashboard check was
+diagnosed and corrected). The scratch Intent Coverage proof caught the remote
+object regression, and no further proof action is needed.
