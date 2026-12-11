@@ -197,7 +197,7 @@ test("final report admission refuses unknown projects, unrecorded or wrong-host 
   const cursor = (session: string) =>
     final({ ...codex, host: "cursor", session });
   const nativeLimit =
-    "Cursor cannot read a native final report here. The saved conversation is unchanged.";
+    "Grok Build cannot read a native final report here. The saved conversation is unchanged.";
   const noMessage = `No final dashboard message was saved. ${nativeLimit}`;
   expect(await cursor(cursorSessions.reported)).toEqual({
     status: 200,

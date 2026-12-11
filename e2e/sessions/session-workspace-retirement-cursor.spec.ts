@@ -116,7 +116,7 @@ test("missing Cursor workspace with quiet empty completion keeps report and dire
     "Quiet completion was recorded with no attention message.",
   );
   await expect(panel).toContainText(
-    "Cursor cannot read a native final report here.",
+    "Grok Build cannot read a native final report here.",
   );
   await expect(panel).toContainText("The saved conversation is unchanged.");
   await expect(panel).toContainText(workspaceMissing);
@@ -156,7 +156,7 @@ test("missing Cursor workspace without completion states product closure, unavai
   await expect(panel).toContainText(workspaceMissing);
   await expect(panel).toContainText("No final dashboard message was saved.");
   await expect(panel).toContainText(
-    "Cursor cannot read a native final report here.",
+    "Grok Build cannot read a native final report here.",
   );
   await expect(panel).not.toContainText(
     "No retained final report is available.",

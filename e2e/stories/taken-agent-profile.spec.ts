@@ -142,7 +142,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
       "Yuma-chan · Fixture Committer · Codex · gpt-5-codex",
     );
     await expect(scanLine(modelless)).toHaveText(
-      "Sola-chan · Fixture Committer · Cursor · model not recorded",
+      "Sola-chan · Fixture Committer · Grok Build · model not recorded",
     );
     await expect(scanLine(lastInRotation)).toHaveText(
       "Rina-chan · Fixture Committer · Claude Code · claude-opus-5-5",
@@ -158,7 +158,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
         branchStory,
         ["Story Branch Mode", "story-branch.svg", "Codex", "codex.png"],
       ],
-      [modelless, ["Trunk Mode", "trunk.svg", "Cursor", "cursor.png"]],
+      [modelless, ["Trunk Mode", "trunk.svg", "Grok Build", "cursor.png"]],
     ] as const;
     for (const [title, marks] of uniqueMarks) {
       await inspected(title);
@@ -184,7 +184,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
 
   await test.step("a profile that does not record the model says so", async () => {
     await expect(detail(modelless)).toContainText(
-      "Sola-chan · Trunk Mode · Cursor · model not recorded",
+      "Sola-chan · Trunk Mode · Grok Build · model not recorded",
     );
   });
 
