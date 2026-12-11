@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-480_ad-hoc-work.json",
+      "identity": "SEED-480#ad-hoc-work",
+      "completedAt": "2026-12-11T15:52:42.644Z",
+      "blob": "0bde29a70159ef1e11693fe0172032cee09420f9"
+    },
+    {
       "fileName": "SEED-010_keep-successful-practices-out-of-process-findings.json",
       "identity": "SEED-010#keep-successful-practices-out-of-process-findings",
       "completedAt": "2026-12-11T09:44:07.594Z",
@@ -3126,30 +3132,6 @@
       "identity": "SEED-316#select-and-copy-terminal-text-on-mobile",
       "completedAt": "2026-11-11T15:56:56.288Z",
       "blob": "43df6943db515e8798c56920ac08cf4f28c5de3d"
-    },
-    {
-      "fileName": "SEED-307_apply-shared-makeme-rules-per-entry.json",
-      "identity": "SEED-307#apply-shared-makeme-rules-per-entry",
-      "completedAt": "2026-11-11T13:38:25.650Z",
-      "blob": "523e2e22bdc052c5db5e5aa392e0f19fc6a60a81"
-    },
-    {
-      "fileName": "SEED-307_apply-shared-page-object-rules-per-entry.json",
-      "identity": "SEED-307#apply-shared-page-object-rules-per-entry",
-      "completedAt": "2026-11-11T13:30:24.708Z",
-      "blob": "8db52cfd25231d11fb565c8dceabb38fd867a8b4"
-    },
-    {
-      "fileName": "SEED-311_speed-up-production-watcher-lifecycle-checks.json",
-      "identity": "SEED-311#speed-up-production-watcher-lifecycle-checks",
-      "completedAt": "2026-11-11T10:44:00.526Z",
-      "blob": "9153b8d80ecb3e7362e9d9dca841e84f7f701edb"
-    },
-    {
-      "fileName": "SEED-310_show-trunk-test-scope-timing-history.json",
-      "identity": "SEED-310#show-trunk-test-scope-timing-history",
-      "completedAt": "2026-11-11T10:23:39.117Z",
-      "blob": "cbdf2edbb249f0d0deafbe35947f3eef7640370f"
     }
   ],
   "unreadable": []
