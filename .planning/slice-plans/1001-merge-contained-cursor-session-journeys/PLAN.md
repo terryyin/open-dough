@@ -164,7 +164,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:e2e -- sess
 ### 5. The lasting-resize case reaches the top bound by one drag and drops the repeated bound loop
 
 Type: Structure
-Status: planned
+Status: done
 
 In `cursor-sessions-sidebar-resize-lasting.spec.ts`, replace
 `keyDivider("ArrowUp", 40)` with `dragDivider(-2000)` (as

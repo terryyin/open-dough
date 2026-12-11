@@ -12,16 +12,11 @@ import {
   runningCursorSplit,
   wide,
 } from "../../dashboard/test-support/cursorSessionsSidebarResizePage.ts";
-import {
-  compactProjectSelectCut,
-  expectEveryControlReachable,
-  expectNoSidewaysScrollAndWholeText,
-} from "../../dashboard/test-support/pageLayout.ts";
+import { expectEveryControlReachable } from "../../dashboard/test-support/pageLayout.ts";
 import {
   expectLastInReach,
   listFloor as floor,
 } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
-import { sessionsSidebarTitleCut } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
   expect,
   test,
@@ -42,12 +37,12 @@ test("where the window is too short for both floors, the divider offers no range
     cursor,
   );
   const split = runningCursorSplit(page, shown);
-  const { sidebar, divider, header, list, body } = shown;
+  const { sidebar, divider, list, body } = shown;
   const room = await split.roomOf();
   // What the sidebar's heading, header and padding take from its height.
   const taken = wide.height - room;
   const maximum = await split.valueOf("aria-valuemax");
-  await split.keyDivider("ArrowUp", 40);
+  await split.dragDivider(-2000);
   await split.keyDivider("ArrowDown", 2);
   const chosen = maximum - 2 * keyStep;
   await split.expectSplit(room, chosen);
@@ -88,36 +83,6 @@ test("where the window is too short for both floors, the divider offers no range
     await expect(divider).toHaveAttribute("aria-valuemax", String(maximum));
     await split.expectCursorHeight(room, chosen);
   });
-
-  for (const [bound, key, height] of [
-    ["the top", "ArrowUp", maximum],
-    ["the bottom", "ArrowDown", floor],
-  ] as const) {
-    await test.step(`resized to ${bound}, a short, zoomed window keeps both lists and the header in reach without sideways scrolling, and more room recovers it`, async () => {
-      await split.keyDivider(key, 40);
-      await split.expectSplit(room, height);
-      await page.setViewportSize({ width: 320, height: 256 });
-      await expect(sidebar).toBeVisible();
-      await expect(divider).toBeDisabled();
-      // An entry's title is cut by design (../../dashboard/frontend-tests/sessions/sessions-sidebar-row.spec.ts).
-      await expectNoSidewaysScrollAndWholeText(page, [
-        sessionsSidebarTitleCut,
-        ...compactProjectSelectCut,
-      ]);
-      for (const area of [list, body])
-        expect(await split.heightOf(area)).toBeGreaterThanOrEqual(floor - 1);
-      await expectEveryControlReachable(sidebar);
-      await expectLastInReach([
-        [list, shown.entries.last()],
-        [body, heldRows.last()],
-      ]);
-      await header.scrollIntoViewIfNeeded();
-      await expect(header).toBeInViewport();
-      await page.setViewportSize(wide);
-      await expect(divider).toBeEnabled();
-      await split.expectSplit(room, height);
-    });
-  }
 
   expectNothingChanged();
 });
