@@ -17,19 +17,19 @@ import {
   branchSha,
   commitFinalClosure,
   createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
+  prepareObservedBeforeCleanup,
   finishThroughCli,
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
 
 test("a failed CI receipt stops finish at completion and preserves the worktree and branch", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
-  const before = await deliverBeforeCleanupThroughCli(fixture);
+  const { beforeCleanup } = await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture);
-  releaseCi(fixture, { [before.receipt.sha]: "success", [final]: "failure" });
+  releaseCi(fixture, { [beforeCleanup]: "success", [final]: "failure" });
 
   const { result, code } = await finishThroughCli(fixture, {
-    beforeCleanup: before.receipt.sha,
+    beforeCleanup,
     final,
     extra: ["--created-for-work"],
   });

@@ -19,6 +19,7 @@ import {
   closureBesideSibling,
 } from "./trunk-closure-owner-test-fixtures.mjs";
 import {
+  acceptObservedIncrement,
   commitFinalClosure,
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
@@ -30,9 +31,7 @@ test("finish whose coordinator's one observer registered the final closure and e
   const final = await commitFinalClosure(fixture);
   // The owner's one observer is told of the final closure, then stopped
   // before CI released a verdict for it.
-  const { delivered } = await journey.deliver(beforeCleanup);
-  assert.equal(delivered.receipt.sha, final);
-  assert.equal(delivered.observation.directory, publisher);
+  await acceptObservedIncrement(fixture, publisher, beforeCleanup);
   await fixture.stopObserver(publisher);
   assert.deepEqual(coverage(publisher), [final]);
   const pushes = await journey.pushes();

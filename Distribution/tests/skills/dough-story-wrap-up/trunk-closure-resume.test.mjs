@@ -12,15 +12,16 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import { parseReceipt } from "../dough-execute-plan/ci-mailbox-await-test-fixtures.mjs";
 import { readRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
-import { deliverThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { git } from "../dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
 import { lsRemoteSha } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
+  acceptObservedIncrement,
   branchSha,
   commitFinalClosure,
   createTrunkClosureFixture,
   finishThroughCli,
   installInIntegration,
+  prepareObservedBeforeCleanup,
   recordPushes,
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
@@ -28,24 +29,15 @@ import { targetHolds } from "./trunk-closure-session-record-test-fixtures.mjs";
 
 const main = "refs/heads/main";
 
-// Both closure commits accepted through the installed `deliver` on one live
+// Both closure commits already accepted and registered on one live
 // observer: `finish` was interrupted after its final push was accepted.
 async function acceptBothClosures(fixture) {
-  const { delivered: before } = await deliverThroughCli(fixture, {
-    base: fixture.trunkSha,
-  });
+  const { beforeCleanup, directory } =
+    await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture);
-  const { delivered } = await deliverThroughCli(fixture, {
-    base: before.receipt.sha,
-  });
-  assert.equal(delivered.receipt.sha, final);
-  assert.equal(delivered.observation.directory, before.observation.directory);
-  releaseCi(fixture, { [before.receipt.sha]: "success", [final]: "success" });
-  return {
-    beforeCleanup: before.receipt.sha,
-    final,
-    directory: before.observation.directory,
-  };
+  await acceptObservedIncrement(fixture, directory, beforeCleanup);
+  releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });
+  return { beforeCleanup, final, directory };
 }
 
 // The installed observer command, run from the execution worktree.
@@ -167,17 +159,16 @@ test("a rerun after the worktree was removed works from the recorded management 
 test("a rerun whose worktree is gone before the final closure was accepted stops without publishing or retiring", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
   installInIntegration(fixture);
-  const { delivered: before } = await deliverThroughCli(fixture, {
-    base: fixture.trunkSha,
-  });
+  const { beforeCleanup, directory } =
+    await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture);
   // Its observer ended before the worktree was removed.
-  await mailboxCli(fixture, "stop", before.observation.directory);
+  await mailboxCli(fixture, "stop", directory);
   await git(fixture.integration, "worktree", "remove", fixture.execution);
   const recorder = recordPushes(fixture);
 
   const { result, code } = await finishThroughCli(fixture, {
-    beforeCleanup: before.receipt.sha,
+    beforeCleanup,
     final,
     env: recorder.env,
     checkout: fixture.integration,

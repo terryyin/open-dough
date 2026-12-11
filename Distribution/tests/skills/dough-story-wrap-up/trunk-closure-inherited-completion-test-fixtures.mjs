@@ -1,5 +1,5 @@
 // GitHub-shaped scenarios for Trunk Mode `finish` of a closure the published
-// push trigger may wholly exclude: a delivered before-cleanup commit that
+// push trigger may wholly exclude: an accepted before-cleanup commit that
 // publishes the workflow, its parent push run facts, and a bounded finish.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -15,7 +15,7 @@ import { awaitWorkerState } from "../dough-execute-plan/watch-ci-test-fixtures.m
 import {
   branchSha,
   createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
+  prepareObservedBeforeCleanup,
   finishThroughCli,
   session,
 } from "./trunk-closure-test-fixtures.mjs";
@@ -37,7 +37,7 @@ jobs:
 export const green = { state: "completed", executed: { success: true } };
 export const failed = { state: "completed", executed: { success: false } };
 
-// A delivered before-cleanup commit publishing the workflow, observed through
+// An accepted before-cleanup commit publishing the workflow, observed through
 // the GitHub default under the `declared` integrated-state policy, with its
 // push run recorded as `parentRun` facts.
 export async function deliveredParent(t, { parentRun, declared }) {
@@ -51,15 +51,15 @@ export async function deliveredParent(t, { parentRun, declared }) {
   );
   await git(fixture.execution, "add", "-f", ".github/workflows/ci.yml");
   await git(fixture.execution, "commit", "-m", "publish the CI workflow");
-  const before = await deliverBeforeCleanupThroughCli(fixture);
-  const parent = before.receipt.sha;
+  const { beforeCleanup: parent, directory } =
+    await prepareObservedBeforeCleanup(fixture);
   const runId = parentRun && provider.members.recordRun(parent, parentRun);
   return {
     fixture,
     github: provider.members,
     parent,
     runId,
-    directory: before.observation.directory,
+    directory,
   };
 }
 

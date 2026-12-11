@@ -30,6 +30,7 @@ import {
   siblingWitness,
 } from "./trunk-closure-owner-test-fixtures.mjs";
 import {
+  acceptObservedIncrement,
   commitFinalClosure,
   finishThroughCli,
   installClosureSkills,
@@ -210,12 +211,7 @@ test("a Codex finish whose retained stream registered the final closure and ende
   const owner = retained(publisher.coordinator, publisher.directory);
   const beforeCleanup = await acceptedIncrement(fixture);
   const final = await commitFinalClosure(fixture);
-  const { delivered } = await deliverThroughCli(fixture, {
-    host: "codex",
-    base: beforeCleanup,
-    extra: owner,
-  });
-  assert.equal(delivered.receipt.sha, final);
+  await acceptObservedIncrement(fixture, publisher.directory, beforeCleanup);
   await fixture.stopObserver(publisher.directory);
   assert.deepEqual(coverage(publisher.directory), [final]);
   releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });

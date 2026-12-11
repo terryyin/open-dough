@@ -15,16 +15,17 @@ import {
   revParse,
 } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
+  acceptObservedIncrement,
   branchSha,
   commitFinalClosure,
   createTrunkClosureFixture,
   deliverBeforeCleanupThroughCli,
   finishThroughCli,
+  prepareObservedBeforeCleanup,
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
 import { targetHolds } from "./trunk-closure-session-record-test-fixtures.mjs";
 import { git } from "../dough-execute-plan/execution-increment-managed-delivery-test-fixtures.mjs";
-import { deliverThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import "./trunk-closure-integrated-state-cases.mjs";
 
 const main = "refs/heads/main";
@@ -69,14 +70,14 @@ test("a stopped default-checkout refresh keeps the accepted closure, still retir
   const remoteBranch = "refs/heads/exec/story";
   await git(fixture.execution, "push", "-q", "origin", `HEAD:${remoteBranch}`);
   const remoteExecutionTip = await lsRemoteSha(fixture.origin, remoteBranch);
-  const before = await deliverBeforeCleanupThroughCli(fixture);
+  const { beforeCleanup } = await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture);
-  releaseCi(fixture, { [before.receipt.sha]: "success", [final]: "success" });
+  releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });
   await git(fixture.integration, "switch", "-q", "-c", "side");
   const sideHead = await revParse(fixture.integration, "HEAD");
 
   const { result, code, stderr } = await finishThroughCli(fixture, {
-    beforeCleanup: before.receipt.sha,
+    beforeCleanup,
     final,
     extra: ["--created-for-work", "--default-checkout", fixture.integration],
   });
@@ -113,15 +114,13 @@ async function commitClosureAt(fixture, file) {
 
 test("finish publishes a final closure whose identity an earlier published closure shares, instead of taking that one as already published", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
-  const before = await deliverBeforeCleanupThroughCli(fixture);
+  const { beforeCleanup, directory } =
+    await prepareObservedBeforeCleanup(fixture);
   const repair = await commitClosureAt(fixture, "repair.txt");
-  const { delivered } = await deliverThroughCli(fixture, {
-    base: before.receipt.sha,
-  });
-  assert.equal(delivered.receipt.sha, repair);
+  await acceptObservedIncrement(fixture, directory, beforeCleanup);
   const final = await commitClosureAt(fixture, "closure.txt");
   releaseCi(fixture, {
-    [before.receipt.sha]: "success",
+    [beforeCleanup]: "success",
     [repair]: "success",
     [final]: "success",
   });
@@ -186,8 +185,7 @@ test("a conflicting trunk advance stops finish with the worktree, branch, and bo
   const fixture = await createTrunkClosureFixture(t, {
     description: trunkWithSharedFile,
   });
-  const before = await deliverBeforeCleanupThroughCli(fixture);
-  const beforeCleanup = before.receipt.sha;
+  const { beforeCleanup } = await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture, "trunk.txt");
   const theirs = await advanceOriginFromAnotherWriter(fixture.origin, {
     file: "trunk.txt",

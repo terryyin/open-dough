@@ -76,7 +76,7 @@ retain end-to-end tool checks, investigate authored findings only if justified.
 
 ### 3. Arrange accepted closure setup without redundant managed delivery
 Type: Structure
-Status: planned
+Status: done
 Proof: Real accepted Git revision plus production mailbox registration
 for tests concerned only with closure; keep installed deliver-to-finish,
 session-record, observer process, failure, repair and receipt proof.

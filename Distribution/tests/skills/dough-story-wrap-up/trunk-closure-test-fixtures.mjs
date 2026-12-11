@@ -15,6 +15,15 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { makeMe } from "../../support/makeMe.mjs";
+import {
+  hostSessionOwner,
+  resolveHostSession,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
+import { claimMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-observer-owner.mjs";
+import { registerPushedRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
+import { recordAcceptedIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-session-evidence.mjs";
+import { executionBudgetMs } from "../../../src/skills/dough-execute-plan/scripts/watch-ci-execution.mjs";
+import { acceptedIncrement } from "../dough-execute-plan/execution-increment-managed-delivery-owner-test-fixtures.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { ignoreInstalledSkills } from "../dough-execute-plan/ci-installed-checkouts-test-fixtures.mjs";
 import { deliverThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
@@ -107,6 +116,46 @@ export async function deliverBeforeCleanupThroughCli(fixture, options = {}) {
   assert.equal(delivered.publication, "accepted");
   assert.equal(delivered.observation.state, "attached");
   return delivered;
+}
+
+// Arrange an already accepted increment on a real origin and observer using
+// the same evidence and revision-record contracts as managed delivery. Cases
+// testing delivery itself keep deliverBeforeCleanupThroughCli.
+export async function acceptObservedIncrement(
+  fixture,
+  directory,
+  base = fixture.trunkSha,
+) {
+  const candidate = await acceptedIncrement(fixture);
+  recordAcceptedIncrement(fixture.execution, { base, candidate });
+  assert.equal(registerPushedRevision(directory, candidate)?.sha, candidate);
+  return candidate;
+}
+
+// The ordinary Claude coordinator has an armed, claimed observer and an
+// accepted before-cleanup revision. This is the initial state finish needs;
+// bridge readiness and the full managed-delivery journey have separate proof.
+export async function prepareObservedBeforeCleanup(fixture) {
+  const root = fixture.execution;
+  const directory = await fixture.startExecutionMailbox(
+    {
+      mode: "execution",
+      repo: "owner/project",
+      branch: "main",
+      maxDurationMs: executionBudgetMs,
+    },
+    { root, storage: fixture.storage, env: fixture.env },
+  );
+  const host = "claude";
+  const owner = hostSessionOwner({
+    host,
+    root,
+    session: resolveHostSession({ host, env: fixture.env }),
+  });
+  assert.ok(owner);
+  assert.equal(claimMailbox(directory, owner), true);
+  const beforeCleanup = await acceptObservedIncrement(fixture, directory);
+  return { beforeCleanup, directory };
 }
 
 // Commits the final closure in the execution worktree and returns its SHA.

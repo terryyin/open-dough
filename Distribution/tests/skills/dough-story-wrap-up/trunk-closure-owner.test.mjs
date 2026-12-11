@@ -25,6 +25,7 @@ import {
   pushFinalClosure,
 } from "./trunk-closure-owner-test-fixtures.mjs";
 import {
+  acceptObservedIncrement,
   commitFinalClosure,
   releaseCi,
 } from "./trunk-closure-test-fixtures.mjs";
@@ -68,7 +69,7 @@ for (const [host, armedFrom] of [
   test(`a ${host} finish registers a final closure the target already holds once without pushing on its own observer armed from ${armingCheckouts[armedFrom]}, and a rerun from the management context after retirement reuses that ended observer for its owner only`, async (t) => {
     const journey = await closureBesideSibling(t, host, armedFrom);
     const { fixture, publisher } = journey;
-    const beforeCleanup = await deliverBeforeCleanup(journey);
+    const beforeCleanup = await acceptObservedIncrement(fixture, publisher);
     const final = await pushFinalClosure(fixture);
     releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });
     const pushes = await journey.pushes();
@@ -134,11 +135,9 @@ for (const [host, armedFrom] of [
 test("finish registers, completes, and stops its coordinator's live observer that never registered the final closure before retiring, beside its ended observer that registered it with only a cancelled attempt", async (t) => {
   const journey = await closureBesideSibling(t, "claude");
   const { fixture, publisher } = journey;
-  const beforeCleanup = await deliverBeforeCleanup(journey);
+  const beforeCleanup = await acceptObservedIncrement(fixture, publisher);
   const final = await commitFinalClosure(fixture);
-  const { delivered } = await journey.deliver(beforeCleanup);
-  assert.equal(delivered.receipt.sha, final);
-  assert.equal(delivered.observation.directory, publisher);
+  await acceptObservedIncrement(fixture, publisher, beforeCleanup);
   // Stopped before CI released the closure: its record holds no verdict.
   await fixture.stopObserver(publisher);
   releaseCi(fixture, { [beforeCleanup]: "success", [final]: "success" });

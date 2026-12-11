@@ -26,7 +26,7 @@ import {
   branchSha,
   commitFinalClosure,
   createTrunkClosureFixture,
-  deliverBeforeCleanupThroughCli,
+  prepareObservedBeforeCleanup,
   finishThroughCli,
 } from "./trunk-closure-test-fixtures.mjs";
 
@@ -39,9 +39,8 @@ const refs = async (fixture) =>
 test("Trunk finish, with another writer's C unknown to this checkout and no external fetch, rebased past another writer's green R, completes the accepted rebased closure from C, and retires", async (t) => {
   const fixture = await createTrunkClosureFixture(t);
   const provider = (await customProvider()(t, fixture, customPolicy)).members;
-  const before = await deliverBeforeCleanupThroughCli(fixture);
-  const beforeCleanup = before.receipt.sha;
-  const directory = before.observation.directory;
+  const { beforeCleanup, directory } =
+    await prepareObservedBeforeCleanup(fixture);
   const final = await commitFinalClosure(fixture);
   const r = await provider.validateFromAnotherWriter("r.txt");
   const finishing = finishThroughCli(fixture, {
