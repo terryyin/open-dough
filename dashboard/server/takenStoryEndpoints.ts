@@ -4,7 +4,7 @@
 // provisional result (`./storyComparisonEndpoints.ts`). No completion or
 // landing — Landed stays not-landed until wrap-up.
 import { publishedStoryHistory } from "./publishedStoryHistory.ts";
-import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { isSafeBranchName } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { runGit, type GitCall } from "./gitRunner.ts";

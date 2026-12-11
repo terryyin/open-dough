@@ -3,7 +3,7 @@
 import { beforeAll, expect, test } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { storyReview } from "../../server/storyReview.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {

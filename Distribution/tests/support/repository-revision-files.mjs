@@ -10,10 +10,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, posix } from "node:path";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import {
   doneRecordPath,
   isDoneRecordFileName,

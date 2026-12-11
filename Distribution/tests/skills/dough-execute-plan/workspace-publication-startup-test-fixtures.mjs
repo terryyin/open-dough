@@ -14,8 +14,8 @@ import { git } from "./publication-test-fixtures.mjs";
 import {
   agentIdentity,
   agentProfileDirectory,
-  renderAgentProfile,
-} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 
 const startCli = fileURLToPath(
   new URL(

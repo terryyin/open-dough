@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
 import { git } from "../../src/skills/dough-execute-plan/scripts/publication-git.mjs";
-import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "./makeMe.mjs";
 import { materializeRepository } from "./repository-fixture.mjs";
 

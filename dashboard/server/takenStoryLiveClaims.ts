@@ -1,8 +1,8 @@
 // Live agent-profile claims for a Taken story's comparison endpoints
 // (`./takenStoryEndpoints.ts`): which profiles on the configured trunk name
 // the identity, with each claim's recorded mode and branch.
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
-  agentIdentity,
   parseAgentProfileFile,
   profileAgentName,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";

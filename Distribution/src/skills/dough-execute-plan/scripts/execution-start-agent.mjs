@@ -2,7 +2,7 @@
 // agent-assignments.mjs: chosen again when a rival publishes the same name
 // first, read back from the claim commit when an existing claim resumes, and
 // reported with the workspace's authorship on the receipt.
-import { agentIdentity } from "../../dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   addedProfile,
   agentUnavailable,

@@ -1,7 +1,7 @@
 // Shared completed-story prefix through the interleaving writer: claim,
 // implementation, and another writer's interleaving on trunk or the story
 // branch. Ordinary, foreign-merge, and later own-merge histories compose on it.
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import type { IntentCoverage } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import {
   completionRevision,

@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { publishHistoryPreservingCandidate } from "../../../src/skills/dough-execute-plan/scripts/history-preserving-publication.mjs";
 import { configureAgentAuthorship } from "../../../src/skills/dough-execute-plan/scripts/workspace-agent-authorship.mjs";
-import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import {
   agentStoryBehindTrunk,

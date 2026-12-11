@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { queuedRepositoryWithTakenStoryA } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { exec, git } from "./publication-test-fixtures.mjs";
 import { configureAgentAuthorship } from "../../../src/skills/dough-execute-plan/scripts/workspace-agent-authorship.mjs";
 import { configureDeveloper } from "./workspace-publication-startup-test-fixtures.mjs";

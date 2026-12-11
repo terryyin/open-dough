@@ -23,8 +23,8 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   agentIdentity,
   agentNameOf,
-  parseAgentProfileFile,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { parseAgentProfileFile } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { defaultGitOutputLimit, runGit } from "./gitRunner.ts";
 import { shownStartWorkspace } from "./launchWorkspace.ts";
 import { configuredProjects } from "./projectConfiguration.ts";

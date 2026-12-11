@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   agentNames,
   nerdAgentNames,

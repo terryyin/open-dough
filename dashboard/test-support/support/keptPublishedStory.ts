@@ -8,7 +8,7 @@
 // done record's completion time is the worker's. Named completed histories live
 // in ./completedStoryHistory.ts. The summary comparison story is the same kind
 // of history, declared in ./intentSummaryStoryComparisonRepository.ts.
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { doneRecordFileName } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { direction } from "../../../Distribution/tests/support/product-backlog-fixture.mjs";

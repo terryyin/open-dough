@@ -7,7 +7,7 @@ import type { PublishedIntegration } from "../../../Distribution/tests/support/m
 import {
   agentIdentity,
   agentNameOf,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { installedSkillPath } from "../../server/launchHosts.ts";
 import { quote } from "./completionRecovery.ts";
 

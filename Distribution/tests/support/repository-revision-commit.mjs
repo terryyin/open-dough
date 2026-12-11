@@ -8,7 +8,7 @@ import { configureAgentAuthorship } from "../../src/skills/dough-execute-plan/sc
 import {
   agentIdentity,
   agentNameOf,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { writeRevisionFiles } from "./repository-revision-files.mjs";
 
 /** @typedef {import("./repositoryTestData.mjs").RevisionFacts} RevisionFacts */

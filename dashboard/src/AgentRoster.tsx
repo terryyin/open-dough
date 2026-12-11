@@ -14,7 +14,7 @@ import { AgentPortrait } from "./AgentPortrait.tsx";
 import { Icon } from "./Icon.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import { shortRevision, type PublishedWork } from "./publishedWork.ts";
-import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { agentNames } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import "./frame-controls.css";
 import "./agent-roster.css";

@@ -16,7 +16,7 @@ import {
   revParse,
 } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import { landWorktree } from "./dough-land-test-fixtures.mjs";
-import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 const branch = "exec/story";

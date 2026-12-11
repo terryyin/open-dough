@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { completeEntry } from "../../src/skills/dough-product-backlog/scripts/product-backlog-complete.mjs";
 import {
   doneCatalogMismatch,

@@ -11,10 +11,8 @@ import {
   storyB,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { doneRecordFileName } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { agentWorktree } from "../../test-support/support/agentAuthoredWorktree.ts";

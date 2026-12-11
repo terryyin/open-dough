@@ -5,10 +5,8 @@
 import { createElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchWithState } from "../../src/agentLaunch.ts";
 import { DoneStoryCard } from "../../src/DoneStoryCard.tsx";

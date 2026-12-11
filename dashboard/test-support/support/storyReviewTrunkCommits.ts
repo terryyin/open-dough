@@ -4,7 +4,7 @@
 // developer. Each checkout pushes its head onto trunk or meets trunk before writing.
 
 import { execFileSync } from "node:child_process";
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { git } from "./storyReviewWorktree.ts";
 
 export const yui = agentIdentity("Yui");

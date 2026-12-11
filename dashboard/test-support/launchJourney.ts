@@ -6,7 +6,7 @@
 // is committed in that worker's own copy.
 
 import { rmSync } from "node:fs";
-import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   queuedRepositoryWithRoughStory,

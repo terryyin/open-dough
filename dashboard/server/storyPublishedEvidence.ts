@@ -4,6 +4,8 @@ import {
   agentIdentity,
   agentNameOf,
   agentProfileDirectory,
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import {
   parseAgentProfileFile,
   profileAgentName,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";

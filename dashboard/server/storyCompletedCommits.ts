@@ -3,7 +3,7 @@
 // Claim evidence (without merge decomposition) is shared with endpoint
 // recovery so CI comparison can name builds independently of Review.
 import type { PublishedStoryHistory } from "./publishedStoryHistory.ts";
-import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { gitExitedOne, runGit, type GitCall } from "./gitRunner.ts";
 import { mergeTreeOutput } from "./mergeTreeOutput.ts";
 import { owningMergeEdits } from "./storyCompletedMergeEdits.ts";

@@ -11,10 +11,8 @@ import {
   renderPublishedRevisions,
   writeRevisionFiles,
 } from "./repository-revision-files.mjs";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { parseDoneCatalog } from "../../src/skills/dough-product-backlog/scripts/product-backlog-done-catalog.mjs";
 import { renderDoneRecord } from "../../src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { readStoryState } from "../../src/skills/dough-product-backlog/scripts/product-backlog-story-state.mjs";

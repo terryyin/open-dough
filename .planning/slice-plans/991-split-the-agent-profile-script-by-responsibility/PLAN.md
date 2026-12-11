@@ -122,7 +122,7 @@ E2E consumers remain owned by slice 2's final suites.
 ### 2. Git identity and published document each have one owner
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure: finish the same evidenced correction. Move `agentIdentity`,
 `agentNameOf` and `agentProfileDirectory` into
@@ -163,6 +163,27 @@ evaluation overlays and fixture selectors, for stale moved symbol imports.
 Old module imports for profile symbols remain correct. Confirm no public
 activities export, all three modules are directly used and their import
 graph stays pure; all edited checked files are at most 250 lines.
+
+Execution proof: exact identity/release operations, all nine fixture test
+bodies (6+3, both discovered) and 80 redirect-only files preserved.
+Independent refactor passed; format, lint, both typechecks and 86 sizes
+passed (max 249). Focus: Distribution 35 files, backend 49, frontend 17
+cases passed; one opt-in skip. Full Distribution: 687/687 discovered jobs,
+including evaluation (matched inventory; wrapper assignment failed afterward).
+Full backend: six initial load-related timeouts, controlled one-worker
+diagnostic 20/20 at 1–2s for the affected assertions, then 2352 cases passed
+with one opt-in skip. No test/timeout edits. Full frontend: interrupted on
+battery; resumed with AC, 1090 cases passed before browser connection closed.
+Four fresh-browser one-worker batches passed all 377 distinct files / 1142
+cases, exact discovery and strict terminal receipts. Full E2E: 773/774
+passed; ad hoc entry asserted while the published read was still in progress.
+Trunk repair `eb4106d6b` waits for settled launch and published membership.
+Merged trunk `4d13ca574` at `b3f0f9db5`; all 87 owned dirty file digests
+identical, no stale imports in incoming source. Reconciled ad hoc and
+maintenance E2E: 5/5 passed, lint/typechecks passed. No duplicate repair.
+Evidence in checkout Git directory: `slice2-implementation-report.md`,
+`slice2-full-*`, `slice2-frontend-batch-*`, `slice2-e2e-reconciled*`,
+and retained failing trace. Own implementation and unchanged proof reused.
 
 ## Local gates and proof ownership
 

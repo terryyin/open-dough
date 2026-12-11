@@ -2,10 +2,8 @@
 // branch head, branch-file, and commit-time ops drive startup detail and a
 // moved-head reread through the production observation reads.
 import { expect } from "vitest";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { renderSlicePlan } from "../../../Distribution/tests/support/published-plan.mjs";
 import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";

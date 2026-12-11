@@ -3,7 +3,7 @@
 
 import { rmSync } from "node:fs";
 import { git } from "../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
-import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import {

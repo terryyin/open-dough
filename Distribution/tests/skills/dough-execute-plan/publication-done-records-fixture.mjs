@@ -8,10 +8,8 @@ import { fileURLToPath } from "node:url";
 import { publishHistoryPreservingCandidate } from "../../../src/skills/dough-execute-plan/scripts/history-preserving-publication.mjs";
 import { publishExecutionIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-publication.mjs";
 import { resumeInterruptedPublication } from "../../../src/skills/dough-execute-plan/scripts/publication-resume.mjs";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { renderPublishedBacklog } from "../../support/published-backlog.mjs";
 import {

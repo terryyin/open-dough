@@ -1,5 +1,5 @@
 // @ts-check
-import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "./makeMe.mjs";
 import { direction } from "./product-backlog-fixture.mjs";
 

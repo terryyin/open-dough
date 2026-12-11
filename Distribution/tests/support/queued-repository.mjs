@@ -1,6 +1,6 @@
 // @ts-check
 import { claimCommitMessage } from "../../src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
-import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { splitHref } from "../../src/skills/dough-product-backlog/scripts/product-backlog-identity.mjs";
 import {
   readStoryDependencies,

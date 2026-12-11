@@ -1,5 +1,10 @@
-// Git identity and the published assignment profile: Taken execution or
+// The published assignment profile: Taken execution or
 // preparation of a queued story. No filesystem, Git, or Node-only imports.
+import {
+  agentIdentity,
+  agentNameOf,
+  agentProfileDirectory,
+} from "./product-backlog-agent-identity.mjs";
 import { knownAgentNames } from "./product-backlog-agent-rotation.mjs";
 
 // Hosts an agent may report, and the execution modes a Take records. The
@@ -12,31 +17,9 @@ export const agentModes = Object.freeze(
 );
 // What an assignment is for. An execution profile written before activities
 // existed records none and reads as execution; only preparation is spelled.
-export const agentActivities = Object.freeze(
+const agentActivities = Object.freeze(
   /** @type {const} */ (["execution", "preparation"]),
 );
-
-// Profiles live beside the backlog, one file per active agent.
-export const agentProfileDirectory = "agents";
-
-export function agentIdentity(name) {
-  if (!knownAgentNames.includes(name))
-    throw new Error(`unknown agent name: ${name}`);
-  const lower = name.toLowerCase();
-  return {
-    name,
-    agent: `${name}-chan`,
-    email: `${lower}-chan@example.org`,
-    path: `${agentProfileDirectory}/${lower}-chan.json`,
-  };
-}
-
-// The known name (any collection) whose agent (as a profile or Git author
-// spells it, such as "Yui-chan") is `agent`, or undefined when `agent` is in
-// no collection.
-export function agentNameOf(agent) {
-  return knownAgentNames.find((name) => agentIdentity(name).agent === agent);
-}
 
 // The known name (any collection) a profile file belongs to, or undefined
 // when the file name is not an agent profile.

@@ -1,6 +1,6 @@
 // Completed Story A histories for review: ordinary Trunk/Story Branch, takeover,
 // return, return-then-takeover, and agentless (missing-agent) records.
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { direction } from "../../../Distribution/tests/support/product-backlog-fixture.mjs";
 import {

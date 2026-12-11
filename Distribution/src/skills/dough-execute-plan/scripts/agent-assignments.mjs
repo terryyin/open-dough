@@ -6,6 +6,8 @@ import { basename, dirname, join } from "node:path";
 import {
   agentIdentity,
   agentProfileDirectory,
+} from "../../dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import {
   parseAgentProfile,
   parseAgentProfileFile,
   profileAgentName,

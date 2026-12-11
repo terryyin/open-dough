@@ -12,7 +12,7 @@ import {
   requireOneShotStart,
 } from "../../../src/skills/dough-execute-plan/scripts/one-shot-ownership.mjs";
 import { backlogPath } from "../../../src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
-import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import {
   queuedRepositoryWithSiblingB2,

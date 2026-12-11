@@ -1,10 +1,8 @@
 // Backlog markdown, roster profile texts, and machine-answer defaults for
 // Board frame typed mounts.
 import { onTestFinished } from "vitest";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";

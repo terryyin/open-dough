@@ -1,10 +1,8 @@
 // The agent names, their rotation, and their identity on disk and in Git.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  agentIdentity,
-  profileAgentName,
-} from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { profileAgentName } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import {
   agentNames,
   agentRotationFor,

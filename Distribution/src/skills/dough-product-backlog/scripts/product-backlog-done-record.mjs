@@ -8,7 +8,8 @@
 // new claim on a completed identity. No filesystem, Git, or Node-only imports,
 // so every reader of published records shares it.
 
-import { agentHosts, agentNameOf } from "./product-backlog-agent-profile.mjs";
+import { agentNameOf } from "./product-backlog-agent-identity.mjs";
+import { agentHosts } from "./product-backlog-agent-profile.mjs";
 import { BacklogError } from "./product-backlog-refusal.mjs";
 
 // Done records live beside the backlog, one file per completed identity.

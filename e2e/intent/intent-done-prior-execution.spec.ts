@@ -3,7 +3,7 @@
 import {
   agentIdentity,
   agentNameOf,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import { trackStoryResultReads } from "../../dashboard/test-support/support/storyResultRequests.ts";

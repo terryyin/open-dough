@@ -4,7 +4,7 @@
 // trunk. A worker keeps it on a start origin for scope history reading
 // (./keptPublishedStory.ts). The source journeys retain installed CLI
 // completion in ./intentSummaryStoryComparisonFixture.ts.
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { direction } from "../../../Distribution/tests/support/product-backlog-fixture.mjs";
 import {

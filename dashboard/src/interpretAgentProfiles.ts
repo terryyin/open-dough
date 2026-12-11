@@ -2,9 +2,9 @@
 // revision into the assignments this dashboard shows (`./agentAssignments.ts`).
 
 import { z } from "zod";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   agentHosts,
-  agentIdentity,
   agentModes,
   parseAgentProfileFile,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";

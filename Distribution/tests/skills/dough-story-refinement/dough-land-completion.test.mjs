@@ -15,7 +15,7 @@ import {
 } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import { landWorktree } from "./dough-land-test-fixtures.mjs";
 import { renderPublishedBacklog } from "../../support/published-backlog.mjs";
-import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 const identity = "SEED-1#ongoing";

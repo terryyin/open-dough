@@ -7,7 +7,7 @@ import { repositoryHistoryReads } from "./repositoryHistoryReads.mjs";
 import { materializeRepository } from "./repository-fixture.mjs";
 import { comparisonHistory } from "../../../dashboard/server/comparisonBuildSource.ts";
 import { publishedStoryHistory } from "../../../dashboard/server/publishedStoryHistory.ts";
-import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 
 test("described trunk and branch history reads match an independent real repository", async () => {
   const workflow = "on:\n  push:\n    paths-ignore:\n      - 'docs/**'\n";

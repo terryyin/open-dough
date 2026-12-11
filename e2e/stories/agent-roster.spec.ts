@@ -19,7 +19,7 @@ import {
   storyCard,
   storyHideDetail,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { agentNames } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import {
   backlogUnreadable,

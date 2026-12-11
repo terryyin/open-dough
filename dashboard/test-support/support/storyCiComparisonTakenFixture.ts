@@ -1,6 +1,6 @@
 // Published starting histories and Actions evidence for Taken CI comparisons.
 import type { Page } from "@playwright/test";
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   queuedReadyRepository,
   storyA,

@@ -1,10 +1,8 @@
 // Pinned path-mix snapshot and typed detail replies for published-detail
 // reachable-record proof.
 import { expect } from "vitest";
-import {
-  agentIdentity,
-  renderAgentProfile,
-} from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
+import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";

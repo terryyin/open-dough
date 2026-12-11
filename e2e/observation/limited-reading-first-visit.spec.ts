@@ -23,7 +23,7 @@ import {
 } from "../../dashboard/test-support/limitedReadingRecords.ts";
 import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { test } from "../../dashboard/test-support/support/ownerClockTest.ts";
-import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import {

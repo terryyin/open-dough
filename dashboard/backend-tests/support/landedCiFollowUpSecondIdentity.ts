@@ -1,7 +1,7 @@
 // A second Done identity after the follow-up reading case's later landing:
 // another agent claims it in Trunk Mode and completes it on trunk.
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 
 export const secondIdentity = "SEED-2#second";

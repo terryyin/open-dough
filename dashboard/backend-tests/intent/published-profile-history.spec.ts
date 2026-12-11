@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { publishedStoryHistory } from "../../server/publishedStoryHistory.ts";
 import { runGit } from "../../server/gitRunner.ts";
 import { expect, test } from "vitest";
