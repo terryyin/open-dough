@@ -38,8 +38,6 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 
 test.use({ cursorSubmitPaintMs: 300 });
 
-const newWorkSessionId = "f6a7b8c9-d0e1-4cde-bef0-3456789abcde";
-
 test("runner killed with its address left stale: reopening starts nothing and new work revives the prior unfinished session without Recover", async ({
   page,
   dashboard,
@@ -48,12 +46,12 @@ test("runner killed with its address left stale: reopening starts nothing and ne
 }) => {
   await startScopedCursorExecution(page, origin, cursor, dashboard.home);
   const [record] = keptRecords(dashboard.home);
-  if (record === undefined) throw new Error("Missing a held Cursor session.");
+  if (record?.session.host !== "cursor") {
+    throw new Error("Missing a held Cursor session.");
+  }
+  const priorId = record.session.sessionId;
   const scope = recordedScope(record);
-  const workspace =
-    record.session.host === "cursor"
-      ? record.session.continuation.workspace
-      : "";
+  const workspace = record.session.continuation.workspace;
   const calls = agentCalls(cursor);
   const attaches = cursor.attaches().length;
 
@@ -76,7 +74,6 @@ test("runner killed with its address left stale: reopening starts nothing and ne
 
   // New work starts a current runner and revives the prior unfinished
   // last-held session without a Recover click.
-  cursor.queueCreateChatId(newWorkSessionId);
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await launch.fillDraft(
     "new work after dead runner should revive prior session",
@@ -85,11 +82,17 @@ test("runner killed with its address left stale: reopening starts nothing and ne
   await expect
     .poll(
       () =>
-        cursor.attaches().filter((each) => each.sessionId === newWorkSessionId)
-          .length,
+        cursor.attaches().some((each) => each.sessionId !== priorId) ? 1 : 0,
       { timeout: launchWaitMs },
     )
     .toBe(1);
+  const newWorkSessionId = cursor
+    .attaches()
+    .find((each) => each.sessionId !== priorId)?.sessionId;
+  if (newWorkSessionId === undefined) {
+    throw new Error("Missing the new Cursor session.");
+  }
+  expect(newWorkSessionId).not.toBe(priorId);
 
   const fresh = readCursorRunnerAddress(dashboard.home);
   expect(fresh?.pid).not.toBe(stale.pid);
@@ -98,17 +101,13 @@ test("runner killed with its address left stale: reopening starts nothing and ne
   await expect
     .poll(
       () =>
-        cursor.attaches().filter((each) => each.sessionId === cursor.sessionId)
-          .length,
+        cursor.attaches().filter((each) => each.sessionId === priorId).length,
       { timeout: launchWaitMs },
     )
     .toBe(attaches + 1);
 
   await reloadUntilRead(page);
-  const prior = entryShowing(
-    sessionEntriesIn(parts(page).taken),
-    cursor.sessionId,
-  );
+  const prior = entryShowing(sessionEntriesIn(parts(page).taken), priorId);
   await expect(prior.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect(sessionStateOf(prior)).not.toHaveText(agentNotRunningLabel);
   await expect(sessionStateOf(prior)).not.toHaveText(
@@ -117,14 +116,9 @@ test("runner killed with its address left stale: reopening starts nothing and ne
 
   const resumed = cursor
     .attaches()
-    .filter((each) => each.sessionId === cursor.sessionId)
+    .filter((each) => each.sessionId === priorId)
     .at(-1);
-  expect(resumed?.sessionId).toBe(cursor.sessionId);
-  expect(resumed?.args).toEqual([
-    "--workspace",
-    workspace,
-    "--resume",
-    cursor.sessionId,
-  ]);
+  expect(resumed?.sessionId).toBe(priorId);
+  expect(resumed?.args).toEqual(["--cwd", workspace, "--resume", priorId]);
   expectContinuationThroughScope(resumed, scope);
 });

@@ -30,8 +30,6 @@ import { cursorModels } from "../../dashboard/test-support/support/fakeCursor.ts
 
 test.use({ cursorSubmitPaintMs: 300 });
 
-const secondSessionId = "b2c3d4e5-f6a7-489a-bcde-f0123456789a";
-
 function scopesHome(home: string): string {
   return path.join(home, ".open-dough", "dashboard", "cursor-session-scopes");
 }
@@ -54,19 +52,24 @@ test("two overlapping chosen-model launches keep separate scopes and models, wit
     dashboard.home,
     "gpt-5.2",
   );
-  await launchSecondHeldSession(
+  const [started] = keptRecords(dashboard.home);
+  if (started?.session.host !== "cursor") {
+    throw new Error("Missing a kept Cursor session.");
+  }
+  const firstSessionId = started.session.sessionId;
+  const secondSessionId = await launchSecondHeldSession(
     page,
     origin,
     cursor,
     dashboard.home,
-    secondSessionId,
     "composer-2.5",
   );
+  expect(secondSessionId).not.toBe(firstSessionId);
 
   const records = keptRecords(dashboard.home);
   expect(records).toHaveLength(2);
   const first = records.find(
-    (record) => record.session.sessionId === cursor.sessionId,
+    (record) => record.session.sessionId === firstSessionId,
   );
   const second = records.find(
     (record) => record.session.sessionId === secondSessionId,
@@ -93,7 +96,7 @@ test("two overlapping chosen-model launches keep separate scopes and models, wit
   });
   const firstClient = cursor
     .attaches()
-    .find((each) => each.sessionId === cursor.sessionId);
+    .find((each) => each.sessionId === firstSessionId);
   const secondClient = cursor
     .attaches()
     .find((each) => each.sessionId === secondSessionId);
@@ -139,13 +142,17 @@ test("a subsequent Default launch follows a deliberate new shared default while 
 
   // A subsequent Default launch creates no scope and runs against the
   // shared configuration, whose model is now the deliberate new default.
-  await launchSecondHeldSession(
+  const [scoped] = keptRecords(dashboard.home);
+  if (scoped?.session.host !== "cursor") {
+    throw new Error("Missing a kept Cursor session.");
+  }
+  const secondSessionId = await launchSecondHeldSession(
     page,
     origin,
     cursor,
     dashboard.home,
-    secondSessionId,
   );
+  expect(secondSessionId).not.toBe(scoped.session.sessionId);
   const records = keptRecords(dashboard.home);
   expect(records).toHaveLength(2);
   const defaulted = records.find(
@@ -161,10 +168,10 @@ test("a subsequent Default launch follows a deliberate new shared default while 
   expect(defaultClient?.env["CURSOR_CONFIG_DIR"]).toBe(cursor.sharedConfigDir);
   expect(defaultClient?.args).not.toContain("--model");
   expect(defaultClient?.args).toEqual([
-    "--workspace",
-    path.join(origin.project, ".worktrees", "story-b"),
-    "--resume",
+    "--session-id",
     secondSessionId,
+    "--cwd",
+    path.join(origin.project, ".worktrees", "story-b"),
   ]);
   // Exactly the first session's scope exists; the Default launch made none.
   expect(readdirSync(scopesHome(dashboard.home))).toEqual([

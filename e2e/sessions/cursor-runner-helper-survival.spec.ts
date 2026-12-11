@@ -24,9 +24,6 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 
-const helperGoneSecondId = "a1b2c3d4-e5f6-4789-abcd-ef0123456789";
-const helperGoneThirdId = "b2c3d4e5-f6a7-489a-bcde-f01234567890";
-
 workingCursorTest(
   "a same-build runner whose helper proof drifted keeps held sessions running when another Cursor session starts",
   async ({ page, dashboard, origin, cursor }) => {
@@ -34,10 +31,17 @@ workingCursorTest(
       cursorRunnerSpawnHelper() === undefined,
       "this install's node-pty ships no separate terminal helper",
     );
-    await openHeldCursorExecutions(page, dashboard, origin, cursor, [
-      { story: storyA, sessionId: cursor.sessionId, model: "gpt-5.2" },
-      { story: storyB, sessionId: helperGoneSecondId },
-    ]);
+    const [firstId, secondId] = await openHeldCursorExecutions(
+      page,
+      dashboard,
+      origin,
+      cursor,
+      [{ story: storyA, model: "gpt-5.2" }, { story: storyB }],
+    );
+    if (firstId === undefined || secondId === undefined) {
+      throw new Error("Missing a held Cursor session.");
+    }
+    expect(secondId).not.toBe(firstId);
     const heldPids = cursor.attaches().map((each) => each.pid);
     expect(heldPids).toHaveLength(2);
     const runnerBefore = readCursorRunnerAddress(dashboard.home);
@@ -58,7 +62,9 @@ workingCursorTest(
     );
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);
 
-    cursor.queueCreateChatId(helperGoneThirdId);
+    const known = new Set(
+      keptRecords(dashboard.home).map((record) => record.session.sessionId),
+    );
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
     await launch.fillDraft("start another session after helper proof drifted");
     await launch.start();
@@ -67,12 +73,21 @@ workingCursorTest(
         timeout: launchWaitMs,
       })
       .toBe(3);
+    const thirdSessionId = keptRecords(dashboard.home).find(
+      (record) =>
+        record.session.host === "cursor" &&
+        !known.has(record.session.sessionId),
+    )?.session.sessionId;
+    if (thirdSessionId === undefined) {
+      throw new Error("Missing the new Cursor session.");
+    }
+    expect(thirdSessionId).not.toBe(firstId);
+    expect(thirdSessionId).not.toBe(secondId);
     await expect
       .poll(
         () =>
-          cursor
-            .attaches()
-            .filter((each) => each.sessionId === helperGoneThirdId).length,
+          cursor.attaches().filter((each) => each.sessionId === thirdSessionId)
+            .length,
         { timeout: launchWaitMs },
       )
       .toBe(1);

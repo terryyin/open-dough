@@ -82,7 +82,10 @@ test("a blank Cursor Start gives the handoff only to its native Shell hook", asy
         },
       ),
     ) as { additional_context?: string };
-  const saved = hook(cursor.sessionId);
+  if (record.session.host !== "cursor") {
+    throw new Error("No Cursor session was recorded.");
+  }
+  const saved = hook(record.session.sessionId);
   expect(saved.additional_context).toContain("- landing: auto-land");
   expect(saved.additional_context).toContain(
     `Taken story: ${launchStoryIdentity(record)}`,

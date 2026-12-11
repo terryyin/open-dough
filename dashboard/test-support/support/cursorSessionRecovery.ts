@@ -115,12 +115,20 @@ export async function startCursorExecution(
   await startOnCursor(launch, model);
   // The entry shows once the start has settled and the page has read its
   // published Take, so it is observed only after the runner keeps the client.
-  await expectRunnerKeeps(home, cursor.sessionId);
+  // The dashboard chooses the session id; the kept client carries it.
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
+  const sessionId = cursor.attaches().at(-1)?.sessionId;
+  if (sessionId === undefined) {
+    throw new Error("Cursor did not start a terminal client.");
+  }
+  await expectRunnerKeeps(home, sessionId);
   const entry = page.getByRole("article", {
     name: "Execution session",
     exact: true,
   });
-  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1);
+  await expect(entryShowing(entry, sessionId)).toHaveCount(1);
   return entry;
 }
 
@@ -147,18 +155,19 @@ export async function startScopedCursorExecution(
   return startCursorExecution(page, origin, cursor, home, model);
 }
 
-// A second execution launch (Story B), with its own queued chat id so the
-// two sessions' records stay distinct. Without a model it is the unscoped
-// of the two sessions a stale runner can hold.
+// A second execution launch (Story B). The dashboard chooses its session id,
+// which differs from sessions already kept. Without a model it is the
+// unscoped of the two sessions a stale runner can hold.
 export async function launchSecondHeldSession(
   page: Page,
   origin: Parameters<typeof openTakenCursorSession>[1],
   cursor: FakeCursor,
   home: string,
-  sessionId: string,
   model?: string,
-): Promise<void> {
-  cursor.queueCreateChatId(sessionId);
+): Promise<string> {
+  const known = new Set(
+    keptRecords(home).map((record) => record.session.sessionId),
+  );
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: (await origin.originGit("rev-parse", "main")).trim(),
@@ -173,7 +182,15 @@ export async function launchSecondHeldSession(
   await startOnCursor(launch, model);
   await expect
     .poll(() => keptRecords(home).length, { timeout: launchWaitMs })
-    .toBe(2);
+    .toBe(known.size + 1);
+  const sessionId = keptRecords(home).find(
+    (record) =>
+      record.session.host === "cursor" && !known.has(record.session.sessionId),
+  )?.session.sessionId;
+  if (sessionId === undefined) {
+    throw new Error("Missing the second Cursor session.");
+  }
+  for (const previous of known) expect(sessionId).not.toBe(previous);
   await expect
     .poll(
       () =>
@@ -183,6 +200,7 @@ export async function launchSecondHeldSession(
     .toBe(1);
   // The attach is logged before the runner settles its first instruction.
   await expectRunnerKeeps(home, sessionId);
+  return sessionId;
 }
 
 export function keptRecords(home: string): LaunchRecord[] {

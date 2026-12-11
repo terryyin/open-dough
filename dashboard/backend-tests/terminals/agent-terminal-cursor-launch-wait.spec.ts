@@ -147,12 +147,12 @@ describe(`Cursor launch wait`, () => {
         expect(cursor.attaches()).toHaveLength(1);
         expect(processRunning(pid)).toBe(true);
         expect(cursor.attaches()[0]?.args).toEqual([
-          "--workspace",
+          "--session-id",
+          recorded.session.sessionId,
+          "--cwd",
           recorded.session.host === "cursor"
             ? recorded.session.continuation.workspace
             : "",
-          "--resume",
-          recorded.session.sessionId,
         ]);
       },
       heldOnWorkspaceTrust,

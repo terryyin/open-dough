@@ -59,7 +59,11 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
   expectCursorUnknownWording();
 
   const recent = await openTakenCursorSession(page, origin);
-  await expect(entryShowing(recent, cursor.sessionId)).toHaveCount(1);
+  const sessionId = cursor.attaches()[0]?.sessionId;
+  if (sessionId === undefined) {
+    throw new Error("Cursor did not start a terminal client.");
+  }
+  await expect(entryShowing(recent, sessionId)).toHaveCount(1);
   await expectNormalizedReading(recent, "Ready for review", true);
   await expectCursorSessionActions(page, recent);
   await expect(recent.getByRole("button", { name: "Recover" })).toHaveCount(0);
@@ -72,7 +76,7 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
     localDone: true,
     launchedSessions: false,
   });
-  expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
+  expect(cursorRecord(answer, sessionId)?.sessionState).toEqual({
     kind: "available",
     availability: "loaded",
     activity: "review",
@@ -99,12 +103,13 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
   const prompt = cursor.input(client?.pid ?? 0).replace(/\r$/u, "");
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
   expectAdHocReportingInput(prompt, instruction, record?.request, dashboard);
-  expect(callsAfterView).toEqual([["create-chat"]]);
+  expect(callsAfterView).toEqual([]);
+  expect(client?.sessionId).toBe(sessionId);
   expect(client?.args).toEqual([
-    "--workspace",
+    "--session-id",
+    sessionId,
+    "--cwd",
     origin.project,
-    "--resume",
-    cursor.sessionId,
   ]);
   expect(dashboard.claudeCalls()).toEqual([]);
   expect(dashboard.codex.calls).toEqual([]);
@@ -122,7 +127,7 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
     localDone: true,
     launchedSessions: false,
   });
-  expect(cursorRecord(again, cursor.sessionId)?.sessionState).toEqual({
+  expect(cursorRecord(again, sessionId)?.sessionState).toEqual({
     kind: "available",
     availability: "loaded",
     activity: "review",
@@ -138,14 +143,18 @@ test.describe("a held working screen", () => {
 
   test("the session entry reads Working", async ({ page, origin, cursor }) => {
     const recent = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await expectNormalizedReading(recent, onItsStoryCard("Working"), false);
     const answer = await projectedSessions(page);
-    expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
+    expect(cursorRecord(answer, sessionId)?.sessionState).toEqual({
       kind: "available",
       availability: "loaded",
       activity: "working",
     });
-    expect(agentCalls(cursor)).toEqual([["create-chat"]]);
+    expect(agentCalls(cursor)).toEqual([]);
     expect(cursor.attaches()).toHaveLength(1);
   });
 });
@@ -159,13 +168,17 @@ test.describe("a held trust screen", () => {
     cursor,
   }) => {
     const recent = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await expectHeldLabel(recent, cursorHeldLabel.waiting);
     const answer = await projectedSessions(page);
-    expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
+    expect(cursorRecord(answer, sessionId)?.sessionState).toEqual({
       kind: "unknown",
       label: cursorHeldLabel.waiting,
     });
-    expect(agentCalls(cursor)).toEqual([["create-chat"]]);
+    expect(agentCalls(cursor)).toEqual([]);
     expect(cursor.attaches()).toHaveLength(1);
   });
 });
@@ -179,13 +192,17 @@ test.describe("a held waiting screen that settles to the follow-up prompt", () =
     cursor,
   }) => {
     const recent = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await expectNormalizedReading(
       recent,
       `Needs input: ${cursorQuestion}`,
       true,
     );
     const waiting = await projectedSessions(page);
-    expect(cursorRecord(waiting, cursor.sessionId)?.sessionState).toEqual({
+    expect(cursorRecord(waiting, sessionId)?.sessionState).toEqual({
       kind: "available",
       availability: "loaded",
       activity: "waiting",
@@ -195,12 +212,12 @@ test.describe("a held waiting screen that settles to the follow-up prompt", () =
     await reloadUntilRead(page);
     await expectNormalizedReading(recent, "Ready for review", true);
     const answer = await projectedSessions(page);
-    expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
+    expect(cursorRecord(answer, sessionId)?.sessionState).toEqual({
       kind: "available",
       availability: "loaded",
       activity: "review",
     });
-    expect(agentCalls(cursor)).toEqual([["create-chat"]]);
+    expect(agentCalls(cursor)).toEqual([]);
     expect(cursor.attaches()).toHaveLength(1);
   });
 });

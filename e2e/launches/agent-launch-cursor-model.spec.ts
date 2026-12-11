@@ -80,20 +80,21 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   await expect
     .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
     .toBeGreaterThan(0);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const sessionId = client.sessionId;
   await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
   expect(prompt.split("\n\n")[0]).toMatch(/^\/dough-execute-plan /);
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    sessionId,
+    "--cwd",
     workspace,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "gpt-5.2",
   ]);
@@ -101,15 +102,10 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   expect(record.request.model).toBe("gpt-5.2");
   expect(record.session).toMatchObject({
     host: "cursor",
+    sessionId,
     continuation: {
       workspace,
-      args: [
-        "cursor-agent",
-        "--workspace",
-        workspace,
-        "--resume",
-        cursor.sessionId,
-      ],
+      args: ["cursor-agent", "--cwd", workspace, "--resume", sessionId],
     },
   });
   expectChosenModelScope(record, dashboard.home, cursor, client, sharedBefore);
@@ -118,10 +114,10 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(client.pid);
   expect(cursor.attaches()[0]?.args).toEqual([
-    "--workspace",
+    "--session-id",
+    sessionId,
+    "--cwd",
     workspace,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "gpt-5.2",
   ]);
@@ -177,7 +173,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   await expect
     .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
     .toBeGreaterThan(0);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
@@ -191,10 +187,10 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
     dashboard,
   );
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    client.sessionId,
+    "--cwd",
     origin.project,
-    "--resume",
-    cursor.sessionId,
   ]);
   expect(keptRecord(dashboard.home).request).not.toHaveProperty("model");
   expectDefaultLaunchHasNoScope(

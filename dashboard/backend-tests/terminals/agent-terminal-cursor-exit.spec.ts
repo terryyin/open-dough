@@ -41,9 +41,7 @@ describe(`Cursor client exit`, () => {
           explanation: ended,
         });
         const sessionId = recorded.session.sessionId;
-        expect(cursor.calls().map((call) => call.args)).toEqual([
-          ["create-chat"],
-        ]);
+        expect(cursor.calls().map((call) => call.args)).toEqual([]);
         expect(cursor.attaches()).toHaveLength(1);
         expect(cursor.attaches()[0]).toMatchObject({
           stdinTTY: true,
@@ -58,9 +56,7 @@ describe(`Cursor client exit`, () => {
           reason: "unconfirmed",
           explanation: ended,
         });
-        expect(cursor.calls().map((call) => call.args)).toEqual([
-          ["create-chat"],
-        ]);
+        expect(cursor.calls().map((call) => call.args)).toEqual([]);
         expect(keptCursor(server.home).session.sessionId).toBe(sessionId);
         expect(cursor.attaches()).toHaveLength(1);
       },
@@ -69,7 +65,6 @@ describe(`Cursor client exit`, () => {
 
   test("the client exiting does not accept the instruction, and the next launch submits it in a new conversation", async () => {
     const cursor = installFakeCursor({ screen: "trust" });
-    const replacementId = "b1c2d3e4-f5a6-4789-abcd-ef0123456789";
     await withInstructedCursor(
       { mode: "boundary" },
       cursor,
@@ -87,25 +82,30 @@ describe(`Cursor client exit`, () => {
             sessions: [],
           });
         expect(keptCursor(server.home).firstInput?.state).toBe("uncertain");
+        const previousId = keptCursor(server.home).session.sessionId;
         expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
 
         cursor.setAttachMode("follow-up");
-        cursor.queueCreateChatId(replacementId);
         const again = await launch(
           server,
           instructedCursorRequest(instruction),
         );
-        expect(JSON.parse(again.body)).toMatchObject({
+        const launched = JSON.parse(again.body) as {
+          kind: string;
+          record?: { session?: { sessionId?: string } };
+        };
+        const replacementId = launched.record?.session?.sessionId;
+        if (replacementId === undefined) {
+          throw new Error("The replacement launch did not record a session.");
+        }
+        expect(launched).toMatchObject({
           kind: "launched",
           record: {
-            session: { sessionId: replacementId },
             firstInput: { state: "confirmed" },
           },
         });
-        expect(cursor.calls().map((call) => call.args)).toEqual([
-          ["create-chat"],
-          ["create-chat"],
-        ]);
+        expect(replacementId).not.toBe(previousId);
+        expect(cursor.calls().map((call) => call.args)).toEqual([]);
         const resumed = cursor.attaches().at(-1);
         expect(resumed?.sessionId).toBe(replacementId);
         expect(enteredInstruction(cursor, resumed?.pid ?? 0)).toBe(

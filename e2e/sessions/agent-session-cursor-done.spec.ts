@@ -56,7 +56,7 @@ workingCursorTest(
     await expect(panel).toHaveCount(0);
     await expect(recent).toContainText(localDoneWording);
     const record = keptRecord(dashboard.home);
-    expect(record.session.sessionId).toBe(cursor.sessionId);
+    expect(record.session.sessionId).toBe(client?.sessionId);
     expect(record.doneAt).toBeDefined();
     expect(record.doneProblem).toBeUndefined();
     expect(record.stopUnconfirmed).toBeUndefined();
@@ -113,7 +113,7 @@ workingCursorTest(
       .poll(() => cursor.signals(client?.pid ?? 0))
       .toContain("SIGHUP");
     const record = keptRecord(dashboard.home);
-    expect(record.session.sessionId).toBe(cursor.sessionId);
+    expect(record.session.sessionId).toBe(client?.sessionId);
     // Stop remains independent: it does not clear the local done mark.
     expect(record.doneAt).toBeDefined();
     expect(record.stopUnconfirmed).toBeUndefined();

@@ -46,5 +46,5 @@ test("stopping the runner ends its clients and a new runner resumes the chat", a
   await expect
     .poll(() => terminal.output(), { timeout: 5_000 })
     .toContain("ctrl+c to stop");
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
 }, 60_000);

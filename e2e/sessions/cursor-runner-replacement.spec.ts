@@ -32,11 +32,7 @@ import {
   recordedScope,
 } from "../../dashboard/test-support/support/cursorScopeAssertions.ts";
 import { makeRecordedRunnerProofStale } from "../../dashboard/test-support/support/cursorRunnerRecordedAddress.ts";
-import {
-  expectNotAgentNotRunning,
-  secondSessionId,
-  thirdSessionId,
-} from "../../dashboard/test-support/support/cursorRunnerReplacement.ts";
+import { expectNotAgentNotRunning } from "../../dashboard/test-support/support/cursorRunnerReplacement.ts";
 import {
   agentCalls,
   cursorRecord,
@@ -90,17 +86,24 @@ const replacementTest = test.extend({ cursorSubmitPaintMs: 300 });
 replacementTest(
   "sessions a replaced runner last held are revived without Recover; the third launch stays running",
   async ({ page, dashboard, origin, cursor }) => {
-    await openHeldCursorExecutions(page, dashboard, origin, cursor, [
-      { story: storyA, sessionId: cursor.sessionId, model: "gpt-5.2" },
-      { story: storyB, sessionId: secondSessionId },
-    ]);
+    const [scopedId, otherId] = await openHeldCursorExecutions(
+      page,
+      dashboard,
+      origin,
+      cursor,
+      [{ story: storyA, model: "gpt-5.2" }, { story: storyB }],
+    );
+    if (scopedId === undefined || otherId === undefined) {
+      throw new Error("Missing a held Cursor session.");
+    }
+    expect(otherId).not.toBe(scopedId);
     const recordsBefore = keptRecords(dashboard.home);
     expect(recordsBefore).toHaveLength(2);
     const scoped = recordsBefore.find(
-      (record) => record.session.sessionId === cursor.sessionId,
+      (record) => record.session.sessionId === scopedId,
     );
     const other = recordsBefore.find(
-      (record) => record.session.sessionId === secondSessionId,
+      (record) => record.session.sessionId === otherId,
     );
     if (scoped === undefined || other === undefined) {
       throw new Error("Missing a held Cursor session.");
@@ -128,11 +131,8 @@ replacementTest(
     await expect(running.sidebar).toBeHidden();
     const entries = sessionEntriesIn(parts(page).taken);
     await expect(entries).toHaveCount(2);
-    const scopedEntry = sessionEntryShowing(
-      parts(page).taken,
-      cursor.sessionId,
-    );
-    const otherEntry = sessionEntryShowing(parts(page).taken, secondSessionId);
+    const scopedEntry = sessionEntryShowing(parts(page).taken, scopedId);
+    const otherEntry = sessionEntryShowing(parts(page).taken, otherId);
     const panel = terminalPanel(page);
     await openCurrentTakenTerminal(scopedEntry);
     await expect(terminalScreenParts(panel).rows).toContainText(
@@ -147,7 +147,6 @@ replacementTest(
     // A third launch is new work: it replaces the stale runner first, then
     // unfinished last-held sessions resume onto the replacement without
     // Recover (fake-Cursor uses two unfinished for the five-session journey).
-    cursor.queueCreateChatId(thirdSessionId);
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
     await launch.fillDraft("trigger replacement of the stale runner");
     await launch.start();
@@ -156,6 +155,17 @@ replacementTest(
         timeout: launchWaitMs,
       })
       .toBe(3);
+    const thirdSessionId = keptRecords(dashboard.home).find(
+      (record) =>
+        record.session.host === "cursor" &&
+        record.session.sessionId !== scopedId &&
+        record.session.sessionId !== otherId,
+    )?.session.sessionId;
+    if (thirdSessionId === undefined) {
+      throw new Error("Missing the new Cursor session.");
+    }
+    expect(thirdSessionId).not.toBe(scopedId);
+    expect(thirdSessionId).not.toBe(otherId);
     await expect
       .poll(
         () =>
@@ -192,8 +202,7 @@ replacementTest(
             .attaches()
             .filter(
               (each) =>
-                each.sessionId === cursor.sessionId ||
-                each.sessionId === secondSessionId,
+                each.sessionId === scopedId || each.sessionId === otherId,
             ).length,
         { timeout: launchWaitMs },
       )
@@ -202,8 +211,8 @@ replacementTest(
     await reloadUntilRead(page);
     await expect(entries).toHaveCount(3);
     for (const [entry, sessionId] of [
-      [scopedEntry, cursor.sessionId],
-      [otherEntry, secondSessionId],
+      [scopedEntry, scopedId],
+      [otherEntry, otherId],
     ] as const) {
       await expect(entry.getByRole("button", { name: "Recover" })).toHaveCount(
         0,
@@ -221,16 +230,11 @@ replacementTest(
 
     const revived = cursor
       .attaches()
-      .filter((each) => each.sessionId === cursor.sessionId)
+      .filter((each) => each.sessionId === scopedId)
       .at(-1);
-    expect(revived?.sessionId).toBe(cursor.sessionId);
+    expect(revived?.sessionId).toBe(scopedId);
     expectContinuationThroughScope(revived, scope);
-    expect(revived?.args).toEqual([
-      "--workspace",
-      workspace,
-      "--resume",
-      cursor.sessionId,
-    ]);
+    expect(revived?.args).toEqual(["--cwd", workspace, "--resume", scopedId]);
 
     const runningAgain = await openRunningList(page);
     await expect(runningAgain.region).toContainText(

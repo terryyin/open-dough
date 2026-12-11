@@ -4,35 +4,27 @@
 // and creates no other session id. Once a client is gone without that
 // ending, Continue creates a new chat in the recorded scope and submits
 // the same prompt. It does not resume the exited session id.
-import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/launchRecord.ts";
 import type { CursorSession } from "../../../src/hostSession.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { cursorAgent } from "./exec.ts";
+import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
 import {
   aborted,
-  noSessionId,
   missingLaunchPath,
   runnerUnreachable,
   sessionHasEnded,
   timedOut,
 } from "./launchOutcomes.ts";
 import { keptSession } from "../../launchRecordStore.ts";
-import {
-  execOnRunner,
-  keepCursorClient,
-  readCursorRunnerSessions,
-} from "./runnerClient.ts";
+import { keepCursorClient, readCursorRunnerSessions } from "./runnerClient.ts";
 import { recordedCursorSessionScope } from "./sessionScope.ts";
 import { cursorTerminalSize } from "./terminal.ts";
 
 const stillHeld =
   "This launch's recorded conversation has a first input that is not confirmed, so no other conversation was started. Check the recorded conversation for that input.";
-
-function resumeFlags(workspace: string, sessionId: string): readonly string[] {
-  return ["--workspace", workspace, "--resume", sessionId];
-}
 
 function savedInstruction(record: LaunchRecord): string | undefined {
   const first = record.firstInput;
@@ -95,20 +87,15 @@ export const recoverUnconfirmedCursor: NonNullable<
   }
   if (aborted(signal)) return timedOut(record.session);
   const workspace = record.session.continuation.workspace;
-  const created = await execOnRunner(["create-chat"], workspace, signal);
-  if (aborted(signal)) return timedOut(record.session);
-  if (created === undefined) return runnerUnreachable();
-  if (created.errorCode === "ENOENT") return missingLaunchPath(workspace);
-  const printed = z.uuid().safeParse(created.stdout.trim());
-  if (created.failed || !printed.success) return noSessionId();
   const previous = record.session;
+  const sessionId = randomUUID();
   const session: CursorSession = {
     host: "cursor",
-    sessionId: printed.data,
+    sessionId,
     name: previous.name,
     continuation: {
       workspace,
-      args: [cursorAgent, ...resumeFlags(workspace, printed.data)],
+      args: [cursorAgent, ...cursorResumeFlags(workspace, sessionId)],
       ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
     },
   };
@@ -120,7 +107,7 @@ export const recoverUnconfirmedCursor: NonNullable<
   });
   const kept = await keepCursorClient({
     command: cursorAgent,
-    args: [...resumeFlags(workspace, session.sessionId)],
+    args: [...cursorCreateFlags(workspace, session.sessionId)],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
     rows: cursorTerminalSize.rows,

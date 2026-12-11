@@ -151,16 +151,16 @@ describe("launching on an admitted model", () => {
     const request = modelRequest("fixture-orb").withEffort("low").please();
 
     expect(await launch(request)).toMatchObject({ kind: "launched" });
-    expect(cursor.calls().map(({ args }) => args)).toEqual([["create-chat"]]);
+    expect(cursor.calls().map(({ args }) => args)).toEqual([]);
     const [client] = cursor.attaches();
     if (client === undefined)
       throw new Error("Expected the prompted Cursor client.");
     expect(realpathSync(client.cwd)).toBe(realpathSync(origin.project));
     expect(client.args).toEqual([
-      "--workspace",
+      "--session-id",
+      client.sessionId,
+      "--cwd",
       expect.any(String),
-      "--resume",
-      cursor.sessionId,
       "--model",
       "fixture-orb-low",
     ]);

@@ -68,17 +68,21 @@ async function reportedCursorCard({
   );
   expect(answer.kind).toBe("launched");
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
-  if (record?.request.reporting === undefined)
+  if (
+    record?.session.host !== "cursor" ||
+    record.request.reporting === undefined
+  )
     throw new Error("Missing Cursor context");
+  const sessionId = record.session.sessionId;
   const context = record.request.reporting;
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const client = cursor.attaches()[0];
   expect(cursor.input(client?.pid ?? 0)).toContain(context.command);
-  expect(client?.args.slice(0, 4)).toEqual([
-    "--workspace",
+  expect(client?.args).toEqual([
+    "--session-id",
+    sessionId,
+    "--cwd",
     record.start?.workspace,
-    "--resume",
-    cursor.sessionId,
   ]);
   const message = path.join(origin.machine, "cursor-reminder.txt");
   writeFileSync(
@@ -99,7 +103,7 @@ async function reportedCursorCard({
   ) as Awaited<ReturnType<typeof submitCompletion>>;
   expect(receipt).toMatchObject({
     state: "recorded",
-    session: { host: "cursor", sessionId: cursor.sessionId },
+    session: { host: "cursor", sessionId },
   });
   const revision = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {

@@ -22,8 +22,6 @@ import {
   doneSessionId,
   expectNotAgentNotRunning,
   failSessionId,
-  secondSessionId,
-  thirdSessionId,
   writeLastHeld,
 } from "../../dashboard/test-support/support/cursorRunnerReplacement.ts";
 import { expectReadingWithoutScreenLabel } from "../../dashboard/test-support/support/cursorSessionReading.ts";
@@ -43,16 +41,23 @@ const replacementTest = test.extend({ cursorSubmitPaintMs: 300 });
 replacementTest(
   "done, never-held, and one failing revive leave Recover only where revival failed",
   async ({ page, dashboard, origin, cursor }) => {
-    await openHeldCursorExecutions(page, dashboard, origin, cursor, [
-      { story: storyA, sessionId: cursor.sessionId, model: "gpt-5.2" },
-      { story: storyB, sessionId: secondSessionId },
-    ]);
+    const [scopedId, otherId] = await openHeldCursorExecutions(
+      page,
+      dashboard,
+      origin,
+      cursor,
+      [{ story: storyA, model: "gpt-5.2" }, { story: storyB }],
+    );
+    if (scopedId === undefined || otherId === undefined) {
+      throw new Error("Missing a held Cursor session.");
+    }
+    expect(otherId).not.toBe(scopedId);
     const records = keptRecords(dashboard.home);
     const scoped = records.find(
-      (record) => record.session.sessionId === cursor.sessionId,
+      (record) => record.session.sessionId === scopedId,
     );
     const other = records.find(
-      (record) => record.session.sessionId === secondSessionId,
+      (record) => record.session.sessionId === otherId,
     );
     if (scoped?.session.host !== "cursor" || other?.session.host !== "cursor") {
       throw new Error("Missing a held Cursor session.");
@@ -103,25 +108,45 @@ replacementTest(
     // last-held names the still-revivable scoped session, a finished one,
     // and a failing workspace — not the hung-up never-held session.
     writeLastHeld(dashboard.home, [
-      `cursor:${cursor.sessionId}`,
+      `cursor:${scopedId}`,
       `cursor:${doneSessionId}`,
       `cursor:${failSessionId}`,
     ]);
 
     const scopedAttachesBeforeReplace = cursor
       .attaches()
-      .filter((each) => each.sessionId === cursor.sessionId).length;
+      .filter((each) => each.sessionId === scopedId).length;
     const neverHeldAttachesBeforeReplace = cursor
       .attaches()
-      .filter((each) => each.sessionId === secondSessionId).length;
+      .filter((each) => each.sessionId === otherId).length;
 
     const stalePid = readCursorRunnerAddress(dashboard.home)?.pid;
     expect(stalePid).toBeGreaterThan(0);
     makeRecordedRunnerProofStale(dashboard.home);
-    cursor.queueCreateChatId(thirdSessionId);
+    const known = new Set(
+      keptRecords(dashboard.home).map((record) => record.session.sessionId),
+    );
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
     await launch.fillDraft("replace after done and fail controls");
     await launch.start();
+    await expect
+      .poll(
+        () =>
+          keptRecords(dashboard.home).some(
+            (record) => !known.has(record.session.sessionId),
+          ),
+        { timeout: launchWaitMs },
+      )
+      .toBe(true);
+    const thirdSessionId = keptRecords(dashboard.home).find(
+      (record) =>
+        record.session.host === "cursor" &&
+        !known.has(record.session.sessionId),
+    )?.session.sessionId;
+    if (thirdSessionId === undefined) {
+      throw new Error("Missing the new Cursor session.");
+    }
+    expect(known.has(thirdSessionId)).toBe(false);
     await expect
       .poll(
         () =>
@@ -137,17 +162,16 @@ replacementTest(
     await expect
       .poll(
         () =>
-          cursor
-            .attaches()
-            .filter((each) => each.sessionId === cursor.sessionId).length,
+          cursor.attaches().filter((each) => each.sessionId === scopedId)
+            .length,
         { timeout: launchWaitMs },
       )
       .toBe(scopedAttachesBeforeReplace + 1);
 
     await reloadUntilRead(page);
     const entries = sessionEntriesIn(parts(page).taken);
-    const revived = entryShowing(entries, cursor.sessionId);
-    const neverHeld = entryShowing(entries, secondSessionId);
+    const revived = entryShowing(entries, scopedId);
+    const neverHeld = entryShowing(entries, otherId);
     const failed = entryShowing(entries, failSessionId);
     await expect(revived.getByRole("button", { name: "Recover" })).toHaveCount(
       0,
@@ -172,7 +196,7 @@ replacementTest(
     ).toBe(false);
     // Never-held: no additional attach beyond the original before hangup.
     expect(
-      cursor.attaches().filter((each) => each.sessionId === secondSessionId),
+      cursor.attaches().filter((each) => each.sessionId === otherId),
     ).toHaveLength(neverHeldAttachesBeforeReplace);
   },
 );

@@ -2,7 +2,7 @@
 // The replacement is a brand-new chat with no `--model` flag: a scoped
 // session's scope already carries its model, and the replacement record
 // keeps that same scope.
-import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
 import type { CursorSession } from "../../../src/hostSession.ts";
 import type { RecoverSessionAnswer } from "../../../src/sessionRecovery.ts";
@@ -10,13 +10,28 @@ import type { AgentLaunches } from "../../agentLaunches.ts";
 import { replaceKeptSession } from "../../launchRecordStore.ts";
 import type { PublishedSource } from "../../../src/publishedSource.ts";
 import { cursorAgent } from "./exec.ts";
+import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
 import { cursorRecoveryContinuation } from "./recoveryContinuation.ts";
-import { execOnRunner, keepCursorClient } from "./runnerClient.ts";
+import { keepCursorClient } from "./runnerClient.ts";
 import { recordedCursorSessionScope } from "./sessionScope.ts";
 import { cursorTerminalSize } from "./terminal.ts";
 
-function resumeFlags(workspace: string, sessionId: string): readonly string[] {
-  return ["--workspace", workspace, "--resume", sessionId];
+function replacementSession(
+  workspace: string,
+  previous: CursorSession,
+  scope: ReturnType<typeof recordedCursorSessionScope>,
+): CursorSession {
+  const sessionId = randomUUID();
+  return {
+    host: "cursor",
+    sessionId,
+    name: previous.name,
+    continuation: {
+      workspace,
+      args: [cursorAgent, ...cursorResumeFlags(workspace, sessionId)],
+      ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
+    },
+  };
 }
 
 function savedInstruction(record: LaunchRecord): string | undefined {
@@ -56,46 +71,8 @@ export async function replaceCannotLoadChat(
       record: await launches.stateOf(source, record),
     };
   }
-  const created = await execOnRunner(
-    ["create-chat"],
-    workspace,
-    AbortSignal.timeout(60_000),
-  );
-  if (created === undefined) {
-    return {
-      kind: "failed",
-      explanation:
-        "The Cursor runner on this machine could not be reached. No replacement agent was started.",
-      record: await launches.stateOf(source, record),
-    };
-  }
-  if (created.errorCode === "ENOENT") {
-    return {
-      kind: "failed",
-      explanation: `Cursor (\`${cursorAgent}\`) was not found on this machine. No replacement agent was started.`,
-      record: await launches.stateOf(source, record),
-    };
-  }
-  const printed = z.uuid().safeParse(created.stdout.trim());
-  if (created.failed || !printed.success) {
-    return {
-      kind: "failed",
-      explanation:
-        "Cursor did not print a replacement session id. No replacement agent was started.",
-      record: await launches.stateOf(source, record),
-    };
-  }
   const previous = record.session;
-  const session: CursorSession = {
-    host: "cursor",
-    sessionId: printed.data,
-    name: previous.name,
-    continuation: {
-      workspace,
-      args: [cursorAgent, ...resumeFlags(workspace, printed.data)],
-      ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
-    },
-  };
+  const session = replacementSession(workspace, previous, scope);
   const instruction = replacementInstruction(record);
   const next: LaunchRecord = {
     ...record,
@@ -125,7 +102,7 @@ export async function replaceCannotLoadChat(
   }
   const kept = await keepCursorClient({
     command: cursorAgent,
-    args: [...resumeFlags(workspace, session.sessionId)],
+    args: [...cursorCreateFlags(workspace, session.sessionId)],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
     rows: cursorTerminalSize.rows,

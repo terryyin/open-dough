@@ -71,8 +71,12 @@ test("a recorded session the runner does not hold shows the agent is not running
   );
   await expect(again).not.toHaveClass(/needs-attention/);
   await expect(await sessionAction(again, "Delete record…")).toHaveCount(1);
+  const sessionId = cursor.attaches()[0]?.sessionId;
+  if (sessionId === undefined) {
+    throw new Error("Cursor did not start a terminal client.");
+  }
   const answer = await projectedSessions(page);
-  expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual({
+  expect(cursorRecord(answer, sessionId)?.sessionState).toEqual({
     kind: "unknown",
     label: agentNotRunningLabel,
   });

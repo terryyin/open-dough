@@ -77,7 +77,7 @@ for (const { screen, label, terminal } of held) {
     await expect(
       region.getByRole("button", { name: /stop|restart|start/i }),
     ).toHaveCount(0);
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+    expect(cursor.calls().map((call) => call.args)).toEqual([]);
     expect(cursor.attaches()).toHaveLength(1);
 
     await row.click();
@@ -93,7 +93,7 @@ for (const { screen, label, terminal } of held) {
     }
     expect(cursor.attaches()).toHaveLength(1);
     expect(cursor.attaches()[0]?.pid).toBe(pid);
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+    expect(cursor.calls().map((call) => call.args)).toEqual([]);
   });
 }
 

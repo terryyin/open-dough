@@ -68,7 +68,7 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   const pid = cursor.attaches()[0]?.pid ?? 0;
   expect(processRunning(pid)).toBe(true);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   expect(cursor.attaches()[0]?.args).not.toContain(instruction);
   await expect.poll(() => cursor.input(pid)).toContain(instruction);
 
@@ -141,7 +141,7 @@ test("a Cursor start with nothing typed and an attached image presents the termi
   expect(handoffs).toEqual([terminalHandoffAttach]);
 
   // It is the client the launch kept, and that client took the image list.
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   expect(cursor.attaches()).toHaveLength(1);
   const pid = cursor.attaches()[0]?.pid ?? 0;
   expect(processRunning(pid)).toBe(true);

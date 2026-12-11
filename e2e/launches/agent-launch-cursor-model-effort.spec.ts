@@ -100,10 +100,10 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     throw new Error("Cursor did not start a terminal client.");
   }
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    client.sessionId,
+    "--cwd",
     origin.project,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "fixture-orb-high-fast",
   ]);

@@ -144,7 +144,7 @@ and the old `<id> - <name>` grammar is gone.
 ### 3. A start keeps a new Grok Build session
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the developer chooses a listed model and starts a story session →
 the dashboard starts `cursor-agent` with the create argv slice 1 recorded,
@@ -166,6 +166,8 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2
 ```
 
 Add any other spec the `create-chat` search shows asserting a new start.
+
+Accepted 2026-12-11. Backend handoff, admission, and the terminal launch, exit, stop, and rejoin specs passed. The updated Cursor end-to-end specs exited 0, including the start journey and the unconfirmed-stop journeys. A prompted start checks that the runner is reachable before it records a session. Refactor skipped: `command.ts` is the one argv shared by launch and replacement. Resume of a stored `--workspace` command stays with slice 4.
 
 ### 4. Opening a recorded session uses the current resume command
 

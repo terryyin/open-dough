@@ -53,10 +53,13 @@ test("execution completion keeps its Taken terminal available until wrap-up, thr
     "launched",
   );
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
-  const command = record?.request.reporting?.command;
+  if (record?.session.host !== "cursor")
+    throw new Error("Missing Cursor session.");
+  const sessionId = record.session.sessionId;
+  const command = record.request.reporting?.command;
   if (command === undefined)
     throw new Error("Missing Cursor reporting context");
-  expect(record?.doneAt).toBeUndefined();
+  expect(record.doneAt).toBeUndefined();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: (await origin.originGit("rev-parse", "main")).trim(),
@@ -94,10 +97,6 @@ test("execution completion keeps its Taken terminal available until wrap-up, thr
   await expect(currentTakenTerminalControl(entries)).toHaveCount(0);
   await expect(openTerminalControl(card)).toHaveCount(0);
   expect(cursor.calls()).toHaveLength(before);
-  const doneEntry = await shownDoneSessionEntriesOf(
-    page,
-    "Story A",
-    cursor.sessionId,
-  );
+  const doneEntry = await shownDoneSessionEntriesOf(page, "Story A", sessionId);
   await expect(doneEntry).toContainText("Done");
 });
