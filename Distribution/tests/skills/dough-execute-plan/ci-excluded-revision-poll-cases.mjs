@@ -3,7 +3,11 @@
 // directly over real local Git with provider facts only.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readMailboxEvents } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
+import {
+  publishMailboxEvent,
+  readDeliveryProgress,
+  readMailboxEvents,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import { overrideTerminalResultDeadline } from "./ci-mailbox-complete-test-fixtures.mjs";
 import {
   createPolledHistory,
@@ -145,3 +149,38 @@ for (const [owner, registered] of [
     assert.deepEqual(receipt.shutdown, { status: "retained" });
     assert.equal(receipt.unreadActionableFailures, undefined);
   });
+
+test("completing an excluded revision leaves its registered inherited failure unread", async (t) => {
+  const history = await createPolledHistory(t);
+  history.register(history.pushed);
+  const tip = await history.registeredPlanning("note");
+  await history.poll({ listed: [{ ...history.pushedRun, ...failed }] });
+  const failure = {
+    type: "CI_FAILURE",
+    sha: history.pushed,
+    runId: history.pushedRun.databaseId,
+    attempt: history.pushedRun.attempt,
+  };
+  const sequence = publishMailboxEvent(history.directory, failure);
+  const before = readDeliveryProgress(history.directory);
+  assert.ok(sequence > before.deliveredThrough);
+
+  const receipt = await history.complete(tip);
+
+  assert.equal(receipt.verdict, "failure");
+  assertInheritedFromSource(receipt, history, tip);
+  assert.equal(receipt.effectiveEvidence.inherited.registered, true);
+  assert.deepEqual(receipt.shutdown, { status: "retained" });
+  const after = readDeliveryProgress(history.directory);
+  assert.deepEqual(after, before);
+  assert.ok(
+    readMailboxEvents(history.directory, after.deliveredThrough).some(
+      (record) =>
+        record.sequence === sequence &&
+        record.event.type === failure.type &&
+        record.event.sha === failure.sha &&
+        record.event.runId === failure.runId &&
+        record.event.attempt === failure.attempt,
+    ),
+  );
+});
