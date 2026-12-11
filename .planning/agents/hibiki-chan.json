@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Hibiki-chan",
+  "email": "hibiki-chan@example.org",
+  "identity": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+  "mode": "story-branch",
+  "branch": "codex/keep-dashboard-done-fixtures-inside-their-window",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

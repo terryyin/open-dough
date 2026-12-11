@@ -32,11 +32,11 @@ intent introduced or affected by a newly developed story.
 - [Split the agent profile script by responsibility](seeds/SEED-476-split-the-agent-profile-script-by-responsibility.md#split-the-agent-profile-script-by-responsibility) — SEED-476#split-the-agent-profile-script-by-responsibility ([plan](slice-plans/991-split-the-agent-profile-script-by-responsibility/PLAN.md))
 - [Merge contained Cursor session journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#merge-contained-cursor-session-journeys) — SEED-478#merge-contained-cursor-session-journeys ([plan](slice-plans/1001-merge-contained-cursor-session-journeys/PLAN.md))
 - [Remove redundant start recovery journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-start-recovery-journeys) — SEED-478#remove-redundant-start-recovery-journeys ([plan](slice-plans/1002-remove-redundant-start-recovery-journeys/PLAN.md))
+- [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window ([plan](slice-plans/999-keep-dashboard-done-fixtures-inside-their-window/PLAN.md))
 
 ## Backlog list
 
 - [Trim the production watcher chains](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#trim-the-production-watcher-chains) — SEED-478#trim-the-production-watcher-chains
-- [Keep dashboard done fixtures inside their window](seeds/SEED-473-keep-dashboard-done-fixtures-inside-their-window.md#keep-dashboard-done-fixtures-inside-their-window) — SEED-473#keep-dashboard-done-fixtures-inside-their-window
 - [Keep registered inherited failures unread](seeds/SEED-474-keep-registered-inherited-failures-unread.md#keep-registered-inherited-failures-unread) — SEED-474#keep-registered-inherited-failures-unread
 - [Keep successful practices out of process findings](seeds/SEED-010-learn-from-execution-retrospectives.md#keep-successful-practices-out-of-process-findings) — SEED-010#keep-successful-practices-out-of-process-findings
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
