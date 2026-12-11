@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Keep registered inherited failures unread](seeds/SEED-474-keep-registered-inherited-failures-unread.md#keep-registered-inherited-failures-unread) — SEED-474#keep-registered-inherited-failures-unread ([plan](slice-plans/1004-keep-registered-inherited-failures-unread/PLAN.md))
-
 ## Backlog list
 
 - [Keep successful practices out of process findings](seeds/SEED-010-learn-from-execution-retrospectives.md#keep-successful-practices-out-of-process-findings) — SEED-010#keep-successful-practices-out-of-process-findings

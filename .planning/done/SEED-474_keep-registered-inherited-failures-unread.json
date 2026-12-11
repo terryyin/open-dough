@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-474#keep-registered-inherited-failures-unread",
+  "title": "Keep registered inherited failures unread",
+  "completedAt": "2026-12-11T09:41:20.045Z",
+  "developer": "Terry Yin",
+  "agent": "Nana-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

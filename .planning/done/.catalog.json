@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-474_keep-registered-inherited-failures-unread.json",
+      "identity": "SEED-474#keep-registered-inherited-failures-unread",
+      "completedAt": "2026-12-11T09:41:20.045Z",
+      "blob": "5179b5d59bad4248f6d5212dac68f0199c870bfe"
+    },
+    {
       "fileName": "SEED-476_split-the-agent-profile-script-by-responsibility.json",
       "identity": "SEED-476#split-the-agent-profile-script-by-responsibility",
       "completedAt": "2026-12-11T07:28:07.343Z",
