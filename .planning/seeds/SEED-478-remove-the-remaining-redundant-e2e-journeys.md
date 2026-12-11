@@ -246,19 +246,55 @@ sibling or proved by a Dashboard Backend case.
 
 **Identity:** SEED-478#trim-the-production-watcher-chains
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1003-trim-the-production-watcher-chains/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d104b1e190fc28f6f5818affc4ff71f4a29a277f3ef085b13cddef4b31966552","plan":"400d501a3267e0803105671addaf0ae8d8c54523063185df74dd18b897860de8"}}
 ```
 
 #### Goal
 
-Developers waiting on the E2E Test group's runtime shard stop paying about
-12 s of CI case and hook time for production-watcher chain steps run in
-sequence where they could overlap, or a retried build another layer
-proves.
+Developers waiting on the E2E Test group's runtime shard get the same
+production-watcher protection with less CI case time: the update chain's
+native daemon and development start overlap the watcher's first
+activation, and the failures chain drops a retried-build journey its
+remaining steps and a Dashboard Backend case already prove. Together about
+9 s of the seed's 12 s hypothesis; unmeasured in CI.
 
-#### Candidates
+#### Scope
 
-- updates case 1 (22.8): e2e/runtime/productionUpdateJourney.ts:103-163; split startWatcherNativeCodex (dashboard/test-support/support/watcherNativeCodex.ts) so env (:41-56) returns before daemon("start") (:78); move "Start development" (:153-157) and daemon start after watcher start (:159-163). 3-5 s. Doubt: ensureCursorRunner start lock.
-- browser launch after watcher spawn in beforeAll (~3 s per chain hook time; cold workers only): production-watcher.spec.ts:57-60; productionWatcherMachine.ts:85-88,142-148,153-155; production-watcher-failures.spec.ts:55-72,79-83; production-watcher-setup-lifetime.spec.ts:15.
-- production-watcher-failures.spec.ts "after a failed build the same commit is retried until it builds" (5.7, medium): delete :103-112; remove fault-build before D published (before :192); :148 expects "WORKING A". Survivors: dashboard/backend-tests/runtime/production-watcher-policy.spec.ts :88-94; production-update-selection.spec.ts:54-61; e2e failures :152-160. Fault: dashboard/server/productionUpdates.mjs prepare() catch :60-62 add `if (selected) updates.activated(selected)` -> policy spec :90. Doubt: no case then shows a failed build later succeeding end to end.
-- failures "an unexpectedly ended preview…" :221-225 start development alongside activation (1-1.5 s).
+- In the production update journey, prepare the isolated native Codex
+  home and environment before the watcher starts, and start its daemon
+  and the development dashboard while the watcher's first activation
+  runs. Every step and observation stays; cleanup ownership holds when
+  setup fails part way.
+- Remove "after a failed build the same commit is retried until it
+  builds". The chain then serves WORKING A through C's failed preview
+  start, clears the build fault before D publishes, and scopes each
+  retry-report wait to output written after its own trigger, so an
+  earlier "Keeping A" line cannot satisfy a later wait.
+- Keep a change only when its chain replays green three consecutive
+  times and, for an overlap, interleaved timing shows the case faster.
+  Preserve product behavior, real npm/build/preview steps, the isolated
+  native daemon, default test deadlines (the existing individual
+  real-deployment overrides stay) and shard layout. Test-only changes; no
+  new support wrappers.
+- Scope limits: the other SEED-478 families and shared waits; the other
+  failures-chain cases. Two discovery candidates stay as they are, each on
+  local evidence from 2026-12-11: opening the chains' browser pages after
+  the watcher spawns (a cold local launch costs 0.2–0.4 s, and overlapping
+  it would bypass the shared worker `browser` fixture with a second launch
+  path), and starting development during the ended-preview case's
+  activation (three interleaved pairs were all slower, because it
+  competes with the watcher's real build).
+
+#### Key examples
+
+- The update journey publishes A and installs development, then starts
+  the watcher. While A builds, the native daemon and development start;
+  the watcher serves A, the later held start drains through the daemon and
+  settles, and every replacement and shared-record check passes as before.
+- A failures chain with the build fault present keeps serving WORKING A
+  and reports B's transient build failure. C's failed preview start then
+  restores WORKING A, reported by a new "Keeping A" line after that
+  restoration, and C's retry serves WORKING C.
+- A failed build that wrongly moved the update baseline fails the
+  remaining chain at C's failed preview start; any failed preparation
+  counted as activated fails the Dashboard Backend watcher-policy case.
