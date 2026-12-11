@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-473_keep-dashboard-done-fixtures-inside-their-window.json",
+      "identity": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+      "completedAt": "2026-12-11T01:22:57.018Z",
+      "blob": "9cdc4dcc8e78be554c676eaea774b6569a2f4d90"
+    },
+    {
       "fileName": "SEED-478_remove-redundant-launch-dialog-variants.json",
       "identity": "SEED-478#remove-redundant-launch-dialog-variants",
       "completedAt": "2026-12-10T17:32:23.573Z",
@@ -3126,18 +3132,6 @@
       "identity": "SEED-305#keep-ci-wall-time-history-readable-across-dashboard-updates",
       "completedAt": "2026-11-11T01:31:51.013Z",
       "blob": "ceee0b57010bbd8cabdce1cb44d7f279942bc3aa"
-    },
-    {
-      "fileName": "SEED-285_retry-a-slow-landed-ci-build.json",
-      "identity": "SEED-285#retry-a-slow-landed-ci-build",
-      "completedAt": "2026-11-10T23:17:16.439Z",
-      "blob": "2f732cb4e3ef3e1821f78de7b98b57f1c37a77fd"
-    },
-    {
-      "fileName": "SEED-261_map-installation-and-native-test-data.json",
-      "identity": "SEED-261#map-installation-and-native-test-data",
-      "completedAt": "2026-11-10T18:02:40.880Z",
-      "blob": "9d2369bbfb6530207129ec79012eba0b86cb7b63"
     }
   ],
   "unreadable": []

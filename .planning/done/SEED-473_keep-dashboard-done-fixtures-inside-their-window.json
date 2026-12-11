@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
+  "title": "Keep dashboard done fixtures inside their window",
+  "completedAt": "2026-12-11T01:22:57.018Z",
+  "developer": "Terry Yin",
+  "agent": "Hibiki-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
