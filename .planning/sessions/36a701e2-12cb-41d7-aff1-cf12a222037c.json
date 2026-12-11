@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "36a701e2-12cb-41d7-aff1-cf12a222037c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-11T06:32:47.616Z",
+  "story": "SEED-474#keep-registered-inherited-failures-unread",
+  "ranges": [
+    {
+      "base": "219111bd83851ce954f1d89d140a5113e0b7ad87",
+      "candidate": "b088609941818d648bce12df27606b5d3fd96c5a"
+    }
+  ]
+}
