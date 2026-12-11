@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "8284c2b3-46fa-4a9d-8d2f-e591a4666b0b",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T09:52:40.317Z",
+  "story": "SEED-474#keep-registered-inherited-failures-unread",
+  "ranges": [
+    {
+      "base": "6ca312fbf54c2648654dfd6346450a1c9258c6b9",
+      "candidate": "c8e13609c171d7522e2e29e6320b41c5d95a4431"
+    },
+    {
+      "base": "c8e13609c171d7522e2e29e6320b41c5d95a4431",
+      "candidate": "27698a86f88335906f686335ee1335e845a7892c"
+    },
+    {
+      "base": "27698a86f88335906f686335ee1335e845a7892c",
+      "candidate": "3f8f3ea406a4e9b481bfad5f5b8085993bb8ca18"
+    }
+  ]
+}
