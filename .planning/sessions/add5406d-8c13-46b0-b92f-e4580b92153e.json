@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "add5406d-8c13-46b0-b92f-e4580b92153e",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T07:39:27.813Z",
+  "story": "SEED-476#split-the-agent-profile-script-by-responsibility",
+  "ranges": [
+    {
+      "base": "89bf27b5bd004bd2f61f30cda59dc159f68db819",
+      "candidate": "e866cfdd49872c0fc53b11c8e268798463f270ad"
+    },
+    {
+      "base": "e866cfdd49872c0fc53b11c8e268798463f270ad",
+      "candidate": "adfefb9add23a33bafaf1f5f56fa6d32b658c681"
+    },
+    {
+      "base": "adfefb9add23a33bafaf1f5f56fa6d32b658c681",
+      "candidate": "322e48419110192056754ceb3e9ef9ea6a072240"
+    },
+    {
+      "base": "322e48419110192056754ceb3e9ef9ea6a072240",
+      "candidate": "733a2a828a7ab27de943e109fdf1cd6d9abea534"
+    },
+    {
+      "base": "786dde6700e54e23b5f148e4de732e52fd07ab37",
+      "candidate": "3418b5ad80864a0c12d057eb7b361cc5073886ba"
+    }
+  ]
+}
