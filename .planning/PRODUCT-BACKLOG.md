@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Remove redundant agent launch journeys in Sessions](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#remove-redundant-session-launch-journeys) — SEED-478#remove-redundant-session-launch-journeys ([plan](slice-plans/1000-remove-redundant-session-launch-journeys/PLAN.md))
 - [Split the agent profile script by responsibility](seeds/SEED-476-split-the-agent-profile-script-by-responsibility.md#split-the-agent-profile-script-by-responsibility) — SEED-476#split-the-agent-profile-script-by-responsibility ([plan](slice-plans/991-split-the-agent-profile-script-by-responsibility/PLAN.md))
-- [Merge contained Cursor session journeys](seeds/SEED-478-remove-the-remaining-redundant-e2e-journeys.md#merge-contained-cursor-session-journeys) — SEED-478#merge-contained-cursor-session-journeys ([plan](slice-plans/1001-merge-contained-cursor-session-journeys/PLAN.md))
 
 ## Backlog list
 
