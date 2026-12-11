@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "b5451be7-a260-449d-a5d5-615189c6c76e",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-11T07:39:35.378Z",
+  "story": "SEED-478#trim-the-production-watcher-chains",
+  "ranges": [
+    {
+      "base": "debe169686c859b6c4367b5dfba0df9c6646c2b0",
+      "candidate": "81e437fde6263d12fe9b775d47ef125ec1074922"
+    },
+    {
+      "base": "81e437fde6263d12fe9b775d47ef125ec1074922",
+      "candidate": "1412abb80fd8dedaf9c3d20ceedb0e4333f8f399"
+    },
+    {
+      "base": "1412abb80fd8dedaf9c3d20ceedb0e4333f8f399",
+      "candidate": "9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d"
+    },
+    {
+      "base": "9bebf9bd85e20d11c8eb0f85cf1c398f490ad68d",
+      "candidate": "a3a65b84cc2327b573df8b81ccc11a6f7f6b8ebe"
+    },
+    {
+      "base": "a3a65b84cc2327b573df8b81ccc11a6f7f6b8ebe",
+      "candidate": "7dc1324d98874c8f3ead5f4c14c053bde8eb5702"
+    },
+    {
+      "base": "7dc1324d98874c8f3ead5f4c14c053bde8eb5702",
+      "candidate": "0f2cc8e6d4842a566205a2cad85d0ce86f7e1255"
+    }
+  ]
+}
