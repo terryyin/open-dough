@@ -2,10 +2,10 @@
 // attach/open, recovery resume, and cannot-load replacement each spawn
 // with the recorded scope in CURSOR_CONFIG_DIR and no `--model` flag,
 // a missing or unreadable recorded scope refuses with an explanation
-// and spawns nothing, and a Default record's continuations carry no
-// scope exactly as before. Held preconditions use the public launch
-// boundary (heldCursorExecutions); Recover and Open terminal keep the
-// discriminating UI observations.
+// and spawns nothing. A Default record's recovery carries no scope; that
+// case lives in ./cursor-session-recovery.spec.ts. Held preconditions use
+// the public launch boundary (heldCursorExecutions); Recover and Open
+// terminal keep the discriminating UI observations.
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
@@ -20,7 +20,6 @@ import {
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   expectContinuationThroughScope,
-  expectContinuationWithoutScope,
   recordedScope,
 } from "../../dashboard/test-support/support/cursorScopeAssertions.ts";
 import {
@@ -213,26 +212,4 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   expect(cursor.attaches()).toHaveLength(attachesBefore);
   expect(cursor.calls()).toHaveLength(callsBefore);
   expect(cursor.sharedConfig()).toBe(sharedBefore);
-});
-
-test("a Default session's recovery carries no scope, exactly as before", async ({
-  page,
-  dashboard,
-  origin,
-  cursor,
-}) => {
-  await openHeldCursorExecutions(page, dashboard, origin, cursor, [
-    { story: storyA, sessionId: cursor.sessionId },
-  ]);
-  const [record] = keptRecords(dashboard.home);
-  if (record === undefined) throw new Error("Missing record.");
-  await endHeldClient(page, cursor, dashboard.home);
-  await reloadUntilRead(page);
-  const entry = sessionEntriesIn(parts(page).taken);
-  await expectReadingWithoutScreenLabel(entry, agentNotRunningLabel);
-  const attachesBefore = cursor.attaches().length;
-  await entry.getByRole("button", { name: "Recover" }).click();
-  await expectNormalizedReading(entry, "Ready for review", true);
-  await expect.poll(() => cursor.attaches().length).toBe(attachesBefore + 1);
-  expectContinuationWithoutScope(record, cursor, cursor.attaches().at(-1));
 });

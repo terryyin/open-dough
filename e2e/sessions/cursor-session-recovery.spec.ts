@@ -16,6 +16,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { expectContinuationWithoutScope } from "../../dashboard/test-support/support/cursorScopeAssertions.ts";
 import {
   agentCalls,
   expectNormalizedReading,
@@ -68,8 +69,10 @@ test("Recover on the idle composer with confirmed first input resumes the same c
   await expect.poll(() => cursor.attaches().length).toBe(before + 1);
   const resumed = cursor.attaches().at(-1);
   expect(resumed?.sessionId).toBe(cursor.sessionId);
+  if (record === undefined) throw new Error("Missing record.");
+  expectContinuationWithoutScope(record, cursor, resumed);
   const workspace =
-    record?.session.host === "cursor"
+    record.session.host === "cursor"
       ? record.session.continuation.workspace
       : "";
   expect(resumed?.args).toEqual([
@@ -81,10 +84,10 @@ test("Recover on the idle composer with confirmed first input resumes the same c
   const typed = cursor.input(resumed?.pid ?? 0).replace(/\r$/u, "");
   expect(typed).toContain("Continue the recorded Execution");
   expect(typed).toContain(`Identity: ${queuedIdentity}.`);
-  expect(typed).toContain(`Branch: ${record?.start?.branch}.`);
+  expect(typed).toContain(`Branch: ${record.start?.branch}.`);
   expect(typed).toContain(`Worktree: ${workspace}.`);
   expect(typed).toContain("without opening another assignment");
-  expect(typed).toContain(record?.request.reporting?.command ?? "missing");
+  expect(typed).toContain(record.request.reporting?.command ?? "missing");
   expect(typed).not.toContain(originalPrompt);
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
 });

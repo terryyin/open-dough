@@ -115,7 +115,7 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:b
 ### 2. Recovering a Default session proves it carries no scope in the recovery case
 
 Type: Structure
-Status: planned
+Status: done
 
 In `cursor-session-recovery.spec.ts` "Recover on the idle composer…", call
 `expectContinuationWithoutScope(record, cursor, resumed)` after the
