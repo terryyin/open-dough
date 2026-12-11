@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-478_merge-contained-cursor-session-journeys.json",
+      "identity": "SEED-478#merge-contained-cursor-session-journeys",
+      "completedAt": "2026-12-11T01:26:25.583Z",
+      "blob": "d3b59b27668760b6e16b01b75cb9d84f5f33a2a3"
+    },
+    {
       "fileName": "SEED-473_keep-dashboard-done-fixtures-inside-their-window.json",
       "identity": "SEED-473#keep-dashboard-done-fixtures-inside-their-window",
       "completedAt": "2026-12-11T01:22:57.018Z",
