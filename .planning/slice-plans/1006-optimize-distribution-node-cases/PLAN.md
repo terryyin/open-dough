@@ -86,7 +86,7 @@ not the actual closure action; measure at least 10% family gain.
 
 ### 4. Reuse captured admission baseline only for identical committed files
 Type: Structure
-Status: planned
+Status: done
 Proof: Existing candidate identity and manifest verdict cases; recompute
 candidate on every compare, share only immutable capture identity keyed by
 host and exact original revision; all cases own mutable files. Keep changed,

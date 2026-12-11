@@ -15,7 +15,7 @@ import { makeMe } from "../../../../tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../../tests/support/repository-fixture.mjs";
 import { copiedLayer } from "../../../../tests/support/repository-revision-files.mjs";
 import { candidateIdentity } from "../../../src/native-admission-reuse.mjs";
-import { uncoveredSupervisionRoots } from "./native-supervision-inputs.mjs";
+import { parseRecord } from "../../../src/native-admission-reuse-identity.mjs";
 
 const root = fileURLToPath(new URL("../../../../..", import.meta.url));
 const cli = join(
@@ -29,22 +29,17 @@ const context = {
   runtimeSettings: "controlled permissions and settings",
   promptHash: "a".repeat(64),
 };
-const sourcePathspecs = [
-  "Distribution/src",
-  "Distribution/tests/support",
-  "Distribution/evaluation/src",
-  "Distribution/evaluation/cases",
-  "Distribution/tests/helpers",
-  "Distribution/tests/skills",
-  "dashboard/server",
-  "dashboard/src",
-  "install.sh",
-  "VERSION",
-  "CHANGELOG.md",
-  "package.json",
-  "Distribution/evaluation/cases/git-publication/git-publication-native.sh",
-];
-const sourcePaths = spawnSync(
+// Discover inputs from the real identity command on the full source tree.
+// The comparison cases concern retained evidence, not identity discovery
+// itself (native-evidence-identity.sh proves that coverage). Do not carry
+// thousands of unrelated source files into every private checkout.
+const sourceIdentities = new Map(
+  ["codex", "claude"].map((host) => [host, candidateIdentity(root, host)]),
+);
+// The evaluation harness itself includes runtime machinery (e.g. the
+// import-closure tracer) used to produce a manifest but not necessarily an
+// input named by that manifest. Keep its sources as real files as well.
+const harnessSources = spawnSync(
   "git",
   [
     "ls-files",
@@ -53,18 +48,41 @@ const sourcePaths = spawnSync(
     "--exclude-standard",
     "-z",
     "--",
-    ...sourcePathspecs,
-    ...uncoveredSupervisionRoots(root, sourcePathspecs),
+    "Distribution/evaluation/src",
+    "Distribution/evaluation/cases",
+    "Distribution/tests/helpers",
+    "package.json",
   ],
   { cwd: root, encoding: "utf8" },
 );
-assert.equal(sourcePaths.status, 0, sourcePaths.stderr);
-const sourceLayer = copiedLayer(
-  root,
-  sourcePaths.stdout
+assert.equal(harnessSources.status, 0, harnessSources.stderr);
+const sourcePaths = new Set(
+  harnessSources.stdout
     .split("\0")
-    .filter((file) => file && existsSync(join(root, file))),
+    .filter((path) => path && existsSync(join(root, path))),
 );
+for (const identity of sourceIdentities.values()) {
+  const gaps = [];
+  const { inputs } = parseRecord(identity, "source", gaps);
+  assert.deepEqual(gaps, []);
+  for (const { path } of inputs) sourcePaths.add(path);
+}
+const sourceLayer = copiedLayer(root, [...sourcePaths]);
+
+// The template is keyed on the entire layer and its commit. Confirm the
+// narrower checkout produces exactly the full source manifest once per host
+// and revision, then reuse that immutable captured evidence, never a current
+// candidate identity. Every comparison still hashes its own mutable checkout.
+const captures = new Map();
+function capturedIdentity(repository, host) {
+  const key = `${host}:${repository.trunkSha}`;
+  if (!captures.has(key)) {
+    const identity = candidateIdentity(repository.integration, host);
+    assert.equal(identity, sourceIdentities.get(host));
+    captures.set(key, identity);
+  }
+  return captures.get(key);
+}
 
 export async function setup(t, host = "codex") {
   const work = mkdtempSync(join(tmpdir(), "admission-comparison-test."));
@@ -77,7 +95,7 @@ export async function setup(t, host = "codex") {
     { parent: work, layer: sourceLayer, gitTemplates: false },
   );
   const candidate = repository.integration;
-  const identity = candidateIdentity(candidate, host);
+  const identity = capturedIdentity(repository, host);
   const currentContext = { ...context, host };
   const attemptId =
     host === "claude" ? "20261108T072449-17c1" : "20261108T072654-1f30";
@@ -110,6 +128,10 @@ export async function setup(t, host = "codex") {
   return { work, candidate, attempt, identity, contextPath };
 }
 
+// The remaining comparison cost proves current source hashes and replay
+// assessment (including missing candidate inputs) against a real checkout.
+// Caching the candidate identity would erase that proof; an in-process
+// comparison alone previously showed no worthwhile saving.
 export function compare(fixture) {
   const run = spawnSync(
     process.execPath,
