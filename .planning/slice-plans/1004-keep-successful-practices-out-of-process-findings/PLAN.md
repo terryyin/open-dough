@@ -15,7 +15,8 @@ process finding merely because the practice succeeded. Preserve qualified
 friction, distinct supported failures, and ordinary findings' lifecycle.
 
 Change only the shipped execution retrospective guidance and recording
-reference. Existing logs remain recoverable and unchanged by this change;
+reference (including its direct Dough Land review reference if necessary to
+preserve the existing attention contract). Existing logs remain recoverable and unchanged by this change;
 their disposition belongs to feedback maintenance. No new category, log,
 automatic adoption, installer change, release or client update. Preserve
 independent process selection, design-choice exemptions, recording safeguards
@@ -71,12 +72,29 @@ power under `caffeinate -s -i`; this slice requires no long local check.
   walkthrough checks what the prose directs; it does not prove every model
   applies it in practice.
 
+## Execution context
+
+- Story Branch Mode; workspace
+  `/Users/terryyin/git/open-dough/.worktrees/keep-successful-practices-out-of-process-finding`,
+  branch `codex/keep-successful-practices-out-of-process-finding`,
+  publisher `dashboard-territory.local-open-dough`, agent Honoka-chan.
+  Authorized target `origin/main`; ordinary delivery targets the execution branch.
+- Established starting revision `6ca312fbf54c2648654dfd6346450a1c9258c6b9`;
+  Take accepted at `f855ddad2c0a2f3022a4e1645d7b95c04a976775` on both
+  remote branches. Checkout locked install (`npm ci`) and `npm run --silent lint
+  -- --authored` succeeded; no local long suite is required.
+- Observer: GitHub Actions `terryyin/open-dough`, `ci.yml` (CI), push;
+  coordinator `honoka-42d52ba0`, directory `/tmp/dough-ci-501/watch-PkoD2t`,
+  PID 53423, Codex cell `g13:8`, command session 29537, bound to the execution
+  branch and checkout. The trunk Take preceded observation; no claim CI coverage.
+- Existing planning authority retained; no additional replan authority.
+
 ## Ordered slices
 
 ### 1. A process review reports positive learning without making it a finding
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Given enabled process review and real execution evidence, when the
 reviewer evaluates it, report supported useful practices without opening or
@@ -107,7 +125,12 @@ Implementation direction:
   history requirements, enabled/skip behavior, exemptions, and return/attention
   semantics. Keep detailed classification and writing responsibilities in the
   existing 121-line recording reference. No arbitrary line cut or unrelated
-  restructuring.
+  restructuring. Independent review found the direct landing caller's
+  no-findings “or wording” clause could now suppress an unresolved practice
+  adoption decision, contrary to the promised attention rule. Clarify in
+  that same retrospective reference that quiet no-findings completion
+  excludes routine wording, not actionable attention; renew that caller
+  walkthrough. This is an affected consumer of the same eligibility change.
 - Use the shipped source only, not the installed managed copies. Do not edit
   actual process logs or add a test that merely searches for mandated words.
 
@@ -118,7 +141,7 @@ observed decision, exact guiding passages, log consequence and limitations
 for each row. Compare the legacy baseline above with the changed outcome;
 check the direct callers' existing links/behavior and search shipped guidance
 and test selectors for remaining instructions to record practices. Run
-`git diff --check` and `wc -l` on the two changed files. No browser tests
+`git diff --check` and `wc -l` on the changed guidance files. No browser tests
 or broad Distribution run: the effect is entirely a semantic instruction
 decision, and the authoring/ADR 0005 review is the focused proof.
 
@@ -129,6 +152,48 @@ decision, and the authoring/ADR 0005 review is the focused proof.
 | Friction with unclear cause, alongside a successful practice | Report the positive observation separately; the friction still reaches Other and ordinary evidence/occurrence recording. No restriction requiring a known cause or remedy. Distinct supported concrete defects and principle conflicts keep their categories; fully exempt design choices remain exempt. |
 | Skipped, unresolved, or insufficient-history review and ordinary recording safeguards | Follow existing independent selection and missing-history rules; no log access for skipped/unresolved review. For a qualified eligible finding with missing identity, retain the finding without inventing a countable row; identical rereview changes no log. Pending CI and unrelated review behavior remain intact. |
 | Existing records and alternate callers | Neither main nor deferred nor landing review creates practice-only entries; report context is retained without a new artifact or commit for a practice. Historical log content is not migrated or purged; explicit maintenance may still handle old entries. |
+
+## Accepted slice proof
+
+Candidate guidance walked in the enabled reviewer role against the recovered
+baseline, with no new runtime session or log mutation:
+
+- ODF-606: old Other admission/occurrence path is replaced by report-only
+  positive learning (single execution, no comparison). Even a prior practice
+  record does not trigger a log read, write or reference load. Settled review
+  remains quiet.
+- ODF-603-type: report the specific budgeted-trial guidance, evidence,
+  costs/limits and adoption conditions; no practice finding or automatic
+  adoption. Unresolved human adoption remains actionable.
+- Separate supported friction still reaches Other, without a known cause or
+  remedy; category priority and exemptions preserve distinct concrete defects
+  and principle conflicts. The useful practice stays in report context.
+- Independent skip/unresolved selection and missing-history stops still apply;
+  for eligible findings, missing identity/tool prevents a countable row,
+  identical rereview makes no edit, and bounded candidate and recovery rules
+  are unchanged. Pending CI remains pending.
+- Main, deferred and explicit landing review retain report context. Independent
+  refactor review identified and corrected the landing caller's no-findings
+  wording: the renewed ODF-606 and ODF-603-type walks show no extra log,
+  commit or publication, with attention for unresolved adoption even without
+  a finding. Historical log disposition remains separate maintenance.
+
+Observation locations: shipped retrospective **Select reviews**, **Review
+process only from a real record**, **Record supported process findings** and
+**Report**; recording reference **Classify the finding** and **Record the
+evidence**; direct caller `references/process-review-of-a-run.md`, final
+paragraph, and wrap-up's deferred review. Searches of shipped guidance and
+Distribution tests/evaluation/scripts found no remaining practice admission
+instruction or executable selector of that decision. No tests changed.
+
+Focused proof: `npm run --silent lint -- --authored && git diff --check && wc -l
+Distribution/src/skills/dough-execution-retrospective/SKILL.md
+Distribution/src/skills/dough-execution-retrospective/references/process-finding-recording.md`
+passed (250/121 lines; clock terminal exit 0). Independent refactor renewed the
+same command with `Distribution/src/skills/dough-execution-retrospective/references/process-review-of-a-run.md`
+added to `wc -l`; passed (250/121/28). Both observed the uncommitted candidate;
+no proof was inferred from lint. Active slice 3.8 minutes, no overrun.
+Actual adoption/generalization remains the later evaluation below.
 
 ## Later evaluation
 
