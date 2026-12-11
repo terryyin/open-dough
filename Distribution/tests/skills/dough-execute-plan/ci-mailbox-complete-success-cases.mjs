@@ -16,7 +16,7 @@ import {
 
 test("complete-revision awaits pending success, returns one receipt with confirmed shutdown, and exits the worker", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   const deliveryBefore = readDeliveryProgress(fixture.mailbox);
   const waiting = launchComplete(
     fixture.teardown,

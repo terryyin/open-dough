@@ -113,7 +113,7 @@ Do not take a consequential product Git identity shortcut.
 
 ### 6. Register observed mailbox revisions without incidental CLI starts
 Type: Structure
-Status: planned
+Status: done
 Proof: Arrange a real mailbox through the production read and registration
 entry points; preserve checkout/storage validation and exact accepted SHA.
 Keep the dedicated installed registration receipt/argument test and live

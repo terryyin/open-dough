@@ -20,7 +20,7 @@ import {
 
 test("at-cap worker loss stays explicitly unavailable alongside durable expiry and cannot create pending replacement coverage", async (t) => {
   const h = await setupProcessMailbox(t);
-  await register(h.env, h.mailbox);
+  register(h.env, h.mailbox);
   let clock = 1000;
   const options = { storage: h.env.DOUGH_CI_MAILBOX_ROOT, now: () => clock };
   const first = completionState(h.mailbox, sha, options).handoff;

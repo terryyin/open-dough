@@ -28,7 +28,7 @@ import {
 for (const signal of ["SIGINT", "SIGTERM", "SIGKILL"]) {
   test(`${signal} leaves the first completion record recoverable without cap renewal`, async (t) => {
     const h = await setupProcessMailbox(t);
-    await register(h.env, h.mailbox);
+    register(h.env, h.mailbox);
     const deliveryBefore = readDeliveryProgress(h.mailbox);
     const eventsBefore = readMailboxEvents(h.mailbox);
     const waiting = launchComplete(h.teardown, h.env, h.mailbox);
@@ -70,7 +70,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGKILL"]) {
 
 test("concurrent first completion claims one immutable budget before either wait", async (t) => {
   const h = await setupProcessMailbox(t);
-  await register(h.env, h.mailbox);
+  register(h.env, h.mailbox);
   const calls = [1000, 2000].map((clock) =>
     launchComplete(
       h.teardown,

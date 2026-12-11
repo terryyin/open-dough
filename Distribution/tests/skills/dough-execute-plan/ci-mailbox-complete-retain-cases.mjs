@@ -48,7 +48,7 @@ async function waitForRecordedFailure(mailbox) {
 
 test("complete-revision retains the observer on failure without acknowledging events", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   releaseRun(fixture.directory, { conclusion: "failure" });
   await waitForRecordedFailure(fixture.mailbox);
   const deliveryBefore = readDeliveryProgress(fixture.mailbox);
@@ -70,14 +70,14 @@ test("complete-revision retains the observer on failure without acknowledging ev
 test("an unread earlier failure blocks shutdown of a later green revision", async (t) => {
   const fixture = await setupProcessMailbox(t);
   const earlier = "b".repeat(40);
-  await register(fixture.env, fixture.mailbox, earlier);
+  register(fixture.env, fixture.mailbox, earlier);
   publishMailboxEvent(fixture.mailbox, {
     type: "CI_FAILURE",
     runId: 7,
     attempt: 1,
     sha: earlier,
   });
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   releaseRun(fixture.directory, { conclusion: "success" });
   await awaitWorkerState(
     fixture.mailbox,
@@ -105,7 +105,7 @@ test("an unread earlier failure blocks shutdown of a later green revision", asyn
 
 test("authorized repair registration reuses the live observer for a later completion", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   releaseRun(fixture.directory, { conclusion: "failure" });
   await waitForRecordedFailure(fixture.mailbox);
   const failed = parseReceipt(
@@ -133,7 +133,7 @@ test("authorized repair registration reuses the live observer for a later comple
     { conclusion: "failure" },
     { databaseId: 99, headSha: repair, conclusion: "success" },
   );
-  await register(fixture.env, fixture.mailbox, repair);
+  register(fixture.env, fixture.mailbox, repair);
   assertWorkerAlive(fixture);
   const completed = parseReceipt(
     (

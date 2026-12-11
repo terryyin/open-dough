@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
+import {
+  readMailbox,
+  registerPushedRevision,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { deferChildExit } from "./fixture-teardown-test-fixtures.mjs";
 import {
   awaitSignalWhileRunning,
@@ -26,10 +30,14 @@ export function whileObserving(worker) {
     );
 }
 
-export async function register(env, mailbox, revision = sha) {
-  await exec(process.execPath, [launcher, "register-push", mailbox, revision], {
-    env,
-  });
+// Registration arranges the revision for a live observer. The installed
+// register-push command's validation and receipt are proved by the target
+// branch worktree journey; other journeys need only the real domain record.
+export function register(env, mailbox, revision = sha) {
+  readMailbox(mailbox, undefined, env.DOUGH_CI_MAILBOX_ROOT);
+  const registered = registerPushedRevision(mailbox, revision);
+  assert.equal(registered?.sha, revision.toLowerCase());
+  return registered;
 }
 
 // Each command child is killed if still running, and its exit awaited, by the

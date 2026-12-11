@@ -136,12 +136,12 @@ test("two failures notified to a Codex coordinator and repaired no longer hold c
   const codex = await armDocumentedStream(t);
   const { env, root, directory } = codex;
 
-  await register(env, directory, first);
+  register(env, directory, first);
   releaseRun(root, failedRun(41, first));
   await codex.deliveredThrough(1, "the first failure acknowledged");
 
   releaseRun(root, failedRun(41, first), failedRun(42, repair));
-  await register(env, directory, repair);
+  register(env, directory, repair);
   await codex.deliveredThrough(2, "the repair's failure acknowledged");
 
   releaseRun(
@@ -150,7 +150,7 @@ test("two failures notified to a Codex coordinator and repaired no longer hold c
     failedRun(42, repair),
     successRun(43, green),
   );
-  await register(env, directory, green);
+  register(env, directory, green);
   const completed = await complete(env, directory, green);
 
   assert.equal(completed.verdict, "success");
@@ -177,7 +177,7 @@ test("a failure recorded after the Codex coordinator stopped reading stays unrea
   const codex = await armDocumentedStream(t);
   const { env, root, directory } = codex;
 
-  await register(env, directory, first);
+  register(env, directory, first);
   releaseRun(root, failedRun(41, first));
   await codex.deliveredThrough(1, "the first failure acknowledged");
   codex.host.stopReading();
@@ -189,8 +189,8 @@ test("a failure recorded after the Codex coordinator stopped reading stays unrea
     failedRun(42, repair),
     successRun(43, green),
   );
-  await register(env, directory, repair);
-  await register(env, directory, green);
+  register(env, directory, repair);
+  register(env, directory, green);
   await awaitWorkerState(
     directory,
     () =>

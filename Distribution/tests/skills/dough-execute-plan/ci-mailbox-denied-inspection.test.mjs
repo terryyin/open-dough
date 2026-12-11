@@ -110,7 +110,7 @@ test("a stream worker records its identity when inspection is denied", async (t)
 
 test("complete-revision waits and shuts down under denied inspection", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   failPs(t, "EPERM");
   const completing = completeRevision(fixture.mailbox, sha, {
     storage: fixture.env.DOUGH_CI_MAILBOX_ROOT,

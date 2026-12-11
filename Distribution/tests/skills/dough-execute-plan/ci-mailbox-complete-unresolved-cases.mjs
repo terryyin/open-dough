@@ -37,7 +37,7 @@ import { awaitWorkerState, waitForPidExit } from "./watch-ci-test-fixtures.mjs";
 
 test("bounded timeout completion shuts down without claiming success", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   let time = 0;
   const result = await completeRevision(fixture.mailbox, sha, {
     deadlineMs: 20,
@@ -182,7 +182,7 @@ test("a quiet gap without completion leaves the worker alive; explicit stop stay
   const fixture = await setupProcessMailbox(t, {
     observeWorkerRechecks: true,
   });
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   // The quiet gap is one full observation pass over the registered revision's
   // still-running CI, ending in the worker's pause before its next recheck.
   releaseRun(fixture.directory, { status: "in_progress", conclusion: null });

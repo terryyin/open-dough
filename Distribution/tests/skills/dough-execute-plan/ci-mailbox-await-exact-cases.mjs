@@ -22,7 +22,7 @@ import {
 
 test("the real CLI quietly awaits pending exact coverage, returns one success result, and leaves observer delivery and lifetime untouched", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   const deliveryBefore = readDeliveryProgress(fixture.mailbox);
   const waiting = launchAwait(fixture.teardown, fixture.env, fixture.mailbox);
   // The first recheck follows a complete read that found the coverage pending.
@@ -58,7 +58,7 @@ test("the real CLI quietly awaits pending exact coverage, returns one success re
 
 test("an already-recorded exact failure takes precedence and the wait reader makes no provider call", async (t) => {
   const fixture = await setupProcessMailbox(t);
-  await register(fixture.env, fixture.mailbox);
+  register(fixture.env, fixture.mailbox);
   releaseRun(fixture.directory, { conclusion: "failure" });
   await awaitWorkerState(
     fixture.mailbox,

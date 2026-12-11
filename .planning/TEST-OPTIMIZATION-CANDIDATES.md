@@ -129,10 +129,19 @@
   per run instead of once per test process: build commits fell from 444 to
   206 over 88 Distribution files and their file time by 1.5–4%, about 7 s
   of the `distribution-node` group on CI. Vitest and Playwright runs name no
-  store and still build per process; the per-revision cost is unchanged.
-- **Decision or evidence needed:** a measured plumbing rewrite of
-  `buildRepository` proven against every history consumer, or a developer
-  decision to accept the cost with `prepareRepository` prewarming per spec.
+  store and still build per process; the per-revision cost was unchanged.
+  SEED-480 (2026-12-11) uses real Git fast-import for eligible fresh
+  published templates and an independent local clone; native Git identity
+  parsing and the existing renderer preserve commit/tree/mode/tag semantics.
+  Actual old/new builder interleaved medians for 1 published + workspace /
+  4 / 10 revisions: 98.75→76.7, 196.35→59.2, 476.75→63.3 ms (22→15,
+  43→9, 97→9 Git invocations). Index-dependent histories, local/in-place
+  or layered repositories, and prefix extensions retain the ordinary
+  builder; abandoned untagged side objects are never leaked to the origin.
+- **Decision or evidence needed:** measure remaining per-revision cost
+  specifically in snapshot extensions, local/layered and index-dependent
+  checkouts; decide whether a cheaper real Git design preserves their
+  working-tree and remote-object contracts.
 
 ### intent-story-frame-render
 
@@ -202,26 +211,6 @@
   as inputs.
 - **Decision or evidence needed:** a focused before/after of that change.
 
-### native-admission-candidate-identity
-
-- **Affected test or fixture:** `Distribution/evaluation/tests/native-harness/native-admission-reuse.test.mjs`
-  and `support/native-admission-reuse-gap-cases.mjs`, through the fixture's
-  `compare` into `compareAdmission`
-  (`Distribution/evaluation/src/native-admission-reuse*.mjs`).
-- **Observed cost and conditions:** 20.4 s on slow-runner CI run 47827680971
-  (`e89f498e3`); locally about 0.5 s per comparison and 1.1 s per case of
-  source-layer copy (2026-12-09, load 4–10).
-- **Unique protection:** each admission-reuse gap verdict against a real
-  candidate identity and installed payload.
-- **Alternatives tried:** plan 994 slice 4 ran the comparisons in process; it
-  saved only node startup (about 0.1 s per call) and failed its timing gate
-  (before 18.6 / 17.1 / 16.9 s, after 17.2 / 16.9 / 16.5 s). Narrowing the
-  copied layer was ruled out: `candidateIdentity` hashes an import closure
-  traced at runtime from `execution-start.mjs`, not a small static subset.
-- **Decision or evidence needed:** a production seam that computes the
-  candidate identity once per fixture (or accepts a precomputed identity),
-  with a before/after of the file.
-
 ### trunk-closure-finish-journeys
 
 - **Affected test or fixture:** the installed `finish` journeys under
@@ -241,24 +230,17 @@
   never reads the policy, and "an earlier planning-only commit pushed with
   the closure completes on the green pushed basis behind both" fails when
   inherited evidence is honored only under a declared policy.
+  SEED-480 (2026-12-11) arranged prior accepted revisions directly with
+  real Git pushes, production session evidence and observer registration
+  in 19 closure cases, retaining actual installed `finish` and full
+  representative delivery/finish journeys. Removed 24 incidental delivery
+  CLI starts and 446 Git built-in invocations; interleaved first setup
+  274→54 ms, subsequent 174.5→40 ms. Raw 65-case elapsed 71.18→57.42 s
+  has load variation; ~4.4 s attributable setup work projected from
+  measured pairs.
 - **Decision or evidence needed:** a testability redesign of `finish` (an
   in-process typed handler with real Git but no installed CLI or observer
   process), and a module-level case for current-attempt precedence.
-
-### format-changed-files-file-selection
-
-- **Affected test or fixture:** `Distribution/tests/support/format-changed-files.test.mjs`
-  and the pre-commit hook tests, which run real `npm`, ESLint, Prettier and
-  `tsc` through `scripts/lint.mjs`.
-- **Observed cost and conditions:** 39.2 s over 23 cases on slow-runner CI
-  run 47827680971 (`e89f498e3`).
-- **Unique protection:** the real formatter and lint tool runs on the files a
-  commit changes.
-- **Alternatives tried:** none; plan 994 excluded them because their time is
-  the tool runs they prove. A file-selection seam in `scripts/lint.mjs` would
-  save about 4 s.
-- **Decision or evidence needed:** a seam that proves file selection without
-  the tool run, with a before/after of the family.
 
 ### installed-cli-child-processes
 
@@ -286,7 +268,12 @@
   (undone: 670 fewer of 3,163 identity reads, under its line of 1,000; the
   rest need a spawn-free read of `.git` and `commondir`); `NODE_COMPILE_CACHE`
   (175 ms cached against 171 ms per CLI start); `node --test
-  --test-isolation=none` (no per-file gain).
+  --test-isolation=none` (no per-file gain). SEED-480 (2026-12-11)
+  keeps real process boundaries for their own promises and replaces
+  incidental test setup with existing domain calls: 24 closure delivery
+  launches and 22 mailbox registration launches removed, with real
+  Git/observer registration and representative installed CLI proof.
+  Interleaved registration across 22 SHAs saved 1.12–1.84 s of setup.
 - **Decision or evidence needed:** a developer decision on typed in-process
   entry points for the installed commands, which moves where the process
   boundary is proved, with one family converted and its CI file sum compared.
