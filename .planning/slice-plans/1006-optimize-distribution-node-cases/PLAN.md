@@ -99,7 +99,7 @@ cannot prove its manifest equals the full checkout or elapsed gain is inconclusi
 
 ### 5. Batch published repository history construction
 Type: Structure
-Status: planned
+Status: done
 Proof: Early bounded experiment with real Git bulk import or local bare clone
 of declared published history, retaining actual graph, revision identity,
 branch/ref/tag/mode authority, private workspace isolation, and native Git

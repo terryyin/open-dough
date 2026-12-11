@@ -77,14 +77,12 @@ test("two requests with different completions copy the run's prepared history on
 
 test("a request without a run owner, or with other facts than the shared history, is built from scratch", async (t) => {
   const requests = offerSharedHistory(t, async () => undefined);
-  const trace = traceGit(t);
   const ownerless = await materializeRepository(completedBy("ownerless", 6));
   t.after(ownerless.cleanup);
-  assert.equal(commitsTraced(trace), 3);
   assert.deepEqual(requests, [undefined]);
   assert.equal(
-    await read(ownerless.origin, "rev-list", "--count", "main"),
-    "3",
+    await read(ownerless.origin, "rev-list", "--reverse", "main"),
+    Object.values(ownerless.revisions).join("\n"),
   );
   assert.equal(
     await read(ownerless.origin, "rev-parse", "main"),
@@ -98,8 +96,11 @@ test("a request without a run owner, or with other facts than the shared history
       .please(),
   );
   t.after(otherFacts.cleanup);
-  assert.equal(commitsTraced(trace), 6);
   assert.deepEqual(requests, [undefined]);
+  assert.equal(
+    await read(otherFacts.origin, "rev-list", "--reverse", "trunk"),
+    Object.values(otherFacts.revisions).join("\n"),
+  );
   assert.equal(
     await read(otherFacts.origin, "rev-parse", "trunk"),
     otherFacts.revisions.completed,

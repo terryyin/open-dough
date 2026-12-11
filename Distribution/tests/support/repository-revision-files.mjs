@@ -207,6 +207,14 @@ export function renderPublishedRevisions({ revisions }) {
   );
 }
 
+/** @param {RevisionFiles} files @param {RevisionFacts} revision */
+export function revisionExecutables(files, revision) {
+  return [
+    ...(revision.release ? releaseExecutables(files, revision.release) : []),
+    ...(revision.executables ?? []),
+  ].map(fixturePath);
+}
+
 /**
  * Writes `revision` into the checkout at `integration` through the same
  * renderer that serves it without Git.
@@ -237,10 +245,6 @@ export function writeRevisionFiles(integration, revision) {
   }
   // Paths the revision commits with the executable mode, including the
   // payload its release ships executable.
-  const executables = [
-    ...(revision.release ? releaseExecutables(after, revision.release) : []),
-    ...(revision.executables ?? []),
-  ];
-  for (const path of executables)
-    chmodSync(join(integration, fixturePath(path)), 0o755);
+  for (const path of revisionExecutables(after, revision))
+    chmodSync(join(integration, path), 0o755);
 }

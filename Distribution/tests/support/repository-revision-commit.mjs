@@ -68,6 +68,29 @@ export function declaredParents(revision, commits) {
   });
 }
 
+/** The commit's message and Git's declared author and committer inputs.
+ * @param {RevisionFacts & { name?: string }} revision
+ * @param {GitPerson} checkoutIdentity
+ */
+export function revisionCommitDetails(revision, checkoutIdentity) {
+  const {
+    name,
+    message = name ?? "Publish declared revision",
+    committer = checkoutIdentity,
+    author = committer,
+  } = revision;
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: author.name,
+    GIT_AUTHOR_EMAIL: author.email,
+    GIT_COMMITTER_NAME: committer.name,
+    GIT_COMMITTER_EMAIL: committer.email,
+    ...(author.date !== undefined && { GIT_AUTHOR_DATE: author.date }),
+    ...(committer.date !== undefined && { GIT_COMMITTER_DATE: committer.date }),
+  };
+  return { message, env };
+}
+
 /**
  * Write a declared revision's files in a checkout and commit them: the
  * committer named, or else the checkout's identity; the author named, or else
@@ -87,21 +110,7 @@ export async function commitDeclaredRevision(
   if (parents !== undefined)
     await git(checkout, "read-tree", "--reset", "-u", parents[0]);
   writeRevisionFiles(checkout, revision);
-  const {
-    name,
-    message = name ?? "Publish declared revision",
-    committer = checkoutIdentity,
-    author = committer,
-  } = revision;
-  const env = {
-    ...process.env,
-    GIT_AUTHOR_NAME: author.name,
-    GIT_AUTHOR_EMAIL: author.email,
-    GIT_COMMITTER_NAME: committer.name,
-    GIT_COMMITTER_EMAIL: committer.email,
-    ...(author.date !== undefined && { GIT_AUTHOR_DATE: author.date }),
-    ...(committer.date !== undefined && { GIT_COMMITTER_DATE: committer.date }),
-  };
+  const { message, env } = revisionCommitDetails(revision, checkoutIdentity);
   await git(checkout, "add", "--all");
   if (parents !== undefined) {
     const tree = (await git(checkout, "write-tree")).stdout.trim();

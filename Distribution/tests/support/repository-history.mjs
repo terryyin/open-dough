@@ -4,6 +4,7 @@ import { cpSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createBareFixtureRemote } from "../skills/dough-execute-plan/bare-remote-test-fixtures.mjs";
 import { git } from "../../src/skills/dough-execute-plan/scripts/publication-git.mjs";
+import { importPublishedHistory } from "./repository-published-import.mjs";
 import { writeRevisionFiles } from "./repository-revision-files.mjs";
 import {
   commitDeclaredRevision,
@@ -183,12 +184,13 @@ export async function buildRepository(
   snapshot,
 ) {
   const { origin, integration } = paths;
-  const started = await startHistory(
-    paths,
-    { trunkBranch, checkoutIdentity },
-    gitTemplates,
-    snapshot,
-  );
+  const facts = { trunkBranch, checkoutIdentity };
+  const imported =
+    origin && !snapshot && !layer && gitTemplates
+      ? await importPublishedHistory({ origin, integration }, facts, revisions)
+      : undefined;
+  const started =
+    imported ?? (await startHistory(paths, facts, gitTemplates, snapshot));
   const { commits } = started;
   let { trunkSha } = started;
   const hasGraph = revisions.some((revision) => revision.parents !== undefined);
@@ -209,7 +211,7 @@ export async function buildRepository(
       await git(integration, "push", "--quiet", "origin", trunkBranch, ...tags);
     commits.set(revision.name, trunkSha);
   }
-  if (hasGraph && origin)
+  if (!imported && hasGraph && origin)
     await git(
       integration,
       "push",
