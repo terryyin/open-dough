@@ -88,7 +88,7 @@ caffeinate -s -i env PATH=/opt/homebrew/bin:$PATH bash scripts/test.sh Distribut
 ### 1. Registered inherited failures stay unread
 
 Type: Structure
-Status: planned
+Status: done
 
 Correction: add the one missing test-suite observation while preserving the
 existing production behavior. In
@@ -131,3 +131,36 @@ common completion rule, no new responsibility or hidden preparatory slice.
 The scratch witness reached the exact observation and caught the fault;
 the 15 active-minute slice budget fits this small local edit and proof.
 No remaining slice-specific concern identified.
+
+## Execution context and accepted proof
+
+Story Branch Mode, established checkout `/Users/terryyin/git/open-dough/.worktrees/keep-registered-inherited-failures-unread`,
+branch `codex/keep-registered-inherited-failures-unread`, publisher
+`dashboard-territory.local-open-dough`, agent Nana-chan. Starting revision
+`0a176272bbc50019289d8c8a72ed72f8c03368a2`; accepted Take and initial
+candidate `6ca312fbf54c2648654dfd6346450a1c9258c6b9` on origin/main and
+the origin execution branch. Native checkout-local locked dependencies and
+prerequisite validation succeeded (Node 24.21.0, Chromium 158.0.8127.18);
+machine awake on AC. Trunk claim CI unobserved. Origin execution branch
+observer: GitHub CI (`ci.yml`, CI, workflow ID 351271804),
+coordinator `seed-474-8284c2b3`, cell `g12:11`, session 15581, PID 53547,
+directory `/tmp/dough-ci-501/watch-QwAJ1Q`, bound to this checkout.
+
+Slice 1: one new test `completing an excluded revision leaves its registered inherited failure unread`,
+using actual completion over polled Git history and mailbox persistence.
+Asserted pre-completion sequence unread, inherited source identity/registration,
+failure verdict, observer retention, unchanged delivery progress and exact
+source failure in the suffix from the post-completion cursor. The temporary
+planned fault advanced delivery progress from 0 to 1 without changing the
+receipt; only the new assertion failed, and all seven preexisting cases
+passed. The handler was restored byte-for-byte (matching HEAD blob
+`06624500acd346bafa55eef7735d5b5411c7d00e`). Focused case passed 8/8;
+restored aggregate proof passed 33/33 excluded-revision and 21/21 mailbox-complete,
+with the authored lint/typecheck prefix and planned runner/wrapper. Decisive
+observations and terminal run records retained in the worktree Git evidence
+directory: `slice1-report.md`, `slice1-focused-green.log.run.json`,
+`slice1-mutation.log.run.json`, `slice1-aggregate-green.log.run.json`.
+No remaining proof gaps. No production or fixture change; all existing cases
+unchanged. Independent refactor disposition: subject test only, existing
+domain operations/fixture reused, no new duplication, naming, boundary or
+size candidate found; no separate pass needed. No generation needed.
