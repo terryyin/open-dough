@@ -104,7 +104,23 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     ).not.toContain(flag);
   }
   expect(record?.request).not.toHaveProperty("model");
-  expect(record?.firstInput).toMatchObject({
+  await expect
+    .poll(
+      () => {
+        const [current] = keptLaunchRecords(dashboard);
+        return current !== undefined && "session" in current
+          ? current.firstInput?.state
+          : undefined;
+      },
+      { timeout: launchWaitMs },
+    )
+    .toBe("confirmed");
+  const [confirmed] = keptLaunchRecords(dashboard);
+  expect(
+    confirmed !== undefined && "session" in confirmed
+      ? confirmed.firstInput
+      : undefined,
+  ).toMatchObject({
     state: "confirmed",
     instruction: prompt,
   });
