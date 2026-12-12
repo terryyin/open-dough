@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "3d1d1d29-b8ee-43f8-890a-6831346de8d9",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-12T02:37:27.003Z",
+  "story": "SEED-479#launch-grok-build-from-the-dashboard",
+  "ranges": [
+    {
+      "base": "c93721582c6457b9e96ab3d1a432198723c5df88",
+      "candidate": "368ef4467b3d41445df03f8a6bbbde03b8fbb4ce"
+    },
+    {
+      "base": "368ef4467b3d41445df03f8a6bbbde03b8fbb4ce",
+      "candidate": "7fae5aa33d18d16763137090adf0f444c3039fe2"
+    },
+    {
+      "base": "7fae5aa33d18d16763137090adf0f444c3039fe2",
+      "candidate": "dfe6deef664ecf4f13141a93198befb0679df4fa"
+    },
+    {
+      "base": "dfe6deef664ecf4f13141a93198befb0679df4fa",
+      "candidate": "c3568181b9d972e118010e0e704524f5a73aa1ad"
+    },
+    {
+      "base": "c3568181b9d972e118010e0e704524f5a73aa1ad",
+      "candidate": "5dc99e0ae26a53dc1a177fb4f53d944c9a0f3ee9"
+    },
+    {
+      "base": "5dc99e0ae26a53dc1a177fb4f53d944c9a0f3ee9",
+      "candidate": "7a32a9e1daf1f44148e1f1f06ea9b26a80997971"
+    },
+    {
+      "base": "7a32a9e1daf1f44148e1f1f06ea9b26a80997971",
+      "candidate": "be4f3872b8a5f5f1f67fdb51e3b10fcb78241402"
+    },
+    {
+      "base": "be4f3872b8a5f5f1f67fdb51e3b10fcb78241402",
+      "candidate": "ddf9401c9f9495318b7b8337562696cf61e58fde"
+    },
+    {
+      "base": "3f2a6c18ebe8b28fcb9f2101c027853b8de836fb",
+      "candidate": "02bdd93e028912163a5bb2fe9e54006c6686374c"
+    },
+    {
+      "base": "02bdd93e028912163a5bb2fe9e54006c6686374c",
+      "candidate": "c014ce910c04e78c7528cc36df8dcd8480a5cb79"
+    }
+  ]
+}
