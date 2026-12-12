@@ -35,6 +35,29 @@ const recording = remoteRequestRecordingGit(
 );
 test.use({ pathPrefix: [recording.bin] });
 
+// One second with no new recorded remote request, so a check already in
+// flight is part of the baseline rather than the next file switch.
+async function requestsAfterObservationSettles(
+  read: () => readonly unknown[],
+): Promise<number> {
+  let last = read().length;
+  let quietSince = Date.now();
+  await expect
+    .poll(
+      () => {
+        const next = read().length;
+        if (next !== last) {
+          last = next;
+          quietSince = Date.now();
+        }
+        return Date.now() - quietSince >= 1_000;
+      },
+      { timeout: 5_000, intervals: [100] },
+    )
+    .toBe(true);
+  return read().length;
+}
+
 test("a Story Branch landing opens its exact pair before and after retirement and switches files without a remote request", async ({
   page,
   request,
@@ -190,12 +213,15 @@ test("a Story Branch landing opens its exact pair before and after retirement an
     );
   });
   await test.step("Switching to the added story file shows its published diff without a remote request", async () => {
+    // The count above includes opening the shared file. A revision observation
+    // can record one remote request during that read; it is not this switch.
+    const beforeSwitch = await requestsAfterObservationSettles(requests);
     await review.files.choose("Added story.txt");
     await review.diffs.expectChangedLines("Added story.txt", {
       removed: [],
       added: ["+story.txt"],
     });
-    expect(requests()).toHaveLength(synced);
+    expect(requests()).toHaveLength(beforeSwitch);
   });
 
   await test.step("Proof requests the accepted landing pair and becomes visible", async () => {
