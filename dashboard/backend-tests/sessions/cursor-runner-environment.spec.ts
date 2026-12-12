@@ -87,7 +87,7 @@ test("a runner started with a deployment's start-up additions starts cursor-agen
     developerShellViolations(cursor.calls()[0]?.env, fakeCursorHost),
   ).toEqual([]);
 
-  const resume = ["--workspace", workspace, "--resume", cursor.sessionId];
+  const resume = ["--cwd", workspace, "--resume", cursor.sessionId];
   const kept = await keepCursorClient(
     {
       command: "cursor-agent",

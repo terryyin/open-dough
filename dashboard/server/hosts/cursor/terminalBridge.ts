@@ -23,7 +23,7 @@ export async function bridgeCursorTerminal(
     if (browser.readyState === WebSocket.OPEN) {
       browser.close(
         terminalAttachFailedCode,
-        "The Cursor runner could not be reached.",
+        "The Grok Build runner could not be reached.",
       );
     }
   };

@@ -168,7 +168,7 @@ export function sidebarListDivider(page: Page, divider: Locator) {
   };
 }
 
-// The Running Cursor sessions split: that divider, the room the two lists
+// The Running Grok Build sessions split: that divider, the room the two lists
 // share, and the height this browser keeps.
 export function runningCursorSplit(page: Page, shown: RunningCursorParts) {
   return {
@@ -189,7 +189,7 @@ export function runningCursorSplit(page: Page, shown: RunningCursorParts) {
 export type RunningCursorSplit = ReturnType<typeof runningCursorSplit>;
 
 // The held session and the crowded lists, with the sidebar open showing every
-// session and Running Cursor sessions still collapsed. A case keeping more
+// session and Running Grok Build sessions still collapsed. A case keeping more
 // records beside the crowd, such as done ones, makes them in `alsoKept`.
 export async function showCrowded(
   page: Page,
@@ -226,7 +226,7 @@ export async function showCrowded(
   };
 }
 
-// The crowded lists with Running Cursor sessions expanded, every held row
+// The crowded lists with Running Grok Build sessions expanded, every held row
 // shown.
 export async function expandCrowded(
   page: Page,

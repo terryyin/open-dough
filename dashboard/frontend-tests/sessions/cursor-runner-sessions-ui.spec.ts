@@ -35,16 +35,16 @@ const unreachable = makeMe.aRunningCursorSessions.unreachable().please();
 const empty = makeMe.aRunningCursorSessions.please();
 
 const running = sidebar.getByRole("region", {
-  name: "Running Cursor sessions",
+  name: "Running Grok Build sessions",
 });
 const toggle = running.getByRole("button", {
-  name: "Running Cursor sessions",
+  name: "Running Grok Build sessions",
   exact: true,
 });
 const listed = running.getByRole("list");
 const row = listed.getByRole("button", { name: /Open Dough.*working/i });
 const openEntry = sidebarSession(instruction);
-const runningWords = "The Cursor runner is running.";
+const runningWords = "The Grok Build runner is running.";
 
 async function openRunningCursorSessions() {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
@@ -131,7 +131,7 @@ test("slow Cursor sessions answers still publish under at most one owned read, a
 test("while expanded, the list says it is reading, then follows each later read: unreachable, restored, and running with no held sessions", async () => {
   const cursor = await openRunningCursorSessions();
   await expect
-    .element(running.getByText("Reading the Cursor runner…"))
+    .element(running.getByText("Reading the Grok Build runner…"))
     .toBeVisible();
   await expect.element(listed).not.toBeInTheDocument();
 
@@ -142,7 +142,7 @@ test("while expanded, the list says it is reading, then follows each later read:
 
   await cursor.answer(unreachable);
   await expect
-    .element(running.getByText("The Cursor runner cannot be reached."))
+    .element(running.getByText("The Grok Build runner cannot be reached."))
     .toBeVisible();
   await expect.element(listed).not.toBeInTheDocument();
   await expect.element(openEntry).toBeVisible();

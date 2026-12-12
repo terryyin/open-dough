@@ -91,7 +91,7 @@ evidence from an explicit negative result.
 | Column | One named region of the Board, grouping stories by recorded membership. |
 | Story card | A representation of one story within a Column, holding its facts, actions, and associated Session entries. |
 | Session entry | A representation of one agent session, within its Story card or in the Sessions sidebar. |
-| Sessions sidebar | The left-hand region listing open agent sessions across projects, with an optional Running Cursor sessions section. |
+| Sessions sidebar | The left-hand region listing open agent sessions across projects, with an optional Running Grok Build sessions section. |
 | Side panel | The auxiliary region, normally to the Board's right, showing one terminal or final report at a time. |
 | Panel divider | The resize control between the Board and Side panel when they appear side by side. |
 | Scrollbar | A control that scrolls its owning region; qualify it by that region, such as Board scrollbar or Side panel scrollbar. |

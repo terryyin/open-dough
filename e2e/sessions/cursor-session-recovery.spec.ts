@@ -68,19 +68,12 @@ test("Recover on the idle composer with confirmed first input resumes the same c
   await expect(stopped.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect.poll(() => cursor.attaches().length).toBe(before + 1);
   const resumed = cursor.attaches().at(-1);
-  expect(resumed?.sessionId).toBe(cursor.sessionId);
-  if (record === undefined) throw new Error("Missing record.");
+  if (record?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  const sessionId = record.session.sessionId;
+  expect(resumed?.sessionId).toBe(sessionId);
   expectContinuationWithoutScope(record, cursor, resumed);
-  const workspace =
-    record.session.host === "cursor"
-      ? record.session.continuation.workspace
-      : "";
-  expect(resumed?.args).toEqual([
-    "--workspace",
-    workspace,
-    "--resume",
-    cursor.sessionId,
-  ]);
+  const workspace = record.session.continuation.workspace;
+  expect(resumed?.args).toEqual(["--cwd", workspace, "--resume", sessionId]);
   const typed = cursor.input(resumed?.pid ?? 0).replace(/\r$/u, "");
   expect(typed).toContain("Continue the recorded Execution");
   expect(typed).toContain(`Identity: ${queuedIdentity}.`);
@@ -89,7 +82,7 @@ test("Recover on the idle composer with confirmed first input resumes the same c
   expect(typed).toContain("without opening another assignment");
   expect(typed).toContain(record.request.reporting?.command ?? "missing");
   expect(typed).not.toContain(originalPrompt);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
 });
 
 test("Recover on a working screen types nothing", async ({
@@ -172,7 +165,7 @@ test("done and completed sessions offer no Recover", async ({
   await expect(entry).toHaveCount(1);
   await expectReadingWithoutScreenLabel(
     entry,
-    "Activity unknown: Cursor has no passive status for this session",
+    "Activity unknown: Grok Build has no passive status for this session",
   );
   await expect(entry.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect(entry).toContainText("Unread report");

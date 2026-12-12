@@ -129,7 +129,7 @@ export function SessionsSidebarOptionalSections({
         records={records}
         onOpen={onOpen}
         divider={sectionDivider(
-          "Running Cursor sessions",
+          "Running Grok Build sessions",
           "running-cursor-sessions-divider",
           heights.runningCursor.range,
         )}

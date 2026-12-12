@@ -82,7 +82,7 @@ export async function keepWorkingClient(
   const kept = await keepCursorClient(
     {
       command: "cursor-agent",
-      args: ["--workspace", fixture.workspace, "--resume", sessionId],
+      args: ["--cwd", fixture.workspace, "--resume", sessionId],
       cwd: fixture.workspace,
       cols: 80,
       rows: 24,

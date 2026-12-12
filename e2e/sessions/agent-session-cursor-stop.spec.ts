@@ -72,7 +72,7 @@ workingCursorTest(
     const record = keptRecord(dashboard.home);
     expect(record.doneAt).toBeUndefined();
     expect(record.stopUnconfirmed).toBeUndefined();
-    expect(record.session.sessionId).toBe(cursor.sessionId);
+    expect(record.session.sessionId).toBe(client?.sessionId);
     // The entry now reads the agent not running, and reopen/recovery stay
     // offered for the saved conversation.
     await reloadUntilRead(page);
@@ -89,6 +89,10 @@ workingCursorTest(
   "an unconfirmed stop names the remaining state, is retained on the record, preserves recovery, blocks a replacement in the same workspace, and admits one only on explicit override",
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await closeOpenTerminal(page);
     await expectNormalizedReading(entry, workingByCardBorder, false);
 
@@ -106,8 +110,8 @@ workingCursorTest(
       const record = await expectRetainedUnconfirmed(
         again,
         dashboard.home,
-        cursor.sessionId,
-        "the hangup could not be delivered to the Cursor runner",
+        sessionId,
+        "the hangup could not be delivered to the Grok Build runner",
         "may still be held and working",
       );
       expect(record.doneAt).toBeUndefined();
@@ -128,6 +132,10 @@ workingCursorTest(
   "an unconfirmed stop on a locally done Cursor session retains its explanation on the done record, blocks a replacement in the same workspace, and admits one only on explicit override",
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await closeOpenTerminal(page);
     await expectNormalizedReading(entry, workingByCardBorder, false);
 
@@ -149,8 +157,8 @@ workingCursorTest(
       const record = await expectRetainedUnconfirmed(
         again,
         dashboard.home,
-        cursor.sessionId,
-        "the hangup could not be delivered to the Cursor runner",
+        sessionId,
+        "the hangup could not be delivered to the Grok Build runner",
         "may still be held and working",
       );
       expect(record.doneAt).toBeDefined();
@@ -163,7 +171,7 @@ workingCursorTest(
 );
 
 workingCursorTest(
-  "a stop the Cursor runner still holds past confirmation reads unconfirmed with the remaining state named and retains its explanation",
+  "a stop the Grok Build runner still holds past confirmation reads unconfirmed with the remaining state named and retains its explanation",
   async ({ page, dashboard, origin, cursor }) => {
     // The runner stand-in is installed before the session opens, so the
     // stop's confirmation reads pass through it; holding them while the
@@ -175,6 +183,10 @@ workingCursorTest(
     const gate = await holdRunnerSessionsReads(dashboard);
     try {
       const entry = await openTakenCursorSession(page, origin);
+      const sessionId = cursor.attaches()[0]?.sessionId;
+      if (sessionId === undefined) {
+        throw new Error("Cursor did not start a terminal client.");
+      }
       await closeOpenTerminal(page);
       await expectNormalizedReading(entry, workingByCardBorder, false);
       const client = cursor.attaches()[0];
@@ -202,7 +214,7 @@ workingCursorTest(
       const record = await expectRetainedUnconfirmed(
         entry,
         dashboard.home,
-        cursor.sessionId,
+        sessionId,
         "still holds this session",
         "may still be working",
       );
@@ -217,6 +229,10 @@ workingCursorTest(
   "a later confirmed stop clears a retained unconfirmed stop",
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
+    const sessionId = cursor.attaches()[0]?.sessionId;
+    if (sessionId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
     await closeOpenTerminal(page);
     await expectNormalizedReading(entry, workingByCardBorder, false);
     const { entry: again, release } = await entryWithRunnerUnreachable(
@@ -238,7 +254,7 @@ workingCursorTest(
       await (await sessionAction(again, "Stop")).click();
       await expect(again).toContainText("Session stopped.");
       const record = keptRecord(dashboard.home);
-      expect(record.session.sessionId).toBe(cursor.sessionId);
+      expect(record.session.sessionId).toBe(sessionId);
       expect(record.stopUnconfirmed).toBeUndefined();
       expect(record.doneAt).toBeUndefined();
     } finally {

@@ -67,15 +67,13 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
   expectAdHocReportingInput(prompt, images, record.request, dashboard);
   expectCopiedAttachmentPath(attachedPath, dashboard.home, "1-card.png");
   expect(record.request.attachments).toEqual([attachedPath]);
-  expect(client.args).toEqual(
-    expect.arrayContaining([
-      "--resume",
-      cursor.sessionId,
-      "--model",
-      "gpt-5.2",
-    ]),
-  );
-  expect(cursor.calls().some((call) => call.args[0] === "create-chat")).toBe(
-    true,
-  );
+  expect(client.args).toEqual([
+    "--session-id",
+    client.sessionId,
+    "--cwd",
+    origin.project,
+    "--model",
+    "gpt-5.2",
+  ]);
+  expect(cursor.calls()).toEqual([]);
 });

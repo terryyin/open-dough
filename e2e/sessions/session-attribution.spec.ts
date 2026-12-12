@@ -85,7 +85,7 @@ test("a retained session keeps its own listing facts after release and a later p
       hasText: journey.preparers.refining,
     }),
   ).toHaveText(
-    `${journey.preparers.refining} · Later Allocator · Cursor · later-model`,
+    `${journey.preparers.refining} · Later Allocator · Grok Build · later-model`,
   );
   const originalAfterReuse = sessionEntryShowing(
     storyCard(parts(page).backlog, storyC),

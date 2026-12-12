@@ -43,6 +43,7 @@ test("missing workspace, trust, unreachable runner, and unclassified exit explai
   if (record === undefined || record.session.host !== "cursor") {
     throw new Error("Missing Cursor record.");
   }
+  const sessionId = record.session.sessionId;
   const missing = path.join(origin.machine, "missing-cursor-workspace");
   rmSync(missing, { recursive: true, force: true });
   const { session } = record;
@@ -75,7 +76,7 @@ test("missing workspace, trust, unreachable runner, and unclassified exit explai
   await expect
     .poll(async () => {
       const answer = await projectedSessions(page);
-      return cursorRecord(answer, cursor.sessionId)?.sessionState;
+      return cursorRecord(answer, sessionId)?.sessionState;
     })
     .toEqual({ kind: "unknown", label: agentNotRunningLabel });
 
@@ -110,7 +111,7 @@ test("missing workspace, trust, unreachable runner, and unclassified exit explai
   await expect
     .poll(async () => {
       const answer = await projectedSessions(page);
-      return cursorRecord(answer, cursor.sessionId)?.sessionState;
+      return cursorRecord(answer, sessionId)?.sessionState;
     })
     .toEqual({ kind: "unknown", label: agentNotRunningLabel });
 });

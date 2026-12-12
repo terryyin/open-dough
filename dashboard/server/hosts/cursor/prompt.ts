@@ -11,7 +11,7 @@ import { developerPart } from "../../../src/launchAttachments.ts";
 import { unattachedInput } from "../../unattachedInput.ts";
 
 export const cursorBlankModelExplanation =
-  "Cursor applies a chosen model with the first instruction. Add an instruction, or use your Cursor setting. Nothing was launched.";
+  "Grok Build applies a chosen model with the first instruction. Add an instruction, or use your Grok Build setting. Nothing was launched.";
 
 export function cursorPrompt(
   request: RecordedLaunchRequest,

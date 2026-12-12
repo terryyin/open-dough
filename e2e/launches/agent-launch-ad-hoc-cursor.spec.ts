@@ -1,12 +1,13 @@
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 // Cursor opens in the borrowed checkout after the origin accepts its Taken
-// story. The synthetic cursor-agent records create-chat and first input.
-// A blank launch with a chosen model is refused before either effect. The
-// fixture paints a working turn, so the client is still running when
-// the page opens the terminal, however long that opening takes; an idle
-// screen would be hung up after its settle period and replaced. The server
-// starts as a deployment's does, and its Cursor runner, create-chat, and the
-// kept client run without its start-up additions
+// story. The dashboard chooses the session id. An instruction starts
+// cursor-agent with --session-id and --cwd; a blank start keeps that id and
+// the page resumes it with --cwd and --resume. A blank launch with a chosen
+// model is refused before either effect. The fixture paints a working turn,
+// so the client is still running when the page opens the terminal, however
+// long that opening takes; an idle screen would be hung up after its settle
+// period and replaced. The server starts as a deployment's does, and its
+// Cursor runner and the kept client run without its start-up additions
 // (../../dashboard/test-support/support/launchEnvironment.ts).
 
 import { realpathSync } from "node:fs";
@@ -56,7 +57,7 @@ for (const text of ["", "why is the CI slow?"]) {
     });
     await page.goto("/");
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
-    await launch.showsName("Start a session in Open Dough in Cursor");
+    await launch.showsName("Start a session in Open Dough in Grok Build");
     await expect(launch.model).toHaveValue("");
     if (!blank) await launch.fillDraft(text);
     await launch.start();
@@ -66,7 +67,8 @@ for (const text of ["", "why is the CI slow?"]) {
     if (record.session.host !== "cursor") {
       throw new Error("The recorded session is not Cursor.");
     }
-    await expect(entryShowing(recent, cursor.sessionId)).toHaveCount(1);
+    const sessionId = record.session.sessionId;
+    await expect(entryShowing(recent, sessionId)).toHaveCount(1);
     await expectCurrentTakenTerminalOffered(recent);
 
     expect(record.request).toMatchObject({
@@ -75,42 +77,29 @@ for (const text of ["", "why is the CI slow?"]) {
     });
     expect(record.session).toMatchObject({
       host: "cursor",
-      sessionId: cursor.sessionId,
+      sessionId,
       continuation: {
         workspace: origin.project,
-        args: [
-          "cursor-agent",
-          "--workspace",
-          origin.project,
-          "--resume",
-          cursor.sessionId,
-        ],
+        args: ["cursor-agent", "--cwd", origin.project, "--resume", sessionId],
       },
     });
     for (const flag of omitted) {
       expect(record.session.continuation.args).not.toContain(flag);
     }
 
-    expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
-    const created = cursor.calls()[0];
-    if (created === undefined) {
-      throw new Error("Cursor did not record create-chat.");
-    }
-    expect(created.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
-    expect(created.cwd).toBe(realpathSync(origin.project));
-    expect(created.stored).toBeNull();
-    expect(developerShellViolations(created.env, fakeCursorHost)).toEqual([]);
+    expect(cursor.calls()).toEqual([]);
     await expect.poll(() => cursor.attaches()).toHaveLength(1);
     const client = cursor.attaches()[0];
     if (client === undefined) {
       throw new Error("Cursor did not start a terminal client.");
     }
-    expect(client.args).toEqual([
-      "--workspace",
-      origin.project,
-      "--resume",
-      cursor.sessionId,
-    ]);
+    expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
+    expect(client.sessionId).toBe(sessionId);
+    expect(client.args).toEqual(
+      blank
+        ? ["--cwd", origin.project, "--resume", sessionId]
+        : ["--session-id", sessionId, "--cwd", origin.project],
+    );
     expect(client.cwd).toBe(realpathSync(origin.project));
     expect(developerShellViolations(client.env, fakeCursorHost)).toEqual([]);
     expect(
@@ -137,7 +126,7 @@ for (const text of ["", "why is the CI slow?"]) {
       const [during] = recordsIn(client.stored);
       expect(during?.session).toMatchObject({
         host: "cursor",
-        sessionId: cursor.sessionId,
+        sessionId,
       });
       expect(during?.firstInput).toMatchObject({
         state: "uncertain",
@@ -153,12 +142,12 @@ for (const text of ["", "why is the CI slow?"]) {
         });
     }
 
-    expect(cursor.calls()).toHaveLength(1);
+    expect(cursor.calls()).toHaveLength(0);
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
   });
 }
 
-test("a blank Cursor Start session with a chosen model is refused before create-chat and story admission", async ({
+test("a blank Cursor Start session with a chosen model is refused before a client starts and story admission", async ({
   page,
   origin,
   cursor,
@@ -178,7 +167,7 @@ test("a blank Cursor Start session with a chosen model is refused before create-
 
   await launch.expectHidden();
   await expect(parts(page).dashboardLaunchProblem).toHaveText(
-    "Launch failed: Cursor applies a chosen model with the first instruction. Add an instruction, or use your Cursor setting. Nothing was launched.",
+    "Launch failed: Grok Build applies a chosen model with the first instruction. Add an instruction, or use your Grok Build setting. Nothing was launched.",
   );
   await expect(startSession(page, "Open Dough")).toBeEnabled();
   await expect(parts(page).recentlyDone.getByRole("article")).toHaveCount(0);

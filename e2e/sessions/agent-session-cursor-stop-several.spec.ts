@@ -1,5 +1,5 @@
 // Stopping one of several held Cursor sessions leaves the others
-// running under Running Cursor sessions. Single-session stop and
+// running under Running Grok Build sessions. Single-session stop and
 // unconfirmed-stop journeys live in ./agent-session-cursor-stop.spec.ts.
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import {
@@ -24,32 +24,34 @@ import {
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 
-const stopOneSecondId = "f6a7b8c9-d0e1-4cdf-b012-3456789abcde";
-
 workingCursorTest(
-  "Stop on one of several held Cursor sessions ends only that client and leaves the others running under Running Cursor sessions",
+  "Stop on one of several held Cursor sessions ends only that client and leaves the others running under Running Grok Build sessions",
   async ({ page, dashboard, origin, cursor }) => {
     await startScopedCursorExecution(page, origin, cursor, dashboard.home);
-    await launchSecondHeldSession(
+    const scopedId = cursor.attaches()[0]?.sessionId;
+    if (scopedId === undefined) {
+      throw new Error("Cursor did not start a terminal client.");
+    }
+    const otherId = await launchSecondHeldSession(
       page,
       origin,
       cursor,
       dashboard.home,
-      stopOneSecondId,
     );
+    expect(otherId).not.toBe(scopedId);
     const panel = terminalPanel(page);
     if ((await panel.count()) > 0) await closeTerminal(panel);
 
     const entries = sessionEntriesIn(parts(page).taken);
     await expect(entries).toHaveCount(2);
-    const scopedEntry = entryShowing(entries, cursor.sessionId);
-    const otherEntry = entryShowing(entries, stopOneSecondId);
+    const scopedEntry = entryShowing(entries, scopedId);
+    const otherEntry = entryShowing(entries, otherId);
     const scopedAttach = cursor
       .attaches()
-      .find((each) => each.sessionId === cursor.sessionId);
+      .find((each) => each.sessionId === scopedId);
     const otherAttach = cursor
       .attaches()
-      .find((each) => each.sessionId === stopOneSecondId);
+      .find((each) => each.sessionId === otherId);
     expect(scopedAttach).toBeDefined();
     expect(otherAttach).toBeDefined();
     const otherPid = otherAttach?.pid ?? 0;

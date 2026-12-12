@@ -13,7 +13,7 @@ import { groupRadio, LaunchOptions } from "./launchOptions.ts";
 const hostNames = {
   claude: "Claude Code",
   codex: "Codex",
-  cursor: "Cursor",
+  cursor: "Grok Build",
 } as const;
 export type LaunchHost = keyof typeof hostNames;
 

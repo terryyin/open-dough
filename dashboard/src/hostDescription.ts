@@ -41,9 +41,9 @@ export type HostDescription = {
 
 export function cursorModelVerificationMessage(
   reason?: string,
-  recovery = "Retry, or use your Cursor setting.",
+  recovery = "Retry, or use your Grok Build setting.",
 ): string {
-  return ["Cursor model choices could not be verified.", reason, recovery]
+  return ["Grok Build model choices could not be verified.", reason, recovery]
     .filter((part) => part !== undefined)
     .join(" ");
 }
@@ -107,21 +107,23 @@ export const hostDescriptions = {
       "Check the dashboard history and native Codex conversations before continuing; a recorded conversation is resumed, never submitted again.",
   },
   cursor: {
-    name: "Cursor",
+    name: "Grok Build",
     branchNamespace: "cursor/",
     // This invocation spells a skill as `/dough-execute-plan`.
     skillSigil: "/",
     models: {},
     modelCatalog: {
-      defaultLabel: "Default (your Cursor setting)",
-      reading: "Reading Cursor model choices… You can use your Cursor setting.",
+      defaultLabel: "Default (your Grok Build setting)",
+      reading:
+        "Reading Grok Build model choices… You can use your Grok Build setting.",
       unreadable:
-        "Cursor model choices could not be read. Retry, or use your Cursor setting.",
-      defaultNote: "Cursor starts with your current Cursor model setting.",
+        "Grok Build model choices could not be read. Retry, or use your Grok Build setting.",
+      defaultNote:
+        "Grok Build starts with your current Grok Build model setting.",
       unavailable:
-        "This model is unavailable. Choose another model or use your Cursor setting.",
+        "This model is unavailable. Choose another model or use your Grok Build setting.",
       stale:
-        "The selected Cursor model is no longer available. Choose another model or use your Cursor setting.",
+        "The selected Grok Build model is no longer available. Choose another model or use your Grok Build setting.",
       unverified: cursorModelVerificationMessage(),
       chosenNote: "The chosen model applies to this session only.",
     },
@@ -129,7 +131,7 @@ export const hostDescriptions = {
     // that is not running or cannot be reached, supply their own words.
     unknownObservation: {
       label: "Activity unknown",
-      note: "Cursor has no passive status for this session",
+      note: "Grok Build has no passive status for this session",
     },
   },
 } as const satisfies Record<HostIdentity, HostDescription>;

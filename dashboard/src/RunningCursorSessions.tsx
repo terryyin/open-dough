@@ -122,7 +122,7 @@ export function RunningCursorSessions({
   return (
     <section
       className="running-cursor-sessions"
-      aria-label="Running Cursor sessions"
+      aria-label="Running Grok Build sessions"
     >
       {open && divider}
       <button
@@ -135,7 +135,7 @@ export function RunningCursorSessions({
           onToggle();
         }}
       >
-        Running Cursor sessions
+        Running Grok Build sessions
       </button>
       {open && (
         <div id={contentId} className="running-cursor-body">

@@ -25,7 +25,7 @@ import { expectAdHocReportingInput } from "../../dashboard/test-support/support/
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 const sessionNote = "The chosen model applies to this session only.";
 const laterSessionsWarning =
-  "Cursor also saves a chosen model as your Cursor setting for later sessions.";
+  "Grok Build also saves a chosen model as your Grok Build setting for later sessions.";
 
 test("execution on a Cursor-listed model sends it on the prompted run only, scopes it to this session, and says the choice applies to this session", async ({
   page,
@@ -51,17 +51,17 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   ).chooseHost("cursor");
   const { dialog, model: models } = launch;
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
-    "Auto (default)",
+    "Default (your Grok Build setting)",
+    "Auto",
     "GPT-5.2",
   ]);
   expect(
     await models
       .locator("option")
       .evaluateAll((options) => options.map((option) => option.textContent)),
-  ).toEqual(["Default (your Cursor setting)", "Auto (default)", "GPT-5.2"]);
+  ).toEqual(["Default (your Grok Build setting)", "Auto", "GPT-5.2"]);
   await expect(dialog).toContainText(
-    "Cursor starts with your current Cursor model setting.",
+    "Grok Build starts with your current Grok Build model setting.",
   );
   await expect(dialog).not.toContainText(sessionNote);
   await expect(dialog).not.toContainText(laterSessionsWarning);
@@ -80,20 +80,21 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   await expect
     .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
     .toBeGreaterThan(0);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const sessionId = client.sessionId;
   await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
   expect(prompt.split("\n\n")[0]).toMatch(/^\/dough-execute-plan /);
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    sessionId,
+    "--cwd",
     workspace,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "gpt-5.2",
   ]);
@@ -101,15 +102,10 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   expect(record.request.model).toBe("gpt-5.2");
   expect(record.session).toMatchObject({
     host: "cursor",
+    sessionId,
     continuation: {
       workspace,
-      args: [
-        "cursor-agent",
-        "--workspace",
-        workspace,
-        "--resume",
-        cursor.sessionId,
-      ],
+      args: ["cursor-agent", "--cwd", workspace, "--resume", sessionId],
     },
   });
   expectChosenModelScope(record, dashboard.home, cursor, client, sharedBefore);
@@ -118,10 +114,10 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(client.pid);
   expect(cursor.attaches()[0]?.args).toEqual([
-    "--workspace",
+    "--session-id",
+    sessionId,
+    "--cwd",
     workspace,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "gpt-5.2",
   ]);
@@ -149,19 +145,19 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   const { dialog, model: models } = launch;
   const unreadable =
-    "Cursor model choices could not be read. Retry, or use your Cursor setting.";
+    "Grok Build model choices could not be read. Retry, or use your Grok Build setting.";
   const retry = dialog.getByRole("button", { name: "Retry model choices" });
   await expect(dialog).toContainText(unreadable);
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
+    "Default (your Grok Build setting)",
   ]);
   const failedReads = cursor.modelReads().length;
 
   cursor.listModels(cursorModels);
   await retry.click();
   await expect(models.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
-    "Auto (default)",
+    "Default (your Grok Build setting)",
+    "Auto",
     "GPT-5.2",
   ]);
   expect(cursor.modelReads().length).toBe(failedReads + 1);
@@ -177,7 +173,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   await expect
     .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
     .toBeGreaterThan(0);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
@@ -191,10 +187,10 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
     dashboard,
   );
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    client.sessionId,
+    "--cwd",
     origin.project,
-    "--resume",
-    cursor.sessionId,
   ]);
   expect(keptRecord(dashboard.home).request).not.toHaveProperty("model");
   expectDefaultLaunchHasNoScope(

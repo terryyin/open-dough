@@ -1,4 +1,4 @@
-// The open list, Recently done and Running Cursor sessions share the Sessions
+// The open list, Recently done and Running Grok Build sessions share the Sessions
 // sidebar's room, each keeping its floor; the Recently done divider drags and
 // keys within it with native Chromium input, wheeling one list to its end
 // leaves the others where they were, and a short window keeps every control
@@ -36,7 +36,7 @@ const running = makeMe.aRunningCursorSessions
   .please();
 
 const runningHeader = page.getByRole("button", {
-  name: "Running Cursor sessions",
+  name: "Running Grok Build sessions",
   exact: true,
 });
 
@@ -163,7 +163,7 @@ async function crowdedSidebar() {
     .poll(
       () =>
         page
-          .getByRole("region", { name: "Running Cursor sessions" })
+          .getByRole("region", { name: "Running Grok Build sessions" })
           .getByRole("list")
           .getByRole("button")
           .all().length,

@@ -5,6 +5,7 @@
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
 import { launchWait } from "../../launchWait.ts";
 import { cursorAgent } from "./exec.ts";
+import { cursorResumeFlags } from "./command.ts";
 import { cursorRecoveryContinuation } from "./recoveryContinuation.ts";
 import type { CursorKeepRequest } from "./runnerWire.ts";
 import { cursorTerminalSize } from "./terminal.ts";
@@ -35,10 +36,11 @@ function resumeCursorArgs(record: LaunchRecord): {
     throw new Error("Only a Cursor session can be resumed.");
   }
   const { continuation } = record.session;
-  const [command, ...args] = continuation.args;
   return {
-    command: command ?? cursorAgent,
-    args,
+    command: cursorAgent,
+    args: [
+      ...cursorResumeFlags(continuation.workspace, record.session.sessionId),
+    ],
     cwd: continuation.workspace,
   };
 }

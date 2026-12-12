@@ -76,7 +76,7 @@ export async function expectBlockThenAdmitReplacement(
   await expect(dialog).toBeHidden({ timeout: 30_000 });
   const problem = parts(page).dashboardLaunchProblem;
   await expect(problem).toContainText(
-    "Launch failed: The Cursor runner on this machine could not be reached. No agent was started.",
+    "Launch failed: The Grok Build runner on this machine could not be reached. No agent was started.",
     { timeout: launchWaitMs },
   );
   await expect(problem).toContainText(

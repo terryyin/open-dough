@@ -1,8 +1,8 @@
 // An execution launch on Cursor establishes its start before the session,
 // over the page, the real installed execution-start, and a bare origin
-// (../../dashboard/test-support/support/startOrigin.ts). The fixture `cursor-agent` on PATH prints the
-// create-chat id and records argv. Claude's start spec and Codex's start spec
-// stay the proofs of those hosts.
+// (../../dashboard/test-support/support/startOrigin.ts). The dashboard chooses
+// the session id and starts cursor-agent with --session-id and --cwd. Claude's
+// start spec and Codex's start spec stay the proofs of those hosts.
 
 import { execFileSync } from "node:child_process";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
@@ -50,7 +50,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   });
   const launch = await pressStoryStart(queued, "execution");
   await launch.chooseHost("cursor");
-  await launch.showsName("Start execution in Cursor");
+  await launch.showsName("Start execution in Grok Build");
   await expect(launch.model).toHaveValue("");
   await launch.fillDraft("Implement the selected slice.");
   await launch.start();
@@ -59,27 +59,25 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     name: "Execution session",
     exact: true,
   });
-  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1, {
-    timeout: launchWaitMs,
-  });
-  await expectCurrentTakenTerminalOffered(entry);
-
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
-  const created = cursor.calls()[0];
-  if (created === undefined) {
-    throw new Error("Cursor did not record create-chat.");
-  }
-  expect(created.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
-  expect(created.stored).toBeNull();
-  const workspace = path.join(origin.project, ".worktrees", "story-a");
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const sessionId = client.sessionId;
+  await expect(entryShowing(entry, sessionId)).toHaveCount(1, {
+    timeout: launchWaitMs,
+  });
+  await expectCurrentTakenTerminalOffered(entry);
+
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
+  expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
   const [keptDuringPrompt] = recordsIn(client.stored);
   expect(keptDuringPrompt?.session).toMatchObject({
     host: "cursor",
-    sessionId: cursor.sessionId,
+    sessionId,
   });
   expect(keptDuringPrompt?.firstInput?.state).toBe("uncertain");
 
@@ -87,27 +85,16 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   if (record && !("session" in record))
     throw new Error("Expected a kept launch");
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
-  expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
+  const workspace = path.join(origin.project, ".worktrees", "story-a");
   expect(client.stdinTTY).toBe(true);
   expect(client.stdoutTTY).toBe(true);
-  expect(client.args).toEqual([
-    "--workspace",
-    workspace,
-    "--resume",
-    cursor.sessionId,
-  ]);
+  expect(client.args).toEqual(["--session-id", sessionId, "--cwd", workspace]);
   expect(record?.session).toMatchObject({
     host: "cursor",
-    sessionId: cursor.sessionId,
+    sessionId,
     continuation: {
       workspace,
-      args: [
-        "cursor-agent",
-        "--workspace",
-        workspace,
-        "--resume",
-        cursor.sessionId,
-      ],
+      args: ["cursor-agent", "--cwd", workspace, "--resume", sessionId],
     },
   });
   for (const flag of omitted) {

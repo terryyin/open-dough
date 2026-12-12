@@ -21,7 +21,7 @@ import { processRunning } from "../../test-support/support/processGroup.ts";
 
 const instruction = "hold this launch";
 const notice =
-  "Cursor is still working on this session's launch prompt. The terminal opens when it finishes.";
+  "Grok Build is still working on this session's launch prompt. The terminal opens when it finishes.";
 const unconfirmed =
   "This launch's recorded conversation has a first input that is not confirmed, so no other conversation was started. Check the recorded conversation for that input.";
 
@@ -45,17 +45,15 @@ describe(`Cursor launch turn`, () => {
         const workspace = session.continuation.workspace;
         expect(recorded.firstInput?.state).toBe("confirmed");
         expect(recorded.firstInput?.instruction).toContain(instruction);
-        expect(cursor.calls().map((call) => call.args)).toEqual([
-          ["create-chat"],
-        ]);
+        expect(cursor.calls().map((call) => call.args)).toEqual([]);
         expect(cursor.attaches()).toHaveLength(1);
         const client = cursor.attaches()[0];
         const pid = client?.pid ?? 0;
         expect(client?.args).toEqual([
-          "--workspace",
-          workspace,
-          "--resume",
+          "--session-id",
           sessionId,
+          "--cwd",
+          workspace,
         ]);
         expect(client).toMatchObject({
           cwd: realpathSync(workspace),
@@ -78,7 +76,7 @@ describe(`Cursor launch turn`, () => {
         expect(cursor.attaches()).toHaveLength(1);
         terminal.send({ input: "later" });
         await expect.poll(() => cursor.input(pid)).toContain("later");
-        expect(cursor.calls()).toHaveLength(1);
+        expect(cursor.calls()).toHaveLength(0);
 
         terminal.socket.close();
         await terminal.closed;
@@ -162,9 +160,7 @@ describe(`Cursor launch turn`, () => {
           reason: "unconfirmed",
           explanation: unconfirmed,
         });
-        expect(cursor.calls().map((call) => call.args)).toEqual([
-          ["create-chat"],
-        ]);
+        expect(cursor.calls().map((call) => call.args)).toEqual([]);
         expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
         expect(cursor.attaches()).toHaveLength(1);
       },

@@ -41,7 +41,7 @@ export async function admitLaunchSettings(
   if (request.model === undefined && request.effort === undefined) return;
   const modelCatalog = host.description.modelCatalog;
   const effortSetting =
-    request.host === "cursor" ? "your Cursor setting" : "the Codex setting";
+    request.host === "cursor" ? "your Grok Build setting" : "the Codex setting";
   const staleEffort = `The selected reasoning effort is no longer supported by this model. Choose a supported effort or use ${effortSetting}.`;
   try {
     const options = await host.options(AbortSignal.timeout(10_000));
@@ -54,7 +54,7 @@ export async function admitLaunchSettings(
       if (request.effort !== undefined && request.model === undefined)
         throw new RefusedRequest(
           400,
-          "Cursor reasoning effort requires a chosen model.",
+          "Grok Build reasoning effort requires a chosen model.",
         );
       if (
         request.model !== undefined &&

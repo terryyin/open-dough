@@ -54,7 +54,13 @@ if (home) {
 // A resume with no prompt argument is the terminal client, including
 // `--model <id>`. A prompt argument is not. The client stays out of the
 // launch argv log.
-const valuedFlags = new Set(["--workspace", "--resume", "--model"]);
+const valuedFlags = new Set([
+  "--workspace",
+  "--cwd",
+  "--resume",
+  "--session-id",
+  "--model",
+]);
 const positionals = [];
 for (let i = 0; i < args.length; i += 1) {
   if (valuedFlags.has(args[i])) {
@@ -65,7 +71,13 @@ for (let i = 0; i < args.length; i += 1) {
   positionals.push(args[i]);
 }
 const resumeAt = args.indexOf("--resume");
-const resumed = resumeAt >= 0 ? args[resumeAt + 1] : undefined;
+const sessionAt = args.indexOf("--session-id");
+const resumed =
+  resumeAt >= 0
+    ? args[resumeAt + 1]
+    : sessionAt >= 0
+      ? args[sessionAt + 1]
+      : undefined;
 const attaching = resumed !== undefined && positionals.length === 0;
 if (log && !attaching) {
   fs.appendFileSync(

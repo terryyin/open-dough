@@ -1,4 +1,4 @@
-// Navigating with Running Cursor sessions in the Sessions sidebar. Choosing a
+// Navigating with Running Grok Build sessions in the Sessions sidebar. Choosing a
 // held row opens that client's terminal as the runner spec does
 // (../../../e2e/sessions/cursor-runner-sessions.spec.ts), on a narrow window closing the sidebar
 // lying over the page, while the saved session stays the session list's own.
@@ -60,7 +60,7 @@ test("in a narrow window, choosing a held row opens that client's terminal", asy
     list.getByRole("button", { name: instruction, exact: true }),
   ).toBeVisible();
   await expect(terminal).toHaveCount(0);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
 
   await row.click();
   await expect(terminalScreenParts(terminal).rows).toContainText(
@@ -70,7 +70,7 @@ test("in a narrow window, choosing a held row opens that client's terminal", asy
   await expect(sidebar).toBeHidden();
   expect(cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(pid);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
 });
 
 test.describe("with two projects", () => {

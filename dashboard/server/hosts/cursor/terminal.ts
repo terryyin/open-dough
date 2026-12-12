@@ -1,8 +1,9 @@
 // Interactive resume of one stored Cursor session, run inside the Cursor
-// runner rather than the dashboard server. The process is the continuation
-// the launch recorded (`cursor-agent --workspace <path> --resume <uuid>`),
-// not another host's attach command. After the conversation loads, the
-// observed prompt is `→ Add a follow-up` or `→ Plan, search, build anything`.
+// runner rather than the dashboard server. The process is the current
+// resume command for the stored id and workspace
+// (`cursor-agent --cwd <path> --resume <uuid>`), including when the saved
+// args still say `--workspace`. After the conversation loads, the observed
+// prompt is `→ Add a follow-up` or `→ Plan, search, build anything`.
 // That text admits the terminal even when the cursor is hidden. The screen
 // does not include the uuid. The result declares keep: closing the socket
 // leaves this process running, including when the screen is the follow-up
@@ -15,6 +16,8 @@ import type { LaunchHost } from "../../launchHosts.ts";
 import { developerShellEnvironment } from "../../developerShellEnvironment.ts";
 import { HostOperationFailure } from "../../hostLaunch.ts";
 import { showsFollowUpLine } from "./idleScreen.ts";
+import { cursorAgent } from "./exec.ts";
+import { cursorResumeFlags } from "./command.ts";
 import { recordedCursorSessionScope } from "./sessionScope.ts";
 
 export const cursorTerminalSize = { cols: 80, rows: 24 } as const;
@@ -54,18 +57,14 @@ export const attachCursor: NonNullable<LaunchHost["attach"]> = (
     throw new Error("This is not a Cursor session.");
   }
   const { continuation } = session;
-  const [command, ...args] = continuation.args;
-  if (command === undefined) {
-    throw new Error("This Cursor conversation has no saved resume command.");
-  }
   const scope = recordedCursorSessionScope(continuation.configScope);
   if (scope.kind === "unavailable") {
     throw new HostOperationFailure(scope.explanation);
   }
   return {
     pty: spawnCursorPty(
-      command,
-      args,
+      cursorAgent,
+      cursorResumeFlags(continuation.workspace, session.sessionId),
       continuation.workspace,
       size,
       scope.kind === "ready" ? scope.environment : undefined,

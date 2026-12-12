@@ -1,6 +1,6 @@
-// Recover replaces a cannot-load chat on the same launch: create-chat yields
-// a new id, the continuation targets the replacement, and completion binds
-// only to that recorded session.
+// Recover replaces a cannot-load chat on the same launch: the dashboard
+// chooses a new id, the continuation targets the replacement, and completion
+// binds only to that recorded session.
 import { cursorCannotLoadChat } from "../../dashboard/src/cursorCannotLoad.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
@@ -34,13 +34,8 @@ test("cannot-load resume replaces the chat on the same launch", async ({
   if (before?.session.host !== "cursor") throw new Error("Missing Cursor.");
   const oldId = before.session.sessionId;
   const originalPrompt = "Implement the selected slice.";
-  const replacementId = "a1b2c3d4-e5f6-4789-abcd-ef0123456789";
   await endHeldClient(page, cursor, dashboard.home);
   cursor.setAttachMode("cannot-load");
-  cursor.queueCreateChatId(replacementId);
-  const createBefore = cursor
-    .calls()
-    .filter((call) => call.args.includes("create-chat")).length;
   await page.reload();
   const entry = sessionEntriesIn(parts(page).taken);
   const recoverResponse = page.waitForResponse((response) =>
@@ -51,14 +46,16 @@ test("cannot-load resume replaces the chat on the same launch", async ({
   const recoverBody = (await recover.json()) as {
     kind: string;
     explanation?: string;
-    record?: { session?: { sessionId?: string } };
+    record?: { session?: { host?: string; sessionId?: string } };
   };
+  const replacementId = recoverBody.record?.session?.sessionId;
   expect(
     {
       status: recover.status(),
       kind: recoverBody.kind,
       explanation: recoverBody.explanation,
-      sessionId: recoverBody.record?.session?.sessionId,
+      host: recoverBody.record?.session?.host,
+      sessionId: replacementId,
       createCalls: cursor
         .calls()
         .filter((call) => call.args.includes("create-chat"))
@@ -69,28 +66,40 @@ test("cannot-load resume replaces the chat on the same launch", async ({
   ).toMatchObject({
     status: 200,
     kind: "recovered",
-    sessionId: replacementId,
+    host: "cursor",
+    createCalls: [],
   });
+  if (replacementId === undefined) {
+    throw new Error("Recover did not record a replacement session.");
+  }
+  expect(replacementId).not.toBe(oldId);
   await expectNormalizedReading(entry, "Awaiting first instruction", false);
   await expect
-    .poll(
-      () =>
-        cursor.calls().filter((call) => call.args.includes("create-chat"))
-          .length,
+    .poll(() =>
+      cursor.attaches().some((attach) => attach.sessionId === replacementId),
     )
-    .toBe(createBefore + 1);
+    .toBe(true);
+  expect(
+    cursor.calls().filter((call) => call.args.includes("create-chat")),
+  ).toEqual([]);
   const [after] = keptRecords(dashboard.home);
   if (after?.session.host !== "cursor") throw new Error("Missing Cursor.");
   expect(after.session.sessionId).toBe(replacementId);
   expect(after.session.continuation.args).toEqual([
     expect.any(String),
-    "--workspace",
+    "--cwd",
     before.session.continuation.workspace,
     "--resume",
     replacementId,
   ]);
   const resumed = cursor.attaches().at(-1);
   expect(resumed?.sessionId).toBe(replacementId);
+  expect(resumed?.args).toEqual([
+    "--session-id",
+    replacementId,
+    "--cwd",
+    before.session.continuation.workspace,
+  ]);
   const typed = cursor.input(resumed?.pid ?? 0).replace(/\r$/u, "");
   expect(typed).toContain(originalPrompt);
   expect(typed).toContain("Continue the recorded Execution");

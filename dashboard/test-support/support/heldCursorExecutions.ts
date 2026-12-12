@@ -19,7 +19,6 @@ import type { StartOrigin } from "./startOrigin.ts";
 
 type HeldExecution = {
   readonly story: typeof storyA;
-  readonly sessionId: string;
   readonly model?: string;
 };
 
@@ -29,7 +28,7 @@ export async function openHeldCursorExecutions(
   origin: StartOrigin,
   cursor: FakeCursor,
   executions: readonly HeldExecution[],
-): Promise<void> {
+): Promise<readonly string[]> {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: (await origin.originGit("rev-parse", "main")).trim(),
@@ -37,8 +36,8 @@ export async function openHeldCursorExecutions(
     follows: true,
   });
   const sharedBefore = cursor.sharedConfig();
-  for (const { story, sessionId, model } of executions) {
-    cursor.queueCreateChatId(sessionId);
+  const sessionIds: string[] = [];
+  for (const { story, model } of executions) {
     const request = makeMe.aLaunchRequest
       .executing({
         source: "open-dough",
@@ -50,7 +49,17 @@ export async function openHeldCursorExecutions(
     if (model !== undefined) request.requestingModel(model);
     const launched = await launch(dashboard, request.please());
     expect(launched.status).toBe(200);
-    expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
+    const body = JSON.parse(launched.body) as {
+      kind: string;
+      record?: { session?: { host?: string; sessionId?: string } };
+    };
+    expect(body).toMatchObject({ kind: "launched" });
+    const sessionId = body.record?.session?.sessionId;
+    if (body.record?.session?.host !== "cursor" || sessionId === undefined) {
+      throw new Error("Missing a held Cursor execution.");
+    }
+    expect(sessionIds).not.toContain(sessionId);
+    sessionIds.push(sessionId);
     await expect
       .poll(() => readCursorRunnerLastHeld(dashboard.home))
       .toContain(sessionKey({ host: "cursor", sessionId }));
@@ -86,4 +95,5 @@ export async function openHeldCursorExecutions(
   await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(
     executions.length,
   );
+  return sessionIds;
 }

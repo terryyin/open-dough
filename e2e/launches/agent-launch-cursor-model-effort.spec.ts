@@ -40,8 +40,8 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
   await page.goto("/");
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(launch.model.locator("option")).toHaveText([
-    "Default (your Cursor setting)",
-    "Auto (default)",
+    "Default (your Grok Build setting)",
+    "Auto",
     "GPT-5.2",
     "Fixture Orb Low",
     "Fixture Luna Medium",
@@ -100,10 +100,10 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     throw new Error("Cursor did not start a terminal client.");
   }
   expect(client.args).toEqual([
-    "--workspace",
+    "--session-id",
+    client.sessionId,
+    "--cwd",
     origin.project,
-    "--resume",
-    cursor.sessionId,
     "--model",
     "fixture-orb-high-fast",
   ]);

@@ -10,4 +10,4 @@ export function showsCursorWorkspaceTrust(screen: string): boolean {
 }
 
 export const cursorWorkspaceTrustExplanation =
-  "Cursor is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.";
+  "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.";

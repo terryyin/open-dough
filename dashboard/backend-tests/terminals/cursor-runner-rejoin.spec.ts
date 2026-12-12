@@ -53,7 +53,7 @@ test("a restarted dashboard server types into the same Cursor client", async () 
   await first.close();
   expect(processRunning(first.pid)).toBe(false);
   expect(processRunning(runnerPid)).toBe(true);
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
 
   const server = await machine.startDashboard();
   expect(readCursorRunnerAddress(server.home)?.pid).toBe(runnerPid);
@@ -68,7 +68,7 @@ test("a restarted dashboard server types into the same Cursor client", async () 
     .toContain("after-restart");
   expect(cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(pid);
-  expect(cursor.calls()).toHaveLength(1);
+  expect(cursor.calls()).toHaveLength(0);
 }, 60_000);
 
 test("a waiting Cursor client still takes the answer after the server is killed", async () => {

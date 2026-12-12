@@ -3,11 +3,11 @@ import { expectReportingBlock } from "../../dashboard/test-support/support/repor
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 // A refinement launch on Cursor establishes its preparation before the
 // session, over the page, the real installed preparation start, and a bare
-// origin (../../dashboard/test-support/support/startOrigin.ts). The fixture `cursor-agent` on PATH
-// prints the create-chat id and records argv. The published Preparing
-// assignment, not the launch record, is what places the story. Claude's
-// preparation specs and Codex's preparation spec stay the proofs of those
-// hosts.
+// origin (../../dashboard/test-support/support/startOrigin.ts). The dashboard
+// chooses the session id and starts cursor-agent with --session-id and --cwd.
+// The published Preparing assignment, not the launch record, is what places
+// the story. Claude's preparation specs and Codex's preparation spec stay the
+// proofs of those hosts.
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -61,7 +61,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   const launchDialog = await (
     await pressStoryStart(card, "refinement")
   ).chooseHost("cursor");
-  await launchDialog.showsName("Start refinement in Cursor");
+  await launchDialog.showsName("Start refinement in Grok Build");
   await expect(launchDialog.model).toHaveValue("");
   await (await launchDialog.fillDraft(instruction)).start();
 
@@ -69,27 +69,26 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     name: "Refinement session",
     exact: true,
   });
-  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1, {
-    timeout: launchWaitMs,
-  });
-  await expect(await entryTerminalControl(entry)).toHaveCount(1);
-
-  expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
-  const created = cursor.calls()[0];
-  if (created === undefined) {
-    throw new Error("Cursor did not record create-chat.");
-  }
-  expect(created.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
-  expect(created.stored).toBeNull();
-  const workspace = path.join(origin.project, ".worktrees", "story-a");
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const sessionId = client.sessionId;
+  await expect(entryShowing(entry, sessionId)).toHaveCount(1, {
+    timeout: launchWaitMs,
+  });
+  await expect(await entryTerminalControl(entry)).toHaveCount(1);
+
+  expect(cursor.calls().map((call) => call.args)).toEqual([]);
+  expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
+  const workspace = path.join(origin.project, ".worktrees", "story-a");
   const [keptDuringPrompt] = recordsIn(client.stored);
   expect(keptDuringPrompt?.session).toMatchObject({
     host: "cursor",
-    sessionId: cursor.sessionId,
+    sessionId,
   });
   expect(keptDuringPrompt?.firstInput?.state).toBe("uncertain");
 
@@ -97,27 +96,15 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   if (record && !("session" in record))
     throw new Error("Expected a kept launch");
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
-  expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
   expect(client.stdinTTY).toBe(true);
   expect(client.stdoutTTY).toBe(true);
-  expect(client.args).toEqual([
-    "--workspace",
-    workspace,
-    "--resume",
-    cursor.sessionId,
-  ]);
+  expect(client.args).toEqual(["--session-id", sessionId, "--cwd", workspace]);
   expect(record?.session).toMatchObject({
     host: "cursor",
-    sessionId: cursor.sessionId,
+    sessionId,
     continuation: {
       workspace,
-      args: [
-        "cursor-agent",
-        "--workspace",
-        workspace,
-        "--resume",
-        cursor.sessionId,
-      ],
+      args: ["cursor-agent", "--cwd", workspace, "--resume", sessionId],
     },
   });
   for (const flag of omitted) {
@@ -209,11 +196,11 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   await expect(
     entryShowing(
       prepared.getByRole("article", { name: "Refinement session" }),
-      cursor.sessionId,
+      sessionId,
     ),
   ).toHaveCount(1);
   expect((await origin.originGit("rev-parse", "main")).trim()).toBe(
     publishedSha,
   );
-  expect(cursor.calls()).toHaveLength(1);
+  expect(cursor.calls()).toHaveLength(0);
 });

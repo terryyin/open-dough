@@ -120,13 +120,13 @@ describe(`Cursor launch wait`, () => {
           kind: "uncertain",
           reason: "timed-out",
           explanation:
-            "Cursor is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const delivered = expectKeptCursorInstruction(server, instruction);
         expect(recorded.firstInput).toMatchObject({
           state: "uncertain",
           explanation:
-            "Cursor is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const pid = cursor.attaches()[0]?.pid ?? 0;
         expect(cursor.input(pid)).toBe("");
@@ -147,12 +147,12 @@ describe(`Cursor launch wait`, () => {
         expect(cursor.attaches()).toHaveLength(1);
         expect(processRunning(pid)).toBe(true);
         expect(cursor.attaches()[0]?.args).toEqual([
-          "--workspace",
+          "--session-id",
+          recorded.session.sessionId,
+          "--cwd",
           recorded.session.host === "cursor"
             ? recorded.session.continuation.workspace
             : "",
-          "--resume",
-          recorded.session.sessionId,
         ]);
       },
       heldOnWorkspaceTrust,
