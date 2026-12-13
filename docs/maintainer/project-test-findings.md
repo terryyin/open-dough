@@ -98,6 +98,21 @@ that had asked for nothing.
 and strict verdict of one 24-test run without a counting rerun. Choosing and
 reading a fresh path remain manual.
 
+<a id="dd-696"></a>
+
+Former local code: DD-696, moved from DearDough.md on 2026-12-14. It is the
+same quiet-pass problem in this repository's runner: the opt-in record existed,
+but a plain `scripts/test.sh` pass still left the selection unobservable.
+
+#### Occurrences
+
+- Execution: SEED-010#start-in-the-plans-trunk-mode (plan 991, first implementation `5ee11cc3c`)
+  - Timestamp: 2026-12-07T12:24:22.829Z
+  - Tool: Claude Code · Model: claude-opus-5-5 · Open Dough release: modified; revision c358b51af; base 0.3.122
+  - Evidence: slice 1 run record `s1-consumers-a.log` (one line, exit 0); coordinator rerun `s1-accept-tap.log` (18 pass); slice 2 and refactor runs appended a TAP pass for counts.
+  - Observed effect: one extra run of the focused files per slice, a few seconds each.
+  - Category: Other. The proof-acceptance comparison it needed is shared guidance; the quiet output is this repository's runner.
+
 ## Shell observations can invert a result on Linux (open, unqueued)
 
 **Follow-up:** open, unqueued. Current `producer | grep -q` sites remain in

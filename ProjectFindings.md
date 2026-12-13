@@ -10,6 +10,10 @@ codes and occurrence evidence are retained.
 
 ## Priority assessment
 
+Reviewed 2026-12-14 against `0317238821224a3940691e047aa0fe7e97fee480`: added
+the DD-696 occurrence to [DD-216](#dd-216) and moved [DD-703](#dd-703) from
+DearDough.md. Neither was queued: DD-696 cost a few seconds per slice, and
+DD-703 is one execution in the load-sensitive proof group below.
 Reviewed 2026-11-30 against `9b68ff6f8168359cc36d64e55136395803e0af53`: moved
 [DD-635](#dd-635), [DD-644](#dd-644), [DD-650](#dd-650) and [DD-654](#dd-654)
 from DearDough.md and split the fixture facet of [DD-636](#dd-636); none was
@@ -50,8 +54,9 @@ load attribution. [DD-187](#dd-187) retains two still-exposed shell helpers.
 [Retained findings, follow-up and occurrence evidence](docs/maintainer/project-test-findings.md#dd-216).
 
 <a id="dd-243"></a>
+<a id="dd-696"></a>
 
-DD-243 remains the same finding; its later occurrences are
+DD-243 and DD-696 remain the same finding; their occurrences are
 [retained with DD-216](docs/maintainer/project-test-findings.md#dd-243).
 
 ## Shell observations can invert a result on Linux (open, unqueued)
@@ -420,6 +425,20 @@ The behavior review asks for one representative walk of a changed skill. An impl
   - Evidence: worktree evidence `s7-dist.log.run.json` and `s7-backend.log.run.json` both start at 08:43:17. Load was 6.99 at start and rose to about 18 (`slice-7-report.md`). `review/ad-hoc-session-comparisons.spec.ts:31` (5059 ms) and `review/ad-hoc-branch-result-race.spec.ts:18` (5288 ms) timed out, and alone at load 17 they passed in 1.3–1.7 s (`s7-backend-rerun`). Earlier, the slice 3 CI repair saw `launches/declared-blank-launch-publication.spec.ts:23` at 5088 ms at load about 25 (515 ms in CI). That case was queued as SEED-421#stop-repeating-git-work-in-shared-publication, which closed at `762265fce`.
   - Observed effect: two false failures, a rerun and a flake disposition question to the developer.
   - Inference: plan 747's local gates name the runners but not serial runs. This is related to ODF-209 (concurrent proof load), but here the concurrency was inside one agent. Whether SEED-421's fix gives these cases margin is unchecked.
+
+<a id="dd-703"></a>
+
+## DD-703 — A full local test gate cannot reserve the host against focused heavy runs
+Concrete defect — The plan's no-overlap gate was satisfied at launch but other worktrees started focused E2E tests during the full backend run. Full-suite admission excludes focused file selections (`fullSuiteSelection.mjs`).
+### Occurrences
+- Execution: SEED-476#split-the-agent-profile-script-by-responsibility (plan 991, first implementation `e866cfdd4`)
+  - Timestamp: 2026-12-11T08:20:14.531+08:00
+  - Tool: Codex
+  - Open Dough release: 0.3.122 (installed VERSION at Take `89bf27b5b`)
+  - Evidence: plan 991 at `adfefb9ad`, slice 2 backend reports: 6 five-second timeouts, host load 18–21 on 16 logical CPUs, concurrent worktree E2E processes; the same cases passed at about 1–2 s in one-worker diagnostic.
+  - Observed effect: full 653 s run failed; a 1221 s single-worker full repeat passed 2352 cases with one existing opt-in skip. Required prelaunch checks did not prevent later contention.
+  - Inference: a shared, sustained admission decision for expensive focused and full local work would address the observed gap; the precise workload threshold remains a maintainer decision.
+  - Ownership: repository test infrastructure. Shared admission in `scripts/local-test-suite.mjs` serves full runs only; [`fullSuiteSelection.mjs`](dashboard/test-support/support/fullSuiteSelection.mjs) leaves focused file selections outside it. Related to [DD-617](#dd-617) (concurrency inside one agent) and shared [ODF-209](docs/maintainer/findings/ODF-209.md) (repair load beside a slice); neither establishes a shared cause. Moved from DearDough.md on 2026-12-14.
 
 <a id="dd-618"></a>
 
