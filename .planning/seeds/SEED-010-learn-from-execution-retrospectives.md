@@ -58,3 +58,46 @@ integration proof from skill behavior; one tool's success does not prove another
 Assess applicable evidence from 0.3.11 and ordinary released use before fresh
 runs. Missing proof remains pending. Release exceptions do not mark these
 obligations passed.
+
+<a id="settle-records-only-completion-through-a-ci-adapter"></a>
+
+### Settle a records-only completion tip through a CI adapter
+
+**Identity:** SEED-010#settle-records-only-completion-through-a-ci-adapter
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal.** A developer whose project's CI ignores planning records and is
+observed through a configured `ciAdapter` sees the completion wait settle a
+records-only execution-complete tip from its implementation ancestor's
+result once that result is known. The wait does not run out its ten-minute
+bound with the tip `undiscovered`.
+
+**Evidence.** [ODF-600](../../docs/maintainer/findings/ODF-600.md#response-observation-2026-12-14):
+`v0.3.122` let an excluded revision inherit CI status
+(SEED-469#inherit-ci-status-through-skipped-commits). Pygardon installed it
+on 2026-12-05. On 2026-12-09 its SEED-20261129 completion wait on the
+records-only successor `cc1563a29` still timed out with that revision
+`undiscovered` after ten minutes, delivering a real failure late. Eleven
+earlier Open Dough executions (0.3.119–0.3.122) showed the same wait before
+the response.
+
+**Scope.**
+
+- First establish, against the current release, whether exclusion
+  inheritance reaches observation through a configured `ciAdapter`, and
+  whether the Pygardon observer ran the response's code. If it did reach the
+  adapter path, record that and narrow the story to the actual cause.
+- Repair the shared observation so an adapter-backed project's excluded tip
+  inherits its ancestor's result as GitHub-observed projects do.
+- Key example: an implementation revision whose adapter-reported CI fails,
+  followed by a `.planning/**`-only execution-complete commit. The wait
+  reports the failure when the adapter reports it, not at the bound.
+- Scope limits: projects keep their path filters and adapters. No new CI
+  provider and no change to the ten-minute bound.
+
+**Evaluation.** Proof shows an adapter-backed excluded tip settling from its
+ancestor's result. After release, the next Pygardon closure with a
+records-only tip settles without a timeout. Completion records the actual
+response and its containing release at ODF-600.

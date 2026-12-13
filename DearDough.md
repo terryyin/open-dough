@@ -906,7 +906,8 @@ Other — Plan 981 slice 3 assigned the matrix's "insufficient observation and e
 Concrete defect — Dough Slice Planning requires a named human checkpoint with Dough Land --keep-worktree for a trunk-only step, or an explicit Trunk Mode decision. Plan 983 slice 8 required main-run timing before the execution-complete record; neither was recorded.
 ### Occurrences
 - Execution: SEED-464#verify-native-guidance-from-session-evidence (plan 983, first implementation `8bd4bca20`). [Account and evidence at ODF-333](https://github.com/terryyin/open-dough/blob/4fa00c92ce212898b57d297bdd6f90f30223b52a/docs/maintainer/findings/ODF-333.md#evidence-2026-12-07-open-dough-dd-695). Source recovery: `4fa00c92ce212898b57d297bdd6f90f30223b52a:DearDough.md`.
-## DD-697 — A coordinator sent a refactor pass a candidate its plan's scope already excluded <a id="dd-697"></a>
+## ODF-625 — A coordinator sent a refactor pass a candidate its plan's scope already excluded <a id="dd-697"></a>
+Former local code: DD-697.
 Other — For plan 993 slice 2, the coordinator spawned a refactor pass and named one candidate: the extension list and typechecks now kept in both `.githooks/pre-commit` and `scripts/lint.mjs`. The plan's exclusions forbid changing the hook or `--staged`, so the candidate could not be acted on. The pass returned a comment-only edit and reran the focused proof.
 ### Occurrences
 - Execution: SEED-345#report-every-static-refusal-in-focused-proof (plan 993, first implementation `602234635`)
@@ -917,7 +918,8 @@ Other — For plan 993 slice 2, the coordinator spawned a refactor pass and name
   - Evidence: slice 2 refactor return (about 48k subagent tokens, about 5 minutes) kept both copies under the plan's exclusions; slice 2 implementation took about 64k tokens; delivered `fce735f0d`, committed 2026-12-08T07:22:23+08:00 after the pass.
   - Observed effect: a refactor pass of roughly the implementation's cost produced one comment move.
   - Inference: when the only candidate the coordinator sees is already excluded by recorded scope, it could record the skip with that reason. The step-1 rule "when unsure, spawn" made the pass look required.
-## DD-698 — A Taken story sat idle after its planning session ended at a developer-attention stop <a id="dd-698"></a>
+## ODF-626 — A Taken story sat idle after its planning session ended at a developer-attention stop <a id="dd-698"></a>
+Former local code: DD-698.
 Other — The admitting session claimed SEED-472, planned it and ended with "DEVELOPER ATTENTION REQUIRED" (margin and slice 5 choices). No session resumed it, and nothing showed the Taken story as unowned; the developer later asked who owned it and why it had no progress.
 ### Occurrences
 - Execution: SEED-472#ad-hoc-work (plan 994, first implementation `054b77d6e`)
@@ -928,7 +930,8 @@ Other — The admitting session claimed SEED-472, planned it and ended with "DEV
   - Evidence: session `bb370e93` last message 2026-12-07T14:23:40Z; claim `0efbf6959`, plan `fbf77a9b6`; execution resumed 2026-12-09 by session `dfa0cbb4` after the developer's question.
   - Observed effect: about 34 hours without progress while main CI kept failing the Node deadline (runs 47945417099, 48192392786).
   - Inference: the planning stop's choices had recommended defaults; executing with them and surfacing the choices at the checkpoint would have avoided the idle period.
-## DD-699 — Survivor claims recorded at acceptance were not observed for the removed path <a id="dd-699"></a>
+## ODF-627 — Survivor claims recorded at acceptance were not observed for the removed path <a id="dd-699"></a>
+Former local code: DD-699.
 Other — Plan 994's Learnings recorded survivors that later checks disproved. Slice 2 recorded that dropping the `undiscovered` guard failed "a late exact failure … wins"; slice 3 found that fault fails nothing because `provenInterval` also guards. Slice 7 recorded that the unread `CI_FAILURE` rule stays in `ci-mailbox-complete-retain-cases.mjs`; the wrap-up Intent Coverage check showed that file proves it only for exact failures, leaving the inherited path unguarded (pre-existing).
 ### Occurrences
 - Execution: SEED-472#ad-hoc-work (plan 994, first implementation `054b77d6e`)
@@ -939,7 +942,8 @@ Other — Plan 994's Learnings recorded survivors that later checks disproved. S
   - Evidence: slice 3 report `s3-report.md` (fault `s3-fault-undiscovered`); Intent Coverage report at `bff77b058` (queued as SEED-474); slice 7 acceptance matched retain-case titles by name only.
   - Observed effect: two wrong protection claims in the plan; one became a queued proof story.
   - Inference: a survivor claim for a removed case needs its fault run on that case's path, not a matching test title.
-## DD-701 — The installed CI proof lead reader rejects a summary the source reader accepts <a id="dd-701"></a>
+## ODF-628 — The installed CI proof lead reader rejects a summary the source reader accepts <a id="dd-701"></a>
+Former local code: DD-701.
 Concrete defect — `dough-test-optimization` discovery starts from `node <installed>/dough-test-optimization/scripts/ci-proof-leads.mjs --scope <scope>`. Run from `.claude/skills/`, it reports "no usable summary … entries[3].evidence[0].files[0].path is not a relative path inside distribution-shell" and no leads; the same command from `Distribution/src/skills/` reads the same attempt with no gaps.
 ### Occurrences
 - Execution: SEED-477#ad-hoc-work (plan 996, first implementation `a1d2938b9`)
@@ -955,7 +959,8 @@ Concrete defect — `dough-test-optimization` discovery starts from `node <insta
   - Open Dough release: 0.3.122
   - Evidence: run 48569208832 attempt 1; installed reader rejected Distribution root, same failure on baseline 48200231077; source reader accepted 686 file results. See `16a8cb13a19a93ca3afed0b5cc1a7908a3449438:.planning/slice-plans/997-keep-the-node-group-inside-its-run-deadline/PLAN.md`.
   - Observed effect: additional artifact/selection checks and historical comparison established preservation; sourceRoot-aware validation/scoping already exists in source at `138387a1f`, but the installed release could not read these summaries.
-## DD-702 — A long proof launched despite a required power gate failing <a id="dd-702"></a>
+## ODF-629 — A long proof launched despite a required power gate failing <a id="dd-702"></a>
+Former local code: DD-702.
 Concrete defect — AGENTS.md and plan 1000 required AC before long local proof; the worker recorded Battery Power rather than making the failed preflight stop the command.
 ### Occurrences
 - Execution: SEED-478#remove-redundant-session-launch-journeys (plan 1000, first implementation `7142a78ed`)
@@ -967,7 +972,8 @@ Concrete defect — AGENTS.md and plan 1000 required AC before long local proof;
   - Inference: checking a required condition without branching on its result does not enforce the gate. A guarded preflight would avoid the unusable run, not the necessary pause to restore AC.
 
 
-## DD-704 — CI setup used a repository spelling inconsistent with the authorized remote
+## ODF-630 — CI setup used a repository spelling inconsistent with the authorized remote
+Former local code: DD-704.
 Concrete defect — Execute Plan runtime setup must derive the repository from the authorized push destination. The coordinator supplied `terryin/open-dough` rather than the verified `terryyin/open-dough` while direct CLI checks used the correct spelling.
 ### Occurrences
 - Execution: SEED-476#split-the-agent-profile-script-by-responsibility (plan 991, first implementation `e866cfdd4`)

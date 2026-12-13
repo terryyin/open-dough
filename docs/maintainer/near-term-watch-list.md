@@ -1,18 +1,15 @@
 # Near-term watch list
 
 ```json dough-feedback-review
-{"schemaVersion":1,"reviewed":"2026-12-07","reviewAfter":"2026-12-14"}
+{"schemaVersion":1,"reviewed":"2026-12-14","reviewAfter":"2026-12-21"}
 ```
 
-Reviewed 2026-12-07 (Asia/Singapore): Open Dough, Pygardon and Lizard
-supplied new entries; Doughnut's and Clipboard's logs are unchanged. Terry
-Talks enabled process retrospectives and has no canonical log; Mahjong's
-process retrospective is off. No verified execution met this watch's
-condition. Open Dough's four new [ODF-587](findings/ODF-587.md) executions
-breached a North Star restriction their plans cited with a reason, the
-opposite direction from this watch; whether planning applied the
-restriction guidance or only cited the topic is unknown. The watch remains
-unstarted.
+Reviewed 2026-12-14 (Asia/Singapore): Open Dough and Pygardon supplied new
+entries; Doughnut's, Lizard's and Clipboard's logs are unchanged. Terry Talks
+enabled process retrospectives and has no canonical log; Mahjong's process
+retrospective is off. One execution, Open Dough plan 993 on 0.3.122, is a
+qualified recurrence under this watch (below). No verified use met the
+watch's start condition, so the watch remains unstarted.
 
 <a id="scope-limits-and-required-restrictions"></a>
 
@@ -36,3 +33,14 @@ unstarted.
   its independent reason, and the decision and effect. A restriction justified
   by scope or inherited behavior alone is recurrence. Preserve justified safety,
   correctness and delivery guards. Review effects seven days after verified use.
+- **2026-12-14 observation (qualified recurrence).** Open Dough plan 993
+  (SEED-345#report-every-static-refusal-in-focused-proof, installed 0.3.122 at
+  `0fb65c21a`) turned the story's scope limit "the commit hook and
+  `--staged`/`--fix` modes keep their behavior" into "any change to
+  `.githooks/pre-commit`" without an independent reason. The slice 2 refactor
+  pass then left the extension list and typechecks duplicated in the hook and
+  `scripts/lint.mjs`; deduplication would not have changed hook behavior. The
+  effect was small: one pass of about 48k tokens with a comment-only edit. Recorded at
+  [ODF-625](findings/ODF-625.md). Limit: the source records no Open Dough
+  release for that slice, and whether the developer wanted the duplication
+  removed is unknown.

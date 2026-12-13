@@ -1,36 +1,37 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-12-07 (Asia/Singapore)
+## Combined maintenance — 2026-12-14 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard; Doughnut's and Clipboard's logs are unchanged since the previous
+and Lizard. Only Open Dough's and Pygardon's logs changed since the previous
 cycle. Terry Talks has process retrospectives enabled and has no canonical
 log. Mahjong has no `open-dough.json`, so its process retrospective is off and
 it is outside the source set. See the [watch assessment](near-term-watch-list.md).
 
-[ODF-150](findings/ODF-150.md) leads: after its `v0.3.118` response, four
-Open Dough executions on 0.3.121–0.3.122 added files whose enumerating
-consumers (inventories, identity fixtures, whole-tree guards) no proof rule
-covers, and two more accepted a plan- or brief-narrowed selection; each cost
-a red CI run. [ODF-551](findings/ODF-551.md) follows: in seven executions a
-plan chose Trunk Mode and the Dashboard start established a Story Branch,
-costing developer questions, extra landings and one story split.
-[ODF-074](findings/ODF-074.md) (eleven new executions) was the strongest
-alternative; it is broad, its earlier responses did not hold, and it needs a
-narrower problem first. [ODF-600](findings/ODF-600.md) (eleven executions)
-already has a response released in `v0.3.122` and needs observation, not
-another story. Earlier priorities and dispositions are
-[recoverable in Git](https://github.com/terryyin/open-dough/blob/a84fa3d4dfe0beaf819f0e621029557c0b09e39d/docs/maintainer/finding-names.md).
+The local phase moved Open Dough's DD-696 (a DD-216 occurrence) and DD-703
+to its ProjectFindings.md, and Pygardon's DD-606 Git-identity facet to its
+ProjectFindings.md. New shared identities: [ODF-625](findings/ODF-625.md)
+to [ODF-630](findings/ODF-630.md). Pygardon added an
+[ODF-338](findings/ODF-338.md) occurrence.
 
-**Other** decisions (Terry, 2026-12-09): [ODF-603](findings/ODF-603.md)
-(withheld-verdict trials by fresh agents) — only for high-impact proof-rule
-rewrites, with a token budget and round cap; [ODF-605](findings/ODF-605.md) —
-gather more evidence; [ODF-601](findings/ODF-601.md) — no shared response;
-[ODF-617](findings/ODF-617.md) — tolerate unless it recurs. ODF-606 and
-ODF-607 recorded successful practices with no response needed and were
-pruned; their codes stay allocated and their accounts are recoverable in Git.
+[ODF-600](findings/ODF-600.md) leads, as its only selection: four days after
+Pygardon installed `v0.3.122`, which carried the inheritance response, a
+records-only completion wait still timed out with the tip `undiscovered`. The
+eleven earlier executions make the mechanism well established; whether the
+response reaches adapter-backed CI is the unknown the story settles first.
+[ODF-628](findings/ODF-628.md) (two executions, client projects get no CI
+proof leads) was the strongest alternative, but its source fix only awaits a
+release. [ODF-627](findings/ODF-627.md) (two executions, one removal lost
+protection) is **Other** and needs a decision. [ODF-629](findings/ODF-629.md),
+[ODF-630](findings/ODF-630.md) and the watch's plan 993 observation are
+single low-cost executions. Earlier priorities and dispositions are
+[recoverable in Git](https://github.com/terryyin/open-dough/blob/0317238821224a3940691e047aa0fe7e97fee480/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-624.
+**Other** decisions open: [ODF-625](findings/ODF-625.md) (a refactor pass
+for a candidate the plan excludes), [ODF-626](findings/ODF-626.md) (a Taken
+story idle after a planning attention stop) and [ODF-627](findings/ODF-627.md).
+
+Codes are permanent. Highest allocated is ODF-630.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -486,3 +487,9 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-622 — [Readiness and Take admit a story whose stated start condition is not yet met](findings/ODF-622.md) <a id="odf-622"></a>
 ## ODF-623 — [A plan is recorded ready while its own text asks to recheck its premises against a later rule change](findings/ODF-623.md) <a id="odf-623"></a>
 ## ODF-624 — [Fresh delivery asks for validation of a candidate it never rewrote](findings/ODF-624.md) <a id="odf-624"></a>
+## ODF-625 — [A refactor pass is spawned for a candidate the plan's scope already excludes](findings/ODF-625.md) <a id="odf-625"></a>
+## ODF-626 — [A Taken story stays idle after its planning session stops for developer attention](findings/ODF-626.md) <a id="odf-626"></a>
+## ODF-627 — [A survivor claim for a removed case is accepted without observing the removed case's path](findings/ODF-627.md) <a id="odf-627"></a>
+## ODF-628 — [The installed CI proof lead reader rejects a summary the source reader accepts](findings/ODF-628.md) <a id="odf-628"></a>
+## ODF-629 — [A long proof runs after its required power precondition fails](findings/ODF-629.md) <a id="odf-629"></a>
+## ODF-630 — [CI setup uses a repository name typed by the coordinator instead of the authorized remote's](findings/ODF-630.md) <a id="odf-630"></a>
