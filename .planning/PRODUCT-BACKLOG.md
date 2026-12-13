@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Feedback maintenance](seeds/SEED-481-ad-hoc-work.md#ad-hoc-work) — SEED-481#ad-hoc-work
-
 ## Backlog list
 
 - [Settle a records-only completion tip through a CI adapter](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-records-only-completion-through-a-ci-adapter) — SEED-010#settle-records-only-completion-through-a-ci-adapter

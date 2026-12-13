@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-481_ad-hoc-work.json",
+      "identity": "SEED-481#ad-hoc-work",
+      "completedAt": "2026-12-13T16:16:31.802Z",
+      "blob": "4cad4f33f1c73f62f38d82a063502f69f8bf46d4"
+    },
+    {
       "fileName": "SEED-479_launch-grok-build-from-the-dashboard.json",
       "identity": "SEED-479#launch-grok-build-from-the-dashboard",
       "completedAt": "2026-12-12T01:58:07.834Z",
@@ -2934,168 +2940,6 @@
       "identity": "SEED-343#recover-ci-completion-observation",
       "completedAt": "2026-11-13T16:52:29.490Z",
       "blob": "ebfdec82854ab3ba9e317c537cc51d01f286a90e"
-    },
-    {
-      "fileName": "SEED-331_make-ci-glance-wording-and-status-one-rule.json",
-      "identity": "SEED-331#make-ci-glance-wording-and-status-one-rule",
-      "completedAt": "2026-11-13T12:45:50.854Z",
-      "blob": "cbe61794fa050a042c9674b5e2721c87f7228394"
-    },
-    {
-      "fileName": "SEED-344_settle-reads-before-passing-page-time.json",
-      "identity": "SEED-344#settle-reads-before-passing-page-time",
-      "completedAt": "2026-11-13T10:47:04.784Z",
-      "blob": "8e9edeeab0e900badf55981e45ac97520f48e23d"
-    },
-    {
-      "fileName": "SEED-342_follow-story-references-by-title.json",
-      "identity": "SEED-342#follow-story-references-by-title",
-      "completedAt": "2026-11-13T09:34:58.797Z",
-      "blob": "5e520671d50c5ea44d9eb1aff585e00e35bae8fb"
-    },
-    {
-      "fileName": "SEED-331_read-ci-history-at-a-glance.json",
-      "identity": "SEED-331#read-ci-history-at-a-glance",
-      "completedAt": "2026-11-13T08:37:04.837Z",
-      "blob": "5bb26f898ba262bb0a9a843e173f163bf5e269c9"
-    },
-    {
-      "fileName": "SEED-341_simplify-session-state-tests.json",
-      "identity": "SEED-341#simplify-session-state-tests",
-      "completedAt": "2026-11-13T08:03:19.981Z",
-      "blob": "8f9de4ff13bcad3023669e046e89ff6ef5b1e693"
-    },
-    {
-      "fileName": "SEED-300_express-session-test-intent-through-page-objects.json",
-      "identity": "SEED-300#express-session-test-intent-through-page-objects",
-      "completedAt": "2026-11-13T06:56:25.478Z",
-      "blob": "20bbf24e60c0be8ccd7d18d0d6ae66558050fd37"
-    },
-    {
-      "fileName": "SEED-300_express-board-test-intent-through-page-objects.json",
-      "identity": "SEED-300#express-board-test-intent-through-page-objects",
-      "completedAt": "2026-11-13T02:41:28.596Z",
-      "blob": "651291035b260a9c823bc21f840fc689c041f12e"
-    },
-    {
-      "fileName": "SEED-333_spot-completed-stories-that-need-review.json",
-      "identity": "SEED-333#spot-completed-stories-that-need-review",
-      "completedAt": "2026-11-13T01:47:20.467Z",
-      "blob": "0cda224a4a62d214b2ec8856b235d7a766e58c31"
-    },
-    {
-      "fileName": "SEED-324_pass-landed-ci-repeat-checks-under-high-load.json",
-      "identity": "SEED-324#pass-landed-ci-repeat-checks-under-high-load",
-      "completedAt": "2026-11-12T22:58:16.699Z",
-      "blob": "9475692e454cfce88e3f4fe9e0ea1394218320c4"
-    },
-    {
-      "fileName": "SEED-330_invoke-custom-ci-rebuilds.json",
-      "identity": "SEED-330#invoke-custom-ci-rebuilds",
-      "completedAt": "2026-11-12T16:07:10.780Z",
-      "blob": "fc02310c374cf56db3f74d7664356a0c5b59a744"
-    },
-    {
-      "fileName": "SEED-300_express-review-test-intent-through-page-objects.json",
-      "identity": "SEED-300#express-review-test-intent-through-page-objects",
-      "completedAt": "2026-11-12T14:52:45.009Z",
-      "blob": "50cf45750f01e5f3555d121915413f7b4f08d2b9"
-    },
-    {
-      "fileName": "SEED-329_guard-scheduled-test-makeme-selection.json",
-      "identity": "SEED-329#guard-scheduled-test-makeme-selection",
-      "completedAt": "2026-11-12T12:58:56.844Z",
-      "blob": "d74a2b17d20a3ef21a58d4d5dfc498e217613e0b"
-    },
-    {
-      "fileName": "SEED-330_make-ci-follow-up-automatic.json",
-      "identity": "SEED-330#make-ci-follow-up-automatic",
-      "completedAt": "2026-11-12T12:08:38.549Z",
-      "blob": "0dbbd93b8faeedcb3210b88e8d2a66f564cc649b"
-    },
-    {
-      "fileName": "SEED-300_express-terminal-test-intent-through-page-objects.json",
-      "identity": "SEED-300#express-terminal-test-intent-through-page-objects",
-      "completedAt": "2026-11-12T10:36:32.890Z",
-      "blob": "584e21fbd34ccabf75a1f926eaa1f2fc037a50f7"
-    },
-    {
-      "fileName": "SEED-329_use-shared-test-guidance.json",
-      "identity": "SEED-329#use-shared-test-guidance",
-      "completedAt": "2026-11-12T10:35:01.135Z",
-      "blob": "8ec60b598ac0bc1483726abf7d6a0dea78aed1ec"
-    },
-    {
-      "fileName": "SEED-328_mark-recently-done-stories-as-reviewed.json",
-      "identity": "SEED-328#mark-recently-done-stories-as-reviewed",
-      "completedAt": "2026-11-12T09:51:23.042Z",
-      "blob": "51051cdcfe5e8b44a8cb7bbef35836066ee16ff8"
-    },
-    {
-      "fileName": "SEED-327_strengthen-pending-take-protection-assertions.json",
-      "identity": "SEED-327#strengthen-pending-take-protection-assertions",
-      "completedAt": "2026-11-12T07:16:24.376Z",
-      "blob": "a84a98195d9b08805154f11ced8e85bbf856e9db"
-    },
-    {
-      "fileName": "SEED-287_fit-dashboard-journeys-in-default-timeout.json",
-      "identity": "SEED-287#fit-dashboard-journeys-in-default-timeout",
-      "completedAt": "2026-11-12T07:11:28.454Z",
-      "blob": "164435927ae081f2d1870c255ef7d0a26adc1902"
-    },
-    {
-      "fileName": "SEED-326_pass-later-proof-comparison-checks-under-load.json",
-      "identity": "SEED-326#pass-later-proof-comparison-checks-under-load",
-      "completedAt": "2026-11-12T06:57:59.888Z",
-      "blob": "ef5878dc6d7f41d995bae6b0943c81d9a3761371"
-    },
-    {
-      "fileName": "SEED-325_review-junit-tests-in-intent.json",
-      "identity": "SEED-325#review-junit-tests-in-intent",
-      "completedAt": "2026-11-12T06:26:34.669Z",
-      "blob": "5a0a2fa4fa79e6f630bde338f77fd1fa76eb4d35"
-    },
-    {
-      "fileName": "SEED-303_speed-up-slowest-dashboard-checks.json",
-      "identity": "SEED-303#speed-up-slowest-dashboard-checks",
-      "completedAt": "2026-11-12T05:32:20.786Z",
-      "blob": "5e711d33a6445a4e022483df8d95a3d25cc0a4db"
-    },
-    {
-      "fileName": "SEED-313_speed-up-cursor-session-checks.json",
-      "identity": "SEED-313#speed-up-cursor-session-checks",
-      "completedAt": "2026-11-12T05:13:15.189Z",
-      "blob": "24e7273f1455608efaff095ad4e176a33b65d907"
-    },
-    {
-      "fileName": "SEED-315_speed-up-provider-rate-limit-checks.json",
-      "identity": "SEED-315#speed-up-provider-rate-limit-checks",
-      "completedAt": "2026-11-12T04:33:59.622Z",
-      "blob": "d0505aa56b37959d0d46eade957670d3226d18b9"
-    },
-    {
-      "fileName": "SEED-314_speed-up-landed-ci-repeat-checks.json",
-      "identity": "SEED-314#speed-up-landed-ci-repeat-checks",
-      "completedAt": "2026-11-12T04:07:59.383Z",
-      "blob": "838dc9a8fc2ccc76ea79fc682791b1ca1cf49a67"
-    },
-    {
-      "fileName": "SEED-320_open-terminal-only-without-a-custom-instruction.json",
-      "identity": "SEED-320#open-terminal-only-without-a-custom-instruction",
-      "completedAt": "2026-11-12T04:05:18.357Z",
-      "blob": "c2faef3d8ed85ed7c519b102e5ffe0442ab146c0"
-    },
-    {
-      "fileName": "SEED-316_prove-swipe-under-button-event-tracking.json",
-      "identity": "SEED-316#prove-swipe-under-button-event-tracking",
-      "completedAt": "2026-11-12T02:26:32.566Z",
-      "blob": "2abbef676f548a86c862684bfeb277ffe31c7667"
-    },
-    {
-      "fileName": "SEED-323_encode-launch-attachment-filenames-for-headers.json",
-      "identity": "SEED-323#encode-launch-attachment-filenames-for-headers",
-      "completedAt": "2026-11-12T02:08:22.692Z",
-      "blob": "b0dd434381cfb8a96798c4ea21ea94f97067cd1f"
     }
   ],
   "unreadable": []
