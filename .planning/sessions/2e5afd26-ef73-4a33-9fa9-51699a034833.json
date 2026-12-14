@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "2e5afd26-ef73-4a33-9fa9-51699a034833",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-14T01:28:35.961Z",
+  "story": "SEED-010#prove-a-removal-on-the-removed-cases-path",
+  "ranges": [
+    {
+      "base": "8730cdec6b3f98d59bbb5d52c66a610c9c35b1e2",
+      "candidate": "8adecbd34b6b4146bc1776a7d096f1797ec23bcd"
+    }
+  ]
+}
