@@ -202,7 +202,7 @@ records the actual response and its containing release at ODF-627.
 
 **Identity:** SEED-010#show-a-taken-story-no-session-holds
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/993-show-a-taken-story-that-no-session-holds/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f9f08e21bd8679dff977b42db0116328c69374868bcb2f7b1a65e085f7b0d488","plan":"490afb057d2438bbfcc3981d5b6dd26052a9f1346c129f1f02ce8a7b4e78674c"}}
 ```
 
 **Goal.** A developer looking at the Dashboard sees when a Taken story has
@@ -216,18 +216,55 @@ that SEED-472 needed decisions. SEED-472 stayed Taken with no progress for
 about 34 hours while main CI kept failing, until the developer asked who
 owned it.
 
+**Current behavior** (observed at `8730cdec6`). A Taken story's card lists
+only the sessions this dashboard launched for that story's own identity. A
+story claimed inside another story's launch, or whose sessions are all marked
+Done, shows its owner and slice progress and nothing else: no cue and no
+Start. The whole-story Follow up stays available.
+
 **Scope.**
 
-- First confirm how the current Dashboard presents a Taken story whose
-  claim no running or kept launch holds.
-- Show such a story as waiting on the developer, with the claim's origin
-  where it is known, wherever Taken stories are listed.
-- Key example: a launch for story A claims story B, plans it and completes.
-  Story B then shows as Taken with no session holding it.
+- A Taken story's card on the Board says so when this dashboard holds no
+  session for it: no open session for the story, no kept start, and no
+  startup under way. The cue reads as needing the developer, like the card's
+  session attention line.
+- The card says it only after this dashboard has read the machine's sessions.
+- Where local Git finds a worktree holding the story's claim, the cue names
+  that workspace and branch, as the claim's known origin. The owner facts the
+  card already shows (agent, host, model) stay as they are.
+- The cue leaves when a session for the story opens, including one started
+  through Follow up, or when the story leaves Taken.
 - Scope limits: no automatic resume, release or reassignment of the claim.
-  No change to how sessions report completion.
+  No change to how sessions report completion. No link from the story to the
+  launch that made the claim: neither the published profile nor the Take
+  commit names a launch, so that origin is unknown to the Dashboard. The
+  Agent roster stays a view of published profiles and gains no cue. No new
+  count in the Sessions sidebar or banner.
+- Boundary assumption: "here" is this dashboard's machine. A session started
+  elsewhere, or from a terminal outside the Dashboard, is not seen, so the
+  cue states what this dashboard holds, not that nobody is working.
+
+**Key examples.**
+
+- A launch for story A claims story B, plans it and is marked Done. Story B
+  is Taken → its card says "No session here". Story A's card is unchanged.
+- Story B has an open session, working or with an unread report → no cue;
+  the session's own entry and attention line speak for it.
+- This machine keeps a start of story B with no session → the card says
+  "Started here, no session yet" and no cue.
+- The machine's sessions are not yet read → no cue on any card.
+- Story B's only session reported a quiet completion and was marked Done
+  while B stays Taken → its card says "No session here".
+- A local worktree `.worktrees/b` on branch `claude/b` holds story B's claim
+  and B has no session → the cue also names that workspace and branch.
+- The developer starts Follow up on story B and its session opens → the cue
+  is gone.
+
+**UI.** One line on the card where the kept-start note appears, styled as the
+card's attention line: "No session here", followed where known by the
+workspace and branch that hold the claim.
 
 **Evaluation.** A Dashboard journey with a claim held by a completed launch
-shows the story as waiting. The next such claim is noticed without the
+shows "No session here" on its card. The next such claim is noticed without the
 developer asking who owns it. Completion records the actual response and its
 containing release at ODF-626.

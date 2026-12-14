@@ -1,0 +1,162 @@
+# Show a Taken story that no session holds
+
+**Identity:** SEED-010#show-a-taken-story-no-session-holds
+
+**Source:** [Show a Taken story that no session holds](../../seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds)
+
+## Goal and scope
+
+A developer looking at the Board sees, on a Taken story's card, when this
+dashboard holds no session for the story: "No session here", with the local
+workspace and branch that hold the claim where local Git found one.
+
+Included: the rule that decides the cue, its line on the card, and mounted
+proof of the story's key examples. The change is frontend only. The machine's
+answer already carries every fact the rule reads: launch records, kept
+starts, running starts and claim-holding workspaces.
+
+Excluded, as the story records: resuming, releasing or reassigning a claim;
+changing completion reporting; linking a story to the launch that made its
+claim; the Agent roster; new Sessions sidebar or banner counts; any server
+change.
+
+## Architecture
+
+PFE result: change the existing solution. The card already derives what this
+machine holds for a story in three places, and the cue is their conjunction:
+
+- `storyCardSessionsOf` (`dashboard/src/agentLaunch.ts`) gives the story's
+  open sessions, including a Follow up's, through `launchSubject`.
+- `storyStartGate` (`dashboard/src/storyStartGate.ts`) gives the startup
+  under way and `keeps`, the kept start behind `keptStartNote`.
+- `ReadSessions.records` (`dashboard/src/readSessions.ts`) is `undefined`
+  until the machine's sessions are read. `launched` is defined before that
+  read, so it cannot say the sessions are read.
+
+`StoryCardLaunches` (`dashboard/src/StoryCardLaunches.tsx`, 124 lines) owns
+the card's launch facts and renders the kept-start note, so it renders the
+cue beside it. It gains whether the story is Taken, which `StoryCard`
+already computes, and the `records` and `workspaces` reads that `StoryCard`
+already receives. Keep the rule one named derivation with its wording, in
+its own small module or in `storyStartGate.ts`. `agentLaunch.ts` is at 237
+lines of the 250-line limit, so nothing is added there. No expected edit
+touches a file over the limit.
+
+North Star topics followed:
+
+- [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
+  cases compose published work and the machine's answer from existing MakeMe
+  builders. No wrapper or helper is added to test support.
+- [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e):
+  the proof is a mounted Vitest spec in `dashboard/frontend-tests/launches/`.
+  No server or reload behavior changes, so no `e2e/` journey is added.
+- [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows):
+  new cases act directly and wait through retrying assertions.
+
+## Decisive premises
+
+| Premise | Consuming operation and result |
+| --- | --- |
+| A Taken card with no session shows no cue today. | Read at `8730cdec6`: `StoryCard.tsx`, `StoryCardLaunches.tsx` and `StoryCardSessions.tsx` render owner, slice progress, preparation, dependencies, the kept-start note and listed sessions only. `frontend-tests/launches/selected-taken-kept-start.spec.ts` "a story without one offers none" mounts that state. |
+| A cue line added to every Taken card that has no session breaks no existing mounted case. | Scratch at `8730cdec6`, Node 24.21.0, Homebrew Bash 5, on battery, 2026-12-14: `StoryCardLaunches` rendered `<p className="story-card-attention">No session here</p>` for a Taken story with no open session, no startup and no kept start, without waiting for the sessions read, which shows the cue on more cards than the planned rule. `npm run --silent test:dashboard:frontend` passed 1143 of 1143 cases in 377 files in 150 s. Reverted. |
+| The scratch cue rendered in mounted cases, so that pass was not vacuous. | Same scratch: two added assertions in `selected-taken-kept-start.spec.ts` passed, finding "No session here" on the plain Taken story's card and not on the kept start's card. Reverted. |
+| The same cue breaks no built-app journey that opens the Board. | Same scratch: `npm run --silent test:e2e -- e2e/stories e2e/sessions e2e/launches` reported `OK (tests run: 359)` in 9 min. Unverified remainder: no journey asserted the cue itself, and the other `e2e/` directories were not run. Slice 2 reruns these three directories on the final change. Reverted. |
+| The mounted Board takes a typed machine answer with Done records, kept starts, claim-holding workspaces and an answer that changes. | Existing cases at `8730cdec6`: `makeMe.aMachineAnswer.keepingStarts`, `.observingOpen`, `.observingDone` and `.holdingWorkspaces` (`Distribution/tests/support/machineAnswerTestData.mjs`), `mountBoardFrame` with `boardWork([], { taken })`, and `changingBoardMachine` in `frontend-tests/navigation/`, used by `selected-taken-kept-start.spec.ts`, `selected-taken-resume.spec.ts` and `intent/intent-story-tree.spec.ts` in the passing run above. |
+
+## Ordered slices
+
+### 1. A Taken card says when this dashboard holds no session
+
+Type: Behavior
+Status: planned
+
+Behavior: this dashboard has read the machine's sessions, and a Taken story
+has no open session, no kept start and no startup under way → its card shows
+"No session here" as an attention line where the kept-start note appears.
+The cue is absent while the sessions are unread, while the story has an open
+session, while a start is kept ("Started here, no session yet" stands
+alone), and for Backlog stories. It leaves when a session for the story
+opens.
+
+Cases, in a new spec in `dashboard/frontend-tests/launches/`, each composing
+`boardWork` and a `makeMe.aMachineAnswer`:
+
+- A launch for story A is marked Done and story B is Taken with no record →
+  B's card shows the cue and A's does not gain one from B.
+- B's only session is marked Done → cue. B has an open session → no cue.
+- A kept start of B → the kept-start note and no cue.
+- The machine's read has not answered → no cue. It answers → cue.
+- The answer changes to hold an open session for B → the cue is gone.
+
+Proof: the focused run, then the frontend group, because the cue is new
+default text on existing cards.
+
+```sh
+npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/launches/<new spec>
+npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend
+```
+
+Discrimination: with the rule's read check removed in a scratch edit, the
+unread case fails. Revert.
+
+### 2. The cue names the workspace that holds the claim
+
+Type: Behavior
+Status: planned
+
+Behavior: a Taken story has no session here and the machine's answer lists a
+worktree holding its claim → the cue also names that workspace and branch.
+Without such a worktree the cue stays "No session here" alone. A worktree
+holding another story's claim adds nothing to this card.
+
+Cases, in slice 1's spec, with `holdingWorkspaces`: B's claim held by
+`.worktrees/b` on `claude/b` → the cue names both; a worktree for story A
+only → B's cue names none. Check the card at phone width: the line wraps
+inside the card.
+
+Proof: the focused run, the frontend group, then the three built-app
+directories that open the Board, on the final change.
+
+```sh
+npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/launches/<new spec>
+npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/stories e2e/sessions e2e/launches
+```
+
+Local gate: run the 9-minute `test:e2e` line from a fully awake machine on
+AC power under `caffeinate -s -i`, as
+[AGENTS.md](../../../AGENTS.md#failing-and-flaky-tests) requires. `pmset -g batt`
+shows the power source.
+
+Both slices apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md)
+to the new spec. Failures follow the
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Proof map
+
+| Promise | Slice | Proof |
+| --- | --- | --- |
+| A Taken story claimed inside another story's launch shows "No session here" | 1 | Done-launch-for-A case |
+| A story whose own sessions are all Done shows the cue | 1 | Only-session-Done case |
+| An open session or a kept start shows no cue | 1 | Open-session and kept-start cases |
+| No cue before the machine's sessions are read | 1 | Unread case and its discrimination check |
+| The cue leaves when a session opens | 1 | Changing-answer case |
+| The cue names the local workspace and branch holding the claim | 2 | Workspace cases |
+| Existing Board cases and journeys still pass with the cue | 1, 2 | Frontend group; `e2e/stories`, `e2e/sessions`, `e2e/launches` |
+
+## Current decisions
+
+- Wording: "No session here", matching "Started here, no session yet". The
+  cue states what this dashboard holds, not that nobody is working.
+- The cue adds no column, sidebar or banner count.
+
+## Plan review
+
+Refinement was not needed: two slices share one rule and one spec, and each
+has its own postcondition and proof. This review found no remaining
+slice-specific concern.
+
+After release, the story's evaluation continues at
+[ODF-626](../../../docs/maintainer/findings/ODF-626.md): the next claim made
+inside another story's launch is noticed without the developer asking who
+owns it.
