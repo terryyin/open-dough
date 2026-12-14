@@ -65,14 +65,14 @@ obligations passed.
 
 **Identity:** SEED-010#settle-records-only-completion-through-a-ci-adapter
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/992-settle-records-only-completion-through-a-ci-adapter/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d8112c3687b609e4ddde3f943ae6b0251990303cbe16dcc4bba3056aa9aa86b9","plan":"0d7130e92bf4252380d1993418aa652b0bcc1bd0d7f4d2df58e480ed1dbf4661"}}
 ```
 
 **Goal.** A developer whose project's CI ignores planning records and is
 observed through a configured `ciAdapter` sees the completion wait settle a
 records-only execution-complete tip from its implementation ancestor's
-result once that result is known. The wait does not run out its ten-minute
-bound with the tip `undiscovered`.
+result once the adapter reports that result. The wait does not run out its
+ten-minute bound with the tip `undiscovered`.
 
 **Evidence.** [ODF-600](../../docs/maintainer/findings/ODF-600.md#response-observation-2026-12-14):
 `v0.3.122` let an excluded revision inherit CI status
@@ -83,24 +83,63 @@ records-only successor `cc1563a29` still timed out with that revision
 earlier Open Dough executions (0.3.119–0.3.122) showed the same wait before
 the response.
 
+**Established cause (2026-12-14, at `65979c4bd`).** Exclusion inheritance
+never reaches adapter-backed observation. Only the GitHub acquisition names
+a push exclusion policy (`ci-runs.mjs`, `pushExclusionPolicy`); the command
+acquisition (`ci-command-adapter.mjs`) names none, and
+`excludedRevisionObserver` then inherits nothing. Pygardon's installation
+carried the response's code from `96a90420a` (2026-12-05), so its 2026-12-09
+timeout is this gap, not an older observer. Pygardon's CI controller skips a
+push by the push `paths-ignore` of its `.github/workflows/ci.yml`
+(`.planning/**`, `docs/**`), read with the same narrow rule as Open Dough's
+reader, and its adapter names `check: pygardon-ci`, `context: push` and the
+target branch on its attempts.
+
 **Scope.**
 
-- First establish, against the current release, whether exclusion
-  inheritance reaches observation through a configured `ciAdapter`, and
-  whether the Pygardon observer ran the response's code. If it did reach the
-  adapter path, record that and narrow the story to the actual cause.
-- Repair the shared observation so an adapter-backed project's excluded tip
-  inherits its ancestor's result as GitHub-observed projects do.
-- Key example: an implementation revision whose adapter-reported CI fails,
-  followed by a `.planning/**`-only execution-complete commit. The wait
-  reports the failure when the adapter reports it, not at the bound.
-- Scope limits: projects keep their path filters and adapters. No new CI
-  provider and no change to the ten-minute bound.
+- An adapter-backed project can declare, in `.planning/open-dough.json`,
+  the published workflow file whose push `paths-ignore` its CI applies.
+  With the declaration, the observer proves a registered revision's
+  exclusion from Git as it does for a GitHub-observed project, and takes
+  the ancestor's result from the adapter's attempts on the target branch.
+- The completion wait, its receipt, and the effective coverage report the
+  inherited result for an adapter-backed excluded tip as they do for a
+  GitHub-observed one: a failure or success when the adapter reports it,
+  pending while the ancestor's attempt runs.
+- Required restriction: an adapter-backed project without the declaration
+  inherits nothing, as today. The observer cannot know that another CI
+  service honors a GitHub workflow's path filter; assuming it would let a
+  tip settle green from its ancestor while that service still checks the
+  tip itself.
+- The proof rules of the GitHub path hold unchanged: an exact attempt at
+  the tip keeps its own authority, and a merge, a covered or workflow
+  change on any edge, an unsupported policy, or an unreadable fact leaves
+  the tip on its exact path.
+- The custom CI guidance documents the declaration and what the adapter's
+  attempts must name for inheritance.
+- Scope limits: projects keep their path filters and adapters, and the
+  adapter request and response contract gains no operation. No new CI
+  provider and no change to the ten-minute bound. Pygardon adds its
+  declaration in its own repository after the release.
+
+**Key examples.**
+
+- Declared policy ignoring `.planning/**`; implementation revision A's
+  adapter attempt fails; `.planning/**`-only execution-complete commit B is
+  registered → the completion wait on B reports A's failure as inherited
+  once the adapter reports it, not at the bound.
+- Same history with A's attempt pending, then successful → the wait on B
+  stays pending while A runs and settles with inherited success when A
+  succeeds.
+- Same history without the declaration → B stays `undiscovered`, as today.
+- Declared policy; B also changes a path the policy covers → no
+  inheritance; B waits for its own attempt.
 
 **Evaluation.** Proof shows an adapter-backed excluded tip settling from its
-ancestor's result. After release, the next Pygardon closure with a
-records-only tip settles without a timeout. Completion records the actual
-response and its containing release at ODF-600.
+ancestor's result. After release and Pygardon's declaration, the next
+Pygardon closure with a records-only tip settles without a timeout.
+Completion records the actual response and its containing release at
+ODF-600.
 
 <a id="prove-a-removal-on-the-removed-cases-path"></a>
 
