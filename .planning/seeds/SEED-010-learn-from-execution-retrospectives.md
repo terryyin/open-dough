@@ -108,13 +108,11 @@ response and its containing release at ODF-600.
 
 **Identity:** SEED-010#prove-a-removal-on-the-removed-cases-path
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/991-prove-removal-on-the-removed-cases-path/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"49d889579b0de09bb21937c01eb96b9e7dfb263a5e83e92c14bcfb397e4d93ea","plan":"7cdc7b03c466c338b92e54e62ac01434cee7c4861208b3b5aa66140c0a09d809"}}
 ```
 
-**Goal.** A developer whose tests are trimmed for redundancy, or whose guard
-is dropped as covered, keeps the protection the removed case gave. A removal
-is accepted only when a fault on the removed case's own path makes the named
-surviving test fail.
+**Goal.** Developers can shorten test runs or simplify guards without losing
+the ability to detect a regression specific to the case they remove.
 
 **Evidence.** [ODF-627](../../docs/maintainer/findings/ODF-627.md): two
 executions on 0.3.122. In Pygardon SEED-20261129, one of 55 removals lost
@@ -128,18 +126,31 @@ where fault checks correctly refused removals.
 
 **Scope.**
 
-- Test optimization's redundancy audit and its delegated briefs, and
-  execution acceptance of a dropped guard or retained-case claim, require
-  the fault to sit on what the removed case distinguishes. The named
-  survivor must fail under that fault.
-- A survivor matched by name, or a fault that only breaks the survivor's own
-  arrangement, does not prove the removal safe.
-- Key example: a removed case arranges an exact CI pass under an unsupported
-  policy, and the survivor arranges an exact pass with no policy. A fault in
-  the shared "exact pass admits" rule fails the survivor but proves nothing
-  for the removed case. A fault in the policy branch must fail a survivor.
-- Scope limits: no change to which removals are proposed or to the
-  read-only audit's rating. No new mutation tooling.
+- A read-only redundancy audit can nominate a survivor. Carry the removed
+  case's distinguishing setup and expected outcome into the experiment or
+  delegated brief. A shared rule can fail while that particular regression
+  still goes undetected.
+- Before accepting each removal as covered, record the deliberate fault on
+  that distinguishing path and the named survivor observed failing for that
+  reason. Apply the same standard when execution credits a retained case or
+  accepts a guard drop on that basis. Without that evidence, leave the
+  protection claim open and keep the case or guard until proved.
+- **Scope limits.** Keep proposal selection and read-only ratings unchanged.
+  No new mutation tooling or repair of the projects in the findings.
+
+**Key examples.**
+
+- An exact CI pass admits with an unsupported push policy. The proposed
+  survivor omits the policy. Breaking admission for every exact pass fails
+  that survivor. Refuse the removal and try refusing only exact passes with
+  the unsupported policy. If the survivor stays green, keep the case.
+- With that same targeted fault, a retained test that sets the unsupported
+  policy fails its admission assertion. After reverting the fault, it passes.
+  Record the observation and accept that survivor as covering the removal.
+- Dropping the `undiscovered` guard leaves `provenInterval` in force and
+  no test fails. Do not credit the late-failure test. Likewise, a title
+  about unread `CI_FAILURE` backed only by an exact failure cannot establish
+  coverage for an inherited failure.
 
 **Evaluation.** A guidance walk with Pygardon's arrangement refuses the
 survivor-path fault and asks for a fault on the removed case's path. The next
