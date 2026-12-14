@@ -101,3 +101,83 @@ the response.
 ancestor's result. After release, the next Pygardon closure with a
 records-only tip settles without a timeout. Completion records the actual
 response and its containing release at ODF-600.
+
+<a id="prove-a-removal-on-the-removed-cases-path"></a>
+
+### Prove a test removal on the removed case's own path
+
+**Identity:** SEED-010#prove-a-removal-on-the-removed-cases-path
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal.** A developer whose tests are trimmed for redundancy, or whose guard
+is dropped as covered, keeps the protection the removed case gave. A removal
+is accepted only when a fault on the removed case's own path makes the named
+surviving test fail.
+
+**Evidence.** [ODF-627](../../docs/maintainer/findings/ODF-627.md): two
+executions on 0.3.122. In Pygardon SEED-20261129, one of 55 removals lost
+protection: its survivor failed under a fault on the survivor's own path,
+which the removed case's arrangement (a present, unsupported push policy)
+never reached. Closure review caught it by sampling 10 removals, and the case
+was restored at `a3ab5408c`. In Open Dough plan 994, two recorded protection
+claims were wrong: one fault failed nothing, and one retained case was matched
+by title only. Related: [ODF-592](../../docs/maintainer/findings/ODF-592.md),
+where fault checks correctly refused removals.
+
+**Scope.**
+
+- Test optimization's redundancy audit and its delegated briefs, and
+  execution acceptance of a dropped guard or retained-case claim, require
+  the fault to sit on what the removed case distinguishes. The named
+  survivor must fail under that fault.
+- A survivor matched by name, or a fault that only breaks the survivor's own
+  arrangement, does not prove the removal safe.
+- Key example: a removed case arranges an exact CI pass under an unsupported
+  policy, and the survivor arranges an exact pass with no policy. A fault in
+  the shared "exact pass admits" rule fails the survivor but proves nothing
+  for the removed case. A fault in the policy branch must fail a survivor.
+- Scope limits: no change to which removals are proposed or to the
+  read-only audit's rating. No new mutation tooling.
+
+**Evaluation.** A guidance walk with Pygardon's arrangement refuses the
+survivor-path fault and asks for a fault on the removed case's path. The next
+real redundancy audit records that fault for each accepted removal. Completion
+records the actual response and its containing release at ODF-627.
+
+<a id="show-a-taken-story-no-session-holds"></a>
+
+### Show a Taken story that no session holds
+
+**Identity:** SEED-010#show-a-taken-story-no-session-holds
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal.** A developer looking at the Dashboard sees when a Taken story has
+no running or kept session holding it, so a claim made inside another
+story's launch does not sit idle unnoticed.
+
+**Evidence.** [ODF-626](../../docs/maintainer/findings/ODF-626.md): Open
+Dough session `bb370e93`, launched for SEED-010#start-in-the-plans-trunk-mode,
+claimed and planned SEED-472 and then completed its launch with a reminder
+that SEED-472 needed decisions. SEED-472 stayed Taken with no progress for
+about 34 hours while main CI kept failing, until the developer asked who
+owned it.
+
+**Scope.**
+
+- First confirm how the current Dashboard presents a Taken story whose
+  claim no running or kept launch holds.
+- Show such a story as waiting on the developer, with the claim's origin
+  where it is known, wherever Taken stories are listed.
+- Key example: a launch for story A claims story B, plans it and completes.
+  Story B then shows as Taken with no session holding it.
+- Scope limits: no automatic resume, release or reassignment of the claim.
+  No change to how sessions report completion.
+
+**Evaluation.** A Dashboard journey with a claim held by a completed launch
+shows the story as waiting. The next such claim is noticed without the
+developer asking who owns it. Completion records the actual response and its
+containing release at ODF-626.

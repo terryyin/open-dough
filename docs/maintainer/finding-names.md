@@ -19,17 +19,20 @@ Pygardon installed `v0.3.122`, which carried the inheritance response, a
 records-only completion wait still timed out with the tip `undiscovered`. The
 eleven earlier executions make the mechanism well established; whether the
 response reaches adapter-backed CI is the unknown the story settles first.
-[ODF-628](findings/ODF-628.md) (two executions, client projects get no CI
-proof leads) was the strongest alternative, but its source fix only awaits a
-release. [ODF-627](findings/ODF-627.md) (two executions, one removal lost
-protection) is **Other** and needs a decision. [ODF-629](findings/ODF-629.md),
+[ODF-628](findings/ODF-628.md) (two executions, no CI proof leads) was the
+strongest alternative, but its source fix only awaits a release.
+[ODF-627](findings/ODF-627.md) (two executions, one removal lost
+protection) is **Other**; it was queued on the decisions below. [ODF-629](findings/ODF-629.md),
 [ODF-630](findings/ODF-630.md) and the watch's plan 993 observation are
 single low-cost executions. Earlier priorities and dispositions are
 [recoverable in Git](https://github.com/terryyin/open-dough/blob/0317238821224a3940691e047aa0fe7e97fee480/docs/maintainer/finding-names.md).
 
-**Other** decisions open: [ODF-625](findings/ODF-625.md) (a refactor pass
-for a candidate the plan excludes), [ODF-626](findings/ODF-626.md) (a Taken
-story idle after a planning attention stop) and [ODF-627](findings/ODF-627.md).
+**Decisions** (Terry, 2026-12-14): [ODF-625](findings/ODF-625.md) — no
+shared response, tolerate unless it recurs; [ODF-626](findings/ODF-626.md) —
+the session reported its stop under another story's launch, so a Dashboard
+story is queued third; [ODF-627](findings/ODF-627.md) — queued second;
+[ODF-628](findings/ODF-628.md) — clients are unaffected, so it waits for an
+ordinary release.
 
 Codes are permanent. Highest allocated is ODF-630.
 

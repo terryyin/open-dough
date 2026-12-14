@@ -31,6 +31,8 @@ intent introduced or affected by a newly developed story.
 ## Backlog list
 
 - [Settle a records-only completion tip through a CI adapter](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-records-only-completion-through-a-ci-adapter) — SEED-010#settle-records-only-completion-through-a-ci-adapter
+- [Prove a test removal on the removed case's own path](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-a-removal-on-the-removed-cases-path) — SEED-010#prove-a-removal-on-the-removed-cases-path
+- [Show a Taken story that no session holds](seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds) — SEED-010#show-a-taken-story-no-session-holds
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
