@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "5ac85690-0ad0-4948-bd75-bd7027df2440",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-14T01:31:46.079Z",
+  "story": "SEED-010#settle-records-only-completion-through-a-ci-adapter",
+  "ranges": [
+    {
+      "base": "cdfa99beed5603f83ce30b573017fd8240707567",
+      "candidate": "2f145b9b17b4560886a0a43d4a31a65c0d097809"
+    }
+  ]
+}
