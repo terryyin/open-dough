@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "d04aed43-3f0d-48af-a2c4-4c15199cd1a4",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-15T14:53:03.853Z",
+  "story": "SEED-339#run-open-dough-tasks-in-the-cloud",
+  "ranges": [
+    {
+      "base": "fd848e01b2e164ca36a514f6e2cb2c8693800d56",
+      "candidate": "fd0fbbf701fa7c8e792ab539681040ae9c72a308"
+    },
+    {
+      "base": "fd0fbbf701fa7c8e792ab539681040ae9c72a308",
+      "candidate": "e35acefb400209676c737184bbeca8ecaf892e47"
+    },
+    {
+      "base": "e35acefb400209676c737184bbeca8ecaf892e47",
+      "candidate": "9935af70ab7b698f21dff6b9198e4b36e16f33ce"
+    },
+    {
+      "base": "9935af70ab7b698f21dff6b9198e4b36e16f33ce",
+      "candidate": "991d096af0e7f47da24c2c9dda62ed4df04acbf0"
+    },
+    {
+      "base": "991d096af0e7f47da24c2c9dda62ed4df04acbf0",
+      "candidate": "2c07a4472dfaa422f1ff17c61205e9ee934c4542"
+    },
+    {
+      "base": "2c07a4472dfaa422f1ff17c61205e9ee934c4542",
+      "candidate": "1c24f87a7d18b863c2805c6cfb7d25079ee65a9d"
+    }
+  ]
+}
