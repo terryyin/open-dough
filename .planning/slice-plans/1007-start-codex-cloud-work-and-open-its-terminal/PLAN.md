@@ -6,13 +6,14 @@
 
 ## Goal and scope
 
-A developer chooses Codex Cloud from Refinement or Execution, leaves the
-machine and can return to that exact session through the launching
-dashboard's terminal. Use a connected project, published input, default
-settings and normal tracked workflows. Prove queued refinement through
-landing and one ready Trunk Mode story through wrap-up. Opening a terminal
-is always a deliberate action. No wait detection, new alerts, other
-dashboard, advanced options or recovery from ambiguous submission here.
+From a queued story start Refinement, or from a ready Trunk Mode story
+start Execution. Open the corresponding Codex Cloud terminal from the
+launching dashboard, respond and reopen the same thread. Assume a
+connected project, published input, default settings and normal tracked
+workflows. The dashboard can stay online. Defer unattended completion
+and return after sleep to the [next story](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#finish-codex-cloud-work-while-offline).
+Exclude wait detection, alerts, other dashboards, advanced options and
+recovery from ambiguous submission.
 
 ## Current decisions
 
@@ -52,43 +53,31 @@ dashboard, advanced options or recovery from ambiguous submission here.
 | --- | --- |
 | Send either local action to Codex | At `401df4402` with Node 24.21.0, `node --experimental-transform-types --input-type=module` parsed Codex story requests with `location: "cloud"` through `agentLaunchRequestSchema.parse`. Both dropped that field. `codexInput(request, "/local")` produced the correct skill invocation and a local skill path. `hostSessionSchema.parse` accepted a Codex ID and name without a continuation. That alone gives no hosted attachment. |
 | Submit and interact | 2026-12-15, CLI 0.177.3, [native trials](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#native-evidence). `codex exec --cloud --json` from the GitHub project emitted a thread ID. `codex resume --cloud --no-alt-screen <id>` let a second terminal answer a question in the original turn. The dashboard's local `codexSessions` returned unavailable. The new path must work independently of that observation. |
-| Deliver while the local client is gone | At `dcc7e8385` the hosted publisher fetched an explicit branch, rebased and confirmed a direct push. No end-to-end skill run, CI, wrap-up or disconnect was established. Probes 1–2 own these paid, authenticated operations. |
-| Proof entry points | In this worktree `npm run --silent test:e2e -- --list e2e/launches/agent-launch-preparation-codex.spec.ts e2e/launches/agent-launch-start-codex.spec.ts e2e/launches/agent-launch-codex.spec.ts --reporter=list` selected three Chromium cases on 2026-12-15. They cover local behavior only. No prior pass is claimed for cloud work. |
+| Start an installed workflow in the cloud | At `142dfcf55`, CLI 0.177.3 still advertises the trial's cloud execution and resume flags. The trial proved direct publication and conversation access. Slice 1 checks real hosted assignment and acceptance before integrating. |
+| Proof entry points | At `142dfcf55` `npm run --silent test:e2e -- --list e2e/launches/agent-launch-preparation-codex.spec.ts e2e/launches/agent-launch-start-codex.spec.ts e2e/launches/agent-launch-codex.spec.ts --reporter=list` selected three Chromium cases on 2026-12-15. They cover local behavior only. No prior pass is claimed for cloud work. |
 
 ## Ordered slices
 
-### 1. A hosted refinement can land without the launching computer
+### 1. Confirm a hosted story starts exactly once
 
 Type: Behavior
 Status: planned
 
-Behavior: in an authorized disposable connected project with the installed
-skills and a fully specified queued story, submit the real refinement
-invocation via `codex exec --cloud --json`. After acceptance disconnect
-the observing client without cancelling the task. Observe from origin.
+Behavior: in an authorized disposable connected project, submit the
+normal installed action using `codex exec --cloud --json`. Observe the
+first published assignment and open the thread while still connected.
+Use a queued refinement and a separate ready Trunk Mode execution as
+examples of this same handoff.
 
-Proof: record project revision, CLI version, accepted thread, one Preparing
-assignment, the published seed and plan and release with the story queued.
-Check that no local filesystem or HTTP callback was needed. This is a
-native probe. Stop dependent work and revise the handoff if the task
-stalls, uses the wrong base or requires the local client.
+Proof: for each record the revision, CLI version, accepted input event,
+thread ID and single corresponding Preparing or Taken publication.
+Confirm the correct skill and story without a local workspace handoff
+or local callback. Use normal release or completion for the disposable
+assignments. Stop and revisit the handoff if the hosted action cannot
+start, prove acceptance or own its claim. This paid probe needs separate
+authorization. It does not depend on a disconnected run.
 
-### 2. A ready story can finish on the hosted machine
-
-Type: Behavior
-Status: planned
-
-Behavior: in that isolated project with working test and CI access, submit
-the real execution invocation for a small ready Trunk Mode story. Disconnect
-after acceptance and observe the workflow through wrap-up.
-
-Proof: record the hosted head, one Take, the actual focused test result,
-required CI outcome, accepted changes, Done record and released assignment.
-Stop and reconsider execution scope if the installed workflow cannot run
-or finish with the authorized tools while disconnected. Neither probe
-grants permission to run paid tasks or publish to a real product trunk.
-
-### 3. Start cloud refinement from a queued story
+### 2. Start cloud refinement from a queued story
 
 Type: Behavior
 Status: planned
@@ -102,9 +91,9 @@ Check the actual submitted project, story, skill, base and instruction,
 one submission, no local assignment or local reporting path, and the
 saved thread on the right card. Distinguish thread creation from acceptance.
 A refusal must not look like a confirmed launch. Terminal access follows
-in slice 4.
+in slice 3.
 
-### 4. Open and reopen the original cloud terminal
+### 3. Open and reopen the original cloud terminal
 
 Type: Behavior
 Status: planned
@@ -115,34 +104,32 @@ terminal, reload and reopen. Use the same hosted thread each time.
 Proof: through the built dashboard and terminal, observe the exact resume
 target and response to input. Count one initial submission across both
 opens. Repeat with the local daemon unable to read the hosted ID.
-Retain local terminal behavior. In native acceptance repeat slice 1
-through the dashboard and check that the terminal reaches its thread.
+Retain local terminal behavior. Repeat the refinement example through the
+dashboard in the authorized project and confirm the response arrives
+in the hosted thread.
 
-### 5. Start cloud execution and return to its result
+### 4. Start cloud execution and interact with its terminal
 
 Type: Behavior
 Status: planned
 
-Behavior: from a ready story choose Execution in Codex Cloud. The same
-launch and terminal journey uses the execution skill and its authority.
-After disconnect the returning developer can open the original thread
-and see the published outcome in the Board.
+Behavior: start a ready Trunk Mode story with Execution in Codex Cloud.
+Open the execution terminal and reopen it on the launching dashboard.
 
-Proof: extend the Board journey to inspect the execution instruction and
-single thread. A completed turn without published closure leaves the
-story Taken. Observe the Board after actual origin closure. Repeat slice
-2 from the dashboard and reopen after the launching machine returns.
-Verify the terminal, Take, result and closure agree with the same story.
+Proof: reuse the Board journey with the execution skill, story, base and
+authority. Observe one submission, one hosted Take, and both opens on
+the same thread. A completed turn without published closure leaves the
+story Taken. Confirm the live execution example in the authorized project.
 
 ## Proof and delivery
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
 Use [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
 for native acceptance and retain the actual observations in the owning
-slices. Use an isolated project and authorized cloud account for both
-probes. Record unavailable observations as pending. Keep paid runs out of CI.
+slices. Use an isolated project and authorized cloud account for the
+probe and native acceptance. Record unavailable observations as pending. Keep paid runs out of CI.
 
-For slices 3–5 use Playwright in `e2e/launches/` beside the selected
+For slices 2–4 use Playwright in `e2e/launches/` beside the selected
 Codex journeys. Use the existing dashboard page objects, a controlled
 provider boundary and real launch persistence. Check the submitted
 instruction and interactive terminal independently of fixture setup.
@@ -153,8 +140,7 @@ on the changed contracts. Apply the [proof selection rule](../../../.agents/skil
 to any additional affected readers.
 
 Local gate on a fully awake Mac on AC power, verified with `pmset -g batt`.
-Check competing work and load before long runs. At planning the host had
-16 logical CPUs and one-minute load near 29, so use one worker and
+Check competing work and load before long runs. Start with one worker and
 reassess before running. The executing agent owns the verdict.
 
 ```sh
@@ -164,8 +150,9 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2
 
 ## Review
 
-No additional slice refinement needed. The two native probes isolate
-different workflow prerequisites. The remaining slices each have one
-observable result using the same thread identity. No remaining concern
-outside the probe stop conditions. No implementation or live product
-launch is authorized by this plan.
+The [original plan](https://github.com/terryyin/open-dough/blob/ea973b6afda43959e02b2e2e9a116ff0b184c877/.planning/slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md)
+had no started slices. Keep its launch and reopen journeys (3–4) and
+the live part of 5 here. The paid start check bounds the common handoff.
+Each launch has its own thread. Both actions use the same way to reopen
+it. Each slice fits one proof loop within the active time budget.
+The unattended work in 1–2 and the return checks in 4–5 move to the next story.

@@ -94,9 +94,13 @@ does not grant access to someone else's task.
 
 ## Order and scope reduction
 
-Start with Codex Cloud. Manual terminal access works for both actions.
-Add the input indicator next and access from another computer last.
-Defer in reverse order. The follow-ups are independent of each other.
+Start with live terminal access for both Codex actions. The developer can
+use the hosted machine immediately and follow up from the story. Typing a
+command in a separate terminal would still leave them to match the thread
+to the right story. Next, let them leave the computer asleep through
+delivery. That outcome needs separate proof even on a successful run.
+Add the input indicator and access from another computer afterwards.
+Defer in reverse order. Neither of those last two requires the other.
 Cursor and Claude Code stand alone. Cursor follows Codex because its
 documented run identity makes recovery easier to evaluate.
 
@@ -112,47 +116,72 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#run-open-dough-tasks-in-the-cloud
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"55631444099d46c9554ffc666ee55b5c4dd5be7bcd2f17b0acc7473d57d7945e","plan":"7bdafb84ad6f8c3d9b3b19540241ab4248ad8283b5f756b089acca7485171c77"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"194490112eb023445c8b92f757e9d97c7bff36d3b557d40d98ad6aac7482b19c","plan":"e652424d9e81197d5fb466d7b55bbf5db692827f87e3dbb5b7c0970a36e126d6"}}
 ```
 
 #### Goal
 
-A developer can start Refinement or Execution in Codex Cloud from a
-story, let the work continue with their computer asleep and open the same
-interactive terminal from the dashboard that launched it.
+A developer starts Refinement or Execution in Codex Cloud and opens the
+same interactive session from the story on the launching dashboard.
 
 #### Scope
 
-Offer Codex Cloud for both [existing story actions](../../dashboard/src/launchWorkflow.ts).
-Assume a signed-in developer, a connected project with the necessary
-skills, tools and Git access, and a successful launch from published work.
-Use normal tracked Refinement and a ready story in Trunk Mode for the
-first Execution example. Preserve each action's assignment, checks and
-authority to publish. Keep local starts available.
+Use the two [existing story actions](../../dashboard/src/launchWorkflow.ts)
+with their default settings. Assume a signed-in developer, a connected
+project with the installed skills, tools and Git access, published input
+and a successful launch. Keep local starts available. The hosted workflow
+owns its usual assignment, checks and publishing authority.
 
-The developer can open the thread on demand without waiting for an alert.
-Closing and reopening the terminal must not repeat the initial instruction,
-claim or launch. Keep published progress and closure grounded in origin.
-A finished Codex turn alone cannot establish either.
+The developer can close and reopen the terminal while the dashboard is
+running. They can read and respond without another launch, claim or
+initial instruction. This is useful even if the developer stays online
+throughout. A Codex turn ending alone cannot mark the story done.
 
-This first story covers the successful path. It leaves input detection,
-a second machine, special launch options, ambiguous submission recovery
-and a new notification channel outside its scope.
+Leave unattended delivery and returning after sleep to the next story.
+Input detection, a second machine, special launch options and ambiguous
+submission recovery are outside this first story.
 
 #### Key examples
 
-- **Refinement.** A developer starts a queued story in Codex Cloud.
-  Preparing appears once. From that story they open the terminal, see
-  the original instruction and can send a follow-up. When refinement
-  lands, the seed and plan are published and the story stays queued.
-- **Execution.** A developer starts a ready story in Codex Cloud. After
-  the Take is published and Codex accepts the task, the developer puts
-  the computer to sleep. On return they can open that same thread from
-  the launching dashboard and inspect its result. Normal wrap-up on
-  origin determines when the story is done.
+- **Refinement.** From a queued story start tracked cloud refinement.
+  See one Preparing assignment, open the session and send a follow-up.
+  Reopen it from the same story and see the exchange.
+- **Execution.** From a ready Trunk Mode story start cloud execution.
+  See one Take and open the terminal on that execution. Closing and
+  reopening it keeps the same conversation and the single Take.
 
-**Effort hypothesis** — L, medium confidence. Verify both workflows in a signed-in
-Codex Cloud environment with an authorized disposable project and CI.
+**Effort hypothesis** — M, medium confidence. The dashboard needs to send
+the action to the hosted checkout and reopen the saved thread. The live
+trial demonstrated both native commands. The dashboard integration remains.
+
+<a id="finish-codex-cloud-work-while-offline"></a>
+
+### Return to completed Codex Cloud work after the computer sleeps
+
+**Identity:** SEED-339#finish-codex-cloud-work-while-offline
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md","assessment":"not-ready","reasons":["Refine the disconnected delivery and return examples, then realign the provisional slices and proof against the hosted launch."],"basis":{"document":"5f443990688f90a4c303b6565c16fba9d3944f4edcb3b84ddfd3827688bba5f2","plan":"8541c66421d90e6f0316bf4a770f3696bb3ffe63a050814acf1880b53c9c0daa"}}
+```
+
+A developer can put the launching computer to sleep after the hosted
+session accepts the work and publishes its assignment. With no questions
+or approvals outstanding, work continues through normal delivery without
+the dashboard. On return the developer can open that same conversation
+and see the published result on the Board.
+
+- Refinement lands the seed and plan, releases Preparing and keeps the
+  story queued.
+- Trunk Mode execution passes its checks and CI, lands, wraps up and
+  releases the assignment. Published closure determines Done.
+
+This carries the unattended part of the original launch story. The
+[provisional plan](../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md)
+retains both examples. Its native runs can be assessed independently of
+the first story. The final dashboard journey uses that story's launch.
+
+**Effort hypothesis** — L, low confidence. Both workflows must finish
+without the developer's machine. The trial covered direct publication,
+leaving the CI, wrap-up and return journeys unverified.
 
 <a id="show-when-codex-cloud-needs-input"></a>
 
