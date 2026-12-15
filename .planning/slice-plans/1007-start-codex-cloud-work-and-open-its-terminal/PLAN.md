@@ -160,7 +160,7 @@ Worktree evidence: `s2-close`, `s2-readers`, `s2-board` and `review2-type`.
 ### 3. Open and reopen the original cloud terminal
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: open the session from the story, send a follow-up, close the
 terminal, reload and reopen. Use the same hosted thread each time.
@@ -171,6 +171,42 @@ opens. Repeat with the local daemon unable to read the hosted ID.
 Retain local terminal behavior. Repeat the refinement example through the
 dashboard in the authorized project and confirm the response arrives
 in the hosted thread.
+
+**Observed on the slice 3 changes.** On AC, the focused command below
+passed nine Chromium cases. The cloud refinement journey in
+`agent-launch-cloud-codex.spec.ts` observed the exact native resume arguments
+twice, typed input and its echo, one initial invocation and no local daemon
+read, even with the hosted thread configured absent. Omitting the ID failed
+the exact argument assertion. Local Codex input, readiness and reopen passed.
+The card now says “Hosted session” without suggesting a local fallback.
+Dashboard typechecking passed.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-codex.spec.ts e2e/terminals/agent-terminal-codex-page.spec.ts e2e/terminals/agent-terminal-pending-readiness-input.spec.ts e2e/sessions/agent-terminal-done-codex-page.spec.ts
+```
+
+**Native acceptance, 2026-12-15.** Ran `npm run --silent build:dashboard`
+and `npm run --silent preview:dashboard -- --port 43539 --strictPort`
+with an isolated dashboard home. From the Board at published
+`37fa4138e39b3263b8cf7c55b2ab1e507e6e5e00`, started cloud refinement for
+`SEED-003#find-printer` once with CLI 0.177.4. Session
+`6b213cc8-9cd8-83ec-84c5-5e69e562a09f` asked for the library code after
+Preparing at `fc7f2e3`. The first automated key burst left the reply in
+the composer. After reopening the thread and verifying no submitted reply,
+entered the text, observed it and pressed Enter separately. The agent
+echoed ELM528. Closing, reloading and reopening the same session showed
+the exchange and the release at `8f7b7e1`. An independent fetch confirmed
+one assignment, its release and the session record at `204247d`.
+Worktree evidence: `s3-live`, `s3-reply`, `s3-separate-enter`, `s3-history`.
+
+Post-review terminal admission, session controls, local reopen and hosted
+reply gates passed with 74 backend, 166 frontend and 67 browser cases.
+The native resume command and saved thread were unchanged by review.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:backend -- --workers=1 backend-tests/terminals backend-tests/sessions/session-workspace-retirement-boundary.spec.ts backend-tests/sessions/agent-terminal-reopen.spec.ts backend-tests/sessions/agent-launch-codex-open-polling.spec.ts backend-tests/launches/agent-launch-host-identity.spec.ts backend-tests/launches/agent-launch-codex-startup.spec.ts && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches/follow-up-availability.spec.ts frontend-tests/sessions frontend-tests/terminals
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-codex.spec.ts e2e/terminals e2e/sessions/agent-terminal-done-codex-page.spec.ts e2e/sessions/agent-launch-codex-observation e2e/sessions/session-workspace-retirement e2e/review/recently-done-one-shot-review.spec.ts
+```
 
 ### 4. Start cloud execution and interact with its terminal
 
@@ -190,7 +226,7 @@ story Taken. Confirm the live execution example in the authorized project.
 ### G1. Open a hosted thread
 Reported: slice 2 — "Cloud terminal access follows in slice 3."
 Story clause: "The developer can close and reopen the terminal while the dashboard is running."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: Reopen the same hosted refinement in agent-launch-cloud-codex.spec.ts and native acceptance above
 
 ## Proof and delivery
 

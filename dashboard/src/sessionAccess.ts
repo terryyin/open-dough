@@ -34,14 +34,15 @@ export function sessionAccess(
   record: LaunchWithState,
   operations: HostOperations,
 ): SessionAccess | undefined {
-  if (isCloudSession(record.session)) return undefined;
-  if (
-    record.workspaceState !== undefined &&
-    record.workspaceState.kind !== "available"
-  )
-    return "final-report";
-  return embeddedTerminal(operations, record.session.host) &&
-    attachOpens(record.sessionState)
+  if (!isCloudSession(record.session)) {
+    if (
+      record.workspaceState !== undefined &&
+      record.workspaceState.kind !== "available"
+    )
+      return "final-report";
+    if (!attachOpens(record.sessionState)) return undefined;
+  }
+  return embeddedTerminal(operations, record.session.host)
     ? "terminal"
     : undefined;
 }

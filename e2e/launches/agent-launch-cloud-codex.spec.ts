@@ -1,15 +1,11 @@
-import {
-  existsSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  parts,
+  storyCardSessions,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   pressStoryStart,
   storyCard,
@@ -29,59 +25,23 @@ import {
   signal,
 } from "../../dashboard/test-support/support/processGroup.ts";
 
+import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
+import {
+  codexAttaches,
+  codexLines,
+} from "../../dashboard/test-support/support/codexTerminal.ts";
+import {
+  cloudSubmissions,
+  prepareCloudProject,
+  refuseCloudTurn,
+  thread,
+  unloadCloudThread,
+} from "./cloudCodex.ts";
+
 test.use({ preparationHost: "codex" });
 
-const thread = "aaaa1111-2222-4777-8666-000000112233";
-
-// Only the cloud command is new. Keep the fixture's ordinary daemon and
-// terminal executable in this same private bin directory.
-test.beforeEach(async ({ codexProtocol, page, origin }) => {
-  if (!codexProtocol) throw new Error("Missing Codex fixture");
-  const executable = path.join(codexProtocol.binDir, "codex");
-  renameSync(executable, `${executable}.cjs`);
-  writeFileSync(
-    executable,
-    `#!/usr/bin/env node
-if (process.argv[2] !== "exec") return require("./codex.cjs");
-const fs = require("node:fs");
-const home = require("node:os").homedir();
-fs.appendFileSync(home + "/submitted", JSON.stringify({args:process.argv.slice(2), cwd:process.cwd(), pid:process.pid}) + "\\n");
-console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
-if (fs.existsSync(home + "/refuse")) {
-  console.log(JSON.stringify({type:"error", message:"Cloud turn refused"}));
-  process.exitCode = 1;
-} else {
-  // Keep the CLI connected to a hosted turn until the dashboard closes.
-  process.on("SIGTERM", () => {
-    fs.writeFileSync(home + "/client.exited", "SIGTERM");
-    process.exit(0);
-  });
-  fs.watch(home, () => {});
-  console.log(JSON.stringify({type:"turn.started"}));
-}
-`,
-    { mode: 0o755 },
-  );
-  await publishCommittedOrigin(page, {
-    repoDir: origin.origin,
-    revision: origin.revision("base"),
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
-  await page.goto("/");
-});
-
-function soleSubmission(home: string) {
-  const lines = readFileSync(path.join(home, "submitted"), "utf8")
-    .trim()
-    .split("\n");
-  expect(lines).toHaveLength(1);
-  return JSON.parse(lines.join("")) as {
-    args: string[];
-    cwd: string;
-    pid: number;
-  };
-}
+test.beforeEach(prepareCloudProject);
 
 test("Cloud refinement starts once on the published story with no local assignment", async ({
   dashboard,
@@ -121,12 +81,16 @@ test("Cloud refinement starts once on the published story with no local assignme
     });
     await expect(card).toContainText("Codex Cloud");
   });
-  const { args, pid } =
-    await test.step("And the native cloud command ran once in the project", () => {
-      const call = soleSubmission(dashboard.home);
-      expect(realpathSync(call.cwd)).toBe(realpathSync(origin.project));
-      return call;
+  const { args, pid, cwd } =
+    await test.step("And the native cloud command ran once", () => {
+      const calls = cloudSubmissions(dashboard.home);
+      if (!calls[0] || calls.length !== 1)
+        throw new Error(`Expected one submission, saw ${calls.length}`);
+      return calls[0];
     });
+  await test.step("And the CLI starts in the project checkout", () => {
+    expect(realpathSync(cwd)).toBe(realpathSync(origin.project));
+  });
   const instruction =
     await test.step("And the command carried one JSON-mode prompt", () => {
       expect(args).toEqual(["exec", "--cloud", "--json", expect.any(String)]);
@@ -183,7 +147,7 @@ test("Cloud refusal after thread creation leaves no confirmed session", async ({
 }) => {
   const card =
     await test.step("Given Codex will refuse Story A's first turn", () => {
-      writeFileSync(path.join(dashboard.home, "refuse"), "");
+      refuseCloudTurn(dashboard.home);
       return storyCard(parts(page).backlog, "Story A");
     });
   const dialog =
@@ -200,5 +164,80 @@ test("Cloud refusal after thread creation leaves no confirmed session", async ({
     });
     await expect(card).toContainText("Cloud turn refused");
     expect(existsSync(launchStoreFile(dashboard))).toBe(false);
+  });
+});
+
+test("Reopen the same hosted refinement after replying, even when the local daemon cannot read the thread", async ({
+  page,
+  dashboard,
+  codexProtocol,
+}) => {
+  const native = await test.step("Given a connected Codex project", () => {
+    if (!codexProtocol) throw new Error("Missing Codex fixture");
+    return codexProtocol;
+  });
+  const entry =
+    await test.step("When I start Story A's refinement in Codex Cloud", async () => {
+      const card = storyCard(parts(page).backlog, "Story A");
+      await (
+        await (await pressStoryStart(card, "refinement")).chooseCloud()
+      ).start();
+      return storyCardSessions(card);
+    });
+  await test.step("Then the story directs me to its hosted terminal", async () => {
+    await expect(entry).toContainText("Codex Cloud");
+    await expect(entry).toContainText("Hosted session");
+    await expect(entry).toContainText("Use the terminal to read and reply");
+  });
+  const terminal =
+    await test.step("When I open the terminal on Story A", async () => {
+      await openTerminalFromEntry(entry);
+      return terminalScreen(page);
+    });
+  const first =
+    await test.step("Then the retained conversation opens", async () => {
+      await terminal.expectText("original retained history");
+      return codexAttaches(native)[0];
+    });
+  const { pid, args: resume } =
+    await test.step("And the client resumes the hosted thread from home", () => {
+      if (!first) throw new Error("Missing terminal attachment");
+      expect(realpathSync(first.cwd)).toBe(realpathSync(dashboard.home));
+      return first;
+    });
+  await test.step("And Codex resumes in cloud mode", () => {
+    expect(resume).toEqual(["resume", "--cloud", "--no-alt-screen", thread]);
+  });
+  await test.step("When I send directions", async () => {
+    await terminal.clickScreen();
+    await terminal.typeLine("Use the main stairs");
+  });
+  await test.step("Then the original thread receives my reply and responds", async () => {
+    await terminal.expectText("echo Use the main stairs");
+    expect(codexLines(native, pid)).toEqual(["Use the main stairs"]);
+  });
+  await test.step("When I close the terminal", async () => {
+    await terminal.close();
+    await terminal.expectClosed();
+  });
+  await test.step("Given the local daemon cannot read the thread", () => {
+    unloadCloudThread(native);
+  });
+  await test.step("When I reload and reopen the terminal", async () => {
+    await page.reload();
+    await openTerminalFromEntry(entry);
+  });
+  await test.step("Then Codex resumes the same thread without resubmitting", async () => {
+    await terminal.expectText("original retained history");
+    expect(codexAttaches(native).map(({ args }) => args)).toEqual([
+      resume,
+      resume,
+    ]);
+    expect(cloudSubmissions(dashboard.home)).toHaveLength(1);
+  });
+  await test.step("And no local daemon call named the hosted thread", () => {
+    expect(
+      native.calls.filter(({ params }) => params["threadId"] === thread),
+    ).toEqual([]);
   });
 });
