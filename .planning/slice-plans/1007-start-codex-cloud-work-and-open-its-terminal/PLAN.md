@@ -300,3 +300,10 @@ the live part of 5 here. The paid start check bounds the common handoff.
 Each launch has its own thread. Both actions use the same way to reopen
 it. Each slice fits one proof loop within the active time budget.
 The unattended work in 1–2 and the return checks in 4–5 move to the next story.
+
+## Execution complete
+
+Product advice: Keep the queue order. Both interactive workflows now
+have native and automated evidence on the launching dashboard. The next
+story already covers the remaining question of delivery and return
+after sleep, which these online runs cannot settle.
