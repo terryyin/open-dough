@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-339#run-open-dough-tasks-in-the-cloud",
+  "title": "Start Codex Cloud work and open its terminal from the dashboard",
+  "completedAt": "2026-12-15T14:44:51.652Z",
+  "developer": "Terry Yin",
+  "agent": "Julia-chan",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}

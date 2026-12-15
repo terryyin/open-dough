@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Show a Taken story that no session holds](seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds) — SEED-010#show-a-taken-story-no-session-holds ([plan](slice-plans/993-show-a-taken-story-that-no-session-holds/PLAN.md))
-- [Start Codex Cloud work and open its terminal from the dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud ([plan](slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md))
 
 ## Backlog list
 

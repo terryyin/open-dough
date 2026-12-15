@@ -94,11 +94,8 @@ does not grant access to someone else's task.
 
 ## Order and scope reduction
 
-Start with live terminal access for both Codex actions. The developer can
-use the hosted machine immediately and follow up from the story. Typing a
-command in a separate terminal would still leave them to match the thread
-to the right story. Next, let them leave the computer asleep through
-delivery. That outcome needs separate proof even on a successful run.
+Next, let the developer leave the computer asleep through delivery.
+That outcome needs separate proof even on a successful connected run.
 Add the input indicator and access from another computer afterwards.
 Defer in reverse order. Neither of those last two requires the other.
 Cursor and Claude Code stand alone. Cursor follows Codex because its
@@ -109,50 +106,6 @@ dashboard and host behavior, and L also changes how the dashboard and
 installed workflow exchange evidence.
 
 ## Stories
-
-<a id="run-open-dough-tasks-in-the-cloud"></a>
-
-### Start Codex Cloud work and open its terminal from the dashboard
-
-**Identity:** SEED-339#run-open-dough-tasks-in-the-cloud
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"194490112eb023445c8b92f757e9d97c7bff36d3b557d40d98ad6aac7482b19c","plan":"e652424d9e81197d5fb466d7b55bbf5db692827f87e3dbb5b7c0970a36e126d6"}}
-```
-
-#### Goal
-
-A developer starts Refinement or Execution in Codex Cloud and opens the
-same interactive session from the story on the launching dashboard.
-
-#### Scope
-
-Use the two [existing story actions](../../dashboard/src/launchWorkflow.ts)
-with their default settings. Assume a signed-in developer, a connected
-project with the installed skills, tools and Git access, published input
-and a successful launch. Keep local starts available. The hosted workflow
-owns its usual assignment, checks and publishing authority.
-
-The developer can close and reopen the terminal while the dashboard is
-running. They can read and respond without another launch, claim or
-initial instruction. This is useful even if the developer stays online
-throughout. A Codex turn ending alone cannot mark the story done.
-
-Leave unattended delivery and returning after sleep to the next story.
-Input detection, a second machine, special launch options and ambiguous
-submission recovery are outside this first story.
-
-#### Key examples
-
-- **Refinement.** From a queued story start tracked cloud refinement.
-  See one Preparing assignment, open the session and send a follow-up.
-  Reopen it from the same story and see the exchange.
-- **Execution.** From a ready Trunk Mode story start cloud execution.
-  See one Take and open the terminal on that execution. Closing and
-  reopening it keeps the same conversation and the single Take.
-
-**Effort hypothesis** — M, medium confidence. The dashboard needs to send
-the action to the hosted checkout and reopen the saved thread. The live
-trial demonstrated both native commands. The dashboard integration remains.
 
 <a id="finish-codex-cloud-work-while-offline"></a>
 
