@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e4e2f0bf-5ec9-4cf3-a32c-15d85b582f90",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-15T15:02:49.955Z",
+  "story": "SEED-339#finish-codex-cloud-work-while-offline",
+  "ranges": [
+    {
+      "base": "43db39363689516249b611c66df784f8f44e1c78",
+      "candidate": "61f0b20c384e7368284f3cb43b284881323496e1"
+    }
+  ]
+}
