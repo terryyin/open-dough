@@ -50,7 +50,8 @@
   margin-top: 0.45rem;
 }
 
-/* Attention and unread-report counts each say their meaning in words. */
+/* What needs the developer (sessions needing attention, or no session here for
+   a Taken story) and the unread-report count each say their meaning in words. */
 .story-card-attention,
 .story-card-unread-reports {
   margin-top: 0.45rem;

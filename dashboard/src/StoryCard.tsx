@@ -136,6 +136,7 @@ export function StoryCard({
         <StoryCardLaunches
           sourceId={sourceId}
           entry={entry}
+          taken={taken}
           launches={launches}
           // A Taken story's dependencies no longer gate a Start.
           dependencyProblem={

@@ -4,6 +4,7 @@
 // (`./storyReasons.ts`).
 
 import {
+  launchWorkflowNames,
   publicationRecordingStopped,
   type LaunchWorkflow,
 } from "./agentLaunch.ts";
@@ -23,6 +24,9 @@ export function storyStartGate(
   const startup = launches.storyStartupOf(sourceId, identity);
   // No Start before local evidence is read: an earlier startup may be unresolved.
   const unread = startup === undefined && launches.attemptEvidence !== "read";
+  const keeps = (workflow: LaunchWorkflow) =>
+    startup === undefined &&
+    launches.keptStartOf(sourceId, identity, workflow) !== undefined;
   return {
     startup,
     unread,
@@ -32,9 +36,9 @@ export function storyStartGate(
     reason: unread ? ids.evidence : undefined,
     // Whether this machine keeps the workflow's start with no session from it
     // yet (`keptStartNote`), which is said only while no startup is underway.
-    keeps: (workflow: LaunchWorkflow) =>
-      startup === undefined &&
-      launches.keptStartOf(sourceId, identity, workflow) !== undefined,
+    keeps,
+    // Whether it keeps one in any workflow.
+    keepsAny: launchWorkflowNames.some(keeps),
     // A startup whose publication recording stopped keeps its failed answer
     // beside its Start; another startup in need of reconciliation is
     // answered under Startup recovery.

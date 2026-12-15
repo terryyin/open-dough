@@ -68,7 +68,7 @@ North Star topics followed:
 ### 1. A Taken card says when this dashboard holds no session
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: this dashboard has read the machine's sessions, and a Taken story
 has no open session, no kept start and no startup under way → its card shows
@@ -149,6 +149,40 @@ to the new spec. Failures follow the
 - Wording: "No session here", matching "Started here, no session yet". The
   cue states what this dashboard holds, not that nobody is working.
 - The cue adds no column, sidebar or banner count.
+- The rule is `noSessionHere` (`dashboard/src/noSessionHere.ts`), read from
+  `storyStartGate`. Its read check is `!gate.unread` rather than `records`:
+  both follow the same answered read, and the gate also holds the cue back
+  while this machine's launch attempts are unreadable.
+
+## Accepted proof
+
+- Slice 1: `dashboard/frontend-tests/launches/taken-no-session-here.spec.ts`
+  passed 9 of 9, and the frontend group passed 1152 of 1152 before the
+  refactor pass; after it, the spec and four specs of the gate's consumers
+  passed 33 of 33. With `!gate.unread` removed, the unread and unreadable
+  cases failed.
+
+## Story obligations
+
+### G1. Cue while launch attempts are unreadable
+Reported: slice 1 — "When the machine's answer has sessions but its attempts are unreadable, the cue can show although an earlier startup may be unresolved."
+Story clause: "no open session for the story, no kept start, and no startup under way"
+Disposition: proved by slice 1: `taken-no-session-here.spec.ts` "a Taken story does not say it has no session while this machine's launch attempts cannot be read"
+
+### G2. Cue beside an unresolved conversation creation
+Reported: slice 1 — "If a creation outlives its startup, the card shows the creation entry and the cue together."
+Story clause: "no open session for the story, no kept start, and no startup under way"
+Disposition: no user cost "A developer looking at the Dashboard sees when a Taken story has no running or kept session holding it": the creation entry stands beside the cue and says its conversation is unresolved, and while its startup runs or is uncertain the cue is absent
+
+### G3. Cue stays while a Follow up is starting
+Reported: slice 1 — "The cue therefore stays while a Follow up starts and leaves when its session opens."
+Story clause: "The cue leaves when a session for the story opens, including one started through Follow up"
+Disposition: no user cost "A developer looking at the Dashboard sees when a Taken story has no running or kept session holding it": the story ends the cue when the Follow up's session opens, which "a Taken story stops saying it has no session here when its Follow up's session opens" observes
+
+### G4. Cue while the launch record file is unreadable (found at acceptance)
+Reported: slice 1 — "observedMachineRecords answers no records when the record file cannot be read, and the page's answer does not say so."
+Story clause: "The card says it only after this dashboard has read the machine's sessions."
+Disposition: no user cost "A developer looking at the Dashboard sees when a Taken story has no running or kept session holding it": in that state every card already lists no session, before this change too, so the cue agrees with the Board, and a new Start is refused while the records are unreadable
 
 ## Plan review
 

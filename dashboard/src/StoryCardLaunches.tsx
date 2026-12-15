@@ -1,5 +1,6 @@
 // A story card's launch facts: its startup status, whether this machine keeps
-// a start of the story, the reasons the story's Starts in the Dashboard
+// a start of the story, whether it holds no session for a Taken one
+// (`./noSessionHere.ts`), the reasons the story's Starts in the Dashboard
 // actions are described by (`./storyReasons.ts`, `./SelectedBacklogStarts.tsx`,
 // `./SelectedKeptStart.tsx`), the answers of those Starts, creation entries
 // and Session entries. Startup evidence gates every Start
@@ -21,18 +22,21 @@ import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
 import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 import { dependencyBlocksStart, storyStartGate } from "./storyStartGate.ts";
+import { noSessionHere, noSessionHereNote } from "./noSessionHere.ts";
 import { sessionKey } from "./sessionReference.ts";
 import type { LaunchOffers } from "./launchOffers.ts";
 
 export function StoryCardLaunches({
   sourceId,
   entry,
+  taken,
   launches,
   dependencyProblem,
 }: {
   // The project whose work item the card shows.
   sourceId: string;
   entry: WorkEntry;
+  taken: boolean;
   launches: LaunchOffers &
     Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
     Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
@@ -82,7 +86,12 @@ export function StoryCardLaunches({
           />
         </div>
       )}
-      {launchWorkflowNames.some(gate.keeps) && <p>{keptStartNote}</p>}
+      {gate.keepsAny && <p>{keptStartNote}</p>}
+      {noSessionHere({
+        taken,
+        openSessions: sessions,
+        gate,
+      }) && <p className="story-card-attention">{noSessionHereNote}</p>}
       {gate.unread && (
         <p
           id={ids.evidence}
