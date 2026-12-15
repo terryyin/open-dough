@@ -175,6 +175,12 @@ example and `payload-declaration-links.sh` passed.
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/custom-ci-manual-example.test.mjs
 ```
 
+## Execution complete
+
+Product advice: no change. The outcome is evaluated as **After delivery**
+says, once the containing release ships and Pygardon declares
+`ciPushExclusion` and closes a story with a records-only tip.
+
 ## Proof map
 
 | Promise | Slice | Proof |
