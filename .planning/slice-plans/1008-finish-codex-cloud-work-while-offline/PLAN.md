@@ -34,80 +34,68 @@ alerts, other computers and additional execution modes.
   applies on return. Use the Board's confirmed origin revision and pinned
   details. A missed event or stale view cannot release an assignment.
 
+## Execution context
+
+Nao-chan (`dashboard-territory.local-open-dough`) continues in Story Branch
+Mode in `/Users/terryyin/git/open-dough/.worktrees/return-to-completed-codex-cloud-work-after-the-c`.
+The integration checkout is `/Users/terryyin/git/open-dough`. From
+`ed4a53c5d4f2904dff8ed8adc61307bdd2f54e58`, the Take on `origin/main` and
+initial publication on `origin/codex/return-to-completed-codex-cloud-work-after-the-c`
+are `bab17ca83987c1fcbca20fed12dcf39a75efbd4b`. The trunk claim's CI is
+unobserved. GitHub Actions `ci.yml` (CI) observes story branch pushes.
+
+Codex observer for `terryyin/open-dough` on the execution branch in this
+checkout uses coordinator `Nao-chan-1008-3ad24044`, cell `g23:5`, session
+`82717`, directory `/tmp/dough-ci-501/watch-rUY8NO`, PID `35870`.
+
 ## Decisive premises
 
 | Operation | Result and remaining check |
 | --- | --- |
-| Start and resume from the built Board | [Connected trials, 2026-12-15, slices 3–4](https://github.com/terryyin/open-dough/blob/2c07a4472dfaa422f1ff17c61205e9ee934c4542/.planning/slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md#ordered-slices) used CLI 0.177.4, `npm run --silent build:dashboard` and `npm run --silent preview:dashboard -- --port 43539 --strictPort` with an isolated home. Refinement at `37fa4138` reopened the reply and released at `8f7b7e1`. Execution at `204247da` reopened on Taken and closed at `824aff8`. The disposable project's CI adapter checked fetched changes. No GitHub Actions run was established there. At `43db39363`, `codex --version` matched and `git diff 991d096af HEAD -- dashboard Distribution .agents/skills e2e package.json` was empty. These connected runs included replies. Slices 1–2 own fresh project access, unattended delivery and return. |
-| Exercise the local boundary | At `43db39363` on macOS, Node 24.21.0, after `npm ci --prefer-offline --no-audit --no-fund`, the first local command below passed all seven Chromium cases. In [the provider fixture](../../../e2e/launches/cloudCodex.ts) refinement stays connected until client exit. Execution publishes a real Take from a separate clone then emits turn completion. Reload showed Taken and both opens resumed the same thread. Neither fixture publishes the final outcome. Slices 3–4 supply those Git inputs and check what the Board actually reads. |
-| Locate the sleep interval | On this Mac `pmset -g log` showed sleep at 13:57:57 and wake at 14:01:03 on 2026-12-14 (+0800). This establishes a local clock source only. Correlate each new interval with independent remote observations below. |
+| Start and resume from the built Board | [Connected trials, 2026-12-15, slices 3–4](https://github.com/terryyin/open-dough/blob/2c07a4472dfaa422f1ff17c61205e9ee934c4542/.planning/slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md#ordered-slices) used CLI 0.177.4, `npm run --silent build:dashboard` and `npm run --silent preview:dashboard -- --port 43539 --strictPort` with an isolated home. Refinement at `37fa4138` reopened the reply and released at `8f7b7e1`. Execution at `204247da` reopened on Taken and closed at `824aff8`. The disposable project's CI adapter checked fetched changes. No GitHub Actions run was established there. At `43db39363`, `codex --version` matched and `git diff 991d096af HEAD -- dashboard Distribution .agents/skills e2e package.json` was empty. Both runs included replies. |
+| Exercise the local boundary | At `43db39363` on macOS, Node 24.21.0, after `npm ci --prefer-offline --no-audit --no-fund`, the first local command below passed all seven Chromium cases. In [the provider fixture](../../../e2e/launches/cloudCodex.ts) refinement stays connected until client exit. Execution publishes a real Take from a separate clone then emits turn completion. Reload showed Taken and both opens resumed the same thread. Neither fixture publishes the final outcome. Slices 1–2 supply those Git inputs and check what the Board actually reads. |
 
-## Native proof for slices 1 and 2
+## Evidence for cloud operation
 
-Under [ADR 0005, Native validation and A/B testing](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
-keep paid runs out of CI. At execution arrange both rounds together with
-the developer. Obtain authorization for the paid runs and disposable
-project writes, confirm the account and choose a machine safe to sleep.
-Confirm a source of remote timing evidence before launching. Reuse the
-connected setup above. Pin the candidate build and installed skills.
-Verify the project, fetched base, tools and configured CI before Start.
-Use a fresh story per round. Keep all experimental writes in the disposable project.
+On 2026-12-16 the developer requested official documentation in place
+of the two timed sleep trials. [Using Codex Cloud](https://help.openai.com/en/articles/20001545-using-codex-cloud)
+explains that work runs on OpenAI-managed machines and can continue
+through local sleep. Reopen the original task to continue it. Successful
+Git delivery and CI still depend on the environment, access and task.
+The connected trials above cover real publication and thread reuse.
+No fresh unattended delivery, CI during sleep or wall-clock interval is
+claimed. Neither paid run started. Reverting the private probe's queued example
+(`a2c60ae`) at `724fae0` restored the exact tree at `f5486ef`.
 
-1. Start once through the Board. Record the command, versions, base,
-   story, confirmed thread and assignment SHA. Check delivery is pending.
-   Have the developer put the machine to sleep now and wake it after the
-   observation window. Keep local checks outside that window. Verify sleep
-   with `pmset -g log` or the host equivalent. Do not cancel, reply or attach
-   a second client.
-2. Compare timestamped push events or independent observations of the
-   remote ref against the sleep and wake times in UTC. For polling,
-   bracket the change with an unchanged and an advanced ref inside the
-   sleep interval. Check the delivery and release SHAs and, for execution,
-   the test and CI times. Require delivery during sleep, before any return
-   action. Commit dates alone cannot establish push time. A run that
-   finished before sleep, needed wake to finish or lacks timing evidence
-   cannot pass.
-3. On wake, refresh or open the same Board. Inspect the story before
-   opening the terminal. Match the saved thread, original instruction
-   and work from the run, with no new submission or assignment. Record
-   the steps, observation locations and verdict in the owning slice.
-   Reuse this round for native return acceptance while the path matches.
-   If a premise fails, stop dependent work and reassess the failed step
-   before changes. Repeat affected native proof after a path change.
+Under [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
+reuse those native observations and check each missed transition through
+the Board. The product path is unchanged since the trials. The fixtures
+supply published outcomes and cannot establish hosted execution.
+
+An independent fetch of `terryyin/open-dough-cloud-probe` confirmed
+`fc7f2e3` added only a Preparing profile. At `8f7b7e1` its deletion,
+refined seed, Ready assessment and plan landed together, keeping the
+story queued. The Trunk Mode Take at `f189bd6` led to `4cc6e28`.
+At `c1fe77f` the plan recorded passing exact-line checks. Closure at
+`824aff8` removed the assignment and Taken entry and added the matching
+Done record and catalog blob `eb4996c`. The project's
+`library-directions` adapter returned success for all three post-Take
+revisions (`s1-ci-before.json`). These checks covered connected runs.
+
+**Preflight, 2026-12-15.** At `bab17ca83` on this Mac (Node 24.21.0,
+Codex CLI 0.177.4, signed in via ChatGPT), the first local gate below
+passed all seven cases. On AC with 55% memory free, load 2.84 and no
+competing test runner observed, I ran that gate with one worker followed
+by `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent build:dashboard`.
+Both passed. See `s1-baseline.log.run.json` and `s1-build.log.run.json`
+under `git rev-parse --git-path open-dough/evidence` in this checkout.
 
 ## Ordered slices
 
-### 1. Land refinement while the computer sleeps
+### 1. Reopen a refined story after missing the landing
 
 Type: Behavior
-Status: planned
-
-Behavior: start tracked cloud refinement on a fully specified queued
-story. Sleep after Preparing and return to the prepared Backlog card.
-
-Proof: run the first native round. Independently fetch one announcement,
-the refined seed and associated plan with assessment, and release in
-the preparation landing. Check continuous queue membership and no Take.
-Inspect the matching preparation facts and reopen the thread on return.
-
-### 2. Finish execution while the computer sleeps
-
-Type: Behavior
-Status: planned
-
-Behavior: start cloud execution on a small eligible Ready story with an explicit
-Trunk Mode plan. Sleep after Take and return to the delivered story.
-
-Proof: run the second native round. Match one Take, focused test command
-and passing result, integrated change, passing CI for the required
-revision, wrap-up, Done record and released assignment. Check fetched
-history against the hosted run and CI evidence. Reopen the thread from
-Recently done. A turn ending or an absent CI run cannot prove delivery.
-
-### 3. Reopen a refined story after missing the landing
-
-Type: Behavior
-Status: planned
+Status: done
 
 Behavior: launch from an unrefined Backlog story. Observe Preparing,
 leave the page, then return after origin publishes the preparation and
@@ -120,7 +108,23 @@ expected path, the assessment and absence of Preparing on the same
 Backlog card. Open its terminal and apply the shared checks below.
 Withhold the landing to verify the new facts cannot appear early.
 
-### 4. Reopen a delivered execution from Recently done
+**Accepted proof.** On the Take with the new spec, the following passed
+one Chromium case. The typecheck below passed. With the provider daemon
+unable to load the thread, the browser saw Preparing and no early plan,
+then Refined and Ready on the same Backlog card with Preparing gone and
+a plan link pinned to the landing. The terminal showed retained history,
+one submission and one resume of the saved ID. Omitting that ID from
+the PTY command failed the argument assertion even with history visible.
+Restored the original production file before the pass. See `s1r-report.md`
+and `s1r-{type1,no-id1,focused1}.run.json` in the checkout evidence.
+Only the subject spec and plan changed. Existing builders, Git, page
+objects and terminal readers cover the case. No refactor candidate.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-refinement-return.spec.ts
+```
+
+### 2. Reopen a delivered execution from Recently done
 
 Type: Behavior
 Status: planned
@@ -138,7 +142,7 @@ Withhold closure to check that the turn alone cannot move the story.
 
 ## Local proof and delivery
 
-For slices 3–4 use new focused cases beside the two launch specs. Keep
+For slices 1–2 use new focused cases beside the two launch specs. Keep
 the real launch store, Git reader, Board and terminal. Control Codex and
 the remote project at their existing boundaries. Published fixture facts
 test reading only. In each case check one submission, exact
@@ -154,8 +158,8 @@ Use MakeMe and existing page objects in E2E, act on available controls
 and retry observations. Add no support wrappers. No expected edit starts
 above 250 lines.
 
-Per [AGENTS.md](../../../AGENTS.md), run long checks separately from the
-sleep trials on a fully awake Mac under `caffeinate -s -i`. Check AC with
+Per [AGENTS.md](../../../AGENTS.md), run long checks on a fully awake Mac
+under `caffeinate -s -i`. Check AC with
 `pmset -g batt`, load, memory and competing runs first. The executing
 agent owns the verdict. Run the baseline, then include the new return
 cases using the directory gate. Check types and extend to affected
@@ -173,8 +177,6 @@ for proof review, refactoring, guarded commits, delivery and CI.
 
 ## Review
 
-No slice-plan refinement needed. Each early probe uses one hosted run
-through return. Each local slice covers one published transition through
-the same session model. Budget 15 active minutes per slice. Use the slice
-clock for command time and pause for developer action. No remaining
-slice-specific concern.
+The four original slices consolidate into two independent return journeys.
+Each keeps one proof loop and the 15 active minute limit, with command
+time recorded through the slice clock. Both can proceed in order.
