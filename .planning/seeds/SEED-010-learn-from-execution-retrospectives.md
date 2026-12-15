@@ -141,61 +141,6 @@ Pygardon closure with a records-only tip settles without a timeout.
 Completion records the actual response and its containing release at
 ODF-600.
 
-<a id="prove-a-removal-on-the-removed-cases-path"></a>
-
-### Prove a test removal on the removed case's own path
-
-**Identity:** SEED-010#prove-a-removal-on-the-removed-cases-path
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/991-prove-removal-on-the-removed-cases-path/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"49d889579b0de09bb21937c01eb96b9e7dfb263a5e83e92c14bcfb397e4d93ea","plan":"7cdc7b03c466c338b92e54e62ac01434cee7c4861208b3b5aa66140c0a09d809"}}
-```
-
-**Goal.** Developers can shorten test runs or simplify guards without losing
-the ability to detect a regression specific to the case they remove.
-
-**Evidence.** [ODF-627](../../docs/maintainer/findings/ODF-627.md): two
-executions on 0.3.122. In Pygardon SEED-20261129, one of 55 removals lost
-protection: its survivor failed under a fault on the survivor's own path,
-which the removed case's arrangement (a present, unsupported push policy)
-never reached. Closure review caught it by sampling 10 removals, and the case
-was restored at `a3ab5408c`. In Open Dough plan 994, two recorded protection
-claims were wrong: one fault failed nothing, and one retained case was matched
-by title only. Related: [ODF-592](../../docs/maintainer/findings/ODF-592.md),
-where fault checks correctly refused removals.
-
-**Scope.**
-
-- A read-only redundancy audit can nominate a survivor. Carry the removed
-  case's distinguishing setup and expected outcome into the experiment or
-  delegated brief. A shared rule can fail while that particular regression
-  still goes undetected.
-- Before accepting each removal as covered, record the deliberate fault on
-  that distinguishing path and the named survivor observed failing for that
-  reason. Apply the same standard when execution credits a retained case or
-  accepts a guard drop on that basis. Without that evidence, leave the
-  protection claim open and keep the case or guard until proved.
-- **Scope limits.** Keep proposal selection and read-only ratings unchanged.
-  No new mutation tooling or repair of the projects in the findings.
-
-**Key examples.**
-
-- An exact CI pass admits with an unsupported push policy. The proposed
-  survivor omits the policy. Breaking admission for every exact pass fails
-  that survivor. Refuse the removal and try refusing only exact passes with
-  the unsupported policy. If the survivor stays green, keep the case.
-- With that same targeted fault, a retained test that sets the unsupported
-  policy fails its admission assertion. After reverting the fault, it passes.
-  Record the observation and accept that survivor as covering the removal.
-- Dropping the `undiscovered` guard leaves `provenInterval` in force and
-  no test fails. Do not credit the late-failure test. Likewise, a title
-  about unread `CI_FAILURE` backed only by an exact failure cannot establish
-  coverage for an inherited failure.
-
-**Evaluation.** A guidance walk with Pygardon's arrangement refuses the
-survivor-path fault and asks for a fault on the removed case's path. The next
-real redundancy audit records that fault for each accepted removal. Completion
-records the actual response and its containing release at ODF-627.
-
 <a id="show-a-taken-story-no-session-holds"></a>
 
 ### Show a Taken story that no session holds
