@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yua-chan",
+  "email": "yua-chan@example.org",
+  "identity": "SEED-010#prove-a-removal-on-the-removed-cases-path",
+  "mode": "story-branch",
+  "branch": "claude/prove-a-test-removal-on-the-removed-case-s-own-p",
+  "host": "claude",
+  "model": "fable"
+}
