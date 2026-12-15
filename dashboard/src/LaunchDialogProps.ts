@@ -6,6 +6,11 @@ import type { DialogSession } from "./LaunchSessionPolicy.tsx";
 import type { InstructionTranscriptionSource } from "./instructionTranscriptionSource.ts";
 import type { ReadLaunchHostOptions } from "./launchHostOptionsClient.ts";
 
+export type CloudSelection = {
+  readonly selected: boolean;
+  readonly select: (selected: boolean) => void;
+};
+
 // Shared startup-dialog contract: subject, Session group, options, and the
 // Start/Cancel outcomes. Mounted only while open (`LaunchDialog.tsx`).
 export type LaunchDialogProps = {
@@ -13,6 +18,7 @@ export type LaunchDialogProps = {
   readonly readOptions: ReadLaunchHostOptions;
   readonly sourceId: string;
   readonly projectContext?: boolean;
+  readonly cloud?: CloudSelection | undefined;
   readonly host: AgentLaunchRequest["host"];
   readonly onHost?: ((host: AgentLaunchRequest["host"]) => void) | undefined;
   readonly heading: string;

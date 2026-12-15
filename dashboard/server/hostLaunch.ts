@@ -1,6 +1,7 @@
 // Common launch facts and the request label; native instruction spelling stays
 // with each host. Established facts come from the shared installed start.
 import {
+  launchSubject,
   withoutConfirmation,
   type AgentLaunchRequest,
   type EstablishedSession,
@@ -11,10 +12,20 @@ import {
   type SessionState,
 } from "../src/agentLaunch.ts";
 import { feedbackMaintenanceLabel } from "../src/feedbackMaintenanceSetting.ts";
+import type { PublishedSource } from "../src/publishedSource.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import type { Established } from "./startLaunch.ts";
 import type { UnattachedRequest } from "./unattachedStartScript.ts";
 import type { DefaultLaunchStart } from "../src/defaultLaunchStart.ts";
+
+// The name recorded by each host and supplied at native launch when supported.
+export function launchSessionName(
+  source: Pick<PublishedSource, "label">,
+  request: RecordedLaunchRequest,
+): string {
+  const { name, title } = launchSubject(request);
+  return `${source.label} · ${name} · ${title}`;
+}
 
 // A host's bounded diagnostic safe to retain beside local operation intent.
 export class HostOperationFailure extends Error {

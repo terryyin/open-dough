@@ -120,7 +120,7 @@ evidence directory and independently fetched the following history.
 ### 2. Start cloud refinement from a queued story
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a developer chooses Codex Cloud in Refinement and starts a
 queued story. The story shows a single hosted session once accepted.
@@ -132,6 +132,30 @@ one submission, no local assignment or local reporting path, and the
 saved thread on the right card. Distinguish thread creation from acceptance.
 A refusal must not look like a confirmed launch. Terminal access follows
 in slice 3.
+
+**Observed on the slice 2 changes.** In
+`e2e/launches/agent-launch-cloud-codex.spec.ts`, the built Board called
+the controlled CLI once with the expected project, published SHA, skill,
+identity and instruction. Acceptance recorded launch with no local
+publication. The saved thread and confirmed input appeared on the card
+without a local workspace or callback. Dashboard shutdown ended its CLI
+client and retained that session. A refusal after thread creation showed
+the error and saved no session. The pre-change test stopped at the absent
+choice. The first acceptance check also caught incorrect local startup
+metadata. Corrected the macOS path assertion to compare physical paths.
+
+Passed in this checkout on AC, using one worker. The focused command
+selected the two cases above. The wider gates included local starts,
+follow-ups, terminal reopen and stored sessions.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-codex.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches frontend-tests/sessions && caffeinate -s -i npm run --silent test:dashboard:backend -- --workers=1 backend-tests/launches backend-tests/sessions
+```
+
+Frontend 265 passed, backend 847 passed with one session replay benchmark
+skipped. Both local gate commands below passed, including 297 browser tests.
+Worktree evidence: `s2-close`, `s2-readers`, `s2-board` and `review2-type`.
 
 ### 3. Open and reopen the original cloud terminal
 
@@ -160,6 +184,13 @@ Proof: reuse the Board journey with the execution skill, story, base and
 authority. Observe one submission, one hosted Take, and both opens on
 the same thread. A completed turn without published closure leaves the
 story Taken. Confirm the live execution example in the authorized project.
+
+## Story obligations
+
+### G1. Open a hosted thread
+Reported: slice 2 — "Cloud terminal access follows in slice 3."
+Story clause: "The developer can close and reopen the terminal while the dashboard is running."
+Disposition: receiving slice 3
 
 ## Proof and delivery
 

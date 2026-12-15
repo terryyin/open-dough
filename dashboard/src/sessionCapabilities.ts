@@ -1,5 +1,6 @@
 // Native operation availability is supplied by the local boundary, never inferred
 // from a host name. The browser receives facts only, not native implementations.
+import { isCloudSession } from "./hostSession.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
 import { z } from "zod";
 import {
@@ -58,6 +59,7 @@ export function marksRecordDone(
   operations: HostOperations,
   record: LaunchRecord,
 ): boolean {
+  if (isCloudSession(record.session)) return false;
   return (
     record.completion !== undefined ||
     marksDone(operations, record.session.host) ||

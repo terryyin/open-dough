@@ -3,6 +3,7 @@
 // the host's own setting. A host with a model catalog offers its transient
 // native choices.
 
+import type { CloudSelection } from "./LaunchDialogProps.ts";
 import { LaunchReasoningEffort } from "./LaunchReasoningEffort.tsx";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
 import { hostName, launchHosts } from "./sessionCapabilities.ts";
@@ -145,5 +146,32 @@ export function LaunchHostModel({
         />
       )}
     </div>
+  );
+}
+
+// Default settings only. Leave local choices intact when toggling.
+export function CloudChoice({
+  selected,
+  select,
+  custom,
+}: CloudSelection & { readonly custom: boolean }) {
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={selected}
+        disabled={custom && !selected}
+        onChange={(event) => {
+          select(event.target.checked);
+        }}
+      />{" "}
+      Run in Codex Cloud
+      {custom && (
+        <span className="quiet">
+          {" "}
+          (requires default settings and no images)
+        </span>
+      )}
+    </label>
   );
 }

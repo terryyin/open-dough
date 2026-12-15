@@ -11,7 +11,7 @@ import {
   type AttemptObservation,
 } from "../src/agentLaunch.ts";
 import { hostDescription } from "../src/hostDescription.ts";
-import { sameLaunch } from "../src/launchRequest.ts";
+import { isCloudRequest, sameLaunch } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   followUpContextInput,
@@ -32,6 +32,7 @@ import {
   type LaunchMachine,
 } from "./launchPreAcceptance.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
+import { pinCloudRequest } from "./cloudLaunchAdmission.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { StartProgress } from "./startProgress.ts";
 
@@ -110,6 +111,12 @@ export async function acceptLaunchRequest(
   const answer = await preAcceptanceAnswer(source, resolved, refresh, machine);
   if (answer !== undefined)
     return answerWithoutAttachmentClaims(claims, () => answer);
+  if (isCloudRequest(resolved)) {
+    const pinned = await pinCloudRequest(source, resolved, refresh, machine);
+    if ("kind" in pinned)
+      return answerWithoutAttachmentClaims(claims, () => pinned);
+    return owner.accept(pinned, run, undefined, machine);
+  }
   return owner.accept(resolved, run, reportingOrigin, machine);
 }
 

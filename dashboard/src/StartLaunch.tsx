@@ -1,10 +1,7 @@
 // A story's Start for one launch workflow: the developer asks the selected
-// host to start a background session on this machine that runs the workflow
-// on the story, with an optional instruction of their own. Every word comes
-// from the workflow (`launchWorkflows`). A story the workflow notes
-// (execution: not assessed as ready; refinement: being prepared) is offered
-// the same Start, whose dialog states the note; the session is asked anyway,
-// and the instruction can say what to do first. Its control is a Dashboard
+// host to start a background session that runs the workflow
+// on the story, with an optional instruction of their own. A cloud start
+// leaves assignment and publication to the hosted workflow. Its control is a Dashboard
 // action (`./StartLaunchTrigger.tsx`): the selected story's Starts
 // (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). A failed or
 // uncertain answer shows on the story's card (`./StoryCardLaunches.tsx`),
@@ -118,6 +115,13 @@ export function StartLaunch({
     typeof establishesForHost === "function"
       ? establishesForHost(host)
       : establishesForHost;
+  const [cloud, setCloud] = useState(false);
+  const offersCloud =
+    host === "codex" &&
+    workflow === "refinement" &&
+    establishesStart &&
+    resumes === undefined &&
+    note === undefined;
   const named = name.toLowerCase();
   const starting = attempt?.kind === "starting";
   // At handoff the keyboard goes to the story's card, which its startup
@@ -164,6 +168,7 @@ export function StartLaunch({
           onHost={
             resumes === undefined
               ? (next) => {
+                  setCloud(false);
                   setHost(next);
                   onHostChanged?.();
                 }
@@ -176,9 +181,24 @@ export function StartLaunch({
               <span className="record-identity">{work.identity}</span>
             </>
           }
-          description={`${hostName(host)} starts a background session on this machine to ${verb} this story.`}
-          effects={<StartEffects {...words} />}
-          details={<StartDetails {...words} />}
+          cloud={
+            offersCloud || cloud
+              ? { selected: cloud, select: setCloud }
+              : undefined
+          }
+          description={
+            cloud
+              ? "Codex Cloud uses a hosted checkout and default settings."
+              : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
+          }
+          effects={
+            cloud ? (
+              "Start authorizes Codex Cloud to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges."
+            ) : (
+              <StartEffects {...words} />
+            )
+          }
+          details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined
               ? `This story is ${note.charAt(0).toLowerCase()}${note.slice(1)}.`
@@ -212,6 +232,7 @@ export function StartLaunch({
             setKept(selected);
           }}
           onClose={(accepted) => {
+            setCloud(false);
             const wasRefused = refused.current;
             refused.current = false;
             if (!closeDialog(opening, accepted)) return;

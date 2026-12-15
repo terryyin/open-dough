@@ -2,7 +2,7 @@
 // start, then the common native launch/recovery lifetime
 // (`./nativeSessionRun.ts`), which preserves the original request and
 // established facts while its host owns native input and reconciliation.
-import type { LaunchResult } from "../src/agentLaunch.ts";
+import { isCloudRequest, type LaunchResult } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { publicationOf, started, startTimeoutMs } from "./launchStart.ts";
 import { pendingInputRecord } from "./launchRecordStore.ts";
@@ -95,7 +95,7 @@ async function startedRun(
   );
   if (refused !== undefined) return refused;
   const start =
-    pending === undefined
+    pending === undefined && !isCloudRequest(request)
       ? await startWorkflow(
           source,
           request,

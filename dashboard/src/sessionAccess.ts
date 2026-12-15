@@ -1,4 +1,5 @@
 // One access decision for cards, Recently done and the Sessions sidebar.
+import { isCloudSession } from "./hostSession.ts";
 import {
   attachOpens,
   type LaunchRecord,
@@ -20,6 +21,7 @@ export const productClosureEvidencePresent =
 export function workspaceLimitation(
   record: LaunchRecord & Pick<LaunchWithState, "workspaceState">,
 ): string | undefined {
+  if (isCloudSession(record.session)) return undefined;
   return record.workspaceState?.kind === "missing"
     ? workspaceMissing
     : record.workspaceState?.kind === "unknown"
@@ -32,6 +34,7 @@ export function sessionAccess(
   record: LaunchWithState,
   operations: HostOperations,
 ): SessionAccess | undefined {
+  if (isCloudSession(record.session)) return undefined;
   if (
     record.workspaceState !== undefined &&
     record.workspaceState.kind !== "available"

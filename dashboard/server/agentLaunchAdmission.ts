@@ -135,6 +135,8 @@ export function admittedLaunchRequest(value: unknown): AgentLaunchRequest {
     throw new RefusedRequest(400, "The launch request is malformed.");
   }
   const request = parsed.data;
+  if (request.workflow !== "ad-hoc" && request.cloudRevision !== undefined)
+    throw new RefusedRequest(400, "The published revision is server-owned.");
   // Maintenance marks, resolved follow-up context and attached note versions
   // are server-owned.
   if (

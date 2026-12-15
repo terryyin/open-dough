@@ -1,6 +1,7 @@
 // Public Codex boundary; all vendor transport and input details stay private.
 import path from "node:path";
 import type { LaunchHost } from "./launchHosts.ts";
+import { closeCloudClients } from "./hosts/codex/cloud.ts";
 import { launchCodex } from "./hosts/codex/launch.ts";
 import { closeCodexConnections } from "./hosts/codex/conversation.ts";
 import { recoverCodex } from "./hosts/codex/recovery.ts";
@@ -32,5 +33,8 @@ export const codexHost: LaunchHost = {
   prepareSavedSessions: async (signal) => {
     await daemonEndpoint(signal);
   },
-  close: closeCodexConnections,
+  close() {
+    closeCloudClients();
+    closeCodexConnections();
+  },
 };

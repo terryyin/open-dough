@@ -138,6 +138,14 @@ export class LaunchDialog {
     return this;
   }
 
+  async chooseCloud() {
+    await this.chooseHost("codex");
+    await this.dialog
+      .getByRole("checkbox", { name: "Run in Codex Cloud" })
+      .check();
+    return this;
+  }
+
   async chooseModel(model: string) {
     await this.model.selectOption(model);
     return this;

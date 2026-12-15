@@ -27,11 +27,10 @@
 // `cursor-agent` is started.
 
 import { randomUUID } from "node:crypto";
-import { launchSubject } from "../../../src/agentLaunch.ts";
 import type { CursorSession, FirstInput } from "../../../src/launchRecord.ts";
 import { shellCommand } from "../../../src/sessionCapabilities.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
-import type { HostLaunch } from "../../hostLaunch.ts";
+import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
 import { cursorAgent } from "./exec.ts";
 import {
   aborted,
@@ -121,7 +120,7 @@ export const launchCursor: LaunchHost["launch"] = async (
   const session: CursorSession = {
     host: "cursor",
     sessionId,
-    name: `${source.label} · ${launchSubject(request).name} · ${request.title}`,
+    name: launchSessionName(source, request),
     continuation: {
       workspace,
       args: [cursorAgent, ...cursorResumeFlags(workspace, sessionId)],

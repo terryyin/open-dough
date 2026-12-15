@@ -1,6 +1,7 @@
 // Restore services once per host when configured retained conversations need them.
 // Re-adding a project can expose a host absent at startup. Never create/resume a
 // conversation, and never stop a native session when configuration is removed.
+import { isCloudSession } from "../src/hostSession.ts";
 import { configuredProjects } from "./projectConfiguration.ts";
 import { keptRecordsByProject } from "./launchRecordStore.ts";
 import type { AgentLaunchRequest } from "../src/agentLaunch.ts";
@@ -18,7 +19,9 @@ export class SavedSessionServices {
       const kept = await keptRecordsByProject();
       const hosts = new Set(
         configuredProjects().flatMap((source) =>
-          (kept.get(source.id) ?? []).map((record) => record.session.host),
+          (kept.get(source.id) ?? [])
+            .filter((record) => !isCloudSession(record.session))
+            .map((record) => record.session.host),
         ),
       );
       await Promise.all(

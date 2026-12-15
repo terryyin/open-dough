@@ -4,6 +4,7 @@
 // or the start's own pre-launch answer (`./launchStart.ts`).
 
 import {
+  isCloudRequest,
   policyOf,
   recordedWorkspace,
   unattachedPolicyOf,
@@ -215,6 +216,13 @@ export function preContinuationAnswer(
   refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
+  if (isCloudRequest(request))
+    return Promise.resolve({
+      kind: "uncertain",
+      reason: "unconfirmed",
+      explanation:
+        "Check Codex Cloud for the original thread. This dashboard cannot safely resubmit that request.",
+    });
   const session = request.workflow === "ad-hoc";
   const running = session
     ? runsSessionStart(id)

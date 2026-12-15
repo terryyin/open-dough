@@ -91,6 +91,12 @@ const storyLaunchRequestSchema = z.object({
   identity: workIdentitySchema,
   title: oneLine,
   workflow: z.enum(launchWorkflowNames),
+  location: z.literal("cloud").optional(),
+  // The dashboard pins this from origin when admitting a cloud request.
+  cloudRevision: z
+    .string()
+    .regex(/^[0-9a-f]{40}$/)
+    .optional(),
   host: z.enum(agentHosts),
   ...launchOptions,
   policy: sessionPolicySchema.optional(),
@@ -129,16 +135,26 @@ export const agentLaunchRequestSchema = z.discriminatedUnion("workflow", [
 export type StoryLaunchRequest = z.infer<typeof storyLaunchRequestSchema>;
 export type AgentLaunchRequest = z.infer<typeof agentLaunchRequestSchema>;
 
+// A hosted story owns its assignment. Validate the requested host separately
+// so an unsupported cloud choice can never fall back to local submission.
+export function isCloudRequest(
+  request: AgentLaunchRequest | RecordedLaunchRequest,
+): request is StoryLaunchRequest & { location: "cloud" } {
+  return request.workflow !== "ad-hoc" && request.location === "cloud";
+}
+
 // Independent ad hoc launches publish a Taken story before native start;
 // a follow-up works under its source story.
 export const admitsAdHocStory = (request: {
   readonly followUp?: unknown;
 }): boolean => request.followUp === undefined;
 
-// Whether a launch starts a story before its native session: every story
-// workflow's start, or an independent ad hoc admission.
+// Whether this machine starts a story before its native session. Hosted
+// workflows publish their own assignment after the cloud launch.
 export const startsStory = (request: AgentLaunchRequest): boolean =>
-  request.workflow !== "ad-hoc" || admitsAdHocStory(request);
+  request.workflow === "ad-hoc"
+    ? admitsAdHocStory(request)
+    : !isCloudRequest(request);
 
 // A request as it is kept: without transient confirmation of existing changes,
 // base CI, or attachment claim ids (bytes stay out of JSON stores; paths are
@@ -164,7 +180,7 @@ function sameAttachmentDigests(
   return left.length === right.length && left.every((d, i) => d === right[i]);
 }
 
-// Retries belong to the same project, host, workflow and subject. New options
+// Retries belong to the same project, host, location, workflow and subject. New options
 // or story instructions do not replace a retained launch's original intent.
 // An unattached launch's subject is its instruction with its Workspace and
 // After checks choices, the content digests of its images, the due date a
@@ -181,6 +197,7 @@ export function sameLaunch(
       a.workflow === b.workflow &&
       "identity" in a &&
       "identity" in b &&
+      a.location === b.location &&
       a.identity === b.identity
     );
   return (
