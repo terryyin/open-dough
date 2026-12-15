@@ -46,7 +46,7 @@ project's historical execution.
 ### 1. Accept a survivor only when it catches the removed case's regression
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: An audit proposes a redundant case or execution credits remaining
 coverage → carry the distinguishing setup and outcome into the proof request
@@ -84,6 +84,26 @@ on AC under `caffeinate -s -i`.
 ```sh
 npm run --silent lint -- --authored && PATH="/opt/homebrew/bin:$PATH" bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh
 ```
+
+Accepted proof (final text, gate exit 0). A fresh reader walked the changed
+source guidance without seeing the plan or story; the second round repeated
+the affected situations after wording changes.
+
+| Variant | Returned evidence | Decision reached |
+| --- | --- | --- |
+| 1. Survivor sets no policy | Audit rating only | Reported without edits; the brief requires refusing only exact passes with an unsupported policy |
+| 1. Same survivor | Fails when every exact pass is refused | Returned; the removed case is restored |
+| 1. Same survivor | Stays green under the targeted fault | Original case kept |
+| 2. Survivor sets the unsupported policy | Baseline pass, admission assertion fails, restored pass | Accepted; arrangement, fault, assertion and pass retained. An import error or missing run stays unproved |
+| 3. `undiscovered` dropped, nothing fails | `provenInterval` still guards | Late-failure claim returned; fault the outcome itself |
+| 3. Exact-only `CI_FAILURE` test | Title match for an inherited failure | Returned; inherited-path fault and catch required |
+| Controls | Prior proof of an unaffected behavior; removal of a third-party-only test | No fault owed |
+
+Learning: the first wording applied to every removal and every retained case,
+so both controls read as owing a fault. The trigger is now a case or guard
+removed as covered elsewhere, or a path no recorded observation protects.
+Delegation, return, acceptance and refactoring already consume the shared
+table, so only test optimization needed new links.
 
 Use normal execution refactoring, review and guarded delivery. At completion
 record the actual response at [ODF-627](../../../docs/maintainer/findings/ODF-627.md)
