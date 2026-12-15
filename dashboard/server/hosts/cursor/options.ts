@@ -1,8 +1,8 @@
 // `cursor-agent models` prints a preamble, then one bullet per model:
 // `* <id>`, `- <id>`, or `<id> (<note>)`. `(default)` marks the current
 // default and is not a display name. A different parenthetical is the name.
-// It needs no workspace. Effort variants are projected from listed ids into
-// base models with per-model efforts. Some names end with U+200B, which
+// It needs no workspace. Each listed id stays one model; reasoning effort is
+// not read from the id. Some names end with U+200B, which
 // `String.prototype.trim` keeps.
 import type { ExecException } from "node:child_process";
 import type { LaunchHostOptions } from "../../../src/launchHostOptions.ts";

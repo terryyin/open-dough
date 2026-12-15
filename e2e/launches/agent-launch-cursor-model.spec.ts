@@ -1,6 +1,6 @@
 // Cursor lists native model choices after Default, validates the prompted run,
 // and preserves the configured model. The fixture records native argv; sibling
-// launch journeys prove that Default sends no --model. A multi-effort model is
+// launch journeys prove that Default sends no --model. Reasoning effort is
 // ./agent-launch-cursor-model-effort.spec.ts. The launch boundary's refusals
 // of an unlisted model, an unsupported effort or an unestablished scope:
 // ../../dashboard/backend-tests/launches/agent-launch-cursor-model-admission.spec.ts.

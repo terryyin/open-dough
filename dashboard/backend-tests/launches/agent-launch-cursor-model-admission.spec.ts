@@ -60,22 +60,14 @@ afterEach(() => {
   cursor.cleanup();
 });
 
-test.each([
-  {
-    label: "an unsupported effort",
-    request: modelRequest("fixture-orb").withEffort("medium").please(),
-  },
-  {
-    label: "a missing required effort",
-    request: modelRequest("fixture-orb").please(),
-  },
-])("refuses $label before creating a Cursor chat", async ({ request }) => {
+test("refuses an effort the CLI does not accept before creating a Cursor chat", async () => {
+  const request = modelRequest("gpt-5.2").withEffort("max").please();
   cursor.listModels(effortListing);
 
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "The selected reasoning effort is no longer supported by this model. Choose a supported effort or use your Grok Build setting.",
+      "Grok Build reasoning effort must be one of low, medium, high, xhigh.",
   });
   expect(cursor.calls()).toEqual([]);
 });
@@ -146,9 +138,9 @@ describe("launching on an admitted model", () => {
     return attempts.find(({ id }) => id === result.attempt.id)?.outcome;
   }
 
-  test("passes the composed listed model id to the prompted Cursor client", async () => {
+  test("passes the listed model and reasoning effort as separate arguments", async () => {
     cursor.listModels(effortListing);
-    const request = modelRequest("fixture-orb").withEffort("low").please();
+    const request = modelRequest("gpt-5.2").withEffort("low").please();
 
     expect(await launch(request)).toMatchObject({ kind: "launched" });
     expect(cursor.calls().map(({ args }) => args)).toEqual([]);
@@ -162,10 +154,12 @@ describe("launching on an admitted model", () => {
       "--cwd",
       expect.any(String),
       "--model",
-      "fixture-orb-low",
+      "gpt-5.2",
+      "--reasoning-effort",
+      "low",
     ]);
     expect((await keptRecords(source.id))[0]?.request).toMatchObject({
-      model: "fixture-orb",
+      model: "gpt-5.2",
       effort: "low",
     });
   });

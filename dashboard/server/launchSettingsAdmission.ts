@@ -15,8 +15,9 @@ export async function admitLaunchSettings(
   request: AgentLaunchRequest,
   host: LaunchHost,
 ): Promise<void> {
-  // A host's fixed efforts are its whole offering; Codex and Cursor efforts
-  // are checked against the chosen model's native offering below.
+  // A host's fixed efforts are its whole offering. Codex efforts are checked
+  // against the chosen model's native offering below. Grok Build uses the
+  // same fixed list for every listed model.
   const efforts = host.description.efforts;
   if (
     request.effort !== undefined &&
@@ -50,24 +51,7 @@ export async function admitLaunchSettings(
       !options.models.some((item) => item.model === request.model)
     )
       throw new RefusedRequest(400, modelCatalog?.stale ?? unoffered);
-    if (request.host === "cursor") {
-      if (request.effort !== undefined && request.model === undefined)
-        throw new RefusedRequest(
-          400,
-          "Grok Build reasoning effort requires a chosen model.",
-        );
-      if (
-        request.model !== undefined &&
-        effortBlocked(
-          options,
-          request.model,
-          request.effort ?? "",
-          request.host,
-        )
-      )
-        throw new RefusedRequest(400, staleEffort);
-      return;
-    }
+    if (request.host === "cursor") return;
     if (
       request.effort !== undefined &&
       request.model !== undefined &&

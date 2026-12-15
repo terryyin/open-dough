@@ -186,7 +186,7 @@ test("an effort-only Codex ad hoc Start sends the typed request without a model 
   expect(source.accept.mock.calls[0]?.[0]).not.toHaveProperty("model");
 });
 
-test("Cursor refuses an effort the chosen model does not list until a listed effort is chosen", () => {
+test("Cursor accepts the CLI effort levels for every listed model and for Default", () => {
   const catalog = makeMe.aLaunchHostOptions
     .with({
       models: [
@@ -194,13 +194,13 @@ test("Cursor refuses an effort the chosen model does not list until a listed eff
           model: "fixture-orb",
           name: "Fixture Orb",
           description: "",
-          efforts: [{ effort: "high", description: "" }],
+          efforts: [],
         },
         {
           model: "fixture-luna",
           name: "Fixture Luna",
           description: "",
-          efforts: [{ effort: "medium", description: "" }],
+          efforts: [],
         },
       ],
     })
@@ -209,9 +209,10 @@ test("Cursor refuses an effort the chosen model does not list until a listed eff
     false,
   );
   expect(launchSettingsBlocked("cursor", "fixture-luna", "high", catalog)).toBe(
+    false,
+  );
+  expect(launchSettingsBlocked("cursor", "", "xhigh", catalog)).toBe(false);
+  expect(launchSettingsBlocked("cursor", "fixture-luna", "max", catalog)).toBe(
     true,
   );
-  expect(
-    launchSettingsBlocked("cursor", "fixture-luna", "medium", catalog),
-  ).toBe(false);
 });

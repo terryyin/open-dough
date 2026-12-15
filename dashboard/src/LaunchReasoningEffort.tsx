@@ -1,10 +1,6 @@
 import type { AgentLaunchRequest } from "./agentLaunch.ts";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
-import {
-  cursorNeedsSpecificModel,
-  effortBlocked,
-  launchEfforts,
-} from "./launchEffort.ts";
+import { effortBlocked, launchEfforts } from "./launchEffort.ts";
 import { hostName } from "./sessionCapabilities.ts";
 import { hostDescription } from "./hostDescription.ts";
 
@@ -25,8 +21,11 @@ export function LaunchReasoningEffort({
   readonly options: LaunchHostOptions | undefined;
   readonly error: string | undefined;
 }) {
-  const fixed = hostDescription(host).efforts;
-  if (fixed !== undefined)
+  const description = hostDescription(host);
+  const fixed = description.efforts;
+  // Claude Code offers only its fixed list. Grok Build keeps an empty choice
+  // for its own setting and offers that same list for every catalog model.
+  if (fixed !== undefined && description.modelCatalog === undefined)
     return (
       <FixedReasoningEffort
         id={id}
@@ -36,26 +35,18 @@ export function LaunchReasoningEffort({
         efforts={fixed}
       />
     );
-  const { efforts, known } = launchEfforts(options, model);
-  const needsSpecificModel =
-    host === "cursor" && cursorNeedsSpecificModel(model);
-  const disabled =
-    host === "cursor" && (needsSpecificModel || !known || efforts.length === 0);
-  const disabledHint = needsSpecificModel
-    ? "Choose a specific model to select reasoning effort."
-    : disabled && known
-      ? "This model does not offer reasoning effort choices."
-      : undefined;
+  const listed = launchEfforts(options, model);
+  const efforts =
+    host === "cursor" && fixed !== undefined
+      ? fixed.map((level) => ({ effort: level, description: "" }))
+      : listed.efforts;
+  const known = host === "cursor" && fixed !== undefined ? true : listed.known;
   const blocked = effortBlocked(options, model, effort, host);
   const hasEmptyEffort = efforts.some((item) => item.effort === "");
   const setting =
     host === "cursor" ? "your Grok Build setting" : "the Codex setting";
   const emptyLabel =
-    host === "cursor"
-      ? model === ""
-        ? "Use your Grok Build setting"
-        : "Choose a listed effort"
-      : "Use Codex setting";
+    host === "cursor" ? "Use your Grok Build setting" : "Use Codex setting";
   return (
     <div className="launch-dialog-field">
       <label htmlFor={`${id}-effort`}>Reasoning effort</label>
@@ -63,7 +54,6 @@ export function LaunchReasoningEffort({
         id={`${id}-effort`}
         className="frame-input"
         value={effort}
-        disabled={disabled}
         aria-describedby={`${id}-effort-feedback`}
         aria-invalid={blocked || undefined}
         onChange={(event) => {
@@ -81,30 +71,28 @@ export function LaunchReasoningEffort({
           >
             {item.effort === ""
               ? item.description
-              : `${item.effort} — ${item.description}`}
+              : item.description === ""
+                ? item.effort
+                : `${item.effort} — ${item.description}`}
           </option>
         ))}
       </select>
       <p id={`${id}-effort-feedback`} className="quiet" aria-live="polite">
-        {disabledHint ??
-          (blocked
-            ? `This reasoning effort cannot be verified for this model. Choose a supported effort or use ${setting}.`
-            : (error ??
-              (options === undefined
+        {blocked
+          ? `This reasoning effort cannot be verified for this model. Choose a supported effort or use ${setting}.`
+          : (error ??
+            (host === "cursor"
+              ? effort === ""
+                ? "Grok Build uses its configured reasoning effort for this session."
+                : `${effort} applies to this session only.`
+              : options === undefined
                 ? `Reading ${hostName(host)} reasoning efforts… You can use ${setting}.`
                 : effort === ""
-                  ? host === "cursor"
-                    ? model === ""
-                      ? "Grok Build starts with your current Grok Build model setting."
-                      : hasEmptyEffort
-                        ? efforts.find((item) => item.effort === "")
-                            ?.description
-                        : "Choose a listed reasoning effort for this model."
-                    : "Codex resolves its configured reasoning effort in the launch workspace."
+                  ? "Codex resolves its configured reasoning effort in the launch workspace."
                   : known
                     ? efforts.find((item) => item.effort === effort)
                         ?.description
-                    : `${hostName(host)} resolves the configured model in the launch workspace. This explicit effort will be verified there before initial input.`)))}
+                    : `${hostName(host)} resolves the configured model in the launch workspace. This explicit effort will be verified there before initial input.`))}
       </p>
     </div>
   );
