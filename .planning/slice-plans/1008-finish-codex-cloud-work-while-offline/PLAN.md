@@ -206,3 +206,9 @@ for proof review, refactoring, guarded commits, delivery and CI.
 The four original slices consolidate into two independent return journeys.
 Each keeps one proof loop and the 15 active minute limit, with command
 time recorded through the slice clock. Both can proceed in order.
+
+## Execution complete
+
+Product advice: Keep the current order. Both return paths preserve the
+conversation through published state changes. Indicating that a cloud
+task needs input is still a separate problem requiring a reliable signal.
