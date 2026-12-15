@@ -9,24 +9,19 @@ scope: epic
 
 # SEED-339 — Run Open Dough tasks in the cloud
 
-<a id="run-open-dough-tasks-in-the-cloud"></a>
+## Why this matters
 
-### Run Open Dough tasks in the cloud
+Today a developer must keep their machine awake for a dashboard task to
+finish. They should be able to launch the task in the cloud, go offline,
+then return to the same session, its result and any published changes.
 
-**Identity:** SEED-339#run-open-dough-tasks-in-the-cloud
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
+Deferring keeps the local workflow usable but ties progress to the machine.
+Copying a prompt into a provider's web UI, even with a dashboard shortcut,
+leaves the developer to match the run to the right story and revision after
+a restart. Let the developer launch and recover that work from the dashboard,
+one provider at a time.
 
-#### Goal
-
-A developer can start Open Dough work from the dashboard on Cursor Cloud
-Agents, Codex Cloud, or Claude Code in the cloud and let it run while their
-machine is offline. On return, the developer can find the same session,
-inspect its result, and see what was published for the story. Decompose this
-epic when it comes up for refinement.
-
-#### Dashboard behavior to refine
+## Shared boundaries
 
 - Today the dashboard launches all three hosts on this machine. Story starts
   can establish a local worktree, announce Preparing or Take through an
@@ -51,7 +46,7 @@ epic when it comes up for refinement.
   and landing evidence across the cloud boundary while preserving that
   ownership. [ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
 
-#### Provider research and integration ranking
+## Provider research and integration ranking
 
 Research snapshot from 2026-11-13. The ranking considers launching at the
 intended Git revision, tracking the result, and recovering after a timeout or
@@ -117,7 +112,7 @@ read-only local CLI checks.
    [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web) ·
    [Routine trigger API](https://platform.claude.com/docs/en/api/claude-code/routines-fire)
 
-#### Subscription and marginal cost
+## Subscription and marginal cost
 
 Public US prices checked on 2026-11-13, before tax and extra usage. These
 figures describe the vendors' hosted coding products. The base cost for one
@@ -156,7 +151,7 @@ existing $20/month legacy Cursor Pro subscription.
   [Claude Code cloud billing](https://code.claude.com/docs/en/claude-code-on-the-web) ·
   [Managed Agents session budgets](https://platform.claude.com/docs/en/managed-agents/budgets)
 
-#### Evidence and first example to refine
+## Native evidence
 
 Research confirmed the installed Codex cloud commands, received an empty
 task list from a read-only `codex cloud list --json` call, and confirmed
@@ -165,11 +160,83 @@ also checked the installed Cursor CLI and the three local dashboard
 launchers. Hosted task creation, repository access, discovery of the Dough
 skill, and dashboard result delivery remain unverified for all three hosts.
 
-The suggested first trial is a review-only Cursor task on a disposable
-published branch. Verify that the agent checks out the expected commit,
-uses the intended Dough skill, and returns a result the dashboard can
-associate with the original launch after a restart. Establish separate
-native evidence for Codex and Claude Code before relying on either for
-story work. Confirm which workflow capabilities the evidence supports
-before deciding the order and boundaries of the smaller stories.
-[ADR 0005 — Cross-tool validation through native acceptance stories](../../docs/adrs/0005-cross-tool-validation-accepted.md)
+The November research suggested a first review on a disposable published
+branch. Use a native session on each provider to establish the checked-out
+revision, the Dough skill used and the result recovered after a restart.
+[ADR 0005 — Native validation and A/B testing](../../docs/adrs/0005-cross-tool-validation-accepted.md)
+
+**Codex update, 2026-12-15.** The November commands above are historical.
+[Codex CLI 0.175.0](https://learn.chatgpt.com/docs/changelog) removed
+`codex cloud` and `codex apply`. Installed 0.177.3 advertises
+`codex exec --cloud --env <ENV_ID>` and `codex resume --cloud`.
+Help alone establishes neither the revision used nor recovery after disconnect.
+
+## Order and scope reduction
+
+Start with Codex, selected for refinement, to learn whether a hosted run
+survives loss of its local client and can be found again. Cursor follows
+because its documented run identity makes recovery easier to evaluate.
+Defer Claude Code first if capacity is limited, then Cursor. Each provider
+stands alone and depends on access to that provider and the intended
+published project. No provider story requires either sibling.
+
+Each estimate assumes one useful task from launch through recovery. S covers
+one existing host workflow, M crosses dashboard and host behavior, and L
+also changes how the dashboard and installed workflow exchange evidence.
+Decide the first task and its publication authority during each refinement.
+
+## Stories
+
+<a id="run-open-dough-tasks-in-the-cloud"></a>
+
+### Run Open Dough tasks in Codex Cloud
+
+**Identity:** SEED-339#run-open-dough-tasks-in-the-cloud
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer starts an Open Dough task in a configured Codex Cloud
+environment, closes the dashboard and goes offline. On return they can
+open that same Codex thread from the dashboard and inspect its result
+against the intended published revision. If submission is uncertain, they
+can tell that the outcome is unknown without starting a duplicate.
+
+**Effort hypothesis** — L, low confidence. The cloud thread must be
+recoverable even if the local client missed the workflow's final report.
+
+<a id="run-tasks-on-cursor-cloud-agents"></a>
+
+### Run Open Dough tasks on Cursor Cloud Agents
+
+**Identity:** SEED-339#run-tasks-on-cursor-cloud-agents
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer launches Open Dough work on a Cursor Cloud Agent and can
+return after a dashboard restart to inspect the same run and any branch
+it produced. A lost response must not lead to duplicate work. The developer
+can distinguish a provider branch from changes accepted on the project's
+target, even if no other cloud host is supported.
+
+**Effort hypothesis** — M, medium confidence, assuming Cursor's documented
+run identity and result suffice without changing the installed workflow.
+
+<a id="run-tasks-with-claude-code-in-the-cloud"></a>
+
+### Run Open Dough tasks with Claude Code in the cloud
+
+**Identity:** SEED-339#run-tasks-with-claude-code-in-the-cloud
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer starts a hosted Claude Code session from the dashboard and
+can reopen it after time offline to inspect the outcome. They can tell
+whether it ran on the requested published revision. A fallback to another
+revision or transfer of unrequested local edits would invalidate the run.
+Local remote control alone cannot keep work going when the machine is off.
+
+**Effort hypothesis** — L, low confidence. Confirming what Claude started
+and recovering its report may require the hosted workflow to supply evidence.
