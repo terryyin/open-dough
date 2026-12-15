@@ -61,8 +61,9 @@ skills, Git 2.56.1, Node 24.22.3 and a configured Git identity.
   advanced to `5b6771c32`.
 
 The trial established [Git access](https://help.openai.com/en/articles/20001545-using-codex-cloud)
-for the publisher. Dashboard handoff and full workflows while disconnected
-remain unverified.
+for the publisher. [OpenAI documents continued cloud work during sleep](https://help.openai.com/en/articles/20001545-using-codex-cloud).
+Connected trials verified Dashboard handoff. Browser tests cover returning
+after missed publications. No live trial timed delivery during sleep.
 
 ### Attention research, 2026-12-15
 
@@ -94,9 +95,7 @@ does not grant access to someone else's task.
 
 ## Order and scope reduction
 
-Next, let the developer leave the computer asleep through delivery.
-That outcome needs separate proof even on a successful connected run.
-Add the input indicator and access from another computer afterwards.
+Add the input indicator next, then access from another computer.
 Defer in reverse order. Neither of those last two requires the other.
 Cursor and Claude Code stand alone. Cursor follows Codex because its
 documented run identity makes recovery easier to evaluate.
@@ -106,56 +105,6 @@ dashboard and host behavior, and L also changes how the dashboard and
 installed workflow exchange evidence.
 
 ## Stories
-
-<a id="finish-codex-cloud-work-while-offline"></a>
-
-### Return to completed Codex Cloud work after the computer sleeps
-
-**Identity:** SEED-339#finish-codex-cloud-work-while-offline
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e62c997a35fe4f3f7157f17b0d21b03e739a4dbbd9ab0335a8001e474cdd537c","plan":"e8589b86fa7c9407a1a39992f16e5362ddb6cc58ee5aa6b58979a3452d866aa9"}}
-```
-
-#### Goal
-
-A developer can leave the launching computer asleep through delivery,
-then see what landed and read the original Codex Cloud conversation
-from the story without matching runs to commits by hand.
-
-#### Scope
-
-Start from the Board's tracked Codex Cloud actions. Once the dashboard
-has saved the accepted thread and origin shows its assignment, the
-hosted workflow can finish without the launching machine. Assume the
-published project has the skills, tools, Git and CI access it needs,
-the developer has authorized normal delivery, and no question or
-approval needs an answer. Sleep grants no further authority.
-
-On return, reopen or refresh the launching dashboard with its saved
-launch and access to the same Codex account. The Board reads published
-work from origin. Opening the session resumes the saved thread without
-resubmitting work or claiming it again. A conversation can end before
-publication, so its status alone cannot establish release or Done.
-
-Leave recovery before confirmation, input indicators, notifications,
-access from another computer and other execution modes to separate work.
-Native verification needs authorized cloud usage in a disposable project
-and a computer the developer can put to sleep. Schedule long local checks
-separately on an awake Mac on AC power.
-
-#### Key examples
-
-- **Refinement.** Start a fully specified queued story. After Preparing
-  appears, sleep through landing. On return the Backlog card shows the
-  refined story and plan, Preparing has cleared and the original terminal
-  shows the work. The story stayed queued throughout.
-- **Execution.** Start an eligible Ready Trunk Mode story. After Take,
-  sleep through the checks, integration, required CI and wrap-up. Return
-  to the story in Recently done, with the assignment released. Open its
-  session to read the execution that delivered the accepted change.
-- **No closure yet.** If the turn has ended but origin still shows only
-  the Take, refreshing the Board leaves the story Taken. The developer
-  can still open that session to find out why.
 
 <a id="show-when-codex-cloud-needs-input"></a>
 

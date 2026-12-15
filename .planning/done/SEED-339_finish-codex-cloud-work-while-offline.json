@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-339#finish-codex-cloud-work-while-offline",
+  "title": "Return to completed Codex Cloud work after the computer sleeps",
+  "completedAt": "2026-12-15T23:13:23.357Z",
+  "developer": "Terry Yin",
+  "agent": "Nao-chan",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}

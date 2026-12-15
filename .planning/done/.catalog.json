@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-339_finish-codex-cloud-work-while-offline.json",
+      "identity": "SEED-339#finish-codex-cloud-work-while-offline",
+      "completedAt": "2026-12-15T23:13:23.357Z",
+      "blob": "7ac547ce9318e168d9c50bd80365d8a532b58e90"
+    },
+    {
       "fileName": "SEED-339_run-open-dough-tasks-in-the-cloud.json",
       "identity": "SEED-339#run-open-dough-tasks-in-the-cloud",
       "completedAt": "2026-12-15T14:44:51.652Z",
@@ -2754,36 +2760,6 @@
       "identity": "SEED-374#see-stale-test-duration-estimates",
       "completedAt": "2026-11-15T23:14:03.811Z",
       "blob": "75f5619a6007a0f0b4920d9220f3c7398a324d97"
-    },
-    {
-      "fileName": "SEED-334_move-intent-reading-and-review-checks.json",
-      "identity": "SEED-334#move-intent-reading-and-review-checks",
-      "completedAt": "2026-11-15T19:51:01.155Z",
-      "blob": "55876676dc988b1adcb3f28bf2f55bf31ab4a5cb"
-    },
-    {
-      "fileName": "SEED-010_review-independently-observable-promises.json",
-      "identity": "SEED-010#review-independently-observable-promises",
-      "completedAt": "2026-11-15T16:54:47.207Z",
-      "blob": "d89ef4bd237e415a7a4366efe75d7f73ffbf4c70"
-    },
-    {
-      "fileName": "SEED-351_highlight-syntax-in-code-diffs.json",
-      "identity": "SEED-351#highlight-syntax-in-code-diffs",
-      "completedAt": "2026-11-15T15:46:32.664Z",
-      "blob": "e97f5753234cbac7d25f8f6d9abe5865070ee79d"
-    },
-    {
-      "fileName": "SEED-334_retire-dashboard-integrated-ui-test.json",
-      "identity": "SEED-334#retire-dashboard-integrated-ui-test",
-      "completedAt": "2026-11-15T15:38:56.068Z",
-      "blob": "75e2b81a149a9cff461c2e1859ceda558394a016"
-    },
-    {
-      "fileName": "SEED-376_show-affected-consumer-proof-at-acceptance.json",
-      "identity": "SEED-376#show-affected-consumer-proof-at-acceptance",
-      "completedAt": "2026-11-15T15:34:26.156Z",
-      "blob": "bd32498ed33db9f399beb7156477ef192dbf924a"
     }
   ],
   "unreadable": []
