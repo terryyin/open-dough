@@ -47,6 +47,23 @@ recovery from ambiguous submission.
   and `src/launchRecord.ts` are at 250, so separate cohesive new behavior
   instead of growing them.
 
+## Execution context
+
+Julia-chan (`dashboard-territory.local-open-dough`) continues the established
+Story Branch start in
+`/Users/terryyin/git/open-dough/.worktrees/start-codex-cloud-work-and-open-its-terminal-fro`.
+The integration checkout is `/Users/terryyin/git/open-dough`.
+The Take on `origin/main` and initial publication on
+`origin/codex/start-codex-cloud-work-and-open-its-terminal-fro` are
+`fd848e01b2e164ca36a514f6e2cb2c8693800d56`, based on
+`29eaa3653a0007515c6910380f2474383ccf08cb`.
+GitHub Actions workflow `ci.yml` (CI) observes pushes to the story branch.
+
+The developer authorized the paid probes in the private disposable project
+`terryyin/open-dough-cloud-probe`. Use its project CI adapter, which checks
+the directions from fetched Git commits. The active GitHub Actions workflow
+there produced no runs during setup.
+
 ## Decisive premises
 
 | Operation | Evidence and limits |
@@ -61,7 +78,7 @@ recovery from ambiguous submission.
 ### 1. Confirm a hosted story starts exactly once
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: in an authorized disposable connected project, submit the
 normal installed action using `codex exec --cloud --json`. Observe the
@@ -76,6 +93,29 @@ or local callback. Use normal release or completion for the disposable
 assignments. Stop and revisit the handoff if the hosted action cannot
 start, prove acceptance or own its claim. This paid probe needs separate
 authorization. It does not depend on a disconnected run.
+
+**Observed 2026-12-15.** Installed the distribution from `fd848e01b` in
+the isolated library project. Codex CLI 0.177.4 accepted both inputs.
+Each `codex exec --cloud --json` emitted `thread.started` with an ID,
+then `turn.started` without a turn ID. Use that second event to confirm
+input. A simultaneous `codex resume --cloud --no-alt-screen <id>` showed
+the same skill and story in the hosted checkout. Neither prompt supplied
+a local path, assignment or callback. Both turns completed. Inspected
+the input and event logs and terminal captures in the worktree's Git
+evidence directory and independently fetched the following history.
+
+- `npm run --silent lint -- --authored && python3 "$ev/native.py" refine`
+  passed. At `60c3c3563ab8b3bbd98a0191be7e39692b1328d3`,
+  `$dough-story-refinement SEED-001#reading-room`, thread
+  `6b212a66-5284-83ec-861b-9d2a59f6b0a7`. Exactly one preparation profile
+  added at `0bd1bad9691a81b8d67c964287238355e7ce1545`, removed at
+  `7f3eed8`. Queued and ready after session record `1e02ac4`.
+- `npm run --silent lint -- --authored && python3 "$ev/native.py" execute`
+  passed. At `faa40dd985fc423c3da30deaa80d1859243fc3dc`,
+  `$dough-execute-plan SEED-002#return-books --trunk`, thread
+  `6b212bb6-ce88-83ec-bad6-b5d66c50e0b3`. Backlog moved to Taken once
+  at `2187e3e1e210a23189b21ac11b2b394705fe8f9c`. The README changed at
+  `b66a066`. Done and release at `4ec3a1f`, session record `0153e89`.
 
 ### 2. Start cloud refinement from a queued story
 
