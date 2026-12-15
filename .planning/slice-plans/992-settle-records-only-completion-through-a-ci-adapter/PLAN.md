@@ -145,7 +145,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 3. The custom CI guidance documents the declaration
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a developer configuring an adapter-backed project reads how to
 declare the push exclusion and what it requires.
@@ -164,6 +164,12 @@ declare the push exclusion and what it requires.
 
 Proof: the manual's runnable example still passes, authored lint passes, and
 the coordinator reads the three passages against slices 1 and 2.
+
+Delivered: `docs/ci-runtime-setup.md` gains "Declare an adapter's push
+exclusion", `docs/custom-ci/custom-ci.md` a "Push exclusion" subsection, and
+the runtime-setup reference names `ciPushExclusion`; read against
+`ci-project-configuration.mjs` and `ci-excluded-revision.mjs`. The manual
+example and `payload-declaration-links.sh` passed.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/custom-ci-manual-example.test.mjs

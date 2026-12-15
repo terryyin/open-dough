@@ -158,6 +158,13 @@ or later `time` on another attempt of that check (or `time` only on the other)
 leaves evidence unresolved. Each poll rejudges from discovery; a failed discovery
 withdraws it. Without the declaration or these fields, completion stays exact.
 
+### Push exclusion
+
+With a [push exclusion](../ci-runtime-setup.md#declare-an-adapters-push-exclusion),
+a registered revision the declared workflow's push `paths-ignore` excluded
+takes its nearest ancestor's attempt naming the target `branch`, the declared
+`check` and `context`, recorded beside its own state. Otherwise it stays exact.
+
 ## Runnable minimal adapter
 
 This adapter answers `discover` and `diagnose` from a local JSON fixture; a
