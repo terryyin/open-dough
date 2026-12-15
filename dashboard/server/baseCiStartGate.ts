@@ -18,7 +18,10 @@ import { type BaseCiJudgment, judgeBranchCi } from "./baseCiJudgment.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { keptStart } from "./startStore.ts";
-import { verifiedBranchHistory } from "./verifiedBranchHistory.ts";
+import {
+  pinnedBranchHistory,
+  verifiedBranchHistory,
+} from "./verifiedBranchHistory.ts";
 
 // The launch's judgment of its origin target, at a freshly verified head.
 export function judgeLaunchBase(
@@ -69,15 +72,40 @@ export async function baseCiStartAnswer(
   )
     return undefined;
   const judgment = await judgeLaunchBase(source, folder, refresh);
+  return confirmationNeeded(source.ref, judgment, request.baseCi);
+}
+
+// Cloud admission already checked origin for the story. Judge CI along
+// that same head, including the normal nearest-result and confirmation rules.
+export async function cloudBaseCiStartAnswer(
+  source: PublishedSource,
+  folder: LocalFolder,
+  head: string,
+  confirmed: BaseCiConfirmation | undefined,
+): Promise<BaseCiFound | undefined> {
+  const judgment = await judgeBranchCi(
+    source,
+    folder,
+    source.ref,
+    undefined,
+    pinnedBranchHistory(source, source.ref, head),
+  );
+  return confirmationNeeded(source.ref, judgment, confirmed);
+}
+
+function confirmationNeeded(
+  branch: string,
+  judgment: BaseCiJudgment,
+  confirmed: BaseCiConfirmation | undefined,
+) {
   if (judgment.state === "pass") return undefined;
-  const confirmed = request.baseCi;
   if (
     confirmed !== undefined &&
     confirmed.revision === judgment.revision &&
     confirmed.state === judgment.state
   )
     return undefined;
-  return baseCiFound(source.ref, judgment);
+  return baseCiFound(branch, judgment);
 }
 
 // The automatic start's base CI decision: it holds when the published head

@@ -1,6 +1,7 @@
 // Codex CLI cloud events identify a thread before they confirm the turn.
 // Only confirmation creates a dashboard session. Its subsequent activity
 // and the workflow's Git publications are independent of the CLI exit.
+import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
@@ -131,12 +132,20 @@ export async function launchCloud(
     throw new Error(
       "Codex Cloud needs a verified published revision and independent recording.",
     );
+  const target = `origin/${source.ref}`;
+  const execution = request.workflow === "execution";
+  const required = execution
+    ? "queued, Ready and eligible with its Trunk Mode plan"
+    : "queued";
+  const authority = execution
+    ? `I authorize creation of a hosted workspace, one Take, execution, delivery and wrap-up on ${target} for this story only. No assignment exists yet. Use stable publisher ID codex-cloud.${randomUUID()}. Use the configured CI checks. Report the Take and completion receipts or any blocker.`
+    : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution.`;
   const input = storyInput(
     request,
     [
       "Run the installed tracked workflow in Codex Cloud.",
-      `Before mutation verify the GitHub origin is ${source.repository}, fetched origin/${source.ref} is ${request.cloudRevision}, and ${request.identity} is queued there. Stop on mismatch.`,
-      `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on origin/${source.ref} for this story only. No execution.`,
+      `Before mutation verify the GitHub origin is ${source.repository}, fetched ${target} is ${request.cloudRevision}, and ${request.identity} is ${required} there. Stop on mismatch.`,
+      authority,
     ].join(" "),
   );
   signal.throwIfAborted();

@@ -32,7 +32,8 @@ import {
 import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
-import type { LaunchWorkItem } from "./launchStarts.ts";
+import type { WorkEntry } from "./publishedWork.ts";
+import { cloudEffects, cloudFlags } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -66,7 +67,7 @@ export function StartLaunch({
   onStart,
 }: {
   readonly onHostChanged?: () => void;
-  readonly work: LaunchWorkItem;
+  readonly work: Pick<WorkEntry, "identity" | "title" | "cloudExecution">;
   readonly sourceId: string;
   readonly workflow: LaunchWorkflow;
   // Whether the project's installed skill establishes a start for this
@@ -118,7 +119,7 @@ export function StartLaunch({
   const [cloud, setCloud] = useState(false);
   const offersCloud =
     host === "codex" &&
-    workflow === "refinement" &&
+    (workflow === "refinement" || work.cloudExecution === true) &&
     establishesStart &&
     resumes === undefined &&
     note === undefined;
@@ -191,13 +192,7 @@ export function StartLaunch({
               ? "Codex Cloud uses a hosted checkout and default settings."
               : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
           }
-          effects={
-            cloud ? (
-              "Start authorizes Codex Cloud to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges."
-            ) : (
-              <StartEffects {...words} />
-            )
-          }
+          effects={cloud ? cloudEffects(workflow) : <StartEffects {...words} />}
           details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined
@@ -208,6 +203,7 @@ export function StartLaunch({
           command={[
             skillInvocation(host, skill),
             ...launchArguments({ identity: work.identity, policy }),
+            ...(cloud ? cloudFlags(workflow) : []),
           ].join(" ")}
           session={storySession({
             policy,

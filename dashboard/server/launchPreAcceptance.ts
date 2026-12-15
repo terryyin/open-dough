@@ -200,6 +200,9 @@ export async function preAcceptanceAnswer(
       reason: "unconfirmed",
       explanation: creation,
     };
+  // Hosted launches have no local workspace. Their execution gate judges
+  // the same fresh pin as the story in pinCloudRequest.
+  if (isCloudRequest(request)) return undefined;
   const records =
     (await machine.readableRecordsByProject())?.get(source.id) ?? [];
   return pendingInputRecord(records, request) === undefined

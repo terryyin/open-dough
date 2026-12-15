@@ -211,7 +211,7 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2
 ### 4. Start cloud execution and interact with its terminal
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: start a ready Trunk Mode story with Execution in Codex Cloud.
 Open the execution terminal and reopen it on the launching dashboard.
@@ -220,6 +220,43 @@ Proof: reuse the Board journey with the execution skill, story, base and
 authority. Observe one submission, one hosted Take, and both opens on
 the same thread. A completed turn without published closure leaves the
 story Taken. Confirm the live execution example in the authorized project.
+
+**Observed on the slice 4 changes.** The original execution dialog
+failed the new cloud-choice check. With the change, the Board and the
+server require Ready, eligible Trunk Mode work. The server checks the
+story, plan and base CI at the same freshly verified origin revision.
+The execution journey confirmed a failing base before submission and
+observed one hosted instruction, no local claim or callback and a single
+Take published from a separate clone by the installed command. For
+explicit `--trunk`, the receipt gives the base and accepted revision.
+The published agent profile records the mode. Turn completion left the
+card Taken and two opens used the same resume ID after reload. Changing
+mode, withdrawing readiness or blocking a dependency prevented launch.
+
+**Native acceptance, 2026-12-15.** Built and previewed the dashboard
+with the same isolated home and commands as slice 3. At published
+`204247da2465d158f33f624d6524c97b2b6e5d8b` started execution once on
+`SEED-004#locate-lockers` with CLI 0.177.4. Fetched the single Take
+`f189bd6546cc47daecad744686c24719edd14c97` and checked Sola-chan's
+Trunk Mode profile. The first terminal observation ended while Codex
+was working. Reopened thread `6b2147ed-0508-83ec-b990-50e30a28d0a5`
+on the Taken card, saw the question, sent OAK374 and observed the
+agent echo it. Closed, reloaded and saw the reply on the same thread.
+An independent fetch showed the directions at `4cc6e28`, the release
+and Done record at `824aff8` and the session record at `f5486ef`.
+Worktree evidence includes `s4-live`, `s4-take` and `s4-reply-reopen`.
+
+Independent refactoring split the test steps and isolated receipt reads
+in the fixture. The resulting seven cloud cases and dashboard typecheck
+passed. On AC with one worker the additional readers passed 219 frontend
+and 539 backend checks. The local launch and session gate below passed
+302 browser cases. Evidence includes `s4-review-cloud1`, `s4-review-type1`,
+`s4-readers` and `s4-board`.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-execution-codex.spec.ts e2e/launches/agent-launch-cloud-codex.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches frontend-tests/stories frontend-tests/navigation/frame-launch-look.spec.ts frontend-tests/observation/published-work-confirmation.spec.ts && caffeinate -s -i npm run --silent test:dashboard:backend -- --workers=1 backend-tests/launches backend-tests/review/board-confirmation.spec.ts backend-tests/review/launch-base-fresh-git.spec.ts backend-tests/observation/authenticated-branch-read-boundary.spec.ts backend-tests/intent/landed-ci-verified-trunk-later-build.spec.ts backend-tests/runtime/serving-modes.spec.ts
+```
 
 ## Story obligations
 

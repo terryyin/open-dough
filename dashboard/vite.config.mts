@@ -8,12 +8,18 @@ import { localBoundaryPlugin } from "./server/localBoundaryPlugin.ts";
 
 const dashboardRoot = fileURLToPath(new URL(".", import.meta.url));
 // The product sources the dashboard shares: the backlog reader that owns
-// what a published backlog means, the session policy every workflow's
-// start reads, and the rules of asking GitHub every consumer shares. The dev
+// what a published backlog means, plan execution mode, the session policy
+// and the rules of asking GitHub every consumer shares. The dev
 // server may serve them and nothing else outside the dashboard.
 const sharedBacklogReader = fileURLToPath(
   new URL(
     "../Distribution/src/skills/dough-product-backlog/scripts/",
+    import.meta.url,
+  ),
+);
+const sharedPlanMode = fileURLToPath(
+  new URL(
+    "../Distribution/src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs",
     import.meta.url,
   ),
 );
@@ -65,6 +71,7 @@ export default defineConfig(({ command }) => {
         allow: [
           dashboardRoot,
           sharedBacklogReader,
+          sharedPlanMode,
           sharedSessionPolicy,
           sharedGitHubRequestRules,
         ],

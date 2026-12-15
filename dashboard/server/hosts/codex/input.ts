@@ -1,3 +1,4 @@
+import { cloudFlags } from "../../../src/cloudStory.ts";
 import { reportingInstruction } from "../../reportingInstruction.ts";
 // Codex's exact first input; its text is retained before native submission.
 import path from "node:path";
@@ -31,6 +32,7 @@ export function storyInput(request: StoryInput, handoff?: string) {
     [
       skillInvocation("codex", launchWorkflows[request.workflow].skill),
       ...launchArguments(request),
+      ...(request.location === "cloud" ? cloudFlags(request.workflow) : []),
     ].join(" "),
     handoff,
     reportingInstruction(request),

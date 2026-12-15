@@ -48,6 +48,17 @@ export function verifiedBranchHistory(
         ...unread(`The published head of ${branch} could not be verified`),
         unverified: true,
       };
+    return pinnedBranchHistory(source, branch, head)(signal);
+  };
+}
+
+// The head a fresh check has already verified for an admission.
+export function pinnedBranchHistory(
+  source: PublishedSource,
+  branch: string,
+  head: string,
+): BranchHistory {
+  return async (signal) => {
     const commits = await firstParentHistory(
       head,
       localRecordGitCall(source, signal),
