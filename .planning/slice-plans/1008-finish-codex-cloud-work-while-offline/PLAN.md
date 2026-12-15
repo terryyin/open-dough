@@ -45,8 +45,10 @@ are `bab17ca83987c1fcbca20fed12dcf39a75efbd4b`. The trunk claim's CI is
 unobserved. GitHub Actions `ci.yml` (CI) observes story branch pushes.
 
 Codex observer for `terryyin/open-dough` on the execution branch in this
-checkout uses coordinator `Nao-chan-1008-3ad24044`, cell `g23:5`, session
-`82717`, directory `/tmp/dough-ci-501/watch-rUY8NO`, PID `35870`.
+checkout uses coordinator `Nao-chan-1008-3ad24044`, cell `6`, session
+`20181`, directory `/tmp/dough-ci-501/watch-vHjLQK`, PID `13387`.
+Recovered observation after restart for accepted slice 1 revision
+`11f77215c0708f19dba2883e2e4036c5449ee2c3` with no further push.
 
 ## Decisive premises
 
@@ -127,7 +129,7 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2
 ### 2. Reopen a delivered execution from Recently done
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: start from the existing Trunk Mode example. After the turn
 ends with only the Take published, return to Taken. Miss the subsequent
@@ -139,6 +141,30 @@ from an up-to-date writer. Remove the assignment and Taken entry and
 publish the matching Done record and catalog. Reload and check removal
 from Taken, the Recently done story identity and its retained terminal.
 Withhold closure to check that the turn alone cannot move the story.
+
+**Accepted proof.** From story revision `11f77215c` with only the new
+execution return spec, this command passed one case and passed again
+after the coordinator restart. The directory gate below passed all 146
+cases. Dashboard typecheck passed. See `s2-recovered.run.json`,
+`s2-launches.run.json` and `s2r-type1.run.json`.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-execution-return.spec.ts
+```
+
+After the real Take and turn end the session stayed on Taken, absent
+from Recently done. Off-page, the writer advanced to the Take and
+published a matching Done record, catalog and release. The Board read
+the closure revision, removed the Taken card and showed the same
+identity and hosted thread on Recently done. The first test draft
+expected the Taken label there. The observed “Hosted session” matches
+`nativeSessionShown`, so the corrected check uses that label and the
+exact thread. With local observation unavailable the original history
+opened with one resume, one submission and unchanged origin. Removing
+the resume ID failed the argument check (`s2r-no-id2`). The terminal
+source was restored byte for byte. Only the subject spec and plan
+changed. Existing completion, session and terminal readers suffice.
+No refactor candidate.
 
 ## Local proof and delivery
 
