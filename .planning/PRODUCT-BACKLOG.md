@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Settle a records-only completion tip through a CI adapter](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-records-only-completion-through-a-ci-adapter) — SEED-010#settle-records-only-completion-through-a-ci-adapter ([plan](slice-plans/992-settle-records-only-completion-through-a-ci-adapter/PLAN.md))
-- [Prove a test removal on the removed case's own path](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-a-removal-on-the-removed-cases-path) — SEED-010#prove-a-removal-on-the-removed-cases-path ([plan](slice-plans/991-prove-removal-on-the-removed-cases-path/PLAN.md))
 
 ## Backlog list
 
