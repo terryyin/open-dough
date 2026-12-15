@@ -113,28 +113,49 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#finish-codex-cloud-work-while-offline
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md","assessment":"not-ready","reasons":["Refine the disconnected delivery and return examples, then realign the provisional slices and proof against the hosted launch."],"basis":{"document":"5f443990688f90a4c303b6565c16fba9d3944f4edcb3b84ddfd3827688bba5f2","plan":"8541c66421d90e6f0316bf4a770f3696bb3ffe63a050814acf1880b53c9c0daa"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e62c997a35fe4f3f7157f17b0d21b03e739a4dbbd9ab0335a8001e474cdd537c","plan":"e8589b86fa7c9407a1a39992f16e5362ddb6cc58ee5aa6b58979a3452d866aa9"}}
 ```
 
-A developer can put the launching computer to sleep after the hosted
-session accepts the work and publishes its assignment. With no questions
-or approvals outstanding, work continues through normal delivery without
-the dashboard. On return the developer can open that same conversation
-and see the published result on the Board.
+#### Goal
 
-- Refinement lands the seed and plan, releases Preparing and keeps the
-  story queued.
-- Trunk Mode execution passes its checks and CI, lands, wraps up and
-  releases the assignment. Published closure determines Done.
+A developer can leave the launching computer asleep through delivery,
+then see what landed and read the original Codex Cloud conversation
+from the story without matching runs to commits by hand.
 
-This carries the unattended part of the original launch story. The
-[provisional plan](../slice-plans/1008-finish-codex-cloud-work-while-offline/PLAN.md)
-retains both examples. Its native runs can be assessed independently of
-the first story. The final dashboard journey uses that story's launch.
+#### Scope
 
-**Effort hypothesis** — L, low confidence. Both workflows must finish
-without the developer's machine. The trial covered direct publication,
-leaving the CI, wrap-up and return journeys unverified.
+Start from the Board's tracked Codex Cloud actions. Once the dashboard
+has saved the accepted thread and origin shows its assignment, the
+hosted workflow can finish without the launching machine. Assume the
+published project has the skills, tools, Git and CI access it needs,
+the developer has authorized normal delivery, and no question or
+approval needs an answer. Sleep grants no further authority.
+
+On return, reopen or refresh the launching dashboard with its saved
+launch and access to the same Codex account. The Board reads published
+work from origin. Opening the session resumes the saved thread without
+resubmitting work or claiming it again. A conversation can end before
+publication, so its status alone cannot establish release or Done.
+
+Leave recovery before confirmation, input indicators, notifications,
+access from another computer and other execution modes to separate work.
+Native verification needs authorized cloud usage in a disposable project
+and a computer the developer can put to sleep. Schedule long local checks
+separately on an awake Mac on AC power.
+
+#### Key examples
+
+- **Refinement.** Start a fully specified queued story. After Preparing
+  appears, sleep through landing. On return the Backlog card shows the
+  refined story and plan, Preparing has cleared and the original terminal
+  shows the work. The story stayed queued throughout.
+- **Execution.** Start an eligible Ready Trunk Mode story. After Take,
+  sleep through the checks, integration, required CI and wrap-up. Return
+  to the story in Recently done, with the assignment released. Open its
+  session to read the execution that delivered the accepted change.
+- **No closure yet.** If the turn has ended but origin still shows only
+  the Take, refreshing the Board leaves the story Taken. The developer
+  can still open that session to find out why.
 
 <a id="show-when-codex-cloud-needs-input"></a>
 
