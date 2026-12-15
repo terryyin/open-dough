@@ -18,7 +18,7 @@ export function refuseBlankCursor(
   request: UnattachedRequest,
 ): Started | undefined {
   return request.host === "cursor" &&
-    request.model !== undefined &&
+    (request.model !== undefined || request.effort !== undefined) &&
     admitsAdHocStory(request) &&
     !sendsFirstInput(request)
     ? refused(cursorBlankModelExplanation)

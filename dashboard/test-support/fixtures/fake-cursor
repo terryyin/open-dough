@@ -52,7 +52,8 @@ if (home) {
   }
 }
 // A resume with no prompt argument is the terminal client, including
-// `--model <id>`. A prompt argument is not. The client stays out of the
+// `--model <id>` and `--reasoning-effort <level>`. A prompt argument is not.
+// The client stays out of the
 // launch argv log.
 const valuedFlags = new Set([
   "--workspace",
@@ -60,6 +61,7 @@ const valuedFlags = new Set([
   "--resume",
   "--session-id",
   "--model",
+  "--reasoning-effort",
 ]);
 const positionals = [];
 for (let i = 0; i < args.length; i += 1) {

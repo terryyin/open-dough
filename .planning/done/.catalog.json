@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-482_choose-grok-build-reasoning-effort.json",
+      "identity": "SEED-482#choose-grok-build-reasoning-effort",
+      "completedAt": "2026-12-15T10:19:53.847Z",
+      "blob": "e5b8cd9286db3a8a71669c20ba6c1f258bda93f1"
+    },
+    {
       "fileName": "SEED-010_settle-records-only-completion-through-a-ci-adapter.json",
       "identity": "SEED-010#settle-records-only-completion-through-a-ci-adapter",
       "completedAt": "2026-12-15T10:01:53.366Z",
@@ -2826,12 +2832,6 @@
       "identity": "SEED-364#chart-ci-time-without-runner-waits",
       "completedAt": "2026-11-15T11:07:49.240Z",
       "blob": "f47e9fe7bcf3ca2be11765fabe59d29d02958456"
-    },
-    {
-      "fileName": "SEED-369_make-recent-token-usage-easier-to-read.json",
-      "identity": "SEED-369#make-recent-token-usage-easier-to-read",
-      "completedAt": "2026-11-15T10:10:26.486Z",
-      "blob": "59a76b5c59e4b132e08a670af22e1160a14872bc"
     }
   ],
   "unreadable": []
