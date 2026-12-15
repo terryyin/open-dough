@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#settle-records-only-completion-through-a-ci-adapter",
+  "title": "Settle a records-only completion tip through a CI adapter",
+  "completedAt": "2026-12-15T10:01:53.366Z",
+  "developer": "Terry Yin",
+  "agent": "Sola-chan",
+  "host": "claude"
+}
