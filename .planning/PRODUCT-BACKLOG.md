@@ -30,6 +30,7 @@ intent introduced or affected by a newly developed story.
 
 - [Settle a records-only completion tip through a CI adapter](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-records-only-completion-through-a-ci-adapter) — SEED-010#settle-records-only-completion-through-a-ci-adapter ([plan](slice-plans/992-settle-records-only-completion-through-a-ci-adapter/PLAN.md))
 - [Show a Taken story that no session holds](seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds) — SEED-010#show-a-taken-story-no-session-holds ([plan](slice-plans/993-show-a-taken-story-that-no-session-holds/PLAN.md))
+- [Choose Grok Build reasoning effort for any listed model](seeds/SEED-482-choose-grok-build-reasoning-effort.md#choose-grok-build-reasoning-effort) — SEED-482#choose-grok-build-reasoning-effort
 
 ## Backlog list
 
