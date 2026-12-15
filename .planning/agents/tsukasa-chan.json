@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+  "host": "cursor",
+  "model": "grok-4.7"
+}
