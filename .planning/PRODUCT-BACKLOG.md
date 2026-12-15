@@ -29,6 +29,7 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Show a Taken story that no session holds](seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds) — SEED-010#show-a-taken-story-no-session-holds ([plan](slice-plans/993-show-a-taken-story-that-no-session-holds/PLAN.md))
+- [Start Codex Cloud work and open its terminal from the dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud ([plan](slice-plans/1007-start-codex-cloud-work-and-open-its-terminal/PLAN.md))
 
 ## Backlog list
 
@@ -36,7 +37,6 @@ intent introduced or affected by a newly developed story.
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
-- [Start Codex Cloud work and open its terminal from the dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud
 - [Return to completed Codex Cloud work after the computer sleeps](seeds/SEED-339-dashboard-cloud-agent-launches.md#finish-codex-cloud-work-while-offline) — SEED-339#finish-codex-cloud-work-while-offline
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input
 - [Connect to a Codex Cloud session from another dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#connect-to-codex-cloud-from-another-dashboard) — SEED-339#connect-to-codex-cloud-from-another-dashboard

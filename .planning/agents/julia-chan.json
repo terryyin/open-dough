@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "identity": "SEED-339#run-open-dough-tasks-in-the-cloud",
+  "mode": "story-branch",
+  "branch": "codex/start-codex-cloud-work-and-open-its-terminal-fro",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}
