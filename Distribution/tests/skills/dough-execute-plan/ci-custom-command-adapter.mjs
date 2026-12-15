@@ -50,7 +50,7 @@ function scheduleTargetAttempt(statePath, job) {
     url: pathToFileURL(report).href,
     time: new Date().toISOString(),
   };
-  const fact = { event: job.event, order };
+  const fact = { event: job.event, order, branchless: job.branchless };
   const entries = [
     ...state.entries,
     {
@@ -75,13 +75,13 @@ function scheduleTargetAttempt(statePath, job) {
 }
 
 // Target `entries` as discovered attempts, newest first, each naming its own
-// target branch, check and context.
+// check and context, and its target branch unless scheduled `branchless`.
 function discoveredAttempts(entries) {
   return [...entries]
     .sort((left, right) => right.fact.order - left.fact.order)
     .map(({ attempt, branch, workflow, fact }) => ({
       ...attempt,
-      branch,
+      ...(fact.branchless ? {} : { branch }),
       check: workflow,
       context: fact.event,
     }));

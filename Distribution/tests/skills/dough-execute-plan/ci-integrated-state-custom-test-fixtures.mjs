@@ -83,10 +83,14 @@ export function customProvider({ pushExclusion } = {}) {
     t.after(() => releases.forEach((release) => release()));
 
     // Schedules `sha`'s target attempt on `ref`; its covered command runs at
-    // once, or once released when `held`.
-    function schedule(sha, { ref = "main", failed = false, held } = {}) {
+    // once, or once released when `held`. A `branchless` attempt is
+    // discovered without naming its branch.
+    function schedule(
+      sha,
+      { ref = "main", failed = false, held, branchless } = {},
+    ) {
       const covered = provider.coveredCommand(sha, failed);
-      if (!held) return provider.target(sha, { ref, covered });
+      if (!held) return provider.target(sha, { ref, covered, branchless });
       const release = join(
         fixture.fixture,
         `release-${sha}-${releases.length}`,

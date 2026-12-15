@@ -113,7 +113,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 2. An adapter-backed tip inherits only what the declaration proves
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior, same history as slice 1 unless stated:
 
@@ -129,10 +129,14 @@ Behavior, same history as slice 1 unless stated:
   and its exclusion policy are unchanged.
 
 Proof: the journey cases join `ci-excluded-revision-adapter-cases.mjs`; the
-two configuration cases join `ci-client-configuration.test.mjs`, which calls
+two configuration cases join `ci-rebuild-configuration.test.mjs`, which calls
 `readCiConfiguration` on a settings file. Discrimination for the source
 rule: with the check, context and branch match relaxed in a scratch edit,
 the third case fails; revert.
+
+Delivered: the five journey cases share one table; a `branchless` option on
+the test-owned custom provider gives A an attempt naming no branch. With the
+adapter filter relaxed, the three mismatched-source cases failed.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/ci-client-configuration.test.mjs Distribution/tests/skills/dough-execute-plan/ci-rebuild-configuration.test.mjs
@@ -175,7 +179,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 | Without the declaration an adapter-backed project inherits nothing | 2 | undeclared journey case |
 | GitHub proof rules hold unchanged | 1, 2 | covered-change case; `ci-excluded-revision.test.mjs` green |
 | Only attempts naming branch, check and context are sources | 2 | mismatched-attempt case with scratch discrimination |
-| A malformed declaration is refused | 2 | configuration case |
+| A malformed declaration is refused | 2 | `ci-rebuild-configuration.test.mjs` case |
 | Guidance documents the declaration | 3 | Read passages; manual example test |
 
 Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md) to every

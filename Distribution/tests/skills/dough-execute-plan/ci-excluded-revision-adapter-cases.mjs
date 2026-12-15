@@ -16,9 +16,11 @@ import {
 
 const pushExclusion = { workflow: workflowPath, ...customPolicy };
 
-async function adapterJourney(t) {
+// A journey whose project declares `declaration` as its push exclusion, or
+// none when `null`.
+async function adapterJourney(t, declaration = pushExclusion) {
   return createExcludedRevisionJourney(t, {
-    provider: customProvider({ pushExclusion }),
+    provider: customProvider({ pushExclusion: declaration }),
   });
 }
 
@@ -67,3 +69,41 @@ test("records-only D follows A's pending adapter attempt and succeeds once it do
   assert.equal(receipt.verdict, "success");
   assertInheritedFromA(receipt, { a, d }, attempt);
 });
+
+// Each history leaves D without A's attempt as proof: the declaration is
+// absent, D changes a covered path, or A's only attempt names another check
+// or context than the declaration, or no branch.
+const unproven = {
+  "an undeclared push exclusion": { declaration: null },
+  "a tip that also changes a covered path": {
+    publishTip: (journey) =>
+      journey.publish({ ".planning/d.md": "d", "src.txt": "d" }),
+  },
+  "a source attempt naming another check": {
+    declaration: { ...pushExclusion, check: "other-checks" },
+  },
+  "a source attempt naming another context": {
+    declaration: { ...pushExclusion, context: "pull_request" },
+  },
+  "a source attempt naming no branch": { source: { branchless: true } },
+};
+for (const [
+  name,
+  {
+    declaration,
+    publishTip = (journey) => journey.publishPlanning("d"),
+    source,
+  },
+] of Object.entries(unproven))
+  test(`${name} leaves records-only D undiscovered without inherited evidence`, async (t) => {
+    const journey = await adapterJourney(t, declaration);
+    const a = await journey.publishWorkflow();
+    await journey.validate(a, source);
+    const d = await publishTip(journey);
+    const directory = await journey.observe(d);
+
+    const record = await journey.afterTwoPolls(directory, d);
+
+    assert.equal(record.state, "undiscovered");
+    assert.equal(record.inherited, undefined);
+  });
