@@ -74,7 +74,7 @@ scratch edits were reverted.
 ### 1. A declared adapter-backed excluded tip settles from its ancestor
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the project sets `ciAdapter` and `ciPushExclusion` naming a
 workflow that ignores `.planning/**`; implementation revision A has an
@@ -99,6 +99,12 @@ Proof: the two cases in `ci-excluded-revision-adapter-cases.mjs` through the
 installed observer, with the existing GitHub cases and adapter suites green.
 Discrimination: with the acquisition's `pushExclusionPolicy` removed in a
 scratch edit, both cases fail (the first premise row); revert.
+
+Delivered: adapter attempts match only on the adapter-named
+`providerBranch` (absent `event` marks an adapter run), the declared `check`
+and `context`. Both cases passed with the five suites; with
+`pushExclusionPolicy` removed both failed. `OPEN_DOUGH_TEST_OUTCOMES=<file>`
+records `scripts/test.sh` per-file results as evidence.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-excluded-revision.test.mjs Distribution/tests/skills/dough-execute-plan/ci-integrated-state-custom.test.mjs Distribution/tests/skills/dough-execute-plan/ci-command-adapter.test.mjs Distribution/tests/skills/dough-execute-plan/ci-command-adapter-history-coverage.test.mjs Distribution/tests/skills/dough-execute-plan/ci-client-configuration.test.mjs
