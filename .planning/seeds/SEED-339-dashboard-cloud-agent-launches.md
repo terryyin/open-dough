@@ -93,6 +93,33 @@ are configurable. Delivery to a sleeping or second dashboard remains
 unverified. [Sharing an environment](https://learn.chatgpt.com/docs/environments/cloud-environments)
 does not grant access to someone else's task.
 
+### Claude Code cloud session research, 2026-12-16
+
+Claude Code 2.1.348 on this Mac, signed in to claude.ai on a Max plan.
+No hosted session was started. Documentation is from code.claude.com.
+
+- `claude --cloud "<task>"` [creates a hosted session](https://code.claude.com/docs/en/claude-code-on-the-web)
+  from the current folder's GitHub remote and branch. It keeps running
+  with the laptop closed, stays on claude.ai after its VM is reclaimed
+  and counts toward plan usage with no separate VM charge. The printed
+  result of a creation is undocumented.
+- Reopening in a terminal is unavailable here. In a terminal
+  `claude --cloud <session URL>` exited with "Attaching to an existing
+  cloud session is not enabled for your account." With `-p` the same
+  flag only sends a message to an existing session. `claude --teleport`
+  makes a separate local copy of the conversation.
+- For a GitHub repository without the Claude GitHub App, the CLI can
+  upload the local repository instead, including all local branches and
+  uncommitted tracked edits. No option to turn this off is documented.
+  A branch missing from GitHub starts from an earlier pushed commit or
+  the default branch.
+- [Hosted sessions load](https://code.claude.com/docs/en/cloud-environments)
+  the repository's committed skills, CLAUDE.md and hooks. Node 22 and 24
+  are installed. The Git proxy does not limit which branch a push updates.
+  `gh` REST calls work and `gh pr` is rejected. Accept edits runs most
+  commands without asking. The default mode for a session created by the
+  CLI is undocumented.
+
 ## Order and scope reduction
 
 Add the input indicator next, then access from another computer.
@@ -181,14 +208,97 @@ run identity and result suffice without changing the installed workflow.
 
 **Identity:** SEED-339#run-tasks-with-claude-code-in-the-cloud
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"267156c5a2313e86aee98e0c5e7e337e1e6fe464a5b159327566d291b315fc52","plan":"599886fcd73d3887ffcda974766c2bc93564aaef00a8c8c2e005f31841fdadcf"}}
 ```
 
-A developer starts a hosted Claude Code session from the dashboard and
-can reopen it after time offline to inspect the outcome. They can tell
-whether it ran on the requested published revision. A fallback to another
-revision or transfer of unrequested local edits would invalidate the run.
-Local remote control alone cannot keep work going when the machine is off.
+#### Goal
 
-**Effort hypothesis** — L, low confidence. Confirming what Claude started
-and recovering its report may require the hosted workflow to supply evidence.
+A developer starts Refinement or Execution in a hosted Claude Code session
+from the Board and can switch the computer off. Later they reopen that
+session from the story, see what it did and know that it worked from the
+published revision they asked for.
+
+#### Scope
+
+Use the two story actions with default settings, under the same conditions
+as Codex Cloud: a queued story for Refinement, a Ready Trunk Mode story for
+Execution, and a connected project with installed skills and published
+input. The claude.ai account needs access to the repository. The hosted
+workflow owns its assignment, checks and publication. Local starts stay
+as they are.
+
+- **Requested revision.** The dashboard asks for the exact revision it
+  verified on origin. Before any change the hosted session compares it
+  with what it fetched and states both. On a mismatch it stops without an
+  assignment, so a published Preparing or Take means the check passed.
+- **Published content only.** Starting sends nothing that is absent from
+  origin: no uncommitted edits, unpushed commits or other local branches.
+  The developer's checkout may hold such work and stays untouched.
+- **Reopening.** The story links to the session on claude.ai, which opens
+  in the browser on any device signed in to the account. Before Start the
+  dialog says so. The link survives dashboard restarts and stays with the
+  story in Backlog, Taken and Recently done.
+- **What the dashboard knows.** It shows a hosted session without claiming
+  that it is working, waiting or gone. Published Git establishes Preparing,
+  Taken and Done.
+- **Failed starts.** A refused start shows the reason and saves no session.
+  When the result is unknown, the story says to check claude.ai first and
+  the dashboard does not submit again.
+
+Deferred: an embedded terminal, needs-input status and alerts, model and
+effort choices, Story Branch Mode, ad hoc work, recovering an unknown
+start, stopping a hosted session from the dashboard, and sessions started
+outside it.
+
+#### Key examples
+
+- **Refinement.** Start a queued story and close the laptop. Back at the
+  Board the card shows the refined story and its plan with Preparing
+  cleared. Opening the session shows the conversation, beginning with the
+  requested revision and the matching fetched one.
+- **Execution.** Start a Ready Trunk Mode story. One Take appears. After
+  time offline the story is in Recently done and its session still opens.
+- **Local work in progress.** The project checkout is on another branch
+  with uncommitted edits and an unpushed commit. The hosted session starts
+  from the published revision without them and the checkout is unchanged.
+- **Another revision.** Origin moved or the host cloned something else. The
+  session states both revisions and stops. The story stays in Backlog with
+  no assignment, and its session shows why.
+- **No closure yet.** The session has finished but origin holds only the
+  Take. The story stays Taken and the session opens.
+
+#### UI
+
+Start offers **Run in Claude Code cloud** where Codex offers Codex Cloud.
+The dialog names the publication it authorizes, plan usage, and that the
+session opens on claude.ai. Where a local session offers **Open terminal**,
+a hosted Claude session offers **Open on claude.ai**.
+
+#### Architecture
+
+The evidence has three independent owners, much like a courier shipment.
+The launch record is the waybill: session link and requested revision. The
+hosted revision check is the depot scan. Closure on origin is the delivery
+receipt. Unlike a courier, Claude Code offers no documented status feed,
+so silence carries no information. This follows
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state),
+which keeps launch records on the machine and published progress in Git.
+
+Submit from a checkout that contains only the published target, so an
+upload by the CLI cannot carry local work. Share the hosted instruction,
+admission and revision pin with [Codex Cloud](../../dashboard/server/cloudLaunchAdmission.ts).
+
+#### Alternatives considered
+
+- **`--teleport` in the embedded terminal** opens a copy whose replies
+  never reach the hosted session.
+- **[Prefilled claude.ai links](https://code.claude.com/docs/en/web-quickstart)**
+  need no CLI but leave the developer to match the session to the story.
+- **Remote Control** keeps the work on a computer that must stay awake.
+
+The main doubt is unattended progress. A session that starts correctly can
+still wait for a permission or lack push access, which would meet the
+wording and miss the purpose. The plan checks this first in a paid run.
+
+**Effort hypothesis** — M, low confidence until that run. Most of the
+launch path exists for Codex Cloud.
