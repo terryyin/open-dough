@@ -29,6 +29,7 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Show a Taken story that no session holds](seeds/SEED-010-learn-from-execution-retrospectives.md#show-a-taken-story-no-session-holds) — SEED-010#show-a-taken-story-no-session-holds ([plan](slice-plans/993-show-a-taken-story-that-no-session-holds/PLAN.md))
+- [Ignore non-receipt CI observer lines](seeds/SEED-483-ignore-non-receipt-ci-observer-lines.md#ignore-non-receipt-ci-observer-lines) — SEED-483#ignore-non-receipt-ci-observer-lines
 
 ## Backlog list
 
