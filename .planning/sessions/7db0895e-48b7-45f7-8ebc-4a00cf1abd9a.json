@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "7db0895e-48b7-45f7-8ebc-4a00cf1abd9a",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-16T01:40:31.249Z",
+  "story": "SEED-483#ignore-non-receipt-ci-observer-lines",
+  "ranges": [
+    {
+      "base": "2c1f6c4147376ca38aed2cbf0327fe3c89a80f93",
+      "candidate": "5bc4b335ddf387188562f665d35a60b544ee5866"
+    },
+    {
+      "base": "5bc4b335ddf387188562f665d35a60b544ee5866",
+      "candidate": "b30c6246f65ab3c48533ba339a81741373aee792"
+    },
+    {
+      "base": "b30c6246f65ab3c48533ba339a81741373aee792",
+      "candidate": "6064ec21fd20cb4f7461f34091c328c222f93b3f"
+    }
+  ]
+}
