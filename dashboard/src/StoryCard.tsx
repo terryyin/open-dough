@@ -66,7 +66,7 @@ export function StoryCard({
   showsSliceProgress: boolean;
   launches: ComponentProps<typeof StoryCardLaunches>["launches"] &
     ComponentProps<typeof SessionFollowUp>["launches"] &
-    Pick<ReadSessions, "records" | "workspaces">;
+    Pick<ReadSessions, "records">;
   // This story's own Done sessions, oldest first (`./columnSessions.ts`).
   doneSessions: readonly LaunchWithState[];
   // Whether this card is the page's selected story, which highlights it.

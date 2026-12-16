@@ -102,7 +102,7 @@ unread case fails. Revert.
 ### 2. The cue names the workspace that holds the claim
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a Taken story has no session here and the machine's answer lists a
 worktree holding its claim → the cue also names that workspace and branch.
@@ -149,7 +149,8 @@ to the new spec. Failures follow the
 - Wording: "No session here", matching "Started here, no session yet". The
   cue states what this dashboard holds, not that nobody is working.
 - The cue adds no column, sidebar or banner count.
-- The rule is `noSessionHere` (`dashboard/src/noSessionHere.ts`), read from
+- The cue is the component `NoSessionHere` (`dashboard/src/NoSessionHere.tsx`),
+  which owns its rule, wording and claim-holding worktrees. It reads
   `storyStartGate`. Its read check is `!gate.unread` rather than `records`:
   both follow the same answered read, and the gate also holds the cue back
   while this machine's launch attempts are unreadable.
@@ -161,6 +162,25 @@ to the new spec. Failures follow the
   refactor pass; after it, the spec and four specs of the gate's consumers
   passed 33 of 33. With `!gate.unread` removed, the unread and unreadable
   cases failed.
+- Slice 2: `taken-claim-workspace.spec.ts` passed 5 of 5 beside slice 1's 9.
+  With the identity match, the project match or the inherited wrapping
+  removed, its matching case failed. On the final change, after the refactor
+  pass, the frontend group passed 1157 of 1157 in 379 files, and
+  `e2e/stories e2e/sessions e2e/launches` passed 359 of 359 on macOS, AC
+  power.
+
+## Learnings
+
+- Every local worktree holding the claim is named: the machine can list more
+  than one, and nothing in its answer says which is in use.
+- Slice 2's clock reads about 2,226 active minutes. About 2,223 of them are a
+  stalled command that waited on standard input from 2026-12-15 17:59 to
+  2026-12-17 07:02 with no deadline on the coordinator's wait, so the
+  reported overrun is not a sizing signal.
+- CI run 49513321089 of slice 1 (`20016a318`) failed because
+  `recently-done-sessions-sidebar-three-lists-mount.spec.ts` hung until the
+  group deadline. This change does not touch that spec. Its diagnosis is owed
+  by this execution.
 
 ## Story obligations
 

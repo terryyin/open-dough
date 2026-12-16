@@ -59,11 +59,18 @@ export class MachineAnswerBuilder {
   }
 
   /**
-   * This machine's worktrees holding a story's claim.
-   * @param {...HeldWorkspace} workspaces
+   * This machine's worktrees holding a story's claim, in this project and
+   * authored by Claude unless stated.
+   * @param {...(Pick<HeldWorkspace, "identity" | "workspace" | "branch"> & Partial<HeldWorkspace>)} workspaces
    */
   holdingWorkspaces(...workspaces) {
-    this.#workspaces.push(...workspaces.map((held) => structuredClone(held)));
+    this.#workspaces.push(
+      ...workspaces.map((held) => ({
+        source: "open-dough",
+        agent: "claude",
+        ...held,
+      })),
+    );
     return this;
   }
 

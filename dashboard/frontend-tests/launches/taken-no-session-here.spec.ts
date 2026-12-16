@@ -1,5 +1,5 @@
 // A Taken story's card says when this dashboard holds no session for the
-// story (`../../src/noSessionHere.ts`). A case where a card says nothing also
+// story (`../../src/NoSessionHere.tsx`). A case where a card says nothing also
 // shows another Taken card that does, or the session, note or status that
 // speaks for the story, so the machine's answer is on the Board.
 

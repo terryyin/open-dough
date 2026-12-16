@@ -1,6 +1,6 @@
 // A story card's launch facts: its startup status, whether this machine keeps
 // a start of the story, whether it holds no session for a Taken one
-// (`./noSessionHere.ts`), the reasons the story's Starts in the Dashboard
+// (`./NoSessionHere.tsx`), the reasons the story's Starts in the Dashboard
 // actions are described by (`./storyReasons.ts`, `./SelectedBacklogStarts.tsx`,
 // `./SelectedKeptStart.tsx`), the answers of those Starts, creation entries
 // and Session entries. Startup evidence gates every Start
@@ -22,7 +22,7 @@ import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
 import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 import { dependencyBlocksStart, storyStartGate } from "./storyStartGate.ts";
-import { noSessionHere, noSessionHereNote } from "./noSessionHere.ts";
+import { NoSessionHere } from "./NoSessionHere.tsx";
 import { sessionKey } from "./sessionReference.ts";
 import type { LaunchOffers } from "./launchOffers.ts";
 
@@ -40,7 +40,8 @@ export function StoryCardLaunches({
   launches: LaunchOffers &
     Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
     Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
-    Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
+    Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start"> &
+    Pick<MachineSessions, "workspaces">;
   // Why dependencies make a Backlog story's new execution unavailable
   // (`./startEligibility.ts`); a Taken story's card has none.
   dependencyProblem: string | undefined;
@@ -87,11 +88,14 @@ export function StoryCardLaunches({
         </div>
       )}
       {gate.keepsAny && <p>{keptStartNote}</p>}
-      {noSessionHere({
-        taken,
-        openSessions: sessions,
-        gate,
-      }) && <p className="story-card-attention">{noSessionHereNote}</p>}
+      <NoSessionHere
+        sourceId={sourceId}
+        identity={entry.identity}
+        taken={taken}
+        openSessions={sessions}
+        gate={gate}
+        workspaces={launches.workspaces}
+      />
       {gate.unread && (
         <p
           id={ids.evidence}
