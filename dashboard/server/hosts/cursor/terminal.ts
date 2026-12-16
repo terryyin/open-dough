@@ -4,7 +4,8 @@
 // (`cursor-agent --cwd <path> --resume <uuid>`), including when the saved
 // args still say `--workspace`. After the conversation loads, the observed
 // prompt is `→ Add a follow-up` or `→ Plan, search, build anything`.
-// That text admits the terminal even when the cursor is hidden. The screen
+// The boxed composer admits the terminal the same way, even when the
+// cursor is hidden. The screen
 // does not include the uuid. The result declares keep: closing the socket
 // leaves this process running, including when the screen is the follow-up
 // prompt, and a later terminal for the session joins it. A launch that

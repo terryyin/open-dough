@@ -12,6 +12,7 @@ import {
   cursorWaitingQuestion,
   showsCursorComposer,
   showsCursorWaitingQuestion,
+  showsFollowUpLine,
 } from "../../server/hosts/cursor/idleScreen.ts";
 import { cursorHeldLabel } from "../../src/cursorHeldLabel.ts";
 
@@ -163,4 +164,67 @@ test("screens without the structural question shape yield no question text", () 
   expect(cursorWaitingQuestion(trust)).toBeUndefined();
   expect(cursorWaitingQuestion("1. Which do you choose?")).toBeUndefined();
   expect(cursorWaitingQuestion("Question 1 of 1\nEsc to skip")).toBeUndefined();
+});
+
+// The empty Grok Build composer after workspace trust: a `❯` row in the
+// box, the model footer, and the mode hint. A `❯` earlier in the scrollback
+// is not this composer.
+const arrowComposer = [
+  "Switched to Grok 4.7 (xhigh effort)",
+  "╭───────────────────────────────────╮",
+  "│ ❯                                 │",
+  "╰── Grok 4.7 (xhigh) · auto-review ─╯",
+  "Shift+Tab:mode              [unified]",
+].join("\n");
+
+test("the empty arrow composer is the follow-up prompt", () => {
+  expect(cursorSessionLabel(arrowComposer)).toBe(cursorHeldLabel.followUp);
+  expect(showsCursorComposer(arrowComposer)).toBe(true);
+  expect(showsFollowUpLine(arrowComposer)).toBe(true);
+});
+
+test("the arrow composer carrying the live stop hint is working", () => {
+  const running = [
+    "Switched to Grok 4.7 (xhigh effort)",
+    "╭───────────────────────────────────╮",
+    "│ ❯                        ctrl+c to stop │",
+    "╰── Grok 4.7 (xhigh) · auto-review ─╯",
+    "Shift+Tab:mode              [unified]",
+  ].join("\n");
+  expect(cursorSessionLabel(running)).toBe(cursorHeldLabel.working);
+  expect(showsCursorComposer(running)).toBe(false);
+  expect(showsFollowUpLine(running)).toBe(true);
+});
+
+test("an arrow box left in history is not the current composer", () => {
+  const scrolled = [
+    "╭───────────────────────────────────╮",
+    "│ ❯                                 │",
+    "╰── Grok 4.7 (xhigh) · auto-review ─╯",
+    "The exit code was 1.",
+    "Workspace Trust Required",
+    "Do you trust this workspace?",
+  ].join("\n");
+  expect(cursorSessionLabel(scrolled)).toBe(cursorHeldLabel.waiting);
+  expect(showsCursorComposer(scrolled)).toBe(false);
+  expect(showsFollowUpLine(scrolled)).toBe(false);
+  expect(cursorSessionLabel("Type ❯ when you are ready")).toBe(
+    cursorHeldLabel.waiting,
+  );
+  expect(showsFollowUpLine("Type ❯ when you are ready")).toBe(false);
+});
+
+test("a question that mentions the arrow glyph is never the composer", () => {
+  const asking = [
+    "Color preference",
+    "Question 1 of 1",
+    "1. Which marker do you prefer, ❯ or →?",
+    "› [ ] ❯",
+    "  [ ] →",
+    "↑/↓ option · ←/→ question · Space select · Enter next/submit · Esc to skip",
+  ].join("\n");
+  expect(showsCursorWaitingQuestion(asking)).toBe(true);
+  expect(cursorSessionLabel(asking)).toBe(cursorHeldLabel.waiting);
+  expect(showsCursorComposer(asking)).toBe(false);
+  expect(showsFollowUpLine(asking)).toBe(false);
 });
