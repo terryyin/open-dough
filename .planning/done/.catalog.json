@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-483_ignore-non-receipt-ci-observer-lines.json",
+      "identity": "SEED-483#ignore-non-receipt-ci-observer-lines",
+      "completedAt": "2026-12-16T01:32:22.012Z",
+      "blob": "8491d96219a32a3b93864c997346c22b0497f4f6"
+    },
+    {
       "fileName": "SEED-339_finish-codex-cloud-work-while-offline.json",
       "identity": "SEED-339#finish-codex-cloud-work-while-offline",
       "completedAt": "2026-12-15T23:13:23.357Z",
@@ -2748,18 +2754,6 @@
       "identity": "SEED-301#arrange-ci-comparison-tests-through-makeme",
       "completedAt": "2026-11-16T02:55:55.459Z",
       "blob": "a5de631536c7d2b9213176cfffec48b7069f9c14"
-    },
-    {
-      "fileName": "SEED-371_run-and-maintain-native-evaluations-as-a-distinct-distribution-tool.json",
-      "identity": "SEED-371#run-and-maintain-native-evaluations-as-a-distinct-distribution-tool",
-      "completedAt": "2026-11-15T23:29:21.442Z",
-      "blob": "0caca354375105711c1d479d7a463b6f2483b680"
-    },
-    {
-      "fileName": "SEED-374_see-stale-test-duration-estimates.json",
-      "identity": "SEED-374#see-stale-test-duration-estimates",
-      "completedAt": "2026-11-15T23:14:03.811Z",
-      "blob": "75f5619a6007a0f0b4920d9220f3c7398a324d97"
     }
   ],
   "unreadable": []
