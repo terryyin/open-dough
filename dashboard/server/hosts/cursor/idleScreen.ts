@@ -12,9 +12,12 @@ import type { CursorHeldLabel } from "../../../src/cursorHeldLabel.ts";
 const workingMarker = "ctrl+c to stop";
 const statusRegionLines = 6;
 
-// Cursor's empty composer. Older builds say "Add a follow-up". The current
-// build says "Plan, search, build anything". Either line is ready for the
-// launch instruction. A hidden cursor does not withhold it.
+// Cursor's empty composer. Older builds say "Add a follow-up". A later
+// build says "Plan, search, build anything". The current Grok Build
+// composer is a `❯` row inside the prompt box, above the model footer.
+// Any of these is ready for the launch instruction. A hidden cursor does
+// not withhold it. A `❯` in scrollback, or one mentioned in prose, is not
+// the current composer.
 const composerPrompts = [
   "Add a follow-up",
   "Plan, search, build anything",
@@ -51,7 +54,8 @@ export function cursorWaitingQuestion(screen: string): string | undefined {
 // that line under `ctrl+c to stop`. A question screen is never the composer.
 export function showsFollowUpLine(screen: string): boolean {
   return (
-    composerPrompts.some((prompt) => screen.includes(prompt)) &&
+    (composerPrompts.some((prompt) => screen.includes(prompt)) ||
+      currentArrowComposer(nonemptyLines(screen)) !== undefined) &&
     !showsCursorWaitingQuestion(screen)
   );
 }
@@ -73,7 +77,45 @@ function carriesComposerPrompt(text: string): boolean {
   return composerPrompts.some((prompt) => text.includes(`→ ${prompt}`));
 }
 
+// The prompt row of the boxed composer. The glyph is the only input on the
+// row; a live stop hint may share that row. Box borders stay.
+function isArrowComposerLine(line: string): boolean {
+  if (!/^[│|]/u.test(line)) return false;
+  const content = line
+    .replace(/[│|]/gu, " ")
+    .split(workingMarker)
+    .join(" ")
+    .trim();
+  return content === "❯";
+}
+
+// Chrome that can sit under the current boxed composer: its model footer,
+// the mode hint, and a stop hint on its own line. Transcript after the box
+// means the box has scrolled away.
+function isArrowChrome(line: string): boolean {
+  return (
+    /^[╭╰].*[╮╯]$/u.test(line) ||
+    line.startsWith("Shift+Tab") ||
+    line === workingMarker
+  );
+}
+
+function currentArrowComposer(lines: readonly string[]): string | undefined {
+  let index = -1;
+  for (let cursor = 0; cursor < lines.length; cursor += 1) {
+    if (isArrowComposerLine(lines[cursor] ?? "")) index = cursor;
+  }
+  if (index < 0) return undefined;
+  const trailing = lines.slice(index + 1);
+  if (!trailing.every(isArrowChrome)) return undefined;
+  return lines[index];
+}
+
 function currentComposerLine(lines: readonly string[]): string | undefined {
+  // A current boxed composer is the bottom of the screen, so it is newer
+  // than any `→` prompt still visible above it.
+  const arrow = currentArrowComposer(lines);
+  if (arrow !== undefined) return arrow;
   for (let index = lines.length - 1; index >= 0; index -= 1) {
     const line = lines[index];
     if (line !== undefined && carriesComposerPrompt(line)) return line;
@@ -95,7 +137,11 @@ function showsWorkingScreen(screen: string): boolean {
 }
 
 function showsFollowUpPrompt(screen: string): boolean {
-  return showsCursorComposer(screen) && carriesComposerPrompt(screen);
+  return (
+    showsCursorComposer(screen) &&
+    (carriesComposerPrompt(screen) ||
+      currentArrowComposer(nonemptyLines(screen)) !== undefined)
+  );
 }
 
 // The list's three labels are this same screen, not a separate catalog of

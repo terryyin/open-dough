@@ -6,10 +6,11 @@
 // paints a screen that is not ready for an instruction.
 // Composer mode paints
 // `→ Plan, search, build anything` with the cursor hidden and no
-// synchronized-update frame. Unrecognized mode paints neither the prompt
-// nor a question. Trust-unframed models the native trust screen without a
-// synchronized frame or output from the join's resize nudge. Other modes
-// redraw on SIGWINCH.
+// synchronized-update frame. Arrow mode paints the empty Grok Build
+// composer: a `❯` row inside the box, above the model footer. Unrecognized
+// mode paints neither the prompt nor a question. Trust-unframed models the
+// native trust screen without a synchronized frame or output from the join's
+// resize nudge. Other modes redraw on SIGWINCH.
 
 export type CursorScreen =
   | "working"
@@ -19,6 +20,7 @@ export type CursorScreen =
   | "trust"
   | "trust-unframed"
   | "composer"
+  | "arrow"
   | "exit"
   | "cannot-load";
 
