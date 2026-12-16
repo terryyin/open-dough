@@ -22,7 +22,7 @@ import {
   coverage,
   hosts,
   siblingCheckouts,
-  startReceipt,
+  receiptLine,
 } from "../dough-execute-plan/execution-increment-managed-delivery-owner-test-fixtures.mjs";
 import { fixtureTeardown } from "../dough-execute-plan/fixture-teardown-test-fixtures.mjs";
 import {
@@ -102,11 +102,11 @@ export async function closureBesideSibling(t, host, armedFrom = "publisher") {
   const publisher = await startObserver(armedFrom);
   const sibling = await startObserver("sibling");
   assert.match(
-    await hook(armedFrom, publisherCoordinator, startReceipt(publisher)),
+    await hook(armedFrom, publisherCoordinator, receiptLine(publisher)),
     attached,
   );
   assert.match(
-    await hook("sibling", "sibling-coordinator", startReceipt(sibling)),
+    await hook("sibling", "sibling-coordinator", receiptLine(sibling)),
     attached,
   );
   return {
