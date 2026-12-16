@@ -17,9 +17,9 @@ import {
   coverage,
   hosts,
   ownerClaim,
+  receiptLine,
   revisions,
   siblingCheckouts,
-  startReceipt,
   trunkTarget,
   writeLegacyClaim,
 } from "./execution-increment-managed-delivery-owner-test-fixtures.mjs";
@@ -30,7 +30,7 @@ test(`a cursor coordinator with only foreign or unclaimed observers of its targe
     await siblingCheckouts(t, "cursor");
   const sibling = await startObserver("sibling");
   assert.match(
-    await hook("sibling", "sibling-coordinator", startReceipt(sibling)),
+    await hook("sibling", "sibling-coordinator", receiptLine(sibling)),
     /CI observer attached to this coordinator/,
   );
   // Started in the publisher's own checkout, and claimed by nobody.
@@ -89,7 +89,7 @@ test("explicit session JSON selects the observer its owner claimed from another 
   // delivery runs from.
   const ambient = await startObserver("publisher");
   assert.match(
-    await hook("publisher", session, startReceipt(ambient)),
+    await hook("publisher", session, receiptLine(ambient)),
     /CI observer attached to this coordinator/,
   );
   // The explicit owner's observer lives in the other worktree and carries

@@ -7,7 +7,10 @@ import { deployRuntime } from "./ci-installed-checkouts-test-fixtures.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { runMailboxWorker } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-operations.mjs";
 import { publishMailboxEvent } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
-import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
+import {
+  createMailbox,
+  receiptPrefix,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 import {
   probeMailbox,
   readDeliveryProgress,
@@ -17,9 +20,11 @@ import {
   context,
   failure,
   input,
+  receiptLine,
   runHostHook,
   setup,
   stopHookName,
+  toolStdout,
 } from "./ci-host-hook-test-fixtures.mjs";
 
 for (const host of ["cursor", "claude"]) {
@@ -170,6 +175,33 @@ for (const host of ["cursor", "claude"]) {
       options,
     );
     assert.match(output.followup_message ?? output.reason, /CI_FAILURE/);
+  });
+
+  test(`${host}: output lines that only look like receipts are skipped`, async () => {
+    const options = setup();
+    const directory = createMailbox({}, options);
+    const awaitResult = `${receiptPrefix}${JSON.stringify({
+      requestedSha: "8d07d48fabdcddbeadc8ff5d83e103df2f0af807",
+      target: { repo: "owner/repo", branch: "main" },
+    })}\n`;
+    const truncatedReceipt = `${receiptPrefix}{"directory":"/tmp/dough-ci-501/wat\n`;
+
+    const output = await runHostHook(
+      host,
+      input(
+        host,
+        undefined,
+        toolStdout(awaitResult + truncatedReceipt + receiptLine(directory)),
+      ),
+      options,
+    );
+
+    assert.deepEqual(
+      context(output)
+        .split("\n")
+        .filter((line) => line.startsWith("CI observer")),
+      [`CI observer attached to this coordinator: ${directory}`],
+    );
   });
 }
 

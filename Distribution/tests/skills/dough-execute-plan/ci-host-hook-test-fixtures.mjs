@@ -38,6 +38,15 @@ export const throttleAdvisory = {
 
 export const stopHookName = (host) => (host === "cursor" ? "stop" : "Stop");
 
+export const receiptLine = (directory) =>
+  `${receiptPrefix}${JSON.stringify({ directory })}\n`;
+
+// The shell output a host reports for a tool call that printed `stdout`.
+export const toolStdout = (stdout) => ({
+  tool_output: JSON.stringify({ output: stdout }),
+  tool_response: { stdout },
+});
+
 export const input = (host, directory, overrides = {}) => ({
   session_id: "main",
   conversation_id: "main",
@@ -45,16 +54,7 @@ export const input = (host, directory, overrides = {}) => ({
   transcript_path: "/test/main.jsonl",
   hook_event_name: host === "cursor" ? "postToolUse" : "PostToolUse",
   tool_name: host === "cursor" ? "Shell" : "Bash",
-  tool_output: JSON.stringify({
-    output: directory
-      ? `${receiptPrefix}${JSON.stringify({ directory })}\n`
-      : "",
-  }),
-  tool_response: {
-    stdout: directory
-      ? `${receiptPrefix}${JSON.stringify({ directory })}\n`
-      : "",
-  },
+  ...toolStdout(directory ? receiptLine(directory) : ""),
   ...overrides,
 });
 
