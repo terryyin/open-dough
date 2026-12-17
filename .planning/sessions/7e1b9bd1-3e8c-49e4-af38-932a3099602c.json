@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "7e1b9bd1-3e8c-49e4-af38-932a3099602c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-17T12:57:38.874Z",
+  "story": "SEED-010#settle-the-frontend-spec-that-hung-in-ci",
+  "ranges": [
+    {
+      "base": "6563cc78af5f95ceff2122a924b9199f51639718",
+      "candidate": "0e5ce194b9135ce06c9f3d184a7b8c811b060960"
+    }
+  ]
+}
