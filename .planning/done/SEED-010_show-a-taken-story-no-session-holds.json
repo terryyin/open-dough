@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#show-a-taken-story-no-session-holds",
+  "title": "Show a Taken story that no session holds",
+  "completedAt": "2026-12-17T00:40:17.633Z",
+  "developer": "Terry Yin",
+  "agent": "Ai-chan",
+  "host": "claude",
+  "model": "fable"
+}
