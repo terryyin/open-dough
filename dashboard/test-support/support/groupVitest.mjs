@@ -1,5 +1,6 @@
 import path from "node:path";
 import { matchesVitestCase } from "./groupSelection.mjs";
+import { printHeldPages } from "./heldPages.mjs";
 
 function caseTitles(test) {
   const parts = [test.name];
@@ -106,8 +107,11 @@ export async function prepareVitest({
         signal.throwIfAborted();
         await vitest.standalone();
         signal.throwIfAborted();
-        const cancel = () => {
-          void Promise.allSettled([
+        const cancel = async () => {
+          await printHeldPages(vitest).catch((error) => {
+            console.error(`Held pages could not be read: ${error.message}`);
+          });
+          await Promise.allSettled([
             vitest.cancelCurrentRun("keyboard-input"),
             ...vitest.projects.map((project) =>
               project.browser?.closeBrowserProvider(),

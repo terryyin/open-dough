@@ -58,6 +58,7 @@ export function suiteRunnerLayer() {
       "dashboard/test-support/support/groupOutputs.mjs",
       "dashboard/test-support/support/groupProof.mjs",
       "dashboard/test-support/support/groupVitest.mjs",
+      "dashboard/test-support/support/heldPages.mjs",
       "dashboard/test-support/support/proofRecordTypes.ts",
       "dashboard/test-support/support/runnerConfig.mjs",
       "dashboard/test-support/support/runnerSettings.mjs",
