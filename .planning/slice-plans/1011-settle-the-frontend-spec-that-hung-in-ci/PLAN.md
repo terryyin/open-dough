@@ -8,18 +8,29 @@ Provenance: an owned CI failure of SEED-010#show-a-taken-story-no-session-holds
 
 ## Goal and scope
 
-The spec ends with a verdict on every run. The cause is proven before it is
-repaired. The spec keeps its three cases: the lists share the room above their
-floors, wheeling one list leaves the others where they were, and a short
-window keeps every control reachable.
+A developer gets a verdict from the [three-list spec](../../../dashboard/frontend-tests/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts)
+before the frontend deadline. Prove the cause of run 49513321089 before
+repairing it. Keep the existing timeouts and assertions, without retries.
+
+**Key examples**
+
+- With all three lists crowded, drag Recently done to its floor and key it
+  back up three steps. The other lists keep their floors and total room is
+  conserved. Wheel Recently done from 20 to all 30 rows and reach the new
+  end. Open and Running stay at 40 and 24 pixels. At 320 × 256 every header
+  and control remains reachable without horizontal overflow.
+- If scrolling stops revealing older sessions, case 2 must name the failed
+  expectation within its own timeout, case 3 must run and the command must
+  exit nonzero. Leaving both cases pending until cancellation loses that
+  feedback even though CI is red.
 
 On 2026-12-17 the developer authorized landing plan 993 with the cause
 unproven, provided this correction is queued and the probe is committed. That
-exception covers that landing only; the repair stays owed here.
+exception covered only that landing. This correction still owns the repair.
 
 ## Findings
 
-- Failure: [run 49513321089](https://github.com/terryyin/open-dough/actions/runs/49513321089)
+- Failure: [run 49513321089](https://github.com/terryyin/open-dough/actions/runs/49513321089/job/152433450077)
   attempt 1, job `dashboard-frontend`, revision `20016a318`. Case 1 passed in
   4405 ms. Cases 2 (wheels the lists) and 3 (short window) stayed `pending`
   with no message. The other 377 files passed, the last about four minutes
@@ -51,51 +62,107 @@ exception covers that landing only; the repair stays owed here.
 - The frontend runner now prints "Held at the deadline" lines when a run is
   cut off (`dashboard/test-support/support/heldPages.mjs`): whether each open
   page runs script, whether its test socket answers, and each renderer's CPU
-  use. It told the forced faults apart on macOS. It has not met a hang on
-  Linux.
+  use. It told the forced faults apart on macOS. Its response during a Linux
+  hang remains unknown.
 - Possibly related: [DD-671](../../../docs/maintainer/project-test-findings.md#dd-671),
   a hosted tester that did not connect within 60 seconds.
 
+## Evidence for the next attempt
+
+| Premise | Observation on 2026-12-17 | Limit |
+| --- | --- | --- |
+| A hosted recurrence can distinguish the cause (slice 1) | The original Ubuntu job reported 377/378 files and 1150/1152 cases passing, then `OPEN_DOUGH_DASHBOARD_FRONTEND_DEADLINE_MS reached`. It predates probe `538f2a513`. Since that commit the three cases passed in [49943411440](https://github.com/terryyin/open-dough/actions/runs/49943411440/job/153937117416), [49944442678](https://github.com/terryyin/open-dough/actions/runs/49944442678/job/153940470115) and [49945466959](https://github.com/terryyin/open-dough/actions/runs/49945466959/job/153943950811). [49943332050](https://github.com/terryyin/open-dough/actions/runs/49943332050/job/153936691969) was cancelled before any verdict for this file. | None supplied held-page evidence for this hang. No causal replay yet. |
+| The focused command below detects a real scroll regression (slice 2) | In this preparation worktree at `6563cc78a`, macOS, Vitest 5.1.2 Chromium, all three passed. Temporarily removing the `revealIfNearEnd` call from `RecentlyDoneSessions.onScroll` left 20 rows. The length assertion at line 210 expected 30, case 3 passed and the command exited 1. Restoring the call gave 3/3 passing again. | Establishes ordinary failure reporting and the wheel assertion only. The single file never reproduced the hosted stall. |
+
+## Current decisions
+
+- The developer chose the next natural hang. Reassess when one occurs.
+  A temporary Linux repeat workflow would need a separate developer choice
+  and a stopping count. Do not start a waiting session or run a campaign.
+- Reuse [groupVitest](../../../dashboard/test-support/support/groupVitest.mjs)
+  and [heldPages](../../../dashboard/test-support/support/heldPages.mjs).
+  They query pages and testers before cancelling on **either** deadline or
+  interrupt. The renderer sample lists processes across the browser without
+  mapping them to cases. A busy renderer alone cannot establish a loop in
+  this spec. A missing socket reply alone cannot identify a lost message.
+- Following [ADR 0002, principles 2 and 7](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md),
+  repair the demonstrated cause at its owner. Follow the [North Star](../../NORTH-STAR.md)
+  topics “Make production code directly testable instead of growing test support”,
+  “Act as soon as the page allows” and “Plain Vitest for unit tests; Playwright only for E2E”.
+  Keep the existing mounted Chromium journey with native input and assertions
+  on its effects. Add no wrapper or artificial wait.
+
 ## Ordered slices
 
-### 1. The held page's state names the cause
+### 1. Reproduce the hosted stall at the operation that stopped
 
 Type: Structure
 Status: planned
 
-Internal change: take the "Held at the deadline" lines from a hang of this
-spec, and from them build a local reproduction that fails the same way. No
-script answer with high CPU means the page is looping: capture its stack. No
-script answer with no CPU means it is blocked. Script answering while the
-socket does not means a lost message. This enables slice 2, which needs a
-reproduction that fails before the repair.
+Internal change: isolate one reproducible trigger for slice 2. Preserve
+the ordinary journey and confirm it stays green with the trigger removed.
+Use one matching natural failure, identified before Take. Read
+its “Held at the deadline” lines alongside the actual deadline error and the
+spec's case results in `dashboard-frontend-failure-output` (`vitest.json`,
+[retained seven days](../../../.github/actions/keep-dashboard-reports/action.yml)).
+Record the run, attempt, SHA and relevant excerpt here. Exclude interruptions,
+other files and tester startup failures. Match page and socket by tester ID
+and establish which test was running before attributing a stall.
 
-Proof: the reproduction leaves cases 2 and 3 `pending` with no message and
-prints the same lines as the hosted hang.
+Proof: use the replies to choose one discriminating trace, such as a stack
+from an unresponsive page or a pending request on a responsive page. Check
+that the implicated path also ran at `20016a318`. Locally replay it with
+and without the trigger. Require case 1 passing, cases 2 and 3 silently
+pending to the deadline, compatible probe replies **and** evidence tying the
+blocked operation to the trigger. Keep the relevant hosted load and timing
+conditions or show why the differences do not matter. Record the exact
+command, workload and comparison. Keep deliberate failures out of delivery.
+If the evidence is ambiguous or the replay differs, stop before slice 2 and
+revise the diagnosis. A forced freeze can mimic the symptom.
 
 ### 2. The spec ends with a verdict where it used to hang
 
 Type: Behavior
 Status: planned
 
-Behavior: the proven cause arises while the spec runs → the spec passes, or
-fails with a message within its own timeout, and the run ends before its
-deadline.
+Behavior: under slice 1's trigger, a working sidebar passes all three cases.
+A real defect still produces a timely case failure as in the second example.
+Neither holds the group to its deadline.
 
-Proof: slice 1's reproduction fails before the repair and passes after it,
-with the spec's three cases intact:
+Proof: replay the same failing setup before and after the smallest causal
+repair. Verify the three normal cases and the reversible scroll fault above,
+including the exit status and third verdict. Restore the fault-free source.
+Check affected callers if the repair is shared. Confirm all three named cases
+and timely group completion in the candidate's ordinary Ubuntu
+[frontend job](../../../.github/workflows/ci.yml) running
+`npm run test:dashboard:frontend`. A green run alone cannot establish cause.
+
+## Verification and delivery
+
+Both slices use this focused command for the ordinary journey. For the
+diagnostic replay only, supply the matching group budget as an absolute
+epoch in milliseconds via `OPEN_DOUGH_DASHBOARD_FRONTEND_DEADLINE_MS`
+when launching the runner. The local default is unbounded.
 
 ```sh
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts
 ```
 
-Failures follow the
-[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+For long local macOS checks under [AGENTS.md](../../../AGENTS.md), verify
+AC with `pmset -g batt` and run fully awake under `caffeinate -s -i`.
+Apply MakeMe and page-object selection before test edits. Keep the usual
+independent refactoring, staged checks, delivery and CI review. Apply the
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+throughout.
 
-## Current decisions
+## Concern evidence
 
-- Wait for the next natural hang. The developer chose this over a hosted
-  repeat hunt, which at one hang seen may well find nothing. The alternative
-  stays available: a temporary branch with its own workflow file that repeats
-  the spec on Linux, with a stated stopping count.
-- No retry, longer timeout or weaker assertion stands in for the repair.
+Slice-plan refinement retained two slices. The first isolates a single
+trigger and control. The second uses that same comparison to verify one
+repair while preserving the existing verdicts. Neither slice delivers a
+deliberately failing test.
+
+Slice 1 lacks a natural hosted capture linking this spec's stall to a
+specific operation. Waiting for a recurrence cannot fit a bounded probe.
+Reassess from the next matching job before Take. Until then slice 2 has
+no failing replay against which to judge or size a repair.

@@ -65,17 +65,18 @@ obligations passed.
 
 **Identity:** SEED-010#settle-the-frontend-spec-that-hung-in-ci
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["The cause is unproven: slice 1 waits for the \"Held at the deadline\" lines of the next natural hang, or for a developer to choose a hosted repeat hunt."],"basis":{"document":"2244e9983bd6543794207e43b66ef91047f13c8ddc72b9f76271fec17e908a7a","plan":"6488102697157e46729cb451ce38b998931cc03e05aca328629c9680102fc802"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["Slice 1 needs the next natural dashboard-frontend hang of this spec. No hosted run has yet captured its held page and tester at the deadline.","Slice 2 lacks a failing replay tied to the original stall. The local scroll fault produced an ordinary assertion failure, so it cannot establish the cause or verify a repair."],"basis":{"document":"8f8ea549839eb9926c5ddb366ce3a30f906f01778ad0899447ccced4c9172af5","plan":"ee1b4d15619a6fd2fe39d6dd73d85d630cb14fd8b19dedba62e2f6f82476db22"}}
 ```
 
-**Goal.** A developer publishing to Open Dough no longer gets a red
-`dashboard-frontend` job because
-`recently-done-sessions-sidebar-three-lists-mount.spec.ts` stopped partway and
-held the run to its deadline.
+**Goal.** Developers publishing to Open Dough get a verdict from
+`recently-done-sessions-sidebar-three-lists-mount.spec.ts` before the
+`dashboard-frontend` deadline. A real sidebar regression still fails CI
+with a message that identifies the failing case.
 
-**Scope.** Prove what stopped the spec in run 49513321089, then repair that
-cause while the spec keeps proving what it proves today. Read the next natural
-hang's "Held at the deadline" lines first. The
-[plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
-holds the evidence. Excluded: retries, longer timeouts, and repairs of a cause
-that is only guessed.
+**Scope.** Use the next natural hosted hang's “Held at the deadline” output
+to reproduce and prove what stopped the spec in run 49513321089, then repair
+that cause. Preserve the three native Chromium cases and their assertions.
+No speculative repair, retries, longer timeouts or hosted repeat campaign.
+The [plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
+keeps the evidence and examples. Long local macOS checks need an awake
+machine on AC power.
