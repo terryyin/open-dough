@@ -132,6 +132,12 @@ Both slices apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md
 to the new spec. Failures follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
 
+## Execution complete
+
+Product advice: no change. The cue answers the story's goal as planned, and its
+evaluation continues at ODF-626. The one correction, the unexplained CI hang,
+is queued first as SEED-010#settle-the-frontend-spec-that-hung-in-ci.
+
 ## Proof map
 
 | Promise | Slice | Proof |
@@ -179,8 +185,12 @@ to the new spec. Failures follow the
   reported overrun is not a sizing signal.
 - CI run 49513321089 of slice 1 (`20016a318`) failed because
   `recently-done-sessions-sidebar-three-lists-mount.spec.ts` hung until the
-  group deadline. This change does not touch that spec. Its diagnosis is owed
-  by this execution.
+  group deadline. That spec mounts a Taken story, so this change renders in
+  it. The cause is unproven: forced faults fit a frozen page best and do not
+  exclude a mute test socket. `538f2a513` makes the runner print what each
+  held page answers. On 2026-12-17 the developer authorized landing with the
+  cause unproven; the repair stays owed as
+  SEED-010#settle-the-frontend-spec-that-hung-in-ci (plan 1011).
 
 ## Story obligations
 

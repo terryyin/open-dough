@@ -268,3 +268,24 @@ workspace and branch that hold the claim.
 shows "No session here" on its card. The next such claim is noticed without the
 developer asking who owns it. Completion records the actual response and its
 containing release at ODF-626.
+
+<a id="settle-the-frontend-spec-that-hung-in-ci"></a>
+
+### Settle the frontend spec that hung in CI
+
+**Identity:** SEED-010#settle-the-frontend-spec-that-hung-in-ci
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["The cause is unproven: slice 1 waits for the \"Held at the deadline\" lines of the next natural hang, or for a developer to choose a hosted repeat hunt."],"basis":{"document":"2244e9983bd6543794207e43b66ef91047f13c8ddc72b9f76271fec17e908a7a","plan":"6488102697157e46729cb451ce38b998931cc03e05aca328629c9680102fc802"}}
+```
+
+**Goal.** A developer publishing to Open Dough no longer gets a red
+`dashboard-frontend` job because
+`recently-done-sessions-sidebar-three-lists-mount.spec.ts` stopped partway and
+held the run to its deadline.
+
+**Scope.** Prove what stopped the spec in run 49513321089, then repair that
+cause while the spec keeps proving what it proves today. Read the next natural
+hang's "Held at the deadline" lines first. The
+[plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
+holds the evidence. Excluded: retries, longer timeouts, and repairs of a cause
+that is only guessed.
