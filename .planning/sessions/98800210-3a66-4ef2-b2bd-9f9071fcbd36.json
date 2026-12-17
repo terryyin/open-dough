@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "98800210-3a66-4ef2-b2bd-9f9071fcbd36",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-16T12:53:44.419Z",
+  "story": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+  "ranges": [
+    {
+      "base": "d255be5011a9e2dcfabd3dd53dee59bf55828963",
+      "candidate": "5eda09d88ee832e1288dfd5dc6f4849b00d3574c"
+    }
+  ]
+}

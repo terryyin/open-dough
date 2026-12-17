@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "a570121c-d68e-4194-8c68-8030752d4037",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-15T09:49:01.728Z",
+  "story": "SEED-010#prove-a-removal-on-the-removed-cases-path",
+  "ranges": [
+    {
+      "base": "9a04ae9ee80044fca51214d217cdaed4f12435b5",
+      "candidate": "ddcf596dd1fdc996fb6cc3598bfbfd1804474f25"
+    },
+    {
+      "base": "ddcf596dd1fdc996fb6cc3598bfbfd1804474f25",
+      "candidate": "34760746b0bf3a04f739ab08ffe528df76ee850d"
+    },
+    {
+      "base": "34760746b0bf3a04f739ab08ffe528df76ee850d",
+      "candidate": "28de9de1a4189e4465940409b1a7ecc3f31a8cc6"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+  "mode": "story-branch",
+  "branch": "cursor/start-cursor-slices-from-complete-task-briefs",
+  "host": "cursor",
+  "model": "grok-4.7"
+}

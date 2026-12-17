@@ -1,3 +1,19 @@
+## 0.3.123 - 2026-12-16
+
+- The CI notification hook ignores Bash output lines that start with `CI_OBSERVER ` but are not observer receipts, such as await results and receipt lines cut short by the command that printed them. Claude Code no longer reports "PostToolUse:Bash hook failed" for them.
+- Execute Plan takes queued work in the mode its published plan decides when the start supplies `--mode plan`, otherwise in Story Branch Mode, and refuses an explicit mode that contradicts the plan before the Take. Slice Planning shows how a plan states Trunk Mode.
+- Delegation briefs and wrap-up require proof for every changed effect. Wrap-up returns a slice that lacks proof for any applicable row, even when a named gate passed. When a file is added, removed or renamed, executable proof also runs the consumers that enumerate files. A test case or guard removed as covered elsewhere needs a survivor observed failing on a fault on that case's own path, and Test Optimization plans carry those removal details.
+- A project with a custom CI adapter can declare `ciPushExclusion`, which lets a records-only revision that its CI skipped inherit its nearest ancestor's attempt.
+- Execution Retrospective reports useful practices with their evidence and limits and keeps them out of the process-findings log.
+- Release selection, update decisions, payload comparison and installation records in the installer and updater run through checked Node modules, and host-hook registration plans its changes before writing. The refusal and recovery rules are unchanged. Product Backlog splits agent Git identity, profile publication and assignment rotation into separate modules.
+- In the source repository, the Dashboard starts stories in their plan's mode, can start and return to Codex Cloud work, and launches Grok Build with its current CLI, models and reasoning effort. Several slow Distribution and E2E journeys were merged or removed after proof on their own paths.
+
+The released payload contains 371 files. It adds four paths and revises 70. The release helper under `Distribution/src/install/` adds 18 modules and revises 14.
+
+Release-source and self-installation checks passed locally. [Hosted CI passed at `6064ec21f`](https://github.com/terryyin/open-dough/actions/runs/49693756531), and the later source revision only adds a session record.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), host entry points and registered hook commands are unchanged. The installer, hook registration and CI hook changes are covered by deterministic checks for each host. This release reuses the native Codex, Cursor and Claude Code evidence cited in 0.3.120 without an exception.
+
 ## 0.3.122 - 2026-12-05
 
 - Execute Plan and Story Wrap-up can use a CI run from an earlier push when the published workflow and Git history prove why the requested revision has no run. Receipts retain the requested revision's exact status and identify the inherited run. A failed read of that run withdraws the inherited result until a later poll verifies it again.

@@ -10,6 +10,7 @@ const claudeSessionSchema = z.object({
 
 const codexSessionSchema = z.object({
   host: z.literal("codex"),
+  location: z.literal("cloud").optional(),
   sessionId: z.string().min(1),
   name: z.string(),
   continuation: z
@@ -49,3 +50,7 @@ export type ClaudeSession = z.infer<typeof claudeSessionSchema>;
 export type CodexSession = z.infer<typeof codexSessionSchema>;
 export type CursorSession = z.infer<typeof cursorSessionSchema>;
 export type HostSession = z.infer<typeof hostSessionSchema>;
+
+export function isCloudSession(session: HostSession): boolean {
+  return session.host === "codex" && session.location === "cloud";
+}

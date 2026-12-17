@@ -11,11 +11,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { runHostHook } from "./ci-host-hook-test-fixtures.mjs";
-import {
-  readRevisionCoverage,
-  receiptPrefix,
-} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
+import { receiptLine, runHostHook } from "./ci-host-hook-test-fixtures.mjs";
+import { readRevisionCoverage } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { isLiveMatchingMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-match.mjs";
 import {
   createManagedFixture,
@@ -29,6 +26,8 @@ import {
 } from "./execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import { revParse } from "./publication-test-fixtures.mjs";
 import { awaitWorkerState } from "./watch-ci-test-fixtures.mjs";
+
+export { receiptLine };
 
 export const trunkTarget = "refs/heads/main";
 const observed = { mode: "execution", repo: "owner/project", branch: "main" };
@@ -124,9 +123,6 @@ export async function siblingCheckouts(t, host) {
       }),
   };
 }
-
-export const startReceipt = (directory) =>
-  `${receiptPrefix}${JSON.stringify({ directory })}\n`;
 
 export const coverage = (directory) =>
   readRevisionCoverage(directory)

@@ -7,11 +7,13 @@ export type HostDescription = {
   readonly name: string;
   readonly branchNamespace: string;
   readonly models: Readonly<Record<string, { readonly name: string }>>;
-  // A host without a model catalog may list its fixed reasoning efforts,
-  // offered whatever the model. A launch that chooses none is given the
-  // host's default effort when it names one, so its session and record keep
-  // the effort passed. A dialog opens on that default and names it as Open
-  // Dough's; other efforts may name their measured cost beside them.
+  // Reasoning efforts this host accepts for every model. A host without a
+  // model catalog offers only this list. A catalog host offers the same list
+  // beside whatever models the catalog returns, so a new model needs no new
+  // effort entry. A launch that chooses none is given the host's default
+  // effort when it names one, so its session and record keep the effort
+  // passed. A dialog opens on that default and names it as Open Dough's;
+  // other efforts may name their measured cost beside them.
   readonly efforts?: readonly string[];
   readonly defaultEffort?: string;
   readonly effortCosts?: Readonly<Record<string, string>>;
@@ -112,6 +114,8 @@ export const hostDescriptions = {
     // This invocation spells a skill as `/dough-execute-plan`.
     skillSigil: "/",
     models: {},
+    // The CLI's `--reasoning-effort` vocabulary, one set for every model.
+    efforts: ["low", "medium", "high", "xhigh"],
     modelCatalog: {
       defaultLabel: "Default (your Grok Build setting)",
       reading:

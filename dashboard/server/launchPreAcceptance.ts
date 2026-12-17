@@ -4,6 +4,7 @@
 // or the start's own pre-launch answer (`./launchStart.ts`).
 
 import {
+  isCloudRequest,
   policyOf,
   recordedWorkspace,
   unattachedPolicyOf,
@@ -199,6 +200,9 @@ export async function preAcceptanceAnswer(
       reason: "unconfirmed",
       explanation: creation,
     };
+  // Hosted launches have no local workspace. Their execution gate judges
+  // the same fresh pin as the story in pinCloudRequest.
+  if (isCloudRequest(request)) return undefined;
   const records =
     (await machine.readableRecordsByProject())?.get(source.id) ?? [];
   return pendingInputRecord(records, request) === undefined
@@ -215,6 +219,13 @@ export function preContinuationAnswer(
   refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
+  if (isCloudRequest(request))
+    return Promise.resolve({
+      kind: "uncertain",
+      reason: "unconfirmed",
+      explanation:
+        "Check Codex Cloud for the original thread. This dashboard cannot safely resubmit that request.",
+    });
   const session = request.workflow === "ad-hoc";
   const running = session
     ? runsSessionStart(id)

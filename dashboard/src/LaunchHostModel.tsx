@@ -3,12 +3,12 @@
 // the host's own setting. A host with a model catalog offers its transient
 // native choices.
 
+import type { CloudSelection } from "./LaunchDialogProps.ts";
 import { LaunchReasoningEffort } from "./LaunchReasoningEffort.tsx";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
 import { hostName, launchHosts } from "./sessionCapabilities.ts";
 import { hostDescription, type HostDescription } from "./hostDescription.ts";
 import { type AgentLaunchRequest, type LaunchModel } from "./agentLaunch.ts";
-import { cursorNeedsSpecificModel } from "./launchEffort.ts";
 
 function chosenFeedback(
   item: LaunchHostOptions["models"][number] | undefined,
@@ -81,15 +81,7 @@ export function LaunchHostModel({
             modelCatalog === undefined ? undefined : `${id}-model-feedback`
           }
           onChange={(event) => {
-            const nextModel = event.target.value;
-            onModel(nextModel);
-            if (
-              host === "cursor" &&
-              (cursorNeedsSpecificModel(nextModel) ||
-                catalog.options?.models.find((item) => item.model === nextModel)
-                  ?.efforts.length === 0)
-            )
-              onEffort("");
+            onModel(event.target.value);
           }}
         >
           <option value="">
@@ -154,5 +146,32 @@ export function LaunchHostModel({
         />
       )}
     </div>
+  );
+}
+
+// Default settings only. Leave local choices intact when toggling.
+export function CloudChoice({
+  selected,
+  select,
+  custom,
+}: CloudSelection & { readonly custom: boolean }) {
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={selected}
+        disabled={custom && !selected}
+        onChange={(event) => {
+          select(event.target.checked);
+        }}
+      />{" "}
+      Run in Codex Cloud
+      {custom && (
+        <span className="quiet">
+          {" "}
+          (requires default settings and no images)
+        </span>
+      )}
+    </label>
   );
 }

@@ -24,9 +24,9 @@ import { completeThroughCli } from "./execution-increment-managed-delivery-cli-t
 import {
   commitIncrement,
   coverage,
+  receiptLine,
   revisions,
   siblingCheckouts,
-  startReceipt,
   trunkTarget,
 } from "./execution-increment-managed-delivery-owner-test-fixtures.mjs";
 import {
@@ -44,11 +44,11 @@ test(`a claude coordinator's deliveries register only on its own observer while 
     await startObserver("sibling"),
   ].sort();
   assert.match(
-    await hook("publisher", "publisher-coordinator", startReceipt(publisher)),
+    await hook("publisher", "publisher-coordinator", receiptLine(publisher)),
     /CI observer attached to this coordinator/,
   );
   assert.match(
-    await hook("sibling", "sibling-coordinator", startReceipt(sibling)),
+    await hook("sibling", "sibling-coordinator", receiptLine(sibling)),
     /CI observer attached to this coordinator/,
   );
   const siblingWorker = readWorkerIdentity(sibling).pid;

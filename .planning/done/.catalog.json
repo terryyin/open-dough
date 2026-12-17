@@ -8,6 +8,42 @@
       "blob": "1f37238f5fc52995b9a86584efd1cbbd20130be4"
     },
     {
+      "fileName": "SEED-483_ignore-non-receipt-ci-observer-lines.json",
+      "identity": "SEED-483#ignore-non-receipt-ci-observer-lines",
+      "completedAt": "2026-12-16T01:32:22.012Z",
+      "blob": "8491d96219a32a3b93864c997346c22b0497f4f6"
+    },
+    {
+      "fileName": "SEED-339_finish-codex-cloud-work-while-offline.json",
+      "identity": "SEED-339#finish-codex-cloud-work-while-offline",
+      "completedAt": "2026-12-15T23:13:23.357Z",
+      "blob": "7ac547ce9318e168d9c50bd80365d8a532b58e90"
+    },
+    {
+      "fileName": "SEED-339_run-open-dough-tasks-in-the-cloud.json",
+      "identity": "SEED-339#run-open-dough-tasks-in-the-cloud",
+      "completedAt": "2026-12-15T14:44:51.652Z",
+      "blob": "a7c17b658ea922d0b881f012f9b33f231a7c2750"
+    },
+    {
+      "fileName": "SEED-482_choose-grok-build-reasoning-effort.json",
+      "identity": "SEED-482#choose-grok-build-reasoning-effort",
+      "completedAt": "2026-12-15T10:19:53.847Z",
+      "blob": "e5b8cd9286db3a8a71669c20ba6c1f258bda93f1"
+    },
+    {
+      "fileName": "SEED-010_settle-records-only-completion-through-a-ci-adapter.json",
+      "identity": "SEED-010#settle-records-only-completion-through-a-ci-adapter",
+      "completedAt": "2026-12-15T10:01:53.366Z",
+      "blob": "c69f5f58063b155855263a907924f12b44f4a0e8"
+    },
+    {
+      "fileName": "SEED-010_prove-a-removal-on-the-removed-cases-path.json",
+      "identity": "SEED-010#prove-a-removal-on-the-removed-cases-path",
+      "completedAt": "2026-12-15T09:42:25.622Z",
+      "blob": "f5e6194939eb799fbb1b2814594b054aeb8386fa"
+    },
+    {
       "fileName": "SEED-481_ad-hoc-work.json",
       "identity": "SEED-481#ad-hoc-work",
       "completedAt": "2026-12-13T16:16:31.802Z",

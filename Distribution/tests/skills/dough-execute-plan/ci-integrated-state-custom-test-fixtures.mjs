@@ -40,8 +40,9 @@ const response = customAdapterResponse(${JSON.stringify(state)}, request);
 process.stdout.write(JSON.stringify(response));
 `;
 
-// A journey provider (see createIntegratedStateJourney).
-export function customProvider() {
+// A journey provider (see createIntegratedStateJourney), declaring
+// `pushExclusion` as the project's `ciPushExclusion` when given.
+export function customProvider({ pushExclusion } = {}) {
   return async (t, fixture, declared) => {
     const provider = await installCustomProvider(fixture);
     const requests = join(fixture.fixture, "adapter-requests.jsonl");
@@ -66,6 +67,7 @@ export function customProvider() {
           .with({
             ciAdapter: [process.execPath, wrapper],
             ...(declared ? { integratedStateCompletion: declared } : {}),
+            ...(pushExclusion ? { ciPushExclusion: pushExclusion } : {}),
           })
           .please(),
       ),
@@ -81,10 +83,14 @@ export function customProvider() {
     t.after(() => releases.forEach((release) => release()));
 
     // Schedules `sha`'s target attempt on `ref`; its covered command runs at
-    // once, or once released when `held`.
-    function schedule(sha, { ref = "main", failed = false, held } = {}) {
+    // once, or once released when `held`. A `branchless` attempt is
+    // discovered without naming its branch.
+    function schedule(
+      sha,
+      { ref = "main", failed = false, held, branchless } = {},
+    ) {
       const covered = provider.coveredCommand(sha, failed);
-      if (!held) return provider.target(sha, { ref, covered });
+      if (!held) return provider.target(sha, { ref, covered, branchless });
       const release = join(
         fixture.fixture,
         `release-${sha}-${releases.length}`,
@@ -115,14 +121,18 @@ process.exit(result.status ?? 1);
       existsSync(provider.state)
         ? JSON.parse(readFileSync(provider.state, "utf8"))
         : { entries: [] };
+    const polls = () =>
+      operations().filter((name) => name === "discover").length;
     return {
       repo: provider.check.repo,
-      polls: () => operations().filter((name) => name === "discover").length,
+      polls,
       holdRequests: () => writeFileSync(hold, ""),
       releaseRequests: () => writeFileSync(release, ""),
       members: {
         provider,
         operations,
+        // How many discoveries the observer has asked the adapter for so far.
+        listings: polls,
         // A completed target attempt of `sha` from its actual covered command.
         async validate(sha, options) {
           const { attempt } = await schedule(sha, options);

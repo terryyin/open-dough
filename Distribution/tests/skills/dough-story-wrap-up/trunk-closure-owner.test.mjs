@@ -14,7 +14,7 @@ import {
   coverage,
   hosts,
   revisions,
-  startReceipt,
+  receiptLine,
 } from "../dough-execute-plan/execution-increment-managed-delivery-owner-test-fixtures.mjs";
 import {
   armingCheckouts,
@@ -148,7 +148,7 @@ test("finish registers, completes, and stops its coordinator's live observer tha
   // reachable once the execution worktree is retired.
   const live = await journey.startObserver("sibling");
   assert.match(
-    await journey.hook("sibling", journey.owner, startReceipt(live)),
+    await journey.hook("sibling", journey.owner, receiptLine(live)),
     /CI observer attached to this coordinator/,
   );
   const pushes = await journey.pushes();

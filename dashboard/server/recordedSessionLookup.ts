@@ -1,12 +1,15 @@
-// A kept session in its existing execution checkout, or why none is available:
-// the record this machine keeps for the session, with its project's execution checkout
-// when that folder still exists on this machine.
+// A kept session and the local folder where its native client can run.
+import { isCloudSession } from "../src/hostSession.ts";
 import type { LaunchRecord } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
 import { keptSession } from "./launchRecordStore.ts";
 import { executionCheckout } from "./executionCheckout.ts";
-import { folderExists, type LocalFolder } from "./localFolder.ts";
+import {
+  folderExists,
+  machineFolder,
+  type LocalFolder,
+} from "./localFolder.ts";
 
 export type Recorded =
   | {
@@ -17,7 +20,7 @@ export type Recorded =
   | { readonly kind: "unrecorded" }
   | { readonly kind: "folder-not-found"; readonly folder: LocalFolder };
 
-// A kept session and existing execution checkout; no native command is run.
+// Cloud resume names its thread alone and needs no local checkout.
 export async function lookupRecordedSession(
   source: PublishedSource,
   session: SessionReference,
@@ -26,6 +29,8 @@ export async function lookupRecordedSession(
   if (record === undefined) {
     return { kind: "unrecorded" };
   }
+  if (isCloudSession(record.session))
+    return { kind: "recorded", record, folder: machineFolder() };
   const folder = executionCheckout(source);
   return (await folderExists(folder))
     ? { kind: "recorded", record, folder }

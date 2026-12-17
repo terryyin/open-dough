@@ -48,6 +48,13 @@ module.exports = function attachCursor({ args, resumed, stored, env }) {
       "\x1b[1;32m[a] Trust this workspace\x1b[0m\r\n" +
       "\x1b[2m[q] Quit\x1b[0m\r\n",
     composer: "→ Plan, search, build anything\r\n",
+    arrow: `${[
+      "Switched to Grok 4.7 (xhigh effort)",
+      "╭───────────────────────────────────╮",
+      "│ ❯                                 │",
+      "╰── Grok 4.7 (xhigh) · auto-review ─╯",
+      "Shift+Tab:mode              [unified]",
+    ].join("\r\n")}\r\n`,
     exit: unclassifiedExit,
     "cannot-load": cannotLoadExit,
   };
@@ -116,7 +123,7 @@ module.exports = function attachCursor({ args, resumed, stored, env }) {
   };
   const paint = () => {
     const body = screens[mode] ?? "→ Add a follow-up\r\n";
-    if (mode === "composer" || mode === "trust-unframed") {
+    if (mode === "composer" || mode === "arrow" || mode === "trust-unframed") {
       emit(`\x1b[?25l\x1b[2J\x1b[H${body}`);
       return;
     }

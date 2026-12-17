@@ -4,10 +4,7 @@
 // The file and its listed identity must agree at the same revision.
 
 import { doneRecordFileName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
-import {
-  parseBacklog,
-  takenHeading,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
+import { takenHeading } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
 import { doneRecordOf, type DoneStory } from "../src/doneRecord.ts";
 import { mapPool } from "../src/boundedPool.ts";
 import type {
@@ -23,7 +20,7 @@ import type { Outcome } from "./readOutcome.ts";
 import { keptRecords } from "./launchRecordStore.ts";
 import { listedReadConcurrency } from "./listedRecordsRead.ts";
 import { RefusedRequest } from "./localOrigin.ts";
-import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
+import { publishedMembership } from "./publishedMembership.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import { publishedSessionRecord } from "./publishedSessionReview.ts";
 import {
@@ -94,21 +91,7 @@ async function currentMembership(
   signal: AbortSignal,
 ) {
   try {
-    const { trunk } = await demandVerifiedTrunk(
-      refresh.trunks,
-      refresh.pinned,
-      source,
-      signal,
-      { fresh: true },
-    );
-    const { revision, backlog, unrecorded } = verifiedTrunk(trunk);
-    if (unrecorded)
-      throw new Error("Fresh confirmation could not be recorded.");
-    const document = parseBacklog(backlog);
-    return {
-      revision,
-      entry: document.entries.find((entry) => entry.identity === identity),
-    };
+    return await publishedMembership(refresh, source, identity, signal);
   } catch (error) {
     if (error instanceof RefusedRequest) throw error;
     throw new RefusedRequest(

@@ -48,6 +48,27 @@ A custom adapter supplies `check`, `context` and `branch` through its
 Omit `jobs` in this mode. A malformed declaration makes observation
 unavailable.
 
+## Declare an adapter's push exclusion
+
+With `ciAdapter`, declare `ciPushExclusion` when the CI skips a push exactly
+by one published workflow's push `paths-ignore`. A pushed revision that
+changes only ignored paths then inherits from its nearest ancestor's attempt.
+
+```json
+{
+  "ciPushExclusion": {
+    "workflow": ".github/workflows/ci.yml",
+    "check": "ci",
+    "context": "push"
+  }
+}
+```
+
+`workflow` is that workflow's repository-relative path. `check` and `context`
+match the adapter's [discovery](custom-ci/custom-ci.md#discover) answers. All
+three are nonempty strings. Without `ciAdapter` the setting is ignored. A
+malformed declaration makes observation unavailable.
+
 ## Set environment overrides
 
 Set any overrides in the observer's environment and preserve them in tooling

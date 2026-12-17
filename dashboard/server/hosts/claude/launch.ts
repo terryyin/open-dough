@@ -14,7 +14,6 @@ import type { ExecException } from "node:child_process";
 import { stripVTControlCharacters } from "node:util";
 import {
   launchArguments,
-  launchSubject,
   launchWorkflows,
   type RecordedLaunchRequest,
 } from "../../../src/agentLaunch.ts";
@@ -32,10 +31,11 @@ import {
 import type { LocalFolder } from "../../localFolder.ts";
 import { developerPart } from "../../../src/launchAttachments.ts";
 import { unattachedInput } from "../../unattachedInput.ts";
-import type {
-  EstablishedHandoff,
-  EstablishedLaunch,
-  HostLaunch,
+import {
+  launchSessionName,
+  type EstablishedHandoff,
+  type EstablishedLaunch,
+  type HostLaunch,
 } from "../../hostLaunch.ts";
 
 // The workflow's skill on the work item's identity, its policy's flags and
@@ -61,13 +61,7 @@ function claudeInstruction(
 }
 
 // `<project> · <kind> · <title>`, as `claude agents` lists it.
-export function claudeSessionName(
-  source: PublishedSource,
-  request: RecordedLaunchRequest,
-): string {
-  const { name, title } = launchSubject(request);
-  return `${source.label} · ${name} · ${title}`;
-}
+export const claudeSessionName = launchSessionName;
 
 // `claude --bg` reports its session as `backgrounded · <id> · <name>`, the id
 // colored for a terminal.

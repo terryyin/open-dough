@@ -1,7 +1,8 @@
 // One Cursor session in the dashboard workspace. The dashboard chooses the
 // session id. An instruction then starts one kept terminal client in the
 // machine-local Cursor runner, `cursor-agent --session-id <id> --cwd <path>`
-// plus `--model` only when one was chosen. This process does not spawn that
+// plus `--model` only when one was chosen and `--reasoning-effort` only when
+// one was chosen. This process does not spawn that
 // agent. The instruction is written into that client when its screen is ready
 // for one. The record stays uncertain until that write, and the client
 // exiting does not accept it. The launch returns once the client is running
@@ -11,7 +12,8 @@
 // screen is recorded after the return. An unattached session with no
 // instruction still keeps the id and starts no client. The stored resume
 // command is `cursor-agent --cwd <path> --resume <id>` and never carries
-// `--model`, and Default omits it. A blank start with a chosen model is
+// `--model`, and Default omits it. A blank start with a chosen model or
+// reasoning effort is
 // refused before a client starts: no run would apply it. An images-only
 // start or a follow-up is not blank: its first prompt is the attached-images
 // list or the follow-up's context, so a chosen model is admitted. A chosen
@@ -25,11 +27,10 @@
 // `cursor-agent` is started.
 
 import { randomUUID } from "node:crypto";
-import { launchSubject } from "../../../src/agentLaunch.ts";
 import type { CursorSession, FirstInput } from "../../../src/launchRecord.ts";
 import { shellCommand } from "../../../src/sessionCapabilities.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
-import type { HostLaunch } from "../../hostLaunch.ts";
+import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
 import { cursorAgent } from "./exec.ts";
 import {
   aborted,
@@ -40,7 +41,6 @@ import {
   timedOut,
   untilAbort,
 } from "./launchOutcomes.ts";
-import { composeCursorListedId } from "./modelIds.ts";
 import { cursorBlankModelExplanation, cursorPrompt } from "./prompt.ts";
 import {
   establishCursorSessionScope,
@@ -65,10 +65,8 @@ export const launchCursor: LaunchHost["launch"] = async (
     throw new Error("Durable launch recording is required.");
   }
   const prompt = cursorPrompt(request, established?.handoff);
-  const listedModel =
-    request.model === undefined
-      ? undefined
-      : composeCursorListedId(request.model, request.effort);
+  const chosenModel = request.model;
+  const chosenEffort = request.effort;
   // Only a blank unattached session has no prompt. Any other missing prompt
   // is refused before a client starts, so a skill launch is never recorded empty.
   if (prompt === undefined && request.workflow !== "ad-hoc") {
@@ -79,7 +77,10 @@ export const launchCursor: LaunchHost["launch"] = async (
         "Grok Build was not given a first prompt. Nothing was launched.",
     };
   }
-  if (prompt === undefined && listedModel !== undefined) {
+  if (
+    prompt === undefined &&
+    (chosenModel !== undefined || chosenEffort !== undefined)
+  ) {
     return {
       kind: "failed",
       reason: "refused",
@@ -91,8 +92,8 @@ export const launchCursor: LaunchHost["launch"] = async (
   // persistence lands in the scope from the first turn. Failure refuses
   // here rather than launching against the shared configuration.
   const configScope =
-    listedModel === undefined ? undefined : await establishCursorSessionScope();
-  if (listedModel !== undefined && configScope === undefined) {
+    chosenModel === undefined ? undefined : await establishCursorSessionScope();
+  if (chosenModel !== undefined && configScope === undefined) {
     return {
       kind: "failed",
       reason: "unavailable",
@@ -119,7 +120,7 @@ export const launchCursor: LaunchHost["launch"] = async (
   const session: CursorSession = {
     host: "cursor",
     sessionId,
-    name: `${source.label} · ${launchSubject(request).name} · ${request.title}`,
+    name: launchSessionName(source, request),
     continuation: {
       workspace,
       args: [cursorAgent, ...cursorResumeFlags(workspace, sessionId)],
@@ -158,7 +159,10 @@ export const launchCursor: LaunchHost["launch"] = async (
     command: cursorAgent,
     args: [
       ...cursorCreateFlags(workspace, session.sessionId),
-      ...(listedModel === undefined ? [] : ["--model", listedModel]),
+      ...(chosenModel === undefined ? [] : ["--model", chosenModel]),
+      ...(chosenEffort === undefined
+        ? []
+        : ["--reasoning-effort", chosenEffort]),
     ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,

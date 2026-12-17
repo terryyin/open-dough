@@ -1,4 +1,5 @@
 // Saved directory observation is independent of conversation and done intent.
+import { isCloudSession } from "../src/hostSession.ts";
 import { statSync, type Stats } from "node:fs";
 import { stat } from "node:fs/promises";
 import {
@@ -50,6 +51,7 @@ export async function recordedWorkspaceStates(
       looked.set(workspace, stat(workspace).then(presence, absence));
   return Promise.all(
     records.map(async (record, index) => {
+      if (isCloudSession(record.session)) return undefined;
       const workspace = workspaces[index];
       return workspace === undefined
         ? record.session.host === "codex"

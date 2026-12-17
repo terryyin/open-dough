@@ -1,10 +1,7 @@
 // A story's Start for one launch workflow: the developer asks the selected
-// host to start a background session on this machine that runs the workflow
-// on the story, with an optional instruction of their own. Every word comes
-// from the workflow (`launchWorkflows`). A story the workflow notes
-// (execution: not assessed as ready; refinement: being prepared) is offered
-// the same Start, whose dialog states the note; the session is asked anyway,
-// and the instruction can say what to do first. Its control is a Dashboard
+// host to start a background session that runs the workflow
+// on the story, with an optional instruction of their own. A cloud start
+// leaves assignment and publication to the hosted workflow. Its control is a Dashboard
 // action (`./StartLaunchTrigger.tsx`): the selected story's Starts
 // (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). A failed or
 // uncertain answer shows on the story's card (`./StoryCardLaunches.tsx`),
@@ -35,7 +32,8 @@ import {
 import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
-import type { LaunchWorkItem } from "./launchStarts.ts";
+import type { WorkEntry } from "./publishedWork.ts";
+import { cloudEffects, cloudFlags } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -69,7 +67,7 @@ export function StartLaunch({
   onStart,
 }: {
   readonly onHostChanged?: () => void;
-  readonly work: LaunchWorkItem;
+  readonly work: Pick<WorkEntry, "identity" | "title" | "cloudExecution">;
   readonly sourceId: string;
   readonly workflow: LaunchWorkflow;
   // Whether the project's installed skill establishes a start for this
@@ -118,6 +116,13 @@ export function StartLaunch({
     typeof establishesForHost === "function"
       ? establishesForHost(host)
       : establishesForHost;
+  const [cloud, setCloud] = useState(false);
+  const offersCloud =
+    host === "codex" &&
+    (workflow === "refinement" || work.cloudExecution === true) &&
+    establishesStart &&
+    resumes === undefined &&
+    note === undefined;
   const named = name.toLowerCase();
   const starting = attempt?.kind === "starting";
   // At handoff the keyboard goes to the story's card, which its startup
@@ -164,6 +169,7 @@ export function StartLaunch({
           onHost={
             resumes === undefined
               ? (next) => {
+                  setCloud(false);
                   setHost(next);
                   onHostChanged?.();
                 }
@@ -176,9 +182,18 @@ export function StartLaunch({
               <span className="record-identity">{work.identity}</span>
             </>
           }
-          description={`${hostName(host)} starts a background session on this machine to ${verb} this story.`}
-          effects={<StartEffects {...words} />}
-          details={<StartDetails {...words} />}
+          cloud={
+            offersCloud || cloud
+              ? { selected: cloud, select: setCloud }
+              : undefined
+          }
+          description={
+            cloud
+              ? "Codex Cloud uses a hosted checkout and default settings."
+              : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
+          }
+          effects={cloud ? cloudEffects(workflow) : <StartEffects {...words} />}
+          details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined
               ? `This story is ${note.charAt(0).toLowerCase()}${note.slice(1)}.`
@@ -188,6 +203,7 @@ export function StartLaunch({
           command={[
             skillInvocation(host, skill),
             ...launchArguments({ identity: work.identity, policy }),
+            ...(cloud ? cloudFlags(workflow) : []),
           ].join(" ")}
           session={storySession({
             policy,
@@ -212,6 +228,7 @@ export function StartLaunch({
             setKept(selected);
           }}
           onClose={(accepted) => {
+            setCloud(false);
             const wasRefused = refused.current;
             refused.current = false;
             if (!closeDialog(opening, accepted)) return;

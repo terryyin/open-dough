@@ -5,6 +5,7 @@
 // detail; opening already-read detail costs no extra request. Settled file
 // outcomes are retained on the observation's outcome owner.
 
+import { cloudExecutionEligible } from "./cloudStory.ts";
 import type { ObservationOutcomes } from "./observationOutcomes.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import {
@@ -33,6 +34,7 @@ import { unavailableGap, type GapCause } from "./readWaitBound.ts";
 type EntryFacts = {
   readonly preparation: WorkPreparation;
   readonly dependencies: WorkDependencies;
+  readonly cloudExecution?: boolean;
   readonly associatedPlan?: SourceLink;
   readonly planPath?: string;
   readonly purpose: WorkPurpose;
@@ -51,14 +53,7 @@ function withFacts(
       }
       return {
         ...entry,
-        preparation: facts.preparation,
-        dependencies: facts.dependencies,
-        ...(facts.associatedPlan !== undefined && {
-          associatedPlan: facts.associatedPlan,
-        }),
-        ...(facts.planPath !== undefined && { planPath: facts.planPath }),
-        purpose: facts.purpose,
-        planSlices: facts.planSlices,
+        ...facts,
       };
     });
   return {
@@ -204,16 +199,24 @@ export async function enrichPreparation(
       planProblems,
       source.backlogPath,
     );
+    const dependencies = dependenciesFor(
+      entry,
+      path,
+      canonicalText,
+      canonicalProblems,
+      source,
+      revision,
+    );
+    const plan =
+      planPath === undefined
+        ? undefined
+        : (planPath === path ? canonicalText : planText).get(planPath);
     byIdentity.set(entry.identity, {
       preparation,
-      dependencies: dependenciesFor(
-        entry,
-        path,
-        canonicalText,
-        canonicalProblems,
-        source,
-        revision,
-      ),
+      dependencies,
+      ...(cloudExecutionEligible({ preparation, dependencies }, plan) && {
+        cloudExecution: true,
+      }),
       ...(peek.status === "recorded" &&
         peek.approach.kind === "planned" &&
         path !== undefined && {

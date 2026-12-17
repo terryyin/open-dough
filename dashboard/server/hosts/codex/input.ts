@@ -1,3 +1,4 @@
+import { cloudFlags } from "../../../src/cloudStory.ts";
 import { reportingInstruction } from "../../reportingInstruction.ts";
 // Codex's exact first input; its text is retained before native submission.
 import path from "node:path";
@@ -24,29 +25,35 @@ function inputSkill(request: RecordedLaunchRequest): string | undefined {
     : feedbackMaintenanceSkill;
 }
 
+export type StoryInput = Exclude<RecordedLaunchRequest, { workflow: "ad-hoc" }>;
+
+export function storyInput(request: StoryInput, handoff?: string) {
+  return [
+    [
+      skillInvocation("codex", launchWorkflows[request.workflow].skill),
+      ...launchArguments(request),
+      ...(request.location === "cloud" ? cloudFlags(request.workflow) : []),
+    ].join(" "),
+    handoff,
+    reportingInstruction(request),
+    developerPart(request),
+  ]
+    .filter((part) => part !== undefined && part !== "")
+    .join("\n\n");
+}
+
 export function codexInput(
   request: RecordedLaunchRequest,
   workspace: string,
   established?: EstablishedLaunch,
   saved?: string,
 ) {
-  const own = developerPart(request);
   const skill = inputSkill(request);
   const text =
     saved ??
     (request.workflow === "ad-hoc"
       ? (unattachedInput(request, established?.handoff.formatted) ?? "")
-      : [
-          [
-            skillInvocation("codex", launchWorkflows[request.workflow].skill),
-            ...launchArguments(request),
-          ].join(" "),
-          established?.handoff.formatted,
-          reportingInstruction(request),
-          own,
-        ]
-          .filter((part) => part !== undefined && part !== "")
-          .join("\n\n"));
+      : storyInput(request, established?.handoff.formatted));
   return [
     { type: "text", text },
     ...(skill === undefined

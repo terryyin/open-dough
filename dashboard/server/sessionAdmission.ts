@@ -1,5 +1,6 @@
 // Catalog and kept host-qualified identity are shared across local session requests.
 // Passive report admission does not require a project or continuation directory.
+import { isCloudSession } from "../src/hostSession.ts";
 import type { LaunchRecord } from "../src/agentLaunch.ts";
 import {
   reportUnread,
@@ -143,6 +144,11 @@ export async function doneRequest(
 // reported, or whose host's Done is a local acknowledgement only.
 export async function admittedDone(body: unknown, launches: AgentLaunches) {
   const { source, record, folder } = await namedSession(body, launches, "done");
+  if (isCloudSession(record.session))
+    throw new RefusedRequest(
+      400,
+      "This dashboard cannot stop a hosted session.",
+    );
   const host = launchHost(record.session.host);
   if (
     record.completion === undefined &&
@@ -166,7 +172,10 @@ export async function stopRequest(
   const source = knownSource(parsed.data.source);
   const session = { sessionId: parsed.data.session, host: parsed.data.host };
   const { record, folder } = await recordedSession(launches, source, session);
-  if (launchHost(record.session.host)?.stop === undefined) {
+  if (
+    isCloudSession(record.session) ||
+    launchHost(record.session.host)?.stop === undefined
+  ) {
     throw new RefusedRequest(400, "This host cannot stop a session.");
   }
   return { kind: "stop" as const, source, record, folder };

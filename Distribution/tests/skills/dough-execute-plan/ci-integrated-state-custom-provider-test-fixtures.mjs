@@ -18,8 +18,9 @@ export async function installCustomProvider(fixture) {
   const checks = createCheckCommands(fixture);
   const state = join(fixture.fixture, "custom-provider.json");
   let sequence = 0;
-  // Schedules `sha`'s target attempt on `ref`, running `covered`.
-  const target = async (sha, { ref = "main", covered } = {}) => {
+  // Schedules `sha`'s target attempt on `ref`, running `covered`; a
+  // `branchless` attempt is discovered without naming its branch.
+  const target = async (sha, { ref = "main", covered, branchless } = {}) => {
     const job = join(fixture.fixture, "custom-job.json");
     writeFileSync(
       job,
@@ -32,6 +33,7 @@ export async function installCustomProvider(fixture) {
         runId: `target/opaque:${1000 - sequence++}`,
         attemptId: "try:alpha",
         covered,
+        branchless,
       }),
     );
     const result = await exec(

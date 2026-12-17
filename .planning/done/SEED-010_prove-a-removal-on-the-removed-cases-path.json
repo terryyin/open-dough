@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#prove-a-removal-on-the-removed-cases-path",
+  "title": "Prove a test removal on the removed case's own path",
+  "completedAt": "2026-12-15T09:42:25.622Z",
+  "developer": "Terry Yin",
+  "agent": "Yua-chan",
+  "host": "claude",
+  "model": "fable"
+}

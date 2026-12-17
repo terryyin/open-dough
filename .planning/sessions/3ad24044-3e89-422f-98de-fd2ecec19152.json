@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "3ad24044-3e89-422f-98de-fd2ecec19152",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-15T23:21:43.245Z",
+  "story": "SEED-339#finish-codex-cloud-work-while-offline",
+  "ranges": [
+    {
+      "base": "bab17ca83987c1fcbca20fed12dcf39a75efbd4b",
+      "candidate": "11f77215c0708f19dba2883e2e4036c5449ee2c3"
+    },
+    {
+      "base": "11f77215c0708f19dba2883e2e4036c5449ee2c3",
+      "candidate": "f7ebc8669019b9725c6ce557eaa9b21df93f9ca2"
+    },
+    {
+      "base": "f7ebc8669019b9725c6ce557eaa9b21df93f9ca2",
+      "candidate": "430e3f2a6376797d7ff56c30b6b434dc472fbf47"
+    },
+    {
+      "base": "430e3f2a6376797d7ff56c30b6b434dc472fbf47",
+      "candidate": "0c2c8fa89f03fea0ca883b72b64dc87b108dc5d9"
+    }
+  ]
+}

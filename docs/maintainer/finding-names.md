@@ -30,7 +30,8 @@ single low-cost executions. Earlier priorities and dispositions are
 **Decisions** (Terry, 2026-12-14): [ODF-625](findings/ODF-625.md) — no
 shared response, tolerate unless it recurs; [ODF-626](findings/ODF-626.md) —
 the session reported its stop under another story's launch, so a Dashboard
-story is queued third; [ODF-627](findings/ODF-627.md) — queued second;
+story is queued third; [ODF-627](findings/ODF-627.md) — queued second,
+response delivered 2026-12-15 with its field result pending;
 [ODF-628](findings/ODF-628.md) — clients are unaffected, so it waits for an
 ordinary release.
 

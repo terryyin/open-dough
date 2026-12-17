@@ -39,6 +39,8 @@ export type WorkEntry = {
   readonly preparation?: WorkPreparation;
   // Exceptional prerequisites read from the same pinned canonical home.
   readonly dependencies?: WorkDependencies;
+  // A Ready, unblocked story with a published Trunk Mode plan.
+  readonly cloudExecution?: boolean;
   // Recorded Goal from the canonical home at this revision.
   readonly purpose?: WorkPurpose;
   // Ordered slices from the associated plan at this revision when planning

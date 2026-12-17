@@ -2,9 +2,19 @@
 import type { LaunchWithState } from "./agentLaunch.ts";
 import type { SessionShown, SessionTone } from "./sessionShown.ts";
 import { hostDescription } from "./hostDescription.ts";
+import { isCloudSession } from "./hostSession.ts";
 
 type NativeSession = Pick<LaunchWithState, "sessionState" | "doneAt"> &
   Partial<Pick<LaunchWithState, "session">>;
+
+function unknownObservation(session: LaunchWithState["session"]) {
+  if (isCloudSession(session))
+    return {
+      label: "Hosted session",
+      note: "Use the terminal to read and reply",
+    };
+  return hostDescription(session.host).unknownObservation;
+}
 
 // The readings that need the developer, by the host's state: the words and
 // the kind each shows.
@@ -36,9 +46,7 @@ export function nativeSessionShown({
         };
       }
       const wording =
-        session === undefined
-          ? undefined
-          : hostDescription(session.host).unknownObservation;
+        session === undefined ? undefined : unknownObservation(session);
       return {
         label: wording?.label ?? "State unknown",
         ...(wording === undefined ? {} : { note: wording.note }),

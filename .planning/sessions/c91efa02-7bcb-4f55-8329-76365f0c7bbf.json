@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "c91efa02-7bcb-4f55-8329-76365f0c7bbf",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-15T10:12:42.273Z",
+  "story": "SEED-010#settle-records-only-completion-through-a-ci-adapter",
+  "ranges": [
+    {
+      "base": "8edbda5fc14df2c13b44f1f009200c66c0835d89",
+      "candidate": "d8bdfb1e1b6229d68f6e462a1be0b663f236fd37"
+    },
+    {
+      "base": "d8bdfb1e1b6229d68f6e462a1be0b663f236fd37",
+      "candidate": "e3e6633e6bee5bbeb7d9477a7581f4d762b6affc"
+    },
+    {
+      "base": "e3e6633e6bee5bbeb7d9477a7581f4d762b6affc",
+      "candidate": "17627beccaf28b70e26d2325907f3b737cefb0bd"
+    },
+    {
+      "base": "17627beccaf28b70e26d2325907f3b737cefb0bd",
+      "candidate": "a98cf71a47242f7d5df15404c7b258db56574cdb"
+    },
+    {
+      "base": "a98cf71a47242f7d5df15404c7b258db56574cdb",
+      "candidate": "fa526484b70b51ca6dfffb09bd43c72a21244b8d"
+    }
+  ]
+}

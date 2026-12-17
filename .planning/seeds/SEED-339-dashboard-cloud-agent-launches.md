@@ -9,167 +9,296 @@ scope: epic
 
 # SEED-339 — Run Open Dough tasks in the cloud
 
-<a id="run-open-dough-tasks-in-the-cloud"></a>
+## Why this matters
 
-### Run Open Dough tasks in the cloud
+A developer should be able to launch work, put the computer to sleep
+and return to the same session. Local tasks need the computer awake.
+Copying a prompt into a provider's UI leaves the developer to match the
+run to the story and revision manually.
 
-**Identity:** SEED-339#run-open-dough-tasks-in-the-cloud
+## Shared boundaries
+
+Start from the intended published project and revision with the right
+Dough skill, tools and publication authority. A hosted workspace cannot
+rely on the developer's local files or the dashboard's [loopback reporting
+client](../../Distribution/src/skills/dough-execute-plan/scripts/dashboard-completion.mjs).
+Keep provider activity, explicit workflow reports and published outcomes
+distinct. Git on origin owns assignment, progress and closure.
+
+## Native evidence
+
+Keep the [November provider research](https://github.com/terryyin/open-dough/blob/95b118ff9874917f199463ebb341876e3fc7cb4d/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#provider-research-and-integration-ranking)
+and [billing snapshot](https://github.com/terryyin/open-dough/blob/95b118ff9874917f199463ebb341876e3fc7cb4d/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#subscription-and-marginal-cost)
+as historical evidence. Cursor's documented run identity and Claude's
+repository fallback still need native checks. [Codex CLI 0.175.0](https://learn.chatgpt.com/docs/changelog)
+removed the old cloud commands. Use the December observations below
+and [ADR 0005](../../docs/adrs/0005-cross-tool-validation-accepted.md)
+to distinguish native results from assumptions.
+
+### Codex Cloud publication trial, 2026-12-15
+
+The existing Dough Land publisher worked in a real hosted session on
+`terryyin/open-dough`. Codex CLI 0.177.3 started the task with
+`codex exec --cloud --json` from the project without a custom environment.
+The clean, non-shallow checkout at `dcc7e8385` included the installed
+skills, Git 2.56.1, Node 24.22.3 and a configured Git identity.
+
+- A disposable branch started one empty commit ahead of the base. In an
+  isolated worktree the hosted session committed one documentation file.
+  The installed [closure check](../../.agents/skills/dough-land/scripts/queued-closure-check.mjs)
+  passed. The [publisher](../../.agents/skills/dough-execute-plan/scripts/execution-increment-publication.mjs)
+  rebased the change, rechecked it, pushed the exact commit and verified
+  acceptance without a PR, manual credentials or interactive approval.
+- An independent fetch confirmed `a99aced4e74cbc79b5ef297c4f9424cc2937d60e`
+  directly followed `e2234d163b531c97c7fbe5971be4c0af779682aa` and added
+  only the expected file. The test branch was deleted. Both branches had
+  no applicable GitHub rules. The trial never pushed to `main`.
+- The hosted checkout fetched only `main` by default. The trial fetched
+  the target branch explicitly. For Story Branch Mode ensure every fetch
+  used for reconciliation refreshes the target, including on a retry.
+  Resuming by thread ID with a read-only follow-up retained the commit.
+  The cached `origin/main` was still at `dcc7e8385` after the live branch
+  advanced to `5b6771c32`.
+
+The trial established [Git access](https://help.openai.com/en/articles/20001545-using-codex-cloud)
+for the publisher. [OpenAI documents continued cloud work during sleep](https://help.openai.com/en/articles/20001545-using-codex-cloud).
+Connected trials verified Dashboard handoff. Browser tests cover returning
+after missed publications. No live trial timed delivery during sleep.
+
+### Attention research, 2026-12-15
+
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state)
+keeps live activity on the machine. [Dashboard servers using the same home](../../dashboard/server/launchRecordDocument.ts)
+share launch records. The [published close record](../../.agents/skills/dough-execute-plan/scripts/sealed-session-record.mjs)
+uses the Open Dough [launch reference](../../.agents/skills/dough-execute-plan/scripts/session-close-identity.mjs)
+for a dashboard landing. It records accepted Git ranges. It carries neither
+a live Codex conversation nor a pending question. [Local alerts](../../dashboard/server/sessionAlerts.ts)
+observe this machine's sessions and quietly baseline existing waits on startup.
+
+In a follow-up to the hosted trial above, a second interactive client opened the same
+thread with `codex resume --cloud` and answered a test question. The
+original JSON stream received the reply and turn completion. While
+waiting, the stream had emitted the question as a final answer, the
+interactive client showed Working and the account view reported active
+with no waiting flags. The existing [local observer](../../dashboard/server/hosts/codex/sessions.ts)
+reported the hosted thread unavailable. The signed-in Codex app could
+read the thread history. Both clients ran on the same computer.
+
+[Codex CLI 0.177.3](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/exec/src/lib.rs#L1695-L1706)
+also has an explicit wait path that exits to an interactive client. Prove
+how to detect an unanswered workflow question, a native approval and a
+reply while disconnected. Neither the last message phase nor a working
+status distinguishes them reliably. [Native notifications](https://learn.chatgpt.com/docs/notifications)
+are configurable. Delivery to a sleeping or second dashboard remains
+unverified. [Sharing an environment](https://learn.chatgpt.com/docs/environments/cloud-environments)
+does not grant access to someone else's task.
+
+### Claude Code cloud session research, 2026-12-16
+
+Claude Code 2.1.348 on this Mac, signed in to claude.ai on a Max plan.
+No hosted session was started. Documentation is from code.claude.com.
+
+- `claude --cloud "<task>"` [creates a hosted session](https://code.claude.com/docs/en/claude-code-on-the-web)
+  from the current folder's GitHub remote and branch. It keeps running
+  with the laptop closed, stays on claude.ai after its VM is reclaimed
+  and counts toward plan usage with no separate VM charge. The printed
+  result of a creation is undocumented.
+- Reopening in a terminal is unavailable here. In a terminal
+  `claude --cloud <session URL>` exited with "Attaching to an existing
+  cloud session is not enabled for your account." With `-p` the same
+  flag only sends a message to an existing session. `claude --teleport`
+  makes a separate local copy of the conversation.
+- For a GitHub repository without the Claude GitHub App, the CLI can
+  upload the local repository instead, including all local branches and
+  uncommitted tracked edits. No option to turn this off is documented.
+  A branch missing from GitHub starts from an earlier pushed commit or
+  the default branch.
+- [Hosted sessions load](https://code.claude.com/docs/en/cloud-environments)
+  the repository's committed skills, CLAUDE.md and hooks. Node 22 and 24
+  are installed. The Git proxy does not limit which branch a push updates.
+  `gh` REST calls work and `gh pr` is rejected. Accept edits runs most
+  commands without asking. The default mode for a session created by the
+  CLI is undocumented.
+
+## Order and scope reduction
+
+Add the input indicator next, then access from another computer.
+Defer in reverse order. Neither of those last two requires the other.
+Cursor and Claude Code stand alone. Cursor follows Codex because its
+documented run identity makes recovery easier to evaluate.
+
+Estimates are relative. S covers one existing host workflow, M crosses
+dashboard and host behavior, and L also changes how the dashboard and
+installed workflow exchange evidence.
+
+## Stories
+
+<a id="show-when-codex-cloud-needs-input"></a>
+
+### Show when Codex Cloud needs input on the launching dashboard
+
+**Identity:** SEED-339#show-when-codex-cloud-needs-input
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
+A developer who started Refinement or Execution can see **Needs input**
+on that dashboard without keeping the terminal open. A pending question
+or approval leads to the same terminal. Opening it grants no approval.
+After the developer answers and work resumes, the indicator clears.
+A later request can appear again.
+
+Use the recorded cloud launch. Silence or a finished message alone
+cannot establish a wait. OS alerts and other dashboards are out of scope.
+
+**Effort hypothesis** — L, low confidence. The live trial missed a wait
+in the provider status. A reliable signal may require the workflow to
+report a request and its resolution explicitly.
+
+<a id="connect-to-codex-cloud-from-another-dashboard"></a>
+
+### Connect to a Codex Cloud session from another dashboard
+
+**Identity:** SEED-339#connect-to-codex-cloud-from-another-dashboard
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer starts work on computer A, then uses dashboard B on another
+computer signed into the same Codex account and workspace. From B they
+can identify the intended thread and open its terminal to read and
+respond, even with A offline. If two sessions belong to the same story,
+choosing one must reopen that conversation. An explicit reference to the
+session is sufficient. Automatic discovery is optional.
+
+The developer can reconnect from A later. If Codex detaches A when B
+connects, A may lose live status in the meantime. Both simultaneous
+access and forced detachment are unnecessary. Changing the active terminal
+does not transfer the story assignment or launch another run.
+
+This needs an accessible hosted thread and a way to identify it. It
+works without the input indicator. B needs no passive monitoring, input
+status or notification. Cross-account access is outside scope. Git access
+alone conveys no authority over the conversation.
+
+**Effort hypothesis** — M, medium confidence. Two clients on one machine
+worked. Prove the same account can reconnect from a second machine.
+
+<a id="run-tasks-on-cursor-cloud-agents"></a>
+
+### Run Open Dough tasks on Cursor Cloud Agents
+
+**Identity:** SEED-339#run-tasks-on-cursor-cloud-agents
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer launches Open Dough work on a Cursor Cloud Agent and can
+return after a dashboard restart to inspect the same run and any branch
+it produced. A lost response must not lead to duplicate work. The developer
+can distinguish a provider branch from changes accepted on the project's
+target, even if no other cloud host is supported.
+
+**Effort hypothesis** — M, medium confidence, assuming Cursor's documented
+run identity and result suffice without changing the installed workflow.
+
+<a id="run-tasks-with-claude-code-in-the-cloud"></a>
+
+### Run Open Dough tasks with Claude Code in the cloud
+
+**Identity:** SEED-339#run-tasks-with-claude-code-in-the-cloud
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"267156c5a2313e86aee98e0c5e7e337e1e6fe464a5b159327566d291b315fc52","plan":"599886fcd73d3887ffcda974766c2bc93564aaef00a8c8c2e005f31841fdadcf"}}
+```
+
 #### Goal
 
-A developer can start Open Dough work from the dashboard on Cursor Cloud
-Agents, Codex Cloud, or Claude Code in the cloud and let it run while their
-machine is offline. On return, the developer can find the same session,
-inspect its result, and see what was published for the story. Decompose this
-epic when it comes up for refinement.
+A developer starts Refinement or Execution in a hosted Claude Code session
+from the Board and can switch the computer off. Later they reopen that
+session from the story, see what it did and know that it worked from the
+published revision they asked for.
 
-#### Dashboard behavior to refine
+#### Scope
 
-- Today the dashboard launches all three hosts on this machine. Story starts
-  can establish a local worktree, announce Preparing or Take through an
-  installed skill, and pass the workspace, branch, revision and authority into
-  the launch. Terminals attach to native sessions. Images are retained as
-  local files, and completion and landing reports use a loopback HTTP
-  endpoint with matching receipts. A vendor VM cannot read those local
-  paths or reach the dashboard through that loopback address.
-  [Reporting client](../../Distribution/src/skills/dough-execute-plan/scripts/dashboard-completion.mjs)
-- Determine how a hosted launch identifies the intended published repository
-  and revision, receives the released Dough skill and project tools, and
-  returns a session identity and result. Decide which actions to expose for
-  each host, including opening the provider session, follow-up, cancellation,
-  and recovery after an ambiguous submission or a dashboard restart. Check
-  how model, effort, image inputs, and the current review and landing choices
-  map to each hosted interface.
-- Preserve the developer's publication authority. Distinguish provider run
-  status, the workflow's explicit completion or attention report, and
-  published story progress or closure. A provider's finished status alone
-  cannot establish story closure. Git on origin owns durable workflow facts,
-  including assignment and published progress. Decide how to carry completion
-  and landing evidence across the cloud boundary while preserving that
-  ownership. [ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
+Use the two story actions with default settings, under the same conditions
+as Codex Cloud: a queued story for Refinement, a Ready Trunk Mode story for
+Execution, and a connected project with installed skills and published
+input. The claude.ai account needs access to the repository. The hosted
+workflow owns its assignment, checks and publication. Local starts stay
+as they are.
 
-#### Provider research and integration ranking
+- **Requested revision.** The dashboard asks for the exact revision it
+  verified on origin. Before any change the hosted session compares it
+  with what it fetched and states both. On a mismatch it stops without an
+  assignment, so a published Preparing or Take means the check passed.
+- **Published content only.** Starting sends nothing that is absent from
+  origin: no uncommitted edits, unpushed commits or other local branches.
+  The developer's checkout may hold such work and stays untouched.
+- **Reopening.** The story links to the session on claude.ai, which opens
+  in the browser on any device signed in to the account. Before Start the
+  dialog says so. The link survives dashboard restarts and stays with the
+  story in Backlog, Taken and Recently done.
+- **What the dashboard knows.** It shows a hosted session without claiming
+  that it is working, waiting or gone. Published Git establishes Preparing,
+  Taken and Done.
+- **Failed starts.** A refused start shows the reason and saves no session.
+  When the result is unknown, the story says to check claude.ai first and
+  the dashboard does not submit again.
 
-Research snapshot from 2026-11-13. The ranking considers launching at the
-intended Git revision, tracking the result, and recovering after a timeout or
-restart. It is an integration judgment based on documented interfaces and
-read-only local CLI checks.
+Deferred: an embedded terminal, needs-input status and alerts, model and
+effort choices, Story Branch Mode, ad hoc work, recovering an unknown
+start, stopping a hosted session from the dashboard, and sessions started
+outside it.
 
-1. **Cursor Cloud Agents is the most straightforward.** The dashboard
-   currently uses `cursor-agent create-chat` and a local terminal client
-   with `--workspace` and `--resume`. Cursor documents an interactive
-   `&` handoff, and its public-beta Cloud Agents API gives the dashboard a
-   direct integration. `POST /v1/agents` accepts a Cursor user or service
-   account API key, a connected repository, a branch or full commit SHA,
-   and a prompt with optional images and model settings. It returns an
-   agent ID, a run ID and a web URL. It provides run status, event streaming,
-   results, follow-ups, and cancellation. A caller-supplied `agentId`
-   prevents duplicate creation when a response is lost. This option cannot
-   be combined with per-launch `envVars`. The v1 docs point to streaming
-   or polling today and document webhooks on legacy v0. By default Cursor
-   pushes to a generated `cursor/...` branch. `workOnCurrentBranch` can
-   target an existing branch, and `autoCreatePR` controls PR creation.
-   Verify that the chosen branch and result handling fit the story's
-   publication authority. Cursor documents repository skills and
-   command-based project hooks on hosted agents.
-   [Current launcher](../../dashboard/server/hosts/cursor/launch.ts) ·
-   [CLI handoff](https://cursor.com/docs/cli/overview#cloud-agent-handoff) ·
-   [Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints) ·
-   [Cloud setup](https://cursor.com/docs/cloud-agent/setup) ·
-   [Cloud Agent capabilities and billing](https://cursor.com/help/ai-features/cloud-agents)
-2. **Codex Cloud is straightforward to submit and list.** The dashboard
-   currently uses local app-server `thread/start` and `turn/start`.
-   The hosted route uses ChatGPT sign-in and a configured cloud environment
-   with repository access. Use
-   `codex cloud exec --env <id> --branch <branch> "<task>"` to submit and
-   `codex cloud list --json` to retrieve task IDs, URLs and status. The
-   installed CLI also exposes `codex cloud status <task-id>` and
-   `codex cloud diff <task-id>`. Codex offers review and follow-up in
-   the cloud UI, and `codex apply` can apply a task's diff locally. Verify
-   reliable task ID capture on submission and reconciliation when the
-   command times out. Verify that the chosen environment can start at the
-   required revision.
-   [Current launcher](../../dashboard/server/hosts/codex/launch.ts) ·
-   [CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli#cli-codex-cloud) ·
-   [Authentication](https://learn.chatgpt.com/docs/auth) ·
-   [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments)
-3. **Claude Code is easy to start and the least straightforward to track.**
-   The dashboard currently uses `claude --bg` and confirms the session in
-   the local background-agent listing. `claude --cloud "<task>"` starts
-   a hosted session from the current repository and branch with a claude.ai
-   sign-in and eligible cloud access. `--remote` is a deprecated alias.
-   `--remote-control` steers a session on the developer's machine. A
-   missing published branch can fall back to an older pushed commit or the
-   default branch. In some configurations Claude uploads a bundle of the
-   local repository, which can include history and tracked edits. Verify
-   that the launch uses the intended published revision and repository
-   transfer. The web session shows progress and accepts steering.
-   `claude -p "<message>" --cloud <session-id>` sends a follow-up and can
-   return JSON for that send. `--teleport` brings the session into a local
-   checkout. The experimental HTTP routine trigger starts a preconfigured
-   routine with per-run text and returns a session ID and URL. Its token
-   only triggers that routine. Verify unattended creation, session ID
-   capture, and status retrieval for arbitrary dashboard story launches.
-   [Current launcher](../../dashboard/server/hosts/claude/launch.ts) ·
-   [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web) ·
-   [Routine trigger API](https://platform.claude.com/docs/en/api/claude-code/routines-fire)
+#### Key examples
 
-#### Subscription and marginal cost
+- **Refinement.** Start a queued story and close the laptop. Back at the
+  Board the card shows the refined story and its plan with Preparing
+  cleared. Opening the session shows the conversation, beginning with the
+  requested revision and the matching fetched one.
+- **Execution.** Start a Ready Trunk Mode story. One Take appears. After
+  time offline the story is in Recently done and its session still opens.
+- **Local work in progress.** The project checkout is on another branch
+  with uncommitted edits and an unpushed commit. The hosted session starts
+  from the published revision without them and the checkout is unchanged.
+- **Another revision.** Origin moved or the host cloned something else. The
+  session states both revisions and stops. The story stays in Backlog with
+  no assignment, and its session shows why.
+- **No closure yet.** The session has finished but origin holds only the
+  Take. The story stays Taken and the session opens.
 
-Public US prices checked on 2026-11-13, before tax and extra usage. These
-figures describe the vendors' hosted coding products. The base cost for one
-new monthly subscription to each is **$70/month**, or **$60/month** with an
-existing $20/month legacy Cursor Pro subscription.
+#### UI
 
-- **Cursor.** Premium $30/month is the lowest current tier with Cloud
-  Agents. Super is $100/month and Ultra $200/month. The current $8/month
-  Plus tier lacks Cloud Agents. Existing legacy Pro ($20/month), Pro+
-  ($60/month), and Ultra ($200/month) include them. Cursor charges no
-  separate VM, compute or memory fee for hosted Cloud Agents. Cloud and
-  local runs draw from the same plan usage at the selected model's rate.
-  Current plans include a shared weekly allowance for Cursor models and
-  bill third-party models such as Claude and GPT separately from the first
-  request. Runs can differ in token use. On legacy request-based plans,
-  Cloud Agents always run in Max Mode at the model's API rate plus 20%.
-  [Current plans](https://cursor.com/pricing) ·
-  [Legacy plans](https://cursor.com/docs/account/pricing/legacy-cursor-plans) ·
-  [Models and usage](https://cursor.com/docs/models-and-pricing) ·
-  [Cloud billing](https://cursor.com/docs/cloud-agent#billing) ·
-  [Cursor's VM fee clarification](https://forum.cursor.com/t/what-is-the-pricing-structure-for-using-cloud-agents/156843/14)
-- **Codex.** ChatGPT Plus at $20/month is the lowest tier OpenAI lists for
-  Codex cloud chats. Pro tiers are $100, $200, and $500/month. OpenAI's
-  subscription pricing lists no separate VM charge. Local and cloud runs
-  share the allowance, and cloud tasks can use more of it depending on
-  model and task. Paid credits are available beyond included usage. The
-  published credit rates are token-based with no fixed cloud surcharge
-  listed. [OpenAI pricing and usage](https://learn.chatgpt.com/docs/pricing)
-- **Claude Code.** Pro is $20/month or $200/year, Max is $100/month, and
-  Ultra is $200/month. Anthropic explicitly states that its hosted Claude
-  Code VM has no separate charge. Hosted sessions count toward the same
-  subscription limits as local Claude Code, with no cloud-specific usage
-  surcharge published. The separate Claude Managed Agents API has its own
-  token and session-runtime billing.
-  [Claude pricing](https://claude.com/pricing) ·
-  [Claude Code cloud billing](https://code.claude.com/docs/en/claude-code-on-the-web) ·
-  [Managed Agents session budgets](https://platform.claude.com/docs/en/managed-agents/budgets)
+Start offers **Run in Claude Code cloud** where Codex offers Codex Cloud.
+The dialog names the publication it authorizes, plan usage, and that the
+session opens on claude.ai. Where a local session offers **Open terminal**,
+a hosted Claude session offers **Open on claude.ai**.
 
-#### Evidence and first example to refine
+#### Architecture
 
-Research confirmed the installed Codex cloud commands, received an empty
-task list from a read-only `codex cloud list --json` call, and confirmed
-Claude Code CLI sign-in to claude.ai and the presence of `--cloud`. It
-also checked the installed Cursor CLI and the three local dashboard
-launchers. Hosted task creation, repository access, discovery of the Dough
-skill, and dashboard result delivery remain unverified for all three hosts.
+The evidence has three independent owners, much like a courier shipment.
+The launch record is the waybill: session link and requested revision. The
+hosted revision check is the depot scan. Closure on origin is the delivery
+receipt. Unlike a courier, Claude Code offers no documented status feed,
+so silence carries no information. This follows
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state),
+which keeps launch records on the machine and published progress in Git.
 
-The suggested first trial is a review-only Cursor task on a disposable
-published branch. Verify that the agent checks out the expected commit,
-uses the intended Dough skill, and returns a result the dashboard can
-associate with the original launch after a restart. Establish separate
-native evidence for Codex and Claude Code before relying on either for
-story work. Confirm which workflow capabilities the evidence supports
-before deciding the order and boundaries of the smaller stories.
-[ADR 0005 — Cross-tool validation through native acceptance stories](../../docs/adrs/0005-cross-tool-validation-accepted.md)
+Submit from a checkout that contains only the published target, so an
+upload by the CLI cannot carry local work. Share the hosted instruction,
+admission and revision pin with [Codex Cloud](../../dashboard/server/cloudLaunchAdmission.ts).
+
+#### Alternatives considered
+
+- **`--teleport` in the embedded terminal** opens a copy whose replies
+  never reach the hosted session.
+- **[Prefilled claude.ai links](https://code.claude.com/docs/en/web-quickstart)**
+  need no CLI but leave the developer to match the session to the story.
+- **Remote Control** keeps the work on a computer that must stay awake.
+
+The main doubt is unattended progress. A session that starts correctly can
+still wait for a permission or lack push access, which would meet the
+wording and miss the purpose. The plan checks this first in a paid run.
+
+**Effort hypothesis** — M, low confidence until that run. Most of the
+launch path exists for Codex Cloud.

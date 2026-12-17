@@ -11,6 +11,7 @@ import type {
 } from "./launchRequest.ts";
 
 export type LaunchChoices = {
+  readonly location?: NonNullable<StoryLaunchRequest["location"]>;
   readonly host: AgentLaunchRequest["host"];
   readonly instruction: NonNullable<StoryLaunchRequest["instruction"]>;
   // Absent for Default: the selected host's configured setting applies.
@@ -69,6 +70,7 @@ export function requestedSettings({
 export function requestedChoices(choices: LaunchChoices) {
   return {
     ...requestedSettings(choices),
+    ...(choices.location === undefined ? {} : { location: choices.location }),
     ...(choices.policy === undefined ? {} : { policy: choices.policy }),
   };
 }

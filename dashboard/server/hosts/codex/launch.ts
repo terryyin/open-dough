@@ -3,10 +3,11 @@
 // a current session/story state. The common durable writer is always awaited.
 import { shellCommand } from "../../../src/sessionCapabilities.ts";
 import { z } from "zod";
-import { launchSubject } from "../../../src/agentLaunch.ts";
+import { isCloudRequest } from "../../../src/agentLaunch.ts";
 import type { CodexSession, FirstInput } from "../../../src/launchRecord.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
-import type { HostLaunch } from "../../hostLaunch.ts";
+import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
+import { launchCloud } from "./cloud.ts";
 import { codexInput, confirmedFirstInput } from "./input.ts";
 import { connection, retire, observe } from "./conversation.ts";
 import { CodexRpc, daemonEndpoint, NativeRefusal } from "./rpc.ts";
@@ -27,6 +28,8 @@ export const launchCodex: LaunchHost["launch"] = async (
   established,
   record,
 ): Promise<HostLaunch> => {
+  if (isCloudRequest(request))
+    return launchCloud(source, request, folder, signal, record);
   let rpc: CodexRpc | undefined;
   let session: CodexSession | undefined;
   let evidence: FirstInput = { state: "awaiting" };
@@ -54,7 +57,7 @@ export const launchCodex: LaunchHost["launch"] = async (
     session = {
       host: "codex",
       sessionId: native.thread.id,
-      name: `${source.label} · ${launchSubject(request).name} · ${request.title}`,
+      name: launchSessionName(source, request),
       continuation: {
         workspace,
         endpoint,

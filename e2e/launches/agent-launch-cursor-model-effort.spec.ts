@@ -1,8 +1,7 @@
-// A Cursor model listed with several efforts offers them only once a specific
-// model is chosen, clears an effort the next model lacks, and Start sends the
-// composed listed id on the prompted run and keeps model and effort apart in
-// the record. The fixture records native argv. Retaining an unsupported
-// effort as invalid is
+// A listed Cursor model offers the CLI's reasoning efforts whether or not its
+// id names one. Start sends `--model` and `--reasoning-effort` separately, and
+// the record keeps them apart. Default can carry an effort without a model.
+// An unknown level stays invalid in
 // ../../dashboard/frontend-tests/launches/launch-native-effort.spec.ts.
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
@@ -11,26 +10,18 @@ import {
   keptRecord,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
-import {
-  cursorEffortModels,
-  cursorModels,
-  cursorOtherEffortModels,
-} from "../../dashboard/test-support/support/fakeCursor.ts";
+import { cursorModels } from "../../dashboard/test-support/support/fakeCursor.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 
-const effortListing = [
-  ...cursorModels,
-  ...cursorEffortModels,
-  ...cursorOtherEffortModels,
-];
+const effortLevels = ["low", "medium", "high", "xhigh"];
 
-test("a multi-effort Cursor model lists effort choices and Start sends the composed listed id", async ({
+test("a listed Cursor model offers reasoning effort and Start sends the model and effort separately", async ({
   page,
   dashboard,
   origin,
   cursor,
 }) => {
-  cursor.listModels(effortListing);
+  cursor.listModels(cursorModels);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: origin.revision("base"),
@@ -43,53 +34,23 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     "Default (your Grok Build setting)",
     "Auto",
     "GPT-5.2",
-    "Fixture Orb Low",
-    "Fixture Luna Medium",
   ]);
   const effort = launch.effort;
-  await expect(effort).toBeVisible();
-  await expect(effort).toBeDisabled();
-  await expect(effort).toHaveAccessibleDescription(
-    "Choose a specific model to select reasoning effort.",
-  );
-  await launch.fillDraft("why is the CI slow?");
-  await launch.chooseModel("auto");
-  await expect(effort).toBeDisabled();
-  await expect(effort).toHaveAccessibleDescription(
-    "Choose a specific model to select reasoning effort.",
-  );
-  await launch.chooseModel("fixture-orb");
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
-    "Choose a listed effort",
-    "low — Fixture Orb Low",
-    "high — Fixture Orb High",
-    "high-fast — Fixture Orb High Fast",
+    "Use your Grok Build setting",
+    ...effortLevels,
   ]);
-  await launch.expectStartEnabled(false);
-  await launch.chooseEffort("high");
-  await launch.chooseModel("");
-  await expect(effort).toBeDisabled();
-  await expect(effort).toHaveValue("");
-  await launch.expectStartEnabled();
-  await launch.chooseModel("fixture-orb");
-  await launch.chooseEffort("high");
   await launch.chooseModel("auto");
-  await expect(effort).toBeDisabled();
-  await expect(effort).toHaveValue("");
-  await launch.expectStartEnabled();
-  await launch.chooseModel("fixture-orb");
-  await launch.chooseEffort("high");
-  await launch.chooseModel("gpt-5.2");
-  await expect(effort).toBeDisabled();
-  await expect(effort).toHaveValue("");
-  await expect(effort).toHaveAccessibleDescription(
-    "This model does not offer reasoning effort choices.",
-  );
-  await launch.expectStartEnabled();
-  await launch.chooseModel("fixture-orb");
   await expect(effort).toBeEnabled();
-  await launch.chooseEffort("high-fast");
+  await expect(effort.locator("option")).toHaveText([
+    "Use your Grok Build setting",
+    ...effortLevels,
+  ]);
+  await launch.fillDraft("why is the CI slow?");
+  await launch.chooseModel("gpt-5.2");
+  await expect(effort).toBeEnabled();
+  await launch.chooseEffort("high");
   await launch.start();
 
   await expect
@@ -105,10 +66,52 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     "--cwd",
     origin.project,
     "--model",
-    "fixture-orb-high-fast",
+    "gpt-5.2",
+    "--reasoning-effort",
+    "high",
   ]);
   expect(keptRecord(dashboard.home).request).toMatchObject({
-    model: "fixture-orb",
-    effort: "high-fast",
+    model: "gpt-5.2",
+    effort: "high",
   });
+});
+
+test("Default with a chosen reasoning effort sends only --reasoning-effort", async ({
+  page,
+  dashboard,
+  origin,
+  cursor,
+}) => {
+  cursor.listModels(cursorModels);
+  await publishCommittedOrigin(page, {
+    repoDir: origin.origin,
+    revision: origin.revision("base"),
+    repository: "terryyin/open-dough",
+    follows: true,
+  });
+  await page.goto("/");
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft("why is the CI slow?");
+  await launch.chooseEffort("high");
+  await launch.start();
+
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
+  const client = cursor.attaches()[0];
+  if (client === undefined) {
+    throw new Error("Cursor did not start a terminal client.");
+  }
+  expect(client.args).toEqual([
+    "--session-id",
+    client.sessionId,
+    "--cwd",
+    origin.project,
+    "--reasoning-effort",
+    "high",
+  ]);
+  expect(keptRecord(dashboard.home).request).toMatchObject({
+    effort: "high",
+  });
+  expect(keptRecord(dashboard.home).request).not.toHaveProperty("model");
 });

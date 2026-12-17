@@ -9,6 +9,7 @@
 //   credit and actions and whether the card already names its story.
 // Retained entries show their listing facts.
 
+import { isCloudSession } from "./hostSession.ts";
 import { hasCompletionMessage } from "./completionReport.ts";
 import { sessionKey } from "./sessionReference.ts";
 import {
@@ -150,7 +151,9 @@ export function SessionEntry({
           {stateWords}
           {ongoing && !repeatedHost && (
             <p className="session-entry-host">
-              {hostName(record.session.host)}
+              {isCloudSession(record.session)
+                ? "Codex Cloud"
+                : hostName(record.session.host)}
             </p>
           )}
           {!repeatedModel && modelWords !== undefined && (

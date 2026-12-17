@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-483#ignore-non-receipt-ci-observer-lines",
+  "title": "Ignore non-receipt CI observer lines",
+  "completedAt": "2026-12-16T01:32:22.012Z",
+  "developer": "Terry Yin",
+  "agent": "Maria-chan",
+  "host": "claude",
+  "model": "claude-opus-5-5"
+}

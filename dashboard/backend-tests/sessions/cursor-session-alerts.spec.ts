@@ -124,6 +124,25 @@ function observe(initial: LaunchRecord) {
 const loaded = (activity: "awaiting-instruction" | "working" | "review") =>
   ({ kind: "available", availability: "loaded", activity }) as const;
 
+const arrowComposer = [
+  "Switched to Grok 4.7 (xhigh effort)",
+  "╭───────────────────────────────────╮",
+  "│ ❯                                 │",
+  "╰── Grok 4.7 (xhigh) · auto-review ─╯",
+  "Shift+Tab:mode              [unified]",
+].join("\n");
+
+test("the arrow composer before confirmed first input reads awaiting instruction and stays quiet", async () => {
+  const cursor = observe(
+    cursorRecord().withFirstInput({ state: "awaiting" }).please(),
+  );
+  expect(await cursor.reading()).toEqual(loaded("working"));
+  expect(await cursor.see(arrowComposer)).toEqual(
+    loaded("awaiting-instruction"),
+  );
+  expect(cursor.messages).toEqual([]);
+});
+
 test("a follow-up prompt before confirmed first input reads awaiting instruction and stays quiet", async () => {
   const cursor = observe(
     cursorRecord().withFirstInput({ state: "awaiting" }).please(),

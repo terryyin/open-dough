@@ -205,4 +205,56 @@ describe(`Cursor launch turn`, () => {
       },
     );
   }, 60_000);
+
+  test("a trust screen receives the instruction when the arrow composer appears", async () => {
+    const cursor = installFakeCursor({ screen: "trust" });
+    await withInstructedCursor(
+      { mode: "boundary" },
+      cursor,
+      instruction,
+      async (server) => {
+        const recorded = keptCursor(server.home);
+        expect(recorded.firstInput).toMatchObject({ state: "uncertain" });
+        const pid = cursor.attaches()[0]?.pid ?? 0;
+        expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
+        const terminal = await openCursorTerminal(
+          server,
+          recorded.session.sessionId,
+        );
+        expect(await shows(terminal, "Do you trust this workspace?")).toBe(
+          true,
+        );
+
+        cursor.setAttachMode("arrow");
+        expect(await shows(terminal, "❯")).toBe(true);
+        await expect
+          .poll(() => enteredInstruction(cursor, pid))
+          .toContain(instruction);
+        await expect
+          .poll(() => keptCursor(server.home).firstInput?.state)
+          .toBe("confirmed");
+        expect(cursor.attaches()).toHaveLength(1);
+        expect(cursor.attaches()[0]?.pid).toBe(pid);
+      },
+    );
+  }, 60_000);
+
+  test("a long multiline instruction is submitted on the arrow composer", async () => {
+    const cursor = installFakeCursor({ screen: "arrow" });
+    const story = `${instruction}\n${"line of the launch instruction. ".repeat(40)}`;
+    await withInstructedCursor(
+      { mode: "boundary" },
+      cursor,
+      story,
+      async (server) => {
+        const pid = cursor.attaches()[0]?.pid ?? 0;
+        await expect
+          .poll(() => keptCursor(server.home).firstInput?.state)
+          .toBe("confirmed");
+        expect(enteredInstruction(cursor, pid)).toBe(
+          expectKeptCursorInstruction(server, story),
+        );
+      },
+    );
+  }, 60_000);
 });

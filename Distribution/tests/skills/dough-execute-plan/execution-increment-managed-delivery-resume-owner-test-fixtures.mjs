@@ -13,8 +13,8 @@ import {
   acceptedIncrement,
   countPushes,
   coverage,
+  receiptLine,
   siblingCheckouts,
-  startReceipt,
   trunkTarget,
 } from "./execution-increment-managed-delivery-owner-test-fixtures.mjs";
 import { lsRemoteSha } from "./publication-test-fixtures.mjs";
@@ -67,11 +67,11 @@ export async function interruptedRegistration(t, host) {
     await startObserver("sibling"),
   ].sort();
   assert.match(
-    await hook("publisher", "publisher-coordinator", startReceipt(publisher)),
+    await hook("publisher", "publisher-coordinator", receiptLine(publisher)),
     attached,
   );
   assert.match(
-    await hook("sibling", "sibling-coordinator", startReceipt(sibling)),
+    await hook("sibling", "sibling-coordinator", receiptLine(sibling)),
     attached,
   );
   const interrupted = await acceptedBesideSibling(

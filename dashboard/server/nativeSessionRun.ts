@@ -2,10 +2,11 @@
 // start first): its host opens the session, or recovers a recorded one whose
 // first input is unconfirmed, and the launch record is kept with the
 // workspace it shows.
-import type {
-  LaunchRecord,
-  LaunchResult,
-  RecordedLaunchRequest,
+import {
+  isCloudRequest,
+  type LaunchRecord,
+  type LaunchResult,
+  type RecordedLaunchRequest,
 } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { defaultLaunchStartFacts } from "./defaultLaunchStart.ts";
@@ -90,7 +91,8 @@ export async function nativeSessionRun(
     launchRecord(recording, launched.session, facts, new Date().toISOString());
   if (evidence.retained === undefined)
     await keepRecord(source.id, record, doneMarks, machine.attempts);
-  await machine.removeLaunchedStart(source.id, record);
+  if (!isCloudRequest(recording))
+    await machine.removeLaunchedStart(source.id, record);
   return {
     kind: "launched",
     record: { ...record, sessionState: launched.sessionState },

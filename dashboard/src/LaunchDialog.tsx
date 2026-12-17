@@ -8,7 +8,7 @@ import { LaunchDialogFooter } from "./LaunchDialogFooter.tsx";
 import { LaunchDisclosure } from "./LaunchDisclosure.tsx";
 import { useLaunchInstruction } from "./LaunchInstruction.tsx";
 import { useLaunchSettings } from "./useLaunchSettings.ts";
-import { LaunchHostModel } from "./LaunchHostModel.tsx";
+import { LaunchHostModel, CloudChoice } from "./LaunchHostModel.tsx";
 import { LaunchOptions, useOptionSelection } from "./LaunchOptions.tsx";
 import {
   LaunchAttachments,
@@ -29,6 +29,7 @@ export function LaunchDialog({
   transcription,
   sourceId,
   projectContext = false,
+  cloud,
   heading,
   subject,
   description,
@@ -71,6 +72,14 @@ export function LaunchDialog({
   const { model, setModel, effort, setEffort, catalog, settingsBlocked } =
     useLaunchSettings(readOptions, sourceId, host, projectContext);
   const attachments = useLaunchAttachments();
+  const inCloud = cloud?.selected === true;
+  const custom =
+    model !== "" ||
+    effort !== "" ||
+    flags.length > 0 ||
+    attachments.files.length > 0 ||
+    session.chosen.policy !== undefined;
+  const cannotSubmit = (inCloud && custom) || settingsBlocked || dictation.busy;
   // Unless a launch found existing changes to confirm, closes with its answer.
   const confirmation = useLaunchConfirmation({
     id,
@@ -109,12 +118,11 @@ export function LaunchDialog({
         hidden={Boolean(confirmation.view)}
         onSubmit={(event) => {
           event.preventDefault();
-          if (settingsBlocked || dictation.busy) {
-            return;
-          }
+          if (cannotSubmit) return;
           confirmation.start({
             host,
             instruction: instruction.current?.value ?? "",
+            ...(inCloud ? { location: "cloud" } : {}),
             ...(model === "" ? {} : { model }),
             ...(effort === "" ? {} : { effort }),
             ...(flags.length === 0 ? {} : { options: flags }),
@@ -147,47 +155,52 @@ export function LaunchDialog({
                 const files = imageFilesFromPaste(event.clipboardData);
                 if (files.length === 0) return;
                 event.preventDefault();
-                if (dictation.busy || submitting) return;
+                if (dictation.busy || submitting || inCloud) return;
                 attachments.addFiles(files);
               }}
             />
             {dictation.controls}
-            <LaunchAttachments
-              id={id}
-              items={attachments.items}
-              refusals={attachments.refusals}
-              onAdd={attachments.addFiles}
-              onRemove={attachments.removeAt}
-              disabled={dictation.busy}
-            />
-            <LaunchHostModel
-              id={id}
-              host={host}
-              onHost={onHost}
-              model={model}
-              onModel={setModel}
-              effort={effort}
-              onEffort={setEffort}
-              catalog={catalog}
-            />
-            {session.group(id)}
-            {options !== undefined && options.options.length > 0 ? (
-              <LaunchOptions
-                id={id}
-                label={optionsLabel}
-                shape={options}
-                hint={optionsHint}
-                selected={selected}
-                onChoose={selection.choose}
-                onClearGroup={selection.clearGroup}
-              />
-            ) : (
-              optionsLine !== undefined && (
-                <p className="quiet">{optionsLine}</p>
-              )
-            )}
-            {selection.changedOfferLine !== undefined && (
-              <p className="quiet">{selection.changedOfferLine}</p>
+            {cloud && <CloudChoice {...cloud} custom={custom} />}
+            {!inCloud && (
+              <>
+                <LaunchAttachments
+                  id={id}
+                  items={attachments.items}
+                  refusals={attachments.refusals}
+                  onAdd={attachments.addFiles}
+                  onRemove={attachments.removeAt}
+                  disabled={dictation.busy}
+                />
+                <LaunchHostModel
+                  id={id}
+                  host={host}
+                  onHost={onHost}
+                  model={model}
+                  onModel={setModel}
+                  effort={effort}
+                  onEffort={setEffort}
+                  catalog={catalog}
+                />
+                {session.group(id)}
+                {options !== undefined && options.options.length > 0 ? (
+                  <LaunchOptions
+                    id={id}
+                    label={optionsLabel}
+                    shape={options}
+                    hint={optionsHint}
+                    selected={selected}
+                    onChoose={selection.choose}
+                    onClearGroup={selection.clearGroup}
+                  />
+                ) : (
+                  optionsLine !== undefined && (
+                    <p className="quiet">{optionsLine}</p>
+                  )
+                )}
+                {selection.changedOfferLine !== undefined && (
+                  <p className="quiet">{selection.changedOfferLine}</p>
+                )}
+              </>
             )}
             {(command !== undefined || details !== undefined) && (
               <LaunchDisclosure summary="Command details">
@@ -209,8 +222,7 @@ export function LaunchDialog({
             {...(submittingLabel === undefined ? {} : { submittingLabel })}
             {...(submittingStatus === undefined ? {} : { submittingStatus })}
             startBlocked={
-              settingsBlocked ||
-              dictation.busy ||
+              cannotSubmit ||
               (optionsReading && selected.size > 0) ||
               session.blocksStart
             }
