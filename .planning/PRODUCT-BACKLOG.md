@@ -35,6 +35,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
 - [Settle the frontend spec that hung in CI](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-the-frontend-spec-that-hung-in-ci) — SEED-010#settle-the-frontend-spec-that-hung-in-ci

@@ -1,12 +1,16 @@
-// The title an admitted ad hoc Start gives its Taken story, which its launch
-// record keeps (../../server/launchRun.ts): the developer's text with
-// whitespace runs collapsed, cut at 40 characters, or the launch time when
-// the text is blank or holds a control character. The recorded request keeps
-// the text as typed. Admission refuses page-sent identity and maintenance.
+// An admitted ad hoc Start names its Taken story, and states that story's
+// expectation, with the developer's text and whitespace runs collapsed.
+// recordedRequest keeps a session label cut at 40 characters, or the launch
+// time when the text is blank or holds a control character, and keeps the
+// instruction as typed. Admission then records the story name on the launch
+// (../../server/launchRun.ts). Brackets cannot be a backlog link, so that
+// story is named for the launch time while its expectation keeps the text.
+// Admission refuses page-sent identity and maintenance.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import {
+  admittedStoryGoal,
   admittedStoryTitle,
   recordedRequest,
 } from "../../server/hostLaunch.ts";
@@ -38,18 +42,58 @@ for (const [blank, instruction] of [
   ["a control character", "beep\u0007 please"],
 ] as const) {
   test(`titles a Start with ${blank} for its launch time`, () => {
-    expect(titled(instruction).title).toBe("Ad hoc work — 30 Sep, 14:32");
+    const request = admittedLaunchRequest(
+      makeMe.aLaunchRequest
+        .adHoc(instruction === undefined ? {} : { instruction })
+        .please(),
+    );
+
+    expect(admittedStoryTitle(request, began)).toBe(
+      "Ad hoc work — 30 Sep, 14:32",
+    );
+    expect(admittedStoryGoal(request, began)).toBe(
+      "Ad hoc work — 30 Sep, 14:32",
+    );
   });
 }
 
-test("cuts a long multi-line text to 40 characters and keeps it as typed", () => {
+test("cuts a long session label to 40 characters and keeps the instruction as typed", () => {
   const text =
     "Investigate the\n\tslow\t\tbuild step and why\r\nit regressed lately";
+  const request = admittedLaunchRequest(
+    makeMe.aLaunchRequest.adHoc({ instruction: text }).please(),
+  );
 
-  expect(titled(text)).toMatchObject({
+  expect(recordedRequest(request, began)).toMatchObject({
     title: "Investigate the slow build step and why …",
     instruction: text,
   });
+});
+
+test("names the admitted story and its expectation with the full instruction", () => {
+  const text =
+    "Investigate the\n\tslow\t\tbuild step and why\r\nit regressed lately";
+  const request = admittedLaunchRequest(
+    makeMe.aLaunchRequest.adHoc({ instruction: text }).please(),
+  );
+  const collapsed =
+    "Investigate the slow build step and why it regressed lately";
+
+  expect(admittedStoryTitle(request, began)).toBe(collapsed);
+  expect(admittedStoryGoal(request, began)).toBe(collapsed);
+});
+
+test("names a bracketed instruction for the launch time and keeps that text as the expectation", () => {
+  const text =
+    "Investigate the slow build step and why it regressed [today] after release";
+  const request = admittedLaunchRequest(
+    makeMe.aLaunchRequest.adHoc({ instruction: text }).please(),
+  );
+
+  expect(admittedStoryTitle(request, began)).toBe(
+    "Ad hoc work — 30 Sep, 14:32",
+  );
+  expect(admittedStoryGoal(request, began)).toBe(text);
 });
 
 test("refuses an ad hoc request naming an identity", () => {

@@ -113,14 +113,27 @@ function adHocLabel(
     : text;
 }
 
+// The Taken story's name and the expectation recorded with it. Both use the
+// developer's text with whitespace collapsed, not the session label: a
+// 40-character cut would publish a name such as "produc…". Brackets cannot
+// sit in a backlog link, so that text is named for the launch time instead.
+// With no usable text, the name and the expectation are that same time title.
 export function admittedStoryTitle(
   request: Pick<UnattachedRequest, "instruction" | "maintenance">,
   began: Date,
 ): string {
-  const label = adHocLabel(request, began);
-  return adHocLabelText(request) === undefined || /[[\]]/.test(label)
+  const text = adHocLabelText(request);
+  return text === undefined || /[[\]]/.test(text)
     ? `Ad hoc work — ${launchTime(began)}`
-    : label;
+    : text;
+}
+
+export function admittedStoryGoal(
+  request: Pick<UnattachedRequest, "instruction" | "maintenance">,
+  began: Date,
+): string {
+  const text = adHocLabelText(request);
+  return text === undefined ? admittedStoryTitle(request, began) : text;
 }
 
 // The request a launch keeps, without the transient confirmation of existing

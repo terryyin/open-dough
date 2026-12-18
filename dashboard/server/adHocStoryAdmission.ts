@@ -2,7 +2,7 @@
 import type { PublicationReceipt } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { executePlanScript, runStartScript } from "./executionStartCommands.ts";
-import { admittedStoryTitle } from "./hostLaunch.ts";
+import { admittedStoryGoal, admittedStoryTitle } from "./hostLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import {
   canReuseClaimWorkspace,
@@ -102,9 +102,9 @@ export async function admitAdHocStory(
   const kept = placement.claim;
   if (kept?.publishedSha !== undefined)
     return { kind: "admitted", revision: kept.publishedSha };
-
   async function draftAdmission(): Promise<Draft | AdHocStoryAdmissionRefusal> {
-    const title = admittedStoryTitle(request, new Date(placement.startedAt));
+    const began = new Date(placement.startedAt);
+    const title = admittedStoryTitle(request, began);
     const answer = await callStartCommand(
       start,
       executePlanScript(project, request.host, "execution-start.mjs"),
@@ -113,7 +113,7 @@ export async function admitAdHocStory(
         "--title",
         title,
         "--goal",
-        "Carry out the work requested in this session.",
+        admittedStoryGoal(request, began),
       ],
       project,
       "draft",
