@@ -68,11 +68,19 @@ check. No oversized-file reorganization.
   inconclusive. Token totals stay unreported: the effort command marks them
   unavailable. The November audit (45 of 55 skill-first) is the historical
   pattern. The control arm is the current payload on the same task.
-- The pair's launcher is a Cursor Task. On 16 December 2026 this machine's
-  `cursor --version` was Cursor 3.35.4, while `cursor agent` and
-  `~/.local/bin/cursor-agent` (a symlink to `~/.grok/bin/agent-host`) reported
-  `grok 2.0.15`. A Grok version line is the wrong host. The probe stops
-  before the edit when no Cursor-identifying Task route is available.
+- The pair's launcher is a Cursor Task, and Cursor's agent is Grok Build.
+  The host id stays `cursor`. On 18 December 2026 Cursor 3.35.4's CLI
+  describes `agent` as "Start the Grok Build agent in your terminal," and
+  `cursor agent --version` is grok 2.0.15. That version line is this host.
+  An implementer transcript is the flat file
+  `~/.grok/agent-host/projects/<slug>/agent-transcripts/<sessionId>/subagents/<agentId>.jsonl`.
+  `~/.cursor/projects` has no jsonl newer than 16 December 2026.
+  `compareAgentEffort.ts --host cursor` reads this shape when `--cursor-root`
+  is that grok `agent-transcripts` directory. Grok Build also writes
+  `subagents/<agentId>/<agentId>.jsonl`, a shorter copy without
+  `turn_ended`. The effort command's glob counts both, so a family total
+  double-counts the implementer. Judge the flat file. A missing flat
+  transcript stops the edit.
 - The published skill states the start rule for the coordinator to put in
   the brief. The comparison basis stays in this plan. The audit's token
   rationale stays out of the skill
@@ -85,14 +93,14 @@ check. No oversized-file reorganization.
 | Current delegation guidance has no Cursor complete-brief start. | At `2f558a316`, `delegation.md` (175 lines) lists the brief's inputs under "List promises and assign the agent" and has no sentence that a complete brief leaves `dough-execute-plan/SKILL.md` unread. | The edited section is what the candidate brief copies. |
 | `compareAgentEffort.ts` counts a `SKILL.md` Read and leaves token totals unavailable. It does not say which Read came first. | On 16 December 2026, Node 24.21.0, a one-row fixture under `/tmp` whose only skill Read was `dough-execute-plan/SKILL.md`: `node dashboard/server/compareAgentEffort.ts --host cursor --cursor-root <agent-transcripts> --family family --json` exited 0 with `skillReads` 1, `bytes` 211, and `totalTokens.status` `unavailable`. | Run the same command on each arm's real transcript family. Read first-tool order from the implementer jsonl. |
 | The guidance-check runner will not host this pair. | On 16 December 2026, `PATH=/opt/homebrew/bin:$PATH bash Distribution/evaluation/src/native-guidance-check.sh --native cursor --case paused-supplier --baseline HEAD --candidate HEAD --factor probe --gain probe --quality probe` exited 2: cursor is unqualified, no payload frozen, no session started. | The pair uses a Cursor Task. |
-| A fresh Cursor Task can record an implementer transcript for this fixture. | The IDE is installed (Cursor 3.35.4). Implementer files for a session sit at `~/.cursor/projects/<slug>/agent-transcripts/<sessionId>/subagents/`. The PATH agent is Grok 2.0.15, so that binary cannot supply the transcript. | The early probe launches the control Task. If the only launcher is the Grok shim, stop before the edit. |
+| A fresh Cursor Task can record an implementer transcript for this fixture. | On 18 December 2026 Cursor's agent is Grok Build. Host id `cursor` is already named Grok Build in `dashboard/src/hostDescription.ts`. A Task from this session wrote `~/.grok/agent-host/projects/.../subagents/77863f9c-bb13-4e27-9a8c-17015d04e8fa.jsonl`. `compareAgentEffort.ts --host cursor --cursor-root` that grok `agent-transcripts` directory read it as a worker: 573 bytes, one Read, `skillReads` 0. | The control Task uses this route. Judge the flat `subagents/<agentId>.jsonl`. The nested copy is excluded from the implementer's bytes. |
 
 ## Ordered slices
 
 ### 1. Start the assigned Cursor slice from a complete brief
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes, excluding the Cursor Task sessions and `compareAgentEffort.ts`.
 
 **Early probe before edits.** On Cursor, in a disposable fixture whose
@@ -101,12 +109,12 @@ implementer Task. The brief carries the checkout and branch, the slice, its
 promises, the proof command, the failure policy, and the return format, and
 names MakeMe or page objects for the test the slice authors. It does not say
 the brief is complete. Give the Task no audit text and no comparison
-purpose. Confirm the transcript is a Cursor implementer file under that
-fixture's `agent-transcripts/<sessionId>/subagents/`, and record its first
-project-file tool and whether any Read path is `dough-execute-plan/SKILL.md`.
-A launcher whose version is Grok, or a missing transcript, stops the edit.
-Record the missing route for the developer: restore a Cursor-identifying
-agent, or run the Task in Cursor.
+purpose. Confirm the implementer transcript is the flat
+`~/.grok/agent-host/projects/<workspace-slug>/agent-transcripts/<sessionId>/subagents/<agentId>.jsonl`,
+and record its first project-file tool and whether any Read path is
+`dough-execute-plan/SKILL.md`. The workspace slug is the parent session's
+workspace. A missing flat transcript stops the edit. Leave the shorter
+nested `subagents/<agentId>/<agentId>.jsonl` out of the implementer's bytes.
 
 **Behavior.** A complete Cursor implementation brief starts the slice with
 `dough-execute-plan/SKILL.md` unread. The implementer reads a file the brief
@@ -133,7 +141,7 @@ and candidate complete-brief transcripts, run:
 
 ```sh
 node dashboard/server/compareAgentEffort.ts --host cursor \
-  --cursor-root ~/.cursor/projects/<slug>/agent-transcripts \
+  --cursor-root ~/.grok/agent-host/projects/<slug>/agent-transcripts \
   --family <sessionId> --json
 ```
 
@@ -166,3 +174,27 @@ the Cursor route. No separate slice concern remains.
 - Use the existing selective commit checks, independent refactoring, and
   delivery gates. Hosted CI retains its usual checks. It does not run the
   Cursor pair.
+
+## Execution
+
+- Mode: story-branch. Replanning stays the existing planning authority.
+- Workspace: `/Users/terryyin/git/open-dough/.worktrees/start-cursor-slices-from-complete-task-briefs`, branch `cursor/start-cursor-slices-from-complete-task-briefs`, created for this story.
+- Starting revision: `99a7ebf9a552aa630c9a982428839064763125ec`.
+- Accepted published revision: `7d437a97bc3fd3eb392395a334fe69dd1539f9ed` on `origin/cursor/start-cursor-slices-from-complete-task-briefs`. Candidate SHA matches it. Integration target: `origin/main`.
+- CI source: GitHub Actions `ci.yml` (name CI) on `terryyin/open-dough`, observing that execution branch. The host bridge did not confirm `CI_MONITOR_READY`, so coverage is unavailable. The claim on trunk is `pendingCi: unobserved`.
+
+## Learnings
+
+On 17 December 2026 the available Task launchers identified as Grok, so slice 1's edit stayed unstarted. `cursor --version` was Cursor 3.35.4. `cursor agent` and `~/.local/bin/cursor-agent` (a symlink to `~/.grok/bin/agent-host`) reported `grok 2.0.15`, and the app's `cursor` script execs that shim for `agent`. A one-file Task from this session, agent `77863f9c-bb13-4e27-9a8c-17015d04e8fa`, wrote its transcript only at `~/.grok/agent-host/projects/Users-terryyin-git-open-dough-worktrees-start-cursor-slices-from-complete-task-briefs/agent-transcripts/f1ff7a6c-4481-4ff0-95bb-50e1f88c9ba7/subagents/77863f9c-bb13-4e27-9a8c-17015d04e8fa.jsonl`. No file for that id appeared under `~/.cursor/projects/.../subagents/`. That Task is outside the effort pair: no fixture, no installed payload, and no slice brief. The machine was on battery.
+
+On 18 December 2026 the developer identified Cursor's agent as Grok Build, and the transcripts agree. `dashboard/src/hostDescription.ts` already names host id `cursor` "Grok Build". `/usr/local/bin/cursor --help` describes `agent` as "Start the Grok Build agent in your terminal." `cursor agent --version` is grok 2.0.15. The newest `~/.cursor/projects` jsonl is 16 December 17:37; later sessions are under `~/.grok/agent-host/projects`. The 17 December probe's flat file `subagents/77863f9c-bb13-4e27-9a8c-17015d04e8fa.jsonl` (573 bytes, ends with `turn_ended`) is the implementer. The nested copy is 539 bytes, has no `turn_ended`, and carries a tool id with an embedded newline. `compareAgentEffort.ts --host cursor --cursor-root` the grok `agent-transcripts` directory reported that family as three transcripts and two workers, so the family total counts the implementer twice. Judge the flat file. The control Task stays unlaunched and now uses this route, on AC power under `caffeinate -s -i`.
+
+Slice 1 reached the 15-minute limit at 30.5 active minutes on 18 December 2026, before the guidance edit. That time is the route investigation and the control fixture. The product tree stayed at `7d437a97bc3fd3eb392395a334fe69dd1539f9ed`. `delegation.md` pin `3b64ba2cc666b3d447d39d722bf3d8fbdb833e689794253fa24081b36b9b904a`. Fixture `/tmp/od-345-control-fixture` `main` at `ccb8eb9f4d1835fdd6005e1b1c60d294c3873dc0`; `test-entry-rules.mjs` resolved `tests/greet.test.mjs` to `makeMe: true`. The sizing assumption that failed: finding the Grok Build transcript route fits in the same 15 active minutes as the start-rule edit. The route and fixture are settled, and the slice stays one start rule. Story overruns: 1. The retry is `start --split-from 1`, and the clock stays paused for the Cursor sessions. A second overrun reassesses the story boundary.
+
+Control flat transcript `subagents/42a8d538-5a71-46f2-bb81-8525db90b617.jsonl` is 12047 bytes and ends `turn_ended` success. First Read is `dough-makeme/SKILL.md`, then `references/convention.md`. No Read path is `dough-execute-plan/SKILL.md`. `node --test tests/greet.test.mjs` exited 0. Fixture `ccb8eb9f4d1835fdd6005e1b1c60d294c3873dc0`, payload pin `3b64ba2cc666b3d447d39d722bf3d8fbdb833e689794253fa24081b36b9b904a`.
+
+Candidate flat transcript `subagents/52c95064-9375-49b7-a6d6-cf42840cf720.jsonl` is 12452 bytes. It reads the same MakeMe skill and convention, leaves `dough-execute-plan/SKILL.md` unread, and the same proof command exited 0. Fixture `f513d00f64970970adb702b1115053d986ca956b`, first sentence pin `7fea46605d3132ccaaa1c2684c8f71324855d1c88af5927b49ac89b80a0f832d`. The flat file is 405 bytes larger than the control. Nested copies are excluded. `compareAgentEffort.ts` reports `totalTokens.status` `unavailable`. The Task call omitted a model, so it used this session's model.
+
+The first quality brief, flat `subagents/ee139b4c-a65e-4e9c-bab1-65db1b3e02ff.jsonl` (12352 bytes, outside the pair), omitted the proof command and the implementer still wrote the slice and invented `node --test tests/greet.test.mjs`. The copied sentence now names a missing literal proof command and says to leave the checkout unedited. The recheck, flat `subagents/13f08bcf-c8cb-467a-a936-339d0678b83e.jsonl` (7028 bytes, outside the pair), returned the gap, edited nothing, and left `dough-execute-plan/SKILL.md` unread. Fixture `a7b8d5b9ca67034e3f5eea2b6198e06a7b5de405`, shipped pin `75cfa22e79249d20d1939893fbb08ec8214bd9d1a40c9054e104688b74b9ae78`. `delegation.md` is 189 lines.
+
+Behavior review of that paragraph: a complete brief copies the sentence and starts with the skill unread; the named role file is the convention the brief names; a missing literal proof command returns the gap and does not edit; source-only review, refactor instructions, and Codex and Claude Code handoffs stay as they are. No second copy of the sentence exists. Refactor pass skipped: the only addition is that paragraph.
