@@ -1,3 +1,4 @@
+import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
 import { BacklogEditor } from "../../src/BacklogEditor.tsx";
 import { createElement, Fragment, useState, type ReactNode } from "react";
 import { onTestFinished } from "vitest";
@@ -45,10 +46,12 @@ export const noSessions: MachineSessions = {
 function ReadingBoard({
   projects,
   sessions,
+  publish,
   beforeBoard,
 }: {
   projects: readonly PublishedWork[];
   sessions: MachineSessions;
+  publish: typeof publishBacklogOrder;
   beforeBoard: ((work: PublishedWork) => ReactNode) | undefined;
 }) {
   const [selected, select] = useState(projects[0]?.source.id);
@@ -102,6 +105,7 @@ function ReadingBoard({
             { key: "board", perspective: "board" },
             createElement(BacklogEditor, {
               work,
+              publish,
               children: createElement(
                 Fragment,
                 null,
@@ -142,11 +146,13 @@ export async function mountBoard(
   > = {},
   {
     reviews,
+    publish = unexpected,
     beforeBoard,
     sessionsSidebar = "closed",
     done,
   }: {
     reviews?: ReviewSource;
+    publish?: typeof publishBacklogOrder;
     beforeBoard?: (work: PublishedWork) => ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
@@ -167,6 +173,7 @@ export async function mountBoard(
       key,
       projects: next,
       beforeBoard,
+      publish,
       sessions,
     });
     const launched = createElement(LaunchesOnPage, {

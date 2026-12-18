@@ -25,7 +25,7 @@ function SortableStory({
   readonly starting: boolean;
 }) {
   const edit = useBacklogEdit();
-  const disabled = starting || Boolean(edit?.incoming);
+  const disabled = starting || Boolean(edit?.locked);
   const { ref, handleRef } = useSortable({
     id: entry.identity,
     index,
@@ -63,7 +63,7 @@ export function SortableBacklog({
         const { source } = operation;
         if (
           !canceled &&
-          !edit.incoming &&
+          !edit.locked &&
           isSortable(source) &&
           edit.entries[source.initialIndex]?.identity === source.id &&
           !starting(source.id)

@@ -50,14 +50,11 @@ story branch observer hitomi-386-3c842170, cell g28:10, session 86134,
 PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 
 1. backlog-order.spec.ts (5 cases after review) verified handles, priority, reversal and discard. Navigation, stories, related readers, install and build passed.
-
 2. After startup and layout repair 0638fd99f, published-work-confirmation and backlog-order verified exact text, project isolation and G1. Startup and direction E2E passed.
-
 3. product-backlog-reorder and placement passed 8 cases including exact separators, refusal and no-op. Clock recorded 27.1 min including delayed handoff. All work and proof finished by 10:27:52 within the original 15 min. No unfinished change to park. Keep the publication slice bounded to Git and a disposable demonstration.
-
 4. s4-demo.mjs on local origin proved exact one-file commit, unchanged dirty index, stale refusals, unrelated race and uncertain evidence. Installation inventory passed.
-
 5. backlog-order and project-add-validation passed. s5-wire.mjs denied unsafe requests before fetch and confirmed acceptance and stale responses on local transport.
+6. 16 mounted cases covered activation, locks, delayed acceptance and G2. Until the Board catches up the accepted order remains read-only.
 
 ## Premises checked
 
@@ -170,7 +167,7 @@ Confirm a stale workflow answer reaches the caller as incoming changes.
 ### 6. Save from the Board and see the published order
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Add **Save** alongside Cancel. Send the request once on explicit
 Save only. Lock editing during the request. Clear the draft and tint on
@@ -238,7 +235,12 @@ Disposition: proved by slice 2: backlog-order.spec.ts checks tint, incoming text
 ### G2. Publication
 Reported: slice 1 — "The preview offers no Save yet."
 Story clause: "Save publishes one reorder commit to the configured origin branch."
-Disposition: receiving slice 6
+Disposition: proved by slice 6: backlog-save.spec.ts and s6-demo.mjs observed one exact request, one commit and a fresh Board reading B,C,A.
+
+### G3. Failed Save
+Reported: slice 6 — "Definite failures and uncertain responses withhold repeat publication in this increment."
+Story clause: "If the result is uncertain, check origin before retrying."
+Disposition: receiving slice 7
 
 ## Concern evidence
 

@@ -83,7 +83,7 @@ function Column({
   return (
     <section
       className="column"
-      data-edited={prioritized && edit?.cancel ? "" : undefined}
+      data-edited={prioritized && edit?.edited ? "" : undefined}
       aria-labelledby={headingId}
       tabIndex={-1}
       {...columnMark}

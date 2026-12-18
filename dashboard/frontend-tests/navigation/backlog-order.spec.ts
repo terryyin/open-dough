@@ -1,45 +1,37 @@
-import { createElement, useLayoutEffect } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useBacklogEdit } from "../../src/BacklogEditor.tsx";
-import type { PublishedWork } from "../../src/publishedWork.ts";
 import {
   expectDocumentStill,
   readsWhole,
   zoomedViewport,
 } from "./board-accessibility.ts";
-import { ProjectActions } from "../../src/ProjectActions.tsx";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { activate, selectCard } from "./recent-stories-frame.ts";
 import { mountBoard } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-
-const a = story("A", 1);
-const b = story("B", 2);
-const c = story("C", 3);
-const work = boardWork([a, b, c], { backlogText: "A\nB\nC\n" });
-const bUpdated = story("B", 2, {
-  dependencies: {
-    status: "unavailable",
-    problem: "New dependency observation",
-  },
-});
-const refreshed = boardWork([a, bUpdated, c], {
-  revision: "c".repeat(40),
-  backlogText: work.backlogText,
-});
-const changedFacts = page.getByText(
-  "Dependency facts unavailable: New dependency observation",
-  { exact: true },
-);
-const other = boardWork([story("X", 4)], { id: "other", label: "Other" });
-const incoming = page.getByText("Edited · Incoming changes", { exact: true });
-const cancel = page.getByRole("button", { name: "Cancel", exact: true });
-const edited = page.getByText("Edited", { exact: true });
-const backlog = board.column("Backlog");
-const wide = { width: 1440, height: 900 };
-const narrow = { width: 360, height: 740 };
+import {
+  a,
+  b,
+  c,
+  work,
+  other,
+  refreshed,
+  changedFacts,
+  wide,
+  narrow,
+  incoming,
+  cancel,
+  save,
+  edited,
+  backlog,
+  taken,
+  reorderB,
+  background,
+  editingBoard,
+  draftWithBFirst,
+  priorities,
+} from "./backlog-editing.ts";
 
 test("each queued story reserves a touch handle beside its content at phone and desktop widths", async () => {
   await mountBoard([work], narrow);
@@ -65,58 +57,6 @@ test("each queued story reserves a touch handle beside its content at phone and 
     }
   }
 });
-
-async function editingBoard() {
-  // Supply completed positions at the very same boundary as the sortable list.
-  let complete: (from: number, to: number) => void;
-  function Actions({ current }: { current: PublishedWork }) {
-    const edit = useBacklogEdit();
-    useLayoutEffect(() => {
-      if (edit) complete = edit.move;
-    });
-    return createElement(ProjectActions, {
-      source: current.source,
-      work: current,
-      feedbackMaintenance: undefined,
-      hidden: false,
-    });
-  }
-  const { supply } = await mountBoard(
-    [work, other],
-    wide,
-    {},
-    { beforeBoard: (current) => createElement(Actions, { current }) },
-  );
-  await priorities("A", "B", "C");
-  return {
-    supply,
-    move: (from: number, to: number) => {
-      complete(from, to);
-    },
-  };
-}
-
-async function priorities(...order: string[]) {
-  await expect
-    .poll(() =>
-      backlog
-        .getByRole("article")
-        .elements()
-        .map((card) => [
-          card.getAttribute("aria-label"),
-          card.querySelector(".story-card-priority")?.textContent,
-        ]),
-    )
-    .toEqual(order.map((title, index) => [title, `Priority ${index + 1}`]));
-}
-
-async function draftWithBFirst() {
-  const actions = await editingBoard();
-  actions.move(1, 0);
-  await priorities("B", "A", "C");
-  await expect.element(edited).toBeVisible();
-  return actions;
-}
 
 test("successive completed moves renumber the draft", async () => {
   const { move } = await draftWithBFirst();
@@ -147,11 +87,6 @@ test("restoring the original order by hand clears Edited", async () => {
   await priorities("A", "B", "C");
   await expect.element(edited).not.toBeInTheDocument();
 });
-
-const background = (column: typeof backlog) =>
-  getComputedStyle(column.element()).backgroundColor;
-const taken = board.column("Taken");
-const reorderB = backlog.getByRole("button", { name: "Reorder B" });
 
 test("the tinted draft stays with its project through selection and an unrelated revision", async () => {
   const { supply, move } = await draftWithBFirst();
@@ -221,7 +156,7 @@ test("a file-only change locks the draft even after the original bytes return", 
   await expect.element(reorderB).toBeDisabled();
 });
 
-test("a priority-only change shows the warning beside direction or wrapped above stories", async () => {
+async function incomingPriorityChange() {
   const { supply } = await draftWithBFirst();
   supply([
     boardWork([c, b, a], {
@@ -230,6 +165,15 @@ test("a priority-only change shows the warning beside direction or wrapped above
     }),
   ]);
   await expect.element(incoming).toBeVisible();
+}
+
+test("an incoming priority change disables Save before submission", async () => {
+  await incomingPriorityChange();
+  await expect.element(save).toBeDisabled();
+});
+
+test("a priority-only change shows the warning beside direction or wrapped above stories", async () => {
+  await incomingPriorityChange();
   const heading = page.getByRole("heading", { name: "Near-future direction" });
   const box = (part: typeof backlog) => part.element().getBoundingClientRect();
   expect(box(incoming).left).toBeGreaterThan(box(heading).right);
@@ -240,6 +184,7 @@ test("a priority-only change shows the warning beside direction or wrapped above
     expect(box(incoming).top).toBeGreaterThanOrEqual(box(heading).bottom);
     expect(box(cancel).bottom).toBeLessThanOrEqual(box(backlog).top);
     expect(readsWhole(incoming.element())).toBe(true);
+    expect(box(save).left).toBeGreaterThanOrEqual(0);
     expect(box(cancel).right).toBeLessThanOrEqual(size.width);
     expect(background(backlog)).not.toBe(background(taken));
   }

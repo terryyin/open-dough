@@ -1,16 +1,27 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import type { BacklogOrderResult } from "./backlogOrder.ts";
+import type { publishBacklogOrder } from "./backlogOrderClient.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 
 type Draft = {
   readonly baseRevision: string;
   readonly baseText: string;
   readonly order: readonly string[];
-  readonly incoming: boolean;
+  readonly publication?: BacklogOrderResult | { status: "saving" };
 };
 
 type BacklogEdit = {
   readonly entries: readonly WorkEntry[];
-  readonly incoming: boolean;
+  readonly edited: boolean;
+  readonly locked: boolean;
+  readonly publication: Draft["publication"];
+  readonly save: (() => void) | undefined;
   readonly move: (from: number, to: number) => void;
   readonly cancel: (() => void) | undefined;
 };
@@ -39,21 +50,25 @@ function displayedEntries(work: PublishedWork, draft: Draft | undefined) {
 
 export function BacklogEditor({
   work,
+  publish,
   children,
 }: {
   readonly work: PublishedWork | undefined;
+  readonly publish: typeof publishBacklogOrder;
   readonly children: ReactNode;
 }) {
   const [drafts, setDrafts] = useState<ReadonlyMap<string, Draft>>(new Map());
+  // Two activations can reach the same handler before React disables Save.
+  const submitted = useRef(new WeakSet<Draft>());
   if (!work) return <Editing value={undefined}>{children}</Editing>;
 
   const project = work.source.id;
   const draft = drafts.get(project);
   const entries = displayedEntries(work, draft);
-  function keep(next: Draft | undefined) {
+  function keep(next: Draft | undefined, expected = draft) {
     setDrafts((previous) => {
       // Ignore a late drop from an earlier rendering of the draft.
-      if (previous.get(project) !== draft) return previous;
+      if (previous.get(project) !== expected) return previous;
       const updated = new Map(previous);
       if (next) updated.set(project, next);
       else updated.delete(project);
@@ -61,16 +76,55 @@ export function BacklogEditor({
     });
   }
 
-  // Remember a collision even if a subsequent observation reverts the file.
-  if (draft && !draft.incoming && draft.baseText !== work.backlogText) {
-    keep({ ...draft, incoming: true });
+  const publication = draft?.publication;
+  const accepted = publication?.status === "accepted";
+  const saving = publication?.status === "saving";
+  const edited = draft !== undefined && !accepted;
+  const locked = publication !== undefined;
+  if (draft && draft.baseText !== work.backlogText) {
+    // While the POST is pending the observed change may be our own.
+    // After acceptance the first changed file replaces the held order.
+    if (accepted) keep(undefined);
+    else if (!saving && publication?.status !== "incoming") {
+      keep({ ...draft, publication: { status: "incoming" } });
+    }
+  }
+
+  async function save(current: Draft) {
+    if (submitted.current.has(current)) return;
+    submitted.current.add(current);
+    const pending: Draft = { ...current, publication: { status: "saving" } };
+    keep(pending);
+    let result: BacklogOrderResult;
+    try {
+      result = await publish({
+        source: project,
+        baseRevision: current.baseRevision,
+        identities: current.order,
+      });
+    } catch {
+      result = {
+        status: "uncertain",
+        message:
+          "Could not confirm Save. Check the published backlog before retrying.",
+      };
+    }
+    keep({ ...current, publication: result }, pending);
   }
 
   const edit: BacklogEdit = {
     entries,
-    incoming: draft?.incoming ?? false,
+    edited,
+    publication,
+    locked,
+    save:
+      draft && !locked
+        ? () => {
+            void save(draft);
+          }
+        : undefined,
     move(from, to) {
-      if (draft?.incoming) return;
+      if (locked) return;
       if (from === to || !entries[from] || !entries[to]) return;
       const order = entries.map((entry) => entry.identity);
       order.splice(from, 1);
@@ -82,28 +136,46 @@ export function BacklogEditor({
               baseRevision: draft?.baseRevision ?? work.revision,
               baseText: draft?.baseText ?? work.backlogText,
               order,
-              incoming: false,
             },
       );
     },
     cancel:
-      draft &&
-      (() => {
-        keep(undefined);
-      }),
+      edited && !saving
+        ? () => {
+            keep(undefined);
+          }
+        : undefined,
   };
   return <Editing value={edit}>{children}</Editing>;
 }
 
 export function BacklogEditActions() {
   const edit = useBacklogEdit();
-  if (!edit?.cancel) return null;
+  if (!edit?.edited) return null;
+  const publication = edit.publication;
+  const saving = publication?.status === "saving";
   return (
     <div className="backlog-edit-actions">
       <span role="status">
-        {edit.incoming ? "Edited · Incoming changes" : "Edited"}
+        Edited
+        {saving && " · Saving…"}
+        {publication?.status === "incoming" && " · Incoming changes"}
+        {publication && "message" in publication && ` · ${publication.message}`}
       </span>
-      <button type="button" className="frame-button" onClick={edit.cancel}>
+      <button
+        type="button"
+        className="frame-button"
+        disabled={!edit.save}
+        onClick={edit.save}
+      >
+        Save
+      </button>
+      <button
+        type="button"
+        className="frame-button"
+        disabled={!edit.cancel}
+        onClick={edit.cancel}
+      >
         Cancel
       </button>
     </div>
