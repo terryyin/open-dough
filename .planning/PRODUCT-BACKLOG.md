@@ -30,6 +30,7 @@ intent introduced or affected by a newly developed story.
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs ([plan](slice-plans/1009-start-cursor-slices-from-complete-task-briefs/PLAN.md))
+- [Add a new story to the top of the produc…](seeds/SEED-485-ad-hoc-work.md#ad-hoc-work) — SEED-485#ad-hoc-work
 
 ## Backlog list
 
