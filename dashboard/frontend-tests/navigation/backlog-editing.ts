@@ -1,0 +1,120 @@
+import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
+import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
+import { createElement, useLayoutEffect } from "react";
+import { expect } from "vitest";
+import { page } from "vitest/browser";
+import { useBacklogEdit } from "../../src/BacklogEditor.tsx";
+import type { PublishedWork } from "../../src/publishedWork.ts";
+import { ProjectActions } from "../../src/ProjectActions.tsx";
+import { mountBoard } from "./board-mount.ts";
+import { boardReading as board } from "./board-reading-page.ts";
+import { boardWork, story } from "./board-work.ts";
+
+export const a = story("A", 1);
+export const b = story("B", 2);
+export const c = story("C", 3);
+export function queueText(...entries: PublishedWork["backlog"]) {
+  return renderPublishedBacklog({
+    queued: entries.map(({ title, identity, canonical }) => ({
+      title,
+      identity,
+      href: canonical.recorded,
+    })),
+  });
+}
+export const work = boardWork([a, b, c], { backlogText: queueText(a, b, c) });
+const bUpdated = story("B", 2, {
+  dependencies: {
+    status: "unavailable",
+    problem: "New dependency observation",
+  },
+});
+export const refreshed = boardWork([a, bUpdated, c], {
+  revision: "c".repeat(40),
+  backlogText: work.backlogText,
+});
+export const changedFacts = page.getByText(
+  "Dependency facts unavailable: New dependency observation",
+  { exact: true },
+);
+export const other = boardWork([story("X", 4)], {
+  id: "other",
+  label: "Other",
+});
+export const incoming = page.getByText("Edited · Incoming changes", {
+  exact: true,
+});
+export const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+export const edited = page.getByText("Edited", { exact: true });
+export const backlog = board.column("Backlog");
+export const wide = { width: 1440, height: 900 };
+export const narrow = { width: 360, height: 740 };
+
+export const save = page.getByRole("button", { name: "Save", exact: true });
+export const background = (column: typeof backlog) =>
+  getComputedStyle(column.element()).backgroundColor;
+export const taken = board.column("Taken");
+export const reorderB = backlog.getByRole("button", { name: "Reorder B" });
+
+export async function editingBoard(
+  publish?: typeof publishBacklogOrder,
+  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+) {
+  // Supply completed positions at the very same boundary as the sortable list.
+  let complete: (from: number, to: number) => void;
+  function Actions({ current }: { current: PublishedWork }) {
+    const edit = useBacklogEdit();
+    useLayoutEffect(() => {
+      if (edit) complete = edit.move;
+    });
+    return createElement(ProjectActions, {
+      source: current.source,
+      work: current,
+      feedbackMaintenance: undefined,
+      hidden: false,
+    });
+  }
+  const { supply } = await mountBoard(
+    [work, other],
+    wide,
+    {},
+    {
+      ...(publish && { publish }),
+      ...(readSnapshot && { readSnapshot }),
+      beforeBoard: (current) => createElement(Actions, { current }),
+    },
+  );
+  await priorities("A", "B", "C");
+  return {
+    supply,
+    move: (from: number, to: number) => {
+      complete(from, to);
+    },
+  };
+}
+
+export async function priorities(...order: string[]) {
+  await expect
+    .poll(() =>
+      backlog
+        .getByRole("article")
+        .elements()
+        .map((card) => [
+          card.getAttribute("aria-label"),
+          card.querySelector(".story-card-priority")?.textContent,
+        ]),
+    )
+    .toEqual(order.map((title, index) => [title, `Priority ${index + 1}`]));
+}
+
+export async function draftWithBFirst(
+  publish?: typeof publishBacklogOrder,
+  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+) {
+  const actions = await editingBoard(publish, readSnapshot);
+  actions.move(1, 0);
+  await priorities("B", "A", "C");
+  await expect.element(edited).toBeVisible();
+  return actions;
+}

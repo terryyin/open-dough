@@ -14,6 +14,13 @@ export function useBoardSwipe(move: (step: 1 | -1) => void) {
       { id: number; x: number; y: number; horizontal?: boolean } | undefined;
     const start = (event: TouchEvent) => {
       suppressClickUntil.current = 0;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".backlog-handle")
+      ) {
+        finger = undefined;
+        return;
+      }
       const touch = event.touches[0];
       finger =
         event.touches.length === 1 && touch

@@ -185,12 +185,11 @@ export async function openDoneStoryComparison({
     viewport,
     work: makeMe.aPublishedWork
       .with({
-        source: doneStory.source,
-        revision: fullSha("a1a1a1a"),
-        retrievedAt: new Date("2026-11-02T00:00:00Z"),
-        direction: "",
-        taken: [],
-        backlog: [],
+        ...makeMe.aPublishedWork
+          .of(doneStory.source)
+          .at(fullSha("a1a1a1a"))
+          .retrievedAt(new Date("2026-11-02T00:00:00Z"))
+          .please(),
         done,
         ...(publishedSessions === undefined
           ? {}

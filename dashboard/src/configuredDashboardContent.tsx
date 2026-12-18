@@ -1,3 +1,5 @@
+import { publishBacklogOrder } from "./backlogOrderClient.ts";
+import { BacklogEditor } from "./BacklogEditor.tsx";
 import type { ReactNode } from "react";
 import { useBackToBoard } from "./BackToBoard.tsx";
 import { DashboardActions } from "./DashboardActions.tsx";
@@ -27,6 +29,7 @@ function absentWork(source: PublishedSource): PublishedWork {
   return {
     source,
     revision: "",
+    backlogText: "",
     retrievedAt: absentRetrievedAt,
     direction: "",
     taken: [],
@@ -73,10 +76,12 @@ export function ConfiguredDashboardContent(props: ContentProps) {
     ready: arrived,
   });
   return (
-    <ConfiguredDashboardBody
-      {...props}
-      projection={arrived ? projection : undefined}
-    />
+    <BacklogEditor work={props.work} publish={publishBacklogOrder}>
+      <ConfiguredDashboardBody
+        {...props}
+        projection={arrived ? projection : undefined}
+      />
+    </BacklogEditor>
   );
 }
 

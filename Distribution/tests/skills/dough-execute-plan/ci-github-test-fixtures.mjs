@@ -1,15 +1,10 @@
 import { spawn } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deployMailboxEntrypoint } from "./ci-installed-checkouts-test-fixtures.mjs";
+import { readRequestJournal } from "./ci-request-journal-test-fixtures.mjs";
 import {
   deferChildExit,
   enterEnvironment,
@@ -52,14 +47,7 @@ export function instrumentedGithubFixture(t, state) {
   const set = (held) =>
     writeFileSync(file("github.json"), JSON.stringify(held));
   set(state);
-  // An append can be observed before its bytes or final newline arrive.
-  const calls = () =>
-    existsSync(file("calls.jsonl"))
-      ? readFileSync(file("calls.jsonl"), "utf8")
-          .split("\n")
-          .slice(0, -1)
-          .map((line) => JSON.parse(line))
-      : [];
+  const calls = () => readRequestJournal(file("calls.jsonl"));
   const environment = {
     ...requestOwnerEnvironment(teardown),
     CI_GH_FIXTURE: directory,

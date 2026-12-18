@@ -16,7 +16,7 @@
 // (`./StartupFrame.tsx`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import "./frame-controls.css";
 import "./story-card-live-work.css";
 import { storyCardLiveWorkClass } from "./storyCardLiveWork.ts";
@@ -50,6 +50,7 @@ export function StoryCard({
   work,
   entry,
   priority,
+  handle,
   showsSliceProgress,
   launches,
   doneSessions,
@@ -62,6 +63,7 @@ export function StoryCard({
   work: PublishedWork;
   entry: WorkEntry;
   priority: number | undefined;
+  handle?: ReactNode;
   // Taken cards only: queued work shows no progress.
   showsSliceProgress: boolean;
   launches: ComponentProps<typeof StoryCardLaunches>["launches"] &
@@ -106,6 +108,7 @@ export function StoryCard({
       })}
       {...storyCardMarks(entry.identity)}
     >
+      {handle}
       <StartupFrame reason={reason}>
         <h3>{entry.title}</h3>
         <div className="story-card-meta">

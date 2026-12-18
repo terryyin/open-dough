@@ -14,6 +14,16 @@ export function executionCheckout(source: PublishedSource): LocalFolder {
   return localFolder(project.localPath);
 }
 
+// Git can expand a checkout shorthand like @{-1}. A configured branch must
+// be a literal name, both when discovered and when used to publish.
+export async function isLiteralBranchName(branch: string, call: GitCall) {
+  const { stdout } = await runGit(
+    ["check-ref-format", "--branch", branch],
+    call,
+  );
+  return stdout.trimEnd() === branch;
+}
+
 // Why `directory` cannot stand for this project's own checkout: its Git
 // walks up to a parent checkout's history.
 export async function checkoutRootProblem(

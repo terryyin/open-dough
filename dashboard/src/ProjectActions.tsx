@@ -1,3 +1,4 @@
+import { BacklogEditActions } from "./BacklogEditor.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { NearFutureDirection } from "./NearFutureDirection.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
@@ -33,6 +34,7 @@ export function ProjectActions({
             {maintenanceRowText(maintenanceRow)}
           </p>
         )}
+        <BacklogEditActions />
       </div>
     </div>
   );

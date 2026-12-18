@@ -1,6 +1,6 @@
 // This dashboard's local boundaries, in the order a server mounts them: the
 // project configuration, OpenAI configuration, terminal theme, feedback
-// maintenance, automatic start, host status and usage JSON endpoints, instruction transcription,
+// maintenance, automatic start, backlog order, host status and usage JSON endpoints, instruction transcription,
 // launch-image claims, the authenticated read boundary, the launch boundary
 // with its terminal upgrades, the project refresh those two share, closed
 // after them so a check still running ends with its Git transport, and this
@@ -18,6 +18,7 @@
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
+import { installBacklogOrderMiddleware } from "./backlogOrderBoundary.ts";
 import { dashboardBackupBoundary } from "./dashboardBackupSchedule.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
@@ -66,6 +67,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
       name: "dough-automatic-start",
       install: installAutomaticStartSettingMiddleware,
     },
+    { name: "dough-backlog-order", install: installBacklogOrderMiddleware },
     { name: "dough-host-status", install: installHostStatusMiddleware },
     { name: "dough-usage", install: installUsageMiddleware },
     {

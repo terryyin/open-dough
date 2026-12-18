@@ -65,6 +65,8 @@ export type WorkEntry = {
 export type PublishedWork = {
   readonly source: PublishedSource;
   readonly revision: string;
+  // Preserve the whole pinned file, including text outside the story lists.
+  readonly backlogText: string;
   readonly retrievedAt: Date;
   // When the local server asked for the ref this read resolved, by its own
   // clock; absent when the revision was resolved before the read.

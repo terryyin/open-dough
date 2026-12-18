@@ -22,6 +22,7 @@
     "test:e2e:runner": "vitest run --config dashboard/runner.vitest.config.mts"
   },
   "devDependencies": {
+    "@dnd-kit/react": "0.5.4",
     "@eslint/js": "10.0.1",
     "@lydell/node-pty": "1.2.0-beta.18",
     "@playwright/test": "1.65.0",

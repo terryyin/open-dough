@@ -7,14 +7,22 @@ import { checkedAt, revisions } from "./comparedStoryAnswerTestData.mjs";
 /** @typedef {import("../../../dashboard/src/publishedSource.ts").PublishedSource} PublishedSource */
 
 /**
- * The published work at the completion revision, listing no story.
- * @param {PublishedSource} source @returns {PublishedWork}
+ * Empty published work, defaulting to the compared story's completion.
+ * @param {PublishedSource} source
+ * @param {string} [revision]
+ * @param {Date} [retrievedAt]
+ * @returns {PublishedWork}
  */
-export function publishedWork(source) {
+export function publishedWork(
+  source,
+  revision = revisions[2],
+  retrievedAt = new Date(checkedAt),
+) {
   return {
     source,
-    revision: revisions[2],
-    retrievedAt: new Date(checkedAt),
+    revision,
+    backlogText: "",
+    retrievedAt,
     direction: "",
     taken: [],
     backlog: [],

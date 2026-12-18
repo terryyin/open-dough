@@ -1,4 +1,6 @@
-import { createElement, useState } from "react";
+import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
+import { BacklogEditor } from "../../src/BacklogEditor.tsx";
+import { createElement, Fragment, useState, type ReactNode } from "react";
 import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
@@ -10,6 +12,7 @@ import { LaunchesOnPage } from "../../src/pageLaunches.ts";
 import { PageFrame } from "../../src/PageFrame.tsx";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
 import type { PublishedWork } from "../../src/publishedWork.ts";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { PerspectiveScroll } from "../../src/perspectiveScroll.tsx";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
@@ -44,9 +47,13 @@ export const noSessions: MachineSessions = {
 function ReadingBoard({
   projects,
   sessions,
+  publish,
+  beforeBoard,
 }: {
   projects: readonly PublishedWork[];
   sessions: MachineSessions;
+  publish: typeof publishBacklogOrder;
+  beforeBoard: ((work: PublishedWork) => ReactNode) | undefined;
 }) {
   const [selected, select] = useState(projects[0]?.source.id);
   const work =
@@ -97,17 +104,31 @@ function ReadingBoard({
           createElement(
             PerspectiveScroll,
             { key: "board", perspective: "board" },
-            createElement(
-              "main",
-              null,
-              createElement(Board, {
-                sourceId: work.source.id,
-                project: work.source.label,
-                work,
-                launches: sessions,
-                onOpenRoster: unexpected,
-              }),
-            ),
+            createElement(BacklogEditor, {
+              work,
+              publish,
+              children: createElement(
+                Fragment,
+                null,
+                beforeBoard &&
+                  createElement(
+                    "div",
+                    { className: "page-header" },
+                    beforeBoard(work),
+                  ),
+                createElement(
+                  "main",
+                  null,
+                  createElement(Board, {
+                    sourceId: work.source.id,
+                    project: work.source.label,
+                    work,
+                    launches: sessions,
+                    onOpenRoster: unexpected,
+                  }),
+                ),
+              ),
+            }),
           ),
         ],
       }),
@@ -126,10 +147,16 @@ export async function mountBoard(
   > = {},
   {
     reviews,
+    publish = unexpected,
+    readSnapshot = unexpected,
+    beforeBoard,
     sessionsSidebar = "closed",
     done,
   }: {
     reviews?: ReviewSource;
+    publish?: typeof publishBacklogOrder;
+    readSnapshot?: PublishedObservationReadSource["readSnapshot"];
+    beforeBoard?: (work: PublishedWork) => ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
   } = {},
@@ -148,6 +175,8 @@ export async function mountBoard(
     const board = createElement(ReadingBoard, {
       key,
       projects: next,
+      beforeBoard,
+      publish,
       sessions,
     });
     const launched = createElement(LaunchesOnPage, {
@@ -155,6 +184,7 @@ export async function mountBoard(
       children: createElement(StoryLaunchHandoffOnPage, { children: board }),
     });
     const reads = pageReadsSupplying({
+      observation: { ...pageReadsSupplying({}).observation, readSnapshot },
       sessions: authenticatedSessionServices,
       ...(reviews === undefined
         ? {}

@@ -43,31 +43,35 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   const { story, takenStory: claimed, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  const launch = await pressStoryStart(story, "execution");
-  await launch.chooseHost("codex");
-  await launch.showsName("Start execution in Codex");
-  await launch.fillDraft(instruction);
-  await launch.start();
-  await expectSubmitted(launch);
-  await answers.reached;
-  answers.release();
+  try {
+    const launch = await pressStoryStart(story, "execution");
+    await launch.chooseHost("codex");
+    await launch.showsName("Start execution in Codex");
+    await launch.fillDraft(instruction);
+    await launch.start();
+    await expectSubmitted(launch);
+    await answers.reached;
+    answers.release();
 
-  await launch.expectHidden();
-  await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
-  expect(await origin.takenProfiles()).toEqual([]);
-  await expect(story).toContainText("Preparing execution…");
-  await expectProtected(story);
-  await expectOthersWork(page, other, story);
-  expect(
-    native.calls.filter((call) =>
-      ["thread/start", "turn/start"].includes(call.method),
-    ),
-  ).toEqual([]);
+    await launch.expectHidden();
+    await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
+    expect(await origin.takenProfiles()).toEqual([]);
+    await expect(story).toContainText("Preparing execution…");
+    await expectProtected(story);
+    await expectOthersWork(page, other, story);
+    expect(
+      native.calls.filter((call) =>
+        ["thread/start", "turn/start"].includes(call.method),
+      ),
+    ).toEqual([]);
 
-  // Codex refuses the conversation after the Take is published: the read of
-  // that Take shows the story Taken, with the answer and the kept start.
-  native.refuseCreation = true;
-  push.release();
+    // Codex refuses the conversation after the Take is published: the read of
+    // that Take shows the story Taken, with the answer and the kept start.
+    native.refuseCreation = true;
+  } finally {
+    answers.release();
+    push.release();
+  }
   await expect(claimed.locator(".launch-problem")).toContainText(
     "Codex refused to create a conversation.",
     { timeout: 30_000 },

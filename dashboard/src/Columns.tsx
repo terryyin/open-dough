@@ -1,4 +1,6 @@
-import { useLayoutEffect } from "react";
+import { SortableBacklog } from "./SortableBacklog.tsx";
+import { useBacklogEdit } from "./BacklogEditor.tsx";
+import { useLayoutEffect, type ReactNode } from "react";
 import { type PublishedWork, type WorkEntry } from "./publishedWork.ts";
 import {
   UnreadableProfiles,
@@ -61,10 +63,27 @@ function Column({
     column: { name, entries: count },
     entries,
   } = view;
+  const card = (entry: WorkEntry, index: number, handle?: ReactNode) => (
+    <StoryCard
+      work={work}
+      entry={entry}
+      handle={handle}
+      priority={prioritized ? index + 1 : undefined}
+      showsSliceProgress={showsSliceProgress}
+      launches={launches}
+      doneSessions={doneOnCard(entry.identity)}
+      selected={selectedIdentity === entry.identity}
+      onSelect={onSelect}
+      inspected={inspected.includes(entry.identity)}
+      onOpenRoster={onOpenRoster}
+    />
+  );
   const headingId = `column-${name.toLowerCase()}`;
+  const edit = useBacklogEdit();
   return (
     <section
       className="column"
+      data-edited={prioritized && edit?.edited ? "" : undefined}
       aria-labelledby={headingId}
       tabIndex={-1}
       {...columnMark}
@@ -76,23 +95,17 @@ function Column({
       <UnreadableProfiles profiles={unreadableProfiles} />
       {count === 0 ? (
         <p className="quiet column-empty">No {name} entries are recorded.</p>
+      ) : prioritized ? (
+        <SortableBacklog
+          card={card}
+          starting={(identity) =>
+            launches.storyStartupOf(work.source.id, identity) !== undefined
+          }
+        />
       ) : (
         <ol className="story-cards">
           {entries.map((entry, index) => (
-            <li key={entry.identity}>
-              <StoryCard
-                work={work}
-                entry={entry}
-                priority={prioritized ? index + 1 : undefined}
-                showsSliceProgress={showsSliceProgress}
-                launches={launches}
-                doneSessions={doneOnCard(entry.identity)}
-                selected={selectedIdentity === entry.identity}
-                onSelect={onSelect}
-                inspected={inspected.includes(entry.identity)}
-                onOpenRoster={onOpenRoster}
-              />
-            </li>
+            <li key={entry.identity}>{card(entry, index)}</li>
           ))}
         </ol>
       )}

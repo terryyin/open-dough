@@ -33,7 +33,8 @@ export function RecordedLink({
             {recorded}
           </a>
           <p className="link-note">
-            File in this snapshot, at revision {shortRevision(link.revision)}.
+            File in this snapshot, at revision{" "}
+            <code>{shortRevision(link.revision)}</code>.
           </p>
         </li>
       );

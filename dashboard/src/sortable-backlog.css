@@ -1,0 +1,46 @@
+.story-card:has(> .backlog-handle) {
+  --handle-width: max(44px, 2.75rem);
+  --handle-edge: 8px;
+  position: relative;
+  border-left-width: var(--handle-edge);
+  padding-left: calc(var(--handle-width) - var(--handle-edge));
+}
+
+.backlog-handle {
+  position: absolute;
+  inset-block: -1px;
+  left: calc(-1 * var(--handle-edge));
+  width: var(--handle-width);
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 var(--handle-edge);
+  border: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: transparent;
+  color: var(--quiet);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.board .column[data-edited],
+.board .column[data-edited] > .column-header {
+  background: color-mix(in srgb, var(--caution) 14%, var(--raised-surface));
+}
+
+.backlog-handle:disabled {
+  cursor: default;
+  opacity: 0.5;
+  touch-action: auto;
+}
+
+.backlog-handle:enabled:hover,
+.backlog-handle:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.backlog-handle:enabled:active {
+  cursor: grabbing;
+}

@@ -80,3 +80,11 @@ test("a successful check of unchanged work advances its asked time", async () =>
     refAskedAt: later,
   });
 });
+
+test("membership and enriched observations retain the exact pinned backlog text", async () => {
+  const show = vi.fn<PublishedWorkProgress>();
+  const backlog = `${formerConfirmation.backlog}\n`;
+  const work = await read({ ...formerConfirmation, backlog }, undefined, show);
+  expect(show.mock.calls[0]?.[0].backlogText).toBe(backlog);
+  expect(work.backlogText).toBe(backlog);
+});

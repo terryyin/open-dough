@@ -22,6 +22,7 @@ import {
   customAdapterScript,
   installCustomProvider,
 } from "./ci-integrated-state-custom-provider-test-fixtures.mjs";
+import { readRequestJournal } from "./ci-request-journal-test-fixtures.mjs";
 import { publishFileAsAnotherWriter } from "./publication-test-fixtures.mjs";
 
 export const customPolicy = { check: "project-checks", context: "push" };
@@ -73,12 +74,7 @@ export function customProvider({ pushExclusion } = {}) {
       ),
     );
     const operations = () =>
-      existsSync(requests)
-        ? readFileSync(requests, "utf8")
-            .trim()
-            .split("\n")
-            .map((line) => JSON.parse(line).operation)
-        : [];
+      readRequestJournal(requests).map((request) => request.operation);
     const releases = [];
     t.after(() => releases.forEach((release) => release()));
 

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-386#reorder-backlog-stories-in-the-dashboard",
+  "title": "Reorder backlog stories in the dashboard",
+  "completedAt": "2026-12-18T04:18:50.519Z",
+  "developer": "Terry Yin",
+  "agent": "Hitomi-chan",
+  "host": "codex",
+  "model": "gpt-6.3-astra",
+  "intentCoverage": {
+    "report": "**Caught.** SEED-386#reorder-backlog-stories-in-the-dashboard, plan 1012 slice 1, revision bbe34d5482afcec15cf9207ff0bcf8b9cc695387. The mounted phone Board check detects loss of the story title from queued reorder handles.\n\nIn a clean detached worktree I changed only dashboard/src/SortableBacklog.tsx line 43, replacing the title-specific aria-label with “Reorder story”. This preserved the “Reorder ” prefix and handle count. A separate DOM observer on the 360 × 740 mount recorded the same generic label on articles A, B and C from the backlog-editing.ts work fixture. Chromium’s ARIA tree confirmed all three generic button names. In backlog-order.spec.ts lines 45–46, handle.element() failed to find “Reorder A” inside article A before measuring its size or advancing to desktop. The disabled checks at lines 133 and 156 also failed to locate “Reorder B”. No dragging was simulated.\n\nAll three runs used `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/navigation/backlog-order.spec.ts`. Baseline passed 10/10. The fault failed 3/10. After restoration the observer read “Reorder A”, “Reorder B” and “Reorder C”, and 10/10 passed. The source SHA-256 and clean Git status matched the pre-probe state before and after the restored run. I removed the scratch worktree and observer.\n\n**Next proof action.** Retain the per-card lookup. No additional proof is needed for this fault.\n\n**Prior disposition.** The earlier whole-Board button count updates were already complete. This check prompted no repair.\n\n- **Test runtime.** 35.05 s measured from Vitest durations of 1.59 s baseline, 32.02 s faulted and 1.44 s restored.\n- **Human effort.** Unavailable. No independent human time record was supplied.\n- **Agent effort.** Unavailable. No separate active agent time meter was available.\n\n\n- **Invocation-to-report elapsed.** 128437 ms (measured), from 1797567332000 to 1797567460437 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition for bbe34d5482afcec15cf9207ff0bcf8b9cc695387 — Caught. Retain the per-card lookup. No follow-up.\n"
+  }
+}

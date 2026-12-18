@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-386_reorder-backlog-stories-in-the-dashboard.json",
+      "identity": "SEED-386#reorder-backlog-stories-in-the-dashboard",
+      "completedAt": "2026-12-18T04:18:50.519Z",
+      "blob": "cc4e90cb0a7a1c1d5c9ba9224008ce334365a854"
+    },
+    {
       "fileName": "SEED-485_ad-hoc-work.json",
       "identity": "SEED-485#ad-hoc-work",
       "completedAt": "2026-12-18T01:31:09.562Z",
@@ -2454,42 +2460,6 @@
       "identity": "SEED-385#submit-and-close-the-dashboard-terminal",
       "completedAt": "2026-11-18T05:31:08.136Z",
       "blob": "5303d19feaca9ec28b2163697ec01898190d9048"
-    },
-    {
-      "fileName": "SEED-300_chain-board-paging-side-panel-page-objects.json",
-      "identity": "SEED-300#chain-board-paging-side-panel-page-objects",
-      "completedAt": "2026-11-18T03:54:34.242Z",
-      "blob": "ebb05a0d9bf384d78d8f5c317cfbb81f843e46f1"
-    },
-    {
-      "fileName": "SEED-383_tell-compared-usage-tools-apart.json",
-      "identity": "SEED-383#tell-compared-usage-tools-apart",
-      "completedAt": "2026-11-18T03:53:03.940Z",
-      "blob": "ae4404b351fc41fe5cbc25277ff37dedd999dae7"
-    },
-    {
-      "fileName": "SEED-382_run-the-integrated-group-as-one-ci-job.json",
-      "identity": "SEED-382#run-the-integrated-group-as-one-ci-job",
-      "completedAt": "2026-11-18T03:13:50.106Z",
-      "blob": "38078e4559a72513a5ed4f7eee7c36a1c92bbe11"
-    },
-    {
-      "fileName": "SEED-340_declare-every-worker-preparation-with-its-own-budget.json",
-      "identity": "SEED-340#declare-every-worker-preparation-with-its-own-budget",
-      "completedAt": "2026-11-18T02:47:42.033Z",
-      "blob": "d88a420179b470bd0a4441734fc63312f1961441"
-    },
-    {
-      "fileName": "SEED-334_keep-navigation-conversion-proof-whole.json",
-      "identity": "SEED-334#keep-navigation-conversion-proof-whole",
-      "completedAt": "2026-11-18T02:37:32.633Z",
-      "blob": "db015a2294c42bab32b334528dcfcd1f1112b0e8"
-    },
-    {
-      "fileName": "SEED-382_give-the-frontend-group-headroom-on-slow-runners.json",
-      "identity": "SEED-382#give-the-frontend-group-headroom-on-slow-runners",
-      "completedAt": "2026-11-18T02:10:16.365Z",
-      "blob": "314d3e810c5dced190b4fe4a2c2f7a06f2c8e2cc"
     }
   ],
   "unreadable": []
