@@ -37,18 +37,54 @@ workflow, L crosses the Board and project workflows.
 **Identity:** SEED-386#reorder-backlog-stories-in-the-dashboard
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-reorder-backlog-stories-in-the-dashboard/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"cc851747db23586ea129e847fd335fd747c96d9e31930dd2752c6b53887499c6","plan":"1c918bb20a7c058fe58809ec62e13df9684324629538677d7cfb5059e34e5af2"}}
 ```
 
-A developer drags queued Story cards by a thick, touch-friendly left edge.
-A changed order stays in the browser. Tint the Backlog column and show
-**Edited**, **Save** and **Cancel** above the stories. Save publishes the
-order to origin. Cancel discards it. A no-op stays clean.
+#### Goal
 
-If another backlog change arrives, signal it and allow only Cancel to return
-to the latest published Board. This gives the developer a complete, safe
-workflow on an unchanged backlog. Use proven touch sorting and omit slow
-automation, including drag simulation.
+A developer can try priorities on a phone or desktop and publish the chosen
+order directly from the Board. Until Save succeeds, the developer can tell
+which order is private and avoid overwriting someone else's backlog change.
+
+#### Scope
+
+- Give each queued Story card a thick left border that doubles as a generous
+  touch handle. Start sorting there only. Keep scrolling, column paging,
+  selection, inspection and card actions available away from the handle.
+  Only priority changes. Taken and Recently done are outside the sort.
+- Keep a draft in this browser tab for the selected project. No edit request
+  before Save. Derive displayed priorities from draft order. Returning to
+  the original order clears the edit. Reload recovery is outside scope.
+- While edited, tint the entire Backlog column independently of selection.
+  Above all stories, on the right by Near-future direction, show a status
+  line and **Save** and **Cancel** controls with accessible names. Keep them
+  reachable on narrow screens. Hide the bar and tint when clean.
+- Save publishes one reorder commit to the configured origin branch. Preserve
+  all other content. Cancel discards the draft without writing. A changed
+  product backlog file since editing began makes the draft stale, including
+  a change first detected during Save. Only Cancel remains available for
+  that edit. Reconciliation and AI recovery belong to the next two stories.
+- Use a proven touch sorter. Never simulate dragging in E2E or unit tests.
+  Keep only very fast checks. Omit a slow case. Long local macOS gates, if
+  needed, require an awake machine on AC under the project rules.
+
+#### Key examples
+
+1. With A, B, C queued, drop B back in place. Nothing changes. Move B
+   above A, then C above A. The Board reads B, C, A with priorities 1–3,
+   a tinted Backlog and **Edited · Save · Cancel**. Others still see A, B, C.
+   Cancel restores A, B, C. Moving everything back by hand also clears Edited.
+2. Save B, C, A while someone changes only a source file. The next reader
+   sees B, C, A on origin with that file intact. Clear the bar and tint only
+   after acceptance. A second click during Save cannot publish twice.
+3. While B is above A locally, someone adds D, takes C or changes the order.
+   Show **Edited · Incoming changes**, keep the unsaved indication and
+   disable Save and further moves. Cancel shows the latest Board, including
+   the other person's change. The same rule protects a last-moment race.
+4. Publication fails without a competing edit. Show why, keep the draft and
+   allow retry or Cancel. If the result is uncertain, check origin before
+   retrying. A late refresh must not undo a confirmed save or label it a
+   conflict.
 
 **Effort hypothesis** — L, medium confidence. Assumes existing Git workflows
 can publish a guarded reorder. No prerequisite.
