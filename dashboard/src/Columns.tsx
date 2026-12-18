@@ -1,4 +1,5 @@
 import { SortableBacklog } from "./SortableBacklog.tsx";
+import { useBacklogEdit } from "./BacklogEditor.tsx";
 import { useLayoutEffect, type ReactNode } from "react";
 import { type PublishedWork, type WorkEntry } from "./publishedWork.ts";
 import {
@@ -78,9 +79,11 @@ function Column({
     />
   );
   const headingId = `column-${name.toLowerCase()}`;
+  const edit = useBacklogEdit();
   return (
     <section
       className="column"
+      data-edited={prioritized && edit?.cancel ? "" : undefined}
       aria-labelledby={headingId}
       tabIndex={-1}
       {...columnMark}

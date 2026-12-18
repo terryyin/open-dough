@@ -51,6 +51,8 @@ PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 
 1. backlog-order.spec.ts (5 cases after review) verified handles, priority, reversal and discard. Navigation, stories, related readers, install and build passed.
 
+2. After startup and layout repair 0638fd99f, published-work-confirmation and backlog-order verified exact text, project isolation and G1. Startup and direction E2E passed.
+
 ## Premises checked
 
 In the preparation checkout at `87e2bddab` on 2026-12-18, Node 24.21.0,
@@ -87,7 +89,7 @@ paging, selection, inspection and nested controls. No gesture simulation.
 ### 2. Recognize a stale edit and return to current work
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: While edited, tint the whole Backlog independently of the selected
 card. Keep the status and controls together at the right of ProjectActions,
@@ -225,7 +227,7 @@ typechecks, commit, publication and CI review at each delivery boundary.
 ### G1. Private preview
 Reported: slice 1 — "Edited and Cancel appear without the column tint or live collision protection."
 Story clause: "While edited, tint the entire Backlog column independently of selection."
-Disposition: receiving slice 2
+Disposition: proved by slice 2: backlog-order.spec.ts checks tint, incoming text, disabled movement, Taken membership and discard.
 
 ### G2. Publication
 Reported: slice 1 — "The preview offers no Save yet."
@@ -234,9 +236,4 @@ Disposition: receiving slice 6
 
 ## Concern evidence
 
-Slice-plan refinement separated request admission from Board interaction.
-The first has to reject unsafe targets before Git runs. The second must
-show the accepted result despite delayed observations. Retained the other
-boundaries for local editing, live updates, document validation, atomic
-publication and recovery. Seven planned slices, each sized for 15 active
-minutes. No remaining slice-specific concern or sizing exception.
+Keep request admission separate from Board interaction. Reject unsafe targets before Git runs and retain accepted order during delayed observations. Seven slices at 15 active minutes each.

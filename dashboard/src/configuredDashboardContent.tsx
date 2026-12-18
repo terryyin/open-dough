@@ -28,6 +28,7 @@ function absentWork(source: PublishedSource): PublishedWork {
   return {
     source,
     revision: "",
+    backlogText: "",
     retrievedAt: absentRetrievedAt,
     direction: "",
     taken: [],

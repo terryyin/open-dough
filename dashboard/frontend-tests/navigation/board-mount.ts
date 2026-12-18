@@ -49,7 +49,7 @@ function ReadingBoard({
 }: {
   projects: readonly PublishedWork[];
   sessions: MachineSessions;
-  beforeBoard: ReactNode;
+  beforeBoard: ((work: PublishedWork) => ReactNode) | undefined;
 }) {
   const [selected, select] = useState(projects[0]?.source.id);
   const work =
@@ -100,15 +100,20 @@ function ReadingBoard({
           createElement(
             PerspectiveScroll,
             { key: "board", perspective: "board" },
-            createElement(
-              "main",
-              null,
-              createElement(BacklogEditor, {
-                work,
-                children: createElement(
-                  Fragment,
+            createElement(BacklogEditor, {
+              work,
+              children: createElement(
+                Fragment,
+                null,
+                beforeBoard &&
+                  createElement(
+                    "div",
+                    { className: "page-header" },
+                    beforeBoard(work),
+                  ),
+                createElement(
+                  "main",
                   null,
-                  beforeBoard,
                   createElement(Board, {
                     sourceId: work.source.id,
                     project: work.source.label,
@@ -117,8 +122,8 @@ function ReadingBoard({
                     onOpenRoster: unexpected,
                   }),
                 ),
-              }),
-            ),
+              ),
+            }),
           ),
         ],
       }),
@@ -142,7 +147,7 @@ export async function mountBoard(
     done,
   }: {
     reviews?: ReviewSource;
-    beforeBoard?: ReactNode;
+    beforeBoard?: (work: PublishedWork) => ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
   } = {},

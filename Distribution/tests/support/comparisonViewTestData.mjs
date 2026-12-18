@@ -1,6 +1,6 @@
 // @ts-check
 // Prepared canonical answers for the production Intent providers.
-import { takenEntry } from "./comparedStoryWorkTestData.mjs";
+import { publishedWork, takenEntry } from "./comparedStoryWorkTestData.mjs";
 import { copyFacts } from "./factBuilder.mjs";
 import { PublishedSourceBuilder } from "./publishedSourceTestData.mjs";
 
@@ -122,12 +122,8 @@ class PublishedWorkAtBuilder {
   /** @returns {import("../../../dashboard/src/publishedWork.ts").PublishedWork} */
   please() {
     return {
-      source: this.source,
-      revision: this.revision,
-      retrievedAt: this.#retrievedAt,
-      direction: "",
+      ...publishedWork(this.source, this.revision, this.#retrievedAt),
       taken: this.#taken.map((entry) => structuredClone(entry)),
-      backlog: [],
     };
   }
 }

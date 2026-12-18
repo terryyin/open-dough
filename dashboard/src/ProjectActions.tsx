@@ -29,12 +29,12 @@ export function ProjectActions({
         <NearFutureDirection key={source.id} direction={work.direction} />
       )}
       <div className="project-actions-end">
-        <BacklogEditActions />
         {maintenanceRow !== undefined && (
           <p role="status" className="quiet feedback-maintenance-due">
             {maintenanceRowText(maintenanceRow)}
           </p>
         )}
+        <BacklogEditActions />
       </div>
     </div>
   );

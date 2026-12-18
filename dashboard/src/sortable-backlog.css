@@ -24,12 +24,23 @@
   user-select: none;
 }
 
-.backlog-handle:hover,
+.board .column[data-edited],
+.board .column[data-edited] > .column-header {
+  background: color-mix(in srgb, var(--caution) 14%, var(--raised-surface));
+}
+
+.backlog-handle:disabled {
+  cursor: default;
+  opacity: 0.5;
+  touch-action: auto;
+}
+
+.backlog-handle:enabled:hover,
 .backlog-handle:focus-visible {
   color: var(--accent);
   background: var(--accent-soft);
 }
 
-.backlog-handle:active {
+.backlog-handle:enabled:active {
   cursor: grabbing;
 }

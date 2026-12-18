@@ -24,17 +24,19 @@ function SortableStory({
   readonly card: RenderCard;
   readonly starting: boolean;
 }) {
+  const edit = useBacklogEdit();
+  const disabled = starting || Boolean(edit?.incoming);
   const { ref, handleRef } = useSortable({
     id: entry.identity,
     index,
-    disabled: starting,
+    disabled,
   });
   const handle = (
     <button
       type="button"
       ref={handleRef}
       className="backlog-handle"
-      disabled={starting}
+      disabled={disabled}
       aria-describedby={
         starting ? storyReasonIds(entry.identity).status : undefined
       }
@@ -61,6 +63,7 @@ export function SortableBacklog({
         const { source } = operation;
         if (
           !canceled &&
+          !edit.incoming &&
           isSortable(source) &&
           edit.entries[source.initialIndex]?.identity === source.id &&
           !starting(source.id)

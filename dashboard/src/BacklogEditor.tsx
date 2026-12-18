@@ -3,11 +3,14 @@ import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 
 type Draft = {
   readonly baseRevision: string;
+  readonly baseText: string;
   readonly order: readonly string[];
+  readonly incoming: boolean;
 };
 
 type BacklogEdit = {
   readonly entries: readonly WorkEntry[];
+  readonly incoming: boolean;
   readonly move: (from: number, to: number) => void;
   readonly cancel: (() => void) | undefined;
 };
@@ -49,6 +52,8 @@ export function BacklogEditor({
   const entries = displayedEntries(work, draft);
   function keep(next: Draft | undefined) {
     setDrafts((previous) => {
+      // Ignore a late drop from an earlier rendering of the draft.
+      if (previous.get(project) !== draft) return previous;
       const updated = new Map(previous);
       if (next) updated.set(project, next);
       else updated.delete(project);
@@ -56,9 +61,16 @@ export function BacklogEditor({
     });
   }
 
+  // Remember a collision even if a subsequent observation reverts the file.
+  if (draft && !draft.incoming && draft.baseText !== work.backlogText) {
+    keep({ ...draft, incoming: true });
+  }
+
   const edit: BacklogEdit = {
     entries,
+    incoming: draft?.incoming ?? false,
     move(from, to) {
+      if (draft?.incoming) return;
       if (from === to || !entries[from] || !entries[to]) return;
       const order = entries.map((entry) => entry.identity);
       order.splice(from, 1);
@@ -66,7 +78,12 @@ export function BacklogEditor({
       keep(
         order.every((id, index) => id === work.backlog[index]?.identity)
           ? undefined
-          : { baseRevision: draft?.baseRevision ?? work.revision, order },
+          : {
+              baseRevision: draft?.baseRevision ?? work.revision,
+              baseText: draft?.baseText ?? work.backlogText,
+              order,
+              incoming: false,
+            },
       );
     },
     cancel:
@@ -82,11 +99,13 @@ export function BacklogEditActions() {
   const edit = useBacklogEdit();
   if (!edit?.cancel) return null;
   return (
-    <>
-      <span role="status">Edited</span>
+    <div className="backlog-edit-actions">
+      <span role="status">
+        {edit.incoming ? "Edited · Incoming changes" : "Edited"}
+      </span>
       <button type="button" className="frame-button" onClick={edit.cancel}>
         Cancel
       </button>
-    </>
+    </div>
   );
 }

@@ -31,7 +31,12 @@
 .project-actions-end {
   grid-row: 1;
   grid-column: 2;
+}
+
+.project-actions-end,
+.backlog-edit-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
@@ -49,6 +54,15 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0;
     text-align: end;
+  }
+
+  .project-actions-end:has(.backlog-edit-actions) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .project-actions:has(.backlog-edit-actions) .direction details > p {
+    grid-row: 3;
   }
 
   .project-actions-end > p {

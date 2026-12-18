@@ -88,6 +88,7 @@ export async function readPublishedWork(
         if (previous !== undefined) throw confirmationFailure;
       }
       const resolved = {
+        backlogText: markdown,
         ...(refAskedAt === undefined ? {} : { refAskedAt }),
       };
       outcomes.pinRevision(revision);
