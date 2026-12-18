@@ -53,6 +53,8 @@ PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 
 2. After startup and layout repair 0638fd99f, published-work-confirmation and backlog-order verified exact text, project isolation and G1. Startup and direction E2E passed.
 
+3. product-backlog-reorder and placement passed 8 cases including exact separators, refusal and no-op. Clock recorded 27.1 min including delayed handoff. All work and proof finished by 10:27:52 within the original 15 min. No unfinished change to park. Keep the publication slice bounded to Git and a disposable demonstration.
+
 ## Premises checked
 
 In the preparation checkout at `87e2bddab` on 2026-12-18, Node 24.21.0,
@@ -109,7 +111,7 @@ controls fit beside direction or wrap without horizontal overflow.
 ### 3. Accept only an order of the queued stories
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Given the configured project's pinned backlog, submitting an
 ordered set of story identities to the workflow produces exactly that queue
