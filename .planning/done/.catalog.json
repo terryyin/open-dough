@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-345_start-cursor-slices-from-complete-task-briefs.json",
+      "identity": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+      "completedAt": "2026-12-18T14:06:56.307Z",
+      "blob": "03bca9d47e61aec57414d6c46803bce4c736335c"
+    },
+    {
       "fileName": "SEED-386_reorder-backlog-stories-in-the-dashboard.json",
       "identity": "SEED-386#reorder-backlog-stories-in-the-dashboard",
       "completedAt": "2026-12-18T04:18:50.519Z",
@@ -2394,72 +2400,6 @@
       "identity": "SEED-334#retire-emptied-integrated-ui-test-group",
       "completedAt": "2026-11-18T14:17:44.578Z",
       "blob": "d0e8e3dcad2676b5d788db6240031b0f0837d93c"
-    },
-    {
-      "fileName": "SEED-384_keep-review-toolbar-truthful-while-reading.json",
-      "identity": "SEED-384#keep-review-toolbar-truthful-while-reading",
-      "completedAt": "2026-11-18T13:43:40.751Z",
-      "blob": "77c9c72a016c7a739ece4918917dd288b18133f8"
-    },
-    {
-      "fileName": "SEED-379_state-only-what-the-checkout-log-shows.json",
-      "identity": "SEED-379#state-only-what-the-checkout-log-shows",
-      "completedAt": "2026-11-18T13:13:21.481Z",
-      "blob": "238189979580855c71a2c32d60a0e665c340085a"
-    },
-    {
-      "fileName": "SEED-384_keep-review-changes-focused-on-the-diff.json",
-      "identity": "SEED-384#keep-review-changes-focused-on-the-diff",
-      "completedAt": "2026-11-18T10:23:08.346Z",
-      "blob": "820306fd7b4f06bb7e3b4e4ebf9f9d23002c4f20"
-    },
-    {
-      "fileName": "SEED-379_keep-default-main-session-changes-for-review.json",
-      "identity": "SEED-379#keep-default-main-session-changes-for-review",
-      "completedAt": "2026-11-18T09:58:45.081Z",
-      "blob": "a88c52a281f9029c37b5fe44353e88c73fd8a584"
-    },
-    {
-      "fileName": "SEED-399_let-a-long-codex-wait-run-without-model-requests.json",
-      "identity": "SEED-399#let-a-long-codex-wait-run-without-model-requests",
-      "completedAt": "2026-11-18T09:43:18.505Z",
-      "blob": "943d8138d7eb87c4a8f9593f0e24b192c3d9711f"
-    },
-    {
-      "fileName": "SEED-384_one-owner-for-the-review-file-sidebar-sizing.json",
-      "identity": "SEED-384#one-owner-for-the-review-file-sidebar-sizing",
-      "completedAt": "2026-11-18T09:26:48.842Z",
-      "blob": "3c015895560d9062c452f2588afc628436cee7f2"
-    },
-    {
-      "fileName": "SEED-384_resize-and-remember-the-review-file-sidebar.json",
-      "identity": "SEED-384#resize-and-remember-the-review-file-sidebar",
-      "completedAt": "2026-11-18T08:20:24.252Z",
-      "blob": "b269325fd331ce9dbe53ea74fe19dc00802e563b"
-    },
-    {
-      "fileName": "SEED-334_carry-dashboard-test-knowledge-in-code.json",
-      "identity": "SEED-334#carry-dashboard-test-knowledge-in-code",
-      "completedAt": "2026-11-18T08:17:46.499Z",
-      "blob": "c71187106ae001f9b28c33eed6b2509dfa1798c6"
-    },
-    {
-      "fileName": "SEED-400_keep-freshness-with-a-valid-take.json",
-      "identity": "SEED-400#keep-freshness-with-a-valid-take",
-      "completedAt": "2026-11-18T07:57:26.091Z",
-      "blob": "242bc6c6720c143e97563c6931ab65c798d0f003"
-    },
-    {
-      "fileName": "SEED-334_move-story-reference-checks.json",
-      "identity": "SEED-334#move-story-reference-checks",
-      "completedAt": "2026-11-18T06:35:15.275Z",
-      "blob": "5c90d5ddfa4931d90836cb2034dacb9f3f69c27f"
-    },
-    {
-      "fileName": "SEED-385_submit-and-close-the-dashboard-terminal.json",
-      "identity": "SEED-385#submit-and-close-the-dashboard-terminal",
-      "completedAt": "2026-11-18T05:31:08.136Z",
-      "blob": "5303d19feaca9ec28b2163697ec01898190d9048"
     }
   ],
   "unreadable": []

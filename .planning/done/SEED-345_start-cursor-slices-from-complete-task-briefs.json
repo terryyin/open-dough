@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+  "title": "Start Cursor slices from complete Task briefs",
+  "completedAt": "2026-12-18T14:06:56.307Z",
+  "developer": "Terry Yin",
+  "agent": "Rio-chan",
+  "host": "cursor",
+  "model": "grok-4.7"
+}
