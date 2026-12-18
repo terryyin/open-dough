@@ -29,6 +29,7 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
+- [At is the on mobile, the dashboard, the height is broken. It seems to assume the story toolbar to be at the top of the page. So it appears to be so. I'm not sure if it's because of the, well, browser hidden controls. Anyways, figure out what is wrong, add a story at the top of the product backlog, and then you land it.](seeds/SEED-487-ad-hoc-work.md#ad-hoc-work) — SEED-487#ad-hoc-work
 
 ## Backlog list
 
