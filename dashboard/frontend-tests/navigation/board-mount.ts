@@ -12,6 +12,7 @@ import { LaunchesOnPage } from "../../src/pageLaunches.ts";
 import { PageFrame } from "../../src/PageFrame.tsx";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
 import type { PublishedWork } from "../../src/publishedWork.ts";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { PerspectiveScroll } from "../../src/perspectiveScroll.tsx";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
@@ -147,12 +148,14 @@ export async function mountBoard(
   {
     reviews,
     publish = unexpected,
+    readSnapshot = unexpected,
     beforeBoard,
     sessionsSidebar = "closed",
     done,
   }: {
     reviews?: ReviewSource;
     publish?: typeof publishBacklogOrder;
+    readSnapshot?: PublishedObservationReadSource["readSnapshot"];
     beforeBoard?: (work: PublishedWork) => ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
@@ -181,6 +184,7 @@ export async function mountBoard(
       children: createElement(StoryLaunchHandoffOnPage, { children: board }),
     });
     const reads = pageReadsSupplying({
+      observation: { ...pageReadsSupplying({}).observation, readSnapshot },
       sessions: authenticatedSessionServices,
       ...(reviews === undefined
         ? {}

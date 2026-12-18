@@ -55,6 +55,7 @@ PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 4. s4-demo.mjs on local origin proved exact one-file commit, unchanged dirty index, stale refusals, unrelated race and uncertain evidence. Installation inventory passed.
 5. backlog-order and project-add-validation passed. s5-wire.mjs denied unsafe requests before fetch and confirmed acceptance and stale responses on local transport.
 6. 16 mounted cases covered activation, locks, delayed acceptance and G2. Until the Board catches up the accepted order remains read-only.
+7. 24 mounted cases plus six backend cases, wire proof, inventories and build passed. No simulated gestures or live GitHub credential exchange.
 
 ## Premises checked
 
@@ -185,7 +186,7 @@ the request boundary without driving a gesture. Do not retain a slow E2E.
 ### 7. Recover a failed or unconfirmed Save
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: After a definite failure show the cause and offer retry or Cancel.
 After a lost response check fresh origin before retrying. If the intended
@@ -240,8 +241,4 @@ Disposition: proved by slice 6: backlog-save.spec.ts and s6-demo.mjs observed on
 ### G3. Failed Save
 Reported: slice 6 — "Definite failures and uncertain responses withhold repeat publication in this increment."
 Story clause: "If the result is uncertain, check origin before retrying."
-Disposition: receiving slice 7
-
-## Concern evidence
-
-Keep request admission separate from Board interaction. Reject unsafe targets before Git runs and retain accepted order during delayed observations. Seven slices at 15 active minutes each.
+Disposition: proved by slice 7: backlog-recovery.spec.ts, s7-wire and authenticated-read-revision-check confirm fresh origin and no duplicate publication.

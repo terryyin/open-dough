@@ -1,4 +1,6 @@
 import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
+import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
 import { createElement, useLayoutEffect } from "react";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
@@ -12,7 +14,16 @@ import { boardWork, story } from "./board-work.ts";
 export const a = story("A", 1);
 export const b = story("B", 2);
 export const c = story("C", 3);
-export const work = boardWork([a, b, c], { backlogText: "A\nB\nC\n" });
+export function queueText(...entries: PublishedWork["backlog"]) {
+  return renderPublishedBacklog({
+    queued: entries.map(({ title, identity, canonical }) => ({
+      title,
+      identity,
+      href: canonical.recorded,
+    })),
+  });
+}
+export const work = boardWork([a, b, c], { backlogText: queueText(a, b, c) });
 const bUpdated = story("B", 2, {
   dependencies: {
     status: "unavailable",
@@ -46,7 +57,10 @@ export const background = (column: typeof backlog) =>
 export const taken = board.column("Taken");
 export const reorderB = backlog.getByRole("button", { name: "Reorder B" });
 
-export async function editingBoard(publish?: typeof publishBacklogOrder) {
+export async function editingBoard(
+  publish?: typeof publishBacklogOrder,
+  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+) {
   // Supply completed positions at the very same boundary as the sortable list.
   let complete: (from: number, to: number) => void;
   function Actions({ current }: { current: PublishedWork }) {
@@ -67,6 +81,7 @@ export async function editingBoard(publish?: typeof publishBacklogOrder) {
     {},
     {
       ...(publish && { publish }),
+      ...(readSnapshot && { readSnapshot }),
       beforeBoard: (current) => createElement(Actions, { current }),
     },
   );
@@ -93,8 +108,11 @@ export async function priorities(...order: string[]) {
     .toEqual(order.map((title, index) => [title, `Priority ${index + 1}`]));
 }
 
-export async function draftWithBFirst(publish?: typeof publishBacklogOrder) {
-  const actions = await editingBoard(publish);
+export async function draftWithBFirst(
+  publish?: typeof publishBacklogOrder,
+  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+) {
+  const actions = await editingBoard(publish, readSnapshot);
   actions.move(1, 0);
   await priorities("B", "A", "C");
   await expect.element(edited).toBeVisible();

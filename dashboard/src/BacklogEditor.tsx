@@ -7,13 +7,17 @@ import {
 } from "react";
 import type { BacklogOrderResult } from "./backlogOrder.ts";
 import type { publishBacklogOrder } from "./backlogOrderClient.ts";
+import { checkBacklogOrder } from "./backlogOrderRecovery.ts";
+import { usePublishedSnapshotRead } from "./pageReads.tsx";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
+
+type PendingPublication = { status: "saving" | "checking" };
 
 type Draft = {
   readonly baseRevision: string;
   readonly baseText: string;
   readonly order: readonly string[];
-  readonly publication?: BacklogOrderResult | { status: "saving" };
+  readonly publication?: BacklogOrderResult | PendingPublication;
 };
 
 type BacklogEdit = {
@@ -22,6 +26,7 @@ type BacklogEdit = {
   readonly locked: boolean;
   readonly publication: Draft["publication"];
   readonly save: (() => void) | undefined;
+  readonly check: (() => void) | undefined;
   readonly move: (from: number, to: number) => void;
   readonly cancel: (() => void) | undefined;
 };
@@ -58,16 +63,18 @@ export function BacklogEditor({
   readonly children: ReactNode;
 }) {
   const [drafts, setDrafts] = useState<ReadonlyMap<string, Draft>>(new Map());
-  // Two activations can reach the same handler before React disables Save.
+  const readSnapshot = usePublishedSnapshotRead();
+  // Two activations can reach the same handler before React updates the controls.
   const submitted = useRef(new WeakSet<Draft>());
   if (!work) return <Editing value={undefined}>{children}</Editing>;
 
-  const project = work.source.id;
+  const { source } = work;
+  const project = source.id;
   const draft = drafts.get(project);
   const entries = displayedEntries(work, draft);
   function keep(next: Draft | undefined, expected = draft) {
     setDrafts((previous) => {
-      // Ignore a late drop from an earlier rendering of the draft.
+      // Ignore late drops or results for a draft that has since changed.
       if (previous.get(project) !== expected) return previous;
       const updated = new Map(previous);
       if (next) updated.set(project, next);
@@ -80,21 +87,34 @@ export function BacklogEditor({
   const accepted = publication?.status === "accepted";
   const saving = publication?.status === "saving";
   const edited = draft !== undefined && !accepted;
-  const locked = publication !== undefined;
+  const locked = publication !== undefined && publication.status !== "failed";
   if (draft && draft.baseText !== work.backlogText) {
-    // While the POST is pending the observed change may be our own.
+    // Until the POST or its fresh check settles, the change may be our own.
     // After acceptance the first changed file replaces the held order.
     if (accepted) keep(undefined);
-    else if (!saving && publication?.status !== "incoming") {
+    else if (!locked) {
       keep({ ...draft, publication: { status: "incoming" } });
     }
   }
 
-  async function save(current: Draft) {
-    if (submitted.current.has(current)) return;
+  function begin(current: Draft, publication: PendingPublication) {
+    if (submitted.current.has(current)) return undefined;
     submitted.current.add(current);
-    const pending: Draft = { ...current, publication: { status: "saving" } };
-    keep(pending);
+    const pending = { ...current, publication };
+    keep(pending, current);
+    return pending;
+  }
+
+  async function check(current: Draft) {
+    const pending = begin(current, { status: "checking" });
+    if (!pending) return;
+    const result = await checkBacklogOrder(readSnapshot, source, current);
+    keep({ ...current, publication: result }, pending);
+  }
+
+  async function save(current: Draft) {
+    const pending = begin(current, { status: "saving" });
+    if (!pending) return;
     let result: BacklogOrderResult;
     try {
       result = await publish({
@@ -103,12 +123,10 @@ export function BacklogEditor({
         identities: current.order,
       });
     } catch {
-      result = {
-        status: "uncertain",
-        message:
-          "Could not confirm Save. Check the published backlog before retrying.",
-      };
+      // A lost response or invalid success body might still mean a push.
+      return check(pending);
     }
+    if (result.status === "uncertain") return check(pending);
     keep({ ...current, publication: result }, pending);
   }
 
@@ -117,6 +135,12 @@ export function BacklogEditor({
     edited,
     publication,
     locked,
+    check:
+      draft && publication?.status === "uncertain"
+        ? () => {
+            void check(draft);
+          }
+        : undefined,
     save:
       draft && !locked
         ? () => {
@@ -159,9 +183,15 @@ export function BacklogEditActions() {
       <span role="status">
         Edited
         {saving && " · Saving…"}
+        {publication?.status === "checking" && " · Checking origin…"}
         {publication?.status === "incoming" && " · Incoming changes"}
         {publication && "message" in publication && ` · ${publication.message}`}
       </span>
+      {edit.check && (
+        <button type="button" className="frame-button" onClick={edit.check}>
+          Check origin
+        </button>
+      )}
       <button
         type="button"
         className="frame-button"
