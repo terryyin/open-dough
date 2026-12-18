@@ -65,7 +65,7 @@ obligations passed.
 
 **Identity:** SEED-010#settle-the-frontend-spec-that-hung-in-ci
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["Slice 1 needs the next natural dashboard-frontend hang of this spec. No hosted run has yet captured its held page and tester at the deadline.","Slice 2 lacks a failing replay tied to the original stall. The local scroll fault produced an ordinary assertion failure, so it cannot establish the cause or verify a repair."],"basis":{"document":"8f8ea549839eb9926c5ddb366ce3a30f906f01778ad0899447ccced4c9172af5","plan":"ee1b4d15619a6fd2fe39d6dd73d85d630cb14fd8b19dedba62e2f6f82476db22"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["Slice 1 needs the next natural dashboard-frontend hang of this spec. No hosted run has yet captured its held page and tester at the deadline.","Slice 2 lacks a failing replay tied to the original stall. The local scroll fault produced an ordinary assertion failure, so it cannot establish the cause or verify a repair."],"basis":{"document":"8f8ea549839eb9926c5ddb366ce3a30f906f01778ad0899447ccced4c9172af5","plan":"71c7af62492d04614fdbde324ec18af2a849ff1735ac66597fbc76ded4748959"}}
 ```
 
 **Goal.** Developers publishing to Open Dough get a verdict from
