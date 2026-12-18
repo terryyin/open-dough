@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Hitomi-chan",
+  "email": "hitomi-chan@example.org",
+  "identity": "SEED-386#reorder-backlog-stories-in-the-dashboard",
+  "mode": "story-branch",
+  "branch": "codex/reorder-backlog-stories-in-the-dashboard",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}
