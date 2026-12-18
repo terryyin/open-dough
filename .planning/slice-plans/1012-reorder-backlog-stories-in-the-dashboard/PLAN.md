@@ -242,3 +242,7 @@ Disposition: proved by slice 6: backlog-save.spec.ts and s6-demo.mjs observed on
 Reported: slice 6 — "Definite failures and uncertain responses withhold repeat publication in this increment."
 Story clause: "If the result is uncertain, check origin before retrying."
 Disposition: proved by slice 7: backlog-recovery.spec.ts, s7-wire and authenticated-read-revision-check confirm fresh origin and no duplicate publication.
+
+## Execution complete
+
+Product advice: No change. The verified stale refusal protects shared work. Keep compatible reorders and session-assisted reconciliation in their existing order.
