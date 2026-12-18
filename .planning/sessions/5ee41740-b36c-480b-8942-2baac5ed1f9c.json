@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "5ee41740-b36c-480b-8942-2baac5ed1f9c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-18T15:17:30.158Z",
+  "story": "SEED-345#start-cursor-slices-from-complete-task-briefs",
+  "ranges": [
+    {
+      "base": "7d437a97bc3fd3eb392395a334fe69dd1539f9ed",
+      "candidate": "f1742bf231141408ac26361e973f19c73cd6ed71"
+    },
+    {
+      "base": "f1742bf231141408ac26361e973f19c73cd6ed71",
+      "candidate": "846b91ca8776116707ca0b602f6b70c9453de79c"
+    },
+    {
+      "base": "846b91ca8776116707ca0b602f6b70c9453de79c",
+      "candidate": "bdd2c7793b7c6883fd27ae871781d3f8ad743284"
+    }
+  ]
+}
