@@ -87,12 +87,19 @@ async function reorderedCommit(cwd, parent, path, file, identities) {
 
 async function publish(
   workspace,
-  { origin, branch, backlogPath, baseRevision, identities },
+  { origin, branch, backlogPath, baseRevision, identities, credentialHelper },
 ) {
   const targetRef = `refs/heads/${branch}`;
   const format = baseRevision.length === 64 ? "sha256" : "sha1";
   await git(workspace, "init", `--object-format=${format}`);
   await git(workspace, "check-ref-format", targetRef);
+  if (credentialHelper) {
+    const addHelper = (value) =>
+      git(workspace, "config", "--add", "credential.helper", value);
+    await addHelper("");
+    await addHelper(credentialHelper);
+    await git(workspace, "config", "credential.interactive", "false");
+  }
   await git(
     workspace,
     "remote",
@@ -178,9 +185,10 @@ async function publish(
 
 /**
  * The host supplies the verified origin URL, short branch name and repository
- * path. Only the pinned revision and requested order come from the edit.
+ * path and optional trusted credential helper. Only the pinned revision and
+ * requested order come from the edit.
  * @param {{origin: string, branch: string, backlogPath: string,
- *   baseRevision: string, identities: readonly string[]}} request
+ *   baseRevision: string, identities: readonly string[], credentialHelper?: string}} request
  * @returns {Promise<Publication>}
  */
 export async function publishBacklogOrder(request) {

@@ -57,6 +57,8 @@ PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 
 4. s4-demo.mjs on local origin proved exact one-file commit, unchanged dirty index, stale refusals, unrelated race and uncertain evidence. Installation inventory passed.
 
+5. backlog-order and project-add-validation passed. s5-wire.mjs denied unsafe requests before fetch and confirmed acceptance and stale responses on local transport.
+
 ## Premises checked
 
 In the preparation checkout at `87e2bddab` on 2026-12-18, Node 24.21.0,
@@ -150,7 +152,7 @@ and index stayed intact. Refuse an unavailable or unverifiable base.
 ### 5. Admit Save for the configured project
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A same-origin POST supplies only the project identity, base revision
 and ordered identities. Mount with `localJsonEndpoints` in `localBoundaries`.

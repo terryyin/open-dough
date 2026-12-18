@@ -1,4 +1,3 @@
-import { realpath } from "node:fs/promises";
 import path from "node:path";
 import {
   githubRepository,
@@ -10,6 +9,10 @@ import {
   appendConfiguredProject,
   publishedProjects,
 } from "./projectConfiguration.ts";
+import {
+  checkoutRootProblem,
+  isLiteralBranchName,
+} from "./executionCheckout.ts";
 import { folderExists, localFolder } from "./localFolder.ts";
 import {
   githubGitCredentials,
@@ -42,11 +45,8 @@ export async function addProject(input: ProjectInput, signal: AbortSignal) {
       options,
     );
     if (stdout.trim() !== "true") throw new Error("Not a checkout");
-    const top = (
-      await runGit(["rev-parse", "--show-toplevel"], options)
-    ).stdout.trim();
-    if ((await realpath(top)) !== (await realpath(folder.path)))
-      throw new Error("Choose the checkout root");
+    const problem = await checkoutRootProblem(folder.path, options);
+    if (problem) throw new Error(problem);
     origin = (
       await runGit(["remote", "get-url", "origin"], options)
     ).stdout.trim();
@@ -107,14 +107,11 @@ async function discoverDefaultBranch(repository: string, signal: AbortSignal) {
   }
   const branch = /^ref: refs\/heads\/(.+)\tHEAD$/m.exec(advertised)?.[1];
   if (branch !== undefined) {
-    const validated = await runGit(
-      ["check-ref-format", "--branch", branch],
-      options,
-    ).catch(() => {
+    const valid = await isLiteralBranchName(branch, options).catch(() => {
       signal.throwIfAborted();
-      return undefined;
+      return false;
     });
-    if (validated?.stdout.trimEnd() === branch) return branch;
+    if (valid) return branch;
   }
   signal.throwIfAborted();
   throw new ProjectInputProblem(
