@@ -11,7 +11,11 @@ import {
   publicationRecordingFailure,
   settleSessionResult,
 } from "./sessionStartSettlement.ts";
-import { recordedRequest, withStartPolicy } from "./hostLaunch.ts";
+import {
+  launchRecordTitle,
+  recordedRequest,
+  withStartPolicy,
+} from "./hostLaunch.ts";
 import type { OwnedAttempt } from "./ownedAttempts.ts";
 import type { AttemptRunNotes } from "./launchAttemptSettlement.ts";
 import { attemptWorker } from "./launchAttemptWorker.ts";
@@ -137,7 +141,7 @@ async function startedRun(
           ? {
               ...requested,
               storyIdentity: start.publication.identity,
-              title: start.storyTitle ?? requested.title,
+              title: launchRecordTitle(start.storyTitle ?? requested.title),
             }
           : requested);
     if (storyOf(baseRecording) === undefined)

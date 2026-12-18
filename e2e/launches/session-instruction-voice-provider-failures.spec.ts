@@ -59,7 +59,7 @@ test("explicit retry after refusal appends once without failed text, then editab
     dashboard,
     outcome,
     edited,
-    "Open Dough · Ad hoc · Keep this work local Review before imple…",
+    "Open Dough · Ad hoc · Keep this work local Review before implementing",
   );
   expect(provider.calls).toHaveLength(2);
 });
@@ -109,7 +109,7 @@ test.describe("deadline", () => {
       dashboard,
       outcome,
       edited,
-      "Open Dough · Ad hoc · Keep this work local Review before imple…",
+      "Open Dough · Ad hoc · Keep this work local Review before implementing",
     );
     expect(provider.calls).toHaveLength(1);
   });

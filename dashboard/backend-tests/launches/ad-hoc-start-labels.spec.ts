@@ -12,10 +12,14 @@ import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import {
   admittedStoryGoal,
   admittedStoryTitle,
+  launchRecordTitle,
   recordedRequest,
 } from "../../server/hostLaunch.ts";
 import { RefusedRequest } from "../../server/localOrigin.ts";
-import { agentLaunchRequestSchema } from "../../src/launchRequest.ts";
+import {
+  agentLaunchRequestSchema,
+  launchTextLimit,
+} from "../../src/launchRequest.ts";
 
 const began = new Date(2026, 8, 30, 14, 32);
 const titled = (instruction?: string) => {
@@ -94,6 +98,18 @@ test("names a bracketed instruction for the launch time and keeps that text as t
     "Ad hoc work — 30 Sep, 14:32",
   );
   expect(admittedStoryGoal(request, began)).toBe(text);
+});
+
+test("keeps a story name the launch record can store", () => {
+  const fitted = "Keep this work local Review before implementing";
+  expect(launchRecordTitle(fitted)).toBe(fitted);
+
+  const text = `${"line ".repeat(80)}end`;
+  const kept = launchRecordTitle(text);
+
+  expect(kept).toHaveLength(launchTextLimit);
+  expect(kept.endsWith("…")).toBe(true);
+  expect(text.startsWith(kept.slice(0, -1))).toBe(true);
 });
 
 test("refuses an ad hoc request naming an identity", () => {

@@ -17,6 +17,7 @@ import type { LocalFolder } from "./localFolder.ts";
 import type { Established } from "./startLaunch.ts";
 import type { UnattachedRequest } from "./unattachedStartScript.ts";
 import type { DefaultLaunchStart } from "../src/defaultLaunchStart.ts";
+import { launchTextLimit } from "../src/launchRequest.ts";
 
 // The name recorded by each host and supplied at native launch when supported.
 export function launchSessionName(
@@ -134,6 +135,16 @@ export function admittedStoryGoal(
 ): string {
   const text = adHocLabelText(request);
   return text === undefined ? admittedStoryTitle(request, began) : text;
+}
+
+// A launch record's title is one line of at most `launchTextLimit` characters.
+// The admitted story's name is the collapsed instruction and can be longer.
+// The record keeps that name when it fits, and otherwise the longest prefix
+// the record allows. The ellipsis stays inside the limit: a longer title is
+// refused and the record is moved aside.
+export function launchRecordTitle(title: string): string {
+  if (title.length <= launchTextLimit) return title;
+  return `${title.slice(0, launchTextLimit - 1)}…`;
 }
 
 // The request a launch keeps, without the transient confirmation of existing

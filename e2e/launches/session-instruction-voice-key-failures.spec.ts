@@ -66,7 +66,7 @@ test("missing saved key never consumes an environment key and permits typed Star
     dashboard,
     outcome,
     edited,
-    "Open Dough · Ad hoc · Keep this work local Review before imple…",
+    "Open Dough · Ad hoc · Keep this work local Review before implementing",
   );
   expect(provider.calls).toHaveLength(0);
 });
@@ -127,7 +127,7 @@ test("the same running server consumes a replacement afresh, and removal during 
     dashboard,
     outcome,
     edited,
-    "Open Dough · Ad hoc · Keep this work local Review before imple…",
+    "Open Dough · Ad hoc · Keep this work local Review before implementing",
   );
   expect(provider.calls).toHaveLength(2);
 });
@@ -186,7 +186,7 @@ test("unreadable saved key before or during capture preserves the draft and supp
     dashboard,
     outcome,
     edited,
-    "Open Dough · Ad hoc · Keep this work local Review before imple…",
+    "Open Dough · Ad hoc · Keep this work local Review before implementing",
   );
   expect(provider.calls).toHaveLength(1);
 });
