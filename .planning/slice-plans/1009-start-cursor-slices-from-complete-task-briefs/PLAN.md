@@ -151,6 +151,10 @@ the outcome and leaves the skill unread, keep the guidance. If quality
 fails, revise the sentence within this slice or record the result as a loss.
 If a session never reaches the start, record it inconclusive.
 
+## Execution complete
+
+Product advice: no change. The candidate implementer kept the greeting promises and the named MakeMe convention, and left `dough-execute-plan/SKILL.md` unread. Its flat transcript is 405 bytes larger than the control. The missing-proof recheck returned the gap and left the checkout unedited. The slice clock ran across a context gap and reached 30.5 active minutes before the control session; that occurrence was not added to `DearDough.md` because the log is at its 1000-line ceiling and this occurrence does not outrank the retained findings. Near-future direction stays on test-intent review, which this guidance change does not alter.
+
 ## Concern evidence
 
 Slice-plan refinement was unnecessary. The complete brief, the named role
