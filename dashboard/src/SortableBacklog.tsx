@@ -4,6 +4,7 @@ import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
 import { useBacklogEdit } from "./BacklogEditor.tsx";
 import type { WorkEntry } from "./publishedWork.ts";
+import { storyReasonIds } from "./storyReasons.ts";
 import "./sortable-backlog.css";
 
 type RenderCard = (
@@ -16,17 +17,27 @@ function SortableStory({
   entry,
   index,
   card,
+  starting,
 }: {
   readonly entry: WorkEntry;
   readonly index: number;
   readonly card: RenderCard;
+  readonly starting: boolean;
 }) {
-  const { ref, handleRef } = useSortable({ id: entry.identity, index });
+  const { ref, handleRef } = useSortable({
+    id: entry.identity,
+    index,
+    disabled: starting,
+  });
   const handle = (
     <button
       type="button"
       ref={handleRef}
       className="backlog-handle"
+      disabled={starting}
+      aria-describedby={
+        starting ? storyReasonIds(entry.identity).status : undefined
+      }
       aria-label={`Reorder ${entry.title}`}
     >
       <GripVertical aria-hidden="true" size={20} />
@@ -35,7 +46,13 @@ function SortableStory({
   return <li ref={ref}>{card(entry, index, handle)}</li>;
 }
 
-export function SortableBacklog({ card }: { readonly card: RenderCard }) {
+export function SortableBacklog({
+  card,
+  starting,
+}: {
+  readonly card: RenderCard;
+  readonly starting: (identity: string) => boolean;
+}) {
   const edit = useBacklogEdit();
   if (!edit) throw new Error("Backlog cards need a BacklogEditor.");
   return (
@@ -45,7 +62,8 @@ export function SortableBacklog({ card }: { readonly card: RenderCard }) {
         if (
           !canceled &&
           isSortable(source) &&
-          edit.entries[source.initialIndex]?.identity === source.id
+          edit.entries[source.initialIndex]?.identity === source.id &&
+          !starting(source.id)
         )
           edit.move(source.initialIndex, source.index);
       }}
@@ -57,6 +75,7 @@ export function SortableBacklog({ card }: { readonly card: RenderCard }) {
             entry={entry}
             index={index}
             card={card}
+            starting={starting(entry.identity)}
           />
         ))}
       </ol>

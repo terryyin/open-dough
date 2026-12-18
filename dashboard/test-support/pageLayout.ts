@@ -29,10 +29,13 @@ export {
 // Text held in a box of one pixel is shown to no one by sight: it is kept for
 // assistive technology, which is given it whole. Neither whole-page measurement
 // counts it; were it to widen the page, the sideways-scroll check would say so.
+// A clipped live region also stays mounted between announcements, while empty.
 const keptFromSight = `(element) => {
   for (let at = element; at; at = at.parentElement) {
     const box = at.getBoundingClientRect();
-    if (box.width <= 1 && box.height <= 1 && at.textContent !== "") return true;
+    if (box.width > 1 || box.height > 1) continue;
+    if (at.textContent !== "") return true;
+    if (at.hasAttribute("aria-live") && getComputedStyle(at).clipPath !== "none") return true;
   }
   return false;
 }`;

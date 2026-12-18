@@ -110,6 +110,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expectEarlierSnapshotKept(page, retrievedA);
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
+      backlog: titlesOfA.backlog,
       selectedActions: 3,
       selectedCardDetail: true,
     });
@@ -154,6 +155,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     // The Taken story's card offers its Detail; the row its Notes and
     // whole-story Follow up.
     await expectSnapshotButtons(page, {
+      backlog: titlesOfB.backlog,
       selectedActions: 2,
       selectedCardDetail: true,
     });

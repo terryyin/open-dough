@@ -61,7 +61,7 @@ export function parts(page: Page) {
     retrievedAt: status.locator("time"),
     // That status only while it says a read is under way.
     reading: status.filter({ hasText: "Reading published work" }),
-    notice: page.locator("[aria-live='polite']"),
+    notice: page.locator(".page-header > .announcement[aria-live='polite']"),
     // Former actions-row success log for a started ad hoc session. Absent
     // after a quiet successful Start; kept so journeys can assert that.
     adHocStarted: page

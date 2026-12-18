@@ -93,7 +93,12 @@ function Column({
       {count === 0 ? (
         <p className="quiet column-empty">No {name} entries are recorded.</p>
       ) : prioritized ? (
-        <SortableBacklog card={card} />
+        <SortableBacklog
+          card={card}
+          starting={(identity) =>
+            launches.storyStartupOf(work.source.id, identity) !== undefined
+          }
+        />
       ) : (
         <ol className="story-cards">
           {entries.map((entry, index) => (

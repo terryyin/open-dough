@@ -144,16 +144,14 @@ test("read failure and retry is not caused by an unknown section, which adds no 
   );
   await page.goto("/");
 
-  await expectMembership(page, {
-    taken: ["Repair the installer's update report"],
-    backlog: ["Publish shared backlog claims"],
-  });
+  const backlog = [claims.title];
+  await expectMembership(page, { taken: [repair.title], backlog });
   const { board, problem } = parts(page);
   await expect(board.getByRole("region")).toHaveCount(3);
   await expect(page.getByRole("region", { name: /review/i })).toHaveCount(0);
   await expect(page.getByText(underReview)).toHaveCount(0);
   await expect(problem).toHaveCount(0);
-  await expectSnapshotButtons(page);
+  await expectSnapshotButtons(page, { backlog });
 });
 
 test("read failure and retry publishes the first snapshot and withdraws the failure when a reload succeeds after failed openings", async ({
@@ -203,6 +201,7 @@ test("read failure and retry publishes the first snapshot and withdraws the fail
   await expect(problem).toHaveCount(0);
   await expect(parts(page).reading).toHaveCount(0);
   await expectSnapshotButtons(page, {
+    backlog: titlesOfA.backlog,
     selectedActions: 3,
     selectedCardDetail: true,
   });
