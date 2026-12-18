@@ -1,4 +1,5 @@
-import { useLayoutEffect } from "react";
+import { SortableBacklog } from "./SortableBacklog.tsx";
+import { useLayoutEffect, type ReactNode } from "react";
 import { type PublishedWork, type WorkEntry } from "./publishedWork.ts";
 import {
   UnreadableProfiles,
@@ -61,6 +62,21 @@ function Column({
     column: { name, entries: count },
     entries,
   } = view;
+  const card = (entry: WorkEntry, index: number, handle?: ReactNode) => (
+    <StoryCard
+      work={work}
+      entry={entry}
+      handle={handle}
+      priority={prioritized ? index + 1 : undefined}
+      showsSliceProgress={showsSliceProgress}
+      launches={launches}
+      doneSessions={doneOnCard(entry.identity)}
+      selected={selectedIdentity === entry.identity}
+      onSelect={onSelect}
+      inspected={inspected.includes(entry.identity)}
+      onOpenRoster={onOpenRoster}
+    />
+  );
   const headingId = `column-${name.toLowerCase()}`;
   return (
     <section
@@ -76,23 +92,12 @@ function Column({
       <UnreadableProfiles profiles={unreadableProfiles} />
       {count === 0 ? (
         <p className="quiet column-empty">No {name} entries are recorded.</p>
+      ) : prioritized ? (
+        <SortableBacklog card={card} />
       ) : (
         <ol className="story-cards">
           {entries.map((entry, index) => (
-            <li key={entry.identity}>
-              <StoryCard
-                work={work}
-                entry={entry}
-                priority={prioritized ? index + 1 : undefined}
-                showsSliceProgress={showsSliceProgress}
-                launches={launches}
-                doneSessions={doneOnCard(entry.identity)}
-                selected={selectedIdentity === entry.identity}
-                onSelect={onSelect}
-                inspected={inspected.includes(entry.identity)}
-                onOpenRoster={onOpenRoster}
-              />
-            </li>
+            <li key={entry.identity}>{card(entry, index)}</li>
           ))}
         </ol>
       )}

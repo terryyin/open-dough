@@ -1,3 +1,4 @@
+import { BacklogEditor } from "./BacklogEditor.tsx";
 import type { ReactNode } from "react";
 import { useBackToBoard } from "./BackToBoard.tsx";
 import { DashboardActions } from "./DashboardActions.tsx";
@@ -73,10 +74,12 @@ export function ConfiguredDashboardContent(props: ContentProps) {
     ready: arrived,
   });
   return (
-    <ConfiguredDashboardBody
-      {...props}
-      projection={arrived ? projection : undefined}
-    />
+    <BacklogEditor work={props.work}>
+      <ConfiguredDashboardBody
+        {...props}
+        projection={arrived ? projection : undefined}
+      />
+    </BacklogEditor>
   );
 }
 

@@ -1,4 +1,5 @@
-import { createElement, useState } from "react";
+import { BacklogEditor } from "../../src/BacklogEditor.tsx";
+import { createElement, Fragment, useState, type ReactNode } from "react";
 import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
@@ -44,9 +45,11 @@ export const noSessions: MachineSessions = {
 function ReadingBoard({
   projects,
   sessions,
+  beforeBoard,
 }: {
   projects: readonly PublishedWork[];
   sessions: MachineSessions;
+  beforeBoard: ReactNode;
 }) {
   const [selected, select] = useState(projects[0]?.source.id);
   const work =
@@ -100,12 +103,20 @@ function ReadingBoard({
             createElement(
               "main",
               null,
-              createElement(Board, {
-                sourceId: work.source.id,
-                project: work.source.label,
+              createElement(BacklogEditor, {
                 work,
-                launches: sessions,
-                onOpenRoster: unexpected,
+                children: createElement(
+                  Fragment,
+                  null,
+                  beforeBoard,
+                  createElement(Board, {
+                    sourceId: work.source.id,
+                    project: work.source.label,
+                    work,
+                    launches: sessions,
+                    onOpenRoster: unexpected,
+                  }),
+                ),
               }),
             ),
           ),
@@ -126,10 +137,12 @@ export async function mountBoard(
   > = {},
   {
     reviews,
+    beforeBoard,
     sessionsSidebar = "closed",
     done,
   }: {
     reviews?: ReviewSource;
+    beforeBoard?: ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
   } = {},
@@ -148,6 +161,7 @@ export async function mountBoard(
     const board = createElement(ReadingBoard, {
       key,
       projects: next,
+      beforeBoard,
       sessions,
     });
     const launched = createElement(LaunchesOnPage, {

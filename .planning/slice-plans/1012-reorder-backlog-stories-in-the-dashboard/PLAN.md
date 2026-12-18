@@ -39,6 +39,18 @@ AI sessions, cross-column moves and recovery after reload to other work.
   bytes does not. Recheck the configured target at publication even when live
   observation is delayed. Never rebase a stale draft in this story.
 
+## Execution
+
+Story Branch Mode in /Users/terryyin/git/open-dough/.worktrees/reorder-backlog-stories-in-the-dashboard
+on codex/reorder-backlog-stories-in-the-dashboard, origin/main, publisher
+dashboard-territory.local-open-dough (Hitomi-chan). Start 75614c7b1814076e156e092001ca8e07def578ae.
+Take accepted on main and branch at 51f34561c9c9d43d2e7214ee17d3cd893e64d166.
+Trunk claim CI unobserved. GitHub Actions ci.yml (CI), terryyin/open-dough,
+story branch observer hitomi-386-3c842170, cell g28:10, session 86134,
+PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
+
+1. backlog-order.spec.ts (5 cases after review) verified handles, priority, reversal and discard. Navigation, stories, related readers, install and build passed.
+
 ## Premises checked
 
 In the preparation checkout at `87e2bddab` on 2026-12-18, Node 24.21.0,
@@ -55,7 +67,7 @@ using disposable inputs removed after the observations below.
 ### 1. Try a new order from a Story card
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: On a clean Board, each queued card gets a visibly thicker left
 edge with a finger-sized hit area and accessible name. Only that area starts
@@ -207,6 +219,18 @@ stay fully awake under `caffeinate -s -i`. Apply the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 throughout. Keep independent refactoring, formatting, staged checks,
 typechecks, commit, publication and CI review at each delivery boundary.
+
+## Story obligations
+
+### G1. Private preview
+Reported: slice 1 — "Edited and Cancel appear without the column tint or live collision protection."
+Story clause: "While edited, tint the entire Backlog column independently of selection."
+Disposition: receiving slice 2
+
+### G2. Publication
+Reported: slice 1 — "The preview offers no Save yet."
+Story clause: "Save publishes one reorder commit to the configured origin branch."
+Disposition: receiving slice 6
 
 ## Concern evidence
 

@@ -1,3 +1,4 @@
+import { BacklogEditActions } from "./BacklogEditor.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { NearFutureDirection } from "./NearFutureDirection.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
@@ -28,6 +29,7 @@ export function ProjectActions({
         <NearFutureDirection key={source.id} direction={work.direction} />
       )}
       <div className="project-actions-end">
+        <BacklogEditActions />
         {maintenanceRow !== undefined && (
           <p role="status" className="quiet feedback-maintenance-due">
             {maintenanceRowText(maintenanceRow)}
