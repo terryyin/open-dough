@@ -55,6 +55,8 @@ PID 97392, /tmp/dough-ci-501/watch-HcrCfP.
 
 3. product-backlog-reorder and placement passed 8 cases including exact separators, refusal and no-op. Clock recorded 27.1 min including delayed handoff. All work and proof finished by 10:27:52 within the original 15 min. No unfinished change to park. Keep the publication slice bounded to Git and a disposable demonstration.
 
+4. s4-demo.mjs on local origin proved exact one-file commit, unchanged dirty index, stale refusals, unrelated race and uncertain evidence. Installation inventory passed.
+
 ## Premises checked
 
 In the preparation checkout at `87e2bddab` on 2026-12-18, Node 24.21.0,
@@ -128,7 +130,7 @@ cases and assert refusal. No Git subprocess per unit case.
 ### 4. Publish only against an unchanged backlog
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Save through the workflow in a disposable owned workspace on
 freshly fetched configured trunk. Compare the backlog file there with the
