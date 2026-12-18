@@ -3,8 +3,8 @@
 // own timeout leaves no failure message, so this is the run's only account of
 // it: whether the page still runs script, whether each tester's socket still
 // answers, and how much processor time each renderer uses while it is asked.
-// The run is cancelled only after this account, so every question is asked at
-// once and none is awaited longer than `answerMs`.
+// The three checks start together. An unresponsive sidebar gets one more
+// bounded question for its stack before cancellation.
 import { setTimeout as delay } from "node:timers/promises";
 
 const answerMs = 1000;
@@ -62,6 +62,90 @@ async function socketAnswer(rpc) {
   return "answered";
 }
 
+// Plan 1011. The frame URL identifies the file. Vitest assigns another
+// identifier to its socket. Read it while the page still answers.
+const sidebar =
+  "/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts";
+const watched = new WeakMap();
+
+async function attach(page, frame) {
+  const tester = await frame.evaluate(
+    () => globalThis.__vitest_browser_runner__.testerId,
+  );
+  const session = await page.context().newCDPSession(page);
+  // Vitest reuses the same page for later files.
+  function release(detached) {
+    if (detached !== frame) return;
+    page.off("framedetached", release);
+    watched.delete(page);
+    void session.detach().catch(() => {});
+  }
+  page.on("framedetached", release);
+  if (frame.isDetached()) {
+    release(frame);
+    return "frame already detached";
+  }
+  const scripts = new Map();
+  session.on("Debugger.scriptParsed", ({ scriptId, url }) => {
+    const file = URL.parse(url)?.pathname.split("/").pop();
+    if (file) scripts.set(scriptId, file);
+  });
+  await session.send("Debugger.enable");
+  return { tester, session, scripts };
+}
+
+export const sidebarReporter = {
+  onTestCaseReady(test) {
+    const file = test.module.moduleId;
+    if (!file.endsWith(sidebar)) return;
+    for (const page of test.project.browser?.provider?.pages?.values() ?? []) {
+      const frame = page
+        .frames()
+        .find(
+          (candidate) =>
+            URL.parse(candidate.url())?.searchParams.get("iframeId") === file,
+        );
+      if (!frame) continue;
+      const connection =
+        watched.get(page)?.connection ?? answerOf(() => attach(page, frame));
+      watched.set(page, { connection, name: test.name });
+    }
+  },
+};
+
+async function pausedStack({ session, scripts }) {
+  const paused = new Promise((resolve) =>
+    session.once("Debugger.paused", resolve),
+  );
+  await session.send("Debugger.pause");
+  const { callFrames } = await paused;
+  return (
+    callFrames
+      .slice(0, 8)
+      .map(({ functionName, location }) => {
+        const file = scripts.get(location.scriptId) ?? "unknown";
+        return `${functionName || "(anonymous)"} at ${file}:${location.lineNumber + 1}:${location.columnNumber + 1}`;
+      })
+      .join(" <- ") || "no JS frames"
+  );
+}
+
+async function sidebarEvidence(page, script, testers) {
+  const view = watched.get(page);
+  if (!view || !testers.some((file) => file.endsWith(sidebar))) return "";
+  const probe = await view.connection;
+  const last = `, last reported start: ${view.name}`;
+  if (typeof probe === "string") return `${last}, debugger: ${probe}`;
+  const identity = `${last}, tester ${probe.tester}`;
+  if (script === "answered") return identity;
+  // Only interrupt JavaScript after the runner has decided to cancel.
+  try {
+    return `${identity}, stack: ${await answerOf(() => pausedStack(probe))}`;
+  } finally {
+    void probe.session.detach().catch(() => {});
+  }
+}
+
 async function projectPages(project) {
   const { provider, state } = project.browser ?? {};
   if (!provider?.browser || !provider.pages.size) return [];
@@ -73,7 +157,7 @@ async function projectPages(project) {
       .map((frame) => URL.parse(frame.url())?.searchParams.get("iframeId"))
       .filter(Boolean);
     const script = await answerOf(() => page.evaluate("'answered'"));
-    return `page of ${testers.join(", ") || "no tester"}, script: ${script}`;
+    return `page of ${testers.join(", ") || "no tester"}, script: ${script}${await sidebarEvidence(page, script, testers)}`;
   });
   const testers = [...state.testers].map(async ([id, rpc]) => {
     const socket = await answerOf(() => socketAnswer(rpc));

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { matchesVitestCase } from "./groupSelection.mjs";
-import { printHeldPages } from "./heldPages.mjs";
+import { printHeldPages, sidebarReporter } from "./heldPages.mjs";
 
 function caseTitles(test) {
   const parts = [test.name];
@@ -32,7 +32,7 @@ export async function prepareVitest({
     maxWorkers: workers,
     allowOnly: !process.env.CI,
     attachmentsDir: path.join(path.dirname(report), "attachments"),
-    reporters: ["verbose", ["json", { outputFile: report }]],
+    reporters: [sidebarReporter, "verbose", ["json", { outputFile: report }]],
   });
   try {
     signal.throwIfAborted();

@@ -65,8 +65,12 @@ obligations passed.
 
 **Identity:** SEED-010#settle-the-frontend-spec-that-hung-in-ci
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["Slice 1 needs the next natural dashboard-frontend hang of this spec. No hosted run has yet captured its held page and tester at the deadline.","Slice 2 lacks a failing replay tied to the original stall. The local scroll fault produced an ordinary assertion failure, so it cannot establish the cause or verify a repair."],"basis":{"document":"8f8ea549839eb9926c5ddb366ce3a30f906f01778ad0899447ccced4c9172af5","plan":"71c7af62492d04614fdbde324ec18af2a849ff1735ac66597fbc76ded4748959"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md","assessment":"not-ready","reasons":["Slice 1 still needs a natural hosted stall tied to a specific operation in case 2. The Linux stack capture identified only the deliberately blocked function.","Slice 2 needs a failing replay of that operation. CPU contention and a broken scroll reveal both produced verdicts for the sidebar."],"basis":{"document":"700b8d05eb9f951aa4e9d6b98173330f15ba8063762c8d7c950af2d076b4e307","plan":"41d03f34aabeacabe30ebce3ae7d1e80062913390649aa6fc4e8533dfa1dd88e"}}
 ```
+
+**Disposition (2026-12-18).** The developer closed the queued repair with
+the improved diagnostic probe enabled. The cause remains unknown. Revisit
+the plan if the spec hangs again in CI.
 
 **Goal.** Developers publishing to Open Dough get a verdict from
 `recently-done-sessions-sidebar-three-lists-mount.spec.ts` before the

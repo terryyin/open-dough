@@ -6,6 +6,19 @@
 Provenance: an owned CI failure of SEED-010#show-a-taken-story-no-session-holds
 (plan 993), first implementation commit `20016a318`.
 
+## Disposition on 2026-12-18
+
+The developer closed the queued repair after one hosted hang. The cause
+remains unproven. The [probe](../../../dashboard/test-support/support/heldPages.mjs)
+now records the last reported case start, tester ID and, when available, a
+JavaScript stack for this spec. The two repair slices below remain unexecuted.
+Revisit them only if the hang recurs.
+
+If it recurs, save the run ID, attempt, SHA, deadline log and
+`dashboard-frontend-failure-output` within seven days. Match the tester ID
+in the page line with its socket line. A missing stack can mean that the
+debugger could not attach or pause. It does not rule out a frozen renderer.
+
 ## Goal and scope
 
 A developer gets a verdict from the [three-list spec](../../../dashboard/frontend-tests/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts)
@@ -25,8 +38,8 @@ repairing it. Keep the existing timeouts and assertions, without retries.
   feedback even though CI is red.
 
 On 2026-12-17 the developer authorized landing plan 993 with the cause
-unproven, provided this correction is queued and the probe is committed. That
-exception covered only that landing. This correction still owns the repair.
+unproven, provided this correction was queued and the original probe
+committed. That exception covered only that landing.
 
 ## Findings
 
@@ -74,9 +87,64 @@ exception covered only that landing. This correction still owns the repair.
 | A hosted recurrence can distinguish the cause (slice 1) | The original Ubuntu job reported 377/378 files and 1150/1152 cases passing, then `OPEN_DOUGH_DASHBOARD_FRONTEND_DEADLINE_MS reached`. It predates probe `538f2a513`. Since that commit the three cases passed in [49943411440](https://github.com/terryyin/open-dough/actions/runs/49943411440/job/153937117416), [49944442678](https://github.com/terryyin/open-dough/actions/runs/49944442678/job/153940470115) and [49945466959](https://github.com/terryyin/open-dough/actions/runs/49945466959/job/153943950811). [49943332050](https://github.com/terryyin/open-dough/actions/runs/49943332050/job/153936691969) was cancelled before any verdict for this file. Checked again on 2026-12-18: the two later frontend jobs, in [50199974868](https://github.com/terryyin/open-dough/actions/runs/50199974868) and [50201323584](https://github.com/terryyin/open-dough/actions/runs/50201323584), passed. The first run failed only in its e2e shards. | None supplied held-page evidence for this hang. No causal replay yet. |
 | The focused command below detects a real scroll regression (slice 2) | In this preparation worktree at `6563cc78a`, macOS, Vitest 5.1.2 Chromium, all three passed. Temporarily removing the `revealIfNearEnd` call from `RecentlyDoneSessions.onScroll` left 20 rows. The length assertion at line 210 expected 30, case 3 passed and the command exited 1. Restoring the call gave 3/3 passing again. | Establishes ordinary failure reporting and the wheel assertion only. The single file never reproduced the hosted stall. |
 
-## Current decisions
+### What the original report distinguishes (2026-12-18)
 
-- The developer chose the next natural hang. Reassess when one occurs.
+[Run 49513321089](https://github.com/terryyin/open-dough/actions/runs/49513321089/job/152433450077)
+has two `pending` labels but `numPendingTests: 1` and the warning “Some tests
+are still running”. Vitest 5.1.2's JSON reporter labels a test with mode
+`run` and no result as pending too. Only one of these serial cases had
+reported a running state. This points to case 2. It cannot tell us whether
+the wheel was sent. The three newer frontend jobs passed in
+[50202290482](https://github.com/terryyin/open-dough/actions/runs/50202290482/job/154826307317),
+[50203850791](https://github.com/terryyin/open-dough/actions/runs/50203850791/job/154831431167)
+and [50203922412](https://github.com/terryyin/open-dough/actions/runs/50203922412/job/154831661111).
+
+### Local Linux comparison (2026-12-18)
+
+Used an archive of `20016a318` with only `groupVitest.mjs` and `heldPages.mjs`
+from `c2070935e` for deadline reporting. Ubuntu 24.04 ARM64, Node 24.21.0,
+Playwright 1.65.0, four CPUs, `CI=true`. Hosted Linux was x64. The original
+job had about 414.6 seconds left when the runner started.
+
+```sh
+export OPEN_DOUGH_DASHBOARD_FRONTEND_DEADLINE_MS=$(($(date +%s%3N)+414600))
+npm run test:dashboard:frontend
+```
+
+- All 1,152 cases passed in 69.88 s. Case 1 took 1,183 ms vs 4,405 ms hosted.
+  The three other files active when case 1 finished were
+  `navigation/accessible-board.spec.ts`, `stories/recently-done-review-state-mount.spec.ts`
+  and `stories/recently-done-session-review-mount.spec.ts`. Running those with
+  this spec using `--workers 4` and a 1.25 CPU quota passed all 17 cases.
+  Deliberate starvation at 0.72 CPU until case 1 finished (15,093 ms) gave
+  a normal 15 s timeout in accessible-board:52. All sidebar cases finished.
+- A temporary 32 s synchronous loop after the first wheel, with an 8 s
+  diagnostic group cutoff, reproduced the two labels, count of one and
+  warning. At case entry the same injection produced the same labels but
+  a count of zero. Vitest batches updates, so that difference alone cannot
+  locate the stall. Neither experiment explains the hosted cause.
+- The original probe printed the spec path (`iframeId`) and a separate socket
+  UUID (`testerId`). They cannot be joined by matching the two strings.
+  Attaching a debugger once the page was busy got no response within 1 s.
+  The [reporter](../../../dashboard/test-support/support/heldPages.mjs) connects during this
+  spec, reads the tester ID, and asks for a stack only on cancellation when
+  the page does not answer. In the post-wheel experiment it reported
+  `last reported start: wheeling Recently done …` and
+  `waitInScroll at recently-done-sessions-sidebar-three-lists-mount.spec.ts:153:3`
+  with the same tester UUID as the unanswered socket. Locations refer to
+  transformed JavaScript. A native stall may yield no stack.
+- The probe uses Vitest internals and can change timing. With the diagnostic,
+  disabling the scroll reveal gave
+  “length of 30 but got 20”. Case 3 passed and the command exited 1. With
+  the reveal restored, 1,152/1,152 passed in 78.65 s. After adding debugger
+  cleanup when Vitest removes the frame, we repeated the forced stall
+  with a 22.5 s group cutoff. It identified the
+  same function past the default 15 s case timeout. With the loop removed,
+  the four files passed 17/17. The probe contains no fault injection.
+
+## Decisions for a recurrence
+
+- Only a natural hosted hang warrants reopening the investigation.
   A temporary Linux repeat workflow would need a separate developer choice
   and a stopping count. Do not start a waiting session or run a campaign.
 - Reuse [groupVitest](../../../dashboard/test-support/support/groupVitest.mjs)
@@ -106,15 +174,17 @@ its “Held at the deadline” lines alongside the actual deadline error and the
 spec's case results in `dashboard-frontend-failure-output` (`vitest.json`,
 [retained seven days](../../../.github/actions/keep-dashboard-reports/action.yml)).
 Record the run, attempt, SHA and relevant excerpt here. Exclude interruptions,
-other files and tester startup failures. Match page and socket by tester ID
-and establish which test was running before attributing a stall.
+other files and tester startup failures. Establish which test was running.
+Only pair a page with a socket when the same tester ID is known for both.
+The baseline probe alone cannot do this with several active testers.
 
 Proof: use the replies to choose one discriminating trace, such as a stack
-from an unresponsive page or a pending request on a responsive page. Check
-that the implicated path also ran at `20016a318`. Locally replay it with
-and without the trigger. Require case 1 passing, cases 2 and 3 silently
-pending to the deadline, compatible probe replies **and** evidence tying the
-blocked operation to the trigger. Keep the relevant hosted load and timing
+from a page with a debugger already attached or a pending request on a
+responsive page. Check that the implicated path also ran at `20016a318`.
+Locally replay it with and without the trigger. Require case 1 passing,
+cases 2 and 3 silently pending to the deadline, compatible probe replies
+**and** evidence tying the blocked operation to the trigger.
+Keep the relevant hosted load and timing
 conditions or show why the differences do not matter. Record the exact
 command, workload and comparison. Keep deliberate failures out of delivery.
 If the evidence is ambiguous or the replay differs, stop before slice 2 and
