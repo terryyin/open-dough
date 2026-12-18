@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-485#ad-hoc-work",
+  "title": "Add a new story to the top of the produc…",
+  "completedAt": "2026-12-18T01:31:09.562Z",
+  "developer": "Terry Yin",
+  "agent": "Airi-chan",
+  "host": "cursor",
+  "intentCoverage": {
+    "report": "## Dough Intent Coverage — Caught\n\n**Story:** SEED-485#ad-hoc-work. The check examined the uncommitted story-name change on `cb029d06f6ea28f45823f834178711624de5afa7` in a detached scratch checkout.\n\n**Promise:** An admitted story is named with the developer's instruction, whitespace collapsed. An instruction that contains brackets is named for the launch time, because a backlog link cannot hold brackets.\n\n**Fault:** `admittedStoryTitle` in `dashboard/server/hostLaunch.ts` returned the 40-character session label again and looked for brackets only in that cut. Assertions and fixtures were left unchanged.\n\n**Checks:** `dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts`, run with `npx vitest run --config dashboard/backend.vitest.config.mts dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts`.\n\nBaseline passed, 9 tests. With the fault, “names the admitted story and its expectation with the full instruction” received `Investigate the slow build step and why …` instead of the full instruction, and “names a bracketed instruction for the launch time and keeps that text as the expectation” received that same cut instead of `Ad hoc work — 30 Sep, 14:32`. Restoring the change made the same 9 tests pass. The scratch checkout was removed after that pass.\n\n**Verdict:** Caught. Next proof action: none. No follow-up.\n\n- **Test runtime.** 2.98 s baseline, 0.75 s fault, 1.02 s restored (measured by Vitest).\n- **Human effort.** Unavailable. No separate human-effort measure was taken.\n- **Agent effort.** Unavailable. No separate agent-effort measure was taken.\n\n- **Invocation-to-report elapsed.** 61012 ms (measured), from 1797557060494 to 1797557121506 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nDisposition: checked on cb029d06f6ea28f45823f834178711624de5afa7 before publication as 3d98b3e695195187a9f128fa750d766449cfda69; verdict Caught; no follow-up.\n"
+  }
+}

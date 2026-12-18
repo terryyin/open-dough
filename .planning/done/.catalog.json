@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-485_ad-hoc-work.json",
+      "identity": "SEED-485#ad-hoc-work",
+      "completedAt": "2026-12-18T01:31:09.562Z",
+      "blob": "c47badd5edd101218472a1a82ba342cb4f372900"
+    },
+    {
       "fileName": "SEED-010_show-a-taken-story-no-session-holds.json",
       "identity": "SEED-010#show-a-taken-story-no-session-holds",
       "completedAt": "2026-12-17T00:40:17.633Z",
@@ -2490,168 +2496,6 @@
       "identity": "SEED-334#share-one-executing-agent-roster-arrangement",
       "completedAt": "2026-11-18T01:56:26.573Z",
       "blob": "954b5a0e1ec9da14affaebf2c18a362eb16cbc71"
-    },
-    {
-      "fileName": "SEED-334_retire-integrated-ui-test-and-its-documents.json",
-      "identity": "SEED-334#retire-integrated-ui-test-and-its-documents",
-      "completedAt": "2026-11-18T00:39:10.114Z",
-      "blob": "1143148fa99bac26dd16ff08e6316b5a899948db"
-    },
-    {
-      "fileName": "SEED-340_keep-one-time-test-preparation-out-of-case-budgets.json",
-      "identity": "SEED-340#keep-one-time-test-preparation-out-of-case-budgets",
-      "completedAt": "2026-11-17T23:34:11.662Z",
-      "blob": "240d926bbe4f71833d61a1c6399646dabe129f64"
-    },
-    {
-      "fileName": "SEED-334_observe-no-stale-candidate-failure-after-show-latest.json",
-      "identity": "SEED-334#observe-no-stale-candidate-failure-after-show-latest",
-      "completedAt": "2026-11-17T23:33:40.235Z",
-      "blob": "b1cbcd1b6dcf0bdd25b6f096d86d2469ba72a2bc"
-    },
-    {
-      "fileName": "SEED-345_recover-decisive-verification-evidence.json",
-      "identity": "SEED-345#recover-decisive-verification-evidence",
-      "completedAt": "2026-11-17T17:29:33.282Z",
-      "blob": "7f7f2b47de59bdd0de60659ca6232b8408444b5c"
-    },
-    {
-      "fileName": "SEED-387_emphasize-changed-words-in-diff-lines.json",
-      "identity": "SEED-387#emphasize-changed-words-in-diff-lines",
-      "completedAt": "2026-11-17T17:22:37.826Z",
-      "blob": "573fdfaa5765bde20aae2a9f5d1a099ed4cb99d9"
-    },
-    {
-      "fileName": "SEED-334_move-navigation-checks-and-retire-integrated-ui-test.json",
-      "identity": "SEED-334#move-navigation-checks-and-retire-integrated-ui-test",
-      "completedAt": "2026-11-17T16:53:45.603Z",
-      "blob": "639fe5ea57b6e8ee7ead2b4c0b0a91231e414a04"
-    },
-    {
-      "fileName": "SEED-375_keep-container-diagnostics-from-replacing-host-suite-admission.json",
-      "identity": "SEED-375#keep-container-diagnostics-from-replacing-host-suite-admission",
-      "completedAt": "2026-11-17T16:08:18.892Z",
-      "blob": "bf40d8c486250954151cf46a9073b51d189527a0"
-    },
-    {
-      "fileName": "SEED-345_split-the-agent-effort-contract-guide.json",
-      "identity": "SEED-345#split-the-agent-effort-contract-guide",
-      "completedAt": "2026-11-17T15:29:10.332Z",
-      "blob": "9067a186eeb33c9e16c9e9da77ddfa7f28a0a338"
-    },
-    {
-      "fileName": "SEED-393_try-guidance-improvements-by-redoing-the-source-story.json",
-      "identity": "SEED-393#try-guidance-improvements-by-redoing-the-source-story",
-      "completedAt": "2026-11-17T15:21:14.625Z",
-      "blob": "8e843a70316b34bcc31f19b184e43b425bc70013"
-    },
-    {
-      "fileName": "SEED-345_test-agent-effort-through-its-output-contract.json",
-      "identity": "SEED-345#test-agent-effort-through-its-output-contract",
-      "completedAt": "2026-11-17T14:46:29.163Z",
-      "blob": "44a7cf47967b97cf923e0d110d91ca02fb0e302c"
-    },
-    {
-      "fileName": "SEED-345_reach-a-proof-decision-from-retained-evidence.json",
-      "identity": "SEED-345#reach-a-proof-decision-from-retained-evidence",
-      "completedAt": "2026-11-17T14:40:12.718Z",
-      "blob": "759922c39d39a46ea291d21293d505999ec3a06d"
-    },
-    {
-      "fileName": "SEED-387_intent-hint-language-for-story-review-diffs.json",
-      "identity": "SEED-387#intent-hint-language-for-story-review-diffs",
-      "completedAt": "2026-11-17T14:17:23.319Z",
-      "blob": "b0e92d3ff4636c82e74053466534ed9439d4413e"
-    },
-    {
-      "fileName": "SEED-334_move-intent-ci-proof-comparison-and-candidate-checks.json",
-      "identity": "SEED-334#move-intent-ci-proof-comparison-and-candidate-checks",
-      "completedAt": "2026-11-17T13:41:39.581Z",
-      "blob": "6033e89bb74ef9376eb0e0f0fd290e9f31a3d2db"
-    },
-    {
-      "fileName": "SEED-396_replace-evaluation-shell-checks.json",
-      "identity": "SEED-396#replace-evaluation-shell-checks",
-      "completedAt": "2026-11-17T13:27:58.692Z",
-      "blob": "4986d37e4f5c8e7ae3ce0245a4ea1200ac26cb25"
-    },
-    {
-      "fileName": "SEED-393_recovery-proof-covers-historical-case-paths.json",
-      "identity": "SEED-393#recovery-proof-covers-historical-case-paths",
-      "completedAt": "2026-11-17T13:25:42.834Z",
-      "blob": "0ce72679df43ec1a1d379b55cec36d884dc0569e"
-    },
-    {
-      "fileName": "SEED-396_remove-redundant-evaluation-checks.json",
-      "identity": "SEED-396#remove-redundant-evaluation-checks",
-      "completedAt": "2026-11-17T13:05:27.449Z",
-      "blob": "cfbdb7376c745ecdfddce461376d451426441527"
-    },
-    {
-      "fileName": "SEED-393_guidance-check-participants-run-owning-proof.json",
-      "identity": "SEED-393#guidance-check-participants-run-owning-proof",
-      "completedAt": "2026-11-17T13:04:25.004Z",
-      "blob": "d02ec5daeeebb54986fb54777c937acfa4b754f6"
-    },
-    {
-      "fileName": "SEED-393_tests-ignore-unrelated-launch-changes-without-losing-proof.json",
-      "identity": "SEED-393#tests-ignore-unrelated-launch-changes-without-losing-proof",
-      "completedAt": "2026-11-17T10:34:18.619Z",
-      "blob": "fe4a26c961ea4e6da134e6f7e9aa322bdb3dc84a"
-    },
-    {
-      "fileName": "SEED-390_group-ad-hoc-follow-ups-with-their-done-story.json",
-      "identity": "SEED-390#group-ad-hoc-follow-ups-with-their-done-story",
-      "completedAt": "2026-11-17T09:19:48.216Z",
-      "blob": "d21ebe638fbb3c3b6fbd364393e504d71dacb1fa"
-    },
-    {
-      "fileName": "SEED-393_proof-reaches-unchanged-consumers-of-changed-output.json",
-      "identity": "SEED-393#proof-reaches-unchanged-consumers-of-changed-output",
-      "completedAt": "2026-11-17T09:11:10.249Z",
-      "blob": "d348ab96ac40d10fe01a9ddefec93278c2c06362"
-    },
-    {
-      "fileName": "SEED-393_repeat-native-guidance-checks-on-real-story-examples.json",
-      "identity": "SEED-393#repeat-native-guidance-checks-on-real-story-examples",
-      "completedAt": "2026-11-17T09:04:19.944Z",
-      "blob": "ee35e39f476f7628c8769788e8b528bb9fb82f65"
-    },
-    {
-      "fileName": "SEED-348_attach-story-notes-to-follow-ups.json",
-      "identity": "SEED-348#attach-story-notes-to-follow-ups",
-      "completedAt": "2026-11-17T08:48:56.206Z",
-      "blob": "7d8c813fc38db20c6bf95f7ce3869b6a4b854eae"
-    },
-    {
-      "fileName": "SEED-394_express-terminal-voice-test-intent.json",
-      "identity": "SEED-394#express-terminal-voice-test-intent",
-      "completedAt": "2026-11-17T07:05:08.200Z",
-      "blob": "955d2ef50bc151c4fd454b2f09edfb300387e6e8"
-    },
-    {
-      "fileName": "SEED-348_collect-notes-for-story-follow-ups.json",
-      "identity": "SEED-348#collect-notes-for-story-follow-ups",
-      "completedAt": "2026-11-17T04:35:43.210Z",
-      "blob": "f865ca0e9f281fe8a8a0f522f8d7381e21050b2b"
-    },
-    {
-      "fileName": "SEED-392_separate-dashboard-terminal-dictation-from-quick-replies.json",
-      "identity": "SEED-392#separate-dashboard-terminal-dictation-from-quick-replies",
-      "completedAt": "2026-11-17T04:29:54.972Z",
-      "blob": "d992ac2544e755cf66945db9a164713bdfca5ae1"
-    },
-    {
-      "fileName": "SEED-388_replace-native-reader-gaps-on-reread.json",
-      "identity": "SEED-388#replace-native-reader-gaps-on-reread",
-      "completedAt": "2026-11-17T04:24:06.547Z",
-      "blob": "c93eddf46e84f7932de38383b6b12b142d8b854c"
-    },
-    {
-      "fileName": "SEED-391_redo-the-effort-story-under-the-test-focus-guidance.json",
-      "identity": "SEED-391#redo-the-effort-story-under-the-test-focus-guidance",
-      "completedAt": "2026-11-17T03:40:49.227Z",
-      "blob": "c43e0f6f7920c132a40de563edee883ae9ef8eac"
     }
   ],
   "unreadable": []
