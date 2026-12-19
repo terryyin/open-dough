@@ -224,7 +224,11 @@ export class OwnerLink {
         throw new OwnerUnavailable("start-failed");
       if (Date.now() > deadline) throw new OwnerUnavailable("unknown");
       if (starting === undefined || starting.process.exitCode !== null)
-        starting = startOwnerProcess(directory, this.#backoffBaseMs);
+        starting = startOwnerProcess(
+          directory,
+          this.#backoffBaseMs,
+          this.#binding.privateScope,
+        );
       await pause(20);
     }
   }

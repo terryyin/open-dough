@@ -2,8 +2,8 @@
 // may reach it. Wire encoding owns what is said there. Only this user can
 // enter its directory, under `/tmp/dough-github-requests-UID/` unless
 // `DOUGH_GITHUB_REQUEST_OWNER_ROOT` overrides it, with a short socket path.
-// The host, configuration path, stored user and environment credentials
-// determine which requests can share a directory.
+// A stored login can share its directory. An environment credential
+// gives each request source a private directory.
 // The highest-numbered record names the standing owner; records are claimed
 // once and never reused.
 import { execFile } from "node:child_process";
@@ -81,22 +81,17 @@ function namingSecret(root) {
   }
 }
 
-// Credentials already supplied in the environment can grant different
-// permissions to the same user. Keep their values out of the cached signature.
-function environmentScope(env, key) {
-  return createHmac("sha256", key)
-    .update(
-      JSON.stringify([
-        env.GH_TOKEN,
-        env.GITHUB_TOKEN,
-        env.GH_ENTERPRISE_TOKEN,
-        env.GITHUB_ENTERPRISE_TOKEN,
-      ]),
-    )
-    .digest("hex");
-}
+// gh chooses the credential. Check only variable names, including empty
+// settings. Even two tokens for the same user can grant different access.
+const credentialNames = [
+  "GH_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_ENTERPRISE_TOKEN",
+  "GITHUB_ENTERPRISE_TOKEN",
+];
 
-const cacheKey = randomBytes(32);
+export const suppliedCredentials = (env) =>
+  credentialNames.filter((name) => name in env);
 
 function loginSettings(env) {
   const host = (env.GH_HOST || "github.com").toLowerCase();
@@ -113,14 +108,15 @@ function loginSettings(env) {
   } catch {
     // No stored login.
   }
+  const supplied = suppliedCredentials(env);
   const signature = JSON.stringify([
     endpointRoot(env),
     host,
     configured,
     stored,
-    environmentScope(env, cacheKey),
+    supplied,
   ]);
-  return { signature, host, configured, stored };
+  return { signature, host, configured, stored, supplied };
 }
 
 // Ask only for the local account name. When there is no user setting,
@@ -150,11 +146,16 @@ const socketPathBytes = 103;
 // Create a private directory for this host, configuration, stored user
 // and environment credentials. Refuse a shared directory or a socket path
 // too long for the operating system.
-async function endpointDirectory(env, { host, configured, stored }) {
+async function endpointDirectory(
+  env,
+  { host, configured, stored, supplied },
+  privateScope,
+) {
   const root = privateDirectory(endpointRoot(env));
   const key = namingSecret(root);
-  const scope = environmentScope(env, key);
-  const user = await storedUser(env, host, stored);
+  // No username lookup or token-derived identifier for a private owner.
+  const scope = supplied.length ? [privateScope, supplied, stored] : null;
+  const user = scope ? null : await storedUser(env, host, stored);
   const name = createHmac("sha256", key)
     .update(JSON.stringify([host, configured, user, scope]))
     .digest("hex")
@@ -173,8 +174,20 @@ export class EndpointBinding {
   /** @type {{ readonly signature: string; readonly directory: Promise<string> } | undefined} */
   #established;
 
-  constructor(env = process.env) {
+  // The consumer passes this random identifier to its owner. Start a new
+  // request source after replacing an environment credential in place.
+  #privateScope;
+
+  constructor(
+    env = process.env,
+    privateScope = randomBytes(16).toString("hex"),
+  ) {
     this.#env = env;
+    this.#privateScope = privateScope;
+  }
+
+  get privateScope() {
+    return this.#privateScope;
   }
 
   // The endpoint directory for the host and login `gh` asks with now. A
@@ -186,7 +199,7 @@ export class EndpointBinding {
     if (this.#established?.signature !== settings.signature) {
       const established = {
         signature: settings.signature,
-        directory: endpointDirectory(this.#env, settings),
+        directory: endpointDirectory(this.#env, settings, this.#privateScope),
       };
       this.#established = established;
       established.directory.catch(() => {
