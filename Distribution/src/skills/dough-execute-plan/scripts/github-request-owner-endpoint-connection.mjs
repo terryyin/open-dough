@@ -19,7 +19,8 @@ const ownerEntry = fileURLToPath(
 // options or output. The link retains connection/greeting and failure handling.
 /** @param {string} directory @param {number} backoffBaseMs @param {string} privateScope */
 export function startOwnerProcess(directory, backoffBaseMs, privateScope) {
-  // Let Node inherit the environment without copying credentials here.
+  // Node copies the environment into the child, including any token.
+  // The helper only overrides process options and profile paths.
   // A fresh proxy prevents V8 from reusing a cached list of inherited
   // keys after the caller adds or removes an environment variable.
   const env = Object.create(new Proxy(process.env, {}));
