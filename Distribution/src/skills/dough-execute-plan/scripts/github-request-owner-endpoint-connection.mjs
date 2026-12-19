@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { existsSync, lstatSync } from "node:fs";
 import { connect } from "node:net";
-import { basename, dirname } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { OwnerUnavailable } from "./github-request-owner-failure.mjs";
 import { shownProcessSync } from "./process-table.mjs";
 import { protocol, receive, send } from "./github-request-owner-wire.mjs";
@@ -21,6 +21,9 @@ const ownerEntry = fileURLToPath(
 export function startOwnerProcess(directory, backoffBaseMs) {
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
+  // The owner starts in its socket directory. Keep gh on the caller's profile.
+  for (const name of ["GH_CONFIG_DIR", "XDG_CONFIG_HOME", "HOME"])
+    if (env[name]) env[name] = resolve(env[name]);
   const owner = spawn(
     process.execPath,
     [ownerEntry, directory, String(backoffBaseMs)],
