@@ -80,13 +80,25 @@ function namingSecret(root) {
   }
 }
 
-// Everything a change of host or login shows in, read without asking `gh`:
-// each setting named for `gh` or GitHub, where this endpoint's root is, and
-// the state of the file `gh` stores its logins in.
-function loginSignature(env) {
-  const settings = Object.entries(env).filter(([name]) =>
-    /^(GH|GITHUB|DOUGH_GITHUB)_/.test(name),
-  );
+// Credentials already supplied in the environment can grant different
+// permissions to the same user. Keep their values out of the cached signature.
+function environmentScope(env, key) {
+  return createHmac("sha256", key)
+    .update(
+      JSON.stringify([
+        env.GH_TOKEN,
+        env.GITHUB_TOKEN,
+        env.GH_ENTERPRISE_TOKEN,
+        env.GITHUB_ENTERPRISE_TOKEN,
+      ]),
+    )
+    .digest("hex");
+}
+
+const cacheKey = randomBytes(32);
+
+function loginSettings(env) {
+  const host = (env.GH_HOST || "github.com").toLowerCase();
   const configured =
     env.GH_CONFIG_DIR ||
     join(env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config"), "gh");
@@ -95,34 +107,36 @@ function loginSignature(env) {
     const { mtimeMs, ctimeMs, size, ino } = statSync(
       join(configured, "hosts.yml"),
     );
-    stored = [configured, mtimeMs, ctimeMs, size, ino];
+    stored = [mtimeMs, ctimeMs, size, ino];
   } catch {
     // No stored login.
   }
-  return JSON.stringify([settings, stored]);
+  const signature = JSON.stringify([
+    endpointRoot(env),
+    host,
+    configured,
+    stored,
+    environmentScope(env, cacheKey),
+  ]);
+  return { signature, host, configured, stored };
 }
 
-// How long `gh` may take to name its login before a request goes unanswered.
-const loginLimitMs = 10_000;
-
-// The token `gh` would ask its host with now -- from a token variable or its
-// stored logins, as `gh` itself decides -- read on this machine, never asked
-// of GitHub; empty without a login. It names the endpoint directory only
-// through this user's secret and is not kept, written or said. Rejects when
-// `gh` gave no answer in time.
-function loginToken(env) {
+// Ask only for the local account name. When there is no user setting,
+// scope the endpoint to this revision of the configuration.
+function storedUser(env, host, stored) {
+  if (!stored) return null;
   return new Promise((resolve, reject) => {
     execFile(
       "gh",
-      ["auth", "token"],
+      ["config", "get", "user", "--host", host],
       {
         env: { ...env, GH_PROMPT_DISABLED: "1" },
-        timeout: loginLimitMs,
+        timeout: 10_000,
         encoding: "utf8",
       },
       (error, stdout) => {
         if (error?.killed) reject(new Error("gh did not name its login"));
-        else resolve(error ? "" : stdout.trim());
+        else resolve(error ? stored : stdout.trim() || stored);
       },
     );
   });
@@ -135,11 +149,13 @@ const socketPathBytes = 103;
 // with `env` asks with now, created private when missing; throws when it is
 // not this user's alone or lies too deep for a socket. The host is the one
 // `GH_HOST` names, `github.com` otherwise.
-async function endpointDirectory(env) {
+async function endpointDirectory(env, { host, configured, stored }) {
   const root = privateDirectory(endpointRoot(env));
-  const host = (env.GH_HOST || "github.com").toLowerCase();
-  const name = createHmac("sha256", namingSecret(root))
-    .update(JSON.stringify([host, await loginToken(env)]))
+  const key = namingSecret(root);
+  const scope = environmentScope(env, key);
+  const user = await storedUser(env, host, stored);
+  const name = createHmac("sha256", key)
+    .update(JSON.stringify([host, configured, user, scope]))
     .digest("hex")
     .slice(0, 12);
   const directory = privateDirectory(join(root, name));
@@ -165,11 +181,11 @@ export class EndpointBinding {
   // asked for.
   /** @returns {Promise<string>} */
   directory() {
-    const signature = loginSignature(this.#env);
-    if (this.#established?.signature !== signature) {
+    const settings = loginSettings(this.#env);
+    if (this.#established?.signature !== settings.signature) {
       const established = {
-        signature,
-        directory: endpointDirectory(this.#env),
+        signature: settings.signature,
+        directory: endpointDirectory(this.#env, settings),
       };
       this.#established = established;
       established.directory.catch(() => {
