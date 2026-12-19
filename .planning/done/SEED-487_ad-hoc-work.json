@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-487#ad-hoc-work",
+  "title": "At is the on mobile, the dashboard, the height is broken. It seems to assume the story toolbar to be at the top of the page. So it appears to be so. I'm not sure if it's because of the, well, browser hidden controls. Anyways, figure out what is wrong, add a story at the top of the product backlog, and then you land it.",
+  "completedAt": "2026-12-19T08:45:55.364Z",
+  "developer": "Terry Yin",
+  "agent": "Maki-chan",
+  "host": "claude"
+}

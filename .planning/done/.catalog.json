@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-487_ad-hoc-work.json",
+      "identity": "SEED-487#ad-hoc-work",
+      "completedAt": "2026-12-19T08:45:55.364Z",
+      "blob": "646174045e70846f291941183e5cd8f1f69eb2c0"
+    },
+    {
       "fileName": "SEED-345_start-cursor-slices-from-complete-task-briefs.json",
       "identity": "SEED-345#start-cursor-slices-from-complete-task-briefs",
       "completedAt": "2026-12-18T14:06:56.307Z",
@@ -2280,126 +2286,6 @@
       "identity": "SEED-382#type-check-reports-after-a-lint-failure",
       "completedAt": "2026-11-19T09:52:27.206Z",
       "blob": "471e3820ee92170d498a41c46f6ce7e4becaaccf"
-    },
-    {
-      "fileName": "SEED-409_return-to-recently-selected-stories.json",
-      "identity": "SEED-409#return-to-recently-selected-stories",
-      "completedAt": "2026-11-19T08:45:34.948Z",
-      "blob": "a3f624bdfe3a72c6f203d11a0df878cb914f0cc4"
-    },
-    {
-      "fileName": "SEED-353_declare-completed-story-review-histories.json",
-      "identity": "SEED-353#declare-completed-story-review-histories",
-      "completedAt": "2026-11-19T07:16:38.022Z",
-      "blob": "185753046db6055492b17bdeae30410ece30117a"
-    },
-    {
-      "fileName": "SEED-410_remove-redundant-dashboard-navigation-doc.json",
-      "identity": "SEED-410#remove-redundant-dashboard-navigation-doc",
-      "completedAt": "2026-11-19T05:37:32.206Z",
-      "blob": "e9b3c7a72f5c81418a73e91393baa2125cc2acbf"
-    },
-    {
-      "fileName": "SEED-345_get-long-verification-results-without-empty-wakes.json",
-      "identity": "SEED-345#get-long-verification-results-without-empty-wakes",
-      "completedAt": "2026-11-19T03:50:45.463Z",
-      "blob": "181b5e42e386c624486ab6a65efe22b633c0deef"
-    },
-    {
-      "fileName": "SEED-404_run-the-story-notes-checks-in-a-third-of-their-time.json",
-      "identity": "SEED-404#run-the-story-notes-checks-in-a-third-of-their-time",
-      "completedAt": "2026-11-19T03:09:39.106Z",
-      "blob": "20835ffeb33e608dd5c36bbfb639e436c038aa24"
-    },
-    {
-      "fileName": "SEED-346_close-native-comparison-harness-gaps.json",
-      "identity": "SEED-346#close-native-comparison-harness-gaps",
-      "completedAt": "2026-11-19T02:29:04.336Z",
-      "blob": "a2b4450def15879c4129e0fd2dc2115c278e8d4b"
-    },
-    {
-      "fileName": "SEED-406_plot-new-models-with-estimated-token-index.json",
-      "identity": "SEED-406#plot-new-models-with-estimated-token-index",
-      "completedAt": "2026-11-19T02:01:07.975Z",
-      "blob": "0e1177d11aff218c7704c521b80e10548a8e249b"
-    },
-    {
-      "fileName": "SEED-353_declare-trunk-review-authorship.json",
-      "identity": "SEED-353#declare-trunk-review-authorship",
-      "completedAt": "2026-11-19T01:58:05.567Z",
-      "blob": "77f7de53426e8bae2dbb92b8053319b2a85eb59c"
-    },
-    {
-      "fileName": "SEED-403_reach-dashboard-backend-checks-through-the-mounted-boundary.json",
-      "identity": "SEED-403#reach-dashboard-backend-checks-through-the-mounted-boundary",
-      "completedAt": "2026-11-19T01:45:14.070Z",
-      "blob": "f302cc394e875c585065e527aca28f2e60af2a31"
-    },
-    {
-      "fileName": "SEED-404_hold-and-settle-mounted-frontend-cases-by-one-rule.json",
-      "identity": "SEED-404#hold-and-settle-mounted-frontend-cases-by-one-rule",
-      "completedAt": "2026-11-19T01:12:25.085Z",
-      "blob": "13dfd45a32b49323f646cf5ba89390138eb89fd8"
-    },
-    {
-      "fileName": "SEED-353_declare-merged-review-histories.json",
-      "identity": "SEED-353#declare-merged-review-histories",
-      "completedAt": "2026-11-19T00:29:20.688Z",
-      "blob": "a4b971db243d976b20a2679026cb0efb523a70d7"
-    },
-    {
-      "fileName": "SEED-404_run-the-remaining-dashboard-frontend-checks-at-doughnut-speed.json",
-      "identity": "SEED-404#run-the-remaining-dashboard-frontend-checks-at-doughnut-speed",
-      "completedAt": "2026-11-19T00:01:50.955Z",
-      "blob": "1c4507d9652e6aedf2bc1e1bbef2553795b3226d"
-    },
-    {
-      "fileName": "SEED-379_keep-own-branch-session-results-for-review.json",
-      "identity": "SEED-379#keep-own-branch-session-results-for-review",
-      "completedAt": "2026-11-18T19:34:40.654Z",
-      "blob": "3278357f577693dc079713d6b30e6400d88e65e2"
-    },
-    {
-      "fileName": "SEED-353_declare-local-worktree-review-state.json",
-      "identity": "SEED-353#declare-local-worktree-review-state",
-      "completedAt": "2026-11-18T18:46:38.962Z",
-      "blob": "69e1b638558c2f0d7ce663bf9eb43025ee21e825"
-    },
-    {
-      "fileName": "SEED-353_declare-intent-comparison-histories.json",
-      "identity": "SEED-353#declare-intent-comparison-histories",
-      "completedAt": "2026-11-18T17:35:15.999Z",
-      "blob": "d20ef8343a9af1cd87f14f5afa0bfbce6c728ee6"
-    },
-    {
-      "fileName": "SEED-401_pilot-new-retrospective-findings.json",
-      "identity": "SEED-401#pilot-new-retrospective-findings",
-      "completedAt": "2026-11-18T15:40:38.159Z",
-      "blob": "5371078c2d2d4ca63eafc28b2753c13b15e1fdaf"
-    },
-    {
-      "fileName": "SEED-402_keep-client-finding-evidence-and-ids-stable.json",
-      "identity": "SEED-402#keep-client-finding-evidence-and-ids-stable",
-      "completedAt": "2026-11-18T15:18:13.423Z",
-      "blob": "0e3437746f40fd5deb7abb3092dffa6439c42f3d"
-    },
-    {
-      "fileName": "SEED-379_bound-capture-to-done.json",
-      "identity": "SEED-379#bound-capture-to-done",
-      "completedAt": "2026-11-18T15:14:59.624Z",
-      "blob": "c1ed7922a2a86afecc153e20dbcba488eaa412d0"
-    },
-    {
-      "fileName": "SEED-404_run-dashboard-frontend-checks-at-doughnut-speed.json",
-      "identity": "SEED-404#run-dashboard-frontend-checks-at-doughnut-speed",
-      "completedAt": "2026-11-18T14:45:54.658Z",
-      "blob": "152a7d6125c465ff0a7296758816c40d95e45148"
-    },
-    {
-      "fileName": "SEED-334_retire-emptied-integrated-ui-test-group.json",
-      "identity": "SEED-334#retire-emptied-integrated-ui-test-group",
-      "completedAt": "2026-11-18T14:17:44.578Z",
-      "blob": "d0e8e3dcad2676b5d788db6240031b0f0837d93c"
     }
   ],
   "unreadable": []
