@@ -1,12 +1,12 @@
-// One detached request owner per API host/login. Reads share outstanding calls;
+// One owner per stored login or private request source. Reads share outstanding calls;
 // explicit full-workflow repeats share admission turns but never their calls.
 // Its highest generation fences earlier owners, and its own login must stand.
 // It ends after five idle seconds (DOUGH_GITHUB_REQUEST_OWNER_IDLE_MS), or ten
-// seconds without its first consumer, unless a retained rate-limit wait stands.
+// seconds without its first consumer. Only shared owners stay for rate limits.
 // Replacements restore kept admission and end or account for predecessor calls
 // before asking GitHub (github-request-kept-admissions / -owned-calls).
 //
-// Usage: node github-request-owner.mjs <endpoint directory> <backoff base ms>
+// Usage: node github-request-owner.mjs <endpoint directory> <backoff base ms> <private scope>
 import { randomBytes } from "node:crypto";
 import { lstatSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -23,6 +23,7 @@ import {
   newSocketName,
   privacyRefusal,
   standingRecord,
+  suppliedCredentials,
 } from "./github-request-owner-endpoint.mjs";
 import {
   greeted,
@@ -52,7 +53,8 @@ if (earlier?.socket !== undefined) {
 
 // The endpoint of the API host and login this process's own `gh` asks with
 // now; undefined while it cannot be established.
-const binding = new EndpointBinding();
+const binding = new EndpointBinding(process.env, process.argv[4]);
+const privateOwner = suppliedCredentials(process.env).length > 0;
 const ownEndpoint = () => binding.directory().catch(() => undefined);
 const loginLeft = async () => {
   const own = await ownEndpoint();
@@ -150,7 +152,8 @@ setInterval(
   async () => {
     const now = Date.now();
     if (!stands()) end();
-    else if (calls.heldBack(now) !== undefined) idleSince = now;
+    else if (!privateOwner && calls.heldBack(now) !== undefined)
+      idleSince = now;
     else if (await loginLeft()) end();
     else if (connections.hasConsumers()) idleSince = now;
     else if (now - idleSince >= idleMs) end();
