@@ -6,6 +6,8 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { startConsumer } from "./github-request-consumer-test-fixtures.mjs";
+import { enterEnvironment } from "./fixture-teardown-test-fixtures.mjs";
+import { GitHubRequests } from "../../../src/skills/dough-execute-plan/scripts/github-requests.mjs";
 import { until } from "./ci-github-test-fixtures.mjs";
 import {
   endpointOf,
@@ -25,6 +27,73 @@ test("finding an endpoint never asks gh for credentials", async (t) => {
   );
 });
 
+test("endpoint selection never reads an environment credential, even with a stored login", async (t) => {
+  const machine = loginMachine(t);
+  const stored = machine.stored("alice");
+  for (const name of [
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GH_ENTERPRISE_TOKEN",
+    "GITHUB_ENTERPRISE_TOKEN",
+  ]) {
+    const env = { ...stored.env };
+    Object.defineProperty(env, name, {
+      enumerable: true,
+      get() {
+        assert.fail(`endpoint selection read ${name}`);
+      },
+    });
+    assert.notEqual(await endpointOf(env), await endpointOf(stored.env));
+  }
+});
+
+test("environment credentials keep rate limits local to each consumer", async (t) => {
+  const machine = loginMachine(t);
+  const alice = machine.withToken("alice");
+  const first = alice.consumer();
+  const second = alice.consumer();
+  machine.github.limit(1, "jobs/1/", 600, "alice");
+
+  assert.equal((await first.ask(log(1)).settled).failure.kind, "rate-limited");
+  assert.equal((await first.ask(log(2)).settled).failure.kind, "held-back");
+  assert.equal((await second.ask(log(3)).settled).body, "the log for alice");
+  assert.deepEqual(machine.asked("alice"), ["1", "3"]);
+});
+
+test("a private owner ends after its consumer exits during a rate limit", async (t) => {
+  const machine = loginMachine(t);
+  const consumer = machine.withToken("alice").consumer();
+  machine.github.limit(1, "jobs/1/", 600, "alice");
+  assert.equal(
+    (await consumer.ask(log(1)).settled).failure.kind,
+    "rate-limited",
+  );
+  const [owner] = machine.owners();
+
+  consumer.kill();
+
+  await until(() => processGone(owner.pid), "the private owner ended", 5000);
+});
+
+test("a new request source uses the current environment login after a token change", async (t) => {
+  const machine = loginMachine(t);
+  const alice = machine.withToken("alice");
+  const bob = machine.withToken("bob");
+  enterEnvironment(t, alice.env);
+  const client = new GitHubRequests({ boundMs: 10000, backoffBaseMs: 60000 });
+  machine.github.teardown.defer(() => client.disconnect());
+  const signal = new AbortController().signal;
+
+  const first = await client.request(log(1), signal);
+  process.env.GH_TOKEN = bob.env.GH_TOKEN;
+  const next = new GitHubRequests({ boundMs: 10000, backoffBaseMs: 60000 });
+  machine.github.teardown.defer(() => next.disconnect());
+  const second = await next.request(log(1), signal);
+
+  assert.equal(first.body, "the log for alice");
+  assert.equal(second.body, "the log for bob");
+});
+
 test("each host, configuration and environment credential has a separate endpoint", async (t) => {
   const machine = loginMachine(t);
   const alice = machine.withToken("alice").env;
@@ -41,9 +110,11 @@ test("each host, configuration and environment credential has a separate endpoin
     }),
   );
   assert.equal(
-    await endpointOf({ ...alice, GH_HOST: "GitHub.com" }),
-    await endpointOf(alice),
+    await endpointOf({ ...stored.env, GH_HOST: "GitHub.com" }),
+    initial,
   );
+  assert.notEqual(await endpointOf(alice), await endpointOf(alice));
+  assert.notEqual(await endpointOf({ ...stored.env, GH_TOKEN: "" }), initial);
   const others = [
     machine.withToken("bob").env,
     { ...alice, GH_HOST: "github.example" },
