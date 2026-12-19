@@ -1,12 +1,11 @@
-// Separate consumer processes asking one instrumented `gh` under different
-// logins -- a token variable's, or the one `gh` stores, which a test switches
-// as `gh auth switch` does: separate login sources share
-// no rate-limit wait and no call,
-// and a call asked under a login that has since changed answers nobody.
+// Consumers can use a token variable or the login stored by `gh`. Separate
+// login sources share no rate limits or calls. A change of login invalidates
+// outstanding answers.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
+import { startConsumer } from "./github-request-consumer-test-fixtures.mjs";
 import { until } from "./ci-github-test-fixtures.mjs";
 import {
   endpointOf,
@@ -65,6 +64,29 @@ test("two configurations with the same stored username do not share permissions"
   const second = loginMachine(t).stored("alice");
   const other = { ...first.env, GH_CONFIG_DIR: second.env.GH_CONFIG_DIR };
   assert.notEqual(await endpointOf(first.env), await endpointOf(other));
+});
+
+test("each consumer resolves a relative gh configuration before its owner changes directory", async (t) => {
+  const machine = loginMachine(t);
+  const first = machine.stored("alice");
+  const second = loginMachine(t).stored("alice");
+  const env = {
+    ...first.env,
+    GH_CONFIG_DIR: basename(first.env.GH_CONFIG_DIR),
+  };
+  const consumer = (login) =>
+    startConsumer(
+      env,
+      machine.github.teardown,
+      dirname(login.env.GH_CONFIG_DIR),
+    );
+
+  const a = await consumer(first).ask(log(1)).settled;
+  const b = await consumer(second).ask(log(2)).settled;
+
+  assert.equal(a.body, "the log for alice");
+  assert.equal(b.body, "the log for alice");
+  assert.equal(machine.owners().length, 2);
 });
 
 test("a login switched while calls are outstanding answers none of them: each is asked again under the new login", async (t) => {
