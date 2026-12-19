@@ -2,7 +2,8 @@
 // may reach it. Wire encoding owns what is said there. Only this user can
 // enter its directory, under `/tmp/dough-github-requests-UID/` unless
 // `DOUGH_GITHUB_REQUEST_OWNER_ROOT` overrides it, with a short socket path.
-// One directory per API host and gh login keeps each login's answers apart.
+// The host, configuration path, stored user and environment credentials
+// determine which requests can share a directory.
 // The highest-numbered record names the standing owner; records are claimed
 // once and never reused.
 import { execFile } from "node:child_process";
@@ -19,7 +20,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   OwnerUnavailable,
   refusedPrivacy,
@@ -99,9 +100,10 @@ const cacheKey = randomBytes(32);
 
 function loginSettings(env) {
   const host = (env.GH_HOST || "github.com").toLowerCase();
-  const configured =
+  const configured = resolve(
     env.GH_CONFIG_DIR ||
-    join(env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config"), "gh");
+      join(env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config"), "gh"),
+  );
   let stored = null;
   try {
     const { mtimeMs, ctimeMs, size, ino } = statSync(
@@ -145,10 +147,9 @@ function storedUser(env, host, stored) {
 // The longest path a socket may be bound at on every supported system.
 const socketPathBytes = 103;
 
-// The directory holding the endpoint for the API host and login a process
-// with `env` asks with now, created private when missing; throws when it is
-// not this user's alone or lies too deep for a socket. The host is the one
-// `GH_HOST` names, `github.com` otherwise.
+// Create a private directory for this host, configuration, stored user
+// and environment credentials. Refuse a shared directory or a socket path
+// too long for the operating system.
 async function endpointDirectory(env, { host, configured, stored }) {
   const root = privateDirectory(endpointRoot(env));
   const key = namingSecret(root);
