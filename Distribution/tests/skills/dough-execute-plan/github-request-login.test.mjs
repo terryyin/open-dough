@@ -75,6 +75,29 @@ test("a private owner ends after its consumer exits during a rate limit", async 
   await until(() => processGone(owner.pid), "the private owner ended", 5000);
 });
 
+test("returning from a stored login cannot reuse a previous token owner", async (t) => {
+  const machine = loginMachine(t);
+  const stored = machine.stored("carol");
+  enterEnvironment(t, {
+    ...stored.env,
+    GH_TOKEN: machine.withToken("alice").env.GH_TOKEN,
+    DOUGH_GITHUB_REQUEST_OWNER_IDLE_MS: "10000",
+  });
+  const client = new GitHubRequests({ boundMs: 10000, backoffBaseMs: 60000 });
+  machine.github.teardown.defer(() => client.disconnect());
+  const signal = new AbortController().signal;
+
+  const first = await client.request(log(1), signal);
+  delete process.env.GH_TOKEN;
+  const middle = await client.request(log(2), signal);
+  process.env.GH_TOKEN = machine.withToken("bob").env.GH_TOKEN;
+  const last = await client.request(log(3), signal);
+
+  assert.equal(first.body, "the log for alice");
+  assert.equal(middle.body, "the log for carol");
+  assert.equal(last.body, "the log for bob");
+});
+
 test("a new request source uses the current environment login after a token change", async (t) => {
   const machine = loginMachine(t);
   const alice = machine.withToken("alice");
