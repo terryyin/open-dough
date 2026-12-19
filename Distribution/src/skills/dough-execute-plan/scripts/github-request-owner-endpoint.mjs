@@ -146,10 +146,10 @@ const socketPathBytes = 103;
 // Create a private directory for this host, configuration, stored user
 // and environment credentials. Refuse a shared directory or a socket path
 // too long for the operating system.
-async function endpointDirectory(
+async function establishEndpoint(
   env,
   { host, configured, stored, supplied },
-  privateScope,
+  privateScope = randomBytes(16).toString("hex"),
 ) {
   const root = privateDirectory(endpointRoot(env));
   const key = namingSecret(root);
@@ -163,7 +163,7 @@ async function endpointDirectory(
   const directory = privateDirectory(join(root, name));
   if (Buffer.byteLength(join(directory, newSocketName())) > socketPathBytes)
     throw new OwnerUnavailable("path-too-long");
-  return directory;
+  return { directory, privateScope };
 }
 
 // The endpoint a process asks through, established once and again whenever
@@ -171,42 +171,37 @@ async function endpointDirectory(
 export class EndpointBinding {
   #env;
 
-  /** @type {{ readonly signature: string; readonly directory: Promise<string> } | undefined} */
+  /** @type {{ readonly signature: string; readonly endpoint: ReturnType<typeof establishEndpoint> } | undefined} */
   #established;
 
-  // The consumer passes this random identifier to its owner. Start a new
-  // request source after replacing an environment credential in place.
-  #privateScope;
+  // Only an owner receives a fixed scope from its consumer.
+  #ownerScope;
 
-  constructor(
-    env = process.env,
-    privateScope = randomBytes(16).toString("hex"),
-  ) {
+  /** @param {string} [ownerScope] */
+  constructor(env = process.env, ownerScope = undefined) {
     this.#env = env;
-    this.#privateScope = privateScope;
+    this.#ownerScope = ownerScope;
   }
 
-  get privateScope() {
-    return this.#privateScope;
+  async directory() {
+    return (await this.endpoint()).directory;
   }
 
-  // The endpoint directory for the host and login `gh` asks with now. A
-  // directory that could not be established is established again when next
-  // asked for.
-  /** @returns {Promise<string>} */
-  directory() {
+  // Bind the directory and its scope together. Returning to a token after
+  // a login change must never reconnect to an earlier token's owner.
+  endpoint() {
     const settings = loginSettings(this.#env);
     if (this.#established?.signature !== settings.signature) {
       const established = {
         signature: settings.signature,
-        directory: endpointDirectory(this.#env, settings, this.#privateScope),
+        endpoint: establishEndpoint(this.#env, settings, this.#ownerScope),
       };
       this.#established = established;
-      established.directory.catch(() => {
+      established.endpoint.catch(() => {
         if (this.#established === established) this.#established = undefined;
       });
     }
-    return this.#established.directory;
+    return this.#established.endpoint;
   }
 }
 
