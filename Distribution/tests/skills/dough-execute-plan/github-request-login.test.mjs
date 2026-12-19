@@ -1,10 +1,11 @@
 // Separate consumer processes asking one instrumented `gh` under different
 // logins -- a token variable's, or the one `gh` stores, which a test switches
-// as `gh auth switch` does: each API host and login has one owner whatever
-// way a process comes by it, logins share no rate-limit wait and no call,
+// as `gh auth switch` does: separate login sources share
+// no rate-limit wait and no call,
 // and a call asked under a login that has since changed answers nobody.
 import assert from "node:assert/strict";
-import { dirname } from "node:path";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { until } from "./ci-github-test-fixtures.mjs";
 import {
@@ -15,11 +16,31 @@ import {
 import { EndpointBinding } from "../../../src/skills/dough-execute-plan/scripts/github-request-owner-endpoint.mjs";
 import { processGone } from "./github-request-owner-test-fixtures.mjs";
 
-test("each API host and login has one endpoint, whether a token variable or gh's stored login names it", async (t) => {
+test("finding an endpoint never asks gh for credentials", async (t) => {
+  const machine = loginMachine(t);
+  await endpointOf(machine.stored("alice").env);
+  await endpointOf(machine.withToken("alice").env);
+  assert.equal(
+    existsSync(join(machine.github.env.CI_GH_FIXTURE, "credential-read")),
+    false,
+  );
+});
+
+test("each host, configuration and environment credential has a separate endpoint", async (t) => {
   const machine = loginMachine(t);
   const alice = machine.withToken("alice").env;
   const stored = machine.stored("alice");
-  assert.equal(await endpointOf(stored.env), await endpointOf(alice));
+  const binding = new EndpointBinding(stored.env);
+  const initial = await binding.directory();
+  assert.equal(initial, await endpointOf(stored.env));
+  assert.notEqual(initial, await endpointOf(alice));
+  assert.notEqual(
+    initial,
+    await endpointOf({
+      ...stored.env,
+      GH_CONFIG_DIR: machine.github.env.CI_GH_FIXTURE,
+    }),
+  );
   assert.equal(
     await endpointOf({ ...alice, GH_HOST: "GitHub.com" }),
     await endpointOf(alice),
@@ -32,11 +53,18 @@ test("each API host and login has one endpoint, whether a token variable or gh's
   for (const other of others)
     assert.notEqual(await endpointOf(other), await endpointOf(alice));
 
-  const binding = new EndpointBinding(stored.env);
   stored.login("bob");
-  assert.equal(await binding.directory(), await endpointOf(others[0]));
+  assert.notEqual(await binding.directory(), initial);
+  assert.equal(await binding.directory(), await endpointOf(stored.env));
   // Its name and everything kept beside it say nothing of the token.
   assert.doesNotMatch(await binding.directory(), /secret|alice|bob/);
+});
+
+test("two configurations with the same stored username do not share permissions", async (t) => {
+  const first = loginMachine(t).stored("alice");
+  const second = loginMachine(t).stored("alice");
+  const other = { ...first.env, GH_CONFIG_DIR: second.env.GH_CONFIG_DIR };
+  assert.notEqual(await endpointOf(first.env), await endpointOf(other));
 });
 
 test("a login switched while calls are outstanding answers none of them: each is asked again under the new login", async (t) => {
