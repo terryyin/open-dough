@@ -5,10 +5,15 @@ const path = require('node:path');
 const root = process.env.CI_GH_FIXTURE;
 const args = process.argv.slice(2);
 const stored = path.join(process.env.GH_CONFIG_DIR ?? root, 'hosts.yml');
-const [token, user] = /secret-(\\w+)/.exec(
-  process.env.GH_TOKEN || (fs.existsSync(stored) ? fs.readFileSync(stored, 'utf8') : ''),
-) ?? [];
+const config = fs.existsSync(stored) ? fs.readFileSync(stored, 'utf8') : '';
+if (args[0] === 'config' && args[1] === 'get' && args[2] === 'user') {
+  const login = /user: (\\w+)/.exec(config)?.[1];
+  process.stdout.write(login ?? '');
+  process.exit(login ? 0 : 1);
+}
+const [token, user] = /secret-(\\w+)/.exec(process.env.GH_TOKEN || config) ?? [];
 if (args[0] === 'auth') {
+  fs.writeFileSync(path.join(root, 'credential-read'), 'asked');
   process.stdout.write(token ?? '');
   process.exit(token ? 0 : 1);
 }

@@ -157,7 +157,6 @@ export class AdmittedCalls {
           signal,
           maxBuffer: maxBufferBytes,
           encoding: "buffer",
-          env: { ...process.env, GH_PROMPT_DISABLED: "1" },
         },
         (...ended) => resolve(exited.then(() => ended)),
       );

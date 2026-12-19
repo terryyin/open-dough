@@ -60,7 +60,7 @@ export class OwnerLink {
 
   // The connection to the owner this process last asked, and each request
   // still waiting for that owner's reply, by its number.
-  /** @type {{ readonly directory: string; connecting?: Promise<Socket>; socket?: Socket; owner?: OwnerIdentity; readonly waiting: Map<number, (reply: OwnerReply) => void> } | undefined} */
+  /** @type {{ readonly directory: string; readonly privateScope: string; connecting?: Promise<Socket>; socket?: Socket; owner?: OwnerIdentity; readonly waiting: Map<number, (reply: OwnerReply) => void> } | undefined} */
   #link;
 
   #asked = 0;
@@ -108,10 +108,10 @@ export class OwnerLink {
   async ask(request, signal, leavingAtBound) {
     try {
       for (;;) {
-        const directory = await this.#binding.directory();
-        const asked = { ...request, scope: scopeOf(directory) };
+        const endpoint = await this.#binding.endpoint();
+        const asked = { ...request, scope: scopeOf(endpoint.directory) };
         const reply = await this.#askedUnder(
-          directory,
+          endpoint,
           asked,
           signal,
           leavingAtBound,
@@ -120,20 +120,21 @@ export class OwnerLink {
           request.operation !== undefined &&
           request.operation !== coreCooldownOperation;
         if (action || reply.left || reply.timedOut) return reply;
-        if (directory === (await this.#binding.directory())) return reply;
+        if (endpoint.directory === (await this.#binding.directory()))
+          return reply;
       }
     } catch (error) {
       return { failure: ownerFailure(error) };
     }
   }
 
-  #askedUnder(directory, request, signal, leavingAtBound) {
+  #askedUnder(endpoint, request, signal, leavingAtBound) {
     return new Promise((resolve) => {
       if (signal.aborted) {
         resolve({ left: true });
         return;
       }
-      const link = this.#linked(directory);
+      const link = this.#linked(endpoint);
       let sent;
       const settle = (reply) => {
         signal.removeEventListener("abort", leave);
@@ -152,7 +153,7 @@ export class OwnerLink {
         settle({ left: true });
       };
       signal.addEventListener("abort", leave, { once: true });
-      this.#connected(directory).then(
+      this.#connected(endpoint).then(
         (socket) => {
           if (signal.aborted) return;
           this.#asked += 1;
@@ -169,18 +170,18 @@ export class OwnerLink {
   // The link to the owner standing in `directory`. The link to another
   // login's owner ends first, which leaves each request waiting there
   // without a reply.
-  #linked(directory) {
-    if (this.#link?.directory !== directory) {
+  #linked(endpoint) {
+    if (this.#link?.directory !== endpoint.directory) {
       this.disconnect();
-      this.#link = { directory, waiting: new Map() };
+      this.#link = { ...endpoint, waiting: new Map() };
     }
     return this.#link;
   }
 
   // The connection of the link to the owner standing in `directory`, made
   // once for every request asked over it.
-  #connected(directory) {
-    const link = this.#linked(directory);
+  #connected(endpoint) {
+    const link = this.#linked(endpoint);
     link.connecting ??= this.#connect(link).then(
       ({ socket, record: { pid, generation, protocol } }) => {
         link.socket = socket;
@@ -207,7 +208,7 @@ export class OwnerLink {
   }
 
   // The connection to the owner standing in `directory`, and its record.
-  async #connect({ directory, waiting }) {
+  async #connect({ directory, privateScope, waiting }) {
     const deadline = Date.now() + startLimitMs;
     let starting;
     for (;;) {
@@ -224,7 +225,11 @@ export class OwnerLink {
         throw new OwnerUnavailable("start-failed");
       if (Date.now() > deadline) throw new OwnerUnavailable("unknown");
       if (starting === undefined || starting.process.exitCode !== null)
-        starting = startOwnerProcess(directory, this.#backoffBaseMs);
+        starting = startOwnerProcess(
+          directory,
+          this.#backoffBaseMs,
+          privateScope,
+        );
       await pause(20);
     }
   }
