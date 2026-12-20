@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { localSettingState } from "./localSettingState.ts";
 import { heldOnPagePerKey } from "./pageReads.tsx";
+import type { StoryNotesReadSource } from "./storyNotesReadSource.ts";
 import type { StoryNotesAnswer, StoryNoteChange } from "./storyNote.ts";
 
 export type StoryNotes = {
@@ -11,14 +12,15 @@ export type StoryNotes = {
 };
 
 /** One project's subscribed notes over its read from the page's reads. */
-const storyNotesState = (
-  source: (change?: StoryNoteChange) => Promise<StoryNotesAnswer>,
-) => localSettingState<StoryNotesAnswer, StoryNoteChange>(source);
+const storyNotesState = (source: StoryNotesReadSource, project: string) =>
+  localSettingState<StoryNotesAnswer, StoryNoteChange>((change, held) =>
+    source(project, change, held),
+  );
 
 export type StoryNotesState = ReturnType<typeof storyNotesState>;
 
 export const useProjectStoryNotes = heldOnPagePerKey((reads, project) =>
-  storyNotesState((change) => reads.storyNotes(project, change)),
+  storyNotesState(reads.storyNotes, project),
 );
 
 export function useStoryNotesAnswer(state: StoryNotesState) {

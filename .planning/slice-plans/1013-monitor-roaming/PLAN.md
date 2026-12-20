@@ -118,7 +118,7 @@ a module cycle. Rechecked affected readers, 389 backend, 283 mounted and
 
 ### 2. Read changed story notes without retransmitting unchanged bodies
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: After the first read, unchanged project notes need no repeated
 body. Edits, deletions, project changes and errors still reach the reader.
@@ -128,6 +128,24 @@ Proof: At the local notes HTTP and browser read boundary, compare first,
 unchanged and changed bodies and parsed results using real typed notes and
 a temporary store. Check project isolation, admission, unreadable and mutation
 paths. Run notes readers and shared setting consumers implicated by changes.
+
+Accepted proof on 5b82985d9 with owned edits. story-notes-transfer
+ran the browser reader against a temporary machine and loopback HTTP
+boundary. Both repeated GETs exposed the old behavior before the change.
+A 7,246 B JSON answer now revalidates with an empty 304. Edits and
+deletions refresh the answer, project tags differ, removed projects
+are refused and unreadable files do not reuse prior notes. The mounted
+story-notes-control check caught and now protects a save overtaken by
+polls returning on either side of its completion. Authored and importer
+checks passed, plus 156 backend, 214 mounted and 17 E2E including
+note follow-up, review and setting readers. Commands under caffeinate.
+After independent consolidation, repeated 156 backend and six mounted cases passed.
+
+- `npm run --silent lint -- --authored && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- $(git diff --name-only) dashboard/backend-tests/review/story-notes-transfer.spec.ts $(rg -l "storyNotesReadSource\.ts|storyNotes\.ts|localSettingState\.ts|localSettingRequest\.ts|localJsonEndpoints\.ts" --glob "*.{tsx,ts,mjs}") && npm run --silent test:dashboard:backend -- story-notes configuration/ host-status-boundary backlog-order review-initial-sync story-review-state ci-follow-up dashboardBackup agent-launch-follow-up-notes && npm run --silent test:dashboard:frontend -- stories/ configuration/ intent-story-notes intent-story-file-notes intent-story-comparison-bar follow-up-availability follow-up-note-handoff board-reading-keys unread-page-reads`
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- review/story-review-diff-line-follow-up review/story-review-diff-add-note review/story-review-follow-up terminals/agent-terminal-lifetime intent/intent-done-branch-contributions intent/intent-taken-branch-contributions sessions/sessions-sidebar-keyboard stories/recently-done-follow-up-notes configuration/system-settings-terminal-theme configuration/system-settings-usage.spec configuration/system-settings-backup launches/automatic-start.spec`
+
+- `npm run --silent lint -- --authored && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- dashboard/frontend-tests/stories/story-notes-control.spec.ts dashboard/server/localJsonEndpoints.ts dashboard/server/storyNotes.ts $(rg -l "storyNotes\.ts|story-notes-control\.spec\.ts|localJsonEndpoints\.ts" --glob "*.{tsx,ts,mjs}") && npm run --silent test:dashboard:backend -- story-notes configuration/ host-status-boundary backlog-order review-initial-sync story-review-state ci-follow-up dashboardBackup agent-launch-follow-up-notes && npm run --silent test:dashboard:frontend -- story-notes-control`
 
 ### 3. Transfer live screen redraws compactly
 Type: Behavior

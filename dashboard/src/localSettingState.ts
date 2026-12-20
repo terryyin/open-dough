@@ -3,25 +3,36 @@
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 
 export function localSettingState<Answer, Change>(
-  request: (change?: Change) => Promise<Answer>,
+  request: (change?: Change, held?: Answer) => Promise<Answer>,
 ) {
   let answer: Answer | undefined;
   let issued = 0;
   let shown = 0;
+  let saved = 0;
   let generation = 0;
   let interval: ReturnType<typeof setInterval> | undefined;
   const listeners = new Set<() => void>();
-  const answered = async (asked: Promise<Answer>) => {
+  const answered = async (asked: Promise<Answer>, kind: "read" | "change") => {
     const sequence = ++issued;
     const from = generation;
     const received = await asked;
-    if (from !== generation || sequence <= shown) return;
-    shown = sequence;
+    if (from !== generation) return;
+    if (kind === "change") {
+      // Even a check started during the save can still see the old file.
+      // Only later saves and checks started after success can replace it.
+      if (sequence <= saved) return;
+      saved = sequence;
+      shown = issued;
+    } else {
+      if (sequence <= shown) return;
+      shown = sequence;
+    }
     answer = received;
     for (const listener of listeners) listener();
   };
   const read = () => {
-    void answered(request()).catch(() => undefined);
+    const asked = answer === undefined ? request() : request(undefined, answer);
+    void answered(asked, "read").catch(() => undefined);
   };
   return {
     snapshot: () => answer,
@@ -39,6 +50,6 @@ export function localSettingState<Answer, Change>(
         answer = undefined;
       };
     },
-    change: (change: Change) => answered(request(change)),
+    change: (change: Change) => answered(request(change), "change"),
   };
 }

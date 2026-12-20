@@ -6,6 +6,7 @@
 // the server aborts what is still pending. A `RefusedRequest` answers its own status and message; any
 // other failure is answered as `failure` describes it. The result is a
 // boundary install (`./localBoundary.ts`) for whichever server mounts it.
+import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { readTimeoutMs } from "./ghRead.ts";
 import type { BoundaryInstall } from "./localBoundary.ts";
@@ -16,6 +17,22 @@ export type EndpointFailure = {
   readonly status: number;
   readonly body: Readonly<Record<string, unknown>>;
 };
+
+// An endpoint may tag a successful answer after admission. Only a read
+// can omit the body, even if a change also carries the same validator.
+export class TaggedJson {
+  readonly serialized: string;
+  readonly etag: string;
+
+  constructor(scope: string, body: object) {
+    this.serialized = JSON.stringify(body);
+    const digest = createHash("sha256")
+      .update(JSON.stringify(scope))
+      .update(this.serialized)
+      .digest("hex");
+    this.etag = `"${digest}"`;
+  }
+}
 
 export function localJsonEndpoints(
   endpoints: readonly string[],
@@ -38,11 +55,24 @@ export function localJsonEndpoints(
       pending.add(controller);
       const respond = (status: number, body: unknown) => {
         if (res.destroyed || res.writableEnded) return;
-        res.writeHead(status, {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store",
-        });
-        res.end(JSON.stringify(body));
+        res.setHeader("Cache-Control", "no-store");
+        let serialized: string;
+        if (body instanceof TaggedJson) {
+          res.setHeader("ETag", body.etag);
+          if (
+            req.method === "GET" &&
+            req.headers["if-none-match"] === body.etag
+          ) {
+            res.writeHead(304);
+            res.end();
+            return;
+          }
+          serialized = body.serialized;
+        } else {
+          serialized = JSON.stringify(body);
+        }
+        res.writeHead(status, { "Content-Type": "application/json" });
+        res.end(serialized);
       };
       void withResponseSignal(
         res,

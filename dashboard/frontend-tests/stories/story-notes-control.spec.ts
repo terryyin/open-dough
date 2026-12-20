@@ -1,10 +1,11 @@
 // The Dashboard action row's Notes control and its dialog read and change one
 // subscribed project state.
 import { createElement } from "react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { StoryNotesControl } from "../../src/StoryNotesControl.tsx";
+import type { StoryNotesReadSource } from "../../src/storyNotesReadSource.ts";
+import { StoryNotes, StoryNotesControl } from "../../src/StoryNotesControl.tsx";
 import { localSettingState } from "../../src/localSettingState.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
@@ -38,6 +39,31 @@ const opener = page.getByRole("button", {
 });
 const dialog = page.getByRole("dialog", { name: names.dialog });
 const savedNotes = dialog.getByRole("list", { name: names.savedNotes });
+
+function controlChecks() {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
+function pendingNotes() {
+  let finish!: (answer: StoryNotesAnswer) => void;
+  const promise = new Promise<StoryNotesAnswer>((resolve) => {
+    finish = resolve;
+  });
+  return { promise, finish };
+}
+
+async function submitNote(text: string) {
+  await userEvent.click(opener);
+  await userEvent.click(dialog.getByRole("button", { name: names.add }));
+  await userEvent.fill(
+    dialog.getByRole("textbox", { name: names.field }),
+    text,
+  );
+  await userEvent.click(dialog.getByRole("button", { name: names.save }));
+}
 
 async function mountNotes(
   request: (change?: StoryNoteChange) => Promise<StoryNotesAnswer>,
@@ -79,13 +105,8 @@ test("an unreadable answer replaces the count with the problem", async () => {
     .toHaveAccessibleDescription("The notes could not be read.");
 });
 
-test("the next check updates the count and the open list", async ({
-  onTestFinished,
-}) => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+test("the next check updates the count and the open list", async () => {
+  controlChecks();
   let stored: readonly StoryNote[] = [];
   const request = vi.fn(() => Promise.resolve(notesAnswer(stored)));
   const { subscribe } = await mountNotes(request);
@@ -107,23 +128,16 @@ test("the next check updates the count and the open list", async ({
 
 test("an older read answering after a save keeps the save's notes", async () => {
   const saved = makeMe.aStoryNote.withText("Saved here").please();
-  let answerOlderRead!: (answer: StoryNotesAnswer) => void;
-  const olderRead = new Promise<StoryNotesAnswer>((resolve) => {
-    answerOlderRead = resolve;
-  });
+  const olderRead = pendingNotes();
   const request = vi.fn((change?: StoryNoteChange) =>
-    change === undefined ? olderRead : Promise.resolve(notesAnswer([saved])),
+    change === undefined
+      ? olderRead.promise
+      : Promise.resolve(notesAnswer([saved])),
   );
   const { rerender } = await mountNotes(request);
 
   await expect.poll(() => request.mock.calls).toEqual([[]]);
-  await userEvent.click(opener);
-  await userEvent.click(dialog.getByRole("button", { name: names.add }));
-  await userEvent.fill(
-    dialog.getByRole("textbox", { name: names.field }),
-    saved.text,
-  );
-  await userEvent.click(dialog.getByRole("button", { name: names.save }));
+  await submitNote(saved.text);
 
   await expect.element(savedNotes.getByText(saved.text)).toBeVisible();
   await expect.element(opener).toHaveAccessibleName("Notes (1)");
@@ -132,8 +146,8 @@ test("an older read answering after a save keeps the save's notes", async () => 
     [{ action: "add", identity, text: saved.text }],
   ]);
 
-  answerOlderRead(notesAnswer([]));
-  await olderRead;
+  olderRead.finish(notesAnswer([]));
+  await olderRead.promise;
   const refreshedTitle = "Keep notes beside this story";
   rerender(refreshedTitle);
   await expect
@@ -154,4 +168,38 @@ test("Enter opens Story notes and Close returns focus to its control", async () 
 
   await expect.element(dialog).not.toBeInTheDocument();
   await expect.element(opener).toHaveFocus();
+});
+
+test("unchanged checks finishing either side of a save keep the saved note on the next check", async () => {
+  controlChecks();
+  const initial = notesAnswer([sent]);
+  const saved = notesAnswer([waiting, sent]);
+  const save = pendingNotes();
+  const storyNotes = vi.fn<StoryNotesReadSource>((...[, change, held]) =>
+    change ? save.promise : Promise.resolve(held ?? initial),
+  );
+  const reads = pageReadsSupplying({ storyNotes });
+  await mountComponent(
+    createElement(
+      PageReadsOnPage,
+      { reads },
+      createElement(StoryNotes, { sourceId: "project", identity, title }),
+    ),
+  );
+  await expect.element(opener).toHaveAccessibleName("Notes (1)");
+  await submitNote(waiting.text);
+
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  expect(storyNotes.mock.lastCall?.[2]).toBe(initial);
+  const check = pendingNotes();
+  storyNotes.mockReturnValueOnce(check.promise);
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  save.finish(saved);
+  await expect.element(dialog.getByText(names.saved)).toBeVisible();
+  await expect.element(savedNotes.getByText(waiting.text)).toBeVisible();
+  check.finish(initial);
+  await check.promise;
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  expect(storyNotes.mock.lastCall?.[2]).toBe(saved);
+  await expect.element(savedNotes.getByText(waiting.text)).toBeVisible();
 });

@@ -11,11 +11,23 @@ export async function localSettingRequest(
   failure: string,
   signal: AbortSignal | null = null,
 ): Promise<unknown> {
+  const response = await fetchLocalSetting(endpoint, body, signal);
+  return localSettingAnswer(response, failure);
+}
+
+// Readers that validate an answer held on the page also need its HTTP status
+// and entity tag before parsing the JSON.
+export function fetchLocalSetting(
+  endpoint: string,
+  body: object | undefined,
+  signal: AbortSignal | null = null,
+  etag?: string,
+) {
   const ending = signal === null ? {} : { signal };
-  const response = await fetch(
+  return fetch(
     endpoint,
     body === undefined
-      ? ending
+      ? { ...ending, ...(etag && { headers: { "If-None-Match": etag } }) }
       : {
           ...ending,
           method: "POST",
@@ -23,6 +35,9 @@ export async function localSettingRequest(
           body: JSON.stringify(body),
         },
   );
+}
+
+export async function localSettingAnswer(response: Response, failure: string) {
   const answer: unknown = await response.json().catch(() => undefined);
   if (!response.ok) throw new Error(refusalMessage(answer, failure));
   return answer;

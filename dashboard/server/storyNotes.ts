@@ -15,6 +15,7 @@ import {
 } from "../src/storyNote.ts";
 import { configuredProject } from "./projectConfiguration.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
+import { TaggedJson } from "./localJsonEndpoints.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { machineDashboardPath } from "./machineHome.ts";
 import { storyNotesDocument } from "./durableDashboardDocuments.ts";
@@ -201,7 +202,7 @@ export async function answerStoryNotes(
   req: IncomingMessage,
   signal: AbortSignal,
   file: string,
-): Promise<StoryNotesAnswer> {
+) {
   const { project, change } = await admittedStoryNotesRequest(
     {
       method: req.method,
@@ -211,5 +212,6 @@ export async function answerStoryNotes(
     (id) => configuredProject(id) !== undefined,
   );
   signal.throwIfAborted();
-  return storyNotes(file, project, change);
+  const answer = await storyNotes(file, project, change);
+  return answer.kind === "notes" ? new TaggedJson(project, answer) : answer;
 }
