@@ -1,6 +1,7 @@
 import { EventEmitter, once } from "node:events";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { noHistory } from "../../src/sessionHistory.ts";
 import {
   MachineSessionObservation,
   type MachineSessionsReading,
@@ -61,7 +62,7 @@ function machine(
     alertSample: () => observation.machineSessions(outside.signal),
     async overview(held?: string) {
       const reply = await observation.answerFor(
-        { audience: "overview", held, fresh: false },
+        { audience: "overview", history: noHistory, held, fresh: false },
         outside.signal,
       );
       return machineSessionsReadSchema.parse(JSON.parse(reply.serialized));

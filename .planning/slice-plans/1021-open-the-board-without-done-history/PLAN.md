@@ -170,7 +170,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 ### 4. Open the Board with only the Done sessions it shows
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A machine with a long Done history → the developer opens or refreshes
 the Board → open sessions, card counts, Recently done and unread reports read as
@@ -291,6 +291,10 @@ about 450 kB.
   covers a story with its published sessions' references; `newestDone` is the
   only source of the sidebar list's rows. `historyAnsweringMachine` answers
   reads that name history and can change its answer within a case.
+- Slice 4: a visit with projects makes two opening overview reads, first the
+  open sessions and then the named history, so the Board traffic reload's data
+  limit rose from 9,200 to 10,200 bytes (9,498 measured in eight runs). No view
+  may read `records` as if it held every Done session; use the Done counts.
 
 ## Story obligations
 
@@ -302,17 +306,17 @@ Disposition: no user cost "The cost of a visit follows the work on screen": `Sha
 ### G2. No history-naming read has crossed a real socket
 Reported: slice 1 — "No test sends a history-naming read over a real socket yet"
 Story clause: "opening the Board shows the open sessions and Recently done as today"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `e2e/sessions/agent-launch-done-listing.spec.ts` and `older-done-story-sessions.spec.ts` read named history from the running server and check which sessions its answers list.
 
 ### G3. Recently done cards do not wait before the first overview answer
 Reported: slice 2 — "Before the first overview answer, Recently done cards behave as today: the column says "Reading sessions…", but the cards do not, and they do not withhold the review mark or Follow up."
 Story clause: "Counts, unread reports and review marks are never wrong while history is still arriving."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `dashboard/frontend-tests/sessions/story-history-recovery.spec.ts`, first case; `awaits` in `recentlyDoneView.ts` no longer depends on a first answer.
 
 ### G4. Recovery and held reads are proved by typed cases only
 Reported: slice 2 — "No direct test for: recovery after a failed history read; the held rule and dropped needs on a mounted page; withholding published-only sessions while a story is unread; holding back "absent" for a session destination whose own story is unread"
 Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: recovery, held rule and dropped needs in `story-history-recovery.spec.ts`; "absent" in `recently-done-destination-history.spec.ts`; published-only sessions in `intent-session-scope-history.spec.ts`.
 
 ### G5. Stories past 1,000 keys would stay on "Reading sessions…"
 Reported: slice 2 — "Over 1,000 keys, the stories cut from the history would stay on "Reading sessions…"."
@@ -342,7 +346,12 @@ Disposition: no user cost "The cost of a visit follows the work on screen": the 
 ### G10. No failed history read in the sidebar list, Intent or Follow up
 Reported: slice 3 — "No case covers a failed history read in these views." and "In Intent, a chosen session that isn't listed yet shows as reading while its story is unread. No direct test."
 Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `recently-done-sessions-history.spec.ts` for the sidebar list and `intent-session-scope-history.spec.ts` for Intent, Follow up and a chosen session being read.
+
+### G11. The Follow up key by story has no direct test
+Reported: slice 4 — "The Follow up key has no direct test."
+Story clause: "A view that needs it says so or waits."
+Disposition: no user cost "The cost of a visit follows the work on screen": the React key in `StoryAnchoredFollowUp.tsx` makes each story a new `StoryFollowUpSession`, whose waiting is proved in `intent-session-scope-history.spec.ts`.
 
 ## Verification and delivery
 

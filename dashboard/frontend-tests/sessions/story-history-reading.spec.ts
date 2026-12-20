@@ -14,56 +14,27 @@ import {
 } from "../page-objects/storyActions.ts";
 import {
   doneSessionOf,
-  reviewCard,
-  reviewStateStore,
   storyA,
 } from "../stories/recently-done-review-state-mount-page.ts";
 import { historyAnsweringMachine } from "./history-answering-machine.ts";
 import { doneCard, heldSessions } from "./recently-done-column-page.ts";
 import { doneDisclosure } from "./story-card-done-disclosure-page.ts";
+import {
+  cardsMachine,
+  mountCards,
+  queued,
+  taken,
+} from "./story-history-cards-page.ts";
 
-const queued = story("Cache the build", 951);
-const taken = story("Tidy the changelog", 952);
-
-// The Done story was marked reviewed between its two sessions.
-async function mountCards() {
-  const machine = historyAnsweringMachine(
-    makeMe.aMachineAnswer
-      .observingUnavailable(
-        doneSessionOf(storyA, "before-the-mark", 30),
-        doneSessionOf(storyA, "after-the-mark", 10),
-      )
-      .observingDone(doneSessionOf(queued, "queued-done", 20))
-      .please(),
-  );
-  const { done, doneReads } = makeMe.aDoneCatalog
-    .holding([
-      makeMe.aDoneRecord
-        .completed({ ...storyA, completedAt: minutesAgo(40) })
-        .please(),
-    ])
-    .please();
-  const work = boardWork([queued], { done, taken: [taken] });
+async function mountHeldCards() {
+  const machine = cardsMachine();
   const settle = machine.hold();
-  await mountBoardFrame(
-    { ...work, done: { ...done, revision: work.revision } },
-    { width: 2400, height: 900 },
-    "stories",
-    machine.machine,
-    {
-      awaitSessionsRead: false,
-      done: doneReads,
-      reviewStates: reviewStateStore(
-        { "open-dough": [storyA.identity] },
-        { [storyA.identity]: minutesAgo(20) },
-      ).read,
-    },
-  );
-  return { asks: machine.asks, settle, card: reviewCard(storyA.title) };
+  const card = await mountCards(machine.machine);
+  return { asks: machine.asks, settle, card };
 }
 
 test("cards wait for their stories' Done sessions, then show the count, the sessions, the review mark and Follow up", async () => {
-  const { asks, settle, card } = await mountCards();
+  const { asks, settle, card } = await mountHeldCards();
   const reading = card.article.getByText("Reading sessions…");
   await expect.element(reading).toBeVisible();
   await expect.element(storyCard(queued.title)).toBeVisible();
@@ -97,7 +68,7 @@ test("cards wait for their stories' Done sessions, then show the count, the sess
 });
 
 test("a failed read of the needed sessions keeps the cards waiting", async () => {
-  const { asks, settle, card } = await mountCards();
+  const { asks, settle, card } = await mountHeldCards();
   await expect.poll(() => asks.at(-1)?.names).toBe(3);
   const asked = asks.length;
 

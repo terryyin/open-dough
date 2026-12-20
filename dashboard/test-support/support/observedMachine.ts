@@ -7,6 +7,7 @@ import {
   type LaunchWithState,
 } from "../../src/agentLaunch.ts";
 import {
+  noHistory,
   sessionHistoryQuery,
   type SessionHistory,
 } from "../../src/sessionHistory.ts";
@@ -31,14 +32,13 @@ export function observedMachine(initial: readonly LaunchWithState[]) {
     },
     async read({
       headers = {},
-      history,
+      history = noHistory,
     }: {
       readonly headers?: Record<string, string>;
       readonly history?: SessionHistory;
     } = {}) {
       const url = new URL(`http://127.0.0.1${agentLaunchEndpoint}`);
-      if (history !== undefined)
-        url.search = sessionHistoryQuery(history).toString();
+      url.search = sessionHistoryQuery(history).toString();
       const answer = await observation.answerFor(
         sessionsRequest(url, headers),
         staying,

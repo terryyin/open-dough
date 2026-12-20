@@ -10,8 +10,8 @@ import type {
   LaunchWithState,
   MachineAnswer,
 } from "./agentLaunch.ts";
-import { readMachineSessions } from "./machineSessionsReads.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
+import type { SessionHistory } from "./sessionHistory.ts";
 import {
   requestRecoverSession,
   requestStopSession,
@@ -47,14 +47,17 @@ export type LaunchRecordActions = {
 
 export function useLaunchRecordActions({
   requests,
+  neededHistory,
   setRecords,
   setFacts,
   deletedAt,
 }: {
   readonly requests: Pick<
     MachineReadSource,
-    "deleteRecord" | "markDone" | "markRead"
+    "deleteRecord" | "markDone" | "markRead" | "readSessionsSince"
   >;
+  // The Done history the page's views need, the read session's included.
+  readonly neededHistory: () => SessionHistory;
   readonly setRecords: (
     keys: readonly string[],
     change: (known: readonly LaunchWithState[]) => readonly LaunchWithState[],
@@ -149,8 +152,10 @@ export function useLaunchRecordActions({
 
   const readSession = useCallback(
     async (record: LaunchRecord) => {
-      const kept = await readMachineSessions();
-      if (kept === undefined) return;
+      const kept = await requests.readSessionsSince(undefined, undefined, {
+        history: neededHistory(),
+      });
+      if (kept === undefined || "unchanged" in kept) return;
       const { records, ...facts } = kept;
       setFacts(facts);
       const answered = records.find(
@@ -158,7 +163,7 @@ export function useLaunchRecordActions({
       );
       if (answered !== undefined) replaceRecord(answered);
     },
-    [replaceRecord, setFacts],
+    [replaceRecord, setFacts, requests, neededHistory],
   );
 
   return {

@@ -7,16 +7,14 @@
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import { newestDoneSessions } from "../../src/newestDoneSessions.ts";
-import {
-  historyIn,
-  type PageSessionHistory,
-} from "../../src/sessionHistoryNeeds.ts";
+import type { PageSessionHistory } from "../../src/sessionHistoryNeeds.ts";
 import { unanswered } from "../support/waitUntil.ts";
 
 // The Done history of a page that has read every session.
 export const wholeHistory: PageSessionHistory = {
   state: () => () => undefined,
-  ...historyIn("whole"),
+  ofStory: () => "read",
+  ofReference: () => "read",
 };
 
 export const machineSessionsAnswering = ({

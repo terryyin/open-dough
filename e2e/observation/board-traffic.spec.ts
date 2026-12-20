@@ -32,10 +32,12 @@ import { test } from "./trafficTest.ts";
 // About 31 kB of headroom leaves room for ordinary page growth and is far less
 // than fetching either main script (133 and 207 kB) once more.
 const visitLimit = 470_000;
-// The reload's 15 data reads took 8,276 to 8,278 bytes in those runs. A
-// repeated one would be lost in the limit above, so they have their own. Its
-// 0.9 kB of headroom is less than repeating the largest read (1.2 kB).
-const repeatReadsLimit = 9_200;
+// The reload's data reads moved exactly 9,498 bytes in eight unchanged runs.
+// Two of them read the sessions: one as the page opens, and one naming the
+// stories its published work then shows. A repeated read would be lost in the
+// limit above, so they have their own. Its 0.7 kB of headroom is less than
+// repeating the largest read (1.2 kB).
+const repeatReadsLimit = 10_200;
 
 // Seven unchanged runs of the quiet minute each moved exactly 4,844 bytes: four
 // confirmations, four reads of the automatic start messages (633 bytes each)

@@ -1,7 +1,7 @@
 // The Sessions sidebar's Recently done sessions on a page whose reads name
 // the Done history it needs: which newest sessions the list asks for, and that
 // it lists them without a gap and ends where the machine keeps no more.
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import { historyAnsweringMachine } from "./history-answering-machine.ts";
@@ -9,7 +9,9 @@ import { heldSessions } from "./recently-done-column-page.ts";
 import {
   adHocSessions,
   mountSessions,
+  openSessionRow,
   pollNow,
+  pollOnDemand,
 } from "./recently-done-sidebar-mount-page.ts";
 
 const day = 24 * 60;
@@ -28,6 +30,7 @@ const newest = makeMe.aLaunchRecord
   .markedDoneAt(minutesAgo(0))
   .please();
 
+const open = adHocSessions("Open", 1, false);
 const sessions = adHocSessions("Done", 65, true);
 const titles = sessions.map(({ request }) => request.title);
 
@@ -35,7 +38,10 @@ const titles = sessions.map(({ request }) => request.title);
 // older session the page has read.
 async function mountCollapsed() {
   const machine = historyAnsweringMachine(
-    makeMe.aMachineAnswer.observingUnavailable(older, ...sessions).please(),
+    makeMe.aMachineAnswer
+      .observingOpen(...open)
+      .observingUnavailable(older, ...sessions)
+      .please(),
   );
   const { done, doneReads } = makeMe.aDoneCatalog
     .holding([
@@ -86,6 +92,27 @@ test("only the opened list asks for its rows and one batch more, and says they a
   expect(words()).not.toContain("Reading sessions…");
 });
 
+test("a failed read keeps the opened list waiting beside the open sessions, and the next check lists its rows", async () => {
+  pollOnDemand();
+  const shown = await mountCollapsed();
+  const settle = shown.machine.hold();
+  await shown.header.click();
+  await expect.poll(shown.asked).toBe(40);
+
+  settle("fail");
+  await expect.poll(shown.words).toContain("Reading sessions…");
+  expect(shown.titles()).toEqual([]);
+  expect(openSessionRow()?.textContent).toContain("Open 01");
+  expect(heldSessions(shownStory.title).all()).toHaveLength(1);
+
+  await expect
+    .poll(() => {
+      pollNow();
+      return shown.titles();
+    })
+    .toEqual(titles.slice(0, 20));
+});
+
 test("the end shows the batch already read and asks for the next, which a further reach waits for", async () => {
   const shown = await mountOpened();
   await expect.poll(shown.asked).toBe(40);
@@ -104,10 +131,7 @@ test("the end shows the batch already read and asks for the next, which a furthe
 });
 
 test("a newer completion keeps the oldest row reached", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  pollOnDemand();
   const shown = await mountOpened();
   await expect
     .poll(shown.titlesRevealingThrough(40))

@@ -224,6 +224,7 @@ export function SessionsSidebar({
         </div>
         <SessionsSidebarOpenList
           records={records}
+          doneKept={rows.newestDone?.kept ?? 0}
           alerts={alerts}
           open={open}
           onOpen={rows.onOpen}

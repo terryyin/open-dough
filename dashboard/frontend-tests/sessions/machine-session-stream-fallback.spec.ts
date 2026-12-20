@@ -13,6 +13,7 @@ import type {
   MachineSessionsRead,
 } from "../../src/machineSessionsRevision.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { controlledRevisionDelivery } from "../observation/revision-stream-delivery-supply.ts";
@@ -23,6 +24,7 @@ import {
   sessionsReading,
   workingSession,
 } from "./session-card-mount.ts";
+import { pageOpened } from "./page-opening-reads.ts";
 import { cardSession } from "./session-card-page.ts";
 
 // The overview retires the previous signal before scheduling its next read.
@@ -43,6 +45,7 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   const read = vi
     .fn<MachineReadSource["readSessionsSince"]>()
     .mockResolvedValueOnce(sessionsReading("held", working))
+    .mockResolvedValueOnce(sessionsReading("held", working))
     .mockResolvedValueOnce(undefined)
     .mockResolvedValue({ unchanged: true, revision: "held" });
   await mountSessionCards({
@@ -51,6 +54,7 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   });
   const { reads } = cardSession();
   await reads("Working");
+  await pageOpened(read);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
   if (callbacks === undefined) throw new Error("Missing stream callbacks");
@@ -64,7 +68,7 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   };
   confirmSessions();
   vi.advanceTimersByTime(checkIntervalMs);
-  expect(read).toHaveBeenCalledTimes(1);
+  expect(read).toHaveBeenCalledTimes(0);
   confirmGit();
   const sessionConfirmedAt = Date.now();
   confirmSessions();
@@ -73,21 +77,21 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   await vi.advanceTimersByTimeAsync(
     sessionConfirmedAt + machineSessionsSilenceMs - Date.now() - 1,
   );
-  expect(read).toHaveBeenCalledTimes(1);
+  expect(read).toHaveBeenCalledTimes(0);
   await vi.advanceTimersByTimeAsync(1);
-  await expect.poll(() => read).toHaveBeenCalledTimes(2);
+  await expect.poll(() => read).toHaveBeenCalledTimes(1);
   expect(read.mock.lastCall?.[0]).toBe("held");
   await waitForOverviewReadToRetire(read);
   await reads("Working");
 
   confirmGit();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  await expect.poll(() => read).toHaveBeenCalledTimes(3);
+  await expect.poll(() => read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBe("held");
   await waitForOverviewReadToRetire(read);
   confirmSessions();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  expect(read).toHaveBeenCalledTimes(3);
+  expect(read).toHaveBeenCalledTimes(2);
 });
 
 test("failed reconciliation keeps the row and retries by its held revision despite a live stream", async () => {
@@ -99,6 +103,7 @@ test("failed reconciliation keeps the row and retries by its held revision despi
   const read = vi
     .fn<MachineReadSource["readSessionsSince"]>()
     .mockResolvedValueOnce(sessionsReading("held", workingSession(execution)))
+    .mockResolvedValueOnce(sessionsReading("held", workingSession(execution)))
     .mockResolvedValueOnce(undefined)
     .mockResolvedValueOnce(sessionsReading("new"));
   await mountSessionCards({
@@ -107,15 +112,16 @@ test("failed reconciliation keeps the row and retries by its held revision despi
   });
   const { entry, reads } = cardSession();
   await reads("Working");
+  await pageOpened(read);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const stream = delivery.subscriptions[0];
   stream?.handlers.onSessionsRevision?.("new");
-  await expect.poll(() => read).toHaveBeenCalledTimes(2);
+  await expect.poll(() => read).toHaveBeenCalledTimes(1);
   await waitForOverviewReadToRetire(read);
   await reads("Working");
   stream?.handlers.onSessionsRevision?.("new");
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  await expect.poll(() => read).toHaveBeenCalledTimes(3);
+  await expect.poll(() => read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBe("held");
   expect(stream?.close).not.toHaveBeenCalled();
   await expect.element(entry).not.toBeInTheDocument();
@@ -133,6 +139,7 @@ test("an older overview cannot undo a confirmed Mark as done while its follow-up
   const read = vi
     .fn<MachineReadSource["readSessionsSince"]>()
     .mockResolvedValueOnce(sessionsReading("working", working))
+    .mockResolvedValueOnce(sessionsReading("working", working))
     .mockReturnValueOnce(held)
     .mockImplementation(() => new Promise(() => undefined));
   await mountSessionCards({
@@ -142,14 +149,15 @@ test("an older overview cannot undo a confirmed Mark as done while its follow-up
   });
   const session = cardSession();
   await session.reads("Working");
+  await pageOpened(read);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   delivery.subscriptions[0]?.handlers.onSessionsRevision?.("older-read");
-  await expect.poll(() => read).toHaveBeenCalledTimes(2);
+  await expect.poll(() => read).toHaveBeenCalledTimes(1);
   await (await session.askToMarkDone()).click();
   await expect.element(session.entry).not.toBeInTheDocument();
 
   answer(sessionsReading("old-working", working));
-  await expect.poll(() => read).toHaveBeenCalledTimes(3);
+  await expect.poll(() => read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBeUndefined();
   await expect.element(session.entry).not.toBeInTheDocument();
 });
@@ -187,7 +195,10 @@ test("a notice arriving during the fresh Host read waits for that read before re
   await switchHost.click();
   await expect.poll(() => read).toHaveBeenCalledTimes(2);
   const freshSignal = read.mock.lastCall?.[1];
-  expect(read.mock.lastCall?.[2]).toEqual({ fresh: true });
+  expect(read.mock.lastCall?.[2]).toEqual({
+    fresh: true,
+    history: noHistory,
+  });
 
   rerender(
     createElement(Overview, {
@@ -202,8 +213,8 @@ test("a notice arriving during the fresh Host read waits for that read before re
   answerFresh(sessionsReading("fresh"));
   await expect.element(switchHost).toHaveTextContent("3");
   expect(read.mock.calls.map(([held, , options]) => [held, options])).toEqual([
-    [undefined, undefined],
-    ["old", { fresh: true }],
-    ["fresh", undefined],
+    [undefined, { history: noHistory }],
+    ["old", { fresh: true, history: noHistory }],
+    ["fresh", { history: noHistory }],
   ]);
 });

@@ -7,6 +7,7 @@ import type {
   LaunchRecord,
   LaunchWithState,
 } from "../../src/agentLaunch.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { SessionsAnswerFragments } from "../../server/machineSessionsFragments.ts";
 import {
   type AnsweredEntry,
@@ -95,7 +96,7 @@ test("preparing an overview never serializes omitted detail or reconciled attemp
     });
   }
   const overview = new SessionsAnswerFragments().overview(answer);
-  expect(JSON.parse(overview.serialized())).toMatchObject({
+  expect(JSON.parse(overview.serialized(noHistory))).toMatchObject({
     attempts: [{ id: ids.doneStart }, { id: ids.unsettled }],
   });
 });

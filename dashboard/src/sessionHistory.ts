@@ -14,6 +14,9 @@ export type SessionHistory = {
   readonly latest: number;
 };
 
+// What a read naming no history asks for: the open sessions and the counts.
+export const noHistory: SessionHistory = { keys: new Set(), latest: 0 };
+
 const historyParameter = "history";
 const latestParameter = "latest";
 
@@ -91,16 +94,16 @@ export function sessionHistoryQuery({
   return query;
 }
 
-// The history `query` names, or undefined when it names none.
+// The history `query` names.
 export function sessionHistoryFrom(
   query: URLSearchParams,
-): SessionHistory | MisnamedHistory | undefined {
+): SessionHistory | MisnamedHistory {
   const named = query.getAll(historyParameter);
   const counted = query.getAll(latestParameter);
   if (named.length > 1 || counted.length > 1) return "malformed";
   const [text] = named;
   const [count] = counted;
-  if (text === undefined && count === undefined) return undefined;
+  if (text === undefined && count === undefined) return noHistory;
   const keys = text === undefined ? new Set<string>() : historyKeysFrom(text);
   if (typeof keys === "string") return keys;
   if (count !== undefined && !/^[1-9]\d*$/.test(count)) return "malformed";

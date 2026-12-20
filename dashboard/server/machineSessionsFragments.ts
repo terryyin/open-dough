@@ -84,10 +84,10 @@ export type AnswerParts = {
 export type AnswerFragments = {
   readonly revision: string;
   // What a viewer naming `history` is shown: every open session and the named
-  // Done ones, or every session when the viewer names none.
-  readonly partsFor: (history?: SessionHistory) => AnswerParts;
+  // Done ones.
+  readonly partsFor: (history: SessionHistory) => AnswerParts;
   // That viewer's whole answer, led by the revision.
-  readonly serialized: (history?: SessionHistory) => string;
+  readonly serialized: (history: SessionHistory) => string;
 };
 
 export class SessionsAnswerFragments {
@@ -133,9 +133,7 @@ export class SessionsAnswerFragments {
     );
     // The Done sessions' keys, newest completion first, ordered on first need.
     let newest: readonly string[] | undefined;
-    const partsFor = (history?: SessionHistory): AnswerParts => {
-      if (history === undefined)
-        return { entries: held.map(({ listing }) => listing), fields };
+    const partsFor = (history: SessionHistory): AnswerParts => {
       if (history.latest > 0)
         newest ??= (doneSessionsOf(records) ?? []).map(({ session }) =>
           sessionKey(session),

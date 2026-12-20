@@ -7,12 +7,12 @@ import { useMachineOverviewSchedule } from "./machineOverviewSchedule.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
 import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { useProjects } from "./projectList.tsx";
+import type { SessionHistory } from "./sessionHistory.ts";
 import {
   historyIn,
   holdsHistory,
   nextOverviewAsk,
   sessionHistoryNeeds,
-  type AskedHistory,
   type HeldOverview,
   type PageSessionHistory,
 } from "./sessionHistoryNeeds.ts";
@@ -31,7 +31,7 @@ export function useMachineOverview(
       readonly known: readonly LaunchWithState[];
       readonly read: boolean;
       // The history the answer on hold was asked with.
-      readonly history: AskedHistory | undefined;
+      readonly history: SessionHistory | undefined;
       // Which read, counted as asked, answered latest.
       readonly answeredAsk: number;
       readonly alerts?: Alerts;
@@ -61,15 +61,13 @@ export function useMachineOverview(
   // what it says.
   const held = useRef<HeldOverview | undefined>(undefined);
   // Kept apart from `held`, so that a failed read is not asked again at once.
-  const lastAskedHistory = useRef<AskedHistory | undefined>(undefined);
+  const lastAskedHistory = useRef<SessionHistory | undefined>(undefined);
   const actionVersion = useRef(0);
   const recordsChangedAt = useRef(new Map<string, number>());
   const factsChangedAt = useRef(0);
   const asks = useRef(0);
   const [offersReading, setOffersReading] = useState(false);
   const [needs] = useState(sessionHistoryNeeds);
-  const neededHistory = () =>
-    machine.namesHistory === true ? needs.collected() : "whole";
   const {
     readsSettled,
     settledFor,
@@ -83,7 +81,7 @@ export function useMachineOverview(
     notice,
     heldRevision: () => held.current?.revision,
     lacksHistory: () => {
-      const needed = neededHistory();
+      const needed = needs.collected();
       return (
         !holdsHistory(held.current?.history, needed) &&
         !holdsHistory(lastAskedHistory.current, needed)
@@ -96,19 +94,14 @@ export function useMachineOverview(
       const ask = asks.current;
       const { revision: base, history } = nextOverviewAsk(
         held.current,
-        neededHistory(),
+        needs.collected(),
       );
       lastAskedHistory.current = history;
-      const options = {
-        ...(fresh ? { fresh } : {}),
-        ...(history === "whole" ? {} : { history }),
-      };
       void machine
-        .readSessionsSince(
-          base,
-          signal,
-          Object.keys(options).length === 0 ? undefined : options,
-        )
+        .readSessionsSince(base, signal, {
+          ...(fresh ? { fresh } : {}),
+          history,
+        })
         .then((answered) => {
           if (signal.aborted) return;
           const superseded = action !== actionVersion.current;
@@ -179,6 +172,7 @@ export function useMachineOverview(
   return {
     sessions,
     history,
+    neededHistory: needs.collected,
     settledFor,
     offersReading,
     readsSettled,

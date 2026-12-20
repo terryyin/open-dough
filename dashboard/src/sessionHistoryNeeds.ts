@@ -13,9 +13,6 @@ import {
   type SessionHistory,
 } from "./sessionHistory.ts";
 
-// The history an overview read asks for: what it names, or every session.
-export type AskedHistory = SessionHistory | "whole";
-
 // What the page has of one story's Done sessions, or of the one reporting
 // under a reference.
 export type StoryHistory = "reading" | "read";
@@ -33,13 +30,11 @@ export function collectedHistory(
 
 // Whether an answer asked with `asked` has everything `needed` names.
 export function holdsHistory(
-  asked: AskedHistory | undefined,
-  needed: AskedHistory,
+  asked: SessionHistory | undefined,
+  needed: SessionHistory,
 ): boolean {
-  if (asked === undefined) return false;
-  if (asked === "whole") return true;
   return (
-    needed !== "whole" &&
+    asked !== undefined &&
     asked.latest >= needed.latest &&
     [...needed.keys].every((key) => asked.keys.has(key))
   );
@@ -47,28 +42,27 @@ export function holdsHistory(
 
 export type HeldOverview = {
   readonly revision: string | undefined;
-  readonly history: AskedHistory;
+  readonly history: SessionHistory;
 };
 
 // What the next read names: the answer on hold with its own history while
 // that has what is needed, otherwise the needed history and no answer.
 export const nextOverviewAsk = (
   held: HeldOverview | undefined,
-  needed: AskedHistory,
+  needed: SessionHistory,
 ): HeldOverview =>
   held !== undefined && holdsHistory(held.history, needed)
     ? held
     : { revision: undefined, history: needed };
 
 const keyHistoryIn = (
-  asked: AskedHistory | undefined,
+  asked: SessionHistory | undefined,
   key: string,
-): StoryHistory =>
-  asked === "whole" || asked?.keys.has(key) ? "read" : "reading";
+): StoryHistory => (asked?.keys.has(key) === true ? "read" : "reading");
 
 // What an answer asked with `asked` has, as views read it.
 export const historyIn = (
-  asked: AskedHistory | undefined,
+  asked: SessionHistory | undefined,
 ): Omit<PageSessionHistory, "state"> => ({
   ofStory: (sourceId, identity) =>
     keyHistoryIn(asked, storyHistoryKey(sourceId, identity)),
@@ -77,8 +71,8 @@ export const historyIn = (
 });
 
 // How many newest Done sessions, over all projects, such an answer has.
-export const newestIn = (asked: AskedHistory | undefined): number =>
-  asked === "whole" ? Infinity : (asked?.latest ?? 0);
+export const newestIn = (asked: SessionHistory | undefined): number =>
+  asked?.latest ?? 0;
 
 // The page's one collection of stated needs.
 export function sessionHistoryNeeds() {

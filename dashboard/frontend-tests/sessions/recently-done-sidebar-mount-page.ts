@@ -1,7 +1,7 @@
 // Mounts the configured dashboard over three projects with a machine reader
 // the case answers, holds or fails, and reads the Sessions sidebar's Recently
 // done section.
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
@@ -68,16 +68,12 @@ export function machineReader(first: Answer) {
     answer,
     hold: () => {
       let release = () => {};
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const held = next;
-      next = () =>
-        new Promise<MachineSessionsRead | undefined>((resolve) => {
-          release = () => {
-            resolve(held());
-          };
-        });
-      return () => {
-        release();
-      };
+      next = () => released.then(held);
+      return release;
     },
     fail: () => {
       next = () => Promise.resolve(undefined);
@@ -110,14 +106,20 @@ export const ageShown = (row: Element | undefined) =>
   row?.querySelector<HTMLElement>(".sessions-sidebar-session-entry-elapsed") ??
   undefined;
 
+// Keeps the machine polls of this case from running until `pollNow`.
+export function pollOnDemand() {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
 // Lets the next machine poll run now instead of after its interval.
 export function pollNow() {
   vi.advanceTimersByTime(checkIntervalMs);
 }
 
-// A case-owned reader, and whether the page's reads name the history.
-type SessionsReader = Required<Pick<BoardFrameMachine, "read">> &
-  Pick<BoardFrameMachine, "namesHistory">;
+type SessionsReader = Required<Pick<BoardFrameMachine, "read">>;
 
 export async function mountSessions(
   answer: Answer | SessionsReader,
@@ -154,9 +156,7 @@ export async function mountSessions(
     { width: 1280, height: 800 },
     view,
     {
-      ...("read" in answer
-        ? { read: answer.read, namesHistory: answer.namesHistory ?? false }
-        : { answer }),
+      ...("read" in answer ? { read: answer.read } : { answer }),
       readRetainedSession,
     },
     {

@@ -145,11 +145,12 @@ test("the Done counts cover the sessions the named history leaves out", async ()
   expect(answer.doneCounts).toEqual({ "open-dough": 4, pygardon: 1 });
 });
 
-test("a read naming no history lists every session", async () => {
+test("a read naming no history lists the open sessions and counts the Done ones", async () => {
   const { json } = await observedMachine(kept).read();
   const read = machineSessionsReadSchema.parse(json);
   if ("unchanged" in read) throw new Error("Expected a whole answer");
-  expect(ids(read.records)).toEqual(ids(kept));
+  expect(ids(read.records)).toEqual(["open"]);
+  expect(read.doneCounts).toEqual({ "open-dough": 4, pygardon: 1 });
 });
 
 test("a held read repeating its history is answered unchanged", async () => {

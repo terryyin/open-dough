@@ -35,22 +35,20 @@ export function useDestinationAnswer({
   useLayoutEffect(() => {
     if (wanted === undefined || !sessionsSettled) return;
     const { id, entry, story } = wanted;
-    // Its entry may be missing only because its history is still being read.
-    const unplaced = () => {
-      if (story === undefined || !awaits(story)) range.settle(id, 0, "absent");
-    };
     if (entry.session !== undefined && records === undefined) return;
     if (
       entry.session !== undefined &&
       !records?.some((record) => sessionKey(record.session) === entry.session)
     ) {
-      unplaced();
+      // It may be missing only because its history is still being read.
+      if (story === undefined || !awaits(story)) range.settle(id, 0, "absent");
       return;
     }
     if (done === undefined || done.status === "loading") return;
     const at = listed.findIndex((each) => holdsEntry(each, entry));
     if (at < 0) {
-      unplaced();
+      // The catalog alone places a story or a session already read.
+      range.settle(id, 0, "absent");
       return;
     }
     const through = listed.slice(0, at + 1);

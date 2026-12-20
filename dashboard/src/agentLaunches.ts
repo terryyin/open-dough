@@ -34,6 +34,7 @@ export function useAgentLaunches(
   const {
     sessions,
     history,
+    neededHistory,
     settledFor,
     offersReading,
     readsSettled,
@@ -84,6 +85,7 @@ export function useAgentLaunches(
 
   const recordActions = useLaunchRecordActions({
     requests: machine,
+    neededHistory,
     setRecords,
     setFacts,
     deletedAt,

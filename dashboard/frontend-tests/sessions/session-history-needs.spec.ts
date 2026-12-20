@@ -51,12 +51,11 @@ test("a held read repeats the history of the answer it holds when less is needed
   expect(holdsHistory(held.history, stories("a"))).toBe(true);
 });
 
-test("a story is read once an answer asked for it, or for every session, came", () => {
+test("a story is read once an answer asked for it came", () => {
   expect(historyIn(undefined).ofStory("open-dough", "a")).toBe("reading");
   expect(historyIn(stories("b")).ofStory("open-dough", "a")).toBe("reading");
   expect(historyIn(stories("a")).ofStory("doughnut", "a")).toBe("reading");
   expect(historyIn(stories("a")).ofStory("open-dough", "a")).toBe("read");
-  expect(historyIn("whole").ofStory("open-dough", "a")).toBe("read");
 });
 
 test("a reporting reference is named apart from a story of the same name", () => {

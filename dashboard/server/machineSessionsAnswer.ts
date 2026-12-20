@@ -23,7 +23,7 @@ import type { SessionsAsk } from "./sessionsAdmission.ts";
 export function overviewChanges(
   base: AnswerFragments,
   target: AnswerFragments,
-  history?: SessionHistory,
+  history: SessionHistory,
 ): MachineSessionsChanges {
   const before = base.partsFor(history);
   const after = target.partsFor(history);
@@ -77,8 +77,7 @@ export function sessionsAnswer(
       serialized: JSON.stringify(overviewChanges(preceding, observed, history)),
     };
   const serialized = observed.serialized(history);
-  const named =
-    history === undefined ? "every" : sessionHistoryQuery(history).toString();
+  const named = sessionHistoryQuery(history).toString();
   return {
     serialized,
     gzipped: encoded.of(`${observed.revision} ${named}`, serialized),

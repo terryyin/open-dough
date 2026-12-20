@@ -9,7 +9,6 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // client, no entry opened. A session started with
 // nothing typed before the page first read the machine's sessions, and so
 // before it knew which hosts have a terminal here, still opens its terminal.
-import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import {
   terminalPanel,
@@ -35,6 +34,7 @@ import {
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
+import { isOverviewRead } from "../../dashboard/test-support/support/overviewAnswerFacts.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import { watchTerminalSockets } from "../../dashboard/test-support/support/terminalSockets.ts";
 
@@ -185,7 +185,7 @@ test("a session started with nothing typed before the page first read the machin
     release = resolve;
   });
   let held = 0;
-  await page.route(`**${agentLaunchEndpoint}`, async (route) => {
+  await page.route(isOverviewRead, async (route) => {
     if (route.request().method() === "GET") {
       held += 1;
       await pressed;

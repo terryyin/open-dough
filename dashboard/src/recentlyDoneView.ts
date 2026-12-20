@@ -94,9 +94,8 @@ export function useRecentlyDone({
           ),
         ];
   const { publishedSessions } = work;
-  // Until any sessions are read, the column says so for all its stories.
   const awaits = (identity: string) =>
-    records !== undefined && history.ofStory(sourceId, identity) === "reading";
+    history.ofStory(sourceId, identity) === "reading";
   const listed = newestFirst(
     included,
     records ?? [],
@@ -166,8 +165,10 @@ export function useRecentlyDone({
     sessionsSettled,
     done,
     listed,
+    // With no answer from the machine at all, a story stands without them.
     settled: ({ record, awaitsSessions }) =>
-      !awaitsSessions && details.detailOf(record).status !== "reading",
+      (records === undefined || !awaitsSessions) &&
+      details.detailOf(record).status !== "reading",
     awaits,
   });
   const refused = shown.some(

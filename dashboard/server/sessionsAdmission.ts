@@ -26,7 +26,7 @@ import { requireExactQuery } from "./sessionAdmission.ts";
 type SessionsAudience =
   | {
       readonly audience: "overview";
-      readonly history?: SessionHistory | undefined;
+      readonly history: SessionHistory;
     }
   | { readonly audience: "attempt"; readonly attemptId: string }
   | { readonly audience: "session"; readonly session: SessionReference };

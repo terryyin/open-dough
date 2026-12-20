@@ -15,6 +15,7 @@ import {
   sessionsChangesHeader,
   sessionsRevisionHeader,
 } from "../../src/machineSessionsRevision.ts";
+import { everyDoneSession as history } from "../../test-support/support/everyDoneSession.ts";
 import { observedMachine } from "../../test-support/support/observedMachine.ts";
 
 const now = "2026-11-25T09:00:00.000Z";
@@ -49,7 +50,9 @@ type Overview = Parameters<typeof reconstructedOverview>[0] & {
 async function heldBase(
   sessions: ReturnType<typeof observedMachine>,
 ): Promise<Overview> {
-  const read = machineSessionsReadSchema.parse((await sessions.read()).json);
+  const read = machineSessionsReadSchema.parse(
+    (await sessions.read({ history })).json,
+  );
   if ("unchanged" in read || read.revision === undefined)
     throw new Error("Expected a full answer");
   return { ...read, revision: read.revision };
@@ -79,8 +82,11 @@ test.each([
     const sessions = observedMachine(base);
     const held = await heldBase(sessions);
     sessions.update(changed);
-    const compact = await sessions.read({ headers: capable(held.revision) });
-    const full = await sessions.read();
+    const compact = await sessions.read({
+      history,
+      headers: capable(held.revision),
+    });
+    const full = await sessions.read({ history });
     const changes = machineSessionsChangesSchema.parse(compact.json);
     expect(
       machineSessionsReadSchema.parse(reconstructedOverview(held, changes)),
@@ -93,9 +99,12 @@ test("a repeated confirmation keeps the preceding distinct revision as a usable 
   const sessions = observedMachine(base);
   const held = await heldBase(sessions);
   sessions.update([...base, observed("new")]);
-  await sessions.read();
+  await sessions.read({ history });
   sessions.update([...base, observed("new")]);
-  const { json } = await sessions.read({ headers: capable(held.revision) });
+  const { json } = await sessions.read({
+    history,
+    headers: capable(held.revision),
+  });
   expect(machineSessionsChangesSchema.safeParse(json).success).toBe(true);
 });
 
@@ -113,13 +122,19 @@ test.each([
   const sessions = observedMachine(base);
   const held = await heldBase(sessions);
   sessions.update([observed("new", false), ...base]);
-  const { json } = await sessions.read({ headers: headers(held.revision) });
-  expect(json).toEqual((await sessions.read()).json);
+  const { json } = await sessions.read({
+    history,
+    headers: headers(held.revision),
+  });
+  expect(json).toEqual((await sessions.read({ history })).json);
 });
 
 test("a capable viewer holding the current revision is answered unchanged", async () => {
   const sessions = observedMachine(base);
   const held = await heldBase(sessions);
-  const { json } = await sessions.read({ headers: capable(held.revision) });
+  const { json } = await sessions.read({
+    history,
+    headers: capable(held.revision),
+  });
   expect(json).toEqual({ revision: held.revision, unchanged: true });
 });

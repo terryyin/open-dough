@@ -6,6 +6,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { readMachineSessionsSince } from "../../src/machineSessionsReads.ts";
 import { sessionsChangesHeader } from "../../src/machineSessionsRevision.ts";
 import {
+  noHistory,
   sessionHistoryFrom,
   storyHistoryKey,
   type SessionHistory,
@@ -27,12 +28,8 @@ test("a read carries the history it names, and asks changes only to the answer h
     Promise.resolve(Response.json(answer)),
   );
   vi.stubGlobal("fetch", fetched);
-  const read = async (held: string | undefined, history?: SessionHistory) => {
-    await readMachineSessionsSince(
-      held,
-      undefined,
-      history === undefined ? undefined : { history },
-    );
+  const read = async (held: string | undefined, history: SessionHistory) => {
+    await readMachineSessionsSince(held, undefined, { history });
     const [url, init] = fetched.mock.lastCall ?? [];
     if (typeof url !== "string") throw new Error("No read was sent.");
     return {
@@ -43,7 +40,10 @@ test("a read carries the history it names, and asks changes only to the answer h
   const first = historyOf("a");
   const other = historyOf("a", "b");
 
-  expect(await read(undefined)).toEqual({ named: undefined, changes: false });
+  expect(await read(undefined, noHistory)).toEqual({
+    named: noHistory,
+    changes: false,
+  });
   expect(await read(undefined, first)).toEqual({
     named: first,
     changes: false,

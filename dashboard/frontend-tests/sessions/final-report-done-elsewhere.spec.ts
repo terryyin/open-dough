@@ -1,13 +1,17 @@
 // A final report left open while its session is marked Done elsewhere: the
 // page keeps reading that session, whose story no card shows, and the report
 // no longer offers to mark it done.
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { authenticatedSessionServices } from "../../src/sessionServices.ts";
 import { mark, panel } from "./final-report-page.ts";
 import { historyAnsweringMachine } from "./history-answering-machine.ts";
-import { mountSessions, pollNow } from "./recently-done-sidebar-mount-page.ts";
+import {
+  mountSessions,
+  pollNow,
+  pollOnDemand,
+} from "./recently-done-sidebar-mount-page.ts";
 
 const title = "Story no card shows";
 const reported = () =>
@@ -27,10 +31,7 @@ const answering = (record: LaunchRecord) =>
     .please();
 
 test("a report left open no longer offers Mark as done once its session is marked elsewhere", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  pollOnDemand();
   const machine = historyAnsweringMachine(answering(reported().please()));
   const shown = await mountSessions(machine.machine, {
     sessions: {
