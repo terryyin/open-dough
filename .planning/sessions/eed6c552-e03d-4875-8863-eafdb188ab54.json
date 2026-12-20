@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "sessionId": "eed6c552-e03d-4875-8863-eafdb188ab54",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T10:03:31.189Z",
+  "ranges": [
+    {
+      "base": "a819f09035e394b748a0444ee697af2d2f29010f",
+      "candidate": "7dcccdad2aa867cd889dbabef97584b56fad2d71"
+    }
+  ]
+}
