@@ -21,17 +21,18 @@ reaches every installation as the CLI is updated.
 [ODF-150](findings/ODF-150.md) was the strongest alternative and has the larger
 demonstrated cost: four executions with red CI in three days, all after the
 latest response. It is not queued, because three responses in a row have not
-held and the next step is a choice of direction.
+held; see the decision below.
 [ODF-600](findings/ODF-600.md) had 25 further executions, all before Pygardon
 declared its exclusion, and then its first success.
 
-**Decisions needed** (recommendation in each record): the direction for
-[ODF-150](findings/ODF-150.md#response-observation-2026-12-21); whether to act on
-[ODF-480](findings/ODF-480.md) and [ODF-634](findings/ODF-634.md), recommended;
-and whether to leave [ODF-631](findings/ODF-631.md),
-[ODF-632](findings/ODF-632.md), [ODF-635](findings/ODF-635.md),
-[ODF-636](findings/ODF-636.md), [ODF-638](findings/ODF-638.md) and
-[ODF-640](findings/ODF-640.md) as they are, recommended.
+**Decisions** (Terry, 2026-12-21): [ODF-150](findings/ODF-150.md#response-observation-2026-12-21)
+— hosted CI is the detector and no further response is queued;
+[ODF-480](findings/ODF-480.md) — queued second; [ODF-634](findings/ODF-634.md)
+with [ODF-479](findings/ODF-479.md) — queued third;
+[ODF-631](findings/ODF-631.md), [ODF-632](findings/ODF-632.md),
+[ODF-635](findings/ODF-635.md), [ODF-636](findings/ODF-636.md),
+[ODF-638](findings/ODF-638.md) and [ODF-640](findings/ODF-640.md) — no
+response, left as they are.
 
 Earlier priorities, dispositions and the decisions of 2026-12-14 are
 [recoverable in Git](https://github.com/terryyin/open-dough/blob/75a69db9c941ca4ca90f57c26b0edd88602e8331/docs/maintainer/finding-names.md).
