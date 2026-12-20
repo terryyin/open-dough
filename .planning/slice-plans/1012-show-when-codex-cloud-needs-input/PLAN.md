@@ -1,0 +1,228 @@
+# Show when Codex Cloud needs input on the launching Dashboard
+
+**Identity:** SEED-339#show-when-codex-cloud-needs-input
+
+**Source:** [Show when Codex Cloud needs input on the launching dashboard](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input)
+
+## Goal and scope
+
+Let a developer spot a blocked Refinement or Execution without leaving a
+terminal open. Show **Needs input** for the right hosted thread, open its
+terminal without answering, and reflect resolution, another request and
+changes missed while offline. Use the launching machine's confirmed
+records and the developer's existing Codex access. Leave OS alerts,
+other dashboards and providers outside this story.
+
+## Current decisions
+
+- A request counts while it requires the developer and is still pending
+  on that thread. Use a current authoritative reading or reconcile
+  identified requests with their resolutions. A late resolution for A
+  cannot clear B. Without current evidence use **Hosted session** and
+  keep terminal access. Unknown says nothing about resolution.
+- PFE found the missing part at the [Codex host](../../../dashboard/server/codexHost.ts).
+  [Submission](../../../dashboard/server/hosts/codex/cloud.ts) stops
+  interpreting events at `turn.started`. The [local reader](../../../dashboard/server/hosts/codex/sessions.ts)
+  needs a daemon endpoint that the cloud record lacks. Keep local reads
+  intact. Put the verified hosted read behind the same typed
+  `SessionObservation` contract, keyed by the recorded thread. A live
+  launch stream alone cannot recover missed events.
+- Use [machine observation](../../../dashboard/server/machineSessionObservation.ts)
+  and its existing revision delivery. Return available/waiting for a
+  confirmed request. Reuse [sessionShown](../../../dashboard/src/sessionShown.ts)
+  for the Story card, Sessions sidebar and counts. Keep prompt contents
+  in the terminal. Keep cloud waits out of desktop delivery to avoid
+  sending new notifications outside the Dashboard. Preserve the existing
+  known-state check for record deletion on both page and server.
+- Reuse [terminal access](../../../dashboard/src/sessionAccess.ts) and
+  [cloud resume](../../../dashboard/server/hosts/codex/terminal.ts).
+  Give a waiting entry its own **Open terminal** via `LaunchSession`.
+  Leave the Selected story shortcut's newest-session rule intact.
+- Follow [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
+  and [ADR 0002 — Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md).
+  One session reading, local to the machine. No request in Git, completion
+  report, hosted loopback call or new store. Origin still owns story state
+  through [Share one refresh for published Dashboard Git reads](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads).
+- Follow [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support),
+  [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows)
+  and [Plain Vitest for unit tests, Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e).
+  Use the existing builders and Dashboard page objects. Keep controlled
+  provider input beside the cloud journeys. Add no test support wrapper.
+
+## Decisive premises
+
+Observed in this preparation worktree at `006fb8196` on 2026-12-20,
+macOS, Node 24.21.0. Local checks used AC power and one worker on 16
+cores. The controlled CLI supplies no evidence about live delivery.
+
+| Consumer | Observation and result | Remainder |
+| --- | --- | --- |
+| Native access (1–2) | Codex CLI 0.179.0 accepted `codex exec --cloud --json --help` and `codex resume --cloud --no-alt-screen --help`. `codex app-server generate-ts --experimental --out "$probe"` produced thread flags, a blocking bit on input requests and thread/request IDs on resolution. The [December trial](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#attention-research-2026-12-15) saw an actual question without a waiting flag. | Protocol vocabulary gives no evidence of hosted access, completeness or replay. Slices 1–2 require real account usage. |
+| Saved launch and resume (3–6) | `caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-*.spec.ts` passed all 9 cases. The controlled Codex received one submission and resume by the saved ID, accepted typed input and reopened after reload without a local thread read. Return journeys reached the published story after offline changes. | New prompts and reconnect readings below. |
+| A hosted wait reaches the card (3) | For the same runner on `e2e/launches/agent-launch-cloud-codex.spec.ts -g 'Reopen the same hosted refinement'`, temporarily returning retained/waiting instead of unknown for cloud in `codexSessions` failed the Hosted session assertion with “Needs inputCodex Cloud”. Restoring the reader restored the pass. | Need a real source and a negative control. |
+| Other consumers (3–4) | In `node --experimental-transform-types --input-type=module`, passed two same-story cloud records through recurring `withStates`, first normally, then with a typed host result for the older thread only, then normally. Both read Hosted initially and finally. During waiting, `attentionSummary` counted one, `openSessionsOf` put it first, `alertReading` returned Needs input and `recordDeletable` became false. `currentTerminalOf` still picked the newer ID. | Protect alert delivery and target the entry directly. |
+| Harness (3–5) | Backend command below passed 8 cases for local alert transitions, continuity and terminal startup. | Add hosted cases. |
+
+## Ordered slices
+
+### 1. Distinguish a blocked workflow question from an ordinary message
+
+Type: Behavior
+Status: planned
+
+Behavior: In an isolated published project with installed skills, start
+Refinement through the same `codex exec --cloud --json` invocation as
+[launchCloud](../../../dashboard/server/hosts/codex/cloud.ts). Give it
+a real missing scope decision. With no interactive terminal attached,
+identify a passive, repeatable reading for this thread that distinguishes
+the unanswered question from an ordinary final message and ongoing work.
+
+Proof: Before any paid run obtain Terry's authorization for the isolated
+project, its hosted workflow publications and the trials in 1–2 and 4–6
+together. Use a signed-in Mac with access to that project. Compare CLI
+events and a fresh authorized read against the actual conversation.
+If plain questions are ambiguous, try an explicit blocking request in
+the hosted instruction and check the installed workflow actually uses it.
+Open `codex resume --cloud --no-alt-screen <id>`, close without answering,
+then answer on reopening. Disconnect the observer across another question
+and across its reply from a second client. Verify a cold read can
+distinguish both outcomes without posting a turn or taking over the thread.
+If this fails, stop here under the probe rule in slice 2.
+
+### 2. Recognize a native approval until the developer decides
+
+Type: Behavior
+Status: planned
+
+Behavior: On an isolated Ready Trunk Mode Execution with a benign action
+requiring actual native permission, the observer identifies a pending
+approval. Opening the same cloud thread leaves the action pending. Decline
+in the interactive client and verify the action did not run and the
+request is resolved, including on a fresh read after disconnection.
+
+Proof: Compare the native prompt and action result with the independent
+reading before open, after open and after refusal. A simulated question
+about permission does not exercise this path. For both probes retain
+candidate and CLI versions, settings, literal commands, redacted event or
+snapshot fields, correlation and actual results here. For either failure,
+including no passive read, no genuine approval or no cold reconciliation,
+stop dependent work and revise this plan. Take any reduction of the
+promised coverage to Terry. Never infer a wait from message text or CLI exit.
+
+### 3. Show a pending question and clear it when work resumes
+
+Type: Behavior
+Status: planned
+
+Behavior: With the terminal closed, an outstanding Refinement question
+changes the session to **Needs input**. Resolution restores the neutral
+hosted reading. A later request counts again. Silence, an active flag
+without a request, an ordinary final message and mismatched evidence
+give no indication.
+
+Proof: In `dashboard/backend-tests/sessions/codex-cloud-input.spec.ts`
+call the Codex host's `sessions`
+with cloud and local `LaunchRecord` values, folder and abort signal. Use
+the real adapter with controlled provider responses from slice 1. Verify
+the per-ID states above, duplicate and out-of-order readings, and local
+observations while the hosted read stalls. Keep the hosted operation
+bounded inside the existing ten-second deadline. Check abort, transport
+failure and host close release owned resources and leave other reads
+usable. Feed the transition through `SessionAlerts` with typed observed
+launches and a recording notifier. Only a concurrent local wait sends.
+Check page and server agree on deletion for known and unknown readings.
+
+The [local reader](../../../dashboard/server/hosts/codex/sessions.ts)
+is 250 lines. Keep it focused on endpoint reads. Compose the hosted and
+local batches at the Codex boundary, preserving the public caller and
+the local alert and observation proofs. No expected product edit starts
+above 250 lines.
+
+### 4. Open the waiting thread even when another session is newer
+
+Type: Behavior
+Status: planned
+
+Behavior: The waiting entry on the Story card opens its own Side panel
+terminal. Opening and closing leave the question pending. A reply reaches
+that thread, work resumes, and a second question brings the indicator back.
+
+Proof: Add `e2e/launches/agent-launch-cloud-input.spec.ts` beside [the existing launch cases](../../../e2e/launches/agent-launch-cloud-codex.spec.ts).
+Drive provider evidence through the controlled Codex boundary. Start
+Refinement, retain a newer quiet session on the same story, and watch
+the card, sidebar reading and attention count update without reload.
+Open from the waiting entry. Check the older resume ID, prompt, empty
+input log and one submission for that launch. Reopen, type and verify the
+recipient's input. Advance provider evidence independently to show that
+typing alone never clears the reading. Check clearance and recurrence.
+Repeat the question journey from the built Dashboard on the native host.
+
+### 5. Respond to a native Execution approval
+
+Type: Behavior
+Status: planned
+
+Behavior: A real approval on the recorded execution uses the same
+pending-request rule. The developer can inspect and decline it in the
+terminal. The resolved request disappears while the story stays Taken.
+
+Proof: Extend the cloud input journey with slice 2's distinct native
+evidence and the controlled hosted Take from [cloudCodex](../../../e2e/launches/cloudCodex.ts).
+Check the prompt and no decision on attach, exactly the explicit refusal
+on the saved thread, clearance on resolution and unchanged origin after
+Take. Repeat from the built Dashboard in the isolated Execution. Check
+the action never ran. If the same provider reading covers both variants,
+reuse it unchanged.
+
+### 6. Recover the current request after time offline
+
+Type: Behavior
+Status: planned
+
+Behavior: Restart the launching Dashboard after missing a question and
+again after missing an answer. Show only outstanding requests. A failed
+read leaves the session accessible with unknown activity. Recovery
+reflects the current thread even when an old response arrives late.
+
+Proof: In the cloud input journey stop the server, change only the
+provider's state, restart with the same home and inspect the same entry
+and counts in both directions. Include an unavailable read followed by
+a fresh pending request and a stale resolution. Check no duplicate
+submission, local daemon lookup for the thread or persisted wait. Repeat
+the missed question and reply natively using the second Codex client.
+Record native results with the probe fields above.
+
+## Proof and delivery
+
+Each slice owns its behavior and proof above. The first two settle the
+source before adapter work. Slices 3–4 cover the question example, 4–5
+the older thread and approval, and 3 and 6 the negative and offline cases.
+Keep each within 15 active minutes. Reassess sizing against the observed
+transport before slice 3. No second request model or status feed per view.
+
+Under [ADR 0005 — Native validation and A/B testing](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
+keep live observations separate from deterministic CI. Use the project's
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md),
+[execution and review gates](../../../.agents/skills/dough-execute-plan/SKILL.md)
+and [delivery procedure](../../../.agents/skills/dough-execute-plan/references/deliver-the-change.md)
+for proof acceptance, independent refactoring, guarded commits and CI.
+
+Local gates per [AGENTS.md](../../../AGENTS.md) on a fully awake Mac
+with `pmset -g batt` showing AC power. Check load, memory and competing
+runs first. Use the backend baseline below, adding the new spec in 3
+and rerunning it for adapter changes. Run the cloud journeys in 4–6
+and the typecheck on typed changes. If edits affect existing surfaces
+or readers beyond the new state, include their directories under
+[proof by effect](../../../.agents/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect).
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:backend -- --workers=1 backend-tests/sessions/session-alerts-input-continuity.spec.ts backend-tests/sessions/agent-launch-codex-observation-alerts.spec.ts backend-tests/terminals/agent-terminal-codex.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-*.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent typecheck:dashboard
+```
+
+## Review
+
+Slice-plan refinement was unnecessary. Each slice has one observable
+outcome and the two native probes isolate the uncertain evidence before
+implementation. No remaining slice-specific concern was identified.

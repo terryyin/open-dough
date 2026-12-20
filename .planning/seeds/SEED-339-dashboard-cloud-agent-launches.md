@@ -139,21 +139,55 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#show-when-codex-cloud-needs-input
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"32eeea24506a2bbbfafbd549030fc716c53fc94c901c6698aac6ff96b542771a","plan":"1432d08c0f6cc2ee9700ae7472cb54260b6da3c13e7873296a0b5823b77efe12"}}
 ```
 
-A developer who started Refinement or Execution can see **Needs input**
-on that dashboard without keeping the terminal open. A pending question
-or approval leads to the same terminal. Opening it grants no approval.
-After the developer answers and work resumes, the indicator clears.
-A later request can appear again.
+#### Goal
 
-Use the recorded cloud launch. Silence or a finished message alone
-cannot establish a wait. OS alerts and other dashboards are out of scope.
+A developer who started Refinement or Execution in Codex Cloud can
+spot work that needs a decision on the launching Dashboard and answer
+in the right conversation without keeping a terminal open.
 
-**Effort hypothesis** — L, low confidence. The live trial missed a wait
-in the provider status. A reliable signal may require the workflow to
-report a request and its resolution explicitly.
+#### Scope
+
+Show **Needs input** on the recorded Session entry when the workflow
+is waiting for an answer or Codex requires approval. The developer can
+open that thread in the Side panel, even if the story has a newer
+session. Only the developer's response can give permission. Opening or
+closing the terminal leaves the request alone.
+
+Clear the indication when the request is resolved and show a later
+request again. On return after a disconnect, check what is pending now.
+If the Dashboard cannot tell, keep the hosted terminal accessible and
+leave activity unknown. Silence, a final answer, generic activity and
+published progress cannot establish whether a decision is pending.
+Mistaking any of them for a request or its resolution could send the
+developer to the wrong work or hide a blocked run.
+
+This covers the launching machine's saved Codex Cloud sessions. Defer
+OS notifications, access from another dashboard and other providers.
+Native proof needs an authorized Codex Cloud account, usage and an
+isolated project. Run long local checks on an awake Mac on AC power.
+
+#### Key examples
+
+- **Refinement question.** With the terminal closed, the agent stops
+  to ask which audience to support. The Story card shows **Needs input**
+  on that session. Open it, read the question and close it without
+  answering. The indication stays. Answer and let work resume. It clears.
+  A second question on the same thread brings it back.
+- **Execution approval.** An older session needs permission. A newer
+  session on that story is quiet. Opening the waiting entry shows the
+  older thread's approval prompt. Nothing runs on opening. Decline it
+  and the resolved prompt no longer counts. The story stays Taken until
+  origin says otherwise.
+- **Time away.** A question arrived while the Dashboard was offline.
+  On return it appears if still outstanding. If the developer already
+  answered in another Codex client and work resumed, it stays cleared.
+  A completed explanation ending in a question mark raises no request.
+
+**Effort hypothesis** — L, low confidence until native observation
+distinguishes both kinds of request and their resolution after reconnect.
 
 <a id="connect-to-codex-cloud-from-another-dashboard"></a>
 
