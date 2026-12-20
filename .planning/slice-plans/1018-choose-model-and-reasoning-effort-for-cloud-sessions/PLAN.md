@@ -128,7 +128,7 @@ checkout's Git evidence directory.
 ### 3. Choose Cloud model and effort in tracked launches
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior — Use the existing local model and reasoning effort choices when
 Cloud is selected. Each default is independent. The picker explains where its
@@ -141,6 +141,13 @@ a model change. Extend controlled Refinement with both choices and Execution
 with effort only, preserving their Git/CI gates, one submission and return.
 Keep the shared dialog within the file limit by extracting cohesive markup if
 needed.
+
+Evidence — The Cloud E2E suite passed 10 cases, including explicit Refinement
+and effort-only Execution with the existing base-CI confirmation and published
+Take. The frontend launch and Feedback Maintenance proof passed 160 cases
+after integrating `7cda76e86` and reviewing the shared model and effort
+feedback. See `cloud-picker-slice-3.md` and the frontend report
+`vitest-2026-12-20T08-49-39.189Z-55267/vitest.json`.
 
 ### 4. See the requested settings on a saved Cloud session
 
