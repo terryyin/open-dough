@@ -282,8 +282,18 @@ Before, measured 2026-12-20 on the host against the deployed build
 | Sessions reads | 443 kB | 443 kB |
 | Board reads, published sessions included | 156–158 kB | 156 kB |
 
-These are bytes only: the host's times say nothing about a slow link. Still
-open: the developer's slow-link run before deployment, and both runs after it.
+The developer was away, so a slow link is emulated in the browser with
+`--throttle 1600,750,150` (1.6 Mbit/s down, 0.75 up, 150 ms): the same build,
+three pairs, on 2026-12-21:
+
+| Emulated slow link | Cold | Refresh |
+| --- | --- | --- |
+| Card usable | 3.7–3.9 s | 1.6–3.2 s |
+| Received until usable | 1,230 kB | 523–544 kB |
+| Sessions reads | 442–444 kB | 442–452 kB |
+
+Settling took 14–27 s, set by background reads, so it is no comparison. Still
+open: both runs after deployment.
 
 ## Learnings
 

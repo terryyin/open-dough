@@ -3,6 +3,9 @@
 //   node .planning/slice-plans/1017-slow-connection-budgets/live-cost.mjs \
 //     --url https://HOST/ --connection "phone hotspot, 4G" [--pairs 3]
 //     [--only visits | --only unattended] [--headless]
+//     [--throttle DOWN_KBPS,UP_KBPS,LATENCY_MS]
+// --throttle has the browser emulate a slower link on top of the real one, for
+// comparing builds when no slow link is at hand.
 // "unattended" leaves out the terminal window, which needs you. A run that
 // stops early still saves what it measured.
 //
@@ -33,12 +36,18 @@ const { values: options } = parseArgs({
     only: { type: "string", default: "all" },
     seconds: { type: "string", default: "60" },
     headless: { type: "boolean", default: false },
+    throttle: { type: "string" },
   },
 });
 if (!options.url) throw new Error("--url https://HOST/ is required");
 const target = new URL(options.url);
 const targetPort = Number(target.port || 443);
 const windowMs = Math.max(60, Number(options.seconds)) * 1000;
+const throttle = options.throttle
+  ? (([down, up, latency]) => ({ down, up, latency }))(
+      options.throttle.split(",").map(Number),
+    )
+  : undefined;
 const viewport = { width: 1280, height: 800 };
 // The opening is over once no read awaits an answer for this long. A longer
 // wait would keep adding the background reads of a busy Board.
@@ -112,6 +121,13 @@ async function observe(page) {
   requests.clear();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
+  if (throttle)
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      downloadThroughput: (throttle.down * 1000) / 8,
+      uploadThroughput: (throttle.up * 1000) / 8,
+      latency: throttle.latency,
+    });
   const credit = (one, bytes) => {
     one.bytes += bytes;
     add(shown, one.category, bytes);
@@ -347,6 +363,7 @@ async function report() {
     viewport,
     visible: await browser.page.evaluate(() => document.visibilityState),
     connection: options.connection,
+    throttle,
     path: tailscalePath(),
     tcpHandshakeMs: await handshakes(),
     coldVisitKilobitsPerSecond: Math.round(
