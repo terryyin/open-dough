@@ -49,6 +49,8 @@ With supplied dashboard reporting context, read and retain
 command and a surviving working directory before either Trunk Mode `finish`
 or Story Branch retirement can remove the checkout. Prepare any attention file
 outside it. Reporting is the final operation.
+With authorized hosted outcome context, retain the surviving checkout and
+installed writer as [hosted outcome reporting](../dough-land/references/hosted-outcome.md) requires.
 
 ## Establish execution completion
 
@@ -233,6 +235,9 @@ says. In Story Branch Mode, retire them under [Story Branch retirement](referenc
 Dough Land's [refresh](../dough-land/SKILL.md#refresh-the-default-checkout) never blocks retirement. Report blocked or partial cleanup without repeating already-completed closure. Skip cleanup in direct-current-branch mode.
 
 ## Report
+
+With authorized hosted outcome context, publish the judged result from the
+surviving checkout after the required wrap-up operations settle.
 
 Apply Dough Land's shared [completion attention](../dough-land/SKILL.md#completion-attention)
 rule and its [final dashboard operation](../dough-land/references/dashboard-completion.md)

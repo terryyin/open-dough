@@ -14,7 +14,7 @@ import {
 } from "../../hostLaunch.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
 import type { LocalFolder } from "../../localFolder.ts";
-import { hostedRefinementOutcome } from "./hostedOutcomeInstruction.ts";
+import { hostedOutcomeInstruction } from "./hostedOutcomeInstruction.ts";
 import { storyInput, type StoryInput } from "./input.ts";
 
 // Keep draining the JSON stream while the hosted turn runs. When the
@@ -162,7 +162,7 @@ export async function launchCloud(
   const authority = execution
     ? `I authorize creation of a hosted workspace, one Take, execution, delivery and wrap-up on ${target} for this story only. No assignment exists yet. Use stable publisher ID codex-cloud.${randomUUID()}. Use the configured CI checks. Report the Take and completion receipts or any blocker.`
     : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution.`;
-  const hostedOutcome = await hostedRefinementOutcome(source, request, signal);
+  const hostedOutcome = await hostedOutcomeInstruction(source, request, signal);
   const input = storyInput(
     request,
     [

@@ -1,3 +1,4 @@
+import { hostedOutcomeRef } from "../../Distribution/src/skills/dough-execute-plan/scripts/hosted-outcome-receipt.mjs";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   completionRevision,
@@ -17,6 +18,7 @@ import {
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { codexAttaches } from "../../dashboard/test-support/support/codexTerminal.ts";
+import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   expect,
   test,
@@ -45,7 +47,7 @@ test("Reopen the cloud execution from Recently done after missing its published 
   origin,
   codexProtocol,
 }) => {
-  const { native } =
+  const { native, published } =
     await test.step("Given Story A is Ready for Trunk Mode", () =>
       prepareCloudProject({ codexProtocol, page, origin }));
   const { backlog, taken, recentlyDone } = parts(page);
@@ -75,6 +77,30 @@ test("Reopen the cloud execution from Recently done after missing its published 
       "Codex Cloud",
     );
     await expect(done).toHaveCount(0);
+  });
+  await test.step("And the hosted execution receives receipt authority for that launch", async () => {
+    const submitted = cloudSubmissions(dashboard.home)[0]?.args.at(-1);
+    expect(submitted).toContain(hostedOutcomeRef);
+    expect(submitted).toContain("dough-land/references/hosted-outcome.md");
+    const contextLine = submitted
+      ?.split("\n")
+      .find((part) => part.startsWith('{"project":'));
+    if (!contextLine) throw new Error("Missing hosted outcome context");
+    const context = JSON.parse(contextLine) as { launch: string };
+    expect(context).toEqual({
+      project: published.repository,
+      story: storyA.identity,
+      workflow: "execution",
+      launch: expect.stringMatching(
+        /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,
+      ),
+    });
+    expect(keptLaunchRecords(dashboard)).toMatchObject([
+      {
+        session: { sessionId: thread, hostedOutcomeReference: context.launch },
+      },
+    ]);
+    expect(await origin.originGit("for-each-ref", hostedOutcomeRef)).toBe("");
   });
   await test.step("When I leave the Board", async () => {
     await page.goto("about:blank");

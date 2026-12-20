@@ -406,6 +406,25 @@ authorized native setup from 1 to exercise the candidate Dashboard's success
 and failure cases across a disconnect. Verify both results on restart and check
 that only the successfully closed story reaches Done.
 
+The [isolated Git proof](../../../Distribution/tests/skills/dough-story-wrap-up/hosted-execution-outcome.test.mjs)
+ran the installed Story Branch Take, increment publisher, branch closure,
+integration, session record and retirement. The Take and branch-only closure
+kept trunk Taken and supplied no receipt. Once integration and retirement
+settled, the writer published the exact success and trunk showed Done. The
+separate explicit failure supplied its exact receipt while trunk stayed Taken.
+
+The [controlled Dashboard journey](../../../e2e/launches/agent-launch-cloud-execution-return.spec.ts)
+observed the authorized receipt context and its UUID on the confirmed native
+thread. The existing cloud settings, retained access and Board return paths
+still passed. Four Distribution test files, six E2E cases, authored lint and
+typechecks passed. The launch handoff now reuses the same capability check and
+receipt shape for Refinement and Execution.
+
+The candidate Board and server still require Trunk Mode for a hosted Execution.
+Defer the signed-in Story Branch success and failure cases until the published
+branch admission path is available. The controlled Trunk fixture verifies the
+handoff only. The isolated Story Branch runs verify the installed closure.
+
 ## Local gates
 
 Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)

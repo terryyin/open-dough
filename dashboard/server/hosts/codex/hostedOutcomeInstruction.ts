@@ -8,12 +8,12 @@ const skills = ".agents/skills";
 const writer = `${skills}/dough-execute-plan/scripts/hosted-outcome-publication.mjs`;
 const guidance = `${skills}/dough-land/references/hosted-outcome.md`;
 
-export async function hostedRefinementOutcome(
+export async function hostedOutcomeInstruction(
   source: PublishedSource,
   request: StoryInput,
   signal: AbortSignal,
 ) {
-  if (request.workflow !== "refinement" || !request.cloudRevision) return;
+  if (!request.cloudRevision) return;
   const revision = request.cloudRevision;
   try {
     await Promise.all(
