@@ -7,6 +7,7 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import {
+  expectCloudOpeningSettings,
   expectPublishedRevision,
   parts,
   sessionEntryShowing,
@@ -115,6 +116,11 @@ test("Reopen the cloud execution from Recently done after missing its published 
       await expect(session).toContainText("Hosted session");
       return session;
     });
+  await test.step("And its omitted settings read as Default with an unknown opening turn", () =>
+    expectCloudOpeningSettings(entry, {
+      model: ["Default", "Unknown"],
+      effort: ["Default", "Unknown"],
+    }));
   await test.step("When I open its terminal", () =>
     openTerminalFromEntry(entry));
   await test.step("Then the original execution history opens", async () => {

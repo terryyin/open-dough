@@ -83,7 +83,7 @@ Disposition: owner changed "Use the local Codex catalog for model and reasoning 
 
 Reported: slice 1 — "The CLI receipt confirmed one turn. Native reopen exposed thread settings, and the JSON receipt did not carry turn-correlated model or effort."
 Story clause: "Show the requested settings and the host-confirmed opening-turn settings on the saved session when the developer returns."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: Cloud Refinement restart and Cloud Execution return show persisted requests and Unknown for the candidate receipt's unreported values.
 
 ## Ordered slices
 
@@ -152,7 +152,7 @@ feedback. See `cloud-picker-slice-3.md` and the frontend report
 ### 4. See the requested settings on a saved Cloud session
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior — Returning after restart shows each requested value or Default and
 each unreported opening setting as Unknown. The saved entry opens the original
@@ -164,6 +164,19 @@ entries and same-thread reopen intact. Complete candidate Dashboard confirmation
 on the approved disposable Cloud project if both tracked workflow fixtures
 can run in isolation. Use one Refinement with a pair and one eligible Execution
 with effort only; confirm the original turn and the returned entry.
+
+Evidence — The controlled Refinement return restarted the Dashboard process
+against the existing store. Its entry showed both explicit requests and both
+Unknown values, and reopening submitted no additional turn. The completed
+Execution return showed Default and Unknown for both omitted values. All 10
+Cloud E2E and 3 existing local launch-detail checks passed after authored lint
+and typecheck. Exact commands are in `cloud-saved-settings-slice-4.md`.
+
+The signed-in Open Dough CLI probes supply native evidence for the changed
+settings transport. The candidate Dashboard exercises workflow admission,
+publication gates and saved return on private Git fixtures. The configured
+Open Dough project points at its shared `main`, so the native validation used
+benign prompts from a disposable checkout for the hosted settings observation.
 
 ## Local gates
 
