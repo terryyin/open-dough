@@ -103,12 +103,18 @@ export function watchResponses(page: Page) {
 
 // Counts the messages the page's event stream delivers, as the browser decodes
 // them: confirmations that `revision` is unchanged, and every other message by
-// its event name. Watch before the page opens; no content is kept.
+// its event name, apart from one that only repeats the last of its name. Watch
+// before the page opens; no content leaves the watcher.
 export async function watchStreamMessages(page: Page, revision: string) {
   const counts = new Map<string, number>();
+  const last = new Map<string, string>();
   const browser = await page.context().newCDPSession(page);
   browser.on("Network.eventSourceMessageReceived", ({ eventName, data }) => {
-    const name = isUnchanged(data, revision) ? "unchanged" : eventName;
+    const repeated = last.get(eventName) === data;
+    last.set(eventName, data);
+    const name = isUnchanged(data, revision)
+      ? "unchanged"
+      : `${eventName}${repeated ? " repeated" : ""}`;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   });
   await browser.send("Network.enable");

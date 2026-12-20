@@ -232,7 +232,7 @@ reads and images, which this unchanged fixture does not send.
 ### 5. Catch expensive session changes
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Monitoring an existing working Session through Needs input and
 back to Working updates the Board and Sessions sidebar within budget.
@@ -243,6 +243,15 @@ settled. Verify each card and sidebar state, live event and resulting
 read before advancing. Count the whole exchange, including repeat requests.
 Distinguish excess update bytes from a lost transition with the two faults
 above. Run the browser command below.
+
+Delivered: [session-traffic.spec.ts](../../../e2e/observation/session-traffic.spec.ts)
+caps Working to Needs input and back at 7,200 B. Six runs each took exactly
+6,622 B. Origin checks are held so Board confirmations stay outside the
+window. Scratch faults, since removed: an extra Sessions read (9,113 B), a
+replayed read (9,807 B), a read answered unchanged (7,614 B) and padded events
+(9,042 B) failed the cap with both states shown. A lost first or second
+transition failed delivery. Excesses under 578 B pass. The fixture has one
+Session, so cost that grows with a long Sessions history is not covered.
 
 ### 6. Catch expensive terminal exchanges
 

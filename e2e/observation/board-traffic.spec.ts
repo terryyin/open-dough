@@ -12,7 +12,6 @@ import {
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
-import { streamServerEnv } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import {
   selectStory,
   storyCard,
@@ -21,29 +20,11 @@ import { expectSelected } from "../../dashboard/test-support/storyCardSelection.
 import { expect } from "../../dashboard/test-support/support/pageTest.ts";
 import {
   publishOrigin,
-  test as base,
   titleA,
 } from "../../dashboard/test-support/support/unreadReportPage.ts";
-import {
-  countBrowserTraffic,
-  watchResponses,
-  watchStreamMessages,
-} from "./browserTraffic.ts";
+import { watchResponses, watchStreamMessages } from "./browserTraffic.ts";
 import { ConnectionMark } from "./connectionMark.ts";
-
-// The page opens the Dashboard through the counting port.
-const test = base.extend<{
-  traffic: Awaited<ReturnType<typeof countBrowserTraffic>>;
-}>({
-  traffic: async ({ dashboard }, use) => {
-    const traffic = await countBrowserTraffic(dashboard.baseURL);
-    await use(traffic);
-    await traffic.close();
-  },
-  baseURL: async ({ traffic }, use) => {
-    await use(traffic.baseURL);
-  },
-});
+import { test } from "./trafficTest.ts";
 
 // Fifteen unchanged runs moved 438,607 to 438,853 bytes for the opening and
 // 438,593 to 438,961 for the reload: request interception turns the browser
@@ -62,12 +43,6 @@ const repeatReadsLimit = 9_200;
 // headers and is less than one more of either read.
 const idleLimit = 5_400;
 const quietMinuteConfirmations = 60_000 / checkIntervalMs;
-
-test.use({
-  projectFolders: ["open-dough"],
-  preholdRevisionStreamSlots: false,
-  extraEnv: streamServerEnv,
-});
 
 async function readAndSelect(card: Locator) {
   await expect(card).toBeVisible();
