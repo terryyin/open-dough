@@ -366,6 +366,26 @@ generate the result. On the authorized signed-in setup from 1, repeat the native
 Refinement through the candidate Dashboard, with its server stopped during
 landing, and reopen the original thread after restart.
 
+The story branch includes trunk `189c175bb` to preserve the published Cloud
+opening settings and GraphBuild labels. The reconciled candidate passed the
+12 focused frontend cases and four Cloud E2E cases before slice 7.
+
+The controlled [installed close proof](../../../Distribution/tests/skills/dough-story-refinement/hosted-refinement-outcome.test.mjs)
+observed Preparing, an accepted plan and release, and worktree retirement.
+Only the final hosted outcome operation created the receipt. The
+[Dashboard return journey](../../../e2e/launches/agent-launch-cloud-refinement-return.spec.ts)
+checked the admitted handoff and its saved UUID, a question with an unrelated
+publication, a disconnected close, and a same-thread reopen after restart.
+The published opening model and effort still reach the Cloud launch. The
+silent Distribution gate passed both named cases, four Cloud E2E cases
+passed, and authored lint and typechecks passed. The installed writer remains
+optional at the admitted revision for predecessor installations.
+
+The independent signed-in candidate check remains pending. It requires one
+authorized native Refinement on the disposable project, with the candidate
+workflow installed there. The controlled handoff and the execution's separate
+closure path can progress without using the native account.
+
 ### 8. Confirm how hosted Execution ended
 
 Type: Behavior

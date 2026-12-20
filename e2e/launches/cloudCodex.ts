@@ -60,13 +60,19 @@ if (fs.existsSync(home + "/refuse")) {
   console.log(JSON.stringify({type:"turn.completed"}));
   finish(receipt);
 } else {
+  console.log(JSON.stringify({type:"turn.started"}));
+  if (fs.existsSync(home + "/initial-question")) {
+    const question = fs.readFileSync(home + "/initial-question", "utf8");
+    console.log(JSON.stringify({type:"item.completed", item:{type:"agent_message", text:question}}));
+    console.log(JSON.stringify({type:"turn.completed"}));
+    return;
+  }
   // Keep the CLI connected to a hosted turn until the dashboard closes.
   process.on("SIGTERM", () => {
     fs.writeFileSync(home + "/client.exited", "SIGTERM");
     process.exit(0);
   });
   fs.watch(home, () => {});
-  console.log(JSON.stringify({type:"turn.started"}));
 }
 `,
     { mode: 0o755 },
@@ -102,6 +108,10 @@ export async function expectPublishedTake(home: string, origin: StartOrigin) {
 
 export function refuseCloudTurn(home: string) {
   writeFileSync(path.join(home, "refuse"), "");
+}
+
+export function cloudTurnAsks(home: string, question: string) {
+  writeFileSync(path.join(home, "initial-question"), question);
 }
 
 export function holdCloudTurnRefusal(home: string) {

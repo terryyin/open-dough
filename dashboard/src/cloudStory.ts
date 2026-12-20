@@ -23,5 +23,5 @@ export function cloudFlags(workflow: LaunchWorkflow) {
 export function cloudEffects(workflow: LaunchWorkflow) {
   return workflow === "execution"
     ? "Start authorizes Codex Cloud to create a hosted workspace, publish one Take to origin, execute in Trunk Mode and publish delivery and wrap-up to origin. Cloud usage may incur charges."
-    : "Start authorizes Codex Cloud to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges.";
+    : "Start authorizes Codex Cloud to publish Preparing, the refinement and its release to origin, and a terminal receipt on the project's hosted outcome ref when supported. Cloud usage may incur charges.";
 }

@@ -14,6 +14,7 @@ import {
 } from "../../hostLaunch.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
 import type { LocalFolder } from "../../localFolder.ts";
+import { hostedRefinementOutcome } from "./hostedOutcomeInstruction.ts";
 import { storyInput, type StoryInput } from "./input.ts";
 
 // Keep draining the JSON stream while the hosted turn runs. When the
@@ -161,13 +162,17 @@ export async function launchCloud(
   const authority = execution
     ? `I authorize creation of a hosted workspace, one Take, execution, delivery and wrap-up on ${target} for this story only. No assignment exists yet. Use stable publisher ID codex-cloud.${randomUUID()}. Use the configured CI checks. Report the Take and completion receipts or any blocker.`
     : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution.`;
+  const hostedOutcome = await hostedRefinementOutcome(source, request, signal);
   const input = storyInput(
     request,
     [
       "Run the installed tracked workflow in Codex Cloud.",
       `Before mutation verify the GitHub origin is ${source.repository}, fetched ${target} is ${request.cloudRevision}, and ${request.identity} is ${required} there. Stop on mismatch.`,
       authority,
-    ].join(" "),
+      hostedOutcome?.instruction ?? "",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
   );
   signal.throwIfAborted();
   const args = ["exec", "--cloud", "--json"];
@@ -181,6 +186,7 @@ export async function launchCloud(
     location: "cloud",
     sessionId: result.thread,
     name: launchSessionName(source, request),
+    ...(hostedOutcome && { hostedOutcomeReference: hostedOutcome.reference }),
   };
   await record.session(session, { state: "confirmed", instruction: input });
   void result.openingFailure
