@@ -29,10 +29,10 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
+- [Use less roaming data while monitoring sessions](seeds/SEED-457-dashboard-traffic-follow-ups.md#use-less-roaming-data-while-monitoring-sessions) — SEED-457#use-less-roaming-data-while-monitoring-sessions ([plan](slice-plans/1013-monitor-roaming/PLAN.md))
 
 ## Backlog list
 
-- [Use less roaming data while monitoring sessions](seeds/SEED-457-dashboard-traffic-follow-ups.md#use-less-roaming-data-while-monitoring-sessions) — SEED-457#use-less-roaming-data-while-monitoring-sessions
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
 - [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
