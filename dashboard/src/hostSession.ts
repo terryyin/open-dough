@@ -13,6 +13,7 @@ const codexSessionSchema = z.object({
   location: z.literal("cloud").optional(),
   sessionId: z.string().min(1),
   name: z.string(),
+  hostedOutcomeReference: z.uuid().optional(),
   continuation: z
     .object({
       workspace: z.string().min(1),
@@ -51,6 +52,14 @@ export type CodexSession = z.infer<typeof codexSessionSchema>;
 export type CursorSession = z.infer<typeof cursorSessionSchema>;
 export type HostSession = z.infer<typeof hostSessionSchema>;
 
-export function isCloudSession(session: HostSession): boolean {
+export function isCloudSession(
+  session: HostSession,
+): session is CodexSession & { location: "cloud" } {
   return session.host === "codex" && session.location === "cloud";
+}
+
+export function hostedOutcomeReferenceOf(
+  session: HostSession,
+): string | undefined {
+  return isCloudSession(session) ? session.hostedOutcomeReference : undefined;
 }

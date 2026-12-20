@@ -1,5 +1,6 @@
 // Changes to retained launch sessions, including updates from the native lifecycle.
 import type { LaunchRecord } from "../src/agentLaunch.ts";
+import { hostedOutcomeReferenceOf } from "../src/hostSession.ts";
 import { sessionKey, type SessionReference } from "../src/sessionReference.ts";
 import {
   branchPinOwner,
@@ -88,10 +89,16 @@ export async function updateRecord(
       )
         return entry;
       updated = true;
+      const hostedReference = hostedOutcomeReferenceOf(entry.session);
       // Native lifecycle evidence never clears newer local done/reopen intent.
       return {
         ...record,
         completion: entry.completion ?? record.completion,
+        ...(hostedReference !== undefined &&
+          hostedReference === hostedOutcomeReferenceOf(record.session) &&
+          entry.hostedOutcome !== undefined && {
+            hostedOutcome: entry.hostedOutcome,
+          }),
         returnedToBacklog: entry.returnedToBacklog,
         landing: entry.landing ?? record.landing,
         landingReporting: entry.landingReporting ?? record.landingReporting,

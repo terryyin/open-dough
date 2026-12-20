@@ -64,7 +64,7 @@ export function claudeSession({
 
 /**
  * A hosted Codex thread or an older local thread with no saved continuation.
- * @typedef {{ sessionId: string, location?: "cloud", continuation?: undefined }} CodexThreadFacts
+ * @typedef {{ sessionId: string, location?: "cloud", hostedOutcomeReference?: string, continuation?: undefined }} CodexThreadFacts
  */
 
 /**
@@ -84,12 +84,15 @@ export function claudeSession({
 export function codexSession(facts) {
   const { sessionId } = facts;
   if (!facts.continuation) {
-    const { location } = facts;
+    const { location, hostedOutcomeReference } = facts;
     return (name) => ({
       host: "codex",
       sessionId,
       name,
       ...(location === undefined ? {} : { location }),
+      ...(hostedOutcomeReference === undefined
+        ? {}
+        : { hostedOutcomeReference }),
     });
   }
   const {

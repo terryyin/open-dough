@@ -20,7 +20,7 @@ import { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import { changedAttempt } from "./launchAttemptChanges.ts";
 import {
   keptCreations,
-  readableRecordsByProject,
+  readableRecordsByProject as readableRecords,
 } from "./launchRecordStore.ts";
 import {
   lookupRecordedSession,
@@ -58,13 +58,13 @@ const verifyWaitMs = 10_000;
 export class AgentLaunches {
   private readonly owner = new LaunchAttemptOwner();
   private readonly admission = new LaunchAdmission();
+  private readonly progress = new StartProgress();
+  private readonly savedSessionServices = new SavedSessionServices();
 
   async drain(): Promise<void> {
     await this.admission.drain();
     await this.owner.drain();
   }
-  private readonly progress = new StartProgress();
-  private readonly savedSessionServices = new SavedSessionServices();
 
   // A session bound after its quiet report has its native Done started there.
   constructor(
@@ -78,7 +78,7 @@ export class AgentLaunches {
 
   async machineObservation() {
     await this.savedSessionServices.refresh();
-    return observedMachineRecords(await readableRecordsByProject());
+    return observedMachineRecords(await readableRecords(), this.refresh);
   }
 
   async creations() {

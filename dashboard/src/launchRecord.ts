@@ -19,6 +19,8 @@ import { defaultLaunchStartSchema } from "./defaultLaunchStart.ts";
 import { executionModeSchema } from "./executionMode.ts";
 import { sessionBranchEvidenceSchema } from "./sessionBranchResult.ts";
 import { hostSessionSchema } from "./hostSession.ts";
+import { firstInputSchema } from "./firstInput.ts";
+import { hostedOutcomeSchema } from "./hostedOutcome.ts";
 export {
   hostSessionSchema,
   type ClaudeSession,
@@ -27,17 +29,7 @@ export {
   type HostSession,
 } from "./hostSession.ts";
 
-export const firstInputSchema = z.object({
-  // not-requested is intentional blank launch intent, never a retryable input.
-  state: z.enum(["awaiting", "confirmed", "uncertain", "not-requested"]),
-  // Awaiting blank materialization must never submit a saved empty turn.
-  intent: z.literal("blank").optional(),
-  turnId: z.string().optional(),
-  // Exact launch intent retained for native history reconciliation.
-  instruction: z.string().optional(),
-  explanation: z.string().optional(),
-});
-export type FirstInput = z.infer<typeof firstInputSchema>;
+export { firstInputSchema, type FirstInput } from "./firstInput.ts";
 
 // How many days this machine keeps a launch's record after its session is
 // marked done.
@@ -150,6 +142,7 @@ export const launchRecordSchema = z.object({
   defaultStart: defaultLaunchStartSchema.optional(),
   launchedAt: z.iso.datetime(),
   firstInput: firstInputSchema.optional(),
+  hostedOutcome: hostedOutcomeSchema.optional(),
   completion: completionSchema.optional(),
   // The receipt of the quiet report that found its story back in the queue.
   returnedToBacklog: z.uuid().optional(),

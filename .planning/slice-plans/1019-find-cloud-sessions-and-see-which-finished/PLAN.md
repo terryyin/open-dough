@@ -291,7 +291,7 @@ no further refactor candidate in the affected paths.
 ### 5. Keep each confirmed outcome with its saved launch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: When the Dashboard reads the project outcome ref established in 4,
 the machine observation for the matching launch carries its terminal outcome.
@@ -304,6 +304,15 @@ that publishes the typed receipts from 4. Supply correct success and failure res
 question and conflicting or mismatching identity. Observe the retained result
 on the original launch across a fresh reader and a duplicate delivery. Check
 that nearby records and local Codex observation still have their own readings.
+
+The [machine observation proof](../../../dashboard/backend-tests/sessions/hosted-outcome-observation.spec.ts)
+passes against an isolated Git origin and the real machine launch document.
+It observes a new Sessions revision with the two exact outcomes, leaves the
+question and invalid bindings unsettled, and preserves the local Codex read.
+The first accepted receipts survive a conflicting publication, a lifecycle
+rewrite and a fresh Dashboard reader while origin is unavailable. Both the
+31-case backend selection and the focused check after consolidating host
+reference extraction passed with authored lint and typechecks.
 
 ### 6. Retain finished sessions and reopen the chosen thread
 
@@ -392,4 +401,4 @@ same-thread return. The signed-in probe now confirms cold Git receipt recovery.
 
 Reported: slice 1 — "The local App Server refused reads of both hosted threads. Exact Git receipts worked in the probe, and real launches need authority to publish them."
 Story clause: "Match finish evidence to the exact launch so two runs on one story can have different outcomes."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: dashboard/backend-tests/sessions/hosted-outcome-observation.spec.ts and the shared-ref writer proof in slice 4
