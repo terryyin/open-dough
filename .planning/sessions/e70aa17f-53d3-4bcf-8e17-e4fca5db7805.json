@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e70aa17f-53d3-4bcf-8e17-e4fca5db7805",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T03:22:54.961Z",
+  "story": "SEED-339#run-tasks-on-cursor-cloud-agents",
+  "ranges": [
+    {
+      "base": "908134617718815a00edf16c385f483c2655ad8b",
+      "candidate": "6ff0d5c1d62c740769b90751363fbf7d47467bf4"
+    }
+  ]
+}
