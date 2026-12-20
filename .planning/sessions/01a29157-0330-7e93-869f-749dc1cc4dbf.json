@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "01a29157-0330-7e93-869f-749dc1cc4dbf",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T03:09:54.341Z",
+  "story": "SEED-339#run-tasks-with-claude-code-in-the-cloud",
+  "ranges": [
+    {
+      "base": "461e3ec3246428deb70e611d4293ecbc8b9e95c1",
+      "candidate": "ebda924afe6b7f97305daa10f23f97c206b613e7"
+    }
+  ]
+}
