@@ -242,85 +242,103 @@ run identity and result suffice without changing the installed workflow.
 
 **Identity:** SEED-339#run-tasks-with-claude-code-in-the-cloud
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"267156c5a2313e86aee98e0c5e7e337e1e6fe464a5b159327566d291b315fc52","plan":"599886fcd73d3887ffcda974766c2bc93564aaef00a8c8c2e005f31841fdadcf"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f38a57e190c9233e8809921504e085ce91f0fc8ea7963ca4ed98f2256e355607","plan":"a553b269a932f28d6e253c093a059216846a2f9f775b27c1082771c82d86bbe9"}}
 ```
 
 #### Goal
 
-A developer starts Refinement or Execution in a hosted Claude Code session
-from the Board and can switch the computer off. Later they reopen that
-session from the story, see what it did and know that it worked from the
-published revision they asked for.
+Start Refinement or Execution on the Board, switch the computer off and
+return to the same Claude Code session on claude.ai. Across **all cloud
+hosts**, including Codex Cloud, keep work on a story branch until it is
+ready, then merge it back to `main`. The developer can verify the starting
+commit and the result on origin.
 
 #### Scope
 
-Use the two story actions with default settings, under the same conditions
-as Codex Cloud: a queued story for Refinement, a Ready Trunk Mode story for
-Execution, and a connected project with installed skills and published
-input. The claude.ai account needs access to the repository. The hosted
-workflow owns its assignment, checks and publication. Local starts stay
-as they are.
+- **Branch policy for every cloud session.** Disable Trunk Mode for hosted
+  work. A queued Refinement works on its own preparation branch, then lands
+  the reviewed story and plan together with the Preparing release on
+  `origin/main`. It leaves the story queued. A Ready, unblocked planned
+  Execution uses Story Branch Mode, including when the plan leaves the mode
+  open. A plan requiring Trunk Mode needs revision before cloud execution.
+  Refuse conflicting requests even if the dialog is stale. Local workflows
+  keep their mode choices.
+- **Publication.** Preparing and Take are coordination records on `main`.
+  One Take identifies the remote story branch. Publish execution increments
+  and closure there. On success the hosted workflow automatically merges
+  the completed branch into freshly fetched `main` under the project's
+  checks and branch protections. Only closure accepted on `main` establishes
+  Done. Preserve the branch and report a blocked merge so it can resume.
+  Reopening a session never changes its assignment or starts new work.
+- **Verified start.** Bind the repository, target, story and exact published
+  commit checked by the Board to the installed start command. Before
+  publishing Preparing or Take it must enforce the match against a fresh
+  fetch, including if origin moves during the start. Report the requested
+  and fetched commits in the session. Missing or incompatible verification
+  support, missing input or a mismatch stops the start without an assignment.
+  A prompt or agent's statement alone is insufficient.
+- **Published content only.** Prefer cloning from GitHub. A fallback upload
+  is acceptable only from an isolated checkout limited to the verified
+  published revision and its reachable history. Exclude other branches,
+  unpublished commits, local edits and untracked files. If isolation cannot
+  be established, stop before submitting anything. Leave the developer's
+  checkout untouched.
+- **Claude access.** Use default settings, a connected project with the
+  installed workflows and a Claude account with repository access. The
+  saved link opens the same session on claude.ai on any signed-in device.
+  It survives Board restarts and remains available in Backlog, Taken and
+  Recently done. Show hosted status without guessing activity from silence.
+- **Failed starts.** Explain a refusal and save no session. For an unknown
+  result direct the developer to check claude.ai and never retry automatically.
 
-- **Requested revision.** The dashboard asks for the exact revision it
-  verified on origin. Before any change the hosted session compares it
-  with what it fetched and states both. On a mismatch it stops without an
-  assignment, so a published Preparing or Take means the check passed.
-- **Published content only.** Starting sends nothing that is absent from
-  origin: no uncommitted edits, unpushed commits or other local branches.
-  The developer's checkout may hold such work and stays untouched.
-- **Reopening.** The story links to the session on claude.ai, which opens
-  in the browser on any device signed in to the account. Before Start the
-  dialog says so. The link survives dashboard restarts and stays with the
-  story in Backlog, Taken and Recently done.
-- **What the dashboard knows.** It shows a hosted session without claiming
-  that it is working, waiting or gone. Published Git establishes Preparing,
-  Taken and Done.
-- **Failed starts.** A refused start shows the reason and saves no session.
-  When the result is unknown, the story says to check claude.ai first and
-  the dashboard does not submit again.
+Native proof needs authorized usage on both hosts and a disposable project.
+Run long local checks on an awake Mac on AC power, separately from the
+laptop-closed observation.
 
-Deferred: an embedded terminal, needs-input status and alerts, model and
-effort choices, Story Branch Mode, ad hoc work, recovering an unknown
-start, stopping a hosted session from the dashboard, and sessions started
-outside it.
+Deferred for Claude are an embedded terminal, input alerts, model and
+effort controls, ad hoc launches, recovery of an unknown start, Dashboard
+stop controls and sessions started elsewhere. This story changes the
+existing Codex Cloud path and adds Claude. The same branch policy applies
+to future providers without adding another provider here.
 
 #### Key examples
 
-- **Refinement.** Start a queued story and close the laptop. Back at the
-  Board the card shows the refined story and its plan with Preparing
-  cleared. Opening the session shows the conversation, beginning with the
-  requested revision and the matching fetched one.
-- **Execution.** Start a Ready Trunk Mode story. One Take appears. After
-  time offline the story is in Recently done and its session still opens.
-- **Local work in progress.** The project checkout is on another branch
-  with uncommitted edits and an unpushed commit. The hosted session starts
-  from the published revision without them and the checkout is unchanged.
-- **Another revision.** Origin moved or the host cloned something else. The
-  session states both revisions and stops. The story stays in Backlog with
-  no assignment, and its session shows why.
-- **No closure yet.** The session has finished but origin holds only the
-  Take. The story stays Taken and the session opens.
+- **Refinement while offline.** Start a queued story and close the laptop.
+  A single Preparing announcement is visible. Drafts stay on the branch.
+  Return to the refined Backlog card with the plan landed, Preparing cleared
+  and the original conversation available.
+- **Execution.** A Ready story starts on either host. An independent fetch
+  finds one Take on `main`, then the change and closure only on the named
+  branch. Even a finished session leaves the card Taken at this point.
+  After automatic integration, `main` contains the branch tip and the story
+  appears in Recently done. A concurrent unrelated change survives.
+- **Blocked merge.** A conflict or refused push leaves the story Taken and
+  its branch available. Resume the merge without a second Take. A cleanup
+  failure after acceptance does not undo the merge.
+- **Changed instructions.** The plan switches to Trunk Mode while Start is
+  open. The Board refuses the cloud start. A direct hosted request for
+  Trunk Mode also fails. A local Trunk Mode start remains available.
+- **Wrong revision.** Origin advances before assignment. The command reports
+  both revisions, publishes no assignment or work branch and leaves the
+  story queued. A missing pin also stops, even if the prompt says it matched.
+- **Local work in progress.** With edits, an untracked file and an unpushed
+  commit on another branch, neither a clone nor an allowed upload carries
+  them. An unsafe submission source never reaches the CLI.
 
 #### UI
 
-Start offers **Run in Claude Code cloud** where Codex offers Codex Cloud.
-The dialog names the publication it authorizes, plan usage, and that the
-session opens on claude.ai. Where a local session offers **Open terminal**,
-a hosted Claude session offers **Open on claude.ai**.
+Offer **Run in Claude Code cloud** alongside the existing Codex Cloud
+choice for the selected host. Before Start name the usage, branch, permitted
+assignment and final integration into `main`. For Claude, explain browser
+access and offer **Open on claude.ai** wherever a local terminal would
+appear. Keep Codex's existing terminal.
 
 #### Architecture
 
-The evidence has three independent owners, much like a courier shipment.
-The launch record is the waybill: session link and requested revision. The
-hosted revision check is the depot scan. Closure on origin is the delivery
-receipt. Unlike a courier, Claude Code offers no documented status feed,
-so silence carries no information. This follows
-[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state),
-which keeps launch records on the machine and published progress in Git.
-
-Submit from a checkout that contains only the published target, so an
-upload by the CLI cannot carry local work. Share the hosted instruction,
-admission and revision pin with [Codex Cloud](../../dashboard/server/cloudLaunchAdmission.ts).
+The Dashboard records the launch and requested revision locally. The
+installed workflow enforces the start and owns publication. Origin supplies
+the assignment, branch progress and accepted result under
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
 
 #### Alternatives considered
 
@@ -330,9 +348,5 @@ admission and revision pin with [Codex Cloud](../../dashboard/server/cloudLaunch
   need no CLI but leave the developer to match the session to the story.
 - **Remote Control** keeps the work on a computer that must stay awake.
 
-The main doubt is unattended progress. A session that starts correctly can
-still wait for a permission or lack push access, which would meet the
-wording and miss the purpose. The plan checks this first in a paid run.
-
-**Effort hypothesis** — M, low confidence until that run. Most of the
-launch path exists for Codex Cloud.
+**Effort hypothesis** — L. Native trials must establish unattended branch
+publication, integration and session access on the supported hosts.

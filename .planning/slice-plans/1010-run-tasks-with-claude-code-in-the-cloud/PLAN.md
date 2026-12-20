@@ -6,227 +6,335 @@
 
 ## Goal and scope
 
-From a queued story start Refinement, or from a Ready Trunk Mode story
-start Execution, in a hosted Claude Code session. After time offline, open
-that session on claude.ai from the story. The session works from the
-requested published revision or stops without an assignment.
+Start and reopen hosted Claude Code work from its story. Apply one rule
+across every Dashboard cloud session, including existing Codex Cloud.
+Work stays on a story branch until the hosted workflow integrates the
+finished result into `origin/main`. Here `main` means the project's
+configured integration branch. Keep local mode choices and terminal access.
 
-Assume a connected project with installed skills and published input, and a
-claude.ai account with access to the repository. Exclude the story's
-[deferred items](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
+Use a connected project with published skills, GitHub access and the
+[story's examples and exclusions](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
+No new provider beyond Claude, migration of existing claims, general
+branch manager or change to local defaults.
 
 ## Current decisions
 
-- PFE: extend the Codex Cloud path.
-  [Admission](../../../dashboard/server/cloudLaunchAdmission.ts) already
-  verifies the story, plan, dependencies and base CI at a fresh origin
-  revision and pins `cloudRevision`. The
-  [launch run](../../../dashboard/server/launchRun.ts) skips the local claim
-  and reporting for a cloud request. Reuse `location: "cloud"`, the launch
-  store and the Board's cards. Only submission and reopening differ.
-- A hosted Claude session is its own form of `ClaudeSession` in
-  `dashboard/src/hostSession.ts`: location, session ID, name and claude.ai
-  URL, with no `shortId`. Local Claude operations take the local form, so
-  `attach`, `stop`, `rm` and rename cannot receive a hosted one.
-- Put submission in a new `dashboard/server/hosts/claude/cloud.ts`.
-- Submit from a temporary checkout built from the dashboard's
-  [Review repository](../../../dashboard/server/reviewRepositoryStorage.ts):
-  its objects borrowed through `objects/info/alternates`, the target branch
-  at `cloudRevision`, and the GitHub origin. It has no local branches or
-  edits to send. Remove it when the CLI exits.
-- The hosted instruction keeps the existing check against the fetched target
-  and adds that the session first states the requested and fetched revisions.
-- Opening is a link to the saved URL in a new tab, beside `terminal` and
-  `final-report` in [session access](../../../dashboard/src/sessionAccess.ts).
-  It needs no Side panel and no running CLI.
-- Send no model, effort or permission mode unless slice 1 shows that a
-  session otherwise pauses. Local starts keep Open Dough's default effort.
-- Follow [ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state):
-  launch records stay on the machine and Git on origin establishes progress.
-  Follow [ADR 0002 §5](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
-  for the session model.
-- North Star: admission keeps using
-  [one shared refresh](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads).
-  New tests follow [directly testable production code](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support),
-  [act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows)
-  and [plain Vitest for unit tests](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e),
-  with no new test support wrappers.
-- No expected edit starts over 250 lines. `launchRequest.ts` is at 250,
-  `SessionEntry.tsx` at 246, `SessionsSidebarSessionEntry.tsx` at 245 and
-  `StartLaunch.tsx` at 244. Keep cloud wording in `cloudStory.ts` and
-  opening in `LaunchSession.tsx` so these do not grow past the limit.
+- This plan uses Story Branch Mode. Cloud execution always selects
+  `--mode story-branch` in the installed start. Reuse
+  [plan mode resolution](../../../Distribution/src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs).
+  Accept a Ready, unblocked plan with a branch decision or no mode.
+  Refuse explicit trunk, conflicting decisions and direct or stale requests
+  to bypass the branch. The current reader returns undefined for both
+  silence and contradictory decisions. Preserve that distinction for cloud
+  callers without changing the local default.
+- Reuse the Board's [shared eligibility](../../../dashboard/src/cloudStory.ts),
+  [fresh admission](../../../dashboard/server/cloudLaunchAdmission.ts),
+  launch records and [cloud dispatch](../../../dashboard/server/launchRun.ts).
+  Bind the verified repository, integration ref, SHA, story, workflow and
+  launch identity in one hosted start input consumed by the installed
+  commands. Check installed capability in the **published** tree. A host
+  must distinguish a hosted invocation even with missing arguments. Require
+  a reliable host signal or enforced entry point in slice 1. Never fall
+  through to ordinary local start or substitute the current tip for a lost pin.
+- Enforce the pin at the assignment publication boundary. The accepted
+  Preparing or Take commit must have the requested SHA as its parent.
+  Refetch the explicit target even on narrow clones. Reconcile an unknown
+  push by exact assignment identity before retry. Never rebase a fresh
+  claim over a moved pin. After acceptance use the recorded assignment and
+  normal integration rules, since the claim itself advances `main`.
+- Reuse the [Review repository](../../../dashboard/server/reviewRepositoryStorage.ts)
+  as the source of the exact published commit. Construct a disposable
+  single-target checkout for submission. Prove its contents **before**
+  launching the CLI. Prefer GitHub cloning. The same published-only
+  boundary applies when the provider bundles files. No upload detection
+  after the fact can substitute for isolation.
+- Follow [Story Branch integration](../../../Distribution/src/skills/dough-story-wrap-up/references/story-branch-integration.md)
+  for execution and [preparation landing](../../../Distribution/src/skills/dough-story-refinement/references/preparation-journey.md#land-at-the-end-of-preparation)
+  for refinement. The assignment on main is coordination only. Keep
+  implementation and draft changes off main until the final landing.
+  Start authorizes that integration after the normal checks. No early
+  landing, forced update, automatic switch to trunk or bypass of protections.
+- Under [ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state)
+  the machine retains launch identity and Git establishes progress.
+  Under [ADR 0002 `5](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
+  model hosted Claude separately in `hostSession.ts` with ID, name, URL
+  and cloud location. Only local Claude has `shortId` and local controls.
+  Keep provider commands and session access separate from shared policy.
+- Change shipped workflows under `Distribution/src/skills/` following
+  [ADR 0006](../../../docs/adrs/0006-write-skills-for-executing-agents-accepted.md).
+  Exercise candidate installs in fixtures, leaving managed copies alone.
+  Projects without the new contract need an update before cloud launch.
+- North Star guidance applies throughout. Reuse
+  [one refresh](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads)
+  for published inputs. Exercise [production code directly](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+  with no new support wrappers. [Act when enabled](../../NORTH-STAR.md#act-as-soon-as-the-page-allows)
+  and use [Vitest for units and Playwright for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e).
+  Keep host wording in `cloudStory.ts` and browser opening in
+  `LaunchSession.tsx`. Keep the near-limit execution spec focused by
+  moving its admission cases to a sibling spec if needed.
 
 ## Decisive premises
 
-Observed 2026-12-16 in this plan's preparation worktree at `d03ea2bd8`,
-macOS, Node 24.21.0, Claude Code 2.1.348, unless stated.
+Observed 2026-12-20 in the preparation worktree at `f2059c866`, macOS,
+Node 24.21.0. Earlier observations below are from the 2026-12-16 preparation
+at `d03ea2bd8` with Claude Code 2.1.348.
 
 | Premise and consumer | Observation | Remainder |
 | --- | --- | --- |
-| The Codex Cloud path to extend works (slices 2–5) | `npm run --silent test:e2e -- --workers=1` on the four `e2e/launches/agent-launch-cloud-*.spec.ts` files: 9 passed | None |
-| A hosted session can be reopened in the embedded terminal | False. In a PTY `claude --cloud https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ` exited 1 with "Attaching to an existing cloud session is not enabled for your account." | The plan opens the URL instead |
-| Admission accepts a default Claude start (slice 3) | False today. `agentLaunchAccept.ts` gives a Claude request effort `medium` before `pinCloudRequest`, which refuses any effort and any host but Codex | Slice 3 changes both |
-| A hosted session keeps an unclaimed state (slice 4) | False today. `claudeObservations` with an empty listing returned `unavailable` for an unlisted session, shown as "Session unavailable" | Slice 4 keeps hosted sessions out of the local listing |
-| A published-only checkout can be built quickly (slice 3) | From the real Review repository with borrowed objects: 13 s at load 35, only `main` and `origin/main` at the pinned SHA, clean. Copying objects instead took 50 s and 167 MB | Whether the CLI accepts it: slice 1 |
-| Creating a hosted session returns its ID and URL, starts from GitHub, runs unattended and can push (slices 3–5) | Not observable without a paid run. The executable contains "Created cloud session:", "View:" and "Resume with: claude --teleport". The hosted environment's skills, Git proxy and `gh` limits are documented, with links in the [seed research](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#claude-code-cloud-session-research-2026-12-16) | Slice 1 |
+| Cloud eligibility and control (5, 8) | With Ready and no blocking dependencies, `cloudExecutionEligible` returned true only for trunk, false for branch and undecided. `cloudFlags("execution")` returned `["--trunk"]`. The four `agent-launch-cloud-*.spec.ts` files passed all 9 cases. Swapping only the eligibility comparison to story-branch made the existing trunk journey time out selecting Run in Codex Cloud. Restored the comparison and reran that case successfully. | Migrate both execution specs and the controlled CLI. Keep local trunk cases. |
+| Installed branch workflow (2, 3, 5) | The focused Distribution baseline below passed. Preparation began at fetched trunk despite dirty local work. The plan-mode suite observed the remote branch for an undecided plan, and the cleanup suite integrated alongside a concurrent writer. | Fresh cloud claims need a new mandatory pin and race checks. Local Git does not prove hosted permissions. |
+| Safe source (4) | Earlier clean checkout from the Review repository held only main and origin/main at the pin. Borrowed objects took 13 s, copying took 50 s and 167 MB. | Speed and clean status alone do not demonstrate bundle isolation. Inspect reachable history and possible upload inputs. |
+| Claude session access (6–7) | Earlier PTY attach refused this account. Local observation of an unlisted session returned unavailable. The default local effort was medium, refused by cloud admission. | Keep hosted sessions out of local operations and observations. |
+| Native launch, guarded start and integration (1, 5–8) | `claude --help` on 2.1.353 exposes `--cloud`. Codex 0.179.0 accepted `codex exec --cloud --json --help`. [Prior trials](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#native-evidence) cover Codex branch publication and Claude documentation only. | Slice 1 needs account access and paid usage. Neither prior trial proves a complete hosted merge. |
 
 ## Ordered slices
 
-### 1. Confirm a hosted session starts the installed workflow on the requested revision
+### 1. Establish unattended branch delivery on each host
 
 Type: Behavior
 Status: planned
 
-Behavior: in the private disposable project `terryyin/open-dough-cloud-probe`,
-submit the installed Refinement from a published-only checkout with
-`claude --cloud`. It publishes one Preparing assignment, finishes with no
-one answering and stays readable at its claude.ai URL. Repeat with a Ready
-Trunk Mode Execution.
+In `terryyin/open-dough-cloud-probe`, ask Terry once for repository access
+(prefer the Claude GitHub App limited to this project), and usage for
+the following trials, Board repeats and negative probes in 5, 7 and 8. Include closing
+the laptop in 7. Never use the product repository for a trial.
 
-This uses Claude plan usage. Before it starts Terry authorizes the runs and
-connects claude.ai to the probe repository. Ask in the same request for the
-native runs of slices 4 and 5 and for closing the laptop in slice 4. Follow
-this order and stop at the first answer that breaks the plan:
+Use a fresh clone of the disposable published repository, with no local
+inputs. Invoke the existing installed skills directly on each provider
+for this feasibility trial, bypassing the Board's current trunk-only
+selector. Run Claude Refinement and one Ready Story Branch Execution per
+host on separate stories. Give each the expected SHA and explicit branch
+instructions. The new installed guard is not yet available. Record the
+actual CLI, settings, commands, redacted output, exit, session ID and URL
+or thread, and independent fetches. Try `claude --cloud` without a TTY
+first. Use a PTY only after definite refusal. On a permission wait allow
+one authorized `acceptEdits` attempt after settling the first run.
+Never duplicate an uncertain start.
 
-1. Without a TTY, then in a PTY if that is refused: the exact output, exit
-   code, session ID and URL, and whether an untrusted folder prompts.
-2. The source the CLI names: a GitHub clone of the target, with no upload.
-3. In the session: the skill runs, the requested and fetched revisions are
-   stated, and no permission request waits. If one does, repeat once with
-   `--permission-mode acceptEdits`.
-4. An independent fetch shows one assignment, then its release and result.
-   For Execution also record whether the CI observation worked with the
-   hosted `gh`.
-5. Submit once with a requested revision that is not the target's tip. The
-   session stops and origin is unchanged.
+Identify which host-provided signal could distinguish a hosted process
+even if the agent omits the launch arguments. Inspect only relevant
+non-secret fields. Record how each host obtains the source. Check that a
+bundle, if used, still permits fresh fetch and push. Verify the hosted
+skills, a single assignment, branch publication, configured CI access,
+automatic integration, session record and reopening without assistance.
+Inspect both refs before and after integration. Record remote cleanup
+separately. [Claude's Git proxy](https://code.claude.com/docs/en/cloud-environments)
+can reject branch deletion. Keep any cleanup outstanding and test an
+authorized recovery without repeating integration.
 
-Proof: record CLI version, literal commands, output, session IDs and the
-fetched commits here. Stop and revisit the story if creation returns no
-session identity, an upload cannot be prevented, or a hosted session cannot
-push or finish alone.
+Stop dependent work and revisit the design if a host lacks a reliable
+way to identify a guarded start, isolate its source, identify the session
+or finish branch delivery unattended. A safe bundle alone is no reason to stop.
+These observations establish feasibility. Test the new guards in 2–3
+and on the candidate hosts below.
 
-### 2. Share the hosted start between cloud hosts
-
-Type: Structure
-Status: planned
-
-Change: move the hosted instruction's revision check, authority and
-publisher ID out of `hosts/codex/cloud.ts` into a shared server module that
-takes the host's name. Let `isCloudSession` recognise a cloud location on
-either host. Enables slice 3. Codex Cloud keeps its exact command, words
-and controls.
-
-Proof: the four Codex Cloud specs stay green, with the dashboard typecheck.
-
-```sh
-npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-execution-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts e2e/launches/agent-launch-cloud-execution-return.spec.ts
-```
-
-### 3. Start cloud refinement in Claude Code from a queued story
+### 2. Bind cloud Refinement to the published revision
 
 Type: Behavior
 Status: planned
 
-Behavior: with Claude Code chosen, a developer selects **Run in Claude Code
-cloud** and starts a queued story. The story shows one hosted session and no
-local assignment or workspace is created. A refusal shows its reason and
-saves no session. An answer without a session ID is uncertain, names
-claude.ai as the place to check and is not submitted again.
+Extend [preparation start](../../../Distribution/src/skills/dough-story-refinement/scripts/preparation-assignment.mjs)
+with the shared hosted input. Verify repository, target, story, queued
+membership and exact fetched revision before a new announcement. Start
+on an owned preparation branch. Emit requested and observed revisions
+or the precise missing input. Keep a continued assignment identifiable
+after its own announcement.
 
-Proof: a new `e2e/launches/agent-launch-cloud-claude.spec.ts` with a
-controlled `claude` beside it, as `cloudCodex.ts` does. Put the project
-checkout on another branch with an edit and an unpushed commit. The
-controlled command records its folder's refs, status, HEAD and arguments.
-Expect only the target at the pinned revision, a clean tree, one submission,
-the skill, story and revision in the instruction, and no local path,
-loopback address, model or effort. Expect the checkout unchanged and the
-temporary one removed. Submitting from the project checkout must fail the
-test. Cover refusal and the missing ID. A local Claude start keeps its
-`medium` effort.
+Proof through the real installed command against a disposable Git origin
+beside `preparation-assignment-remote-base.test.mjs`. Verify the announcement
+parent, one Preparing, unpublished draft and combined landing and release.
+Omit the pin, lie in the prompt, change the repository or advance origin
+between fetch and push. Each refusal leaves no new assignment or branch
+on origin. Preserve the other writer's commit. Cover continuation after
+an uncertain push and ordinary local preparation.
 
-```sh
-npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-claude.spec.ts
-```
-
-### 4. Reopen the hosted session from its story
+### 3. Bind the hosted Take to one story branch
 
 Type: Behavior
 Status: planned
 
-Behavior: the story offers **Open on claude.ai** where a local session
-offers its terminal: the Selected story actions, the Sessions sidebar and
-Recently done. It opens the saved session in a new tab, also after a
-dashboard restart and after origin publishes the refinement unseen. The
-session reads as hosted, never as working, waiting or unavailable, and the
-dashboard offers no terminal, stop or done mark for it.
+Apply the same guard to [execution start](../../../Distribution/src/skills/dough-execute-plan/scripts/execution-start.mjs).
+Require the eligible published story and branch mode before claiming.
+Publish exactly one Take on the pin and create its named remote branch
+at the Take. A lost response recovers the same claim and branch.
 
-Proof: extend the Claude cloud journey. Restart the dashboard, publish the
-preparation landing and reload. Check the Backlog card's plan and cleared
-Preparing, the link's address and new tab, and one submission in total. Do
-not visit claude.ai. With the hosted session sent to the local listing, the
-label check must fail. Then repeat the Refinement example natively from the
-built Board in the probe project, close the laptop during the run and open
-the session from the story on return.
+Proof beside `workspace-publication-startup-plan-mode.test.mjs` and
+`workspace-publication-startup-race.test.mjs`. Inspect refs, parent,
+profile mode and branch through an independent fetch. Exercise missing
+and wrong SHA, moving target on retry, wrong story, incompatible mode and
+the hosted command with its cloud arguments stripped. None may take work
+or silently become a local start. Keep explicit local trunk working.
 
-```sh
-npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-claude.spec.ts e2e/sessions
-npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches frontend-tests/sessions
-```
-
-### 5. Start cloud execution in Claude Code and return to the Done story
+### 4. Submit only the published project
 
 Type: Behavior
 Status: planned
 
-Behavior: a Ready Trunk Mode story offers the same cloud choice for
-Execution. One Take appears from the hosted workflow. The finished session
-alone leaves the story Taken. Once origin publishes closure the story is in
-Recently done and its session still opens on claude.ai.
+Run Codex submission from the disposable checkout described above. Reuse
+that source for Claude in 6 and 8. Pin HEAD and the target ref, restrict
+history to the target's reachable commits and use the verified GitHub
+origin. Avoid references back to the developer checkout. If using
+borrowed objects, verify that the provider cannot include unrelated
+objects, otherwise copy only reachable objects. Remove the temporary
+checkout after the submitting client releases it, including refusal,
+abort and Dashboard shutdown. Keep a connected Codex client usable.
 
-Proof: a new `e2e/launches/agent-launch-cloud-execution-claude.spec.ts`. The
-controlled command takes the story from a separate clone with the installed
-start. Check Taken before closure, then publish closure and check Recently
-done. A story that is not Ready or not Trunk Mode offers no cloud choice.
-Repeat the Execution example natively in the probe project.
+Proof in `agent-launch-cloud-codex.spec.ts` with the controlled CLI and
+a real Git bundle of all submission refs. Plant unique markers in another local branch, an
+unpushed commit, staged and unstaged edits and an untracked file. Inspect
+the actual submission directory and unpack the bundle in isolation.
+Compare its tree, refs and history with the published pin. Confirm the
+markers are absent and the developer checkout and index unchanged. Make
+isolation fail and observe zero submissions. Verify cleanup on each exit.
+A run from the developer checkout must fail this proof.
 
-```sh
-npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-execution-claude.spec.ts
-```
+### 5. Replace Codex Cloud trunk delivery with branch integration
+
+Type: Behavior
+Status: planned
+
+Apply the shared rule to Board visibility, preview, fresh server admission
+and submitted instructions. Remove the automatic `--trunk` and trunk-only
+messages. Reject contradictory requests before invoking a host. Keep
+readiness, blocking dependencies, installed workflow, base CI and default
+settings checks. Name the permitted publications and automatic merge in
+Start. Supply the guarded input from 2–3 to both workflows, with no local
+claim, workspace or loopback reporter. Preserve the Codex terminal.
+
+Proof in the two `agent-launch-cloud-execution-*.spec.ts` journeys and
+`cloudCodex.ts`. Replace the trunk-only fixture and argument parsing with
+a real installed candidate start in a separate clone using the submitted
+input. Cover explicit and default branch mode, a plan switched to trunk
+after opening, a forged request, missing installed support, withdrawn
+readiness and blocking dependencies. Keep the independent local
+`trunkDecidedRepository` cases. For any Codex input-approval journey
+(including [plan 1012](../../slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md)),
+use a Ready Story Branch example under this policy.
+
+Observe the Take, then an increment and closure on the branch with main
+still Taken. Reopen before integration. Drive actual wrap-up integration
+with a concurrent main commit. Verify both tips in main, accepted CI
+evidence and Recently done after reload. Refuse the merge once and check
+branch retention, no false Done and no second Take on recovery. An
+accepted merge followed by refused cleanup must not cause another merge.
+Run the native Codex Board execution in the probe project. Inspect the
+same refs and terminal independently. Exercise a stale pin on the hosted
+command and confirm no Take, including on retry.
+
+### 6. Start Claude Code cloud Refinement from a queued story
+
+Type: Behavior
+Status: planned
+
+Use shared admission, submission checkout, guarded preparation and launch
+recording. Implement Claude CLI handling in `dashboard/server/hosts/claude/cloud.ts`
+from slice 1's observations. Record confirmed hosted identity and a
+validated claude.ai session URL. Exclude hosted sessions from local
+listing, attach, rename, stop, removal and done marking. Leave the
+local effort default intact. Do not add model or permission flags without
+native evidence.
+
+Proof in `e2e/launches/agent-launch-cloud-claude.spec.ts` with a controlled
+CLI at the actual process boundary. Inspect the published-only input
+including an allowed bundle, skill, story and pin. No local path, effort,
+model or loopback address travels with it. Check one submission, clean
+removal and no local assignment. Drive the installed Refinement on the
+hosted side and verify a single Preparing. Exercise definite refusal,
+missing identity, invalid URL and timeout. Explain refusals, save no
+false session and never auto-resubmit uncertain starts. Confirm local
+Claude still receives medium effort.
+
+### 7. Return to the same Claude session after time offline
+
+Type: Behavior
+Status: planned
+
+Add **Open on claude.ai** as a new-tab link in session access. Use the
+saved URL in Selected story actions, the Sessions sidebar and Recently
+done. No running CLI or Side panel is required. Show the hosted label
+without inferring activity from silence or local Claude listings.
+
+Proof through the Claude Refinement journey. Stop the Dashboard before
+publication, land the prepared result with release, restart and reload.
+Check the Backlog card's plan, cleared Preparing, link address and new
+tab on each applicable surface. Intercept the destination in automated
+tests. Check one submission and no local controls. Repeat from the built
+Board in the probe project. Terry closes the laptop after launch and
+reopens it after the run. Confirm the same conversation, the two SHAs
+and publication while offline from independent Git history.
+
+### 8. Return to a Claude Execution merged into main
+
+Type: Behavior
+Status: planned
+
+Offer Claude cloud Execution on the same terms as Codex. Use the same
+installed Take and integration path. The session opens while Taken and
+from Recently done after integration, including after a Dashboard restart.
+
+Proof in `e2e/launches/agent-launch-cloud-execution-claude.spec.ts`.
+Run the guarded command in a separate clone. Observe one branch-mode
+Take, branch-only progress and closure, then an automatic merge. Check
+the branch tip is an ancestor of fetched main and the saved link still
+opens the same session. Withhold integration to prove a finished session
+cannot close the card. Refuse trunk and ineligible starts. Repeat the
+successful Board journey natively with Claude and submit once with an
+obsolete pin. Verify both reported SHAs and unchanged origin on rejection.
+Verify the guarded start still refuses a missing pin in the actual hosted
+environment, without executing an unguarded alternative. Record the
+cleanup disposition separately from the merge receipt.
 
 ## Promise ownership
 
-| Story promise | Slice |
+| Observable result | Proof owner |
 | --- | --- |
-| Requested revision stated and checked, mismatch stops without assignment | 1 natively, 3 for the submitted instruction |
-| Published content only, checkout untouched | 1 for the CLI's source, 3 |
-| Work continues with the computer off | 1 unattended, 4 with the laptop closed |
-| Reopen from Backlog, Taken and Recently done, and after restart | 4, 5 |
-| Hosted state never guessed, Git establishes Done | 4, 5 |
-| Refused and unknown starts | 3 |
+| Hosted access, source handling, unattended Git and CI | 1, candidate runs in 5, 7 and 8 |
+| Missing, wrong or raced pin prevents assignment, correct parent and idempotent recovery | 2–3, 5–6, 8 |
+| Only published content can travel by clone or bundle | 4, 6 |
+| Branch-only work, local choices preserved, stale or direct trunk request blocked | 2–3, 5–6, 8 |
+| Preparing clears with the landed plan, original conversation survives sleep | 2, 6–7 |
+| Branch closure stays Taken until accepted on main, safe merge recovery | 5, 8 |
+| Confirmed, refused and uncertain starts, honest access after restart | 5–8 |
 
 ## Proof and delivery
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
-Under [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
-the hosted runs in slices 1, 4 and 5 are native acceptance in the disposable
-project and stay out of CI. Record an unavailable observation as pending.
+Keep deterministic checks in CI and native host evidence separate under
+[ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md).
+Record CLI and payload versions, commands, observable refs and outcomes
+here, redacting credentials. Missing native evidence stays pending.
 
-Run long local checks on a fully awake Mac on AC power, checked with
-`pmset -g batt`, after looking at load and competing runs. The laptop-closed
-observation in slice 4 is separate and runs no local checks. Before landing
-run the directories whose journeys meet the changed dialog and cards:
+Check `pmset -g batt`, load, memory and competing runs first. Use Bash 5
+or newer and a fully awake Mac on AC power for long checks. The closed
+laptop observation runs separately with no local checks or sleep inhibitor.
+For 2–3 and integration in 5, extend this baseline with the new command
+cases, including race and retry.
 
 ```sh
-npm run --silent lint -- --authored && npm run --silent typecheck:dashboard
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test -- Distribution/tests/skills/dough-story-refinement/preparation-assignment-remote-base.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-plan-mode.test.mjs Distribution/tests/skills/dough-story-wrap-up/closure-story-branch-cleanup.test.mjs
+```
+
+For 4–8 exercise the cloud journeys at each boundary. Before landing
+include the directories that share the changed dialog, session entries,
+admission and host contracts. Include affected Distribution command
+callers and payload inventory checks when changing shipped files.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-*.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent typecheck:distribution && caffeinate -s -i npm run --silent typecheck:dashboard
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches e2e/sessions
+npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches frontend-tests/sessions
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:backend -- --workers=1 backend-tests/launches backend-tests/sessions
 ```
 
 ## Review
 
-Slice-plan refinement was not needed: each slice has one outcome and one
-proof loop, and both actions share one hosted start and one way to reopen.
-
-Slices 3–5 depend on slice 1 for the creation output, the CLI's source and
-unattended progress. A failure there changes the plan before product code
-is written. No other slice-specific concern was identified.
+Slice-plan refinement retained eight slices, separating the native
+feasibility trial from the candidate guard checks. The two claim paths
+have different recovery receipts. Source isolation has a separate proof
+before either provider can rely on it. Refinement and execution share a
+published source and a guarded assignment. They differ in how a queued
+draft lands and a Taken branch closes. Each provider retains its own
+submission and reopening behavior. The hosted feasibility questions in
+slice 1 gate dependent changes. The preceding CLI help and Git fixtures
+cannot answer them. No other unresolved slice-specific concern remains.
