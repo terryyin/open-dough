@@ -10,6 +10,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { isOpen, storyCardSessionsOf, storySessionsOf } from "./agentLaunch.ts";
+import { isCloudSession } from "./hostSession.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { ReviewChangesAt } from "./DashboardActions.tsx";
 import { useDoneStoryRead } from "./doneStoriesRead.ts";
@@ -20,7 +21,7 @@ import type { PublishedWork } from "./publishedWork.ts";
 import { reviewableSessions, type Listed } from "./recentlyDoneListing.ts";
 import { selectedEntryOf } from "./selectedEntry.ts";
 import { offersWork, SelectedWorkActions } from "./SelectedWorkActions.tsx";
-import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
+import { currentSessionOf, offersFollowUp } from "./sessionAccess.ts";
 import { StartupFrame } from "./StartupFrame.tsx";
 import { StoryNotes } from "./StoryNotesControl.tsx";
 import { StoryReviewStateAction } from "./StoryReviewStateAction.tsx";
@@ -93,7 +94,10 @@ export function SelectedStoryActions({
     const doneSessions =
       selectedDone === undefined
         ? []
-        : selectedDone.sessions.filter((session) => !isOpen(session));
+        : // A hosted session is never marked done, and still reopens.
+          selectedDone.sessions.filter(
+            (record) => !isOpen(record) || isCloudSession(record.session),
+          );
     return (
       <SelectedStoryGroup reviewChanges={reviewChanges}>
         <StoryNotes
@@ -132,7 +136,7 @@ export function SelectedStoryActions({
     sourceId,
     entry.identity,
   );
-  // An ongoing session replaces the story's Starts with its current terminal.
+  // An ongoing session replaces the story's Starts with its current session.
   const ongoing = sessions.length > 0;
   const workActions = {
     backlog: selected.stage === "backlog" && !ongoing,
@@ -140,7 +144,7 @@ export function SelectedStoryActions({
       taken && !ongoing
         ? launches.keptStartOf(sourceId, entry.identity, "execution")
         : undefined,
-    current: currentTerminalOf(sessions, hostOperations),
+    current: currentSessionOf(sessions, hostOperations),
   };
   // Whole-story Follow up reads every session the story retains.
   const followsUp =

@@ -131,6 +131,21 @@ export function codexSession({ sessionId, continuation }) {
 }
 
 /**
+ * @param {CodexFacts | PredecessorCodexFacts | { cloud: string }} facts a
+ *   local thread or one hosted in Codex Cloud
+ * @returns {(name: string) => CodexSession}
+ */
+export const anyCodexSession = (facts) =>
+  "cloud" in facts
+    ? (name) => ({
+        host: "codex",
+        location: "cloud",
+        sessionId: facts.cloud,
+        name,
+      })
+    : codexSession(facts);
+
+/**
  * @param {CursorFacts} facts
  * @returns {(name: string) => CursorSession}
  */

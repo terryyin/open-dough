@@ -1,8 +1,11 @@
 // The hosted side of a controlled cloud turn. A separate clone of the project,
 // in an environment a cloud host signals, runs the start command that clone
 // installs. Everything it starts with comes from the submitted prompt.
-import { writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { commitDeclaredRevision } from "../../Distribution/tests/support/repository-fixture.mjs";
+import type { RevisionFacts } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 
@@ -13,13 +16,64 @@ export const hostedClone = (home: string) => path.join(home, cloneFolder);
 export const hostedWorkspace = (home: string) =>
   path.join(hostedClone(home), workspaceFolder);
 export const hostedBranch = "exec/example";
+const hostedDeveloper = {
+  name: "Cloud Developer",
+  email: "cloud@example.test",
+};
+
+// Commits `revision` in the hosted workspace as the clone's own developer.
+export const commitHosted = (home: string, revision: RevisionFacts) =>
+  commitDeclaredRevision(hostedWorkspace(home), revision, hostedDeveloper);
 
 // What tells an installed command that a cloud host runs it.
-export const hostSignal = { CODEX_ENVIRONMENT_ID: "env-example" };
 const hostedHosts = {
-  codex: { signal: hostSignal, skills: ".agents/skills/" },
+  codex: {
+    signal: { CODEX_ENVIRONMENT_ID: "env-example" },
+    skills: ".agents/skills/",
+  },
   claude: { signal: { CLAUDE_CODE_REMOTE: "true" }, skills: ".claude/skills/" },
 };
+
+// Runs what the hosted clone installed for `host`, in that host's environment
+// and a home of its own, and answers the result it prints.
+export function hostedCommands(
+  home: string,
+  host: keyof typeof hostedHosts = "codex",
+) {
+  const { signal, skills } = hostedHosts[host];
+  const clone = hostedClone(home);
+  const ownHome = path.join(home, "hosted-home");
+  mkdirSync(ownHome);
+  const hosted = (env: NodeJS.ProcessEnv = process.env) => ({
+    ...env,
+    HOME: ownHome,
+    ...signal,
+  });
+  const installed = (skill: string, script: string) =>
+    path.join(clone, skills, skill, "scripts", script);
+  const node = (args: readonly string[], env = hosted()) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, args, {
+      cwd: clone,
+      encoding: "utf8",
+      env,
+    });
+    const printed = stdout.trim().replace(/^CI_OBSERVER(_RESULT)? /, "");
+    if (printed === "")
+      throw new Error(`${args.join(" ")} printed nothing: ${stderr}`);
+    return { ok: status === 0, result: JSON.parse(printed) as unknown };
+  };
+  return {
+    hosted,
+    installed,
+    node,
+    run: (
+      skill: string,
+      script: string,
+      args: readonly string[],
+      env = hosted(),
+    ) => node([installed(skill, script), ...args], env),
+  };
+}
 
 // The agent holding the one assignment the hosted start published.
 export async function hostedAgent(origin: StartOrigin) {
@@ -53,8 +107,8 @@ exports.start = (prompt) => {
   const target = part(/(?<=freshly fetched origin\\/)\\S+/);
   const git = (...args) => execFileSync("git", args, {stdio:"pipe"});
   git("clone", "--quiet", ${JSON.stringify(origin)}, hosted);
-  git("-C", hosted, "config", "user.name", "Cloud Developer");
-  git("-C", hosted, "config", "user.email", "cloud@example.test");
+  git("-C", hosted, "config", "user.name", "${hostedDeveloper.name}");
+  git("-C", hosted, "config", "user.email", "${hostedDeveloper.email}");
   git("-C", hosted, "remote", "set-url", "origin", github);
   git("-C", hosted, "config", ${JSON.stringify(`url.${origin}.insteadOf`)}, github);
   const scripts = "${skills}" + skill.slice(1) + "/scripts/";

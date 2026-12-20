@@ -2,7 +2,7 @@
 // Its native observations and supported controls stay distinct from story facts.
 // - Ongoing, on its story's card (`./StoryCardSessions.tsx`), which names its
 //   story: the card's border shows its Working (`./storyCardLiveWork.ts`), the
-//   Selected story actions open its terminal (`./SelectedWorkActions.tsx`), a
+//   Selected story actions reopen it (`./SelectedWorkActions.tsx`), a
 //   single story-card assignment it repeats leaves its host and model unsaid,
 //   and the entry the developer's own launch just listed takes the keyboard.
 // - Completed (`./CompletedSessionCard.tsx`): its card decides its own facts,
@@ -194,7 +194,7 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} terminalInActions={ongoing} />
+        <LaunchSession record={record} reopensInActions={ongoing} />
         {actions}
         <RecoverSession record={record} say={say} />
       </div>

@@ -1,7 +1,6 @@
 // What a hosted execution does after its Take, through the commands its own
 // clone installs: publish on its story branch, integrate that branch into
 // main, read the accepted revision's CI, and retire the branch.
-import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -10,15 +9,15 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { commitDeclaredRevision } from "../../Distribution/tests/support/repository-fixture.mjs";
 import type { RevisionFacts } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { completionCi } from "../../dashboard/test-support/support/completionCi.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import {
-  hostSignal,
+  commitHosted,
   hostedBranch,
   hostedClone,
+  hostedCommands,
   hostedWorkspace,
 } from "./cloudHostedStart.ts";
 
@@ -45,44 +44,11 @@ export const mainOf = async (origin: StartOrigin) =>
 
 export function hostedDelivery(home: string, origin: StartOrigin) {
   const workspace = hostedWorkspace(home);
-  const ownHome = path.join(home, "hosted-home");
-  mkdirSync(ownHome);
-  const hosted = (env: NodeJS.ProcessEnv = process.env) => ({
-    ...env,
-    HOME: ownHome,
-    ...hostSignal,
-  });
-  const run = (
-    skill: string,
-    script: string,
-    args: readonly string[],
-    env = hosted(),
-  ) => {
-    const { status, stdout, stderr } = spawnSync(
-      process.execPath,
-      [
-        path.join(
-          hostedClone(home),
-          ".agents/skills",
-          skill,
-          "scripts",
-          script,
-        ),
-        ...args,
-      ],
-      { cwd: hostedClone(home), encoding: "utf8", env },
-    );
-    const printed = stdout.trim().replace(/^CI_OBSERVER(_RESULT)? /, "");
-    if (printed === "") throw new Error(`${script} printed nothing: ${stderr}`);
-    return { ok: status === 0, result: JSON.parse(printed) as unknown };
-  };
+  const { hosted, run } = hostedCommands(home);
   return {
     // Publishes `revision` on the story branch alone and answers its commit.
     async publish(revision: RevisionFacts) {
-      await commitDeclaredRevision(workspace, revision, {
-        name: "Cloud Developer",
-        email: "cloud@example.test",
-      });
+      await commitHosted(home, revision);
       git(workspace, "push", "--quiet", "origin", `HEAD:${hostedBranch}`);
       return git(workspace, "rev-parse", "HEAD");
     },

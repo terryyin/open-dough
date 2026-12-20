@@ -28,45 +28,70 @@ export function workspaceLimitation(
       ? workspaceUnknown
       : undefined;
 }
-export type SessionAccess = "terminal" | "final-report";
+// What the Side panel can show of a session.
+export type SidePanelAccess = "terminal" | "final-report";
+
+// How the developer gets back to a session: in the Side panel, or at the saved
+// address of one its host shows only on the web.
+export type SessionAccess =
+  | { readonly kind: "terminal" }
+  | { readonly kind: "final-report" }
+  | { readonly kind: "web"; readonly url: string };
+// The access that continues the session's own conversation.
+type Reopening = Exclude<SessionAccess, { readonly kind: "final-report" }>;
 
 export function sessionAccess(
   record: LaunchWithState,
   operations: HostOperations,
 ): SessionAccess | undefined {
+  if ("url" in record.session) return { kind: "web", url: record.session.url };
   if (!isCloudSession(record.session)) {
     if (
       record.workspaceState !== undefined &&
       record.workspaceState.kind !== "available"
     )
-      return "final-report";
+      return { kind: "final-report" };
     if (!attachOpens(record.sessionState)) return undefined;
   }
-  return embeddedTerminal(operations, record.session) ? "terminal" : undefined;
+  return embeddedTerminal(operations, record.session)
+    ? { kind: "terminal" }
+    : undefined;
+}
+
+function reopening(
+  record: LaunchWithState,
+  operations: HostOperations,
+): Reopening | undefined {
+  const access = sessionAccess(record, operations);
+  return access?.kind === "final-report" ? undefined : access;
 }
 
 // Whether an entry in Recently done offers Follow up: no session it holds
-// offers Open terminal, whatever the reason (its conversation confirmed
-// unavailable, its workspace missing or unconfirmed, or its host without an
-// embedded terminal), so reopening the earlier conversation is not possible.
+// reopens, whatever the reason (its conversation confirmed unavailable, its
+// workspace missing or unconfirmed, or its host without an embedded
+// terminal), so continuing the earlier conversation is not possible.
 export function offersFollowUp(
   sessions: readonly LaunchWithState[],
   operations: HostOperations,
 ): boolean {
   return sessions.every(
-    (record) => sessionAccess(record, operations) !== "terminal",
+    (record) => reopening(record, operations) === undefined,
   );
 }
 
-// The session whose terminal a story's current-terminal control opens: the
-// newest of its card's open sessions (`storyCardSessionsOf`, oldest first)
-// with terminal access. A later unavailable or report-only session does not
-// displace it.
-export function currentTerminalOf(
+// The session a story's current-session control reopens, and how: the newest
+// of its card's open sessions (`storyCardSessionsOf`, oldest first) that
+// reopens in a terminal here or on the web. A later unavailable or report-only
+// session does not displace it.
+export function currentSessionOf(
   sessions: readonly LaunchWithState[],
   operations: HostOperations,
-): LaunchWithState | undefined {
-  return sessions.findLast(
-    (record) => sessionAccess(record, operations) === "terminal",
-  );
+):
+  { readonly record: LaunchWithState; readonly access: Reopening } | undefined {
+  return sessions
+    .flatMap((record) => {
+      const access = reopening(record, operations);
+      return access === undefined ? [] : [{ record, access }];
+    })
+    .at(-1);
 }

@@ -61,6 +61,10 @@ export const selectedStoryActions = (page: Page) =>
 export const selectedStoryAction = (page: Page, name: string) =>
   selectedStoryActions(page).getByRole("button", { name, exact: true });
 
+// The row's link named `name`, such as the one that opens a hosted session.
+export const selectedStoryLink = (page: Page, name: string) =>
+  selectedStoryActions(page).getByRole("link", { name, exact: true });
+
 // The row's control named `name` for the card's story, reached by selecting
 // the story. Re-find it after another selection.
 async function rowActionOf(card: Locator, name: string | RegExp) {

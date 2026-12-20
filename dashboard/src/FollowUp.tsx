@@ -131,7 +131,7 @@ export function SessionFollowUp({
 // The selected done story's Follow up in Selected story actions, once its
 // record at `revision` is read. The dialog lists attachment candidates and
 // reads a retained one when its details open. A story whose session still
-// opens a terminal offers none.
+// reopens offers none.
 export function StoryFollowUp(props: StoryLaunch) {
   const { hostOperations } = usePageSessions();
   if (!offersFollowUp(props.sessions, hostOperations)) return null;
@@ -140,7 +140,7 @@ export function StoryFollowUp(props: StoryLaunch) {
 
 // The selected Taken story's Follow up in the Dashboard actions
 // (`./SelectedStoryActions.tsx`), which offer it once none of the story's
-// retained sessions opens a terminal; the row's startup frame protects it.
+// retained sessions reopens; the row's startup frame protects it.
 export function TakenStoryFollowUp({
   story,
   revision,

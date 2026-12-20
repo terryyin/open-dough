@@ -7,28 +7,33 @@ import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { startEligibilityOf } from "./startEligibility.ts";
 
-// Each host's cloud: its name, the workflows it can run from here, and where
-// its session opens when that is not a terminal here.
+// Each host's cloud: its name, the workflows it can run from here, and the
+// site its session opens on when that is not a terminal here.
 const clouds: Partial<
   Record<
     HostIdentity,
     {
       readonly name: string;
       readonly workflows: readonly LaunchWorkflow[];
-      readonly opens?: string;
+      readonly site?: string;
     }
   >
 > = {
   claude: {
     name: "Claude Code cloud",
     workflows: ["refinement"],
-    opens: "The session opens on claude.ai.",
+    site: "claude.ai",
   },
   codex: { name: "Codex Cloud", workflows: ["refinement", "execution"] },
 };
 
 export function cloudName(host: HostIdentity): string {
   return clouds[host]?.name ?? `${hostDescription(host).name} cloud`;
+}
+
+// What a link to a hosted session of `host` says it does.
+export function openHostedSessionWords(host: HostIdentity): string {
+  return `Open on ${clouds[host]?.site ?? cloudName(host)}`;
 }
 
 // Why `host` cannot run `workflow` in its cloud, or nothing when it can. The
@@ -79,9 +84,9 @@ export function cloudWords(
   target: string,
 ) {
   const name = cloudName(host);
-  const opens = clouds[host]?.opens;
+  const site = clouds[host]?.site;
   return {
-    description: `${name} uses a hosted checkout and default settings.${opens === undefined ? "" : ` ${opens}`}`,
+    description: `${name} uses a hosted checkout and default settings.${site === undefined ? "" : ` The session opens on ${site}.`}`,
     effects:
       workflow === "execution"
         ? `Start authorizes ${name} to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically and deletes it. Cloud usage may incur charges.`

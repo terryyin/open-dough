@@ -331,7 +331,7 @@ it.
 ### 7. Return to the same Claude session after time offline
 
 Type: Behavior
-Status: planned
+Status: done
 
 Add **Open on claude.ai** as a new-tab link in session access. Use the
 saved URL in Selected story actions, the Sessions sidebar and Recently
@@ -346,6 +346,14 @@ tests. Check one submission and no local controls. Repeat from the built
 Board in the probe project. Terry closes the laptop after launch and
 reopens it after the run. Confirm the same conversation, the two SHAs
 and publication while offline from independent Git history.
+
+**Code delivered, native observation pending.** `sessionAccess` returns a
+`web` access with the saved address, and `LaunchSession.tsx` renders its
+link for every surface. An ongoing card entry has no link of its own, as
+with Open terminal: Selected story actions hold it. A done story whose
+hosted session still opens, Claude or Codex, offers no Follow up. The link
+has not been checked at phone width or by touch. The slice stays open until
+the closed-laptop run passes.
 
 ### 8. Return to a Claude Execution merged into main
 

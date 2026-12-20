@@ -15,7 +15,7 @@ import { createContext, useContext, useState } from "react";
 import type { LaunchRecord, LaunchWithState } from "./agentLaunch.ts";
 import { unfinishedIntention } from "./sessionShown.ts";
 import type { HostOperations } from "./sessionCapabilities.ts";
-import type { SessionAccess } from "./sessionAccess.ts";
+import type { SidePanelAccess } from "./sessionAccess.ts";
 import type {
   DeleteRecordOutcome,
   MarkDoneOutcome,
@@ -35,7 +35,7 @@ export type SessionRequest<Record extends LaunchRecord = LaunchRecord> = {
   // Access the control already offered. When set, opening uses it instead of
   // deriving again, so a concurrent host-operations or workspace-state read
   // cannot no-op a click aimed at that control.
-  readonly access?: SessionAccess;
+  readonly access?: SidePanelAccess;
 };
 
 // One of the page's operations on a session, answering with `Answer`.
@@ -87,7 +87,7 @@ export type PageSessions = {
   readonly presentTerminal: OpenTerminal;
   readonly openSession: SessionOperation<void, LaunchWithState>;
   readonly shownSession:
-    { readonly kind: SessionAccess; readonly key: string } | undefined;
+    { readonly kind: SidePanelAccess; readonly key: string } | undefined;
   readonly markDone: MarkSessionDone;
   readonly markRead: MarkSessionRead;
   readonly deleteRecord: DeleteSessionRecord;

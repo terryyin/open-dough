@@ -195,11 +195,17 @@ export function usePageSidePanel({
     },
     openSession: (request) => {
       const access =
-        request.access ?? sessionAccess(request.record, hostOperations);
+        request.access ?? sessionAccess(request.record, hostOperations)?.kind;
+      if (access === undefined) return;
+      // A session the web shows opens by its own link, which its selected
+      // story's actions hold; the panel stays as it is.
+      if (access === "web") {
+        selectStoryOf(request);
+        return;
+      }
       if (access === "terminal")
         openedByDeveloper.current.add(sessionKey(request.record.session));
-      if (access !== undefined)
-        (access === "final-report" ? openFinalReport : openTerminal)(request);
+      (access === "final-report" ? openFinalReport : openTerminal)(request);
     },
     shownSession:
       sidePanel === undefined

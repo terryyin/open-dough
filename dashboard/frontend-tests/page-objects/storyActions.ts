@@ -96,6 +96,11 @@ export const selectedStoryActions = () =>
 export const selectedStoryAction = (name: string) =>
   selectedStoryActions().getByRole("button", { name, exact: true });
 
+// The row's link named `name` for the selected story, such as the one that
+// opens its hosted session.
+export const selectedStoryLink = (name: string) =>
+  selectedStoryActions().getByRole("link", { name, exact: true });
+
 export const selectedStoryStart = (workflow: StoryWorkflow) =>
   startIn(selectedStoryActions(), workflow);
 
