@@ -140,6 +140,18 @@ export function processRunning(pid: number | undefined): boolean {
   return stateMeansRunning(state);
 }
 
+// Resolves only once none of `pids` is still running. A process told to end may
+// still write its last files, so a directory it writes into is removed after
+// this.
+export async function processesEnded(
+  pids: readonly number[],
+  pollMs = 20,
+): Promise<void> {
+  while (pids.some((pid) => processRunning(pid))) {
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
 // SIGTERMs each still-running pid, waits up to `graceMs` for them to exit,
 // SIGKILLs any that remain, and resolves only once none of them is still
 // running.
@@ -154,9 +166,7 @@ export async function endRunningProcesses(
     await new Promise((resolve) => setTimeout(resolve, pollMs));
   }
   for (const pid of running()) signal(pid, "SIGKILL");
-  while (running().length > 0) {
-    await new Promise((resolve) => setTimeout(resolve, pollMs));
-  }
+  await processesEnded(pids, pollMs);
 }
 
 // Each running leader's withdrawal of its group's kill at exit.

@@ -318,6 +318,8 @@ open: the developer's slow-link run before deployment, and both runs after it.
   Done sessions and 500 published records it does not show. Its data reads move
   under 12 kB against a 14 kB limit; either whole history moves at least 50 kB.
   The Board reload's data limit is back down to 9,800 bytes (9,072 measured).
+- A hung-up fake terminal writes its last file after `TerminalAttachments.close()`
+  returns. Specs that delete its root await `processesEnded` first.
 
 ## Story obligations
 
