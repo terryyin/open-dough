@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-486_rename-cursor-to-graphbuild.json",
+      "identity": "SEED-486#rename-cursor-to-graphbuild",
+      "completedAt": "2026-12-20T08:29:23.583Z",
+      "blob": "a400a6541bf3ecd8faa2b88b1fd45e431af92b8b"
+    },
+    {
       "fileName": "SEED-490_retire-the-bulk-sessions-read.json",
       "identity": "SEED-490#retire-the-bulk-sessions-read",
       "completedAt": "2026-12-20T04:56:40.735Z",
@@ -2226,42 +2232,6 @@
       "identity": "SEED-413#optimization-candidates-revision-cases",
       "completedAt": "2026-11-20T08:41:05.491Z",
       "blob": "83328de98a00fa55a697b43d2dcd2c6924630918"
-    },
-    {
-      "fileName": "SEED-413_remove-ad-hoc-done-helper.json",
-      "identity": "SEED-413#remove-ad-hoc-done-helper",
-      "completedAt": "2026-11-20T07:27:54.874Z",
-      "blob": "884790bf9aa9d3a537bc7a2a85b741d8f9ce72ec"
-    },
-    {
-      "fileName": "SEED-413_show-latest-source-file-read-cases.json",
-      "identity": "SEED-413#show-latest-source-file-read-cases",
-      "completedAt": "2026-11-20T06:57:43.616Z",
-      "blob": "085c36896009a476b0ec4038c9a4519f27a65b15"
-    },
-    {
-      "fileName": "SEED-413_story-launch-session-review-cases.json",
-      "identity": "SEED-413#story-launch-session-review-cases",
-      "completedAt": "2026-11-20T06:19:55.892Z",
-      "blob": "b079fd8808d287fd894bf8ee9b62f5a6bda5687d"
-    },
-    {
-      "fileName": "SEED-413_narrow-ad-hoc-review-handler-contracts.json",
-      "identity": "SEED-413#narrow-ad-hoc-review-handler-contracts",
-      "completedAt": "2026-11-20T05:44:56.426Z",
-      "blob": "130de9bd682d18cbff5fb70ab04912b848d7ad05"
-    },
-    {
-      "fileName": "SEED-413_renovate-remaining-dashboard-backend-unit-tests.json",
-      "identity": "SEED-413#renovate-remaining-dashboard-backend-unit-tests",
-      "completedAt": "2026-11-20T05:40:42.192Z",
-      "blob": "87497f64509ac7ea0b303e0abcf488950a8cd0c8"
-    },
-    {
-      "fileName": "SEED-413_refuse-story-launch-session-file-reads.json",
-      "identity": "SEED-413#refuse-story-launch-session-file-reads",
-      "completedAt": "2026-11-20T04:51:13.508Z",
-      "blob": "348eba00e75c942803cade67b1ae9fa39d9b6746"
     }
   ],
   "unreadable": []
