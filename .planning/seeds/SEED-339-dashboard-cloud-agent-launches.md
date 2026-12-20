@@ -158,6 +158,71 @@ installed workflow exchange evidence.
 
 ## Stories
 
+<a id="find-cloud-sessions-and-see-which-finished"></a>
+
+### Find cloud sessions and see which finished
+
+**Identity:** SEED-339#find-cloud-sessions-and-see-which-finished
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer who has forgotten which project or story they launched can
+filter Sessions to cloud runs, recognize the host, project, story and
+workflow, and reopen the right conversation. Show a clear cloud marker
+even in the mixed list. Keep finished runs discoverable after a restart
+and remove them from the active count once their finish is confirmed.
+
+On 20 December 2026 the Lizard Codex Cloud refinement for PR #861
+[landed its plan and released Preparing](https://github.com/terryyin/lizard/commit/eef131b10a3f3650cef8349e848bd411da842b6c).
+The Board showed Ready for execution, yet Sessions still counted the
+run as active under “Hosted session”. Opening terminals one by one to
+find the result requires remembering where to look.
+
+With two runs on the same story, a confirmed finish for one leaves the
+other alone. Distinguish success from a reported failure. If the outcome
+is unknown, say so. Silence, an idle thread or a turn ending with a
+question cannot establish completion. A finished refinement leaves the
+story queued. Only published closure establishes Done for execution.
+
+**Priority after the Lizard trial** — Find the result first, then offer
+model and effort choices. Both precede the earlier input indicator in
+the backlog. Finding a finished run works independently of input alerts,
+another dashboard or changes to launch settings.
+
+**Effort hypothesis** — L, low confidence. Confirming which run finished
+may require the hosted workflow to identify the launch in its result.
+
+<a id="choose-model-and-reasoning-effort-for-cloud-sessions"></a>
+
+### Choose model and reasoning effort for cloud sessions
+
+**Identity:** SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer starting cloud Refinement or Execution can choose the model
+and reasoning effort supported by the selected cloud host, or leave
+either at its default. Start with Codex Cloud. Keep local launch choices
+unchanged.
+
+The Lizard PR #861 launch sent no overrides. Its terminal later showed
+GPT-6.3-Astra with high effort. Reading the terminal after launch helps
+explain one run but gives the developer no control over the next one.
+
+Choose a supported pair and start once. The hosted session uses those
+choices. On return, show what was requested and what the host confirms
+it used, including when it resolved a default. Label an unreported value
+as unknown. If an explicit choice becomes unavailable, explain it before
+launch or surface the host's refusal. Never silently substitute a default
+or start a second session. Leave the default path usable when a host
+offers no customization.
+
+**Effort hypothesis** — M, medium confidence. Verify which settings the
+cloud host accepts and reports for a real launch. This can ship on its
+own or be deferred while developers continue with defaults.
+
 <a id="show-when-codex-cloud-needs-input"></a>
 
 ### Show when Codex Cloud needs input on the launching dashboard

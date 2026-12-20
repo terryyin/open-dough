@@ -34,6 +34,8 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Find cloud sessions and see which finished](seeds/SEED-339-dashboard-cloud-agent-launches.md#find-cloud-sessions-and-see-which-finished) — SEED-339#find-cloud-sessions-and-see-which-finished
+- [Choose model and reasoning effort for cloud sessions](seeds/SEED-339-dashboard-cloud-agent-launches.md#choose-model-and-reasoning-effort-for-cloud-sessions) — SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
 - [Measure and guard dashboard performance on slow connections](seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md#measure-and-guard-dashboard-performance-on-slow-connections) — SEED-491#measure-and-guard-dashboard-performance-on-slow-connections
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
