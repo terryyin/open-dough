@@ -1,5 +1,6 @@
 import { createElement } from "react";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { flushSync } from "react-dom";
+import { expect, onTestFinished, test, vi, type Mock } from "vitest";
 import { page } from "vitest/browser";
 import {
   useMachineOverview,
@@ -26,6 +27,14 @@ import {
 } from "./session-card-mount.ts";
 import { cardSession } from "./session-card-page.ts";
 
+// The overview retires the previous signal before scheduling its next read.
+async function waitForOverviewReadToRetire(
+  read: Mock<MachineReadSource["readSessionsSince"]>,
+) {
+  const signal = read.mock.lastCall?.[1];
+  await expect.poll(() => signal?.aborted).toBe(true);
+}
+
 test("equal session confirmations pause overview reads, but Git frames cannot conceal session silence", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   onTestFinished(() => {
@@ -51,12 +60,16 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   const confirmGit = () => {
     callbacks.onSample({ revision: "a".repeat(40), heads: new Map() });
   };
-  callbacks.onSessionsRevision?.("held");
-  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  const confirmSessions = () => {
+    // Commit the notice before the fake clock can fire the old read timer.
+    flushSync(() => callbacks.onSessionsRevision?.("held"));
+  };
+  confirmSessions();
+  vi.advanceTimersByTime(checkIntervalMs);
   expect(read).toHaveBeenCalledTimes(1);
   confirmGit();
   const sessionConfirmedAt = Date.now();
-  callbacks.onSessionsRevision?.("held");
+  confirmSessions();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   confirmGit();
   await vi.advanceTimersByTimeAsync(
@@ -66,13 +79,15 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   await vi.advanceTimersByTimeAsync(1);
   await expect.poll(() => read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBe("held");
+  await waitForOverviewReadToRetire(read);
   await reads("Working");
 
   confirmGit();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   await expect.poll(() => read).toHaveBeenCalledTimes(3);
   expect(read.mock.lastCall?.[0]).toBe("held");
-  callbacks.onSessionsRevision?.("held");
+  await waitForOverviewReadToRetire(read);
+  confirmSessions();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(read).toHaveBeenCalledTimes(3);
 });
@@ -98,9 +113,7 @@ test("failed reconciliation keeps the row and retries by its held revision despi
   const stream = delivery.subscriptions[0];
   stream?.handlers.onSessionsRevision?.("new");
   await expect.poll(() => read).toHaveBeenCalledTimes(2);
-  // The failed read's cleanup precedes scheduling its retry.
-  const failedRead = read.mock.calls[1]?.[1];
-  await expect.poll(() => failedRead?.aborted).toBe(true);
+  await waitForOverviewReadToRetire(read);
   await reads("Working");
   stream?.handlers.onSessionsRevision?.("new");
   await vi.advanceTimersByTimeAsync(checkIntervalMs);

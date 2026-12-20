@@ -1,6 +1,11 @@
 // Keep the Board and page navigation usable even if a deploy has replaced
 // a requested module. Reload only on request, so reading is never interrupted.
-import { lazy, Suspense, type ComponentProps, type ReactNode } from "react";
+import {
+  useSyncExternalStore,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { SidePanelHeader } from "./SidePanelHeader.tsx";
 import { SidePanelControls } from "./SidePanelControls.tsx";
 import type { Terminal } from "./Terminal.tsx";
@@ -22,18 +27,53 @@ function ReloadDashboard() {
   );
 }
 
-export const IntentOnPage = lazy(() =>
-  import("./IntentPerspective.tsx")
-    .then(({ IntentOnPage }) => ({ default: IntentOnPage }))
-    .catch(() => ({ default: ReloadDashboard })),
+// Start the import on first mount and keep its result across visits. A ready
+// view can then open without waiting for Suspense's fallback timer.
+function onDemand<Props extends object>(
+  load: () => Promise<ComponentType<Props>>,
+  Loading: ComponentType<Props>,
+  Unavailable: ComponentType<Props> = ReloadDashboard,
+) {
+  let current = Loading;
+  let request: Promise<void> | undefined;
+  const listeners = new Set<() => void>();
+
+  function show(view: ComponentType<Props>) {
+    current = view;
+    for (const changed of listeners) changed();
+  }
+
+  function subscribe(changed: () => void) {
+    listeners.add(changed);
+    request ??= load().then(show, () => {
+      show(Unavailable);
+    });
+    return () => {
+      listeners.delete(changed);
+    };
+  }
+
+  return function OnDemandView(props: Props) {
+    const View = useSyncExternalStore(subscribe, () => current);
+    return <View {...props} />;
+  };
+}
+
+function LoadingIntent() {
+  return <p role="status">Loading Intent…</p>;
+}
+
+export const IntentOnPage = onDemand(
+  () => import("./IntentPerspective.tsx").then((view) => view.IntentOnPage),
+  LoadingIntent,
 );
 
-export const RetainedFollowUpPerspective = lazy(() =>
-  import("./RetainedFollowUpPerspective.tsx")
-    .then(({ RetainedFollowUpPerspective }) => ({
-      default: RetainedFollowUpPerspective,
-    }))
-    .catch(() => ({ default: ReloadDashboard })),
+export const RetainedFollowUpPerspective = onDemand(
+  () =>
+    import("./RetainedFollowUpPerspective.tsx").then(
+      (view) => view.RetainedFollowUpPerspective,
+    ),
+  LoadingIntent,
 );
 
 type TerminalProps = ComponentProps<typeof Terminal>;
@@ -68,22 +108,16 @@ function TerminalUnavailable(props: TerminalProps) {
   );
 }
 
-const SessionTerminal = lazy(() =>
-  import("./Terminal.tsx")
-    .then(({ Terminal }) => ({ default: Terminal }))
-    .catch(() => ({ default: TerminalUnavailable })),
-);
-
-export function OnDemandTerminal(props: TerminalProps) {
+function LoadingTerminal(props: TerminalProps) {
   return (
-    <Suspense
-      fallback={
-        <OpeningTerminal {...props}>
-          <p role="status">Loading terminal…</p>
-        </OpeningTerminal>
-      }
-    >
-      <SessionTerminal {...props} />
-    </Suspense>
+    <OpeningTerminal {...props}>
+      <p role="status">Loading terminal…</p>
+    </OpeningTerminal>
   );
 }
+
+export const OnDemandTerminal = onDemand(
+  () => import("./Terminal.tsx").then((view) => view.Terminal),
+  LoadingTerminal,
+  TerminalUnavailable,
+);

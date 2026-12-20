@@ -2,7 +2,6 @@ import { BoardRegion } from "./Board.tsx";
 import type { BoardProjection } from "./boardProjection.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
-import { Suspense } from "react";
 import { IntentReadRecovery } from "./intentReadRecovery.tsx";
 import type { Visibility } from "./pageVisibility.ts";
 import type { PublishedSource } from "./publishedSource.ts";
@@ -53,24 +52,22 @@ export function BoardOrIntent({
       )}
       {showsIntent && (
         <IntentReadRecovery visibility={visibility} limitStands={limitStands}>
-          <Suspense fallback={<p role="status">Loading Intent…</p>}>
-            {followUp !== undefined ? (
-              <RetainedFollowUpPerspective
-                source={source}
-                work={work}
-                records={launches.records}
-                workspaces={launches.workspaces}
-                destination={followUp}
-              />
-            ) : (
-              <IntentOnPage
-                source={source}
-                work={work}
-                records={launches.records}
-                workspaces={launches.workspaces}
-              />
-            )}
-          </Suspense>
+          {followUp !== undefined ? (
+            <RetainedFollowUpPerspective
+              source={source}
+              work={work}
+              records={launches.records}
+              workspaces={launches.workspaces}
+              destination={followUp}
+            />
+          ) : (
+            <IntentOnPage
+              source={source}
+              work={work}
+              records={launches.records}
+              workspaces={launches.workspaces}
+            />
+          )}
         </IntentReadRecovery>
       )}
     </>
