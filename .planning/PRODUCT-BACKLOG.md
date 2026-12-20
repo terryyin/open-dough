@@ -32,6 +32,7 @@ intent introduced or affected by a newly developed story.
 - [Find cloud sessions and see which finished](seeds/SEED-339-dashboard-cloud-agent-launches.md#find-cloud-sessions-and-see-which-finished) — SEED-339#find-cloud-sessions-and-see-which-finished ([plan](slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md))
 - [Open the Board without downloading every Done session](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session) — SEED-494#open-the-board-without-downloading-every-done-session ([plan](slice-plans/1021-open-the-board-without-done-history/PLAN.md))
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input ([plan](slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md))
+- [Run Open Dough tasks on Cursor Cloud Agents](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents) — SEED-339#run-tasks-on-cursor-cloud-agents ([plan](slice-plans/1014-run-tasks-on-cursor-cloud-agents/PLAN.md))
 
 ## Backlog list
 
@@ -41,7 +42,6 @@ intent introduced or affected by a newly developed story.
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
 - [Connect to a Codex Cloud session from another dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#connect-to-codex-cloud-from-another-dashboard) — SEED-339#connect-to-codex-cloud-from-another-dashboard
-- [Run Open Dough tasks on Cursor Cloud Agents](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents) — SEED-339#run-tasks-on-cursor-cloud-agents
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Evaluate immediate submit and close](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#evaluate-immediate-submit-and-close) — SEED-398#evaluate-immediate-submit-and-close
 - [Publish the exact candidate from a moved workspace](seeds/SEED-464-optimize-distribution-test-feedback.md#publish-the-exact-candidate-from-a-moved-workspace) — SEED-464#publish-the-exact-candidate-from-a-moved-workspace
