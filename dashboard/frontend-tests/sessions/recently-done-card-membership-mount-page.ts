@@ -4,6 +4,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import { publishedSessionRecordSchema } from "../../src/publishedSessionRecord.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
 
@@ -114,11 +115,6 @@ export async function mountKeptCounterpart(
   if (sourceCatalog === undefined) throw new Error("No source catalog.");
   const work = boardWork([], {
     done: { ...sourceCatalog, revision: "a".repeat(40) },
-    publishedSessions: {
-      status: "listed",
-      revision: "a".repeat(40),
-      sessions: [record],
-    },
   });
   await mountBoardFrame(
     work,
@@ -131,6 +127,7 @@ export async function mountKeptCounterpart(
     },
     {
       done: doneBodies,
+      listPublishedSessions: listingPublishedSessions([record]),
       ...(reviewStates === undefined ? {} : { reviewStates }),
     },
   );

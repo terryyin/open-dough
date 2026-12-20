@@ -214,7 +214,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 6. Show published sessions from the shown stories' records only
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The developer opens the Board → Recently done shows each story's
 published sessions and review mark as before, and only those stories' records
@@ -299,6 +299,9 @@ about 450 kB.
   published read, and `boardTransfer.ts` already tells held answers apart by it.
   The backend filter `board` matches `dashboard/` and runs the whole suite;
   name spec paths instead.
+- Slice 6: `shownPublishedSessions.ts` owns the published read of the stated
+  stories; a project that shows no Done story reads none. A sidebar row asks
+  for its linked Done story only, which matches that story's card.
 
 ## Story obligations
 
@@ -360,12 +363,27 @@ Disposition: no user cost "The cost of a visit follows the work on screen": the 
 ### G12. No browser-held published answer carries stories yet
 Reported: slice 5 — "Browser-held answer: it is not tested with a `history` query."
 Story clause: "Published sessions follow the shown Done stories"
-Disposition: receiving slice 6
+Disposition: proved by slice 6: `dashboard/frontend-tests/observation/authenticated-read-reuse.spec.ts`, "a held answer for some stories continues at a newer revision…", and `e2e/observation/unchanged-records-refresh.spec.ts`.
 
 ### G13. Git work and the eight kept listings are not counted per story set
 Reported: slice 5 — "no test counts Git reads for viewers naming different stories" and "the server keeps only 8 listings to compute changes from, and different story sets now share them."
 Story clause: "The cost of a visit follows the work on screen"
 Disposition: no user cost "The cost of a visit follows the work on screen": `performPublishedSessionsRead` selects after the same pinned, memoised listing and blob reads, and an evicted base only sends the named stories' records whole, about 3 kB.
+
+### G14. Intent did not say its published sessions were being read
+Reported: slice 6 — "Nothing asserts what Intent or its file Follow up shows while the published read is still held, only after it answers or fails."
+Story clause: "A view that needs it says so or waits."
+Disposition: proved by slice 6: `dashboard/frontend-tests/intent/intent-published-sessions-reading.spec.ts`, where the Review scope says its sessions are being read and the file Follow up waits.
+
+### G15. The wait on a hidden page after a rate limit is untested
+Reported: slice 6 — "Retry after a rate limit is proved on the typed owner, not on a mounted page. The wait on a hidden page is untested."
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: no user cost "The cost of a visit follows the work on screen": nobody sees a hidden page, and `PublishedSessionsOnPage` passes the limit's end and visibility as one fact to the owner whose retry `shown-published-sessions.spec.ts` proves.
+
+### G16. Two ways into Review scope's reading words are untested
+Reported: slice 6 — "No test covers the name of a chosen session that isn't listed yet." and "The entry is not asserted when only this machine's history is outstanding."
+Story clause: "A view that needs it says so or waits."
+Disposition: no user cost "The cost of a visit follows the work on screen": both use the same `sessionsReading` fact from `useStorySessionsHistory`, whose words the held published read proves, and both end with the read that is already being retried.
 
 ## Verification and delivery
 

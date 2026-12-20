@@ -1,6 +1,5 @@
 // The published-session listing lists the valid session close records at their
-// own paths beside the backlog, all of them or those of the stories the read
-// names.
+// own paths beside the backlog for the stories the read names.
 
 import { randomUUID } from "node:crypto";
 import { expect, test, vi } from "vitest";
@@ -27,7 +26,6 @@ const source = makeMe.aPublishedSource
   })
   .please();
 const revision = "a1".repeat(20);
-const read = { kind: "published-sessions-at", revision } as const;
 const sessionsDirectory = "planning/team/sessions";
 
 const atItsPath = (record: { sessionId: string }) => ({
@@ -38,10 +36,14 @@ const atItsPath = (record: { sessionId: string }) => ({
 const storyKeys = (...identities: readonly string[]) =>
   new Set(identities.map((identity) => storyHistoryKey(source.id, identity)));
 
-const readListing = (
-  files: Readonly<Record<string, string>>,
-  asked: PublishedSessionsRead = read,
-) =>
+const shownStory = "SEED-1#shown";
+const read: PublishedSessionsRead = {
+  kind: "published-sessions-at",
+  revision,
+  stories: storyKeys(shownStory),
+};
+
+const readListing = (files: Readonly<Record<string, string>>, asked = read) =>
   performPublishedSessionsRead(
     source,
     asked,
@@ -62,8 +64,8 @@ const readListing = (
   );
 
 test("lists two valid published records in path order at the requested revision", async () => {
-  const one = makeMe.aSessionRecord.please();
-  const other = makeMe.aSessionRecord.please();
+  const one = makeMe.aSessionRecord.forStory(shownStory).please();
+  const other = makeMe.aSessionRecord.forStory(shownStory).please();
   const [first, last] =
     one.sessionId < other.sessionId ? [one, other] : [other, one];
 
@@ -77,7 +79,7 @@ test("lists two valid published records in path order at the requested revision"
 
 test("opens a published session from the verified pin without upstream calls", async () => {
   const project = makeMe.aPublishedSource.openDough.please();
-  const session = makeMe.aSessionRecord.please();
+  const session = makeMe.aSessionRecord.forStory(shownStory).please();
   const file = sessionRecordPathBeside(project.backlogPath, session.sessionId);
   const open = await opened(
     makeMe.aRepository
@@ -95,7 +97,11 @@ test("opens a published session from the verified pin without upstream calls", a
   await expect(
     performPublishedSessionsRead(
       project,
-      { kind: "published-sessions-at", revision },
+      {
+        kind: "published-sessions-at",
+        revision,
+        stories: new Set([storyHistoryKey(project.id, shownStory)]),
+      },
       pinned.lister(project, revision, signal),
       pinned.blobReader(project, revision, signal),
     ),
@@ -108,8 +114,8 @@ test("opens a published session from the verified pin without upstream calls", a
 });
 
 test("skips malformed records and valid records at another UUID's path", async () => {
-  const valid = makeMe.aSessionRecord.please();
-  const misplaced = makeMe.aSessionRecord.please();
+  const valid = makeMe.aSessionRecord.forStory(shownStory).please();
+  const misplaced = makeMe.aSessionRecord.forStory(shownStory).please();
 
   expect(
     await readListing({
@@ -189,6 +195,7 @@ test("a read naming only a story without records answers no sessions", async () 
 
 test("lists a session record of several ordered ranges", async () => {
   const twoRanges = makeMe.aSessionRecord
+    .forStory(shownStory)
     .andClosing({ base: "c".repeat(40), candidate: "d".repeat(40) })
     .please();
 

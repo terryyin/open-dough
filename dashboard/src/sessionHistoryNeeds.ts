@@ -2,7 +2,9 @@
 // while mounted (`useHistoryNeed`) and learns whether it is read
 // (`PageSessionHistory`). The page's overview (`./machineOverview.ts`)
 // collects the needs into the one history its read names, and judges what is
-// read by the history the answer on hold was asked with.
+// read by the history the answer on hold was asked with. The published
+// sessions of the shown stories (`./shownPublishedSessions.ts`) are needed,
+// collected and judged the same way, apart from this machine's.
 
 import { useEffect } from "react";
 import {

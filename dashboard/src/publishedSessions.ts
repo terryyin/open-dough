@@ -1,8 +1,8 @@
-// The sessions the project published close records for, at the snapshot's
-// revision: the local boundary's published-session listing
-// (`../server/publishedSessionsRead.ts`, `sessions=published`) read beside the
-// done catalog (`./publishedWorkDetails.ts`). Loading until it answers; a
-// failed read is a gap, never an empty set.
+// The sessions the project published close records for about the stories a
+// read names, at the snapshot's revision: the local boundary's
+// published-session listing (`../server/publishedSessionsRead.ts`,
+// `sessions=published`), asked by `./shownPublishedSessions.ts`. A failed read
+// is a gap, never an empty set.
 
 import { isCurrentSessionRecord } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { z } from "zod";
@@ -18,59 +18,53 @@ import {
   unavailableGap,
   type UnavailableGap,
 } from "./readWaitBound.ts";
+import { sessionHistoryQuery } from "./sessionHistory.ts";
 
-export type PublishedSessions =
-  | { readonly status: "loading" }
+type PublishedSessions =
   | UnavailableGap
   | {
       readonly status: "listed";
-      readonly revision: string;
       readonly sessions: readonly PublishedSessionRecord[];
     };
-
-// Lists the records published at a revision, or throws when it cannot.
-export type PublishedSessionsListing = (
-  revision: string,
-  signal: AbortSignal,
-) => Promise<readonly PublishedSessionRecord[]>;
 
 const okListing = z.object({
   revision: commitSha,
   sessions: z.array(publishedSessionRecordSchema),
 });
 
-// The listing of `source` through the local authenticated read boundary.
-export function boundaryPublishedSessions(
+// The records published at `revision` about `stories`, named by their history
+// keys, through the local authenticated read boundary; throws when it cannot.
+export async function listPublishedSessionsAt(
   source: PublishedSource,
-): PublishedSessionsListing {
-  return async (revision, signal) => {
-    const reading = `the published sessions of ${source.repository} at ${revision}`;
-    const { parameter, value } = publishedSessionsRead;
-    const answer = await boardGet(
-      `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&${parameter}=${value}`,
-      reading,
-      signal,
-    );
-    const parsed = okListing.safeParse(answer.body);
-    if (!parsed.success || parsed.data.revision !== revision)
-      throw unexpectedAnswer(reading);
-    answer.accept();
-    return parsed.data.sessions;
-  };
+  revision: string,
+  stories: ReadonlySet<string>,
+  signal: AbortSignal,
+): Promise<readonly PublishedSessionRecord[]> {
+  const reading = `the published sessions of ${source.repository} at ${revision}`;
+  const { parameter, value } = publishedSessionsRead;
+  const named = sessionHistoryQuery({ keys: stories, latest: 0 }).toString();
+  const answer = await boardGet(
+    `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&${parameter}=${value}&${named}`,
+    reading,
+    signal,
+  );
+  const parsed = okListing.safeParse(answer.body);
+  if (!parsed.success || parsed.data.revision !== revision)
+    throw unexpectedAnswer(reading);
+  answer.accept();
+  return parsed.data.sessions;
 }
 
 const unreadProblem = "Published sessions could not be read.";
 
-// The published sessions at `revision`, or the gap that keeps them unknown.
+// The sessions `list` answers, or the gap that keeps them unknown.
 export async function readPublishedSessions(
-  listing: PublishedSessionsListing,
-  revision: string,
+  list: (signal: AbortSignal) => Promise<readonly PublishedSessionRecord[]>,
   untilEither: AbortSignal,
   bound: AbortSignal,
 ): Promise<PublishedSessions> {
   try {
-    const sessions = await listing(revision, untilEither);
-    return { status: "listed", revision, sessions };
+    return { status: "listed", sessions: await list(untilEither) };
   } catch (error) {
     return unavailableGap(
       headedGapCause(
@@ -84,12 +78,7 @@ export async function readPublishedSessions(
   }
 }
 
-export const currentPublishedSessions = (
-  publishedSessions: PublishedSessions | undefined,
+export const currentSessionRecords = (
+  records: readonly PublishedSessionRecord[],
   now: Date,
-) =>
-  publishedSessions?.status === "listed"
-    ? publishedSessions.sessions.filter((record) =>
-        isCurrentSessionRecord(record, now),
-      )
-    : [];
+) => records.filter((record) => isCurrentSessionRecord(record, now));

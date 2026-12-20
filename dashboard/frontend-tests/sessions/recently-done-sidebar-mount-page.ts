@@ -132,6 +132,7 @@ export async function mountSessions(
     view = "stories",
     sessions,
     reviewStates,
+    listPublishedSessions,
   }: {
     awaitSessionsRead?: boolean;
     // Each project's published done catalog; others list none.
@@ -147,6 +148,8 @@ export async function mountSessions(
     sessions?: SessionServices;
     // Each project's story review states, read and changed.
     reviewStates?: StoryReviewStatesReadSource;
+    // The published sessions of every project; none by default.
+    listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
   } = {},
 ) {
   const [first, ...otherWork] = projectsWith(done);
@@ -166,6 +169,7 @@ export async function mountSessions(
       ...(doneBodies === undefined ? {} : { done: doneBodies }),
       ...(sessions === undefined ? {} : { sessions }),
       ...(reviewStates === undefined ? {} : { reviewStates }),
+      ...(listPublishedSessions === undefined ? {} : { listPublishedSessions }),
     },
   );
   await page.getByRole("button", { name: /^Sessions/ }).click();

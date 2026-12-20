@@ -120,8 +120,15 @@ export function useStoryComparison({
     keyedBy,
     opened: explicit?.sessions,
   });
-  const { sessions, chosen, session, onChosen, scopeKey, ranges } =
-    sessionScope;
+  const {
+    sessions,
+    sessionsReading,
+    chosen,
+    session,
+    onChosen,
+    scopeKey,
+    ranges,
+  } = sessionScope;
   // The chosen ad hoc session's details, whatever its comparison's state.
   const sessionDetails = sessions.find(({ key }) => key === session)?.details;
   // The reviewed scope: the chosen session, otherwise the whole story.
@@ -226,6 +233,7 @@ export function useStoryComparison({
           onRefresh,
           reading: readingNow,
           sessions,
+          sessionsReading,
           chosen,
           onChosen,
           ...(ranges === undefined ? {} : { ranges }),

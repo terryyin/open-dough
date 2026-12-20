@@ -1,17 +1,18 @@
 // The published-session listing read for the local authenticated read
 // boundary (`./requestedRead.ts`): with `sessions=published` and a pinned
-// revision, every session close record the configured project published
-// beside its backlog, listed through `listedSessionRecords`
+// revision, the session close records the configured project published beside
+// its backlog about the stories the read names (`history`,
+// `../src/sessionHistory.ts`). They are listed through `listedSessionRecords`
 // (`./recordsBesideBacklog.ts`) and read through the same pinned GitHub path
-// as listed records and the done catalog (`./pinnedTexts.ts`). Records are
-// read a few at a time through `mapPool` at the listed-records concurrency
+// as listed records and the done catalog (`./pinnedTexts.ts`), a few at a time
+// through `mapPool` at the listed-records concurrency
 // (`./listedRecordsRead.ts`). Each record is validated against the one
 // record contract (`../src/publishedSessionRecord.ts`) and must sit at the
-// path the producer names for its UUID; any other file there is skipped. A read
-// naming stories (`history`, `../src/sessionHistory.ts`) answers only theirs,
-// chosen from the same pinned texts every other read of the revision uses. A
-// revision that lists no session directory (GitHub's 404) answers an empty
-// listing. The performed read (`./performedRead.ts`) answers it here.
+// path the producer names for its UUID; any other file there is skipped. The
+// named stories' records are chosen from the same pinned texts every other
+// read of the revision uses. A revision that lists no session directory
+// (GitHub's 404) answers an empty listing. The performed read
+// (`./performedRead.ts`) answers it here.
 
 import {
   publishedSessionsRead,
@@ -36,9 +37,8 @@ import { refused, type RefusedParameters } from "./refusedParameters.ts";
 export type PublishedSessionsRead = {
   readonly kind: "published-sessions-at";
   readonly revision: string;
-  // The history keys of the stories whose records are asked for; every record
-  // when the read names none.
-  readonly stories?: ReadonlySet<string>;
+  // The history keys of the stories whose records are asked for.
+  readonly stories: ReadonlySet<string>;
 };
 
 const refusal =
@@ -56,11 +56,12 @@ export function parsePublishedSessionsRead(
   const history = sessionHistoryFrom(params);
   if (history === "oversized")
     return refused("A published session read names too many stories.");
-  if (history === "malformed" || history.latest > 0) return refused(refusal);
+  if (history === "malformed" || history.keys.size === 0 || history.latest > 0)
+    return refused(refusal);
   return {
     kind: "published-sessions-at",
     revision: read.revision,
-    ...(history.keys.size > 0 && { stories: history.keys }),
+    stories: history.keys,
   };
 }
 
@@ -88,8 +89,7 @@ export async function performPublishedSessionsRead(
     ),
   );
   const asked = ({ story }: PublishedSessionRecord) =>
-    stories === undefined ||
-    (story !== undefined && stories.has(storyHistoryKey(source.id, story)));
+    story !== undefined && stories.has(storyHistoryKey(source.id, story));
   return answered({
     revision,
     sessions: records.filter((record) => record !== undefined).filter(asked),

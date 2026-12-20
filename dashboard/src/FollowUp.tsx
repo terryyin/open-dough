@@ -20,7 +20,6 @@ import {
 import type { FollowUpFile, FollowUpSource } from "./followUpRequest.ts";
 import { storyFollowUpSessions } from "./followUpSessions.ts";
 import { usePageSessions } from "./pageSessions.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import { offersFollowUp } from "./sessionAccess.ts";
 import { retainedSessionReference } from "./storySessions.ts";
 import { useStorySessionsHistory } from "./storySessionsHistory.ts";
@@ -67,7 +66,6 @@ export function StoryFollowUpSession({
   readonly inDashboardActions?: boolean;
 }) {
   const { presentTerminal } = usePageSessions();
-  const published = useCurrentPublishedSessions(sourceId);
   const history = useStorySessionsHistory(sourceId, story.identity);
   const [offered, setOffered] = useState(false);
   if (!offered) {
@@ -76,7 +74,7 @@ export function StoryFollowUpSession({
   }
   const candidates = storyFollowUpSessions(
     launches.records,
-    published.filter(({ sessionId }) => !history.unread.has(sessionId)),
+    history.published.filter(({ sessionId }) => !history.unread.has(sessionId)),
     sourceId,
     story.identity,
   );

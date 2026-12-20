@@ -26,15 +26,19 @@ const filesOf = (...records: readonly SessionRecord[]) =>
 test("session edits omit removed records, replace changed data, and refuse foreign or unavailable baselines", async () => {
   const one = makeMe.aSessionRecord
     .identifiedBy("11111111-cafe-4000-8000-112233445566")
+    .forStory("SEED-1#shown")
     .please();
   const two = makeMe.aSessionRecord
     .identifiedBy("22222222-cafe-4000-8000-112233445566")
+    .forStory("SEED-1#shown")
     .please();
   const three = makeMe.aSessionRecord
     .identifiedBy("33333333-cafe-4000-8000-112233445566")
+    .forStory("SEED-1#shown")
     .please();
   const edited = makeMe.aSessionRecord
     .identifiedBy(two.sessionId)
+    .forStory("SEED-1#shown")
     .sharingCheckout()
     .please();
   const { origin, revisions, cleanup } = await materializeRepository(
@@ -50,7 +54,11 @@ test("session edits omit removed records, replace changed data, and refuse forei
   onTestFinished(cleanup);
   const { read, verify, route } = await boundaryFor(origin);
   const listing = (revision: string, base?: string, project?: string) =>
-    read(`&revision=${revision}&sessions=published`, base, project);
+    read(
+      `&revision=${revision}&sessions=published&${naming(["SEED-1#shown"], project)}`,
+      base,
+      project,
+    );
   await verify(revisions.first);
   const base = contentToken(await listing(revisions.first));
   publishMain(origin, revisions.next);
@@ -75,6 +83,12 @@ test("session edits omit removed records, replace changed data, and refuse forei
       sessions: [edited, three],
     });
 });
+
+// The query naming `stories` of a project.
+function naming(stories: readonly string[], project = source.id) {
+  const keys = new Set(stories.map((story) => storyHistoryKey(project, story)));
+  return sessionHistoryQuery({ keys, latest: 0 }).toString();
+}
 
 // Two published stories, then another session of the shown one.
 async function listingsOfNamedStories() {
@@ -108,11 +122,8 @@ async function listingsOfNamedStories() {
       stories: readonly string[],
       base?: string,
     ) => {
-      const keys = new Set(
-        stories.map((story) => storyHistoryKey(source.id, story)),
-      );
       const response = await read(
-        `&revision=${revision}&sessions=published&${sessionHistoryQuery({ keys, latest: 0 }).toString()}`,
+        `&revision=${revision}&sessions=published&${naming(stories)}`,
         base,
       );
       return {

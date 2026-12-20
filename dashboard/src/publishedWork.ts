@@ -17,7 +17,6 @@ import type {
 } from "./agentAssignments.ts";
 import type { AgentRoster } from "./assignmentRoster.ts";
 import type { DoneStories } from "./doneStories.ts";
-import type { PublishedSessions } from "./publishedSessions.ts";
 
 export type WorkEntry = {
   readonly identity: string;
@@ -84,9 +83,6 @@ export type PublishedWork = {
   // The done records published beside the backlog at this revision; loading
   // until they are read.
   readonly done?: DoneStories;
-  // The sessions published close records name at this revision; loading
-  // until they are listed.
-  readonly publishedSessions?: PublishedSessions;
 };
 
 // Receives each more complete snapshot of one read as it becomes known, and
@@ -98,16 +94,20 @@ export type PublishedWorkProgress = (
   answered: PublishedWork,
 ) => void;
 
+// Whether two snapshots are one project's at one revision. Every repository
+// may be published at the same commit, so the revision alone does not name a
+// snapshot.
+export const sameSnapshot = (
+  one: Pick<PublishedWork, "source" | "revision">,
+  other: Pick<PublishedWork, "source" | "revision">,
+) => one.source.id === other.source.id && one.revision === other.revision;
+
 // The shown snapshot when it is the read project's at the read revision.
-// Every repository may be published at the same commit, so the revision alone
-// does not name a snapshot.
 export function shownAtRevision(
   shown: PublishedWork | undefined,
   read: Pick<PublishedWork, "source" | "revision">,
 ): PublishedWork | undefined {
-  return shown?.source.id === read.source.id && shown.revision === read.revision
-    ? shown
-    : undefined;
+  return shown !== undefined && sameSnapshot(shown, read) ? shown : undefined;
 }
 
 // A revision as it is said inside a sentence. Pinned links keep the whole

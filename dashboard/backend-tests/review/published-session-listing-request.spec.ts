@@ -14,17 +14,13 @@ const read = { kind: "published-sessions-at", revision } as const;
 test("Given a listing request at an unpinned revision, when it is parsed, then it is refused", () => {
   expect(
     parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision: "main" }),
+      new URLSearchParams([
+        ["sessions", "published"],
+        ["revision", "main"],
+        ...sessionHistoryQuery({ keys: manyStories(1), latest: 0 }),
+      ]),
     ),
   ).toMatchObject({ kind: "refused", status: 400 });
-});
-
-test("Given a listing request at a pinned revision, when it is parsed, then it names the listing at that revision", () => {
-  expect(
-    parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision }),
-    ),
-  ).toEqual(read);
 });
 
 const namingStories = (keys: ReadonlySet<string>) =>
@@ -54,6 +50,15 @@ test("a read naming too many stories is refused", () => {
     kind: "refused",
     status: 400,
     message: "A published session read names too many stories.",
+  });
+});
+
+test("a listing request naming no story is refused", () => {
+  expect(namingStories(new Set())).toEqual({
+    kind: "refused",
+    status: 400,
+    message:
+      "A published session read names only a pinned revision and its stories.",
   });
 });
 

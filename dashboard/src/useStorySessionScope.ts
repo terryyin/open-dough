@@ -5,7 +5,6 @@
 
 import { storySessionScopes, type SessionScope } from "./storySessions.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import type { ReviewedWorkSubject } from "./reviewedWorkSubject.ts";
 import { unpublishedAmongExplanation } from "./storyReviewContract.ts";
 import type { StorySessionsHistory } from "./storySessionsHistory.ts";
@@ -52,7 +51,7 @@ export function useStorySessionScope({
   const session = chosen.length === 1 ? chosen[0] : undefined;
   const sessions = storySessionScopes(
     records,
-    useCurrentPublishedSessions(source),
+    sessionsHistory.published,
     source,
     identity,
     sessionsHistory.unread,
@@ -82,8 +81,11 @@ export function useStorySessionScope({
     keyedBy: scopeKey,
   });
   const answer = selection.defaultReview;
+  const sessionsReading = sessionsHistory.story === "reading";
   return {
     sessions,
+    // Whether some of the story's sessions may be missing.
+    sessionsReading,
     chosen,
     session,
     // Chooses the sessions to review together, none for the whole story.
@@ -109,7 +111,7 @@ export function useStorySessionScope({
       chosen.length === 0 ||
       published !== undefined ||
       // A chosen session not listed yet may still be read.
-      (sessionsHistory.story === "reading" && listed.length < chosen.length)
+      (sessionsReading && listed.length < chosen.length)
         ? undefined
         : unreadableChoice(chosen, listed),
     // One chosen session's recorded runs, from its default answer.

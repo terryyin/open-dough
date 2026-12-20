@@ -18,6 +18,7 @@ import {
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { unanswered } from "../../test-support/support/waitUntil.ts";
 import {
   mountBoardFrame,
@@ -132,11 +133,6 @@ export async function mountDoneStory({
   if (sourceCatalog === undefined) throw new Error("No source catalog.");
   const work = boardWork([], {
     done: { ...sourceCatalog, revision: "a".repeat(40) },
-    publishedSessions: {
-      status: "listed",
-      revision: "a".repeat(40),
-      sessions,
-    },
   });
   const frame = await mountBoardFrame(
     work,
@@ -149,9 +145,11 @@ export async function mountDoneStory({
       done: doneBodies,
       review,
       ...(ci === undefined ? {} : { ci }),
-      listPublishedSessions: (...[, revision]) => {
+      listPublishedSessions: async (...asked) => {
+        const [, revision] = asked;
         listed.push(revision);
-        return listings.get(revision) ?? Promise.resolve(sessions);
+        const answer = (await listings.get(revision)) ?? sessions;
+        return listingPublishedSessions(answer)(...asked);
       },
     },
   );

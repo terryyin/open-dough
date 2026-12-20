@@ -1,16 +1,19 @@
-// Whether the page has read the Done sessions of the one story Intent shows or
-// Follow up follows (`./storySessions.ts`). Besides the story's own, they are
-// the ones reporting as its published sessions, since some of those were
-// launched under another story.
+// Whether the page has read the sessions of the one story Intent shows or
+// Follow up follows (`./storySessions.ts`): its published sessions, and the
+// Done ones kept here. Besides the story's own, those are the ones reporting
+// as its published sessions, since some of them were launched under another
+// story.
 
 import { usePageLaunches } from "./pageLaunches.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
+import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
+import { useStoryPublishedSessions } from "./publishedSessionsOnPage.tsx";
 import { referenceHistoryKey, storyHistoryKey } from "./sessionHistory.ts";
 import { useHistoryNeed, type StoryHistory } from "./sessionHistoryNeeds.ts";
 
 export type StorySessionsHistory = {
-  // The sessions launched under the story.
+  // The story's published sessions and those launched under it here.
   readonly story: StoryHistory;
+  readonly published: readonly PublishedSessionRecord[];
   // The published sessions whose launch here is still being read, by
   // reporting reference.
   readonly unread: ReadonlySet<string>;
@@ -23,13 +26,8 @@ export function useStorySessionsHistory(
   identity: string | undefined,
 ): StorySessionsHistory {
   const { history } = usePageLaunches();
-  const published = useCurrentPublishedSessions(sourceId);
-  const references =
-    identity === undefined
-      ? []
-      : published
-          .filter(({ story }) => story === identity)
-          .map(({ sessionId }) => sessionId);
+  const published = useStoryPublishedSessions(sourceId, identity);
+  const references = published.sessions.map(({ sessionId }) => sessionId);
   useHistoryNeed(
     history,
     identity === undefined
@@ -41,7 +39,10 @@ export function useStorySessionsHistory(
   );
   return {
     story:
-      identity === undefined ? "reading" : history.ofStory(sourceId, identity),
+      identity === undefined || published.reading
+        ? "reading"
+        : history.ofStory(sourceId, identity),
+    published: published.sessions,
     unread: new Set(
       references.filter(
         (each) => history.ofReference(sourceId, each) === "reading",

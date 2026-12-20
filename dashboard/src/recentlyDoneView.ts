@@ -9,7 +9,11 @@ import { useDoneDetails } from "./doneDetails.ts";
 import { recentDoneRecords } from "./doneStories.ts";
 import type { CreationView } from "./launchCreation.ts";
 import type { PublishedWork } from "./publishedWork.ts";
-import { currentPublishedSessions } from "./publishedSessions.ts";
+import {
+  usePublishedSessionsNeed,
+  usePublishedSessionsOf,
+} from "./publishedSessionsOnPage.tsx";
+import type { UnavailableGap } from "./readWaitBound.ts";
 import { holdsEntry, newestFirst } from "./recentlyDoneListing.ts";
 import { useDestinationAnswer } from "./recentlyDoneDestination.ts";
 import {
@@ -28,13 +32,11 @@ export const recentlyDoneName = "Recently done";
 
 export function recentlyDoneProblems(
   done: PublishedWork["done"],
-  publishedSessions: PublishedWork["publishedSessions"],
+  publishedGap: UnavailableGap | undefined,
 ) {
   return [
     ...(done?.status === "unavailable" ? [done.problem] : []),
-    ...(publishedSessions?.status === "unavailable"
-      ? [publishedSessions.problem]
-      : []),
+    ...(publishedGap === undefined ? [] : [publishedGap.problem]),
   ];
 }
 
@@ -93,15 +95,15 @@ export function useRecentlyDone({
               !recent.some((each) => each.identity === record.identity),
           ),
         ];
-  const { publishedSessions } = work;
-  const awaits = (identity: string) =>
+  const published = usePublishedSessionsOf(sourceId);
+  const awaitsHistory = (identity: string) =>
     history.ofStory(sourceId, identity) === "reading";
   const listed = newestFirst(
     included,
     records ?? [],
     sourceId,
-    currentPublishedSessions(publishedSessions, now),
-    awaits,
+    published.sessions,
+    (identity) => awaitsHistory(identity) || published.reading(identity),
   );
   // The selected entry from the listed records, before paging. A story the
   // list does not hold supplies none.
@@ -133,15 +135,13 @@ export function useRecentlyDone({
     pending === undefined
       ? -1
       : listed.findIndex((each) => holdsEntry(each, pending.entry));
-  useStoryHistoryNeed(
-    history,
-    sourceId,
-    [
-      ...shownRecords.map(({ identity }) => identity),
-      selected?.record.identity,
-      pending?.story,
-    ].filter((identity) => identity !== undefined),
-  );
+  const needed = [
+    ...shownRecords.map(({ identity }) => identity),
+    selected?.record.identity,
+    pending?.story,
+  ].filter((identity) => identity !== undefined);
+  useStoryHistoryNeed(history, sourceId, needed);
+  usePublishedSessionsNeed(sourceId, needed);
   const destinationInside =
     pending === undefined || (pendingAt >= 0 && pendingAt < requested);
   const selectedOffPage =
@@ -169,7 +169,7 @@ export function useRecentlyDone({
     settled: ({ record, awaitsSessions }) =>
       (records === undefined || !awaitsSessions) &&
       details.detailOf(record).status !== "reading",
-    awaits,
+    awaits: awaitsHistory,
   });
   const refused = shown.some(
     ({ record }) => details.detailOf(record).status === "unreadable",
@@ -194,7 +194,7 @@ export function useRecentlyDone({
     none: noneKept
       ? "No sessions launched from this dashboard are kept."
       : "No sessions are listed in Recently done.",
-    problems: recentlyDoneProblems(done, publishedSessions),
+    problems: recentlyDoneProblems(done, published.gap),
     unreadable: unreadable.map((record) => ({
       file: record.fileName,
       detail: details.detailOf(record),

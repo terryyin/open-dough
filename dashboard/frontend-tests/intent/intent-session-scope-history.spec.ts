@@ -165,6 +165,9 @@ test("a session opened before its story's sessions are read shows as being read,
   expect(
     intent.getByText("This session published no comparison.").query(),
   ).toBeNull();
+  await expect
+    .poll(() => intentStoryCompare().scope.query()?.textContent)
+    .toContain("Reading sessions…");
 
   settle("answer");
 

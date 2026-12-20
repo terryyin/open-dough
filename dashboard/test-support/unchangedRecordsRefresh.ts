@@ -169,8 +169,7 @@ export function sessionPublication(count: number) {
       doneRecords: [story],
       files: files([
         kept,
-        // Distinct commit pairs keep the compressed listing larger than the
-        // refresh budget without requiring two expensive reads of a larger tree.
+        // Sessions of no shown story, each with its own commit pair.
         ...indices(count - 1).map((index) =>
           session()
             .closing({

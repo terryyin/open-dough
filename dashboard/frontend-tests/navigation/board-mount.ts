@@ -26,6 +26,7 @@ import {
   withFramePreference,
   withPagePreferences,
 } from "../../test-support/component-mount/framePreferences.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { machineSessionsRefusing } from "../../test-support/component-mount/machineSessionsAnswering.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
@@ -184,7 +185,11 @@ export async function mountBoard(
       children: createElement(StoryLaunchHandoffOnPage, { children: board }),
     });
     const reads = pageReadsSupplying({
-      observation: { ...pageReadsSupplying({}).observation, readSnapshot },
+      observation: {
+        ...pageReadsSupplying({}).observation,
+        readSnapshot,
+        listPublishedSessions: listingPublishedSessions(),
+      },
       sessions: authenticatedSessionServices,
       ...(reviews === undefined
         ? {}
