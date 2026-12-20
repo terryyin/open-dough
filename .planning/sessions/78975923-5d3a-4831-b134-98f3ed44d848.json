@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "78975923-5d3a-4831-b134-98f3ed44d848",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T02:56:09.269Z",
+  "story": "SEED-339#show-when-codex-cloud-needs-input",
+  "ranges": [
+    {
+      "base": "b1ae5854b6d2f201a0eccf5e46d72f9c342bb5b3",
+      "candidate": "71ce9e19324a2b0a82efa00c5c7c261883bc5a81"
+    }
+  ]
+}
