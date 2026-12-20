@@ -33,6 +33,7 @@ intent introduced or affected by a newly developed story.
 - [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild ([plan](slice-plans/1016-rename-cursor-to-graphbuild/PLAN.md))
 - [Measure and guard dashboard performance on slow connections](seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md#measure-and-guard-dashboard-performance-on-slow-connections) — SEED-491#measure-and-guard-dashboard-performance-on-slow-connections ([plan](slice-plans/1017-slow-connection-budgets/PLAN.md))
 - [Choose model and reasoning effort for cloud sessions](seeds/SEED-339-dashboard-cloud-agent-launches.md#choose-model-and-reasoning-effort-for-cloud-sessions) — SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions ([plan](slice-plans/1018-choose-model-and-reasoning-effort-for-cloud-sessions/PLAN.md))
+- [Reliably observe the simulated cloud Take](seeds/SEED-493-observe-the-cloud-take.md#observe-the-cloud-take) — SEED-493#observe-the-cloud-take
 
 ## Backlog list
 
