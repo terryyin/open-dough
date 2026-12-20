@@ -227,6 +227,10 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/server/backlog-order.spec.ts
 ```
 
+## Execution complete
+
+Product advice: no change. The next story, SEED-386#resolve-a-backlog-reorder-conflict-in-a-session, now has the conflict result it waits for and keeps its place.
+
 ## Story obligations
 
 ### G1. Disputed identities are unasserted for title, link and plan clashes
