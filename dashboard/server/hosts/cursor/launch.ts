@@ -28,7 +28,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { CursorSession, FirstInput } from "../../../src/launchRecord.ts";
-import { shellCommand } from "../../../src/sessionCapabilities.ts";
+import { hostName, shellCommand } from "../../../src/sessionCapabilities.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
 import { cursorAgent } from "./exec.ts";
@@ -73,8 +73,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "failed",
       reason: "unavailable",
-      explanation:
-        "Grok Build was not given a first prompt. Nothing was launched.",
+      explanation: `${hostName("cursor")} was not given a first prompt. Nothing was launched.`,
     };
   }
   if (
@@ -97,8 +96,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "failed",
       reason: "unavailable",
-      explanation:
-        "Grok Build's current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your Grok Build configuration, then start again. Nothing was launched.",
+      explanation: `${hostName("cursor")}'s current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your ${hostName("cursor")} configuration, then start again. Nothing was launched.`,
     };
   }
   const abandonScope = async (): Promise<void> => {
@@ -135,8 +133,7 @@ export const launchCursor: LaunchHost["launch"] = async (
       : {
           state: "uncertain",
           instruction: prompt,
-          explanation:
-            "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
+          explanation: `${hostName("cursor")} has not confirmed the first prompt. Continue the recorded session before starting again.`,
         };
   try {
     await record.session(session, first);
@@ -199,7 +196,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
+      explanation: `${hostName("cursor")} kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
     };
   }
   return { kind: "launched", session, sessionState: { kind: "unknown" } };

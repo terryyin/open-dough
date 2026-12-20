@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/launchRecord.ts";
 import type { CursorSession } from "../../../src/hostSession.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { cursorAgent } from "./exec.ts";
@@ -41,8 +42,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     return {
       kind: "failed",
       reason: "refused",
-      explanation:
-        "Only a Grok Build session can be started again this way. Nothing was started.",
+      explanation: `Only a ${hostName("cursor")} session can be started again this way. Nothing was started.`,
     };
   }
   const held = await readCursorRunnerSessions();
@@ -102,8 +102,7 @@ export const recoverUnconfirmedCursor: NonNullable<
   await recording.session(session, {
     state: "uncertain",
     instruction,
-    explanation:
-      "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
+    explanation: `${hostName("cursor")} has not confirmed the first prompt. Continue the recorded session before starting again.`,
   });
   const kept = await keepCursorClient({
     command: cursorAgent,
@@ -127,7 +126,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed.`,
+      explanation: `${hostName("cursor")} kept session ${session.sessionId}. The first prompt was not confirmed.`,
     };
   }
   await recording.session(session, entered);

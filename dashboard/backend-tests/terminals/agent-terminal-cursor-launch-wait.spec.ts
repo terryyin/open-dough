@@ -35,9 +35,11 @@ function expectInstructionDeliveryTimedOut(
   launched: RawResponse,
   session: CursorSession,
 ) {
-  expect(JSON.parse(launched.body)).toEqual(
-    instructionDeliveryTimedOut(session),
+  const body = JSON.parse(launched.body) as { explanation?: string };
+  expect(body.explanation).toContain(
+    "GraphBuild did not show it took the instruction in time.",
   );
+  expect(body).toEqual(instructionDeliveryTimedOut(session));
 }
 
 describe(`Cursor launch wait`, () => {

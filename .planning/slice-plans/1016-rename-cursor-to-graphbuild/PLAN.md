@@ -170,7 +170,7 @@ effort-family explanations for later slices.
 ### 6. Say GraphBuild when a launch or recovery explains this host
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Launch and recovery explanations that name this host, other than
 the runner status, the unconfirmed stop, and the still-open instruction
@@ -222,6 +222,8 @@ Slice 4 returned with both proof commands passed and the clock paused at 9.3 min
 
 Slice 5 returned at 8.2 active minutes and the clock was paused at 9. Catalog fields, the verification message, and the passive-status note use one `cursorName` constant defined before `hostDescriptions`. Other model and effort sentences call `hostName("cursor")`. No producer exists for the later-sessions warning. The planned commands did not run the blank-model reader or the passive-status readers; those three specs were run afterward and passed.
 
+Slice 6 returned at 7.3 active minutes and the clock was paused at 8.6. Launch and recovery explanations that spelled the old name now call `hostName("cursor")`. The sentences a reader already asserted were observed as literal GraphBuild. The other edited sentences use that same call and had no reader whose subject was the sentence.
+
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
@@ -261,6 +263,13 @@ Promise: model-catalog, verification, and reasoning-effort sentences that name t
 
 Refactor: skipped. `cursorName` is the catalog constant `.name` already uses, and `hostName` still reads that name. The repeated "your … setting" phrase already lived in the dialog and in admission; folding it into one helper would cross those two boundaries. Report: none.
 
+Promise: launch and recovery explanations that name this host say GraphBuild.
+
+- Boundary: the dashboard page and server, with the fake Cursor client. Setup: a held cursor session, then recover or open the terminal. Observation: `cursor-session-scope-continuation.spec.ts` requires "The GraphBuild configuration saved for this session is missing or cannot be read" and "not continued with your shared GraphBuild configuration"; `cursor-session-recovery-stops.spec.ts` requires "The GraphBuild runner on this machine could not be reached. No agent was started."; `cursor-session-recovery-wait.spec.ts` requires "GraphBuild did not show it took the instruction in time." Command: `npm run --silent lint -- --authored && caffeinate -s -i npx playwright test --config e2e/playwright.config.ts e2e/sessions/cursor-session-scope-continuation.spec.ts e2e/sessions/cursor-session-scope-noninterference.spec.ts e2e/sessions/cursor-session-recovery.spec.ts e2e/sessions/cursor-session-recovery-wait.spec.ts e2e/sessions/cursor-session-recovery-stops.spec.ts e2e/sessions/cursor-session-recovery-restart.spec.ts e2e/sessions/cursor-session-recovery-replacement.spec.ts`. Result: pass, 14 tests. Run record: `slice6-recovery.log.run.json`, exitStatus 0, revision `7460847849787cecc24f81d7b5e7544e02f9c8d3`.
+- Boundary: launch admission, the launch-wait answer, and the unconfirmed-stop replacement. Setup: the existing fake Cursor journeys. Observation: `agent-launch-cursor-model-admission.spec.ts` requires "GraphBuild's current configuration could not be copied"; `agent-terminal-cursor-launch-wait.spec.ts` requires the instruction-timeout sentence; `cursorUnconfirmedStop.ts`, reached from `agent-session-cursor-stop-unconfirmed.spec.ts`, requires "Launch failed: The GraphBuild runner on this machine could not be reached. No agent was started." Command: the Vitest and Playwright command in `slice6-recovery-report.md`. Result: pass, 8 Vitest tests and 3 Playwright tests. Run record: `slice6-recovery-readers.log.run.json`, exitStatus 0, same revision.
+
+Refactor: skipped. Each explanation calls `hostName("cursor")`. Folding those different refusals into one helper would mix launch, recovery, and admission. Report: none.
+
 ## Story obligations
 
 ### G1. Session row host text is not asserted
@@ -277,5 +286,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`. Accepted slice 4 increment `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`. Accepted slice 4 increment `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6`. Accepted slice 5 increment `7460847849787cecc24f81d7b5e7544e02f9c8d3` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
 - Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.

@@ -7,6 +7,7 @@
 import { homedir } from "node:os";
 import { WebSocket, type RawData } from "ws";
 import { terminalAttachFailedCode } from "../../../src/agentTerminal.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { TerminalSession } from "../../agentTerminals.ts";
 import { cursorRunnerAttachUrl } from "./runnerAttach.ts";
@@ -23,7 +24,7 @@ export async function bridgeCursorTerminal(
     if (browser.readyState === WebSocket.OPEN) {
       browser.close(
         terminalAttachFailedCode,
-        "The Grok Build runner could not be reached.",
+        `The ${hostName("cursor")} runner could not be reached.`,
       );
     }
   };

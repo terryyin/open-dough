@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
 import type { CursorSession } from "../../../src/hostSession.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { RecoverSessionAnswer } from "../../../src/sessionRecovery.ts";
 import type { AgentLaunches } from "../../agentLaunches.ts";
 import { replaceKeptSession } from "../../launchRecordStore.ts";
@@ -83,8 +84,7 @@ export async function replaceCannotLoadChat(
           firstInput: {
             state: "uncertain" as const,
             instruction,
-            explanation:
-              "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
+            explanation: `${hostName("cursor")} has not confirmed the first prompt. Continue the recorded session before starting again.`,
           },
         }),
   };
@@ -117,8 +117,8 @@ export async function replaceCannotLoadChat(
       kind: "failed",
       explanation:
         kept.kind === "missing"
-          ? `Grok Build (\`${cursorAgent}\`) was not found on this machine. No replacement agent was left running.`
-          : "The Grok Build runner on this machine could not be reached. No replacement agent was left running.",
+          ? `${hostName("cursor")} (\`${cursorAgent}\`) was not found on this machine. No replacement agent was left running.`
+          : `The ${hostName("cursor")} runner on this machine could not be reached. No replacement agent was left running.`,
       record: await launches.stateOf(source, saved),
     };
   }
@@ -128,7 +128,7 @@ export async function replaceCannotLoadChat(
       explanation:
         kept.kind === "exited" && kept.text.trim() !== ""
           ? kept.text.trim()
-          : "Grok Build could not start the replacement session. No replacement agent was left running.",
+          : `${hostName("cursor")} could not start the replacement session. No replacement agent was left running.`,
       record: await launches.stateOf(source, saved),
     };
   }

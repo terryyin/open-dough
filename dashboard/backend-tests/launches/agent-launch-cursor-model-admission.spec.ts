@@ -174,7 +174,7 @@ describe("launching on an admitted model", () => {
     if (result?.kind !== "failed")
       throw new Error("Expected a Cursor launch refusal.");
     expect(result.explanation).toContain(
-      "could not be copied into a configuration for this session",
+      "GraphBuild's current configuration could not be copied into a configuration for this session",
     );
     expect(cursor.calls()).toEqual([]);
     expect(cursor.attaches()).toEqual([]);
