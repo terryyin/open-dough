@@ -34,10 +34,17 @@ export function reportedOutcomeLabel({
 // A reported launch whose closure kept its outcome as returned to the backlog.
 export const returnedToBacklogLabel = "Returned to backlog";
 
-export function completionLabel(report: CompletionReport): string {
+// Only nonempty messages are deferred. Their listing still carries the
+// outcome and receipt, so omitting the text never implies a quiet report.
+export const listedReportSchema = completionSchema.omit({ message: true });
+export type ListedCompletion = z.infer<typeof listedReportSchema>;
+
+export function completionLabel(
+  report: CompletionReport | ListedCompletion,
+): string {
   return reportedOutcomeLabel({
     completed: report.outcome === "completed",
-    attention: report.message !== "",
+    attention: hasCompletionMessage(report),
   });
 }
 
@@ -82,9 +89,11 @@ export function completedWithoutAttention(
 }
 
 export function hasCompletionMessage(
-  report: CompletionReport | undefined,
-): report is CompletionReport {
-  return report !== undefined && report.message !== "";
+  report: CompletionReport | ListedCompletion | undefined,
+): report is CompletionReport | ListedCompletion {
+  return (
+    report !== undefined && (!("message" in report) || report.message !== "")
+  );
 }
 
 // A receipt belongs to one delivery; retry returns these original facts even after binding.

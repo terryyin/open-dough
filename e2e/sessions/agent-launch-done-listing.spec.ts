@@ -5,7 +5,7 @@
 // opened done session's details and report read the same as on a page served
 // every done session in full (the history's entries put back into each
 // regular answer). Retained sessions here carry everything the overview
-// leaves to the history: the reporting handoff, the first input's text, and
+// leaves to the history: the reporting handoff, the first input and report text, and
 // the landing evidence (../../dashboard/src/sessionListing.ts).
 
 import type { Page, Route } from "@playwright/test";
@@ -29,6 +29,10 @@ import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts"
 import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { showRecentlyDone } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
+import {
+  expectExpanded,
+  messagePartOf,
+} from "../../dashboard/test-support/support/sessionMessagePart.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import { showPage } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
 import {
@@ -130,7 +134,7 @@ async function answerInFull(route: Route) {
 }
 
 // What the page shows of the retained sessions, closed and then opened.
-async function shownRetained(page: Page) {
+async function shownRetained(page: Page, message: string) {
   const board = parts(page);
   const recent = board.recentlyDone;
   const backlogCard = storyCard(board.backlog, backlogStoryTitle);
@@ -152,14 +156,11 @@ async function shownRetained(page: Page) {
   await sidebar.header.click();
   await sidebar.button.click();
   const entry = storyCardSessions(storyCard(recent, retainedStory(1).title));
-  const report = entry.getByRole("button", {
-    name: "Completed with attention",
-  });
-  await report.click();
-  await expect(report).toHaveAttribute("aria-expanded", "true");
-  await givePageItsTurns(page);
+  const report = messagePartOf(entry);
+  await report.heading.click();
+  await expectExpanded(report, "Completed with attention", message);
   const shown = { columns, expanded, opened: await entry.innerText() };
-  await report.click();
+  await report.heading.click();
   return shown;
 }
 
@@ -187,11 +188,11 @@ test("retained sessions listed by their listing facts show as the full answer sh
   keepLaunchStore(dashboard, { "open-dough": retained });
   await pausePageClockAt(page, new Date(openedAt));
   await showPage(page, origin);
-  const listed = await shownRetained(page);
+  const listed = await shownRetained(page, message);
 
   await page.route(isOverviewRead, answerInFull);
   await page.goto("/");
-  const full = await shownRetained(page);
+  const full = await shownRetained(page, message);
 
   expect(servedLandings.length).toBeGreaterThan(0);
   expect(servedLandings.every((count) => count === 5)).toBe(true);

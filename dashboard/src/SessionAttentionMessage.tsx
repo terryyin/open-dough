@@ -3,8 +3,8 @@
 // label is the part's disclosure button (./frame-controls.css). While the
 // report is unread the part is expanded, offers Mark as read, and does not
 // collapse; read, or on a session marked done, it is collapsed until the
-// developer expands it. That choice holds for this report only, in this page:
-// a newer report is unread again, and a reload starts collapsed.
+// developer expands it. A Done disclosure follows new receipts while open.
+// A newer open-session report is unread again.
 
 import { ChevronRight } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -13,9 +13,12 @@ import {
   completionLabel,
   reportUnread,
   type CompletionReport,
+  type ListedCompletion,
 } from "./completionReport.ts";
 import { Icon } from "./Icon.tsx";
 import { notMarkedRead, useMarking, usePageSessions } from "./pageSessions.ts";
+import { deferredCompletion } from "./sessionListing.ts";
+import { useInspectRetainedSession } from "./retainedHistory.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
 import "./frame-controls.css";
 import "./session-attention-message.css";
@@ -26,8 +29,7 @@ export function SessionAttentionMessage({
   say,
 }: {
   readonly record: LaunchWithState;
-  // The record's report, holding its attention message.
-  readonly report: CompletionReport;
+  readonly report: CompletionReport | ListedCompletion;
   // Says in the entry's status line what Mark as read came to.
   readonly say: (words: string | undefined) => void;
 }) {
@@ -39,7 +41,10 @@ export function SessionAttentionMessage({
     { readonly receipt: string; readonly expanded: boolean } | undefined
   >();
   const expanded =
-    unread || (chosen?.receipt === report.receipt && chosen.expanded);
+    unread ||
+    (chosen?.expanded === true &&
+      (record.doneAt !== undefined || chosen.receipt === report.receipt));
+  const message = record.completion?.message;
   const heading = useRef<HTMLButtonElement>(null);
   const textId = useId();
   const described = useFrameDescription();
@@ -64,15 +69,19 @@ export function SessionAttentionMessage({
       </p>
       {expanded && (
         <div id={textId}>
-          <pre
-            // A long message scrolls here, never the entry; the keyboard can
-            // reach it.
-            role="region"
-            aria-label="Attention message"
-            tabIndex={0}
-          >
-            {report.message}
-          </pre>
+          {message === undefined ? (
+            <RetainedDetail record={record} />
+          ) : (
+            <pre
+              // A long message scrolls here, never the entry; the keyboard can
+              // reach it.
+              role="region"
+              aria-label="Attention message"
+              tabIndex={0}
+            >
+              {message}
+            </pre>
+          )}
           {unread && (
             <p className="launch-open">
               <button
@@ -97,5 +106,29 @@ export function SessionAttentionMessage({
         </div>
       )}
     </div>
+  );
+}
+
+// Mounted only for the inspected report or follow-up. A follow-up also
+// requests landing detail when no completion message is deferred.
+export function RetainedDetail({
+  record,
+}: {
+  readonly record: Pick<
+    LaunchWithState,
+    "session" | "doneAt" | "completion" | "completionListing"
+  >;
+}) {
+  const retry = useInspectRetainedSession(record);
+  if (deferredCompletion(record) === undefined) return null;
+  return retry === undefined ? (
+    <p role="status">Reading report…</p>
+  ) : (
+    <p role="status">
+      Could not read this report.{" "}
+      <button type="button" onClick={retry}>
+        Retry report
+      </button>
+    </p>
   );
 }

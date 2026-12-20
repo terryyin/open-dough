@@ -9,18 +9,18 @@ import "./frame-controls.css";
 export function LaunchDisclosure({
   summary,
   children,
-  onOpen,
+  onToggle,
 }: {
   // What the disclosure holds and, for options, what is selected.
   readonly summary: ReactNode;
   readonly children: ReactNode;
-  readonly onOpen?: () => void;
+  readonly onToggle?: (open: boolean) => void;
 }) {
   return (
     <details
       className="launch-disclosure frame-disclosure"
       onToggle={(event) => {
-        if (event.currentTarget.open) onOpen?.();
+        onToggle?.(event.currentTarget.open);
       }}
     >
       <summary>

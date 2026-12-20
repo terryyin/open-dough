@@ -1,42 +1,41 @@
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import { sessionListing } from "../../src/sessionListing.ts";
-import { boardWork, story } from "../navigation/board-work.ts";
+import { retainedSessionCard } from "./retained-session-card.ts";
 import { doneCard } from "./recently-done-column-page.ts";
 import { mountSessionCards, revealPage } from "./session-card-mount.ts";
 
-test("a direct follow-up uses its retained landing while the newer listing keeps its name", async () => {
-  const owner = story("Follow up on the retained work", 608);
-  const completed = makeMe.aDoneRecord
-    .completed({ ...owner, completedAt: minutesAgo(5) })
-    .please();
-  const catalog = makeMe.aDoneCatalog.holding([completed]).please();
-  const scope = { host: "claude", sessionId: "retained-session" };
+function retainedCard() {
+  const { owner, scope, session, observed, published, done, reading } =
+    retainedSessionCard("Follow up on the retained work");
   const revision = "2".repeat(40);
-  const retained = (title: string) =>
-    makeMe.anObservedLaunch
-      .of(
-        makeMe.aLaunchRecord
-          .adHoc({ instruction: title, title, storyIdentity: owner.identity })
-          .inClaudeSession({ sessionId: scope.sessionId })
-          .launchedAt(minutesAgo(30))
-          .markedDoneAt(minutesAgo(5))
-          .withLanding(
-            makeMe.aLaunchLanding.comparing({ base: "1".repeat(40), revision }),
-          )
-          .please(),
-      )
-      .withSessionState(makeMe.aSessionState.unavailable().please())
-      .please();
-  const full = retained("Earlier session name");
-  const reading = (revision: string, record: ReturnType<typeof retained>) => ({
-    ...makeMe.aMachineAnswer.observing(sessionListing(record)).please(),
+  const retained = (
+    title: string,
+    report?: { receipt: string; message: string },
+  ) => {
+    const launched = session(title).withLanding(
+      makeMe.aLaunchLanding.comparing({ base: "1".repeat(40), revision }),
+    );
+    return observed(
+      (report ? launched.completedWith(report) : launched).please(),
+    );
+  };
+  return {
+    owner,
+    scope,
+    retained,
     revision,
-    historyRevision: revision,
-  });
+    mount: { published, done },
+    reading: (id: string, record: ReturnType<typeof retained>) =>
+      reading(id, sessionListing(record)),
+  };
+}
+
+test("a direct follow-up uses its retained landing while the newer listing keeps its name", async () => {
+  const { owner, scope, retained, revision, reading, mount } = retainedCard();
+  const full = retained("Earlier session name");
   let answer = () => {};
   const readRetainedSession = vi.fn<MachineReadSource["readRetainedSession"]>(
     () =>
@@ -47,11 +46,7 @@ test("a direct follow-up uses its retained landing while the newer listing keeps
       }),
   );
   const machine = await mountSessionCards({
-    published: boardWork([], {
-      revision: catalog.done.revision,
-      done: catalog.done,
-    }),
-    done: catalog.doneReads,
+    ...mount,
     reading: reading("history-1", full),
     machineReads: { readRetainedSession },
   });
@@ -96,4 +91,133 @@ test("a direct follow-up uses its retained landing while the newer listing keeps
   expect(readRetainedSession.mock.calls.map(([asked]) => asked)).toEqual([
     scope,
   ]);
+});
+
+const first = {
+  receipt: "11111111-1111-4111-8111-111111111111",
+  message: "Inspect the initial report",
+};
+const next = {
+  receipt: "22222222-2222-4222-8222-222222222222",
+  message: "Read the corrected report",
+};
+
+test("opening a Done message reads just that session and lets the developer retry a failed read", async () => {
+  const { owner, scope, retained, reading, mount } = retainedCard();
+  const full = retained("Deferred report", first);
+  const readRetainedSession = vi
+    .fn<MachineReadSource["readRetainedSession"]>()
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValue({ kind: "found", revision: "history-1", record: full });
+  await mountSessionCards({
+    ...mount,
+    reading: reading("history-1", full),
+    machineReads: { readRetainedSession },
+  });
+  const card = doneCard(owner.title);
+  const heading = card.getByRole("button", {
+    name: "Completed with attention",
+  });
+  await expect.element(heading).toHaveAttribute("aria-expanded", "false");
+  expect(readRetainedSession).not.toHaveBeenCalled();
+  await heading.click();
+  expect(readRetainedSession.mock.calls.map(([asked]) => asked)).toEqual([
+    scope,
+  ]);
+  await card.getByRole("button", { name: "Retry report" }).click();
+  await expect
+    .element(card.getByRole("region", { name: "Attention message" }))
+    .toHaveTextContent(first.message);
+  await heading.click();
+  await heading.click();
+  await expect.element(card.getByText(first.message)).toBeVisible();
+  expect(readRetainedSession.mock.calls.map(([asked]) => asked)).toEqual([
+    scope,
+    scope,
+  ]);
+});
+
+test("a newer receipt replaces an inspected Done message, even if the earlier read returns late", async () => {
+  const { owner, retained, reading, mount } = retainedCard();
+  const old = retained("Revised instructions", first);
+  const current = retained("Revised instructions", next);
+  let answer = () => {};
+  const readRetainedSession = vi
+    .fn<MachineReadSource["readRetainedSession"]>()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => {
+            resolve({ kind: "found", revision: "history-1", record: old });
+          };
+        }),
+    )
+    .mockResolvedValue({
+      kind: "found",
+      revision: "history-2",
+      record: current,
+    });
+  const machine = await mountSessionCards({
+    ...mount,
+    reading: reading("history-1", old),
+    machineReads: { readRetainedSession },
+  });
+  const card = doneCard(owner.title);
+  await card.getByRole("button", { name: "Completed with attention" }).click();
+  expect(readRetainedSession).toHaveBeenCalledTimes(1);
+  const reveal = revealPage();
+  machine.answerWith(reading("history-2", current));
+  reveal();
+  const text = card.getByRole("region", { name: "Attention message" });
+  await expect.element(text).toHaveTextContent(next.message);
+  answer();
+  await card.getByRole("button", { name: /^Follow up Revised/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect
+    .element(dialog.getByText(next.message, { exact: false }))
+    .toBeVisible();
+  await expect
+    .element(dialog.getByText(first.message, { exact: false }))
+    .not.toBeInTheDocument();
+  expect(readRetainedSession).toHaveBeenCalledTimes(2);
+});
+
+test("an open follow-up drops the previous message and reads the new receipt", async () => {
+  const { owner, retained, reading, mount } = retainedCard();
+  const old = retained("Original version", first);
+  const current = retained("Updated version", next);
+  const readRetainedSession = vi
+    .fn<MachineReadSource["readRetainedSession"]>()
+    .mockResolvedValueOnce({
+      kind: "found",
+      revision: "history-1",
+      record: old,
+    })
+    .mockResolvedValue({
+      kind: "found",
+      revision: "history-2",
+      record: current,
+    });
+  const machine = await mountSessionCards({
+    ...mount,
+    reading: reading("history-1", old),
+    machineReads: { readRetainedSession },
+  });
+  await doneCard(owner.title)
+    .getByRole("button", { name: /^Follow up Original/ })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect
+    .element(dialog.getByText(first.message, { exact: false }))
+    .toBeVisible();
+  const reveal = revealPage();
+  machine.answerWith(reading("history-2", current));
+  reveal();
+  await expect
+    .element(dialog.getByText(next.message, { exact: false }))
+    .toBeVisible();
+  await expect
+    .element(dialog.getByText(first.message, { exact: false }))
+    .not.toBeInTheDocument();
+  expect(readRetainedSession).toHaveBeenCalledTimes(2);
 });

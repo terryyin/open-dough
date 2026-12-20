@@ -41,7 +41,6 @@ export function StartSession({
   presentTerminal,
   inDashboardActions = false,
   followUp,
-  onOpen,
   autoOpen = false,
   showTrigger = true,
   onClosed,
@@ -54,8 +53,6 @@ export function StartSession({
   readonly inDashboardActions?: boolean;
   // Set where an entry's Follow up opens the dialog.
   readonly followUp?: FollowUpShown | undefined;
-  // Called as the dialog opens.
-  readonly onOpen?: () => void;
   // Open once on mount (line-number Follow up).
   readonly autoOpen?: boolean;
   // When false, keep a visually hidden launcher for focus return and
@@ -89,9 +86,8 @@ export function StartSession({
   useEffect(() => {
     if (!autoOpen || opened.current) return;
     opened.current = true;
-    onOpen?.();
     openDialog();
-  }, [autoOpen, onOpen, openDialog]);
+  }, [autoOpen, openDialog]);
 
   const start = (
     choices: LaunchChoices,
@@ -129,10 +125,7 @@ export function StartSession({
     "aria-haspopup": "dialog" as const,
     "aria-describedby": described,
     disabled: unavailable,
-    ...openDialogFromActivation(() => {
-      onOpen?.();
-      openDialog();
-    }, unavailable),
+    ...openDialogFromActivation(openDialog, unavailable),
   };
   const action = followUp === undefined ? "Start session" : "Follow up";
   // In the Dashboard actions a Follow up names only its action, as the

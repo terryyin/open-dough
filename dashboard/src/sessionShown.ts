@@ -11,6 +11,7 @@ import {
 // (`./sessionCounts.ts`).
 
 import type { LaunchWithState } from "./agentLaunch.ts";
+import { completionOf } from "./sessionListing.ts";
 import { cursorHeldLabel } from "./cursorHeldLabel.ts";
 import { nativeSessionShown } from "./nativeSessionShown.ts";
 import { marksLocalDone, type HostOperations } from "./sessionCapabilities.ts";
@@ -43,6 +44,7 @@ export type ReadableSession = Pick<LaunchWithState, "sessionState" | "doneAt"> &
       LaunchWithState,
       | "session"
       | "completion"
+      | "completionListing"
       | "reportRead"
       | "request"
       | "preparation"
@@ -74,7 +76,7 @@ function completedRetiredRefinement(session: ReadableSession): boolean {
     session.request?.workflow === "refinement" &&
     session.preparation !== undefined &&
     session.workspaceState?.kind === "missing" &&
-    session.completion?.outcome === "completed" &&
+    completionOf(session)?.outcome === "completed" &&
     !readsWorking(session)
   );
 }
@@ -89,10 +91,11 @@ export type SessionTone =
 export function sessionShown(shown: ReadableSession): SessionShown {
   const { sessionState, doneAt, completion, returnedToBacklog } = shown;
   const codex = shown.session?.host === "codex";
-  if (doneAt !== undefined && (codex || completion !== undefined)) {
+  const reported = completionOf(shown);
+  if (doneAt !== undefined && (codex || reported !== undefined)) {
     return {
       label:
-        completion !== undefined && returnedToBacklog === completion.receipt
+        reported !== undefined && returnedToBacklog === reported.receipt
           ? returnedToBacklogLabel
           : "Done",
       needsAttention: false,
@@ -129,7 +132,8 @@ export function unfinishedIntention(
   session: ReadableSession,
   operations?: HostOperations,
 ): string | undefined {
-  const { sessionState, completion } = session;
+  const { sessionState } = session;
+  const completion = completionOf(session);
   const held = sessionState.kind === "unknown" ? sessionState.label : undefined;
   const activity =
     sessionState.kind === "available" ? sessionState.activity : undefined;

@@ -1,7 +1,8 @@
 // Native operation availability is supplied by the local boundary, never inferred
 // from a host name. The browser receives facts only, not native implementations.
 import { isCloudSession } from "./hostSession.ts";
-import type { LaunchRecord } from "./launchRecord.ts";
+import { completionOf } from "./sessionListing.ts";
+import type { LaunchWithState } from "./launchRecord.ts";
 import { z } from "zod";
 import {
   sessionHostSchema,
@@ -57,11 +58,11 @@ export function marksLocalDone(
 // A reported session is marked done locally where its host has no native stop.
 export function marksRecordDone(
   operations: HostOperations,
-  record: LaunchRecord,
+  record: Pick<LaunchWithState, "session" | "completion" | "completionListing">,
 ): boolean {
   if (isCloudSession(record.session)) return false;
   return (
-    record.completion !== undefined ||
+    completionOf(record) !== undefined ||
     marksDone(operations, record.session.host) ||
     marksLocalDone(operations, record.session.host)
   );
@@ -74,7 +75,10 @@ export function marksRecordDone(
 // before any done mark, so it keeps the plainer gate above.
 export function offersMarkDone(
   operations: HostOperations,
-  record: LaunchRecord,
+  record: Pick<
+    LaunchWithState,
+    "session" | "completion" | "completionListing" | "doneAt" | "doneProblem"
+  >,
 ): boolean {
   return (
     marksRecordDone(operations, record) &&

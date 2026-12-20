@@ -4,7 +4,7 @@ import {
   launchLandingSchema,
   landingReportingSchema,
 } from "./launchLanding.ts";
-import { completionSchema } from "./completionReport.ts";
+import { completionSchema, listedReportSchema } from "./completionReport.ts";
 export { completionSchema, type CompletionReport } from "./completionReport.ts";
 import {
   recordedLaunchRequestSchema,
@@ -230,8 +230,7 @@ export function recordDeletable({
   );
 }
 
-// A kept launch record joined with its session's state when it was answered;
-// the state itself is never kept.
+// Current observations and overview-only listing facts are never stored.
 export const workspaceStateSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("available") }),
   z.object({ kind: z.literal("missing") }),
@@ -242,7 +241,8 @@ export type WorkspaceState = z.infer<typeof workspaceStateSchema>;
 export const launchWithStateSchema = launchRecordSchema.extend({
   workspaceState: workspaceStateSchema.optional(),
   sessionState: sessionStateSchema,
-  // A Done listing's reporting reference; the history keeps its handoff.
+  // A Done report with a message deferred until inspection.
+  completionListing: listedReportSchema.optional(),
   reportingReference: z.uuid().optional(),
   landingListing: launchLandingSchema.pick({ identity: true }).optional(),
 });

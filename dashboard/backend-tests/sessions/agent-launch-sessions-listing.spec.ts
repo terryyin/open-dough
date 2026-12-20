@@ -1,11 +1,12 @@
 // The story's example 5 at its scale: with 1,000 retained done sessions and
 // five open ones, the overview holds the open sessions in full and each done
 // session only as its listing facts -- the whole entry except the launch's
-// reporting handoff past its reference, the first input's text, and the
+// reporting handoff past its reference, first input and report text, and the
 // landing evidence -- while the history holds every done session in full
 // (../../src/sessionListing.ts, ../../server/machineSessionsFragments.ts).
 // The kept state is the Sessions replay's
 // (../../test-support/support/sessionsReplayRecords.ts).
+import { gzipSync } from "node:zlib";
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type {
@@ -17,6 +18,8 @@ import {
   machineSessionsReadSchema,
   sessionsHistoryReadSchema,
 } from "../../src/machineSessionsRevision.ts";
+import { sessionShown, unfinishedIntention } from "../../src/sessionShown.ts";
+import { marksRecordDone } from "../../src/sessionCapabilities.ts";
 import { withRetainedDetail } from "../../src/sessionListing.ts";
 import { SessionsAnswerFragments } from "../../server/machineSessionsFragments.ts";
 import {
@@ -55,11 +58,16 @@ function read(
   );
   if ("unchanged" in overviewRead || "unchanged" in historyRead)
     throw new Error("Expected full answers");
-  return { overview: overviewRead.records, history: historyRead.records };
+  return {
+    overview: overviewRead.records,
+    history: historyRead.records,
+    wire: overview.serialized(),
+  };
 }
 
-// The detail a kept record holds, as the four parts the overview leaves out.
+// The detail a kept record holds, as the parts the overview leaves out.
 const detailOf = (record: LaunchWithState) => ({
+  message: record.completion?.message,
   reporting: record.request.reporting,
   instruction: record.firstInput?.instruction,
   landing: record.landing,
@@ -69,13 +77,29 @@ const detailOf = (record: LaunchWithState) => ({
 const asAnswered = (record: LaunchWithState) =>
   structuredClone(record) as unknown as AnsweredEntry;
 
+const replay = replayRecords(
+  "/home",
+  "unix://unused",
+  Date.parse("2026-11-25T09:00:00Z"),
+);
+const records = replay.records.map(observed);
+const previousListings = records.map((record) =>
+  record.doneAt === undefined
+    ? record
+    : withoutRetainedDetail(asAnswered(record)),
+);
+
+test("deferring Done messages shrinks the compressed overview of the replay", () => {
+  const { wire } = read(records);
+  const previous = JSON.stringify({
+    ...(JSON.parse(wire) as object),
+    records: previousListings,
+  });
+  expect(gzipSync(wire).length).toBeLessThan(gzipSync(previous).length);
+  expect(wire.includes(records[0]?.completion?.message ?? "")).toBe(false);
+});
+
 test("the overview lists 1,000 done sessions by their listing facts beside five open ones in full; the history holds them in full", () => {
-  const replay = replayRecords(
-    "/home",
-    "unix://unused",
-    Date.parse("2026-11-25T09:00:00Z"),
-  );
-  const records = replay.records.map(observed);
   const attempts = replay.attempts.map((attempt) =>
     makeMe.anAttemptObservation
       .of(attempt)
@@ -93,11 +117,12 @@ test("the overview lists 1,000 done sessions by their listing facts beside five 
 
   expect(history).toEqual(done);
   expect(overview).toEqual(
-    records.map((record) =>
-      record.doneAt === undefined
-        ? record
-        : withoutRetainedDetail(asAnswered(record)),
-    ),
+    previousListings.map((listing, index) => {
+      const report = records[index]?.completion;
+      if (listing.doneAt === undefined || report === undefined) return listing;
+      const completionListing = { ...report, message: undefined };
+      return { ...listing, completion: undefined, completionListing };
+    }),
   );
 });
 
@@ -161,4 +186,62 @@ test("the overview lists open and Done follow-ups by source and the history rest
     request: { title, followUp: recorded },
     firstInput: { instruction: firstInput },
   });
+});
+
+test("quiet Done and open attention reports keep their full completion in the listing", () => {
+  const quiet = observed(
+    quietSession("quiet", new Date("2026-11-25T09:00:00Z")),
+  );
+  const open = observed(
+    makeMe.aLaunchRecord
+      .adHoc({ title: "Open report" })
+      .inClaudeSession({ sessionId: "attention" })
+      .completedWith({ message: "Please read this now." })
+      .please(),
+  );
+  const { overview } = read([quiet, open]);
+  expect(overview.map((record) => record.completion)).toEqual([
+    quiet.completion,
+    open.completion,
+  ]);
+});
+
+test("an unfinished Done listing keeps its state and actions without showing another receipt's text", () => {
+  const session = () =>
+    makeMe.aLaunchRecord
+      .adHoc({ title: "Revised report" })
+      .inClaudeSession({ sessionId: "amended" })
+      .markedDoneAt("2026-11-25T09:00:00Z");
+  const previous = observed(
+    session()
+      .completedWith({
+        message: "Old report",
+        receipt: "11111111-1111-4111-8111-111111111111",
+      })
+      .please(),
+  );
+  const current = observed(
+    session()
+      .completedWith({
+        outcome: "unfinished",
+        message: "Please check.",
+        receipt: "22222222-2222-4222-8222-222222222222",
+      })
+      .please(),
+  );
+  const [listed] = read([current]).overview;
+  if (listed === undefined) throw new Error("Missing listing");
+  expect(sessionShown(listed)).toEqual({
+    label: "Done",
+    needsAttention: false,
+    tone: "done",
+  });
+  expect(unfinishedIntention(listed)).toBe(
+    "This session reported unfinished work.",
+  );
+  expect(marksRecordDone({}, listed)).toBe(true);
+  expect(withRetainedDetail(listed, previous).completion).toBeUndefined();
+  expect(withRetainedDetail(listed, current).completion).toEqual(
+    current.completion,
+  );
 });

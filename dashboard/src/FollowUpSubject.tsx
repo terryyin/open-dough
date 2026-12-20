@@ -1,5 +1,9 @@
 import { StoryNotesAttachment } from "./AttachStoryNotes.tsx";
-import { followUpItems, type FollowUpContext } from "./followUpContext.ts";
+import {
+  followUpItems,
+  type FollowUpContext,
+  type FollowUpSection,
+} from "./followUpContext.ts";
 import { FollowUpDetails } from "./FollowUpDetails.tsx";
 import {
   followUpSessionKey,
@@ -11,7 +15,9 @@ import {
   followUpSessionName,
   type FollowUpSession,
 } from "./followUpSessions.ts";
-import { useReadRetainedSession } from "./retainedHistory.ts";
+import { useState } from "react";
+import type { LaunchWithState } from "./launchRecord.ts";
+import { RetainedDetail } from "./SessionAttentionMessage.tsx";
 import { LaunchDisclosure } from "./LaunchDisclosure.tsx";
 import "./follow-up.css";
 
@@ -21,6 +27,7 @@ export type FollowUpShown = {
   readonly name: string;
   readonly context: FollowUpContext;
   readonly sessions?: readonly FollowUpSession[];
+  readonly retained?: LaunchWithState;
 };
 
 export function FollowUpSubject({
@@ -38,7 +45,6 @@ export function FollowUpSubject({
   readonly attachNotes: boolean;
   readonly onNotes: (attach: boolean) => void;
 }) {
-  const readRetainedSession = useReadRetainedSession();
   return (
     <div className="follow-up-subject">
       <p className="follow-up-source">
@@ -51,6 +57,7 @@ export function FollowUpSubject({
           </li>
         ))}
       </ul>
+      {followUp.retained && <RetainedDetail record={followUp.retained} />}
       {followUp.sessions !== undefined && followUp.sessions.length > 0 && (
         <fieldset className="follow-up-sessions">
           <legend>Attach sessions</legend>
@@ -79,19 +86,11 @@ export function FollowUpSubject({
                   />
                   {name}
                 </label>
-                <LaunchDisclosure
-                  onOpen={() => {
-                    readRetainedSession(session.retained);
-                  }}
-                  summary={
-                    <>
-                      Details
-                      <span className="visually-hidden"> for {name}</span>
-                    </>
-                  }
-                >
-                  <FollowUpDetails items={context.items} />
-                </LaunchDisclosure>
+                <SessionDetails
+                  session={session}
+                  name={name}
+                  context={context}
+                />
               </div>
             );
           })}
@@ -106,5 +105,31 @@ export function FollowUpSubject({
         />
       )}
     </div>
+  );
+}
+
+function SessionDetails({
+  session,
+  name,
+  context,
+}: {
+  readonly context: FollowUpSection;
+  readonly session: FollowUpSession;
+  readonly name: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <LaunchDisclosure
+      onToggle={setOpen}
+      summary={
+        <>
+          Details
+          <span className="visually-hidden"> for {name}</span>
+        </>
+      }
+    >
+      <FollowUpDetails items={context.items} />
+      {open && session.retained && <RetainedDetail record={session.retained} />}
+    </LaunchDisclosure>
   );
 }

@@ -3,13 +3,14 @@
 import { completionLabel } from "./completionReport.ts";
 import type { DoneStory } from "./doneRecord.ts";
 import type { FollowUpFile } from "./followUpRequest.ts";
-import type { LaunchRecord } from "./launchRecord.ts";
+import type { LaunchWithState } from "./launchRecord.ts";
+import { deferredCompletion } from "./sessionListing.ts";
 import { launchSubject } from "./launchWorkflow.ts";
 
 // What the context reads of one retained session.
 export type FollowUpSessionFacts = Pick<
-  LaunchRecord,
-  "request" | "completion" | "landing"
+  LaunchWithState,
+  "request" | "completion" | "completionListing" | "landing"
 >;
 
 // One line of the context: what it is, and what the records hold of it.
@@ -164,7 +165,9 @@ export function sessionContext(record: FollowUpSessionFacts): FollowUpSection {
         label: "Original request",
         value: request === "" ? noRequestGiven : request,
       },
-      reportItem(record.completion),
+      ...(deferredCompletion(record) !== undefined
+        ? []
+        : [reportItem(record.completion)]),
       ...(record.landing === undefined
         ? []
         : [{ label: "Landed at revision", value: record.landing.revision }]),

@@ -20,7 +20,6 @@ import type { FollowUpFile, FollowUpSource } from "./followUpRequest.ts";
 import { storyFollowUpSessions } from "./followUpSessions.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
-import { useReadRetainedSession } from "./retainedHistory.ts";
 import { offersFollowUp } from "./sessionAccess.ts";
 import { retainedSessionReference } from "./storySessions.ts";
 import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
@@ -110,7 +109,6 @@ export function SessionFollowUp({
   launches,
 }: Launching & { readonly record: LaunchWithState }) {
   const { hostOperations, presentTerminal } = usePageSessions();
-  const readRetainedSession = useReadRetainedSession();
   if (!offersFollowUp([record], hostOperations)) return null;
   const source: FollowUpSource = { session: retainedSessionReference(record) };
   const context = sessionContext(record);
@@ -120,10 +118,8 @@ export function SessionFollowUp({
       sourceId={sourceId}
       launches={launches}
       presentTerminal={presentTerminal}
-      onOpen={() => {
-        readRetainedSession(record);
-      }}
       followUp={{
+        retained: record,
         source,
         name: context.label,
         context: { sessions: [context] },

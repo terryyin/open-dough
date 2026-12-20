@@ -29,6 +29,7 @@ test("one retained session is read by exact host and opaque ID from the shared o
       origin: "https://example.com",
       command: "node report.mjs",
     })
+    .completedWith({ message: "Check the latest instructions" })
     .markedDoneAt("2026-11-25T09:00:00Z")
     .please();
   const otherHost = makeMe.aLaunchRecord
@@ -67,6 +68,9 @@ test("one retained session is read by exact host and opaque ID from the shared o
   );
   const query = "audience=session&host=claude&session=thread+%26+work";
   const overview = await answer(observation, "");
+  expect(JSON.stringify(overview)).not.toContain(
+    "Check the latest instructions",
+  );
   const scoped = await answer(observation, query);
   const parsed = retainedSessionReadSchema.parse(scoped);
   expect(parsed.kind).toBe("found");

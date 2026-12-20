@@ -11,6 +11,7 @@
 
 import { isCloudSession } from "./hostSession.ts";
 import { hasCompletionMessage } from "./completionReport.ts";
+import { completionOf } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
 import {
   hostName,
@@ -103,6 +104,7 @@ export function SessionEntry({
     record.request.model !== undefined &&
     assignment.model === record.request.model;
   const markedDone = record.doneAt !== undefined;
+  const report = completionOf(record);
   const { entryClass, stateWords } = shownSession(record, ongoing);
   const { shownSession: shown, hostOperations } = usePageSessions();
   const localDone = marksLocalDone(hostOperations, record.session.host);
@@ -182,12 +184,8 @@ export function SessionEntry({
         )}
       </div>
       {facts}
-      {hasCompletionMessage(record.completion) && (
-        <SessionAttentionMessage
-          record={record}
-          report={record.completion}
-          say={say}
-        />
+      {hasCompletionMessage(report) && (
+        <SessionAttentionMessage record={record} report={report} say={say} />
       )}
       {inTerminal && <p className="shown-session-content">Shown in terminal</p>}
       {inFinalReport && (

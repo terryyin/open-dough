@@ -4,6 +4,16 @@
 
 **Source:** [Monitoring examples and scope](../../seeds/SEED-457-dashboard-traffic-follow-ups.md#use-less-roaming-data-while-monitoring-sessions).
 
+## Execution identity
+
+Akiho-chan, publisher `codex-monitor-roaming-457`, Trunk Mode from
+240446062 at Take 7da5b3280. Owned checkout
+`.worktrees/monitor-roaming-457`, branch `codex/monitor-roaming-457` in
+`/Users/terryyin/git/open-dough` (integration). Authorized origin/main.
+GitHub Actions terryyin/open-dough main, CI (ci.yml, 351271804).
+Codex coordinator roam457-codex, observer /tmp/dough-ci-501/watch-oMkf5U,
+PID 11874, session 9018, cell g26:39.
+
 ## Goal and scope
 
 Lower the traffic between the traveling browser and Dashboard server over
@@ -64,7 +74,7 @@ Each slice adds discriminating proof before changing its answer.
 
 ### 1. Inspect older reports without downloading all of them on opening
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Opening a large history keeps all ordered listing facts and open
 sessions while deferring Done report text. Opening a report or following up
@@ -76,6 +86,35 @@ launch records, compare overview bytes and full records. Run sessions backend
 and mounted sessions readers including paged rows, Board placement and counts.
 Use a controlled MachineReadSource in Chromium for late replies, retry,
 disclosure and follow-up. Preserve authoritative follow-up context on the server.
+
+Accepted proof on the Take plus owned edits. With temporary sessions and
+real typed reads, agent-launch-retained-session caught the former exposed
+message. agent-launch-sessions-listing compares ordered listings and full
+history on 1,000 Done and five open records. Same-shape gzip comparison without
+attempts fell from 314,353 to 258,802 B. The server replay with attempts sent
+260.4 kB gzip. Sessions passed 327 backend and 131 Chromium plus the opt-in replay.
+The mounted agent-launch-retained cases observed missing disclosure and stale
+content before the fix and now check retry, changed receipt, mismatched and
+removed records, direct and story follow-ups. Follow-up readers passed 62
+backend and 171 Chromium, including authoritative first input. 21 E2E passed
+including agent-launch-done-listing comparing the whole Board, sidebar and
+opened report with full answers. Commands under caffeinate, from the worktree.
+Independent review consolidated the listed report lookup and Done fixture.
+Removing an accidental runtime schema import from sessionListing resolved
+a module cycle. Rechecked affected readers, 389 backend, 283 mounted and
+18 E2E passed.
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- sessions/ && npm run --silent test:dashboard:frontend -- sessions/`
+
+- `npm run --silent lint -- --authored && node --experimental-transform-types --input-type=module < "$(git rev-parse --git-path open-dough/evidence)/s1-replay.mjs" && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- $(git diff --name-only) $(rg -l "SessionEntry\.tsx|SessionAttentionMessage\.tsx|StartSession\.tsx|FollowUp\.tsx|FollowUpSubject\.tsx|LaunchDisclosure\.tsx|completionReport\.ts|followUpContext\.ts|launchRecord\.ts|retainedHistory\.ts|sessionCapabilities\.ts|sessionListing\.ts|sessionShown\.ts" --glob "*.{tsx,ts,mjs}") && npm run --silent test:dashboard:backend -- agent-launch-follow-up && npm run --silent test:dashboard:frontend -- launches/ intent-story-compare-sessions intent-story-comparison-bar story-review-diff-late-styling`
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/agent-launch-done-listing sessions/agent-launch-retained-history sessions/session-unread-report follow-up intent/intent-published-range-source`
+
+- `npm run --silent lint -- --authored && DOUGH_SESSIONS_REPLAY=1 npm run --silent test:dashboard:backend -- sessions-replay && npm run --silent test:dashboard:frontend -- agent-launch-retained-`
+
+- `npm run --silent lint -- --authored && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- $(git diff --name-only) dashboard/frontend-tests/sessions/retained-session-card.ts $(rg -l "SessionEntry\.tsx|SessionAttentionMessage\.tsx|completionReport\.ts|followUpContext\.ts|launchRecord\.ts|retainedHistory\.ts|sessionCapabilities\.ts|sessionListing\.ts|sessionShown\.ts|retained-session-card\.ts" --glob "*.{tsx,ts,mjs}") && npm run --silent test:dashboard:backend -- sessions/ agent-launch-follow-up && npm run --silent test:dashboard:frontend -- sessions/ launches/`
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/agent-launch-done-listing sessions/agent-launch-retained-history sessions/session-unread-report follow-up`
 
 ### 2. Read changed story notes without retransmitting unchanged bodies
 Type: Behavior
