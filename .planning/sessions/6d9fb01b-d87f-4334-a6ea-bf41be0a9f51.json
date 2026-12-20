@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6d9fb01b-d87f-4334-a6ea-bf41be0a9f51",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T05:32:24.050Z",
+  "story": "SEED-491#measure-and-guard-dashboard-performance-on-slow-connections",
+  "ranges": [
+    {
+      "base": "ffd64454c48fbe52d9aa4e5fdbe9fe44b6749a7f",
+      "candidate": "c8f9f2207f66c00fa0e6fbc6370f087f45a23874"
+    }
+  ]
+}
