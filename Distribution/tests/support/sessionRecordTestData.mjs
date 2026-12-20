@@ -33,8 +33,16 @@ class SessionRecordBuilder {
   /** @type {string | undefined} */
   #closedAt;
   /** @type {string | undefined} */
+  #sessionId;
+  /** @type {string | undefined} */
   #story;
   #workflow = "ad-hoc";
+
+  /** @param {string} sessionId */
+  identifiedBy(sessionId) {
+    this.#sessionId = sessionId;
+    return this;
+  }
 
   /** @param {string} identity */
   forStory(identity) {
@@ -88,7 +96,7 @@ class SessionRecordBuilder {
   please() {
     return {
       version: sessionRecordVersion,
-      sessionId: globalThis.crypto.randomUUID(),
+      sessionId: this.#sessionId ?? globalThis.crypto.randomUUID(),
       workflow: this.#workflow,
       closedAt: this.#closedAt ?? new Date().toISOString(),
       ...(this.#story === undefined ? {} : { story: this.#story }),

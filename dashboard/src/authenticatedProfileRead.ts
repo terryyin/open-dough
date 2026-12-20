@@ -9,6 +9,7 @@
 import { z } from "zod";
 import {
   authenticatedGet,
+  boardGet,
   commitSha,
   publishedFile,
   unexpectedAnswer,
@@ -49,15 +50,16 @@ export async function readAgentProfilesAt(
   signal: AbortSignal,
 ): Promise<PublishedProfiles> {
   const reading = `the agent profiles of ${source.repository} at ${revision}`;
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&agents=profiles`,
     reading,
     signal,
   );
-  const parsed = okProfiles.safeParse(body);
+  const parsed = okProfiles.safeParse(answer.body);
   if (!parsed.success || parsed.data.revision !== revision) {
     throw unexpectedAnswer(reading);
   }
+  answer.accept();
   return {
     profiles: parsed.data.profiles,
     settings: parsed.data.settings ?? undefined,

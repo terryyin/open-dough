@@ -49,6 +49,8 @@ import {
   type DiagnosticOutcome,
 } from "./readDiagnostics.ts";
 import type { Outcome } from "./readOutcome.ts";
+import { BoardTransfers } from "./boardTransfer.ts";
+import { boardBase } from "../src/boardTransfer.ts";
 import { encodedJson, gzipJson } from "./jsonEncoding.ts";
 import { withReadTiming } from "./readTiming.ts";
 import { parseRequestedRead } from "./requestedRead.ts";
@@ -91,6 +93,7 @@ async function respond(
   res: ServerResponse,
   outcome: Outcome | AvatarOutcome | DiagnosticOutcome,
   serverTiming: string,
+  transfer?: { board: BoardTransfers; params: URLSearchParams },
 ): Promise<void> {
   // Disconnect is a cancellation trigger; a closed response has no audience.
   const disconnected = () => res.writableEnded || res.destroyed;
@@ -119,7 +122,12 @@ async function respond(
     return;
   }
   if (outcome.kind === "answered") {
-    const serialized = JSON.stringify(outcome.answer);
+    const result = transfer?.board.transfer(
+      transfer.params,
+      req.headers[boardBase],
+      outcome.answer,
+    );
+    const serialized = JSON.stringify(result?.body ?? outcome.answer);
     const encoded = await encodedJson(
       req.headers["accept-encoding"],
       serialized,
@@ -128,7 +136,7 @@ async function respond(
         : undefined,
     );
     if (disconnected()) return;
-    res.writeHead(200, { ...headers, ...encoded.headers });
+    res.writeHead(200, { ...headers, ...result?.headers, ...encoded.headers });
     res.end(encoded.body);
     return;
   }
@@ -157,6 +165,7 @@ export function installAuthenticatedReadMiddleware(
   subscribeSessions?: SubscribeMachineSessionRevision,
   ciFollowUpChanges = new CiFollowUpChanges(refresh),
 ): BoundaryCleanup {
+  const board = new BoardTransfers();
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
     tracked,
@@ -209,7 +218,11 @@ export function installAuthenticatedReadMiddleware(
       }
     }
     void withReadTiming(() => answer(req, boundary, url)).then(
-      ({ outcome, serverTiming }) => respond(req, res, outcome, serverTiming),
+      ({ outcome, serverTiming }) =>
+        respond(req, res, outcome, serverTiming, {
+          board,
+          params: url.searchParams,
+        }),
     );
   };
   middlewares.use(handler);

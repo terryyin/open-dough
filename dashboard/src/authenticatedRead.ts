@@ -14,9 +14,9 @@
 // (`./authenticatedIntentRead.ts`); Test Optimization Candidates
 // (`./authenticatedIntentCandidatesRead.ts`); `branch` asks about a story
 // branch recorded at that revision (`./authenticatedBranchRead.ts`). Every
-// read makes the same one request (`./authenticatedGet.ts`). No extra header or
-// credential is sent; the page is served by the same Vite process that
-// answers this endpoint, so the request is same-origin by construction, and
+// read uses the same request (`./authenticatedGet.ts`). A held Board
+// answer can supply a content validator. No extra credential is sent.
+// The page and endpoint share the same Vite process and origin, and
 // the endpoint's own Origin/Host check (`../server/localOrigin.ts`) does the
 // rest. There is no direct browser path to GitHub.
 //
@@ -29,6 +29,7 @@ import { z } from "zod";
 import { onBranchQuery, type BranchHead } from "./authenticatedBranchRead.ts";
 import {
   authenticatedGet,
+  boardGet,
   commitSha,
   unexpectedAnswer,
 } from "./authenticatedGet.ts";
@@ -87,12 +88,12 @@ export async function readPublishedSnapshot(
         ? "&fresh=1"
         : ""
       : `&revision=${encodeURIComponent(revision)}`;
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `source=${encodeURIComponent(source.id)}${pinnedTo}`,
     reading,
     signal,
   );
-  const parsed = okSnapshot.safeParse(body);
+  const parsed = okSnapshot.safeParse(answer.body);
   if (!parsed.success) {
     throw unexpectedAnswer(reading);
   }
@@ -101,6 +102,7 @@ export async function readPublishedSnapshot(
       `The local authenticated read answered for a different revision while reading ${reading}.`,
     );
   }
+  answer.accept();
   return parsed.data;
 }
 
@@ -111,12 +113,12 @@ export async function readRepositoryFileAt(
   signal: AbortSignal,
 ): Promise<string> {
   const reading = readingPathAt(repositoryPath, revision);
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&path=${encodeURIComponent(repositoryPath)}`,
     reading,
     signal,
   );
-  const parsed = okFile.safeParse(body);
+  const parsed = okFile.safeParse(answer.body);
   if (!parsed.success) {
     throw unexpectedAnswer(reading);
   }
@@ -128,6 +130,7 @@ export async function readRepositoryFileAt(
       `The local authenticated read answered for a different path or revision while reading ${reading}.`,
     );
   }
+  answer.accept();
   return parsed.data.text;
 }
 

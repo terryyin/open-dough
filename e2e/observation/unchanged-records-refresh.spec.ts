@@ -7,6 +7,7 @@ import {
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishedSessionOnDoneStory } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
@@ -20,6 +21,8 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
+  boardTransfers,
+  sessionPublication,
   donePath,
   expectSettledAt,
   opened,
@@ -128,5 +131,86 @@ test("a code-only commit preserves the Board’s planning facts across refresh, 
     } finally {
       await restarted.close();
     }
+  });
+});
+
+test("one publication among hundreds updates Recently done in under 10 kB of Board responses", async ({
+  page,
+  afterGitHubStops,
+}) => {
+  const { history, story, kept, added } =
+    await test.step("Given 647 published sessions", () =>
+      sessionPublication(647));
+  const origin =
+    await test.step("And I am reading the Board on a wide screen", async () => {
+      await page.setViewportSize({ width: 1600, height: 900 });
+      await pausePageClockAt(page, opened);
+      return publishCommittedFileHistory(page, history, {
+        repository,
+        trunk: "listed",
+        afterGitHubStops,
+      });
+    });
+  const transfers = await test.step("When I open the Board", async () => {
+    const received = boardTransfers(page);
+    await page.goto("/");
+    return received;
+  });
+  const before =
+    await test.step("Then I see the existing session in the initial listing", async () => {
+      await expectSettledAt(page, origin.revisions.listed);
+      await expect(
+        publishedSessionOnDoneStory(parts(page).recentlyDone, story, kept),
+      ).toBeVisible();
+      return transfers();
+    });
+  await test.step("And the initial listing includes all 647 sessions", () => {
+    expect(before.listing?.sessions).toHaveLength(647);
+  });
+  await test.step("When one more session is published", async () => {
+    origin.moveTrunk(origin.published.published);
+    await passTimeUntilChecked(page);
+    await expectSettledAt(page, origin.revisions.published);
+  });
+  await test.step("Then both sessions appear on the same Done card", async () => {
+    const recent = parts(page).recentlyDone;
+    await expect(
+      publishedSessionOnDoneStory(recent, story, added),
+    ).toBeVisible();
+    await expect(
+      publishedSessionOnDoneStory(recent, story, kept),
+    ).toBeVisible();
+  });
+  const after =
+    await test.step("And only the added session travels with the new order", async () => {
+      const received = await transfers();
+      expect(received.changed).toEqual([
+        expect.objectContaining({ sessionId: added }),
+      ]);
+      return received;
+    });
+  await test.step("And the Board reuses its planning records at the new pin", () => {
+    expect(after.listing).toMatchObject({
+      count: 648,
+      revision: origin.revisions.published,
+    });
+    expect(after.records.length).toBeGreaterThanOrEqual(5);
+    expect(after.records).toEqual(
+      after.records.map(() => ({
+        revision: origin.revisions.published,
+        base: expect.any(String),
+      })),
+    );
+  });
+  await test.step("And the refresh transfers less than 10 kB", async () => {
+    await test.info().attach("Encoded Board JSON bytes", {
+      contentType: "application/json",
+      body: JSON.stringify({
+        cold: before.bytes,
+        refresh: after.bytes,
+        reads: after.reads,
+      }),
+    });
+    expect(after.bytes).toBeLessThan(10_000);
   });
 });

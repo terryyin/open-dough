@@ -8,6 +8,7 @@
 import { z } from "zod";
 import {
   authenticatedGet,
+  boardGet,
   commitSha,
   unexpectedAnswer,
 } from "./authenticatedGet.ts";
@@ -78,12 +79,12 @@ export async function readFileOnBranch(
   signal: AbortSignal,
 ): Promise<string | undefined> {
   const reading = readingPathAt(repositoryPath, onBranch.head);
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}${onBranchQuery(onBranch)}&path=${encodeURIComponent(repositoryPath)}`,
     reading,
     signal,
   );
-  const parsed = okFileOnBranch.safeParse(body);
+  const parsed = okFileOnBranch.safeParse(answer.body);
   if (
     !parsed.success ||
     parsed.data.path !== repositoryPath ||
@@ -91,5 +92,6 @@ export async function readFileOnBranch(
   ) {
     throw unexpectedAnswer(reading);
   }
+  answer.accept();
   return parsed.data.text ?? undefined;
 }

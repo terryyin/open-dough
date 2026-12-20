@@ -1,4 +1,4 @@
-// The one request the browser makes to the local authenticated read boundary
+// The browser's requests to the local authenticated read boundary
 // (`../server/authenticatedRead.ts`), shared by every published-state read
 // (`./authenticatedRead.ts`, `./authenticatedBranchRead.ts`): an ordinary
 // same-origin `fetch` whose refusal or failure becomes a `ReadProblem` naming
@@ -14,6 +14,7 @@ import {
   notAskedOfGitHub,
   type AuthenticatedReadOptions,
 } from "./authenticatedReadRules.ts";
+import { boardRequest } from "./heldBoardAnswers.ts";
 import { ReadProblem } from "./readProblem.ts";
 import { noteLimit, noteWithheld, standingLimit } from "./readingLimit.ts";
 
@@ -57,10 +58,46 @@ export async function authenticatedGet(
       resumesAt: standing,
     });
   }
+  return (await fetchRead(query, reading, signal)).body;
+}
+
+// A reader may accept a Board record as a future transfer baseline once
+// it has validated the entire answer, including the requested pin and path.
+export async function boardGet(
+  query: string,
+  reading: string,
+  signal: AbortSignal,
+) {
+  const request = boardRequest(query, signal);
+  const { response, body } = await fetchRead(
+    query,
+    reading,
+    signal,
+    request.headers,
+  );
+  const result = request.receive(response, body);
+  if (result !== undefined) return result;
+  // A damaged edit cannot be used as evidence. Ask once without a base.
+  const full = await fetchRead(query, reading, signal);
+  const recovered = boardRequest(query, signal).receive(
+    full.response,
+    full.body,
+  );
+  if (!recovered) throw unexpectedAnswer(reading);
+  return recovered;
+}
+
+async function fetchRead(
+  query: string,
+  reading: string,
+  signal: AbortSignal,
+  headers?: HeadersInit,
+) {
   let response: Response;
   try {
     response = await fetch(`${authenticatedReadEndpoint}?${query}`, {
       signal,
+      ...(headers && { headers }),
     });
   } catch (error) {
     // Fetch may reject with AbortError before `signal.aborted` is visible.
@@ -98,7 +135,7 @@ export async function authenticatedGet(
       recovery,
     );
   }
-  return body;
+  return { response, body };
 }
 
 // An answer whose shape this dashboard does not understand.

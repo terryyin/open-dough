@@ -14,7 +14,7 @@ import {
   type DoneCatalog as PublishedDoneCatalog,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-catalog.mjs";
 import {
-  authenticatedGet,
+  boardGet,
   commitSha,
   publishedFile,
   unexpectedAnswer,
@@ -49,12 +49,12 @@ export async function readDoneCatalogAt(
   signal: AbortSignal,
 ): Promise<DoneCatalog> {
   const reading = `the done catalog of ${source.repository} at ${revision}`;
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `${sourceAt(source, revision)}&done=catalog`,
     reading,
     signal,
   );
-  const parsed = okDoneCatalog.safeParse(body);
+  const parsed = okDoneCatalog.safeParse(answer.body);
   if (!parsed.success || parsed.data.revision !== revision) {
     throw unexpectedAnswer(reading);
   }
@@ -65,6 +65,7 @@ export async function readDoneCatalogAt(
   if (!read.ok) {
     throw unexpectedAnswer(reading);
   }
+  answer.accept();
   return { status: "catalogued", ...read.catalog };
 }
 
@@ -78,12 +79,12 @@ export async function readDoneRecordBodiesAt(
 ): Promise<readonly PublishedFile[]> {
   const reading = `${String(files.length)} done records of ${source.repository} at ${revision}`;
   const named = files.map((file) => `&file=${encodeURIComponent(file)}`);
-  const body = await authenticatedGet(
+  const answer = await boardGet(
     `${sourceAt(source, revision)}&done=bodies${named.join("")}`,
     reading,
     signal,
   );
-  const parsed = okDoneRecords.safeParse(body);
+  const parsed = okDoneRecords.safeParse(answer.body);
   const unique = [...new Set(files)];
   if (
     !parsed.success ||
@@ -95,5 +96,6 @@ export async function readDoneRecordBodiesAt(
   ) {
     throw unexpectedAnswer(reading);
   }
+  answer.accept();
   return parsed.data.records;
 }

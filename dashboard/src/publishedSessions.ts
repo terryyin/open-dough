@@ -6,11 +6,7 @@
 
 import { isCurrentSessionRecord } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { z } from "zod";
-import {
-  authenticatedGet,
-  commitSha,
-  unexpectedAnswer,
-} from "./authenticatedGet.ts";
+import { boardGet, commitSha, unexpectedAnswer } from "./authenticatedGet.ts";
 import { publishedSessionsRead } from "./authenticatedReadRules.ts";
 import {
   publishedSessionRecordSchema,
@@ -50,14 +46,15 @@ export function boundaryPublishedSessions(
   return async (revision, signal) => {
     const reading = `the published sessions of ${source.repository} at ${revision}`;
     const { parameter, value } = publishedSessionsRead;
-    const body = await authenticatedGet(
+    const answer = await boardGet(
       `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&${parameter}=${value}`,
       reading,
       signal,
     );
-    const parsed = okListing.safeParse(body);
+    const parsed = okListing.safeParse(answer.body);
     if (!parsed.success || parsed.data.revision !== revision)
       throw unexpectedAnswer(reading);
+    answer.accept();
     return parsed.data.sessions;
   };
 }

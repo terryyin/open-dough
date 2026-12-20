@@ -5,7 +5,10 @@
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import type { Page } from "@playwright/test";
+import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
+import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
+import { executed } from "./recentlyDoneRecords.ts";
+import type { Page, Response } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
 import { shortRevision, expectMembership, parts } from "./dashboardPage.ts";
 import {
@@ -142,4 +145,81 @@ export async function expectSettledAt(
   // A card shown before keeps its facts while a new revision is read, so
   // only the page's own reads say that read has ended.
   await untilPageReadsAnswered(page);
+}
+
+// A session-only publication over the same planning facts. A retained and
+// a newly published session belong to the same visible Done story.
+export function sessionPublication(count: number) {
+  const story = makeMe.aDoneRecord
+    .completed({ ...executed, completedAt: opened.toISOString() })
+    .please();
+  const session = () => makeMe.aSessionRecord.closedAt(opened.toISOString());
+  const kept = session().forStory(story.identity).please();
+  const added = session().forStory(story.identity).please();
+  const files = (records: (typeof kept)[]) =>
+    Object.fromEntries(
+      records.map((record) => [
+        sessionRecordPathBeside(backlogPath, record.sessionId),
+        JSON.stringify(record),
+      ]),
+    );
+  const history = starting
+    .withRevision("listed", {
+      doneRecords: [story],
+      files: files([
+        kept,
+        ...Array.from({ length: count - 1 }, () => session().please()),
+      ]),
+    })
+    .withRevision("published", { files: files([added]) })
+    .please();
+  return {
+    history,
+    kept: kept.sessionId,
+    added: added.sessionId,
+    story: story.title,
+  };
+}
+
+// Successful authenticated JSON bodies only. Count encoded payload bytes,
+// excluding headers, the revision stream, and machine history traffic.
+export function boardTransfers(page: Page) {
+  const replies: Response[] = [];
+  page.on("response", (response) => {
+    if (
+      new URL(response.url()).pathname === authenticatedReadEndpoint &&
+      response.ok() &&
+      response.headers()["content-type"]?.startsWith("application/json")
+    )
+      replies.push(response);
+  });
+  return async () => {
+    const batch = replies.splice(0);
+    const entries = await Promise.all(
+      batch.map(async (reply) => ({
+        query: new URL(reply.url()).searchParams,
+        body: (await reply.json()) as Record<string, unknown>,
+        bytes: Number(reply.headers()["content-length"]),
+      })),
+    );
+    const listing = entries.find(
+      ({ query }) => query.get("sessions") === "published",
+    );
+    const unchanged = entries.filter(
+      ({ query }) =>
+        query.has("agents") ||
+        query.get("done") === "catalog" ||
+        (query.has("path") && !query.has("committed")) ||
+        (query.size === 2 && query.has("revision")),
+    );
+    return {
+      listing: listing?.body,
+      changed: Array.isArray(listing?.body.order)
+        ? listing.body.order.filter((item: unknown) => !Array.isArray(item))
+        : undefined,
+      records: unchanged.map(({ body }) => body),
+      bytes: entries.reduce((total, entry) => total + entry.bytes, 0),
+      reads: entries.length,
+    };
+  };
 }

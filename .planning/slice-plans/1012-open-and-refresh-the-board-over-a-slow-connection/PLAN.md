@@ -98,7 +98,7 @@ Accepted command under the AC power wrapper above
 ### 3. Follow publications without retransmitting unchanged records
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: With a known page baseline, reuse unchanged Board answers across
@@ -115,6 +115,48 @@ Use the existing authenticatedGet and authenticatedRead boundary to validate
 content before reusing a held answer. Reuse machineSessionsAnswer's base
 and target principle for ordered published records. Keep memory bounded and
 fall back to full data. Existing per-pin checks continue to guard reachability.
+
+A successful authenticated read can now confirm the page’s accepted
+answer by digest with current metadata. The source, exact query including
+branch and branch head, and validated answer determine reuse. Every call
+still checks permissions and reachability. Page memory is capped at 128
+answers and 8 Mi serialized characters. The server keeps fingerprints for
+at most eight session lists of up to 8,192 entries. An unavailable base
+falls back to full data. No private answer is persisted.
+
+The new production journey in unchanged-records-refresh.spec.ts showed
+the original and newly published session on the same Done card. A fixture
+with 647 sessions sent 18,334 encoded bytes of Board JSON on open and
+1,595 in nine successful responses when session 648 was published.
+The exploratory print was moved to a test attachment after the quiet
+reporter rejected stdout. The final test enforces less than 10,000 bytes,
+the current pin, unchanged planning bodies omitted and only one added
+session on the wire. These figures exclude headers, streams and tunnel
+overhead. The existing journey covered a second tab and a restart.
+
+Backend rejection and moved-head tests preserved reachability, project
+isolation and current facts. Chromium readers reconstructed order, edits
+and removals and recovered from invalid changes. The independent refactor
+shared schema types and centralized the cancellation guard. Focused HTTP,
+Chromium and production checks passed as did 133 overlapping observation
+and published-session journeys.
+
+A separate local serialization replay read the two pinned Git trees with
+publishedRecordFromText in path order. For e7ce49efd the full 647-record
+listing occupied 416,131 bytes and 136,062 gzip. At a8ba7affd it occupied
+416,522 bytes and 136,199 gzip. Passing the first token to BoardTransfers
+for the second listing and applying encodedJson sent 560 bytes (a run of
+450, the added record and a run of 197). This measures only that listing.
+The final build’s three initial scripts totaled 343.96 kB gzip (503 kB
+deployed baseline). No live mobile network latency was measured.
+
+Accepted commands under the AC power wrapper above
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- --workers=1 authenticated-read-http.spec.ts authenticated-read-encoding.spec.ts authenticated-read-reuse.spec.ts authenticated-branch-read-boundary.spec.ts authenticated-read-verified-branches.spec.ts published-session-listing.spec.ts`
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- observation/ machine-session-stream-changes.spec.ts`
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- unchanged-records-refresh.spec.ts board-opening-resources.spec.ts`
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- observation/ recently-done-published-sessions.spec.ts`
+- `npm run --silent lint -- --authored && npm run build:dashboard`
 
 ## Current decisions
 
