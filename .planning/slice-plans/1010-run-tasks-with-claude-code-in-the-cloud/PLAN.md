@@ -355,6 +355,12 @@ hosted session still opens, Claude or Codex, offers no Follow up. The link
 has not been checked at phone width or by touch. The slice stays open until
 the closed-laptop run passes.
 
+Native, 2026-12-20, built Board on `22898e5b0`: the first start of
+`SEED-006#find-atlases` stopped at the folder-trust question with
+`folder-not-trusted`, gave the command and submitted nothing. Its Start
+returned. No hosted Claude session is recorded yet, probe main is still
+`666fb35`, and the power log shows no sleep, so nothing else is proven.
+
 ### 8. Return to a Claude Execution merged into main
 
 Type: Behavior
