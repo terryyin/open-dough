@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Eimi-chan",
+  "email": "eimi-chan@example.org",
+  "identity": "SEED-386#save-a-reorder-over-compatible-backlog-changes",
+  "mode": "story-branch",
+  "branch": "claude/save-a-reorder-over-compatible-backlog-changes",
+  "host": "claude"
+}
