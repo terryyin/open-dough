@@ -186,3 +186,7 @@ checks, and Dashboard typecheck for contract changes. Run affected frontend and
 backend launch suites and the cloud E2E set, with shared local launch coverage
 where implicated. Use a fully awake Mac on AC under `caffeinate -s -i` for long
 checks. Use the shared test conventions and default timeouts.
+
+## Execution complete
+
+Product advice: no change to the backlog. Codex Cloud uses the local catalog as its picker and preserves native refusals. Opening values stay Unknown until the provider reports them for the original turn.
