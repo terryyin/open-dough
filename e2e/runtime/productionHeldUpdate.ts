@@ -98,11 +98,10 @@ export async function replaceWhileStartDrains(
   }
   expect(await settledAtFirstDrain(watcher, drainEvents)).toContain(acceptedId);
   await journey.replacedBy(b);
-  // A settled launch no longer needs attention, so its attempt is read with
-  // the history rather than the regular answer.
-  const history = await attempts(boundary);
-  expect(history).toHaveLength(1);
-  const [attempt] = history;
+  // Settled attempts outside the overview remain readable by ID.
+  const observed = await attempts(boundary);
+  expect(observed).toHaveLength(1);
+  const [attempt] = observed;
   expect(attempt).toMatchObject({
     id: acceptedId,
     request: launch,

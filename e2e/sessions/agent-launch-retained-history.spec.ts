@@ -1,14 +1,12 @@
 // Recently done lists the overview. Opening a completed session's Follow up
-// reads only that record and reuses the answer while its revision holds.
+// reads only that record on each disclosure.
 
 import type { Page } from "@playwright/test";
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
-  retainedSessionReadSchema,
   retainedSessionScope,
   sessionsAudienceParameter,
-  sessionsHistoryAudience,
 } from "../../dashboard/src/machineSessionsRevision.ts";
 import type { SessionReference } from "../../dashboard/src/sessionReference.ts";
 import {
@@ -18,7 +16,10 @@ import {
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { followUpControl } from "../../dashboard/test-support/sessionEntryAccess.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
-import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
+import {
+  givePageItsTurns,
+  watchScopedReads,
+} from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import { doneStoryFiles } from "../../dashboard/test-support/support/followUpStories.ts";
@@ -33,6 +34,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
+import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 
 test.use({ projectFolders: ["open-dough"], cursorScreen: "working" });
@@ -47,46 +49,25 @@ const retainedStory = {
   title: "Retained session story",
 };
 
-function sessionHistoryReads(page: Page) {
-  const requested: { host: string | null; sessionId: string | null }[] = [];
-  const bulk: string[] = [];
+function sessionDetailReads(page: Page) {
+  const requested = watchScopedReads(page);
   const replies: Promise<unknown>[] = [];
-  const audience = (url: URL) =>
-    url.pathname === agentLaunchEndpoint
-      ? url.searchParams.get(sessionsAudienceParameter)
-      : undefined;
-  page.on("request", (request) => {
-    if (request.method() !== "GET") return;
-    const url = new URL(request.url());
-    if (audience(url) === sessionsHistoryAudience) bulk.push(request.url());
-    if (audience(url) === retainedSessionScope.audience)
-      requested.push({
-        host: url.searchParams.get(retainedSessionScope.host),
-        sessionId: url.searchParams.get(retainedSessionScope.session),
-      });
-  });
   page.on("response", (response) => {
-    if (audience(new URL(response.url())) === retainedSessionScope.audience)
+    const url = new URL(response.url());
+    if (
+      url.pathname === agentLaunchEndpoint &&
+      url.searchParams.get(sessionsAudienceParameter) ===
+        retainedSessionScope.audience
+    )
       replies.push(response.json() as Promise<unknown>);
   });
   return {
     expectScopes: (...sessions: readonly SessionReference[]) => {
-      expect({ requested, bulk }).toEqual({ requested: sessions, bulk: [] });
+      expect(requested).toEqual(sessions);
     },
-    expectRetainedAnswer: async (
-      index: number,
-      session: LaunchRecord["session"],
-    ) => {
+    expectRetainedAnswer: async (index: number, session: SessionReference) => {
       const answer = await replies[index];
-      expect(answer).toEqual({
-        kind: "found",
-        revision: expect.any(String),
-        record: expect.objectContaining({ session }),
-      });
-      const parsed = retainedSessionReadSchema.parse(answer);
-      if (parsed.kind !== "found")
-        throw new Error("Expected a retained answer.");
-      return parsed.revision;
+      expect(answer).toEqual({ kind: "found", record: { session } });
     },
   };
 }
@@ -126,7 +107,7 @@ async function showRetained(
   await pausePageClockAt(page, opened);
   const { passOnePace, untilAnswered } = await watchRecordReads(page);
   keepLaunchStore(dashboard, { "open-dough": records });
-  const reads = sessionHistoryReads(page);
+  const reads = sessionDetailReads(page);
   await showPage(page, origin);
   const onBoard = (title: string) =>
     sessionEntriesIn(
@@ -137,7 +118,24 @@ async function showRetained(
   return { passOnePace, untilAnswered, ...reads, onBoard };
 }
 
-test("Recently done lists without history and Follow up reads only the inspected session", async ({
+test("the machine refuses the retired bulk sessions request", async ({
+  dashboard,
+}) => {
+  const response =
+    await test.step("When I ask for the bulk sessions history", () =>
+      rawRequest({
+        url: `${dashboard.baseURL + agentLaunchEndpoint}?audience=history`,
+        headers: { Origin: dashboard.origin },
+      }));
+  await test.step("Then the machine rejects the malformed request", () => {
+    expect(response.status).toBe(400);
+    expect(JSON.parse(response.body)).toEqual({
+      error: "The sessions request is malformed.",
+    });
+  });
+});
+
+test("Recently done lists without detail and Follow up reads only the inspected session", async ({
   page,
   dashboard,
   origin,
@@ -169,14 +167,14 @@ test("Recently done lists without history and Follow up reads only the inspected
     await givePageItsTurns(page);
   });
 
-  await test.step("Then no history has been requested", () => {
+  await test.step("Then no detail has been requested", () => {
     expectScopes();
   });
 
   const sidebar = await test.step("When I expand Recently done sessions", () =>
     showRecentlyDone(page));
 
-  await test.step("Then the retained row appears without a history request", async () => {
+  await test.step("Then the retained row appears without a detail request", async () => {
     await expect(sidebar.entries).toHaveCount(1);
     await givePageItsTurns(page);
     expectScopes();
@@ -188,12 +186,11 @@ test("Recently done lists without history and Follow up reads only the inspected
   await test.step("And I open the session's Follow up on the Board", () =>
     followUpControl(onBoard(first.request.title)).click());
 
-  const firstRevision =
-    await test.step("Then the first inspection reads only that retained session", async () => {
-      await untilAnswered();
-      expectScopes(firstScope);
-      return expectRetainedAnswer(0, first.session);
-    });
+  await test.step("Then the first inspection reads only that retained session", async () => {
+    await untilAnswered();
+    expectScopes(firstScope);
+    return expectRetainedAnswer(0, firstScope);
+  });
 
   await test.step("When I close the Follow up", () =>
     page.keyboard.press("Escape"));
@@ -201,9 +198,10 @@ test("Recently done lists without history and Follow up reads only the inspected
   await test.step("And I reopen the same session's Follow up", () =>
     followUpControl(onBoard(first.request.title)).click());
 
-  await test.step("Then the reopened Follow up uses the held history", async () => {
-    await givePageItsTurns(page);
-    expectScopes(firstScope);
+  await test.step("Then the reopened Follow up refreshes only that session", async () => {
+    await untilAnswered();
+    expectScopes(firstScope, firstScope);
+    await expectRetainedAnswer(1, firstScope);
   });
 
   await test.step("When I close the Follow up", () =>
@@ -216,10 +214,10 @@ test("Recently done lists without history and Follow up reads only the inspected
 
   await test.step("When the page polls the machine overview", passOnePace);
 
-  await test.step("Then the second session appears without a history read", async () => {
+  await test.step("Then the second session appears without a detail read", async () => {
     await expect(onBoard("Second retained session")).toBeVisible();
     await givePageItsTurns(page);
-    expectScopes(firstScope);
+    expectScopes(firstScope, firstScope);
   });
 
   await test.step("When I open the first session's Follow up again", () =>
@@ -227,9 +225,7 @@ test("Recently done lists without history and Follow up reads only the inspected
 
   await test.step("Then the new observation is read for that same session alone", async () => {
     await untilAnswered();
-    expectScopes(firstScope, firstScope);
-    expect(await expectRetainedAnswer(1, first.session)).not.toBe(
-      firstRevision,
-    );
+    expectScopes(firstScope, firstScope, firstScope);
+    await expectRetainedAnswer(2, firstScope);
   });
 });

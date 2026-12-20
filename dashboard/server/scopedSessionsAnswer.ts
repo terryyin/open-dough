@@ -21,7 +21,17 @@ export function scopedSessionsAnswer(
     ({ session, doneAt }) =>
       doneAt !== undefined && sessionKey(session) === key,
   );
-  return record === undefined
-    ? { kind: observed.recordsReadable === false ? "unreadable" : "missing" }
-    : { kind: "found", revision: observed.history.revision, record };
+  if (record === undefined)
+    return {
+      kind: observed.recordsReadable === false ? "unreadable" : "missing",
+    };
+  const {
+    session: { host, sessionId },
+    completion,
+    landing,
+  } = record;
+  return {
+    kind: "found",
+    record: { session: { host, sessionId }, completion, landing },
+  };
 }

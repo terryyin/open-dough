@@ -73,10 +73,15 @@ test("one retained session is read by exact host and opaque ID from the shared o
   );
   const scoped = await answer(observation, query);
   const parsed = retainedSessionReadSchema.parse(scoped);
-  expect(parsed.kind).toBe("found");
-  if (parsed.kind !== "found") throw new Error("Expected retained record");
-  expect(overview).toMatchObject({ historyRevision: parsed.revision });
-  expect(scoped).toEqual({ kind: "found", revision: parsed.revision, record });
+  const expected = {
+    kind: "found",
+    record: {
+      session: { host: "claude", sessionId },
+      completion: record.completion,
+    },
+  };
+  expect(parsed).toEqual(expected);
+  expect(scoped).toEqual(expected);
   expect(
     await answer(observation, "audience=session&host=claude&session=open"),
   ).toEqual({ kind: "missing" });

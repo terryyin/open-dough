@@ -182,13 +182,13 @@ export const offeredDefinitionSchema = z.union([
 export type OfferedDefinition = z.infer<typeof offeredDefinitionSchema>;
 
 // The machine's sessions, as the boundary answers a GET: every catalog
-// project's launch records, each naming its project and joined with its
+// project's session listings, each naming its project and joined with its
 // session's current state, whether alerts can be raised, the projects
 // whose installed skill establishes a start (the claim and workspace) when
 // Start execution is pressed, by project id, the projects whose installed
 // skill establishes a preparation when Start refinement is pressed, the starts
 // kept without a session, the starts running now with their phases, the
-// options each project offers, the launch attempts this machine accepted,
+// options each project offers, launch attempts needing attention,
 // with whether its kept attempts could be read (when not, an earlier startup
 // may be unresolved and nothing tells which), and the worktrees local Git
 // found holding a story's claim (`./localWorkspace.ts`), and where feedback

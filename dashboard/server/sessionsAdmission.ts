@@ -10,7 +10,6 @@ import {
   sessionsAudienceParameter,
   sessionsChangesHeader,
   sessionsFreshHeader,
-  sessionsHistoryAudience,
   sessionsRevisionHeader,
 } from "../src/machineSessionsRevision.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
@@ -18,7 +17,7 @@ import { RefusedRequest } from "./localOrigin.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
 
 type SessionsAudience =
-  | { readonly audience: "overview" | "history" }
+  | { readonly audience: "overview" }
   | { readonly audience: "attempt"; readonly attemptId: string }
   | { readonly audience: "session"; readonly session: SessionReference };
 
@@ -59,13 +58,12 @@ function audienceOf(url: URL): SessionsAudience {
     });
     if (scope.success) return { audience: "session", session: scope.data };
   } else if (
+    asked.length === 0 &&
     !url.searchParams.has(sessionsAttemptParameter) &&
     !url.searchParams.has(retainedSessionScope.host) &&
     !url.searchParams.has(retainedSessionScope.session)
   ) {
-    if (asked.length === 0) return { audience: "overview" };
-    if (asked.length === 1 && asked[0] === sessionsHistoryAudience)
-      return { audience: "history" };
+    return { audience: "overview" };
   }
   throw new RefusedRequest(400, "The sessions request is malformed.");
 }

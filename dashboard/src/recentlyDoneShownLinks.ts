@@ -70,7 +70,7 @@ export function useShownDoneLinks(
   const { projects, selected, work } = useContext(RecentlyDoneLinkSources);
   const reads = useDoneLinkReads();
   // Only the facts a link reads make up the observation context, so detail a
-  // retained session's history adds keeps the links already shown.
+  // scoped session read adds keeps the links already shown.
   const rows = JSON.stringify((records ?? []).flatMap(linkFactsOf));
   const sources = JSON.stringify(projects);
   const shown = work?.done;

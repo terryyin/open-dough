@@ -7,8 +7,8 @@
 //
 // Choosing a Recently done sessions row selects it, and in Development shows
 // what it selected (`./recentlyDoneSelection.ts`). Opening a session abandons
-// a pending selection check. The Recently done range and retained history
-// read belong here.
+// a pending selection check. The Recently done range and retained session
+// reads belong here.
 
 import { useCallback, useRef, type ReactNode } from "react";
 import { sessionKey } from "./sessionReference.ts";

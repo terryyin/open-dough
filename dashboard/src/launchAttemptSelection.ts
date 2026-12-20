@@ -118,7 +118,7 @@ export const settled = (attempt: SettlingFacts): boolean =>
 const unsettled = (attempt: AttemptObservation) => !settled(attempt);
 
 // The attempts among `known` that still need attention, which the machine's
-// sessions overview carries; the rest are its history
+// sessions overview carries. Other attempts are readable by ID
 // (`./machineSessionsRevision.ts`). Every attempt a server runs or that never
 // settled, as `unresolvedAttempt` reads them, and the latest and first
 // attempts of each lane that holds one of those, whose latest attempt needs

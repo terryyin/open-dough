@@ -4,6 +4,15 @@
 
 **Source:** [Retire the bulk Sessions read](../../seeds/SEED-490-retire-the-bulk-sessions-read.md#retire-the-bulk-sessions-read)
 
+## Execution identity
+
+Trunk Mode, Ai-chan, publisher codex-dashboard-service-490. Started from
+96d107532 at Take afe3761ec. Created .worktrees/dashboard-service-490 on
+codex/dashboard-service-490 under /Users/terryyin/git/open-dough. Integrate
+into origin/main. CI on GitHub Actions terryyin/open-dough main, ci.yml
+351271804, Codex coordinator dashboard-service-490,
+observer /tmp/dough-ci-501/watch-ogmYP7 PID 19129 session 83090 cell g40:30.
+
 ## Goal and scope
 
 Serve monitoring developers the machine overview and requested details.
@@ -39,11 +48,25 @@ dependencies. Only the seed, plan and assignment change during admission.
 - `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- agent-launch-retained-` passed 8 Chromium cases including changed receipt, removal, late reply, retry and follow-up with a newer listing. The browser uses historyRevision only in retainedHistory for cache reuse. Reuse scoped reads and receipt checks, preserving freshness on reopen.
 - Consumer trace through machineSessionsRevision, scopedSessionsAnswer and retainedHistory found only test readers of the aggregate, including replay and agentLaunchSessions. Existing keptAttempts can identify fixture attempts for scoped reads. Published history uses a separate Git boundary. Reuse the same overview for deltas and notification evidence.
 
+## Execution evidence
+
+The Dashboard client in machineSessionsReads checks the host and opaque ID.
+SessionAttentionMessage and FollowUpSubject need the receipt, report and
+landing. FollowUp.sessionContext reads the original request from the listing,
+and the listing already has reportingReference for storySessions. LaunchSession
+only reads first input state, intent and explanation. Startup receives known
+listings directly, outside retained detail. reviewRunKey and
+landingReportingReference use the server's stored records. The scoped client
+has no use for the retained first input instruction, resolved follow-up
+context, reporting command or landing capture authority. Remove their wire
+copies and obsolete merge tests. Keep the stored evidence and test both the
+trimmed reply and the consumer's current listing.
+
 ## Slices
 
 ### 1. Read retained detail only by session or attempt
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Given Done sessions and resolved attempts, reading the overview
 produces only listing facts and attempts needing attention. Refuse a bulk
@@ -61,3 +84,59 @@ Typecheck and search for retired callers and selectors.
 
 No further refinement needed. One read contract and its callers have one proof
 loop. No remaining slice concern.
+
+## Slice 1 result
+
+The only bulk readers were tests. Removed the history audience, history
+revision, second answer, digest and gzip cache. Existing attempts outside
+the overview are still addressable by ID. Fixture readers use the existing
+kept IDs to request a single attempt. Stored data and the server observation
+for notifications and review are unchanged. Session reads now send the
+session key, completion and landing. The page keeps its latest listing,
+checks the receipt and fetches the current landing on each new Follow up.
+Reload old tabs if necessary after deployment.
+
+Compared the same synthetic 1,005 sessions and 1,034 reconciled attempts
+at admission and after implementation. Counting JSON.stringify output
+during the first and second fresh overview observations gave 10,828,859
+and 4,874,045 bytes before, 1,374,141 and 68,811 after. Neither now
+serializes any full Done record or reconciled attempt. This counts internal
+work. Gzip overview on the wire was 258,796 then 258,749 bytes. One scoped
+Codex response with a 560-byte report and landing was 4,841 then 1,327
+bytes uncompressed. No live latency claim.
+
+Coordinator inspected fixtures and observing assertions. 806 passed on AC
+under caffeinate -s -i including the opted-in replay. Authored lint and both
+type checks passed after removing unused mock parameters. Focused proofs
+at the uncommitted implementation on Take, from open-dough/evidence in the
+worktree Git directory, used the following commands.
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- backend-tests/sessions/` passed 324 backend cases including omitted serialization probes, malformed admission, deltas, gzip and exact scoped responses.
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- frontend-tests/sessions/` passed 132 Chromium cases including refreshed landing with same receipt, retry and stale reads.
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- launches/ sessions/` passed 305 Playwright cases including HTTP refusal, actual scoped requests, launch restart and reconciliation.
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- agent-terminal-avatar agent-launch-ad-hoc-terminal production-watcher-updates system-settings-feedback-maintenance-unchanged story-branch-retained-landing` passed 14 cases covering terminal, watcher, configuration and landed review.
+
+- `npm run --silent lint -- --authored && DOUGH_SESSIONS_REPLAY=1 npm run --silent test:dashboard:backend -- sessions-replay` passed 1 replay, 260.4 kB gzip overview, 96-byte unchanged reply, 1,327-byte single session, median raw loop 28 ms vs informational target 20 ms and 4 ms net of idle time.
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- machine-session-revision-wire authenticated-read-revision-stream-ci-follow-ups agent-launch-codex-lifetime agent-launch-start-session-handoff agent-launch-start-session-landing-policy agent-terminal-codex agent-terminal-boundary && npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- page-owned-retained-attempt` passed 26 backend and 4 frontend cases covering machine observation, handoff, startup and page-owned attempts.
+
+Observed the seeded Claude opaque ID and same-ID Codex peer in
+agent-launch-retained-session.spec.ts against the exact raw answer. In
+agent-launch-sessions-history.spec.ts, throwing toJSON probes on the retained
+command and reconciled start run alongside an assertion on the visible
+attention IDs. In agent-launch-retained-follow-up.spec.ts a controlled read
+delivers a new landing to a reopened Done card with an unchanged receipt.
+The Playwright agent-launch-retained-history.spec.ts inspects the actual
+HTTP scopes, response and refusal. The production watcher, ad hoc terminal
+and story branch retained landing readers verify restart and settlement.
+
+Independent refactor complete. Consolidated the test overview reader in
+retainedDetail.ts, narrowed held frontend replies through the production
+schema in retained-session-card.ts and shared scoped request observations
+in pageRequestNotes.ts. Rechecked the raw HTTP refusal and reply, the
+attempt ID and terminal focus in agent-launch-ad-hoc-resolved.spec.ts,
+and the retained serialization probes. No production or proof gap remained.
+In refactor1.log, `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- agent-launch-sessions- agent-launch-retained- && npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- agent-launch-retained- recently-done-card-membership-mount && npm run --silent lint -- --authored && npm run --silent test:e2e -- agent-launch-ad-hoc-resolved agent-launch-retained-history` passed 52 backend, 14 browser and 3 E2E cases.

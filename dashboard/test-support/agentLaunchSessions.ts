@@ -10,14 +10,17 @@ import {
 } from "../src/agentLaunch.ts";
 import {
   sessionsAudienceParameter,
-  sessionsHistoryAudience,
+  sessionsAttemptAudience,
+  sessionsAttemptParameter,
+  type RetainedAttemptRead,
 } from "../src/machineSessionsRevision.ts";
+import { keptAttempts } from "./acceptedAttempts.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { rawRequest } from "./support/rawHttp.ts";
 
 type BoundaryAddress = Pick<DashboardServer, "baseURL" | "origin">;
 
-// The machine's sessions as the boundary answers them, or their history.
+// The machine's sessions as the boundary answers them, or one scoped detail.
 async function sessionsAnswer<T>(
   server: BoundaryAddress,
   query = "",
@@ -111,8 +114,6 @@ export async function runningStarts(
 
 type AnsweredAttempts = { attempts: AttemptObservation[] };
 
-const historyQuery = `?${sessionsAudienceParameter}=${sessionsHistoryAudience}`;
-
 // The launch attempts still needing attention, which the boundary answers
 // with the machine's sessions.
 export async function attemptsAttending(
@@ -121,32 +122,28 @@ export async function attemptsAttending(
   return (await sessionsAnswer<AnsweredAttempts>(server)).attempts;
 }
 
-// The launch attempts the boundary answers only with the sessions history.
-export async function attemptsInHistory(
-  server: DashboardServer,
-): Promise<AttemptObservation[]> {
-  return (await sessionsAnswer<AnsweredAttempts>(server, historyQuery))
-    .attempts;
-}
-
-// The launch attempts the boundary answers: those still needing attention
-// with the machine's sessions, then the others with their history, as one
-// observation answered them. The two reads are separate asks, so an attempt
-// that stops needing attention between them (a page reconciling it) would
-// read in both; a pair is taken only when the history read is the one the
-// sessions answer names as its `historyRevision`.
+// Use kept IDs solely to address attempts outside the overview. Each
+// observation comes from HTTP, including starts known only to the server.
 export async function attempts(
   server: DashboardServer,
 ): Promise<AttemptObservation[]> {
-  for (let tries = 0; tries < 20; tries += 1) {
-    const overview = await sessionsAnswer<
-      AnsweredAttempts & { historyRevision?: string }
-    >(server);
-    const history = await sessionsAnswer<
-      AnsweredAttempts & { revision: string }
-    >(server, historyQuery);
-    if (history.revision === overview.historyRevision)
-      return [...overview.attempts, ...history.attempts];
+  const known = keptAttempts(server);
+  const observed = await attemptsAttending(server);
+  for (const { id } of known) {
+    if (observed.some((attempt) => attempt.id === id)) continue;
+    const query = new URLSearchParams({
+      [sessionsAudienceParameter]: sessionsAttemptAudience,
+      [sessionsAttemptParameter]: id,
+    });
+    const answer = await sessionsAnswer<RetainedAttemptRead>(
+      server,
+      `?${query.toString()}`,
+    );
+    if (answer.kind !== "found" || answer.attempt.id !== id)
+      throw new Error(
+        `Expected retained attempt ${id}, got ${JSON.stringify(answer)}`,
+      );
+    observed.push(answer.attempt);
   }
-  throw new Error("The sessions history kept moving between paired reads");
+  return observed;
 }

@@ -52,13 +52,8 @@ export function useAgentLaunches(
     attempts: observed,
     attemptsReadable,
     answeredAsk,
-    historyRevision,
   } = sessions;
-  const retained = useRetainedSessions(
-    known,
-    historyRevision,
-    machine.readRetainedSession,
-  );
+  const retained = useRetainedSessions(known, machine.readRetainedSession);
   const attempts = useLaunchAttempts({
     source: {
       accept: machine.requestAcceptance,

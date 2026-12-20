@@ -37,8 +37,6 @@ export function useMachineOverview(
       // Which read, counted as asked, answered latest.
       readonly answeredAsk: number;
       readonly alerts?: Alerts;
-      // The history revision the latest full answer names.
-      readonly historyRevision?: string | undefined;
     } & Omit<ReadFacts, "alerts">
   >({
     known: [],

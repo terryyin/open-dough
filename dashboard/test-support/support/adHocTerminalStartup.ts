@@ -2,7 +2,6 @@
 // remain withheld. Operations and transport observations stay in this harness.
 import type { Page } from "@playwright/test";
 import { agentLaunchEndpoint } from "../../src/agentLaunch.ts";
-import { sessionsAudienceParameter } from "../../src/machineSessionsRevision.ts";
 import { recordsOf } from "../agentLaunchBoundary.ts";
 import { expect, pausePageClockAt } from "../dashboardTest.ts";
 import { parts, sessionNamedBy, sessionEntriesIn } from "../dashboardPage.ts";
@@ -19,8 +18,8 @@ import { openProjectLaunch } from "../startSessionPage.ts";
 
 // While withheld, the page reads every launch attempt of this machine as still
 // starting, though its session may already be listed: the window between the
-// service keeping a session's record and noting its attempt launched. That
-// holds for the sessions history too, where a settled ad hoc attempt goes.
+// service keeping a session's record and noting its attempt launched. This
+// covers both overview attempts and the accepted attempt read by ID.
 // Releasing lets the next read see the launched outcome.
 async function withholdLaunchOutcomes(page: Page) {
   let withheld = true;
@@ -40,24 +39,16 @@ async function withholdLaunchOutcomes(page: Page) {
     const body = (await response.json()) as {
       attempts?: Record<string, unknown>[];
       revision?: string;
-      historyRevision?: string;
+      attempt?: Record<string, unknown>;
     };
-    for (const attempt of body.attempts ?? []) {
+    for (const attempt of body.attempt
+      ? [body.attempt]
+      : (body.attempts ?? [])) {
       delete attempt["outcome"];
       delete attempt["settledAt"];
     }
-    // The withheld answer is not the observation it was taken from, so the
-    // page holds no revision and every read is answered in full. A withheld
-    // history is named apart from the history it was taken from, by the
-    // regular answer too: the page keeps it without asking again until the
-    // release names the real one.
-    const history = new URL(route.request().url()).searchParams.has(
-      sessionsAudienceParameter,
-    );
-    if (history) body.revision = `withheld-${body.revision ?? ""}`;
-    else delete body.revision;
-    if (body.historyRevision !== undefined)
-      body.historyRevision = `withheld-${body.historyRevision}`;
+    // A modified answer cannot serve as the base of an overview delta.
+    delete body.revision;
     await route.fulfill({ response, json: body });
   });
   return () => {

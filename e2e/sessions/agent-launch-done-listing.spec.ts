@@ -1,12 +1,6 @@
-// A page whose regular sessions answer lists retained done sessions by their
-// listing facts shows them as the full answer showed them: the Board's
-// columns -- Recently done's heading count and entries, among them the done
-// session of a Backlog story -- the expanded Recently done sessions, and an
-// opened done session's details and report read the same as on a page served
-// every done session in full (the history's entries put back into each
-// regular answer). Retained sessions here carry everything the overview
-// leaves to the history: the reporting handoff, the first input and report text, and
-// the landing evidence (../../dashboard/src/sessionListing.ts).
+// Compare the real overview with a page served the same sessions in full
+// from the seeded records. Both should show the same Board, expanded
+// Recently done entries, and opened report.
 
 import type { Page, Route } from "@playwright/test";
 import {
@@ -16,7 +10,6 @@ import {
 } from "../../dashboard/src/agentLaunch.ts";
 import {
   sessionsAudienceParameter,
-  sessionsHistoryAudience,
   sessionsRevisionHeader,
 } from "../../dashboard/src/machineSessionsRevision.ts";
 import {
@@ -55,7 +48,7 @@ const retainedStory = (index: number) => ({
 });
 
 // Retained done sessions at several ages, one of them a Backlog story's,
-// each with a report and every part of the detail the history keeps.
+// each with a report and all the retained evidence.
 function retainedSessions(
   dashboard: DashboardServer,
   openedAt: number,
@@ -104,9 +97,8 @@ const keyOf = ({ session }: Entry) => `${session.host}:${session.sessionId}`;
 // The landing evidence of each full answer served.
 const servedLandings: number[] = [];
 
-// Answers every regular read in full: the done sessions as the history gives
-// them, in the regular answer's places.
-async function answerInFull(route: Route) {
+// Restore the original records, keeping the server's observed state.
+async function answerInFull(route: Route, retained: readonly LaunchRecord[]) {
   const request = route.request();
   if (request.method() !== "GET") return route.continue();
   // Same-origin reads, asked by the test instead of the page.
@@ -119,16 +111,12 @@ async function answerInFull(route: Route) {
     origin: new URL(request.url()).origin,
   };
   const regular = await route.fetch({ headers });
-  const history = new URL(request.url());
-  history.searchParams.set(sessionsAudienceParameter, sessionsHistoryAudience);
-  const full = (await (
-    await route.fetch({ url: history.toString(), headers })
-  ).json()) as { records: Entry[] };
-  const byKey = new Map(full.records.map((entry) => [keyOf(entry), entry]));
+  const byKey = new Map(retained.map((entry) => [keyOf(entry), entry]));
   const answer = (await regular.json()) as { records: Entry[] };
-  const records = answer.records.map(
-    (entry) => byKey.get(keyOf(entry)) ?? entry,
-  );
+  const records = answer.records.map((entry) => ({
+    ...entry,
+    ...byKey.get(keyOf(entry)),
+  }));
   servedLandings.push(records.filter((entry) => "landing" in entry).length);
   await route.fulfill({ response: regular, json: { ...answer, records } });
 }
@@ -190,7 +178,7 @@ test("retained sessions listed by their listing facts show as the full answer sh
   await showPage(page, origin);
   const listed = await shownRetained(page, message);
 
-  await page.route(isOverviewRead, answerInFull);
+  await page.route(isOverviewRead, (route) => answerInFull(route, retained));
   await page.goto("/");
   const full = await shownRetained(page, message);
 

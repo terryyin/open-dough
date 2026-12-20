@@ -55,27 +55,20 @@ export function overviewChanges(
 export function sessionsAnswer(
   ask: SessionsAsk,
   observed: ObservedMachineSessions,
-  encoded: Readonly<Record<"overview" | "history", SharedGzip>>,
+  encoded: SharedGzip,
 ): SharedAnswer {
   const { audience, held } = ask;
   if (audience === "attempt" || audience === "session")
     return { serialized: JSON.stringify(scopedSessionsAnswer(ask, observed)) };
-  const asked = audience === "history" ? observed.history : observed;
-  if (asked.revision === held) return { serialized: asked.unchanged };
+  if (observed.revision === held)
+    return { serialized: JSON.stringify({ revision: held, unchanged: true }) };
   const { preceding } = observed;
-  if (
-    audience === "overview" &&
-    ask.changes &&
-    preceding !== undefined &&
-    preceding.revision === held
-  )
+  if (ask.changes && preceding !== undefined && preceding.revision === held)
     return {
-      serialized: JSON.stringify(
-        overviewChanges(preceding, observed.fragments),
-      ),
+      serialized: JSON.stringify(overviewChanges(preceding, observed)),
     };
   return {
-    serialized: asked.serialized(),
-    gzipped: encoded[audience].of(asked.revision, asked.serialized),
+    serialized: observed.serialized(),
+    gzipped: encoded.of(observed.revision, observed.serialized),
   };
 }
