@@ -4,6 +4,7 @@ import {
   type LaunchAttemptSource,
 } from "../../src/launchAttempts.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
+import type { PageSessionHistory } from "../../src/sessionHistoryNeeds.ts";
 import type { AttemptEvidence } from "../../src/startupRecoveries.ts";
 
 const nothing = () => undefined;
@@ -21,10 +22,12 @@ export function useMountedLaunchAttempts(
     evidence = "read",
     reread = nothing,
     readRetainedAttempt = () => Promise.resolve(undefined),
+    history = { state: () => nothing },
   }: {
     evidence?: AttemptEvidence;
     reread?: () => void;
     readRetainedAttempt?: MachineReadSource["readRetainedAttempt"];
+    history?: Pick<PageSessionHistory, "state">;
   } = {},
 ) {
   return useLaunchAttempts({
@@ -37,6 +40,7 @@ export function useMountedLaunchAttempts(
     answeredAsk,
     asksSoFar: () => answeredAsk,
     records: machine.records,
+    history,
     reads: answeredAsk,
     reread,
     published: readingPublished,

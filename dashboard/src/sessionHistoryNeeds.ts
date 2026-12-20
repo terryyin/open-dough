@@ -1,5 +1,5 @@
 // The Done history the page's mounted views need. Each view states its need
-// while mounted (`useStoryHistoryNeed`) and learns whether it is read
+// while mounted (`useHistoryNeed`) and learns whether it is read
 // (`PageSessionHistory`). The page's overview (`./machineOverview.ts`)
 // collects the needs into the one history its read names, and judges what is
 // read by the history the answer on hold was asked with.
@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import {
   historyKeysLimit,
   latestLimit,
+  referenceHistoryKey,
   storyHistoryKey,
   type SessionHistory,
 } from "./sessionHistory.ts";
@@ -15,7 +16,8 @@ import {
 // The history an overview read asks for: what it names, or every session.
 export type AskedHistory = SessionHistory | "whole";
 
-// What the page has of one story's Done sessions.
+// What the page has of one story's Done sessions, or of the one reporting
+// under a reference.
 export type StoryHistory = "reading" | "read";
 
 export function collectedHistory(
@@ -58,14 +60,25 @@ export const nextOverviewAsk = (
     ? held
     : { revision: undefined, history: needed };
 
-export const storyHistoryIn = (
+const keyHistoryIn = (
   asked: AskedHistory | undefined,
-  sourceId: string,
-  identity: string,
+  key: string,
 ): StoryHistory =>
-  asked === "whole" || asked?.keys.has(storyHistoryKey(sourceId, identity))
-    ? "read"
-    : "reading";
+  asked === "whole" || asked?.keys.has(key) ? "read" : "reading";
+
+// What an answer asked with `asked` has, as views read it.
+export const historyIn = (
+  asked: AskedHistory | undefined,
+): Omit<PageSessionHistory, "state"> => ({
+  ofStory: (sourceId, identity) =>
+    keyHistoryIn(asked, storyHistoryKey(sourceId, identity)),
+  ofReference: (sourceId, reference) =>
+    keyHistoryIn(asked, referenceHistoryKey(sourceId, reference)),
+});
+
+// How many newest Done sessions, over all projects, such an answer has.
+export const newestIn = (asked: AskedHistory | undefined): number =>
+  asked === "whole" ? Infinity : (asked?.latest ?? 0);
 
 // The page's one collection of stated needs.
 export function sessionHistoryNeeds() {
@@ -106,22 +119,32 @@ export type SessionHistoryNeeds = ReturnType<typeof sessionHistoryNeeds>;
 export type PageSessionHistory = {
   readonly state: SessionHistoryNeeds["state"];
   readonly ofStory: (sourceId: string, identity: string) => StoryHistory;
+  readonly ofReference: (sourceId: string, reference: string) => StoryHistory;
 };
 
-// States the calling view's need for `identities`' Done sessions while it is
-// mounted.
-export function useStoryHistoryNeed(
+// States the calling view's need while it is mounted: the Done sessions
+// `keys` name and the `latest` newest ones.
+export function useHistoryNeed(
   { state }: Pick<PageSessionHistory, "state">,
+  keys: readonly string[],
+  latest = 0,
+) {
+  const named = JSON.stringify([...new Set(keys)].toSorted());
+  useEffect(() => {
+    const needed = new Set(JSON.parse(named) as readonly string[]);
+    if (needed.size === 0 && latest === 0) return;
+    return state({ keys: needed, latest });
+  }, [state, named, latest]);
+}
+
+// States the calling view's need for `identities`' Done sessions.
+export const useStoryHistoryNeed = (
+  history: Pick<PageSessionHistory, "state">,
   sourceId: string,
   identities: readonly string[],
-) {
-  const named = JSON.stringify([...new Set(identities)].toSorted());
-  useEffect(() => {
-    const stories = JSON.parse(named) as readonly string[];
-    if (stories.length === 0) return;
-    return state({
-      keys: new Set(stories.map((story) => storyHistoryKey(sourceId, story))),
-      latest: 0,
-    });
-  }, [state, sourceId, named]);
-}
+) => {
+  useHistoryNeed(
+    history,
+    identities.map((identity) => storyHistoryKey(sourceId, identity)),
+  );
+};

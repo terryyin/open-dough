@@ -8,10 +8,10 @@ import type { MachineReadSource } from "./machineReadSource.ts";
 import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { useProjects } from "./projectList.tsx";
 import {
+  historyIn,
   holdsHistory,
   nextOverviewAsk,
   sessionHistoryNeeds,
-  storyHistoryIn,
   type AskedHistory,
   type HeldOverview,
   type PageSessionHistory,
@@ -172,8 +172,7 @@ export function useMachineOverview(
   const history = useMemo<PageSessionHistory>(
     () => ({
       state: needs.state,
-      ofStory: (sourceId, identity) =>
-        storyHistoryIn(answeredHistory, sourceId, identity),
+      ...historyIn(answeredHistory),
     }),
     [needs, answeredHistory],
   );

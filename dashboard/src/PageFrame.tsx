@@ -11,6 +11,8 @@
 // reads belong here.
 
 import { useCallback, useRef, type ReactNode } from "react";
+import { historyKeysOf } from "./sessionHistory.ts";
+import { useHistoryNeed } from "./sessionHistoryNeeds.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { FinalReport } from "./FinalReport.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
@@ -50,6 +52,8 @@ import "./side-panel.css";
 export function PageFrame({
   sessions: {
     records,
+    newestDone,
+    history,
     alerts,
     hostOperations,
     markDone,
@@ -67,6 +71,8 @@ export function PageFrame({
   readonly sessions: Pick<
     MachineSessions,
     | "records"
+    | "newestDone"
+    | "history"
     | "alerts"
     | "hostOperations"
     | "markDone"
@@ -100,6 +106,11 @@ export function PageFrame({
     selection: selection.api,
   });
   const { terminal, finalReport, maximized, markSessionDone } = sidePanel;
+  // The shown session can be marked Done elsewhere.
+  useHistoryNeed(
+    history,
+    sidePanel.shown === undefined ? [] : historyKeysOf(sidePanel.shown.record),
+  );
   const frame = useRef<HTMLDivElement>(null);
   // Covering uses the maximized layout without overwriting the stored choice.
   // Only while a panel is shown — otherwise a narrow window would hide the Board.
@@ -169,6 +180,8 @@ export function PageFrame({
                     >
                       <SessionsSidebar
                         {...sidebar}
+                        newestDone={newestDone}
+                        history={history}
                         onOpen={goToSession}
                         recentlyDone={recentlyDone.row}
                       />

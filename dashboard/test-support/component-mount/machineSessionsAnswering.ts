@@ -6,7 +6,18 @@
 // that must not operate a session: every session action throws its REFUSAL.
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
+import { newestDoneSessions } from "../../src/newestDoneSessions.ts";
+import {
+  historyIn,
+  type PageSessionHistory,
+} from "../../src/sessionHistoryNeeds.ts";
 import { unanswered } from "../support/waitUntil.ts";
+
+// The Done history of a page that has read every session.
+export const wholeHistory: PageSessionHistory = {
+  state: () => () => undefined,
+  ...historyIn("whole"),
+};
 
 export const machineSessionsAnswering = ({
   answer,
@@ -39,7 +50,13 @@ const sessionsOf = (
     hostOperations: answer.hostOperations,
     readRetainedSession: () => undefined,
     records: answer.records,
-    history: { state: () => () => undefined, ofStory: () => "read" },
+    history: wholeHistory,
+    newestDone: newestDoneSessions({
+      records: answer.records,
+      latest: Infinity,
+      doneCounts: answer.doneCounts,
+      configured: () => true,
+    }),
     doneCounts: answer.doneCounts,
     workspaces: answer.workspaces,
     sessionsSettled: true,

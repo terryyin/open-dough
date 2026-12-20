@@ -13,7 +13,10 @@ import type { PublishedObservationReadSource } from "../../src/publishedObservat
 import type { SessionServices } from "../../src/sessionServices.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
-import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
+import {
+  mountBoardFrame,
+  type BoardFrameMachine,
+} from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
 
 type Catalogued = Extract<DoneStories, { status: "catalogued" }>;
@@ -112,8 +115,12 @@ export function pollNow() {
   vi.advanceTimersByTime(checkIntervalMs);
 }
 
+// A case-owned reader, and whether the page's reads name the history.
+type SessionsReader = Required<Pick<BoardFrameMachine, "read">> &
+  Pick<BoardFrameMachine, "namesHistory">;
+
 export async function mountSessions(
-  answer: Answer | ReturnType<typeof machineReader>,
+  answer: Answer | SessionsReader,
   {
     awaitSessionsRead = true,
     done = {},
@@ -147,7 +154,9 @@ export async function mountSessions(
     { width: 1280, height: 800 },
     view,
     {
-      ...("read" in answer ? { read: answer.read } : { answer }),
+      ...("read" in answer
+        ? { read: answer.read, namesHistory: answer.namesHistory ?? false }
+        : { answer }),
       readRetainedSession,
     },
     {

@@ -1,9 +1,7 @@
 // Reading and listing this machine's sessions.
 import type { ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
-
-// What a view says until the sessions it shows are read.
-export const readingSessions = "Reading sessions…";
+import { readingSessions } from "./readingSessions.ts";
 
 // A list of the machine's sessions: until they are first read it says it is
 // reading them rather than claiming none, and with none it says none are

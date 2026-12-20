@@ -8,6 +8,7 @@ import type { LaunchRecord } from "./launchRecord.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import type { ReviewedWorkSubject } from "./reviewedWorkSubject.ts";
 import { unpublishedAmongExplanation } from "./storyReviewContract.ts";
+import type { StorySessionsHistory } from "./storySessionsHistory.ts";
 import type { UnreadComparison } from "./StoryReviewFeedback.tsx";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { useStoryReviewSelection } from "./useStoryReviewSelection.ts";
@@ -22,6 +23,7 @@ const unpublished: UnreadComparison = {
 
 export function useStorySessionScope({
   records,
+  sessionsHistory,
   source,
   identity,
   round,
@@ -31,6 +33,7 @@ export function useStorySessionScope({
 }: {
   // This machine's retained launches, which name the story's sessions.
   readonly records?: readonly LaunchRecord[] | undefined;
+  readonly sessionsHistory: StorySessionsHistory;
   readonly source: string;
   readonly identity: string;
   readonly round: number;
@@ -52,6 +55,7 @@ export function useStorySessionScope({
     useCurrentPublishedSessions(source),
     source,
     identity,
+    sessionsHistory.unread,
   );
   // The chosen sessions' published UUIDs, oldest first, while each has one;
   // several are read together as one combined comparison.
@@ -102,7 +106,10 @@ export function useStorySessionScope({
     // The chosen sessions' selection; the whole story has none.
     selection: chosen.length === 0 ? undefined : selection,
     unreadable:
-      chosen.length === 0 || published !== undefined
+      chosen.length === 0 ||
+      published !== undefined ||
+      // A chosen session not listed yet may still be read.
+      (sessionsHistory.story === "reading" && listed.length < chosen.length)
         ? undefined
         : unreadableChoice(chosen, listed),
     // One chosen session's recorded runs, from its default answer.

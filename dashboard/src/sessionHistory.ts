@@ -5,8 +5,8 @@
 // select what they show by full identity, so two names sharing a key only
 // bring a session nobody shows.
 
-import { launchSubject } from "./agentLaunch.ts";
-import type { LaunchWithState } from "./launchRecord.ts";
+import { storyOf } from "./agentLaunch.ts";
+import type { LaunchRecord, LaunchWithState } from "./launchRecord.ts";
 import { reportingReferenceOf } from "./sessionListing.ts";
 
 export type SessionHistory = {
@@ -39,18 +39,32 @@ export const storyHistoryKey = (sourceId: string, identity: string) =>
 export const referenceHistoryKey = (sourceId: string, reference: string) =>
   historyKey("reference", sourceId, reference);
 
+// Every key of the sessions about a story or reporting under a reference.
+export const historyKeysNaming = (
+  sourceId: string,
+  {
+    identity,
+    reference,
+  }: {
+    readonly identity: string | undefined;
+    readonly reference: string | undefined;
+  },
+): readonly string[] => [
+  ...(identity === undefined ? [] : [storyHistoryKey(sourceId, identity)]),
+  ...(reference === undefined
+    ? []
+    : [referenceHistoryKey(sourceId, reference)]),
+];
+
 // Every key that names `session`.
-export function historyKeysOf(session: LaunchWithState): readonly string[] {
-  const { source } = session.request;
-  const { identity } = launchSubject(session.request);
-  const reference = reportingReferenceOf(session);
-  return [
-    ...(identity === undefined ? [] : [storyHistoryKey(source, identity)]),
-    ...(reference === undefined
-      ? []
-      : [referenceHistoryKey(source, reference)]),
-  ];
-}
+export const historyKeysOf = (
+  session: Pick<LaunchRecord, "request"> &
+    Pick<LaunchWithState, "reportingReference">,
+): readonly string[] =>
+  historyKeysNaming(session.request.source, {
+    identity: storyOf(session.request),
+    reference: reportingReferenceOf(session),
+  });
 
 // The keys as one parameter value, the same for the same set.
 const historyKeysText = (keys: ReadonlySet<string>) =>

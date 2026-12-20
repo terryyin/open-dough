@@ -9,10 +9,10 @@ import {
 } from "../../src/sessionHistory.ts";
 import {
   collectedHistory,
+  historyIn,
   holdsHistory,
   nextOverviewAsk,
   sessionHistoryNeeds,
-  storyHistoryIn,
 } from "../../src/sessionHistoryNeeds.ts";
 
 const stories = (...names: string[]): SessionHistory => ({
@@ -52,11 +52,17 @@ test("a held read repeats the history of the answer it holds when less is needed
 });
 
 test("a story is read once an answer asked for it, or for every session, came", () => {
-  expect(storyHistoryIn(undefined, "open-dough", "a")).toBe("reading");
-  expect(storyHistoryIn(stories("b"), "open-dough", "a")).toBe("reading");
-  expect(storyHistoryIn(stories("a"), "doughnut", "a")).toBe("reading");
-  expect(storyHistoryIn(stories("a"), "open-dough", "a")).toBe("read");
-  expect(storyHistoryIn("whole", "open-dough", "a")).toBe("read");
+  expect(historyIn(undefined).ofStory("open-dough", "a")).toBe("reading");
+  expect(historyIn(stories("b")).ofStory("open-dough", "a")).toBe("reading");
+  expect(historyIn(stories("a")).ofStory("doughnut", "a")).toBe("reading");
+  expect(historyIn(stories("a")).ofStory("open-dough", "a")).toBe("read");
+  expect(historyIn("whole").ofStory("open-dough", "a")).toBe("read");
+});
+
+test("a reporting reference is named apart from a story of the same name", () => {
+  expect(historyIn(stories("a")).ofReference("open-dough", "a")).toBe(
+    "reading",
+  );
 });
 
 test("needs stated together are told once, and a dropped need is told to nobody", async () => {

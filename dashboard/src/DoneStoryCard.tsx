@@ -25,7 +25,7 @@ import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { CompletedSessionCard } from "./CompletedSessionCard.tsx";
 import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
-import { readingSessions } from "./SessionLists.tsx";
+import { readingSessions } from "./readingSessions.ts";
 import { sessionKey } from "./sessionReference.ts";
 import "./agent-assignment.css";
 import "./agent-launch.css";

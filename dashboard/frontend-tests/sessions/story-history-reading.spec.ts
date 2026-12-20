@@ -6,9 +6,12 @@ import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
-import { storyCard } from "../navigation/board-reading-page.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
-import { selectedStoryAction } from "../page-objects/storyActions.ts";
+import {
+  selectedStoryAction,
+  selectedStoryNotes,
+} from "../page-objects/storyActions.ts";
 import {
   doneSessionOf,
   reviewCard,
@@ -88,7 +91,7 @@ test("cards wait for their stories' Done sessions, then show the count, the sess
   expect(reading.query()).toBeNull();
   // One read without history before the published work, then one for every
   // card together, which holds no answer.
-  expect(asks.filter(({ names }) => names > 0)).toEqual([
+  expect(asks.filter(({ names }) => names > 0)).toMatchObject([
     { held: undefined, names: 3 },
   ]);
 });
@@ -109,6 +112,36 @@ test("a failed read of the needed sessions keeps the cards waiting", async () =>
   expect(asks).toHaveLength(asked);
 });
 
+test("a selected Taken story offers Follow up only once its Done sessions are read and none opens its terminal", async () => {
+  const reopenable = story("Reopen the cache", 953);
+  const machine = historyAnsweringMachine(
+    makeMe.aMachineAnswer
+      .observingUnavailable(doneSessionOf(taken, "lost", 30))
+      .observingDone(doneSessionOf(reopenable, "reopenable", 20))
+      .please(),
+  );
+  const settle = machine.hold();
+  await mountBoardFrame(
+    boardWork([], { taken: [taken, reopenable] }),
+    { width: 2400, height: 900 },
+    "stories",
+    machine.machine,
+    { awaitSessionsRead: false },
+  );
+  const followUp = selectedStoryAction("Follow up");
+  for (const { title } of [reopenable, taken]) {
+    await boardReading.selectStory(title);
+    await expect.element(selectedStoryNotes()).toBeVisible();
+    expect(followUp.query()).toBeNull();
+  }
+
+  settle("answer");
+
+  await expect.element(followUp).toBeVisible();
+  await boardReading.selectStory(reopenable.title);
+  await expect.element(followUp).not.toBeInTheDocument();
+});
+
 test("a chosen session's story beyond the first ten is brought into view once its sessions are read", async () => {
   const stories = Array.from(new Array(12).keys(), (index) => ({
     identity: `SEED-${String(700 + index)}#done`,
@@ -119,7 +152,6 @@ test("a chosen session's story beyond the first ten is brought into view once it
     makeMe.aMachineAnswer
       .observingDone(doneSessionOf(last, "of-the-last", 1))
       .please(),
-    { latest: 1 },
   );
   const { done, doneReads } = makeMe.aDoneCatalog
     .holding(
@@ -139,11 +171,13 @@ test("a chosen session's story beyond the first ten is brought into view once it
     { done: doneReads },
   );
   await expect.poll(() => machine.asks.at(-1)?.names).toBe(10);
-  const settle = machine.hold();
   await page.getByRole("button", { name: /^Sessions/ }).click();
   const list = page.getByRole("region", { name: "Recently done sessions" });
   await list.getByRole("button", { name: "Recently done sessions" }).click();
-  await list.getByRole("button", { name: last.title }).click();
+  const row = list.getByRole("button", { name: last.title });
+  await expect.element(row).toBeVisible();
+  const settle = machine.hold();
+  await row.click();
 
   const card = doneCard(last.title);
   await expect.element(card.getByText("Reading sessions…")).toBeInTheDocument();

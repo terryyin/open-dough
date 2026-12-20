@@ -150,7 +150,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 ### 3. Let the remaining views state the history they show
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: The opened sidebar list, Intent's session scopes, Follow up, the
 side panel and followed launches state their needs through the same owner. The
@@ -287,6 +287,10 @@ about 450 kB.
   removes. The page reads its overview before published work arrives, so a visit
   makes two overview reads once naming is on. A selected Taken story's history
   is already needed through its card.
+- Slice 3: `useHistoryNeed` states keys and `latest`; `useStorySessionsHistory`
+  covers a story with its published sessions' references; `newestDone` is the
+  only source of the sidebar list's rows. `historyAnsweringMachine` answers
+  reads that name history and can change its answer within a case.
 
 ## Story obligations
 
@@ -319,6 +323,26 @@ Disposition: no user cost "The cost of a visit follows the work on screen": view
 Reported: slice 2 — "A project whose only session is Done and names no story now reads "No sessions are listed in Recently done.""
 Story clause: "Counts, unread reports and review marks are never wrong"
 Disposition: no user cost "opens or refreshes the Board without downloading the sessions they finished long ago": the project does keep a session, so the new words are true where the old ones were not.
+
+### G7. A session with neither story nor reporting reference has no key
+Reported: slice 3 — "A side-panel session with neither a story nor a reporting reference has no history key. Once naming is on, a Done mark elsewhere leaves it in the state it was opened with."
+Story clause: "Counts, unread reports and review marks are never wrong"
+Disposition: no user cost "The cost of a visit follows the work on screen": every launch carries a reporting context; all 737 records this machine keeps on 2026-12-20 have one, so no such session exists.
+
+### G8. A deletion can place a card's older session in the spare batch
+Reported: slice 3 — "After this page deletes one of the newest Done sessions, a card's older session could briefly take the last loaded row until the next read."
+Story clause: "scrolling to the end brings older ones until the history ends"
+Disposition: no user cost "opens or refreshes the Board without downloading the sessions they finished long ago": that row is the last of the spare batch of 20 below the shown rows, and the deletion itself makes the page read again (`invalidateRevision` in `machineOverview.ts`).
+
+### G9. A session published while a Follow up dialog is open joins late
+Reported: slice 3 — "A session published while a Follow up dialog is open joins the choices only once its launch is read, and nothing says so."
+Story clause: "its report, landing and Follow up are there"
+Disposition: no user cost "The cost of a visit follows the work on screen": the dialog was opened for the sessions read before it, and the new one joins with the read its publication causes.
+
+### G10. No failed history read in the sidebar list, Intent or Follow up
+Reported: slice 3 — "No case covers a failed history read in these views." and "In Intent, a chosen session that isn't listed yet shows as reading while its story is unread. No direct test."
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: receiving slice 4
 
 ## Verification and delivery
 

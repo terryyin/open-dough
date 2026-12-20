@@ -70,7 +70,10 @@ export function SelectedStoryActions({
   readonly launches: ComponentProps<typeof SelectedWorkActions>["launches"] &
     ComponentProps<typeof TakenStoryFollowUp>["launches"] &
     ComponentProps<typeof StoryFollowUp>["launches"] &
-    Pick<MachineSessions, "launched" | "records" | "storyStartupOf">;
+    Pick<
+      MachineSessions,
+      "launched" | "records" | "history" | "storyStartupOf"
+    >;
   // The selected Recently done entry from the listed records, before paging.
   readonly selectedDone?: Listed | undefined;
   // The catalog revision that entry's body was read at.
@@ -144,9 +147,11 @@ export function SelectedStoryActions({
         : undefined,
     current: currentTerminalOf(sessions, hostOperations),
   };
-  // Whole-story Follow up reads every session the story retains.
+  // Whole-story Follow up reads every session the story retains. The story's
+  // card states the need for them.
   const followsUp =
     taken &&
+    launches.history.ofStory(sourceId, entry.identity) === "read" &&
     offersFollowUp(
       storySessionsOf(launches.records, sourceId, entry.identity),
       hostOperations,
