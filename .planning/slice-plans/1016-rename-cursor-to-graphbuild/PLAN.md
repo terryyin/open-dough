@@ -1,0 +1,145 @@
+# Rename Cursor to GraphBuild
+
+**Identity:** SEED-486#rename-cursor-to-graphbuild
+
+**Source:** [Rename Cursor to GraphBuild](../../seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild)
+
+## Goal and scope
+
+A developer using the host whose id is `cursor` sees GraphBuild. The
+dashboard, the session's displayed host name, and the other words Open Dough
+shows or sends for that host say GraphBuild. Checks of those words require
+GraphBuild.
+
+Leave the host id `cursor`, the `cursor/` branch namespace, and the reporting
+instruction's host id in place. Leave Cursor-the-editor, the Accepted
+installation wording, historical records, other stories, and vendor addresses
+as the seed's scope limits say.
+
+## Current decisions
+
+The spoken name already has one home: `hostDescriptions.cursor.name`, read
+through `hostName` in
+[sessionCapabilities.ts](../../../dashboard/src/sessionCapabilities.ts).
+Change that name to GraphBuild. Compose the remaining developer-facing
+sentences from it. Do not add a second naming service, and do not rename the
+host id.
+
+PFE: the launch and recovery heading already uses that home. Other sentences
+still spell the name themselves, including
+[cursorRunnerSentence](../../../dashboard/src/cursorRunnerSessions.ts) and the
+unconfirmed-stop explanation in
+[stop.ts](../../../dashboard/server/hosts/cursor/stop.ts). Those copies are
+the same name, so slice 2 folds them into the home.
+
+Follow [ADR 0001 — Ubiquitous language](../../../docs/adrs/0001-ubiquitous-language-accepted.md):
+Cursor in the installation vocabulary stays Cursor, as do
+[ADR 0004](../../../docs/adrs/0004-client-installation-and-update-accepted.md)
+and
+[ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md).
+Follow [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md):
+the Sessions sidebar stays that concept. Its section title changes with the
+host name. Do not edit the Accepted ADR sentence that still quotes today's
+title.
+
+Follow [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+and [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e).
+Keep the existing frontend Vitest and e2e Playwright journeys. Add no test
+support wrapper. A test whose subject is the communicated name expects the
+literal GraphBuild. A test about something else reads `hostName("cursor")`
+instead of copying the spelling.
+
+Local gate under AGENTS.md and the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+Verify AC and run long macOS checks fully awake under `caffeinate -s -i`.
+Prefix focused proofs with `npm run --silent lint -- --authored &&`.
+
+## Decisive premises
+
+Observed in this preparation worktree at `c75996dab` on 2026-12-20, macOS,
+Node v24.21.0, Vitest 5.1.2. The scratch edit was reverted before this plan
+was written.
+
+| Consumer | Observation and result | Remainder |
+| --- | --- | --- |
+| Startup recovery heading (slice 1) | With `hostDescriptions.cursor.name` set to GraphBuild, `npx vitest run --config dashboard/frontend.vitest.config.mts dashboard/frontend-tests/launches/startup-recovery.spec.ts -t "Cursor recovery offers Recheck"` failed. The mounted heading was "Ad hoc session · session start in GraphBuild" while the test still required Grok Build. Restoring the name left the tree clean. | Other composed readers are slice 1's search. |
+| Sentences that spell the name (slice 2) | At this revision, `cursorRunnerSentence` returns "The Grok Build runner is running." and the other runner states with the same spelling. `stop.ts` explains an unconfirmed stop as "the hangup could not be delivered to the Grok Build runner", and `e2e/sessions/agent-session-cursor-stop.spec.ts` asserts that substring. Neither reads `hostName`. | The page render of those sentences is slice 2's proof. |
+
+## Ordered slices
+
+### 1. Show GraphBuild where the host name is already shared
+
+Type: Behavior
+Status: planned
+
+Behavior: With this host available, the developer opens it. Dashboard text
+composed through `hostName` or `hostDescriptions.cursor.name`, including the
+startup recovery heading and the session's displayed host name, says
+GraphBuild. It does not say Grok Build or Cursor.
+
+Until slice 2, a sentence or label that still spells the old name itself,
+including "Running Grok Build sessions" and the runner and stop explanations,
+may keep that spelling.
+
+Proof: Set the shared name to GraphBuild. In
+`dashboard/frontend-tests/launches/startup-recovery.spec.ts`, the Cursor
+recovery heading expects "Ad hoc session · session start in GraphBuild".
+Search observer words for "Grok Build". Update every reader whose text is
+composed from the shared name, and run those readers. Leave a reader that
+asserts a sentence not composed from the shared name for slice 2. One focused
+proof starts:
+
+`npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/frontend.vitest.config.mts dashboard/frontend-tests/launches/startup-recovery.spec.ts -t "Cursor recovery offers Recheck"`
+
+### 2. Say GraphBuild in the remaining words and their checks
+
+Type: Behavior
+Status: planned
+
+Behavior: Labels, runner sentences, launch and recovery explanations, and
+instruction-delivery words that name this host say GraphBuild. An expectation
+whose subject is that communicated name requires GraphBuild. The reporting
+instruction still records the host id `cursor`. Guidance about the Cursor
+editor still says Cursor.
+
+Proof: Compose the remaining developer-facing sentences from `hostName("cursor")`.
+Keep a literal GraphBuild assertion on the unconfirmed-stop explanation in
+the stop journey, and on the launch notice a developer reads while the first
+instruction is still being taken. Search again for "Grok Build" and for a
+developer-visible "Cursor" that names this host. Excluded hits stay: the host
+id, branch namespace, editor and installation wording, historical records,
+other stories, vendor addresses, and the Accepted ADR sentence. Run the
+readers the search finds, including the stop journey and the cursor launch
+terminal specs.
+
+Two files this slice edits are already over 250 lines. Split them along these
+seams before the name edit, then keep each file at or under 250 lines.
+
+`e2e/sessions/agent-session-cursor-stop.spec.ts` is 264 lines. Confirmed stop
+stays in that file: the active working session ends, and a later confirmed
+stop clears a retained unconfirmed stop. Unconfirmed stop moves to
+`e2e/sessions/agent-session-cursor-stop-unconfirmed.spec.ts`: the runner
+cannot be reached, the session is already locally done, and the runner still
+holds the session past confirmation. The several-sessions file stays as it
+is. Preserved proof is those same journeys.
+
+`dashboard/backend-tests/terminals/agent-terminal-cursor-launch.spec.ts` is
+260 lines. A ready screen that accepts the instruction and later typing stays
+in that file (its first three tests). A screen that is not the composer yet
+moves to `dashboard/backend-tests/terminals/agent-terminal-cursor-launch-unready.spec.ts`:
+trust that never becomes the composer, a screen that becomes ready, a trust
+screen that becomes the arrow composer, and the long instruction on that
+composer. The existing wait spec keeps the launch-bound timeout and stays
+under 250 lines; edit its GraphBuild sentence in place.
+
+Search those stems in test selectors, workflow globs, and comments that point
+at the old paths, and update the ones that select tests. Historical finding
+notes that mention the old paths stay. No expected product edit starts above
+250 lines. `dashboard/server/hosts/cursor/stop.ts` is 54 lines and
+`dashboard/src/RunningCursorSessions.tsx` is 176.
+
+## Plan review
+
+Slice-plan refinement was not needed. The two slices are one spoken name:
+first where it is already shared, then the sentences that still spell it.
+Further cuts would split that name by file. This review found no remaining
+slice-specific concern.
