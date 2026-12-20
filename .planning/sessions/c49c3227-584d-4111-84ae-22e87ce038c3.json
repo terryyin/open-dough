@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sessionId": "c49c3227-584d-4111-84ae-22e87ce038c3",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T02:53:31.531Z",
+  "story": "SEED-457#open-and-refresh-the-board-over-a-slow-connection",
+  "ranges": [
+    {
+      "base": "722881e782bebd89548103069b16f02d614704ea",
+      "candidate": "b6d19c3c3adbbc29d0b7d42f6c8d404fa46a8af8"
+    },
+    {
+      "base": "b6d19c3c3adbbc29d0b7d42f6c8d404fa46a8af8",
+      "candidate": "6865a3f8f83a7d9be3b07b00fe794d42de3110d3"
+    },
+    {
+      "base": "6865a3f8f83a7d9be3b07b00fe794d42de3110d3",
+      "candidate": "08f1d34c47ef172077dd02f8eb16e3d7a50a4439"
+    },
+    {
+      "base": "08f1d34c47ef172077dd02f8eb16e3d7a50a4439",
+      "candidate": "2969e3785aca72b150378abf6980551d436ccb4c"
+    },
+    {
+      "base": "2969e3785aca72b150378abf6980551d436ccb4c",
+      "candidate": "1a29b5d4ec87399782ade4dc0d94ff3a3ca88231"
+    },
+    {
+      "base": "1a29b5d4ec87399782ade4dc0d94ff3a3ca88231",
+      "candidate": "73f3f69fb2426abcdd49fb14d8f89248b786d87b"
+    },
+    {
+      "base": "e83b5e2a0e1aac638b69a190dd68fc537cb7bae9",
+      "candidate": "c64c84532a2fa51a91b25710f0f01ca6e6da9b56"
+    },
+    {
+      "base": "c64c84532a2fa51a91b25710f0f01ca6e6da9b56",
+      "candidate": "1a33e167d7377b30d2ef0b7348af7b353f5bb023"
+    }
+  ]
+}
