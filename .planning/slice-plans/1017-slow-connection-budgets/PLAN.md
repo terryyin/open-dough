@@ -237,7 +237,7 @@ above. Run the browser command below.
 ### 6. Catch expensive terminal exchanges
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A fixed sequence of terminal redraws and keystrokes stays within
 budget while preserving ordered output, controls and input echoes.
@@ -249,6 +249,15 @@ deltas from attached readiness through the last echo. Bound negotiated
 traffic and preserve the ordinary comparison. Report setup and background
 Board costs only in the live comparison. Show a larger transmitted exchange
 fails the cap and a missing echo fails delivery. Run the terminal command.
+
+Delivered: two rounds of 50 redraws and one key took exactly 38 B up and
+17,428 B down in five runs. Caps are 50 B up and 18,300 B down, the latter
+with 5% for another platform's zlib. The terminal command passed 7 tests.
+Scratch faults, since removed: an extra 40 B frame per server message
+(21,712 B), one uncompressed redraw (19,088 B) and an extra frame per key
+(130 B up) failed the caps with delivery intact. A missing echo failed
+delivery. Excesses under 872 B down or 12 B up pass. No live terminal figure
+exists yet to compare with.
 
 ## Local gates and review
 
