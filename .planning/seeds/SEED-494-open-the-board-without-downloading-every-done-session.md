@@ -59,7 +59,7 @@ Follow up and history. Counts and unread reports stay right. Changes how much
 is kept and how long are excluded.
 
 The slow-connection comparison left open by
-[SEED-491](https://github.com/terryyin/open-dough/blob/1d7ad02211860801d04db3d89a40e0eb603e6864/.planning/seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md)
+[SEED-491](https://github.com/terryyin/open-dough/blob/bb0db769c9c7f5ac6bbd2f8aa36bfd026b92035f/.planning/seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md)
 belongs here: run the probe above from another machine on a real slow link
 before and after the change, including a session that changes state and a
 terminal exchange. Only the developer can arrange that link.
