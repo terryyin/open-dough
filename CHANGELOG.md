@@ -1,3 +1,15 @@
+## 0.3.124 - 2026-12-20
+
+- Execute Plan tells Cursor implementers to start from a complete Task brief without rereading the full skill. If the brief lacks a required detail such as the proof command, or the checkout differs, the implementer reports the gap before editing. Codex and Claude Code handoffs are unchanged.
+- Product Backlog adds helpers for the Dashboard to validate a complete queue order, preserve surrounding Markdown and publish one reorder from a verified base. A changed backlog stops the save so the developer can review incoming work.
+- In the source repository, developers can reorder Board cards and save explicitly. The Board defers hidden portraits and optional views, compresses large responses and reuses unchanged data across publications. Live latency over a roaming connection remains unmeasured.
+
+The released payload contains 372 files. It adds one path and revises two. The installer and host integrations are unchanged.
+
+Release-source and self-installation checks passed locally. [Hosted CI passed at `73f3f69fb`](https://github.com/terryyin/open-dough/actions/runs/50569988311).
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), the [Cursor Task review](https://github.com/terryyin/open-dough/commit/846b91ca8) verified the complete brief and the missing-command refusal. The comparison did not establish token savings. This release reuses the native evidence cited in 0.3.120 for unchanged host entry points. No acceptance exception was used.
+
 ## 0.3.123 - 2026-12-16
 
 - The CI notification hook ignores Bash output lines that start with `CI_OBSERVER ` but are not observer receipts, such as await results and receipt lines cut short by the command that printed them. Claude Code no longer reports "PostToolUse:Bash hook failed" for them.
