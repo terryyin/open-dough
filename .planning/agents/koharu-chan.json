@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Koharu-chan",
+  "email": "koharu-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-339#show-when-codex-cloud-needs-input",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}
