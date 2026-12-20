@@ -30,11 +30,11 @@ intent introduced or affected by a newly developed story.
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
 - [Run Open Dough tasks with Claude Code in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud) — SEED-339#run-tasks-with-claude-code-in-the-cloud ([plan](slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md))
-- [Measure and guard dashboard performance on slow connections](seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md#measure-and-guard-dashboard-performance-on-slow-connections) — SEED-491#measure-and-guard-dashboard-performance-on-slow-connections ([plan](slice-plans/1017-slow-connection-budgets/PLAN.md))
 - [Find cloud sessions and see which finished](seeds/SEED-339-dashboard-cloud-agent-launches.md#find-cloud-sessions-and-see-which-finished) — SEED-339#find-cloud-sessions-and-see-which-finished ([plan](slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md))
 
 ## Backlog list
 
+- [Open the Board without downloading every Done session](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session) — SEED-494#open-the-board-without-downloading-every-done-session
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session

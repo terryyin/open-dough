@@ -105,8 +105,9 @@ async function redrawBytes(perMessageDeflate: boolean, screens: string[]) {
       true,
     ]);
 
-    // Count incoming WebSocket bytes after the handshake and readiness exchange.
-    const before = response.socket.bytesRead;
+    // Count WebSocket bytes both ways after the handshake and readiness exchange.
+    const { socket: wire } = response;
+    const before = { up: wire.bytesWritten, down: wire.bytesRead };
     const received: string[] = [];
     socket.on("message", (data: Buffer, binary) => {
       if (!binary) received.push(data.toString());
@@ -117,14 +118,18 @@ async function redrawBytes(perMessageDeflate: boolean, screens: string[]) {
       await expect.poll(() => received.at(-1)).toBe(`echo ${key}`);
     }
     expect(received).toEqual([...screens, "echo a", ...screens, "echo b"]);
-    return response.socket.bytesRead - before;
+    // The last echo answers the last key, so every sent byte is counted too.
+    return {
+      up: wire.bytesWritten - before.up,
+      down: wire.bytesRead - before.down,
+    };
   } finally {
     socket.terminate();
     attach.mockRestore();
   }
 }
 
-test("negotiated redraws use fewer bytes while preserving ordered text, controls and input", async () => {
+test("negotiated redraws stay within their byte caps and use fewer bytes while preserving ordered text, controls and input", async () => {
   const screens = Array.from(Array(50).keys(), (frame) =>
     Array.from(
       Array(22).keys(),
@@ -135,7 +140,15 @@ test("negotiated redraws use fewer bytes while preserving ordered text, controls
   const ordinary = await redrawBytes(false, screens);
   const negotiated = await redrawBytes(true, screens);
   console.info("Terminal redraw bytes", { ordinary, negotiated });
-  expect(negotiated).toBeLessThan(ordinary);
+  expect(negotiated.down).toBeLessThan(ordinary.down);
+
+  // Five runs each took exactly 38 B up and 17,428 B down. A redraw is about
+  // 174 B compressed and 1,850 B plain. Down leaves 5% for another platform's
+  // zlib, under one plain redraw. Keys go uncompressed, so up leaves less than
+  // one more 19 B key frame.
+  const activity = "100 negotiated terminal redraws and 2 keys, bytes";
+  expect(negotiated.down, `${activity} down`).toBeLessThanOrEqual(18_300);
+  expect(negotiated.up, `${activity} up`).toBeLessThanOrEqual(50);
 });
 
 describe("a bad frame closes the socket", () => {
