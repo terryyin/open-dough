@@ -18,6 +18,7 @@ import { keepRecord } from "./launchRecordStore.ts";
 import { establishedLaunch, type Started } from "./launchStart.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
+import type { SubmissionCheckout } from "./submissionCheckout.ts";
 
 // The native dispatch a session opens or recovers through: the delivered host
 // registry (`./launchHosts.ts`) in production.
@@ -43,6 +44,7 @@ export async function nativeSessionRun(
   controller: AbortController,
   { doneMarks, native, machine = machineLaunch }: NativeSessionServices,
   pending?: LaunchRecord,
+  checkout?: SubmissionCheckout,
 ): Promise<LaunchResult> {
   const host = native(recording.host);
   if (host === undefined) {
@@ -69,6 +71,7 @@ export async function nativeSessionRun(
           controller.signal,
           establishedLaunch(start),
           evidence,
+          checkout,
         )
       : host.recover === undefined
         ? ({

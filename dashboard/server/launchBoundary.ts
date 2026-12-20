@@ -92,6 +92,7 @@ import { LandedCiCollection, machineLifecycle } from "./landedCiCollection.ts";
 import { ReviewInitialSync } from "./reviewInitialSync.ts";
 import { installReviewInitialSyncMiddleware } from "./reviewInitialSyncBoundary.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import { submissionCheckoutsRemoved } from "./submissionCheckout.ts";
 import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 
 export function installAgentLaunchMiddleware(
@@ -186,7 +187,11 @@ export function installAgentLaunchMiddleware(
       terminals.close();
       launches.close();
       closeReviewInitialSyncRequests();
-      await Promise.all([doneSettled, reviewInitialSync.close()]);
+      await Promise.all([
+        doneSettled,
+        reviewInitialSync.close(),
+        submissionCheckoutsRemoved(),
+      ]);
     },
   };
 }

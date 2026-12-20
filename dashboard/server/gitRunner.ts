@@ -10,8 +10,9 @@ import { ownedProcess } from "./productionProcess.mjs";
 export type GitCall = {
   // The folder git runs in; the server's own folder when absent.
   readonly cwd?: string;
-  // Variables added to the server's environment for this call only.
-  readonly env?: Readonly<Record<string, string>>;
+  // Variables added to the server's environment for this call only; an
+  // undefined one is removed from it.
+  readonly env?: Readonly<Record<string, string | undefined>>;
   readonly signal?: AbortSignal;
   // What the call reads on its standard input, which is otherwise empty.
   readonly input?: string;

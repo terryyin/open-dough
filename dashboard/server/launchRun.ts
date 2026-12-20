@@ -29,6 +29,8 @@ import {
 } from "./launchReportingPreparation.ts";
 import { takeTerminalHandoff, withTerminalHandoff } from "./terminalHandoff.ts";
 import { launchWait } from "./launchWait.ts";
+import { cloudSubmission } from "./cloudSubmission.ts";
+import type { SubmissionCheckout } from "./submissionCheckout.ts";
 import { storyOf } from "../src/launchWorkflow.ts";
 import {
   nativeSessionRun,
@@ -120,6 +122,7 @@ async function startedRun(
         )
       : ({ kind: "none" } as const);
   let endWait: (() => void) | undefined;
+  let checkout: SubmissionCheckout | undefined;
   try {
     const publication =
       pending !== undefined && attempt.publication.kind === "published"
@@ -166,6 +169,15 @@ async function startedRun(
     const recording =
       reporting === undefined ? baseRecording : { ...baseRecording, reporting };
     await noteWorker?.(attemptWorker("launch"));
+    if (pending === undefined && isCloudRequest(recording)) {
+      const submission = await cloudSubmission(
+        source,
+        recording.cloudRevision,
+        controller.signal,
+      );
+      if (submission.kind === "failed") return submission;
+      checkout = submission.checkout;
+    }
     endWait = launchWait(() => {
       controller.abort();
     });
@@ -179,10 +191,13 @@ async function startedRun(
         controller,
         services,
         pending,
+        checkout,
       ),
     );
   } finally {
     endWait?.();
+    // A connected client keeps it until that client closes.
+    void checkout?.release();
     if (start.kind === "established") {
       progress
         .for(start.workflow.workflow)

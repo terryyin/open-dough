@@ -14,14 +14,27 @@ import {
   type HostLaunch,
 } from "../../hostLaunch.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
-import type { LocalFolder } from "../../localFolder.ts";
+import type { SubmissionCheckout } from "../../submissionCheckout.ts";
+import { inOwnRepository } from "../../submissionContents.ts";
 import { storyInput, type StoryInput } from "./input.ts";
 
 // Keep draining the JSON stream while the hosted turn runs. When the
 // dashboard closes, retire its own CLI clients, never the saved threads.
 const clients = new Set<ChildProcess>();
+const closeGraceMs = 2_000;
 export function closeCloudClients() {
-  for (const client of clients) client.kill();
+  for (const client of clients) {
+    client.kill();
+    // One that stays must not keep its checkout, and so this server, open.
+    const force = setTimeout(() => {
+      client.kill("SIGKILL");
+      client.stdout?.destroy();
+      client.stderr?.destroy();
+    }, closeGraceMs);
+    client.once("close", () => {
+      clearTimeout(force);
+    });
+  }
   clients.clear();
 }
 
@@ -36,20 +49,25 @@ const cloudEvent = z.discriminatedUnion("type", [
 ]);
 
 function submission(
-  cwd: string,
+  checkout: SubmissionCheckout,
   input: string,
   signal: AbortSignal,
 ): Promise<{ thread: string } | Exclude<HostLaunch, { kind: "launched" }>> {
   return new Promise((resolve) => {
     const client = spawn("codex", ["exec", "--cloud", "--json", input], {
-      cwd,
-      env: developerShellEnvironment(process.env),
+      cwd: checkout.path,
+      env: inOwnRepository(developerShellEnvironment(process.env)),
       stdio: ["ignore", "pipe", "pipe"],
     });
     clients.add(client);
-    client.once("close", () => {
-      clients.delete(client);
-    });
+    checkout.heldUntil(
+      new Promise((released) => {
+        client.once("close", () => {
+          clients.delete(client);
+          released();
+        });
+      }),
+    );
     const lines = createInterface({ input: client.stdout });
     let thread: string | undefined;
     let detail = "";
@@ -124,13 +142,13 @@ function submission(
 export async function launchCloud(
   source: PublishedSource,
   request: StoryInput,
-  folder: LocalFolder,
+  checkout: SubmissionCheckout | undefined,
   signal: AbortSignal,
   record: LaunchRecording | undefined,
 ): Promise<HostLaunch> {
-  if (!record || !request.cloudRevision || request.reporting)
+  if (!record || !request.cloudRevision || !checkout || request.reporting)
     throw new Error(
-      "Codex Cloud needs a verified published revision and independent recording.",
+      "Codex Cloud needs a verified published checkout and independent recording.",
     );
   const target = `origin/${source.ref}`;
   const execution = request.workflow === "execution";
@@ -149,7 +167,7 @@ export async function launchCloud(
     ].join(" "),
   );
   signal.throwIfAborted();
-  const result = await submission(folder.path, input, signal);
+  const result = await submission(checkout, input, signal);
   if (!("thread" in result)) return result;
   const session: CodexSession = {
     host: "codex",

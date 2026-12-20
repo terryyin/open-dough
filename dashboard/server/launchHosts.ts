@@ -20,6 +20,7 @@ import type {
   SessionObservation,
 } from "./hostLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
+import type { SubmissionCheckout } from "./submissionCheckout.ts";
 import type { FinalReportRead } from "../src/finalReportContract.ts";
 import type { WorkspaceState } from "../src/launchRecord.ts";
 import type { HostDescription, HostIdentity } from "../src/hostDescription.ts";
@@ -92,6 +93,8 @@ export type LaunchHost = {
     signal: AbortSignal,
     established?: EstablishedLaunch,
     record?: LaunchRecording,
+    // Where a cloud request's client starts, in place of `folder`.
+    checkout?: SubmissionCheckout,
   ): Promise<HostLaunch>;
   recover?(
     record: LaunchRecord,

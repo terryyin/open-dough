@@ -88,8 +88,9 @@ test("Cloud refinement starts once on the published story with no local assignme
         throw new Error(`Expected one submission, saw ${calls.length}`);
       return calls[0];
     });
-  await test.step("And the CLI starts in the project checkout", () => {
-    expect(realpathSync(cwd)).toBe(realpathSync(origin.project));
+  await test.step("And the connected CLI keeps its own folder outside my checkout", () => {
+    expect(existsSync(path.join(cwd, ".git"))).toBe(true);
+    expect(realpathSync(cwd)).not.toBe(realpathSync(origin.project));
   });
   const instruction =
     await test.step("And the command carried one JSON-mode prompt", () => {
@@ -135,6 +136,7 @@ test("Cloud refinement starts once on the published story with no local assignme
     const client = path.join(dashboard.home, "client");
     await expect.poll(() => readExitSignal(client)).toBe("SIGTERM");
     await expect.poll(() => processRunning(pid)).toBe(false);
+    await expect.poll(() => existsSync(cwd)).toBe(false);
     expect(keptLaunchRecords(dashboard)).toMatchObject([
       { session: { location: "cloud", sessionId: thread } },
     ]);

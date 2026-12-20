@@ -208,7 +208,7 @@ completion.
 ### 4. Submit only the published project
 
 Type: Behavior
-Status: planned
+Status: done
 
 Run Codex submission from the disposable checkout described above. Reuse
 that source for Claude in 6 and 8. Pin HEAD and the target ref, restrict
@@ -227,6 +227,16 @@ Compare its tree, refs and history with the published pin. Confirm the
 markers are absent and the developer checkout and index unchanged. Make
 isolation fail and observe zero submissions. Verify cleanup on each exit.
 A run from the developer checkout must fail this proof.
+
+**Delivered.** `submissionCheckout.ts` copies the pin's reachable objects
+from the Review repository into a new temporary folder.
+`submissionContents.ts` verifies it before a client starts, and the folder
+stays until that client closes. `launchRun.ts` builds it before the 30 s
+launch wait, with a 120 s limit. This project took 7.8 s. Hosts receive it
+as the last `launch` argument. Claude asks "Trust this folder?" for each new
+path, with "No, exit" selected, so slice 6 decides whether it needs a fixed
+path. A killed Dashboard leaves its folder in the temporary directory. Codex
+has not yet run natively from such a folder, which slice 5 observes.
 
 ### 5. Replace Codex Cloud trunk delivery with branch integration
 

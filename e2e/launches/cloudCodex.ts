@@ -3,6 +3,7 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { installSubmissionCapture } from "./cloudSubmission.ts";
 import { appendedFileRecords } from "../../dashboard/test-support/support/appendedRecords.ts";
 import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
 
@@ -13,12 +14,14 @@ export const thread = "aaaa1111-2222-4777-8666-000000112233";
 function installCloudCommand(codexProtocol: FakeCodex, origin: string) {
   const executable = path.join(codexProtocol.binDir, "codex");
   renameSync(executable, `${executable}.cjs`);
+  installSubmissionCapture(codexProtocol.binDir);
   writeFileSync(
     executable,
     `#!/usr/bin/env node
 if (process.argv[2] !== "exec") return require("./codex.cjs");
 const fs = require("node:fs");
 const home = require("node:os").homedir();
+require("./capture-submission.cjs");
 fs.appendFileSync(home + "/submitted", JSON.stringify({args:process.argv.slice(2), cwd:process.cwd(), pid:process.pid}) + "\\n");
 console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
 if (fs.existsSync(home + "/refuse")) {
