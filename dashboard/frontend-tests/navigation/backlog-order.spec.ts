@@ -1,10 +1,5 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import {
-  expectDocumentStill,
-  readsWhole,
-  zoomedViewport,
-} from "./board-accessibility.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { activate, selectCard } from "./recent-stories-frame.ts";
 import { mountBoard } from "./board-mount.ts";
@@ -18,6 +13,7 @@ import {
   other,
   refreshed,
   changedFacts,
+  laterBoard,
   wide,
   narrow,
   incoming,
@@ -114,16 +110,10 @@ test("the tinted draft stays with its project through selection and an unrelated
   await priorities("B", "C", "A");
 });
 
-test("incoming membership leaves C only in Taken and disables sorting until Cancel", async () => {
+test("incoming membership leaves C only in Taken and locks moves until Cancel", async () => {
   const { supply, move } = await draftWithBFirst();
   const tint = background(backlog);
-  supply([
-    boardWork([a, story("D", 4), b], {
-      revision: "b".repeat(40),
-      backlogText: "A\nD\nB\nTaken: C\n",
-      taken: [c],
-    }),
-  ]);
+  supply([laterBoard("b", [a, story("D", 4), b], [c])]);
   await expect.element(incoming).toBeVisible();
   expect(background(backlog)).toBe(tint);
   await priorities("B", "A", "D");
@@ -131,6 +121,7 @@ test("incoming membership leaves C only in Taken and disables sorting until Canc
     .element(taken.getByRole("article", { name: "C", exact: true }))
     .toBeVisible();
   await expect.element(reorderB).toBeDisabled();
+  await expect.element(save).toBeEnabled();
   move(2, 0);
   await selectCard("B");
   await priorities("B", "A", "D");
@@ -141,7 +132,7 @@ test("incoming membership leaves C only in Taken and disables sorting until Canc
   expect(background(backlog)).toBe(background(taken));
 });
 
-test("a file-only change locks the draft even after the original bytes return", async () => {
+test("a file-only change locks moves only until the original bytes return", async () => {
   const { supply } = await draftWithBFirst();
   supply([
     boardWork([a, b, c], {
@@ -150,44 +141,9 @@ test("a file-only change locks the draft even after the original bytes return", 
     }),
   ]);
   await expect.element(incoming).toBeVisible();
-  supply([refreshed]);
-  await expect.element(changedFacts).toBeVisible();
-  await expect.element(incoming).toBeVisible();
   await expect.element(reorderB).toBeDisabled();
-});
-
-async function incomingPriorityChange() {
-  const { supply } = await draftWithBFirst();
-  supply([
-    boardWork([c, b, a], {
-      revision: "b".repeat(40),
-      backlogText: "C\nB\nA\n",
-    }),
-  ]);
-  await expect.element(incoming).toBeVisible();
-}
-
-test("an incoming priority change disables Save before submission", async () => {
-  await incomingPriorityChange();
-  await expect.element(save).toBeDisabled();
-});
-
-test("a priority-only change shows the warning beside direction or wrapped above stories", async () => {
-  await incomingPriorityChange();
-  const heading = page.getByRole("heading", { name: "Near-future direction" });
-  const box = (part: typeof backlog) => part.element().getBoundingClientRect();
-  expect(box(incoming).left).toBeGreaterThan(box(heading).right);
-  expect(box(incoming).top).toBeLessThan(box(heading).bottom);
-  for (const size of [narrow, zoomedViewport]) {
-    await page.viewport(size.width, size.height);
-    expectDocumentStill();
-    expect(box(incoming).top).toBeGreaterThanOrEqual(box(heading).bottom);
-    expect(box(cancel).bottom).toBeLessThanOrEqual(box(backlog).top);
-    expect(readsWhole(incoming.element())).toBe(true);
-    expect(box(save).left).toBeGreaterThanOrEqual(0);
-    expect(box(cancel).right).toBeLessThanOrEqual(size.width);
-    expect(background(backlog)).not.toBe(background(taken));
-  }
-  await activateButton(cancel);
-  await priorities("C", "B", "A");
+  supply([refreshed]);
+  await expect.element(edited).toBeVisible();
+  await priorities("B", "A", "C");
+  await expect.element(reorderB).toBeEnabled();
 });

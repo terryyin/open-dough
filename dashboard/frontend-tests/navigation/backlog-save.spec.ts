@@ -1,9 +1,5 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import type {
-  BacklogOrderRequest,
-  BacklogOrderResult,
-} from "../../src/backlogOrder.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { activate } from "./recent-stories-frame.ts";
 import { boardWork } from "./board-work.ts";
@@ -15,6 +11,8 @@ import {
   other,
   refreshed,
   changedFacts,
+  laterBoard,
+  saving,
   cancel,
   save,
   backlog,
@@ -22,26 +20,16 @@ import {
   reorderB,
   background,
   draftWithBFirst,
+  heldPublication,
   priorities,
 } from "./backlog-editing.ts";
 
-const published = boardWork([b, c, a], {
-  revision: "d".repeat(40),
-  backlogText: "B\nC\nA\n",
-});
+const published = laterBoard("d", [b, c, a]);
 const accepted = { status: "accepted", revision: published.revision } as const;
-const saving = page.getByText("Edited · Saving…", { exact: true });
 
 async function readyToSave() {
-  const requests: BacklogOrderRequest[] = [];
-  let answer!: (result: BacklogOrderResult) => void;
-  const pending = new Promise<BacklogOrderResult>((resolve) => {
-    answer = resolve;
-  });
-  const { supply, move } = await draftWithBFirst((request) => {
-    requests.push(request);
-    return pending;
-  });
+  const { requests, publish, answer } = heldPublication();
+  const { supply, move } = await draftWithBFirst(publish);
   move(2, 1);
   await priorities("B", "C", "A");
   await expect.element(save).toBeEnabled();
@@ -85,12 +73,7 @@ test("acceptance clears the bar and tint but holds the order across a late old s
   supply([published]);
   await expect.element(reorderB).toBeEnabled();
   await priorities("B", "C", "A");
-  supply([
-    boardWork([c, a, b], {
-      revision: "e".repeat(40),
-      backlogText: "C\nA\nB\n",
-    }),
-  ]);
+  supply([laterBoard("e", [c, a, b])]);
   await priorities("C", "A", "B");
 });
 

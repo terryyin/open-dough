@@ -177,7 +177,7 @@ stays `failed`. Trunk without a backlog file is `failed`.
 ### 3. Save from the Board while a change is incoming
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A draft is open and the published backlog changes → the Board shows
 **Edited · Incoming changes**, locks moves, and offers Save and Cancel → Save sends
@@ -198,6 +198,12 @@ Check the controls at the narrow and zoomed sizes with a conflict message.
 ```sh
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/navigation/backlog-order.spec.ts dashboard/frontend-tests/navigation/backlog-save.spec.ts dashboard/frontend-tests/navigation/backlog-recovery.spec.ts
 ```
+
+Result: `backlogDraft.ts` holds the draft's rules. Incoming is derived, so it clears
+when the Board shows the base again. The accepted order is also released when the
+Board already shows the reconciled result, since no later change is then due. Only
+the recovery check still produces the `incoming` status. A production Vite build
+bundles the reconcile module.
 
 ### 4. Confirm a reconciled Save after a lost answer
 
@@ -236,7 +242,7 @@ Disposition: proved by slice 1: both adapters call the same `mergeBacklogs`, who
 ### G3. An observed incoming change still leaves only Cancel
 Reported: slice 2 — "An observed incoming change still leaves only Cancel, including after a conflict, until slice 3."
 Story clause: "offer Save as well as Cancel"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `backlog-incoming.spec.ts`, "after a conflict a further change keeps the draft and Save sends the same intent", and `backlog-order.spec.ts`, "incoming membership leaves C only in Taken and locks moves until Cancel".
 
 ### G4. A lost answer after a reconciled push reads as incoming
 Reported: slice 2 — "A lost answer after a reconciled push still reads as incoming until slice 4."
@@ -246,7 +252,7 @@ Disposition: receiving slice 4
 ### G5. The conflict message is unchecked at narrow width
 Reported: slice 2 — "The conflict message at narrow width, which slice 3 covers."
 Story clause: "Save and Cancel stay available."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `backlog-incoming.spec.ts`, "a conflict message beside the warning reads whole above stories on small screens".
 
 ### G6. The rejected-push sentence is unasserted when the backlog also changed
 Reported: slice 2 — "It now says the branch advanced even if the backlog changed."

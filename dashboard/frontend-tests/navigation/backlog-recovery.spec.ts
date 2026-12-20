@@ -5,13 +5,13 @@ import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { expectDocumentStill, zoomedViewport } from "./board-accessibility.ts";
-import { boardWork } from "./board-work.ts";
 import {
   a,
   b,
   c,
   work,
   queueText,
+  laterBoard,
   save,
   cancel,
   incoming,
@@ -101,13 +101,7 @@ test("an observation of our own push during confirmation never becomes a conflic
   const { supply } = await draftWithBFirst(publish, read);
   await activateButton(save);
   await expect.element(checking).toBeVisible();
-  supply([
-    boardWork([b, a, c], {
-      revision: intended.revision,
-      backlogText: intended.backlog,
-      taken: [],
-    }),
-  ]);
+  supply([laterBoard("b", [b, a, c])]);
   await expect.element(taken.getByRole("article")).not.toBeInTheDocument();
   await expect.element(checking).toBeVisible();
   await expect.element(save).toBeDisabled();
@@ -167,6 +161,26 @@ test("a failed check keeps the private order and checks again without resending"
   await activateButton(check);
   await expect.element(cancel).not.toBeInTheDocument();
   expect(read).toHaveBeenCalledTimes(2);
+  expect(publish).toHaveBeenCalledTimes(1);
+});
+
+test("an unconfirmed Save over a changed Board offers only Check origin and Cancel until confirmed", async () => {
+  const { publish, read } = services();
+  read
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce(intended);
+  const { supply } = await draftWithBFirst(publish, read);
+  await activateButton(save);
+  await expect.element(check).toBeVisible();
+  supply([laterBoard("b", [b, a, c])]);
+  await expect.element(taken.getByRole("article")).not.toBeInTheDocument();
+  await expect.element(check).toBeEnabled();
+  await expect.element(cancel).toBeEnabled();
+  await expect.element(save).toBeDisabled();
+  await expect.element(reorderB).toBeDisabled();
+  await activateButton(check);
+  await expect.element(cancel).not.toBeInTheDocument();
+  await expect.element(reorderB).toBeEnabled();
   expect(publish).toHaveBeenCalledTimes(1);
 });
 
