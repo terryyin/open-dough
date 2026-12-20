@@ -7,6 +7,7 @@ import {
 } from "./agentEffortCursorWorkflow.ts";
 import type { effortAgents } from "./agentEffortObservations.ts";
 import type { CursorCatalogEntry } from "./agentEffortCatalog.ts";
+import { hostName } from "../src/sessionCapabilities.ts";
 
 export function cursorEffortReport(options: {
   home: string;
@@ -20,7 +21,7 @@ export function cursorEffortReport(options: {
 }) {
   if (options.task)
     throw new Error(
-      "Cursor requires explicit --family; native task/turn ownership is unavailable",
+      `${hostName("cursor")} requires explicit --family; native task/turn ownership is unavailable`,
     );
   const roots =
     options.roots ??
@@ -54,14 +55,14 @@ export function cursorEffortReport(options: {
     path.basename(options.family) !== options.family
   )
     throw new Error(
-      "Choose an explicit Cursor --family SESSION; use --host cursor --list for identifiers",
+      `Choose an explicit ${hostName("cursor")} --family SESSION; use --host cursor --list for identifiers`,
     );
   const matches = families.filter(
     (directory) => path.basename(directory) === options.family,
   );
   if (matches.length > 1)
     throw new Error(
-      "Cursor family is ambiguous; choose its --cursor-root from --host cursor --list",
+      `${hostName("cursor")} family is ambiguous; choose its --cursor-root from --host cursor --list`,
     );
   const directory = matches[0];
   const gaps = new Set([
@@ -177,11 +178,9 @@ export function cursorEffortReport(options: {
         "retained-directory-family; worker completeness and request boundaries unknown",
     },
     peakInput: null,
-    peakInputRule:
-      "Cursor native transcripts cannot establish request input peaks.",
+    peakInputRule: `${hostName("cursor")} native transcripts cannot establish request input peaks.`,
     idleWakeRequests: unavailable,
-    idleWakeRule:
-      "Tool results and native request boundaries cannot establish Cursor idle-wake exposure.",
+    idleWakeRule: `Tool results and native request boundaries cannot establish ${hostName("cursor")} idle-wake exposure.`,
     gaps: [...gaps].sort(),
   };
 }

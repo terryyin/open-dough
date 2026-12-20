@@ -184,7 +184,7 @@ Current decisions say.
 ### 7. Say GraphBuild in the effort-family explanations
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Developer-facing effort sentences that name this host, including
 the explicit-family and ambiguous-family explanations, say GraphBuild. The
@@ -223,6 +223,8 @@ Slice 4 returned with both proof commands passed and the clock paused at 9.3 min
 Slice 5 returned at 8.2 active minutes and the clock was paused at 9. Catalog fields, the verification message, and the passive-status note use one `cursorName` constant defined before `hostDescriptions`. Other model and effort sentences call `hostName("cursor")`. No producer exists for the later-sessions warning. The planned commands did not run the blank-model reader or the passive-status readers; those three specs were run afterward and passed.
 
 Slice 6 returned at 7.3 active minutes and the clock was paused at 8.6. Launch and recovery explanations that spelled the old name now call `hostName("cursor")`. The sentences a reader already asserted were observed as literal GraphBuild. The other edited sentences use that same call and had no reader whose subject was the sentence.
+
+Slice 7 returned at 7.2 active minutes and the clock was paused at 8.2. The explicit-family, missing-family, and ambiguous-family refusals, plus `peakInputRule` and `idleWakeRule`, call `hostName("cursor")`. The three refusals were observed as literal GraphBuild. `peakInputRule` and `idleWakeRule` have no reader whose subject is the sentence. The closing search left comments, the absence-only launch sentence, machine tokens, editor and installation wording, and internal guards a developer does not see.
 
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
@@ -270,6 +272,12 @@ Promise: launch and recovery explanations that name this host say GraphBuild.
 
 Refactor: skipped. Each explanation calls `hostName("cursor")`. Folding those different refusals into one helper would mix launch, recovery, and admission. Report: none.
 
+Promise: developer-facing effort sentences that name this host say GraphBuild.
+
+- Boundary: the effort CLI over the dashboard server report. Setup: the retained-usage `home` fixture. The two refusals send `--host cursor` with no family, and `--host cursor --task SEED-0#absent`. The ambiguous case writes two `family` transcripts under different roots. Observation: `agent-effort-selection.spec.ts` requires "Choose an explicit GraphBuild --family SESSION" and "GraphBuild requires explicit --family"; `agent-effort-cursor-selection.spec.ts` requires "GraphBuild family is ambiguous". Command: `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/backend.vitest.config.mts dashboard/backend-tests/usage-history/agent-effort-selection.spec.ts dashboard/backend-tests/usage-history/agent-effort-cursor-selection.spec.ts`. Result: pass, 10 tests. Run record: `slice7-effort.log.run.json`, exitStatus 0, revision `27dae3659ca2427711a976ac05327fa7ef6de497`.
+
+Refactor: skipped. Each sentence calls `hostName("cursor")`. Folding those different refusals into one helper would mix them. `peakInputRule` and `idleWakeRule` use that same call and have no reader. Report: none.
+
 ## Story obligations
 
 ### G1. Session row host text is not asserted
@@ -286,5 +294,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`. Accepted slice 4 increment `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6`. Accepted slice 5 increment `7460847849787cecc24f81d7b5e7544e02f9c8d3` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`. Accepted slice 4 increment `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6`. Accepted slice 5 increment `7460847849787cecc24f81d7b5e7544e02f9c8d3`. Accepted slice 6 increment `27dae3659ca2427711a976ac05327fa7ef6de497` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
 - Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.
