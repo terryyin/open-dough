@@ -6,6 +6,7 @@
 // and the starts the machine is establishing. Revision envelopes around it
 // are `../../../dashboard/src/machineSessionsRevision.ts`.
 
+import { doneCountsOf } from "../../../dashboard/src/sessionHistory.ts";
 import {
   ObservedLaunchBuilder,
   SessionStateBuilder,
@@ -217,6 +218,7 @@ export class MachineAnswerBuilder {
       attempts: structuredClone(this.#attempts),
       attemptsReadable: this.#attemptsReadable,
       records: structuredClone(this.#records),
+      doneCounts: doneCountsOf(this.#records),
       creations: structuredClone(this.#creations),
       alerts: { available: false, reason: "No alerts are arranged." },
       establishing: establishedBy("execution"),

@@ -104,7 +104,7 @@ are reverted.
 ### 1. Answer a Sessions read with the open sessions and the named history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The machine keeps open and Done sessions → a Sessions read names some
 stories, references and a `latest` count → it gets every open session, exactly
@@ -272,6 +272,25 @@ does not happen in time, use the seed's figures as the byte baseline and report
 the missing times. After deployment, run `--only unattended` on the host for the
 bytes and record the totals here: session data under 45 kB for a visit, against
 about 450 kB.
+
+## Learnings
+
+- Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form, limits
+  (1,000 keys, 100,000 latest) and `doneCountsOf`. An empty history writes no
+  parameters. `doneCounts` leaves out a project that keeps none and is `{}`
+  before the first read, so "none kept" also needs the read to have answered.
+
+## Story obligations
+
+### G1. Dropped and failed gzip encodings have no direct test
+Reported: slice 1 — "Dropping gzip encodings beyond the 8 kept, and retrying a failed encoding, have no direct test."
+Story clause: "The cost of a visit follows the work on screen"
+Disposition: no user cost "The cost of a visit follows the work on screen": `SharedGzip` in `dashboard/server/agentLaunchResponse.ts` encodes a dropped or failed answer again for the next viewer, so only server work repeats and the bytes and content stay the same.
+
+### G2. No history-naming read has crossed a real socket
+Reported: slice 1 — "No test sends a history-naming read over a real socket yet"
+Story clause: "opening the Board shows the open sessions and Recently done as today"
+Disposition: receiving slice 4
 
 ## Verification and delivery
 

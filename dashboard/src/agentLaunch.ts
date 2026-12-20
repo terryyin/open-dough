@@ -199,6 +199,9 @@ export const launchRecordsSchema = z.object({
   attempts: z.array(attemptObservationSchema).default([]),
   attemptsReadable: z.boolean().default(true),
   records: z.array(launchWithStateSchema),
+  // How many Done sessions each project keeps, listed in `records` or not. A
+  // project keeping none is absent.
+  doneCounts: z.record(z.string(), z.number().int().positive()).default({}),
   creations: z.array(creationViewSchema).default([]),
   alerts: alertsSchema,
   establishing: z.array(z.string()),

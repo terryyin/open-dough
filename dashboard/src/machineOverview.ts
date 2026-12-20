@@ -40,6 +40,7 @@ export function useMachineOverview(
     } & Omit<ReadFacts, "alerts">
   >({
     known: [],
+    doneCounts: {},
     answeredAsk: 0,
     attempts: [],
     attemptsReadable: true,
