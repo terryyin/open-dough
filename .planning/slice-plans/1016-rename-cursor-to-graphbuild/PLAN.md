@@ -116,7 +116,7 @@ lines.
 ### 3. Say GraphBuild when a stop is unconfirmed
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The unconfirmed-stop explanation says GraphBuild. An expectation
 whose subject is that explanation requires the literal GraphBuild.
@@ -216,6 +216,8 @@ Slice 2 of the two-slice plan used 16.7 active minutes and is the second overrun
 
 The narrowed slice 2 returned at 9.6 active minutes with the runner sentences and the section title composed through `hostName("cursor")`, and both proof commands had already passed. The clock was paused at 11.5 minutes. The section title had two production copies of that composition. The refactor pass made `runningCursorSessionsLabel` the one composer, and the frontend specs were rerun after that edit.
 
+Slice 3 returned at 4.2 active minutes with the unconfirmed-stop explanations composed through `hostName("cursor")` and the stop spec already split. The clock was paused at 5.7 minutes. `agent-session-cursor-stop.spec.ts` was 264 lines; confirmed stop stayed and the three unconfirmed journeys moved. The launch-failed sentence in `cursorUnconfirmedStop.ts` still spells Grok Build and stays for a later slice.
+
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
@@ -234,6 +236,12 @@ Promise: the runner status sentences and the Sessions sidebar section for this h
 
 Refactor: `runningCursorSessionsLabel` is the one section-title composer. Report: `slice2-runner-refactor-report.md`.
 
+Promise: the unconfirmed-stop explanation says GraphBuild.
+
+- Boundary: the dashboard page and server, with the fake Cursor runner. Setup: `workingCursorTest`. The hangup journeys open a taken cursor session, then make the runner unreachable. The locally done journey marks that session done first. The still-holds journey keeps the session held past confirmation. Observation: `agent-session-cursor-stop-unconfirmed.spec.ts` requires "the hangup could not be delivered to the GraphBuild runner" and "the GraphBuild runner still holds this session", and still requires "still holds this session". The two confirmed journeys in `agent-session-cursor-stop.spec.ts` read "Session stopped." and leave `stopUnconfirmed` unset. Command: `npm run --silent lint -- --authored && caffeinate -s -i npx playwright test --config e2e/playwright.config.ts e2e/sessions/agent-session-cursor-stop.spec.ts e2e/sessions/agent-session-cursor-stop-unconfirmed.spec.ts`. Result: pass, 5 tests. Run record: `slice3-stop-e2e.log.run.json`, exitStatus 0, revision `55593fc638c4644ee0f08fcb51000c6e28ed9b74`.
+
+Refactor: skipped. The two explanations call `hostName("cursor")`, and the split follows the settled seam. The only new repetition is the one-line `closeOpenTerminal` helper in each stop spec; extracting it would add a test-support wrapper. Report: none.
+
 ## Story obligations
 
 ### G1. Session row host text is not asserted
@@ -250,5 +258,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
 - Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.
