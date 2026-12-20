@@ -35,6 +35,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Open the Board without downloading every Done session](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session) — SEED-494#open-the-board-without-downloading-every-done-session
 - [Find cloud sessions and see which finished](seeds/SEED-339-dashboard-cloud-agent-launches.md#find-cloud-sessions-and-see-which-finished) — SEED-339#find-cloud-sessions-and-see-which-finished
 - [Choose model and reasoning effort for cloud sessions](seeds/SEED-339-dashboard-cloud-agent-launches.md#choose-model-and-reasoning-effort-for-cloud-sessions) — SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar

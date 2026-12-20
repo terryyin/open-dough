@@ -118,59 +118,35 @@ scripts about 340 kB cold and under 100 B warm. Sessions reads were about
 settings, Board reads and images. The state-change and terminal windows have
 not been observed there.
 
-Slices 3–6 proceed before that run. Their calibration uses repeated fixture
-runs and the contributors above. Slice 2 then compares them with the live
-figures and revises a workload that misses a major live contributor.
+The Sessions list was the largest repeated cost. It held 1,004 sessions, 998
+of them Done. Those took 296 kB of its 302 kB gzip. The published session
+listing added 139 kB for 666 records.
 
 Slice 1 used 33.6 active minutes. Its estimate left out building the probe.
-Only the owner-operated observation remains.
 
 ## Story obligations
 
 ### G1. Live slow-connection comparison awaits a remote client
 Reported: slice 1 — "The deployment host can only check the method; no remote client on a slow link was available to the executor."
 Story clause: "Measure the deployed Dashboard from one visible browser tab on a real slow Tailscale connection."
-Disposition: return
+Disposition: owner changed "the developer closed this story on the measurement taken from the Dashboard's own host"
 
 ## Ordered slices
 
-### 1. Compare a cold Board with a warm refresh on the real link
+### 1. Measure the deployed Board's cold, warm and idle cost
 
 Type: Behavior
-Status: planned
+Status: done
 
-Behavior: On the remote client, open a project with queued work from a
-fresh browser cache, then reload normally with the cache enabled and intact.
-Show how long and how many bytes each visit costs.
+Behavior: A repeatable probe shows how long a cold visit, a warm refresh and
+an idle minute take on the deployed Dashboard, and what each transfers.
 
-Proof: First probe the authorized path and isolate one visible tab. Verify
-a known response advances the counters, including upload, and check cache
-hits or revalidation. From navigation start measure through the first
-readable, actionable Backlog card. Immediately select it and confirm the
-Highlight. Record time to usability separately from transfer through the
-opening reads settling. Account for late assets without waiting for SSE
-closure. Compare the same cutoffs on reload, with up, down, total and
-ranked categories for each. Repeat a pair if the build or workload changed.
-
-### 2. Compare the cost of staying connected
-
-Type: Behavior
-Status: planned
-
-Behavior: On the same connection, separate the ongoing cost of an idle
-Board from watching a changing Session and interacting with a terminal.
-
-Proof: Probe a live event and an authorized terminal exchange for counter
-coverage. Take non-overlapping visible windows of at least a minute each.
-Start idle after initial reads. Open Sessions and observe a real state
-transition. With the terminal attached, send harmless input to the agreed
-disposable target and see its output. Record setup costs separately, include
-concurrent Board traffic in each total, and note event, transition and
-interaction counts. For each window report elapsed seconds, up/down bytes,
-total and rates (bytes × 60 / elapsed seconds) and the largest contributors.
-Check that stream deltas accrue before disconnect and the categories
-reconcile within their stated boundaries. Repeat only a contaminated or
-missing interval. Give the developer the paired visit and rate tables.
+Delivered from the Dashboard's own host, on the developer's 2026-12-20
+decision to close on that measurement. Results are under
+[Run the live comparison](#run-the-live-comparison). No real slow link, state
+change or terminal window was measured. The former slice 2, which compared
+those windows, moved with the slow-link comparison to
+[SEED-494](../../seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session).
 
 ### 3. Catch expensive Board visits
 
@@ -298,3 +274,7 @@ its own existing socket boundary.
 Slice-plan refinement was unnecessary. Each slice has one comparison or
 workload and its own observable proof. The first two slices bound the
 owner-operated probes. Review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: retrospective skipped

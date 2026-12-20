@@ -54,6 +54,11 @@ what each counter includes. Live timings and network conditions stay out
 of CI verdicts. Exclude carrier billing, upstream GitHub traffic, performance
 tuning and ongoing user telemetry.
 
+On 2026-12-20 the developer closed this story on the measurement taken from
+the Dashboard's own host. The comparison on a real slow connection, with the
+state-change and terminal windows, moves to
+[Open the Board without downloading every Done session](SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session).
+
 #### Key examples
 
 - With an empty browser cache, open a project with queued work. Time from
