@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e9c08bbf-4a0c-4d31-af5a-0e8cad7bdb0d",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T02:58:08.576Z",
+  "story": "SEED-457#use-less-roaming-data-while-monitoring-sessions",
+  "ranges": [
+    {
+      "base": "dde0a9cdc61f95e76779e60281eb9e4eca07e69d",
+      "candidate": "f4c195f33c73125217167f469c3bb10fb9c17b6d"
+    }
+  ]
+}
