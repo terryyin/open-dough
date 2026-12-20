@@ -1,6 +1,10 @@
 // Native operation availability is supplied by the local boundary, never inferred
 // from a host name. The browser receives facts only, not native implementations.
-import { isCloudSession } from "./hostSession.ts";
+import {
+  isCloudSession,
+  opensInTerminal,
+  type HostSession,
+} from "./hostSession.ts";
 import { completionOf } from "./sessionListing.ts";
 import type { LaunchWithState } from "./launchRecord.ts";
 import { z } from "zod";
@@ -27,9 +31,9 @@ export type HostOperations = z.infer<typeof hostOperationsSchema>;
 
 export function embeddedTerminal(
   operations: HostOperations,
-  host: SessionReference["host"],
+  session: HostSession,
 ): boolean {
-  return operations[host]?.attach === true;
+  return opensInTerminal(session) && operations[session.host]?.attach === true;
 }
 export function marksDone(
   operations: HostOperations,

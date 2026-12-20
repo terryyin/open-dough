@@ -7,6 +7,7 @@
 // scope.
 
 /** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeSession} ClaudeSession */
+/** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeCloudSession} ClaudeCloudSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CodexSession} CodexSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CursorSession} CursorSession */
 /**
@@ -61,6 +62,25 @@ export function claudeSession({
     name: name ?? title,
   });
 }
+
+/**
+ * A Claude Code session hosted on claude.ai, at its own address there.
+ * @param {string} sessionId its `session_…` ID
+ * @returns {(name: string) => ClaudeCloudSession}
+ */
+export function claudeCloudSession(sessionId) {
+  return (name) => ({
+    host: "claude",
+    location: "cloud",
+    sessionId,
+    name,
+    url: `https://claude.ai/code/${sessionId}`,
+  });
+}
+
+/** @param {ClaudeFacts | { cloud: string }} facts a local or a hosted session */
+export const anyClaudeSession = (facts) =>
+  "cloud" in facts ? claudeCloudSession(facts.cloud) : claudeSession(facts);
 
 /**
  * A Codex thread kept by a predecessor record, which saved no continuation.
@@ -136,7 +156,7 @@ export function cursorSession({
 
 /**
  * A host session on its own, named by its ID unless stated.
- * @template {ClaudeSession | CodexSession | CursorSession} Session
+ * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession} Session
  */
 class HostSessionBuilder {
   /** @type {(name: string) => Session} */
@@ -170,6 +190,9 @@ export const hostSessionChoices = {
   /** @param {ClaudeFacts} facts */
   claude: (facts) =>
     new HostSessionBuilder(claudeSession(facts), facts.sessionId),
+  /** @param {string} sessionId a hosted session's `session_…` ID */
+  claudeCloud: (sessionId) =>
+    new HostSessionBuilder(claudeCloudSession(sessionId), sessionId),
   /**
    * A Codex thread with its saved continuation, or a predecessor that kept
    * none.

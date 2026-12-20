@@ -3,6 +3,7 @@
 // the host's own setting. A host with a model catalog offers its transient
 // native choices.
 
+import { cloudName } from "./cloudStory.ts";
 import type { CloudSelection } from "./LaunchDialogProps.ts";
 import { LaunchReasoningEffort } from "./LaunchReasoningEffort.tsx";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
@@ -151,10 +152,14 @@ export function LaunchHostModel({
 
 // Default settings only. Leave local choices intact when toggling.
 export function CloudChoice({
+  host,
   selected,
   select,
   custom,
-}: CloudSelection & { readonly custom: boolean }) {
+}: CloudSelection & {
+  readonly host: AgentLaunchRequest["host"];
+  readonly custom: boolean;
+}) {
   return (
     <label>
       <input
@@ -165,7 +170,7 @@ export function CloudChoice({
           select(event.target.checked);
         }}
       />{" "}
-      Run in Codex Cloud
+      Run in {cloudName(host)}
       {custom && (
         <span className="quiet">
           {" "}

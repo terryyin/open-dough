@@ -8,6 +8,7 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { cloudInstruction } from "./cloudInstruction.ts";
 import { configuredLimit } from "./configuredLimit.ts";
 import { gitProblem } from "./gitRunner.ts";
+import { launchHost } from "./launchHosts.ts";
 import { HostOperationFailure } from "./hostLaunch.ts";
 import {
   submissionCheckout,
@@ -43,6 +44,7 @@ export async function cloudSubmission(
       source,
       revision,
       AbortSignal.any([closing, limit]),
+      launchHost(request.host)?.submissionFolder?.(source),
     );
     return { kind: "built", submission: { checkout, instruction } };
   } catch (error) {

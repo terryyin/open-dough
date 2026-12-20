@@ -21,6 +21,7 @@ import type {
 } from "./hostLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import type { CloudSubmission } from "./cloudSubmission.ts";
+import type { SubmissionFolder } from "./submissionCheckout.ts";
 import type { FinalReportRead } from "../src/finalReportContract.ts";
 import type { WorkspaceState } from "../src/launchRecord.ts";
 import type { HostDescription, HostIdentity } from "../src/hostDescription.ts";
@@ -96,6 +97,9 @@ export type LaunchHost = {
     // What a cloud request submits, from its own checkout in place of `folder`.
     submission?: CloudSubmission,
   ): Promise<HostLaunch>;
+  // The one folder every cloud submission of this project uses, where the
+  // host's client needs the same one each time; a new temporary one if absent.
+  submissionFolder?(source: PublishedSource): SubmissionFolder;
   recover?(
     record: LaunchRecord,
     signal: AbortSignal,

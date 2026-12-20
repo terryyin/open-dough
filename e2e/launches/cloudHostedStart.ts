@@ -16,6 +16,10 @@ export const hostedBranch = "exec/example";
 
 // What tells an installed command that a cloud host runs it.
 export const hostSignal = { CODEX_ENVIRONMENT_ID: "env-example" };
+const hostedHosts = {
+  codex: { signal: hostSignal, skills: ".agents/skills/" },
+  claude: { signal: { CLAUDE_CODE_REMOTE: "true" }, skills: ".claude/skills/" },
+};
 
 // The agent holding the one assignment the hosted start published.
 export async function hostedAgent(origin: StartOrigin) {
@@ -26,7 +30,12 @@ export async function hostedAgent(origin: StartOrigin) {
   return name;
 }
 
-export function installHostedStart(binDir: string, origin: string) {
+export function installHostedStart(
+  binDir: string,
+  origin: string,
+  host: keyof typeof hostedHosts = "codex",
+) {
+  const { signal, skills } = hostedHosts[host];
   writeFileSync(
     path.join(binDir, "hosted-start.cjs"),
     `const { execFileSync, spawnSync } = require("node:child_process");
@@ -48,7 +57,7 @@ exports.start = (prompt) => {
   git("-C", hosted, "config", "user.email", "cloud@example.test");
   git("-C", hosted, "remote", "set-url", "origin", github);
   git("-C", hosted, "config", ${JSON.stringify(`url.${origin}.insteadOf`)}, github);
-  const scripts = ".agents/skills/" + skill.slice(1) + "/scripts/";
+  const scripts = "${skills}" + skill.slice(1) + "/scripts/";
   const workflow = skill === "$dough-execute-plan"
     ? ["execution-start.mjs", "start", "--repository", hosted,
        "--publisher-id", publisher, ...selected, "--workspace-authorized"]
@@ -56,11 +65,11 @@ exports.start = (prompt) => {
   const args = [process.execPath, scripts + workflow[0], ...workflow.slice(1),
     "--workspace", hosted + "/${workspaceFolder}", "--branch", "${hostedBranch}",
     "--identity", identity, "--remote", "origin", "--target", target,
-    "--host", "codex", "--push-authorized"];
+    "--host", "${host}", "--push-authorized"];
   const quoted = args.map((arg) => "'" + arg.replaceAll("'", "'\\\\''") + "'");
   const ran = spawnSync("sh", ["-c", [...quoted, argument].join(" ")], {
     cwd: hosted, encoding: "utf8",
-    env: {...process.env, ...${JSON.stringify(hostSignal)}},
+    env: {...process.env, ...${JSON.stringify(signal)}},
   });
   return ran.stdout || JSON.stringify({ok: false, stderr: ran.stderr});
 };

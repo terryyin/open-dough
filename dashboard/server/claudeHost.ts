@@ -3,6 +3,9 @@
 // to this host.
 import path from "node:path";
 import type { HostSession } from "../src/agentLaunch.ts";
+import { isCloudSession } from "../src/hostSession.ts";
+import { fixedSubmissionFolder } from "./fixedSubmissionFolder.ts";
+import { closeClaudeCloudClients } from "./hosts/claude/cloud.ts";
 import type { LaunchHost } from "./launchHosts.ts";
 import {
   claudeExecutionStartRefusal,
@@ -19,8 +22,8 @@ import { claudeLaunchedSessions } from "./hosts/claude/verification.ts";
 import { hostDescriptions } from "../src/hostDescription.ts";
 
 function nativeAlias(session: HostSession): string {
-  if (session.host !== "claude") {
-    throw new Error("This is not a Claude Code session.");
+  if (session.host !== "claude" || isCloudSession(session)) {
+    throw new Error("This is not a Claude Code session on this machine.");
   }
   return session.shortId;
 }
@@ -32,6 +35,7 @@ export const claudeHost: LaunchHost = {
     path.join(project.path, ".claude", "skills", skill, ...segments),
   executionStartRefusal: claudeExecutionStartRefusal,
   launch: launchClaude,
+  submissionFolder: (source) => fixedSubmissionFolder("claude", source),
   launchedSessions: claudeLaunchedSessions,
   sessions: observeClaudeSessions,
   attach: (session, folder, size) => ({
@@ -44,4 +48,5 @@ export const claudeHost: LaunchHost = {
     stopClaude(nativeAlias(session), folder, signal),
   remove: (session, folder, signal) =>
     removeClaude(nativeAlias(session), folder, signal),
+  close: closeClaudeCloudClients,
 };

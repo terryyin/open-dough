@@ -33,7 +33,7 @@ import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
 import type { WorkEntry } from "./publishedWork.ts";
-import { cloudEffects, cloudFlags } from "./cloudStory.ts";
+import { cloudFlags, cloudHostRefusal, cloudWords } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -120,8 +120,9 @@ export function StartLaunch({
       ? establishesForHost(host)
       : establishesForHost;
   const [cloud, setCloud] = useState(false);
+  const hosted = cloudWords(host, workflow, target);
   const offersCloud =
-    host === "codex" &&
+    cloudHostRefusal(host, workflow) === undefined &&
     (workflow === "refinement" || work.cloudExecution === true) &&
     establishesStart &&
     resumes === undefined &&
@@ -192,12 +193,10 @@ export function StartLaunch({
           }
           description={
             cloud
-              ? "Codex Cloud uses a hosted checkout and default settings."
+              ? hosted.description
               : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
           }
-          effects={
-            cloud ? cloudEffects(workflow, target) : <StartEffects {...words} />
-          }
+          effects={cloud ? hosted.effects : <StartEffects {...words} />}
           details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined

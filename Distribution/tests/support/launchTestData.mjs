@@ -1,5 +1,6 @@
 // @ts-check
 import {
+  anyClaudeSession,
   claudeSession,
   codexSession,
   cursorSession,
@@ -125,10 +126,10 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
   /**
    * A `claude` session, by its ID and short ID, which is otherwise the ID's
    * first eight characters.
-   * @param {import("./hostSessionTestData.mjs").ClaudeFacts} session
+   * @param {import("./hostSessionTestData.mjs").ClaudeFacts | { cloud: string }} session `cloud` is the ID of one hosted on claude.ai
    */
   inClaudeSession(session) {
-    this.#session = claudeSession(session);
+    this.#session = anyClaudeSession(session);
     return this;
   }
 

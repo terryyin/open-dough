@@ -103,6 +103,14 @@ export function tryAcquireWriteLock(lock: string): boolean {
   return takeWriteLock(lock) === undefined;
 }
 
+// Attempts the writer lock once, taking over one whose owner process is gone.
+export async function takeFreeWriteLock(lock: string): Promise<boolean> {
+  return (
+    tryAcquireWriteLock(lock) ||
+    ((await releaseAbandonedLock(lock)) && tryAcquireWriteLock(lock))
+  );
+}
+
 export async function acquireWriteLock(lock: string): Promise<void> {
   const deadline = Date.now() + 10_000;
   for (;;) {

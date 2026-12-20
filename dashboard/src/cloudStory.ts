@@ -2,9 +2,48 @@
 // workflow, and how that is worded. Cloud execution always works on a story
 // branch: its plan decides Story Branch Mode or no mode at all.
 import { planModeDecisions } from "../../Distribution/src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs";
+import { hostDescription, type HostIdentity } from "./hostDescription.ts";
 import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { startEligibilityOf } from "./startEligibility.ts";
+
+// Each host's cloud: its name, the workflows it can run from here, and where
+// its session opens when that is not a terminal here.
+const clouds: Partial<
+  Record<
+    HostIdentity,
+    {
+      readonly name: string;
+      readonly workflows: readonly LaunchWorkflow[];
+      readonly opens?: string;
+    }
+  >
+> = {
+  claude: {
+    name: "Claude Code cloud",
+    workflows: ["refinement"],
+    opens: "The session opens on claude.ai.",
+  },
+  codex: { name: "Codex Cloud", workflows: ["refinement", "execution"] },
+};
+
+export function cloudName(host: HostIdentity): string {
+  return clouds[host]?.name ?? `${hostDescription(host).name} cloud`;
+}
+
+// Why `host` cannot run `workflow` in its cloud, or nothing when it can. The
+// dialog's offer and the server's admission both ask this.
+export function cloudHostRefusal(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+): string | undefined {
+  const cloud = clouds[host];
+  if (cloud === undefined)
+    return `${hostDescription(host).name} has no cloud this dashboard can start. Nothing was submitted.`;
+  return cloud.workflows.includes(workflow)
+    ? undefined
+    : `${cloud.name} cannot run tracked ${workflow} yet. Nothing was submitted.`;
+}
 
 // Why a story cannot be executed in the cloud, or nothing when it can. The
 // plan's mode comes first: revising a plan can also outdate its assessment.
@@ -33,8 +72,19 @@ export function cloudFlags(workflow: LaunchWorkflow) {
   return workflow === "execution" ? ["--mode", "story-branch"] : [];
 }
 
-export function cloudEffects(workflow: LaunchWorkflow, target: string) {
-  return workflow === "execution"
-    ? `Start authorizes Codex Cloud to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically and deletes it. Cloud usage may incur charges.`
-    : "Start authorizes Codex Cloud to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges.";
+// What Start says before `host` runs `workflow` in its cloud.
+export function cloudWords(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+  target: string,
+) {
+  const name = cloudName(host);
+  const opens = clouds[host]?.opens;
+  return {
+    description: `${name} uses a hosted checkout and default settings.${opens === undefined ? "" : ` ${opens}`}`,
+    effects:
+      workflow === "execution"
+        ? `Start authorizes ${name} to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically and deletes it. Cloud usage may incur charges.`
+        : `Start authorizes ${name} to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges.`,
+  };
 }

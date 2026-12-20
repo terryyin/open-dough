@@ -1,5 +1,5 @@
-// A machine whose Codex Cloud launch runs through the real host adapter and
-// real Git, with a controlled `codex` as the submitting client. The machine's
+// A machine whose cloud launch runs through the real host adapter and
+// real Git, with a controlled client submitting it. The machine's
 // temporary directory is its own, so what a launch leaves there is visible.
 import { execFileSync } from "node:child_process";
 import {
@@ -43,8 +43,9 @@ export const source = makeMe.aPublishedSource.openDough.please();
 
 export async function cloudSubmissionCase(
   repository = queuedReadyRepository().please(),
+  host: "claude" | "codex" = "codex",
 ) {
-  const origin = await startOrigin(repository, { host: "codex" });
+  const origin = await startOrigin(repository, { host });
   const inMachine = (name: string) => path.join(origin.machine, name);
   const bin = inMachine("cloud-bin");
   const temporary = inMachine("tmp");
@@ -74,6 +75,7 @@ export async function cloudSubmissionCase(
     temporary,
     home: inMachine("home"),
     inMachine,
+    executable,
     installClient(client: CloudClient) {
       executable(
         "codex",
@@ -109,7 +111,7 @@ case " $* " in *" ${command} "*) ${script} ;; esac
             .refining({
               identity: queuedIdentity,
               title: queuedTitle,
-              host: "codex",
+              host,
             })
             .inTheCloudAt(pin)
             .please(),

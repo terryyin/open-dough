@@ -69,13 +69,18 @@ export function LaunchDialog({
     notOfferedLine,
   );
   const { selected, flags } = selection;
-  const { model, setModel, effort, setEffort, catalog, settingsBlocked } =
-    useLaunchSettings(readOptions, sourceId, host, projectContext);
+  const launchSettings = useLaunchSettings(
+    readOptions,
+    sourceId,
+    host,
+    projectContext,
+  );
+  const { model, setModel, effort, setEffort } = launchSettings;
+  const { catalog, settingsBlocked, customSettings } = launchSettings;
   const attachments = useLaunchAttachments();
   const inCloud = cloud?.selected === true;
   const custom =
-    model !== "" ||
-    effort !== "" ||
+    customSettings ||
     flags.length > 0 ||
     attachments.files.length > 0 ||
     session.chosen.policy !== undefined;
@@ -124,7 +129,7 @@ export function LaunchDialog({
             instruction: instruction.current?.value ?? "",
             ...(inCloud ? { location: "cloud" } : {}),
             ...(model === "" ? {} : { model }),
-            ...(effort === "" ? {} : { effort }),
+            ...(inCloud || effort === "" ? {} : { effort }),
             ...(flags.length === 0 ? {} : { options: flags }),
             ...(attachments.files.length === 0
               ? {}
@@ -160,7 +165,7 @@ export function LaunchDialog({
               }}
             />
             {dictation.controls}
-            {cloud && <CloudChoice {...cloud} custom={custom} />}
+            {cloud && <CloudChoice {...cloud} host={host} custom={custom} />}
             {!inCloud && (
               <>
                 <LaunchAttachments

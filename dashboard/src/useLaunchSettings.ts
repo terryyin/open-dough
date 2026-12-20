@@ -33,7 +33,18 @@ export function useLaunchSettings(
     effort,
     catalog.options,
   );
-  return { model, setModel, effort, setEffort, catalog, settingsBlocked };
+  // The host's own default effort is nobody's choice.
+  const customSettings =
+    model !== "" || (effort !== "" && effort !== initialEffort(host));
+  return {
+    model,
+    setModel,
+    effort,
+    setEffort,
+    catalog,
+    settingsBlocked,
+    customSettings,
+  };
 }
 
 function initialEffort(host: AgentLaunchRequest["host"]): string {

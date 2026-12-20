@@ -16,9 +16,33 @@ export type SubmissionCheckout = {
   readonly path: string;
   // A client started here uses the folder until `closed` settles.
   heldUntil(closed: Promise<void>): void;
+  // Leaves the folder when released, for what the developer must do in it.
+  keep(): void;
   // Removes the folder once every client started here has closed.
   release(): Promise<void>;
 };
+
+// The directory one checkout is made in.
+export type SubmissionFolder = {
+  readonly path: string;
+  // Makes it new and empty, or rejects without touching what is not its own.
+  make(): Promise<void>;
+  // Removes only what `make` made.
+  remove(): Promise<void>;
+  // Ends its use and leaves it there.
+  leave(): void;
+};
+
+// A folder of this launch alone, already made.
+function temporaryFolder(): SubmissionFolder {
+  const folder = mkdtempSync(path.join(tmpdir(), "open-dough-submission-"));
+  return {
+    path: folder,
+    make: () => Promise.resolve(),
+    remove: () => rm(folder, { recursive: true, force: true, maxRetries: 3 }),
+    leave: () => {},
+  };
+}
 
 // Checkouts not yet removed, each with its removal.
 const removals = new Set<Promise<void>>();
@@ -29,24 +53,31 @@ export async function submissionCheckoutsRemoved(): Promise<void> {
   await Promise.all(removals);
 }
 
-// `folder` is this launch's own new directory.
-function ownedCheckout(folder: string): SubmissionCheckout {
+function ownedCheckout(folder: SubmissionFolder): SubmissionCheckout {
   const held: Promise<void>[] = [];
+  let kept = false;
   let released = () => {};
   const removal = new Promise<void>((resolve) => {
     released = resolve;
   })
     .then(() => Promise.allSettled(held))
-    .then(() => rm(folder, { recursive: true, force: true, maxRetries: 3 }))
+    .then(() => {
+      if (!kept) return folder.remove();
+      folder.leave();
+      return undefined;
+    })
     .catch((error: unknown) => {
       console.warn(
-        `Could not remove the cloud submission checkout ${folder}: ${String(error)}`,
+        `Could not remove the cloud submission checkout ${folder.path}: ${String(error)}`,
       );
     })
     .finally(() => removals.delete(removal));
   removals.add(removal);
   return {
-    path: folder,
+    path: folder.path,
+    keep: () => {
+      kept = true;
+    },
     heldUntil: (closed) => {
       held.push(closed);
     },
@@ -57,18 +88,19 @@ function ownedCheckout(folder: string): SubmissionCheckout {
   };
 }
 
-// Builds and verifies the checkout, or removes it and rejects.
+// Builds and verifies the checkout in `folder`, or removes it and rejects.
 export async function submissionCheckout(
   source: PublishedSource,
   revision: string,
   signal: AbortSignal,
+  fixed?: SubmissionFolder,
 ): Promise<SubmissionCheckout> {
   signal.throwIfAborted();
-  // Made and tracked in one turn, so a closing server never misses it.
-  const checkout = ownedCheckout(
-    mkdtempSync(path.join(tmpdir(), "open-dough-submission-")),
-  );
+  // Tracked in the turn it is made, so a closing server never misses it.
+  const folder = fixed ?? temporaryFolder();
+  const checkout = ownedCheckout(folder);
   try {
+    await folder.make();
     await buildPublishedOnly(checkout.path, source, revision, signal);
     await verifyPublishedOnly(checkout.path, source, revision, signal);
     signal.throwIfAborted();

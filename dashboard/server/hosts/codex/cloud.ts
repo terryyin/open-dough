@@ -1,7 +1,7 @@
 // Codex CLI cloud events identify a thread before they confirm the turn.
 // Only confirmation creates a dashboard session. Its subsequent activity
 // and the workflow's Git publications are independent of the CLI exit.
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
 import type { CodexSession } from "../../../src/agentLaunch.ts";
@@ -15,27 +15,15 @@ import {
 import type { CloudSubmission } from "../../cloudSubmission.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
 import type { SubmissionCheckout } from "../../submissionCheckout.ts";
+import { SubmissionClients } from "../../submissionClients.ts";
 import { inOwnRepository } from "../../submissionContents.ts";
 import { storyInput, type StoryInput } from "./input.ts";
 
 // Keep draining the JSON stream while the hosted turn runs. When the
 // dashboard closes, retire its own CLI clients, never the saved threads.
-const clients = new Set<ChildProcess>();
-const closeGraceMs = 2_000;
+const clients = new SubmissionClients();
 export function closeCloudClients() {
-  for (const client of clients) {
-    client.kill();
-    // One that stays must not keep its checkout, and so this server, open.
-    const force = setTimeout(() => {
-      client.kill("SIGKILL");
-      client.stdout?.destroy();
-      client.stderr?.destroy();
-    }, closeGraceMs);
-    client.once("close", () => {
-      clearTimeout(force);
-    });
-  }
-  clients.clear();
+  clients.stopAll();
 }
 
 const cloudEvent = z.discriminatedUnion("type", [
@@ -59,15 +47,15 @@ function submission(
       env: inOwnRepository(developerShellEnvironment(process.env)),
       stdio: ["ignore", "pipe", "pipe"],
     });
-    clients.add(client);
-    checkout.heldUntil(
-      new Promise((released) => {
-        client.once("close", () => {
-          clients.delete(client);
-          released();
-        });
-      }),
-    );
+    const submitting = clients.follow(checkout, (forced) => {
+      client.kill(forced);
+      if (forced === undefined) return;
+      client.stdout.destroy();
+      client.stderr.destroy();
+    });
+    client.once("close", () => {
+      submitting.closed();
+    });
     const lines = createInterface({ input: client.stdout });
     let thread: string | undefined;
     let detail = "";

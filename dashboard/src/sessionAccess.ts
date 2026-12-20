@@ -42,9 +42,7 @@ export function sessionAccess(
       return "final-report";
     if (!attachOpens(record.sessionState)) return undefined;
   }
-  return embeddedTerminal(operations, record.session.host)
-    ? "terminal"
-    : undefined;
+  return embeddedTerminal(operations, record.session) ? "terminal" : undefined;
 }
 
 // Whether an entry in Recently done offers Follow up: no session it holds

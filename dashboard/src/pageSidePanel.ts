@@ -188,7 +188,7 @@ export function usePageSidePanel({
     presentTerminal: (request) => {
       const { session } = request.record;
       if (
-        embeddedTerminal(operations.current, session.host) &&
+        embeddedTerminal(operations.current, session) &&
         !openedByDeveloper.current.has(sessionKey(session))
       )
         openTerminal(request);

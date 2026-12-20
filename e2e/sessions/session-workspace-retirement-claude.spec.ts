@@ -229,9 +229,7 @@ for (const context of ["existing", "legacy"] as const) {
     await expect(panel).toBeVisible();
     await expect
       .poll(() => dashboard.claudeAttaches().map((attach) => attach.id))
-      .toEqual([
-        record.session.host === "claude" ? record.session.shortId : "",
-      ]);
+      .toEqual(["shortId" in record.session ? record.session.shortId : ""]);
     await expect(panel).toContainText("attached");
   });
 }

@@ -20,6 +20,8 @@ import {
   type LaunchRecord,
   type StoryLaunchRequest,
 } from "../src/agentLaunch.ts";
+import { cloudName } from "../src/cloudStory.ts";
+import { isCloudRequest } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { ownLaunchRecord } from "./ownLaunchRecord.ts";
 import { sessionKey } from "../src/sessionReference.ts";
@@ -82,6 +84,12 @@ export async function verifyLaunch(
       kind: "launched",
       session: { host: own.session.host, sessionId: own.session.sessionId },
     };
+  // A host's local listing never names its hosted sessions, so their absence
+  // from it says nothing.
+  if (isCloudRequest(request))
+    return unresolved(
+      `This dashboard cannot look up ${cloudName(request.host)} sessions, so whether this launch started one is still not known. Check there before starting again.`,
+    );
   const check = host.description.uncertaintyHint ?? "";
   const project = machine.checkout(source);
   const kept = await machine.keptStart(

@@ -1,7 +1,11 @@
 // Hosted work starts with a verified published story and owns its assignment.
 // No kept local workspace, reporting client, or machine path can move with it.
 import { interpretPublishedBacklog } from "../src/publishedBacklog.ts";
-import { cloudExecutionRefusal } from "../src/cloudStory.ts";
+import {
+  cloudExecutionRefusal,
+  cloudHostRefusal,
+  cloudName,
+} from "../src/cloudStory.ts";
 import type { WorkEntry } from "../src/publishedWork.ts";
 import { snapshotRepositoryPath } from "../src/sourceLink.ts";
 import { dependenciesFor } from "../src/storyDependencies.ts";
@@ -94,8 +98,10 @@ export async function pinCloudRequest(
   refresh: ProjectRefresh,
   machine: LaunchMachine,
 ) {
+  const cloud = cloudName(request.host);
+  const unsupported = cloudHostRefusal(request.host, request.workflow);
+  if (unsupported !== undefined) return refused(unsupported);
   if (
-    request.host !== "codex" ||
     request.policy !== undefined ||
     request.model !== undefined ||
     request.effort !== undefined ||
@@ -104,7 +110,7 @@ export async function pinCloudRequest(
     request.attachments !== undefined
   )
     return refused(
-      `Codex Cloud requires tracked ${request.workflow} with default settings and no attachments.`,
+      `${cloud} requires tracked ${request.workflow} with default settings and no attachments.`,
     );
 
   const folder = machine.checkout(source);
@@ -113,7 +119,7 @@ export async function pinCloudRequest(
   const origin = await git(folder, ["config", "--get", "remote.origin.url"]);
   if (repositoryOf(origin) !== source.repository.toLowerCase())
     return refused(
-      `The checkout origin does not match ${source.repository}. Codex Cloud was not started.`,
+      `The checkout origin does not match ${source.repository}. ${cloud} was not started.`,
     );
 
   try {
@@ -155,7 +161,7 @@ export async function pinCloudRequest(
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     return refused(
-      `Could not verify the published story for Codex Cloud. ${detail}`,
+      `Could not verify the published story for ${cloud}. ${detail}`,
     );
   }
 }

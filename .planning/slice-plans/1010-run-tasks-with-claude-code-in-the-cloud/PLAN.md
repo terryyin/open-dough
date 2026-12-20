@@ -297,7 +297,7 @@ for slices 7 and 8.
 ### 6. Start Claude Code cloud Refinement from a queued story
 
 Type: Behavior
-Status: planned
+Status: done
 
 Use shared admission, submission checkout, guarded preparation and launch
 recording. Implement Claude CLI handling in `dashboard/server/hosts/claude/cloud.ts`
@@ -316,6 +316,17 @@ hosted side and verify a single Preparing. Exercise definite refusal,
 missing identity, invalid URL and timeout. Explain refusals, save no
 false session and never auto-resubmit uncertain starts. Confirm local
 Claude still receives medium effort.
+
+**Delivered.** `cloudStory.ts` holds each host's cloud name and workflows.
+Slice 8 adds `execution` for Claude there and its flags in
+`hosts/claude/input.ts`. `fixedSubmissionFolder.ts` gives Claude one folder
+per project, `~/.open-dough/dashboard/cloud-submissions/claude/<owner>/<repo>/checkout`,
+held by one launch at a time. At the trust prompt the client is stopped, the
+folder kept and the developer given the command to trust it. The saved
+address is `session.url`, exactly `https://claude.ai/code/session_<id>`. A
+restored home directory leaves an old folder refused until it is moved away.
+The real `claude --cloud` has not yet run through the Board. Slice 7 observes
+it.
 
 ### 7. Return to the same Claude session after time offline
 
