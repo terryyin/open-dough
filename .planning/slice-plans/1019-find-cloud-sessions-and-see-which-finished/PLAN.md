@@ -14,6 +14,13 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
 
 ## Current decisions
 
+- This plan uses Story Branch Mode. For hosted Execution, follow the
+  [cloud branch policy](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
+  The current Board only launches trunk executions. The reader and Sessions
+  work can proceed independently. Before the native Execution check in 7,
+  verify that the candidate Board supports branch launches. If it still
+  requires trunk, defer that check until the branch launch path is available.
+  Never authorize a hosted trunk run to complete the check.
 - `isCloudSession` already reads the saved location in the
   [host session](../../../dashboard/src/hostSession.ts). Reuse the
   [session row](../../../dashboard/src/SessionsSidebarSessionEntry.tsx), its
@@ -75,7 +82,9 @@ Preparation checkout `4c9d4705f`, 2026-12-20, macOS, Node 24.21.0.
 | Legacy outcome and current list (2–5) | Read the saved Lizard refinement for `SEED-091#pr-861-rust-local-functions` with `node --experimental-transform-types --input-type=module` and passed its saved launch through `doneSessionsOf`, `openSessionsOf` and `sessionShown` with the hosted unknown observation. The current saved entry reads Done and holds no workflow completion report. Removing only `doneAt` in memory reproduces its original open “Hosted session” reading. The [actual landing](https://github.com/terryyin/lizard/commit/eef131b10a3f3650cef8349e848bd411da842b6c) adds the plan and removes the profile. `git ls-tree -r --name-only eef131b1 .planning/sessions` in Lizard contains no record at the saved native thread's ID. | This reconstruction covers list classification. The dated field report covers the original active figure. It supplies no exact legacy workflow outcome. |
 | Native evidence (1, 4–7) | Codex CLI 0.179.0 accepted `codex exec --cloud --json --help` and `codex resume --cloud --no-alt-screen --help`. The [December attention trial](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#attention-research-2026-12-15) observed a workflow question as a final answer and the signed-in client reading the thread. | Help establishes invocation only. Cold read of a typed terminal workflow result, same-thread correlation, and failed/unknown discrimination require the signed-in isolated probe. |
 | Saved Refinement and return (2–6) | `caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts` passed all four cases. The retained launch reopened the saved thread without another submission, and the Board read the plan after missing the publication. | These runs used the synthetic host and never supplied a confirmed workflow outcome. |
-| Execution return proof (5, 7) | The one-worker E2E run selecting the two Refinement files above and `e2e/launches/agent-launch-cloud-execution-return.spec.ts` timed out after 5 seconds waiting for `completedTake`. The page had recorded Codex Cloud and showed no Taken entry at the time. Invoking the installed start directly in a fresh clone of the same synthetic fixture published the Take in 1.94 seconds. The execution-return file alone then passed using `caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-execution-return.spec.ts`. | The combined-run failure remains unexplained. The direct start and isolated pass establish a reachable route, with a reliability gap at the fixture's Take observation. |
+| Execution return timing (5, 7) | At `adec0ff9d` on macOS, holding the simulated receipt for six seconds reproduced the five-second timeout. The installed start exited 0 and the published SHA matched the isolated origin. With the repaired fixture, the same delay passed the full return journey in 14.0 seconds. | The original timeout had no child telemetry. This reproduces a false timeout without assuming the cause of that earlier run. |
+| Execution return after [repair](https://github.com/terryyin/open-dough/commit/a87843e7414570f823999e71a3e2f360e2ba30fa) (5, 7) | On the same Mac, `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-*.spec.ts` passed all nine cases. At `a87843e74` the original three-file selection (both Refinement files above and `agent-launch-cloud-execution-return.spec.ts`) passed all five. The receipt matched origin, the Board read closure after time away and the retained terminal reopened the original thread without resubmission. An injected clone failure reported Git exit 129. | The controlled host exercises the existing launch path. It establishes neither native outcome recovery nor cloud branch admission. |
+| Story Branch integration (7) | At `51fc49fd4`, `caffeinate -s -i node --test --test-concurrency=1 Distribution/tests/skills/dough-story-wrap-up/{story-branch-session-record,closure-story-branch-cleanup}.test.mjs` passed both cases. After integration the record survived branch removal and retained only the session’s published changes. | These cases establish installed integration and cleanup. Slice 7 still owns hosted workflow outcomes and Board observations before and after merge. |
 
 ## Proof ownership
 
@@ -204,15 +213,17 @@ landing, and reopen the original thread after restart.
 Type: Behavior
 Status: planned
 
-Behavior: A hosted Execution starts from a published Ready Trunk Mode story.
-When wrap-up confirms success, its session reads as a successful finish and the
-Board shows Done from published closure. An explicit terminal workflow failure
-reads as a failed finish without manufacturing Done. A Take or progress update
-alone confirms neither result.
+Behavior: A hosted Execution starts from a published Ready story in Story
+Branch Mode. The Board remains Taken while closure exists only on the story
+branch. After wrap-up merges closure into origin's main branch and confirms
+success, Sessions shows a successful finish and the Board shows Done.
+An explicit terminal workflow failure shows a failed finish without moving
+the story to Done. A Take or progress update alone confirms neither result.
 
-Proof: Drive the installed Trunk Mode wrap-up path on an isolated origin for
-successful and intentionally failed workflows. Observe real output on the same
-outcome contract used for Refinement and verify origin independently. Use the
+Proof: Drive the installed Story Branch wrap-up path on an isolated origin for
+successful and intentionally failed workflows. Check the published main
+branch before and after integration, including a failure before merge.
+Observe real output on the same outcome contract used for Refinement. Use the
 authorized native setup from 1 to exercise the candidate Dashboard's success
 and failure cases across a disconnect. Verify both results on restart and check
 that only the successfully closed story reaches Done.
@@ -227,19 +238,16 @@ the runner, after `npm run format`. Use the `test:dashboard:frontend` Sessions
 and affected navigation readers for 2–3 and 5, the `test:dashboard:backend`
 launch and observation readers for 4, and `test:e2e` cloud launches and retained
 Sessions consumers for 5–7. Include the installed Distribution preparation
-session-close and Trunk Mode session-record cases for changed workflow output
+session-close and Story Branch session-record cases for changed workflow output
 in 6–7. Run static checks on affected dashboard/Distribution consumers after
 typed changes. See [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
 for native checks separate from CI.
 
 ## Preparation assessment
 
-The plan has seven slices. Slice-plan refinement was unnecessary after placing
-the hosted round-trip probe before dependent slices and giving filtering,
-retention and the two installed finish paths independent proof. Both finish
-paths share the same outcome contract. The early probe owns the unverified
-native evidence route. The execution-return test's intermittent Take wait still
-blocks readiness for slices 5 and 7 under the failure policy. Diagnose child
-exit and published origin at the failing wait, then repair the failing fixture
-or its environment so the full return proof is stable. Reassess against a fixed
-proof path. An isolated pass by itself leaves this concern open.
+Retain all seven slices. The first probe tests whether a disconnected
+Dashboard can recover a hosted result. The row and filter changes in 2–3
+can proceed independently. Slices 4–5 cover matching, persistence and
+return. Slices 6–7 exercise the two distinct workflow completion paths.
+The repaired return test verifies the published Take, offline closure and
+same-thread return. Native usage still needs authorization in slice 1.
