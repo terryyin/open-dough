@@ -228,58 +228,6 @@ another dashboard or changes to launch settings.
 **Effort hypothesis** — L until a cold read can recover an explicit
 workflow outcome tied to the launch after the Dashboard has disconnected.
 
-<a id="choose-model-and-reasoning-effort-for-cloud-sessions"></a>
-
-### Choose model and reasoning effort for cloud sessions
-
-**Identity:** SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1018-choose-model-and-reasoning-effort-for-cloud-sessions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"5204004e6ef459adebac6dd38ebe324c935920f1335748bbeee3c3ac84bd5802","plan":"39a370ff7891c1fcc104bf55cc53bb1e588fc7947e015ce77c86e271d3c65343"}}
-```
-
-**Goal.** A developer starting Refinement or Execution on Codex Cloud can
-choose how the opening work runs and see what Codex used when returning to
-the session. The Lizard PR #861 launch sent no overrides. Its terminal
-later showed GPT-6.3-Astra with high effort, after the choice could have
-changed how the work ran.
-
-**Scope.** Use the local Codex catalog for model and reasoning effort choices
-in Cloud launches, assuming the hosted account offers the same options. For
-an effort-only choice, use the effort choices already offered by the local
-dialog with its model at Default. Leaving either setting at Default delegates
-it independently to Cloud. Send explicit values directly to Codex when starting
-tracked Refinement or eligible Execution. Preserve local launches, the hosted
-eligibility rules, and default starts when catalog discovery is unavailable.
-
-Show the requested settings and the host-confirmed opening-turn settings
-on the saved session when the developer returns. Show a host-resolved default
-when reported and **Unknown** for any unreported value. Explain a locally
-unavailable choice and surface any reported native refusal. If Codex changes
-an accepted choice without reporting the setting, the effective value remains
-Unknown. Preserve the same thread on ambiguous acceptance because a second
-submission risks duplicate work and assignments.
-
-Changing settings after launch, customizing other hosted providers, and
-cross-dashboard settings synchronization are deferred. This story can ship
-independently of cloud session filtering, finish detection, and input alerts.
-
-**Key examples**
-
-- A developer selects a model and effort from the local catalog in Cloud
-  Refinement. Start sends both values on one opening turn. After reopening
-  the Dashboard, the same session shows the requested pair and labels any
-  effective value Cloud did not report as Unknown.
-- A developer starts an eligible Cloud Execution with an explicit effort and
-  the model left at default. The hosted start delegates model selection to
-  Codex and applies the effort. A model-only start likewise delegates effort.
-- When customization is unavailable, both defaults still allow a start. On
-  return, the session shows each value the host reported and labels a missing
-  value **Unknown**.
-- A previously offered pair has become unavailable in the local catalog or
-  Codex refuses the submission. The developer sees the explanation. Reopening
-  or checking the outcome of an ambiguous submission keeps the original
-  session and submits no second turn.
-
 <a id="show-when-codex-cloud-needs-input"></a>
 
 ### Show when Codex Cloud needs input on the launching dashboard

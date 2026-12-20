@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-339_choose-model-and-reasoning-effort-for-cloud-sessions.json",
+      "identity": "SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions",
+      "completedAt": "2026-12-20T09:12:52.363Z",
+      "blob": "795690821b8e94b79651e11dc855a513b9aeea40"
+    },
+    {
       "fileName": "SEED-486_rename-cursor-to-graphbuild.json",
       "identity": "SEED-486#rename-cursor-to-graphbuild",
       "completedAt": "2026-12-20T08:29:23.583Z",
@@ -2238,12 +2244,6 @@
       "identity": "SEED-414#review-done-sessions-on-open-story-cards",
       "completedAt": "2026-11-20T10:28:14.846Z",
       "blob": "ecca50a94466b9216888fccbe2c26677f36ec9e1"
-    },
-    {
-      "fileName": "SEED-413_optimization-candidates-revision-cases.json",
-      "identity": "SEED-413#optimization-candidates-revision-cases",
-      "completedAt": "2026-11-20T08:41:05.491Z",
-      "blob": "83328de98a00fa55a697b43d2dcd2c6924630918"
     }
   ],
   "unreadable": []
