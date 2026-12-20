@@ -92,41 +92,50 @@ at `d03ea2bd8` with Claude Code 2.1.348.
 ### 1. Establish unattended branch delivery on each host
 
 Type: Behavior
-Status: planned
+Status: done
 
-In `terryyin/open-dough-cloud-probe`, ask Terry once for repository access
-(prefer the Claude GitHub App limited to this project), and usage for
-the following trials, Board repeats and negative probes in 5, 7 and 8. Include closing
-the laptop in 7. Never use the product repository for a trial.
+Feasibility on fresh clones of the private `terryyin/open-dough-cloud-probe`
+with its installed 0.3.122 workflows. Terry approved on 2026-12-20 the Claude
+GitHub App, about 9 hosted sessions for 1, 5, 7 and 8, and setup pushes,
+merges to `main` and branch deletions in that project only. Four sessions
+are spent.
 
-Use a fresh clone of the disposable published repository, with no local
-inputs. Invoke the existing installed skills directly on each provider
-for this feasibility trial, bypassing the Board's current trunk-only
-selector. Run Claude Refinement and one Ready Story Branch Execution per
-host on separate stories. Give each the expected SHA and explicit branch
-instructions. The new installed guard is not yet available. Record the
-actual CLI, settings, commands, redacted output, exit, session ID and URL
-or thread, and independent fetches. Try `claude --cloud` without a TTY
-first. Use a PTY only after definite refusal. On a permission wait allow
-one authorized `acceptEdits` attempt after settling the first run.
-Never duplicate an uncertain start.
+**Observed 2026-12-20**, Claude Code 2.1.353 and Codex 0.179.0, confirmed by
+independent fetches:
 
-Identify which host-provided signal could distinguish a hosted process
-even if the agent omits the launch arguments. Inspect only relevant
-non-secret fields. Record how each host obtains the source. Check that a
-bundle, if used, still permits fresh fetch and push. Verify the hosted
-skills, a single assignment, branch publication, configured CI access,
-automatic integration, session record and reopening without assistance.
-Inspect both refs before and after integration. Record remote cleanup
-separately. [Claude's Git proxy](https://code.claude.com/docs/en/cloud-environments)
-can reject branch deletion. Keep any cleanup outstanding and test an
-authorized recovery without repeating integration.
+| Trial | Result |
+| --- | --- |
+| [Claude Refinement](https://claude.ai/code/session_01WcuQCCCP82EvFCJZHhyfVK), SEED-005, pin `ffae417` | One announcement `c771ba7` on the pin, then plan and release together in `616a4b1`. |
+| [Claude Execution](https://claude.ai/code/session_01WcuQCCJL47nrewu1sgAML8), SEED-003, pin `c771ba7` | One Take `0515abd`, increment and closure on the branch only (tip `db451c1`), automatic merge `bf9f1b1`. |
+| Codex Execution, thread `6b275de7`, SEED-001, pin `0515abd` | Main had moved to `071da30`. Stopped with no push. |
+| Codex Execution, thread `6b275e5b`, SEED-001, pin `071da30` | One Take `bac2df9`, then stopped because it sat off the pin. Resumed by thread ID on the same Take: branch tip `149e926`, automatic merge `e471e8a`. |
 
-Stop dependent work and revisit the design if a host lacks a reliable
-way to identify a guarded start, isolate its source, identify the session
-or finish branch delivery unattended. A safe bundle alone is no reason to stop.
-These observations establish feasibility. Test the new guards in 2–3
-and on the candidate hosts below.
+- **The pin needs enforcement.** Both Execution Takes landed on a newer
+  revision (`616a4b1`, `bf9f1b1`) after the agent had verified the pin. The
+  installed start refetches and builds on the new tip.
+- **Host signal.** Hosted Claude sets `CLAUDE_CODE_REMOTE=true`. Hosted Codex
+  sets `CODEX_CAAS_SESSION_ID` and `CODEX_ENVIRONMENT_ID`, names absent from
+  the local Codex binary. `CODEX_CI`, `CODEX_SESSION_ID` and `CODEX_THREAD_ID`
+  are also in the local binary and identify nothing.
+- **Claude submission.** Without a terminal `claude --cloud` exits 1 with
+  "requires an interactive terminal". In a PTY it prints `Created cloud
+  session: <title>`, `View: https://claude.ai/code/session_<id>?from=cli&m=0`
+  and a `--teleport` line, then exits 0 after about 6 s. Each new folder first
+  shows "Trust this folder?" with **No, exit** selected. Declining exits 1 and
+  creates nothing. Default permissions never waited.
+- **Source.** Both hosts cloned from GitHub in full with no bundle. Codex
+  tracks only `main`, so its publisher could not find the pushed branch commit
+  until that branch was fetched explicitly. Claude starts on a
+  `claude/<title>-<suffix>` branch that exists only in its clone.
+- **Cleanup.** Codex deleted its remote branch. Claude's deletion got HTTP
+  403. The installed `worktree-retirement.mjs` later removed it from another
+  clone with `main` unchanged.
+- **CI and credit.** The project's own check ran on branches and `main` on
+  both hosts. Hosted Claude's Git committer is `Claude <noreply@anthropic.com>`,
+  so its commits credit that identity as the developer.
+
+The probe's `check-published.mjs` now accepts story branches. SEED-005 is
+left queued and Ready there. Later native runs need their own new stories.
 
 ### 2. Bind cloud Refinement to the published revision
 
