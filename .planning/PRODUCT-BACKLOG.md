@@ -30,11 +30,11 @@ intent introduced or affected by a newly developed story.
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
 - [Run Open Dough tasks with Claude Code in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud) — SEED-339#run-tasks-with-claude-code-in-the-cloud ([plan](slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md))
+- [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild ([plan](slice-plans/1016-rename-cursor-to-graphbuild/PLAN.md))
 
 ## Backlog list
 
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
-- [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
