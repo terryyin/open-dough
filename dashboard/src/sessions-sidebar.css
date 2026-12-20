@@ -76,11 +76,14 @@
 /* The title row sits on the banner's row as one of the frame's top bars
    (./styles.css), its line reaching the sidebar's sides: the heading, then
    its status figures at the row's end. */
+.sessions-sidebar-header {
+  margin-inline: calc(-1 * var(--space-3));
+}
+
 .sessions-sidebar-title-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-inline: calc(-1 * var(--space-3));
   padding-inline: var(--space-3);
 }
 
@@ -89,6 +92,15 @@
   white-space: nowrap;
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
+}
+
+.sessions-sidebar-cloud-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline: var(--space-3);
+  min-height: 2rem;
+  font-size: var(--text-xs);
 }
 
 /* Compact display-only figures, each a small icon and its number or amount,

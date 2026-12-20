@@ -1,24 +1,8 @@
-// Sessions sidebar: open local sessions across catalog projects, attention
-// first, then other sessions (openSessionsOf). Entries show title/age, native
-// state, unread-report marks, tooltips and coarse-input details. Unavailable
-// macOS alerts are explained only while open. The Sessions button and
-// Command+B toggle it with attentionCount (unread reports alone add none);
-// while closed, workingCount joins that badge ahead of attention.
-// Dialogs keep their keyboard; otherwise the shortcut takes the browser key.
-// Focus stays put except closing around focused content returns to Sessions.
-// Entries open their story/session through PageFrame; narrow overlays close.
-// Browser open preference survives project/view/terminal changes and reloads;
-// unavailable storage starts closed. Toggling changes no story/session facts.
-// Recently done sessions and Running Cursor sessions each start collapsed per
-// load (`./SessionsSidebarOptionalSections.tsx`). While open, the title row
-// shows display-only figures beside the heading: how many open sessions are
-// active and how many need attention, by the same reading the list shows,
-// and this machine's CPU usage and free disk from the server's shared host
-// sample (`./hostStatusReads.ts`), each unavailable on its own when unread.
-// Expanded, every list scrolls separately; one room owner
-// (`./sessionsSidebarHeights.ts`) sizes every expanded list against shared
-// floors and preferred heights, equally until resized. Collapsing restores list room. Expansion and splits survive
-// project/view/close changes; reload keeps preferred sizes, not expansion.
+// Sessions lists machine records across projects. Cloud only narrows the
+// sidebar lists and their figures while the banner badge reads the machine.
+// Command+B toggles the sidebar, returning focus when it closes around the
+// focused control. Browser open preference survives reloads.
+// Each expanded list scrolls in its own share of the sidebar's room.
 
 import {
   createContext,
@@ -43,8 +27,8 @@ import {
   useOptionalSidebarSectionState,
 } from "./SessionsSidebarOptionalSections.tsx";
 import { SessionsSidebarOpenList } from "./SessionsSidebarOpenList.tsx";
-import { SessionsSidebarStatus } from "./SessionsSidebarStatus.tsx";
-import { useHostStatus } from "./hostStatusReads.ts";
+import { SessionsSidebarHeader } from "./SessionsSidebarHeader.tsx";
+import { isCloudSession } from "./hostSession.ts";
 import { keep, readKept } from "./keptPreference.ts";
 import { useCommandShortcut } from "./pageShortcuts.ts";
 import {
@@ -197,10 +181,12 @@ export function SessionsSidebar({
   readonly onOpen: OpenSessionsSidebarSessionEntry;
   readonly recentlyDone: RecentlyDoneRowSelection;
 }) {
-  const sessions = openSessionsOf(records);
+  const [cloudOnly, setCloudOnly] = useState(false);
+  const visibleRecords = cloudOnly
+    ? records?.filter(({ session }) => isCloudSession(session))
+    : records;
   const aside = useRef<HTMLElement>(null);
-  const optional = useOptionalSidebarSectionState(aside, open);
-  const host = useHostStatus(open);
+  const optional = useOptionalSidebarSectionState(aside, open, cloudOnly);
   return (
     <>
       <DrawerBackdrop
@@ -216,19 +202,23 @@ export function SessionsSidebar({
         aria-label="Sessions sidebar"
         hidden={!open}
       >
-        <div className="sessions-sidebar-title-row">
-          <h2 id="sessions-sidebar-heading">Sessions</h2>
-          <SessionsSidebarStatus sessions={sessions} host={host} />
-        </div>
+        <SessionsSidebarHeader
+          open={open}
+          records={visibleRecords}
+          cloudOnly={cloudOnly}
+          onCloudOnly={setCloudOnly}
+        />
         <SessionsSidebarOpenList
-          records={records}
+          records={visibleRecords}
           alerts={alerts}
           open={open}
+          cloudOnly={cloudOnly}
           onOpen={rows.onOpen}
         />
         <SessionsSidebarOptionalSections
           sidebarOpen={open}
-          records={records}
+          records={visibleRecords}
+          cloudOnly={cloudOnly}
           {...rows}
           recentlyDoneOpen={optional.recentlyDoneOpen}
           onToggleRecentlyDone={optional.toggleRecentlyDone}

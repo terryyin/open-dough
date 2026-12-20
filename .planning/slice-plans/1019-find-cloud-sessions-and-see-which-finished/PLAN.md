@@ -82,13 +82,15 @@ Open Dough integration checkout, on
 `codex/find-cloud-sessions-and-see-which-finished`. The starting revision is
 `e7584756a69a9bb507092fd22bd69090fb81184f`. Origin accepted the Take
 `6d9c606893fe5345dbf8ae706596fe0a5bc1e0c0` on `main` and that story branch.
+Origin accepted the row increment `8b83754efb466e6283f3a7a164ff95eefd779af2`
+on the story branch with CI observation attached.
 
 GitHub Actions `ci.yml` observes Story Branch delivery. Codex coordinator
 `rio-5cd8d56f` armed `/tmp/dough-ci-501/watch-2gSSBR` for the origin story
 branch in this checkout (cell `g108:10`, command session `96864`, PID `88137`).
 
 Slice 1 awaits a named isolated published project and signed-in usage approval.
-Slice 2 can proceed under the existing plan. At the Take revision the
+The row and filter slices are independent of that probe. At the Take revision the
 [Board eligibility](../../../dashboard/src/cloudStory.ts) and
 [server admission](../../../dashboard/server/cloudLaunchAdmission.ts) both
 require a Trunk Mode plan for hosted Execution. Recheck before the native
@@ -177,7 +179,7 @@ The coordinator found no further refactor candidate in these affected paths.
 ### 3. Filter open and retained Sessions to cloud launches
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Selecting Cloud only in a mixed machine view leaves cloud records in
 the open and retained lists across projects. The retained list fills from the
@@ -189,6 +191,22 @@ retained records with local entries newer than the desired cloud result, include
 no matches, and cover focus, the independently scrolling retained list and the
 figures. Preserve loading as a distinct reading. Exercise the chosen entry's
 Open action through the existing sidebar journey (see 5 for actual resume).
+
+Accepted proof in
+[`sessions-sidebar-cloud-filter.spec.ts`](../../../dashboard/frontend-tests/sessions/sessions-sidebar-cloud-filter.spec.ts)
+exercises both lists across projects, the visible title figures, and the closed
+machine badge. The retained page fills with cloud matches before revealing older
+results, scrolls independently, and opens the chosen saved thread. The loading
+case distinguishes a pending read from empty results and clears by keyboard.
+The Grok section releases its room while filtered and restores its expansion
+when cleared. The corrected candidate passed 160 frontend cases across 58 files,
+16 focused E2E cases, authored lint and both typechecks. The E2E readers include
+the short zoomed sidebar, list resizing, retained paging and reopening, and
+the host figures. Slice 5 owns the actual Codex resume arguments.
+
+The filter selects the records once in the sidebar and uses the existing list
+and sizing owners. The header keeps the title figures together with the filter.
+The coordinator found no further refactor candidate in the affected paths.
 
 ### 4. Keep each confirmed outcome with its saved launch
 

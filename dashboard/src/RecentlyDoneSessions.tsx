@@ -41,6 +41,7 @@ export function RecentlyDoneSessions({
   open,
   onToggle,
   records,
+  cloudOnly,
   onOpen,
   selection,
   divider,
@@ -49,6 +50,7 @@ export function RecentlyDoneSessions({
   readonly open: boolean;
   readonly onToggle: () => void;
   readonly records: readonly LaunchWithState[] | undefined;
+  readonly cloudOnly: boolean;
   readonly onOpen: OpenSessionsSidebarSessionEntry;
   readonly selection: RecentlyDoneRowSelection;
   readonly divider: ReactNode;
@@ -152,7 +154,11 @@ export function RecentlyDoneSessions({
         >
           <SessionList
             sessions={sessions}
-            none="No sessions marked done are listed."
+            none={
+              cloudOnly
+                ? "No cloud sessions marked done are listed."
+                : "No sessions marked done are listed."
+            }
           >
             {(listed) => (
               <ol

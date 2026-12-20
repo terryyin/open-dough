@@ -57,13 +57,19 @@ export function optionalSectionsStyle(
 export function useOptionalSidebarSectionState(
   sidebar: RefObject<HTMLElement | null>,
   sidebarOpen: boolean,
+  cloudOnly: boolean,
 ) {
   const [recentlyDoneOpen, setRecentlyDoneOpen] = useState(false);
-  const [cursorOpen, setCursorOpen] = useState(false);
-  const heights = useSessionsSidebarHeights(sidebar, {
-    recentlyDone: sidebarOpen && recentlyDoneOpen,
-    runningCursor: sidebarOpen && cursorOpen,
-  });
+  const [cursorExpanded, setCursorExpanded] = useState(false);
+  const cursorOpen = !cloudOnly && cursorExpanded;
+  const heights = useSessionsSidebarHeights(
+    sidebar,
+    {
+      recentlyDone: sidebarOpen && recentlyDoneOpen,
+      runningCursor: sidebarOpen && cursorOpen,
+    },
+    cloudOnly,
+  );
   const className = [
     "sessions-sidebar",
     recentlyDoneOpen && "recently-done-open",
@@ -80,7 +86,7 @@ export function useOptionalSidebarSectionState(
     },
     cursorOpen,
     toggleCursor: () => {
-      setCursorOpen((current) => !current);
+      setCursorExpanded((current) => !current);
     },
     heights,
   };
@@ -89,6 +95,7 @@ export function useOptionalSidebarSectionState(
 export function SessionsSidebarOptionalSections({
   sidebarOpen,
   records,
+  cloudOnly,
   onOpen,
   recentlyDone,
   recentlyDoneOpen,
@@ -99,6 +106,7 @@ export function SessionsSidebarOptionalSections({
 }: {
   readonly sidebarOpen: boolean;
   readonly records: readonly LaunchWithState[] | undefined;
+  readonly cloudOnly: boolean;
   readonly onOpen: OpenSessionsSidebarSessionEntry;
   readonly recentlyDone: RecentlyDoneRowSelection;
   readonly recentlyDoneOpen: boolean;
@@ -114,6 +122,7 @@ export function SessionsSidebarOptionalSections({
         open={recentlyDoneOpen}
         onToggle={onToggleRecentlyDone}
         records={records}
+        cloudOnly={cloudOnly}
         onOpen={onOpen}
         selection={recentlyDone}
         divider={sectionDivider(
@@ -122,18 +131,20 @@ export function SessionsSidebarOptionalSections({
           heights.recentlyDone.range,
         )}
       />
-      <RunningCursorSessions
-        shown={sidebarOpen}
-        open={cursorOpen}
-        onToggle={onToggleCursor}
-        records={records}
-        onOpen={onOpen}
-        divider={sectionDivider(
-          "Running Grok Build sessions",
-          "running-cursor-sessions-divider",
-          heights.runningCursor.range,
-        )}
-      />
+      {!cloudOnly && (
+        <RunningCursorSessions
+          shown={sidebarOpen}
+          open={cursorOpen}
+          onToggle={onToggleCursor}
+          records={records}
+          onOpen={onOpen}
+          divider={sectionDivider(
+            "Running Grok Build sessions",
+            "running-cursor-sessions-divider",
+            heights.runningCursor.range,
+          )}
+        />
+      )}
     </>
   );
 }
