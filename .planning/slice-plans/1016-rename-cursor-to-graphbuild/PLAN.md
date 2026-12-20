@@ -134,7 +134,7 @@ at or under 250 lines. Run the confirmed and unconfirmed stop specs.
 ### 4. Say GraphBuild while the first instruction is still being taken
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The launch notice a developer reads while workspace trust or the
 first instruction is still open says GraphBuild. An expectation whose subject
@@ -218,6 +218,8 @@ The narrowed slice 2 returned at 9.6 active minutes with the runner sentences an
 
 Slice 3 returned at 4.2 active minutes with the unconfirmed-stop explanations composed through `hostName("cursor")` and the stop spec already split. The clock was paused at 5.7 minutes. `agent-session-cursor-stop.spec.ts` was 264 lines; confirmed stop stayed and the three unconfirmed journeys moved. The launch-failed sentence in `cursorUnconfirmedStop.ts` still spells Grok Build and stays for a later slice.
 
+Slice 4 returned with both proof commands passed and the clock paused at 9.3 minutes. `agent-terminal-cursor-launch.spec.ts` was 260 lines; the first three ready-screen tests stayed and the four not-yet-composer tests moved. No producer exists for "is still working on this session's launch prompt"; that absence check was left. The first backend run failed once in `heldOnWorkspaceTrust` before the wording assertion, with `ECONNREFUSED 127.0.0.1:20267`, while another worktree was running a broad Playwright launch and session suite. An isolated rerun of that test passed, and the retained full backend command passed 10 tests. Trust recognition was not changed.
+
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
@@ -242,6 +244,13 @@ Promise: the unconfirmed-stop explanation says GraphBuild.
 
 Refactor: skipped. The two explanations call `hostName("cursor")`, and the split follows the settled seam. The only new repetition is the one-line `closeOpenTerminal` helper in each stop spec; extracting it would add a test-support wrapper. Report: none.
 
+Promise: the launch notice a developer reads while workspace trust is still open says GraphBuild.
+
+- Boundary: the dashboard server launch answer and the kept cursor record, through the fake Cursor client. Setup: `installFakeCursor` on a trust screen and `withInstructedCursor` in boundary mode. `heldOnWorkspaceTrust` ends the launch wait. Observation: `agent-terminal-cursor-launch-wait.spec.ts` requires the literal "GraphBuild is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input." on the launch answer and the kept first input, which stays uncertain until the terminal answer. Command: `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/backend.vitest.config.mts dashboard/backend-tests/terminals/agent-terminal-cursor-launch.spec.ts dashboard/backend-tests/terminals/agent-terminal-cursor-launch-unready.spec.ts dashboard/backend-tests/terminals/agent-terminal-cursor-launch-wait.spec.ts`. Result: pass, 10 tests. Run record: `slice4-launch-backend.log.run.json`, exitStatus 0, revision `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`.
+- Boundary: rendered Start, Startup recovery, and the taken session entry. Setup: `openProjectLaunch` for Open Dough on host cursor, draft "Explain the dashboard", trust screen, then `endLaunchWait`. Observation: `cursor-startup-trust.spec.ts` requires that same literal sentence on `.start-session-answer`, Startup recovery, and the session entry. Command: `npm run --silent lint -- --authored && caffeinate -s -i npx playwright test --config e2e/playwright.config.ts e2e/launches/cursor-startup-trust.spec.ts`. Result: pass, 1 test. Run record: `slice4-launch-trust.log.run.json`, exitStatus 0, same revision.
+
+Refactor: skipped. The trust explanation is the one constant `cursorWorkspaceTrustExplanation`, composed from `hostName("cursor")`. The launch-spec split follows the settled seam. Report: none.
+
 ## Story obligations
 
 ### G1. Session row host text is not asserted
@@ -258,5 +267,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
 - Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.

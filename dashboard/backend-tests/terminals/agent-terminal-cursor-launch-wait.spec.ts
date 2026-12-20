@@ -120,13 +120,13 @@ describe(`Cursor launch wait`, () => {
           kind: "uncertain",
           reason: "timed-out",
           explanation:
-            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "GraphBuild is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const delivered = expectKeptCursorInstruction(server, instruction);
         expect(recorded.firstInput).toMatchObject({
           state: "uncertain",
           explanation:
-            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "GraphBuild is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const pid = cursor.attaches()[0]?.pid ?? 0;
         expect(cursor.input(pid)).toBe("");
