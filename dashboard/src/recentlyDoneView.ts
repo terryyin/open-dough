@@ -10,56 +10,19 @@ import { recentDoneRecords } from "./doneStories.ts";
 import type { CreationView } from "./launchCreation.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import { currentPublishedSessions } from "./publishedSessions.ts";
-import { holdsEntry, newestFirst, type Listed } from "./recentlyDoneListing.ts";
+import { holdsEntry, newestFirst } from "./recentlyDoneListing.ts";
+import { useDestinationAnswer } from "./recentlyDoneDestination.ts";
 import {
   shownPrefix,
   usePageRange,
   type HeldEntry,
-  type RecentlyDoneRange,
 } from "./recentlyDoneRange.ts";
-import { sessionKey } from "./sessionReference.ts";
+import {
+  useStoryHistoryNeed,
+  type PageSessionHistory,
+} from "./sessionHistoryNeeds.ts";
 
 export type { Listed } from "./recentlyDoneListing.ts";
-
-// Answers the page's destination in this project once the list can place it:
-// once the sessions and done catalog have placed its story or session, the
-// range extended exactly through its entry, and
-// reached once every entry through it is `settled`.
-function useDestinationAnswer(
-  range: RecentlyDoneRange,
-  sourceId: string,
-  records: readonly LaunchWithState[] | undefined,
-  sessionsSettled: boolean,
-  done: PublishedWork["done"],
-  listed: readonly Listed[],
-  settled: (each: Listed) => boolean,
-) {
-  const wanted = range.wanted(sourceId);
-  useLayoutEffect(() => {
-    if (wanted === undefined || !sessionsSettled) return;
-    const { id, entry } = wanted;
-    if (entry.session !== undefined && records === undefined) return;
-    if (
-      entry.session !== undefined &&
-      !records?.some((record) => sessionKey(record.session) === entry.session)
-    ) {
-      range.settle(id, 0, "absent");
-      return;
-    }
-    if (done === undefined || done.status === "loading") return;
-    const at = listed.findIndex((each) => holdsEntry(each, entry));
-    if (at < 0) {
-      range.settle(id, 0, "absent");
-      return;
-    }
-    const through = listed.slice(0, at + 1);
-    range.settle(
-      id,
-      through.length,
-      through.every(settled) ? "reached" : undefined,
-    );
-  });
-}
 
 export const recentlyDoneName = "Recently done";
 
@@ -83,6 +46,7 @@ export function useRecentlyDone({
   work,
   creations,
   records,
+  history,
   noneKept,
   sessionsSettled,
   // A selected Done story this list must still place, even outside the
@@ -94,6 +58,8 @@ export function useRecentlyDone({
   readonly work: PublishedWork;
   readonly creations: readonly CreationView[];
   readonly records: readonly LaunchWithState[] | undefined;
+  // The page's Done history, to which this list states what it shows.
+  readonly history: PageSessionHistory;
   readonly noneKept: boolean;
   // Whether a read of the machine's sessions asked after the latest change
   // of the project list has ended, answered or not.
@@ -128,11 +94,15 @@ export function useRecentlyDone({
           ),
         ];
   const { publishedSessions } = work;
+  // Until any sessions are read, the column says so for all its stories.
+  const awaits = (identity: string) =>
+    records !== undefined && history.ofStory(sourceId, identity) === "reading";
   const listed = newestFirst(
     included,
     records ?? [],
     sourceId,
     currentPublishedSessions(publishedSessions, now),
+    awaits,
   );
   // The selected entry from the listed records, before paging. A story the
   // list does not hold supplies none.
@@ -164,6 +134,15 @@ export function useRecentlyDone({
     pending === undefined
       ? -1
       : listed.findIndex((each) => holdsEntry(each, pending.entry));
+  useStoryHistoryNeed(
+    history,
+    sourceId,
+    [
+      ...shownRecords.map(({ identity }) => identity),
+      selected?.record.identity,
+      pending?.story,
+    ].filter((identity) => identity !== undefined),
+  );
   const destinationInside =
     pending === undefined || (pendingAt >= 0 && pendingAt < requested);
   const selectedOffPage =
@@ -180,15 +159,17 @@ export function useRecentlyDone({
     sessionsSettled,
     selectedOffPage,
   );
-  useDestinationAnswer(
+  useDestinationAnswer({
     range,
     sourceId,
     records,
     sessionsSettled,
     done,
     listed,
-    ({ record }) => details.detailOf(record).status !== "reading",
-  );
+    settled: ({ record, awaitsSessions }) =>
+      !awaitsSessions && details.detailOf(record).status !== "reading",
+    awaits,
+  });
   const refused = shown.some(
     ({ record }) => details.detailOf(record).status === "unreadable",
   );
@@ -204,7 +185,11 @@ export function useRecentlyDone({
   };
   return {
     creations: creations.filter((record) => record.request.source === sourceId),
-    records,
+    // None known while a shown story's are still being read is not none.
+    records:
+      records?.length === 0 && shown.some((each) => each.awaitsSessions)
+        ? undefined
+        : records,
     none: noneKept
       ? "No sessions launched from this dashboard are kept."
       : "No sessions are listed in Recently done.",

@@ -39,6 +39,8 @@ const sessionsOf = (
     hostOperations: answer.hostOperations,
     readRetainedSession: () => undefined,
     records: answer.records,
+    history: { state: () => () => undefined, ofStory: () => "read" },
+    doneCounts: answer.doneCounts,
     workspaces: answer.workspaces,
     sessionsSettled: true,
     alerts: answer.alerts,

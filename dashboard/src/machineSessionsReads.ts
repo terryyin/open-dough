@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { sessionKey, type SessionReference } from "./sessionReference.ts";
 import { agentLaunchEndpoint, type MachineAnswer } from "./agentLaunch.ts";
 import { snapshotOverviewReader } from "./machineOverviewSnapshot.ts";
+import { sessionHistoryQuery, type SessionHistory } from "./sessionHistory.ts";
 import {
   retainedSessionReadSchema,
   retainedSessionScope,
@@ -26,6 +27,9 @@ export type MachineSessionsReadOptions = {
   // The read must be answered by an observation begun after it arrived
   // (`./machineSessionsRevision.ts` `sessionsFreshHeader`).
   readonly fresh?: boolean;
+  // The Done history the answer carries beside the open sessions; without it,
+  // every Done session.
+  readonly history?: SessionHistory;
 };
 
 // The machine's sessions: the launch records this machine keeps for every
@@ -53,8 +57,14 @@ export async function readMachineSessionsSince(
   options?: MachineSessionsReadOptions,
 ): Promise<MachineSessionsRead | undefined> {
   const fresh = options?.fresh === true;
-  return overviewSnapshot(held, (revision, capable) =>
-    readJson(agentLaunchEndpoint, signal, { held: revision, fresh, capable }),
+  const query =
+    options?.history === undefined
+      ? ""
+      : sessionHistoryQuery(options.history).toString();
+  const url =
+    query === "" ? agentLaunchEndpoint : `${agentLaunchEndpoint}?${query}`;
+  return overviewSnapshot({ revision: held, url }, (revision, capable) =>
+    readJson(url, signal, { held: revision, fresh, capable }),
   );
 }
 

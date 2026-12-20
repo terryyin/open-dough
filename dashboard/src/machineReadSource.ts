@@ -24,6 +24,9 @@ import {
 } from "./sessionRecordRequests.ts";
 
 export type MachineReadSource = {
+  // Whether reads name the Done history the page's views need; otherwise
+  // every read asks for, and is answered with, every session.
+  readonly namesHistory?: boolean;
   readonly readSessionsSince: (
     held: string | undefined,
     signal?: AbortSignal,

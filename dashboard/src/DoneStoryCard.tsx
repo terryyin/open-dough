@@ -25,6 +25,7 @@ import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { CompletedSessionCard } from "./CompletedSessionCard.tsx";
 import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
+import { readingSessions } from "./SessionLists.tsx";
 import { sessionKey } from "./sessionReference.ts";
 import "./agent-assignment.css";
 import "./agent-launch.css";
@@ -36,6 +37,7 @@ export function DoneStoryCard({
   said,
   sessions,
   followUps,
+  awaitsSessions,
   selected,
   onSelect,
   publishedOf,
@@ -55,6 +57,8 @@ export function DoneStoryCard({
   readonly sessions: readonly LaunchWithState[];
   // Ad hoc follow-ups of this story, oldest first.
   readonly followUps: readonly LaunchWithState[];
+  // Whether more of the story's sessions are still being read.
+  readonly awaitsSessions: boolean;
   readonly selected: boolean;
   readonly onSelect: (identity: string) => void;
   // The published record each retained session reports to, when read.
@@ -80,7 +84,7 @@ export function DoneStoryCard({
         .filter(Boolean)
         .join(" ")}
       aria-labelledby={heading}
-      aria-busy={said !== undefined && !said.gap}
+      aria-busy={awaitsSessions || (said !== undefined && !said.gap)}
       onClick={toggleOnEmptyArea(() => {
         onSelect(identity);
       })}
@@ -100,6 +104,7 @@ export function DoneStoryCard({
       {said !== undefined && (
         <p className={said.gap ? "assignment-gap" : "quiet"}>{said.words}</p>
       )}
+      {awaitsSessions && <p className="quiet">{readingSessions}</p>}
       {ciFollowUp}
       {nested.length > 0 && (
         <ol className="done-story-sessions" aria-label="Sessions">

@@ -1,39 +1,37 @@
 // The single machine overview each visible page reads for session projections.
+// `./machineOverviewSchedule.ts` decides when it is read.
 
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Alerts, MachineAnswer, LaunchWithState } from "./agentLaunch.ts";
-import { readWaitLimitMs } from "./authenticatedReadRules.ts";
+import { useMachineOverviewSchedule } from "./machineOverviewSchedule.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
-import {
-  machineSessionsConfirmationMs,
-  type MachineSessionsNotice,
-} from "./machineSessionsRevision.ts";
-import { usePageVisibility } from "./pageVisibility.ts";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { useProjects } from "./projectList.tsx";
-import { checkIntervalMs } from "./revisionCheckSchedule.ts";
+import {
+  holdsHistory,
+  nextOverviewAsk,
+  sessionHistoryNeeds,
+  storyHistoryIn,
+  type AskedHistory,
+  type HeldOverview,
+  type PageSessionHistory,
+} from "./sessionHistoryNeeds.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { replaced } from "./sessionRecords.ts";
 
 type ReadFacts = Omit<MachineAnswer, "records">;
-export const machineSessionsSilenceMs =
-  machineSessionsConfirmationMs + readWaitLimitMs;
 
 export function useMachineOverview(
   projects: ReturnType<typeof useProjects>,
   machine: MachineReadSource,
   notice: MachineSessionsNotice | undefined,
 ) {
-  const lastProjects = useRef(projects);
   const [sessions, setSessions] = useState<
     {
       readonly known: readonly LaunchWithState[];
       readonly read: boolean;
+      // The history the answer on hold was asked with.
+      readonly history: AskedHistory | undefined;
       // Which read, counted as asked, answered latest.
       readonly answeredAsk: number;
       readonly alerts?: Alerts;
@@ -47,6 +45,7 @@ export function useMachineOverview(
     hostOperations: {},
     creations: [],
     read: false,
+    history: undefined,
     establishing: [],
     establishingPreparation: [],
     establishingHosts: [],
@@ -58,92 +57,67 @@ export function useMachineOverview(
   });
   // Reads predating deletion must not restore the deleted record.
   const deletedAt = useRef(new Map<string, number>());
-  const { visibility, settleRevealed } = usePageVisibility();
-  const everRead = useRef(false);
-  const lastReadSucceeded = useRef(false);
-  // The revision of the latest full answer this page's reads took.
-  const heldRevision = useRef<string | undefined>(undefined);
+  // The latest full answer this page's reads took, until an action changes
+  // what it says.
+  const held = useRef<HeldOverview | undefined>(undefined);
+  // Kept apart from `held`, so that a failed read is not asked again at once.
+  const lastAskedHistory = useRef<AskedHistory | undefined>(undefined);
   const actionVersion = useRef(0);
   const recordsChangedAt = useRef(new Map<string, number>());
   const factsChangedAt = useRef(0);
-  const lastAskedNotice = useRef<MachineSessionsNotice | undefined>(undefined);
-  const updateSchedule = useRef<(() => void) | undefined>(undefined);
-  const invalidateRevision = useCallback(() => {
-    actionVersion.current += 1;
-    heldRevision.current = undefined;
-    lastAskedNotice.current = undefined;
-    queueMicrotask(() => {
-      updateSchedule.current?.();
-    });
-    return actionVersion.current;
-  }, []);
-  const setRecords = useCallback(
-    (
-      keys: readonly string[],
-      change: (known: readonly LaunchWithState[]) => readonly LaunchWithState[],
-    ) => {
-      const changedAt = invalidateRevision();
-      for (const key of keys) recordsChangedAt.current.set(key, changedAt);
-      setSessions((current) => ({ ...current, known: change(current.known) }));
-    },
-    [invalidateRevision],
-  );
   const asks = useRef(0);
-  const [readsSettled, setReadsSettled] = useState(0);
-  const [settledFor, setSettledFor] = useState<typeof projects>();
   const [offersReading, setOffersReading] = useState(false);
-  const [requested, setRequested] = useState(0);
-  const lastRequested = useRef(0);
-  // Explicit fresh requests wait for an observation begun after the ask.
-  const freshAsk = useRef<symbol | undefined>(undefined);
-  const reread = useCallback(() => {
-    setRequested((value) => value + 1);
-  }, []);
-  const rereadFresh = useCallback(() => {
-    freshAsk.current = Symbol();
-    reread();
-  }, [reread]);
-  const latestNotice = useEffectEvent(() => notice);
-  useEffect(() => {
-    if (visibility === "hidden") return;
-    let current = true;
-    const unwanted = new AbortController();
-    let reading = false;
-    let waiting: ReturnType<typeof setTimeout> | undefined;
-    const fallbackAt = Date.now() + checkIntervalMs;
-    function liveNotice() {
-      const latest = latestNotice();
-      if (latest === undefined || latest.signal.aborted) return undefined;
-      const expiresAt = latest.receivedAt + machineSessionsSilenceMs;
-      return Date.now() < expiresAt ? { latest, expiresAt } : undefined;
-    }
-    const read = () => {
-      reading = true;
-      clearTimeout(waiting);
-      lastAskedNotice.current = liveNotice()?.latest;
-
+  const [needs] = useState(sessionHistoryNeeds);
+  const neededHistory = () =>
+    machine.namesHistory === true ? needs.collected() : "whole";
+  const {
+    readsSettled,
+    settledFor,
+    reread,
+    rereadFresh,
+    reconsider,
+    heldChanged,
+  } = useMachineOverviewSchedule({
+    projects,
+    machine,
+    notice,
+    heldRevision: () => held.current?.revision,
+    lacksHistory: () => {
+      const needed = neededHistory();
+      return (
+        !holdsHistory(held.current?.history, needed) &&
+        !holdsHistory(lastAskedHistory.current, needed)
+      );
+    },
+    read: ({ signal, fresh }, settled) => {
       const askedAt = Date.now();
       const action = actionVersion.current;
       asks.current += 1;
       const ask = asks.current;
-      const fresh = freshAsk.current;
+      const { revision: base, history } = nextOverviewAsk(
+        held.current,
+        neededHistory(),
+      );
+      lastAskedHistory.current = history;
+      const options = {
+        ...(fresh ? { fresh } : {}),
+        ...(history === "whole" ? {} : { history }),
+      };
       void machine
         .readSessionsSince(
-          heldRevision.current,
-          unwanted.signal,
-          fresh === undefined ? undefined : { fresh: true },
+          base,
+          signal,
+          Object.keys(options).length === 0 ? undefined : options,
         )
         .then((answered) => {
-          if (!current) return;
-          if (freshAsk.current === fresh) freshAsk.current = undefined;
+          if (signal.aborted) return;
           const superseded = action !== actionVersion.current;
-          lastReadSucceeded.current = answered !== undefined && !superseded;
           if (answered !== undefined && "unchanged" in answered) {
             // What the page holds still stands: only this ask answered it.
             setSessions((current) => ({ ...current, answeredAsk: ask }));
           } else if (answered !== undefined) {
             const { records, revision, ...facts } = answered;
-            if (!superseded) heldRevision.current = revision;
+            if (!superseded) held.current = { revision, history };
             const kept = records.filter(
               (record) =>
                 (deletedAt.current.get(sessionKey(record.session)) ?? -1) <
@@ -160,69 +134,33 @@ export function useMachineOverview(
                     0) > action,
               ),
               read: true,
+              history,
               answeredAsk: ask,
             }));
           }
           setOffersReading(false);
-          everRead.current = true;
-          settleRevealed();
-          setReadsSettled((settled) => settled + 1);
-          setSettledFor(projects);
+          settled(answered !== undefined && !superseded);
         });
-    };
-    const schedule = () => {
-      if (!current || reading) return;
-      clearTimeout(waiting);
-      const live = liveNotice();
-      if (live !== undefined) {
-        const { latest, expiresAt } = live;
-        if (latest.revision === heldRevision.current) {
-          lastAskedNotice.current = latest;
-          if (lastReadSucceeded.current) {
-            waiting = setTimeout(schedule, expiresAt - Date.now());
-            return;
-          }
-        } else if (
-          latest.revision !== lastAskedNotice.current?.revision ||
-          latest.signal !== lastAskedNotice.current.signal
-        ) {
-          read();
-          return;
-        }
-      }
-      waiting = setTimeout(read, Math.max(0, fallbackAt - Date.now()));
-    };
-    if (
-      visibility === "revealed" ||
-      !everRead.current ||
-      lastRequested.current !== requested ||
-      lastProjects.current !== projects ||
-      freshAsk.current !== undefined
-    ) {
-      lastRequested.current = requested;
-      lastProjects.current = projects;
-      read();
-    } else schedule();
-    updateSchedule.current = schedule;
-    return () => {
-      current = false;
-      updateSchedule.current = undefined;
-      clearTimeout(waiting);
-      unwanted.abort();
-    };
-  }, [visibility, readsSettled, settleRevealed, requested, projects, machine]);
-  useEffect(() => {
-    const signal = notice?.signal;
-    const update = () => {
-      updateSchedule.current?.();
-    };
-    signal?.addEventListener("abort", update);
-    update();
-    return () => {
-      signal?.removeEventListener("abort", update);
-    };
-  }, [notice]);
-
+    },
+  });
+  useEffect(() => needs.listen(reconsider), [needs, reconsider]);
+  const invalidateRevision = useCallback(() => {
+    actionVersion.current += 1;
+    held.current = undefined;
+    heldChanged();
+    return actionVersion.current;
+  }, [heldChanged]);
+  const setRecords = useCallback(
+    (
+      keys: readonly string[],
+      change: (known: readonly LaunchWithState[]) => readonly LaunchWithState[],
+    ) => {
+      const changedAt = invalidateRevision();
+      for (const key of keys) recordsChangedAt.current.set(key, changedAt);
+      setSessions((current) => ({ ...current, known: change(current.known) }));
+    },
+    [invalidateRevision],
+  );
   const setFacts = useCallback(
     (facts: ReadFacts) => {
       factsChangedAt.current = invalidateRevision();
@@ -230,8 +168,18 @@ export function useMachineOverview(
     },
     [invalidateRevision],
   );
+  const { history: answeredHistory } = sessions;
+  const history = useMemo<PageSessionHistory>(
+    () => ({
+      state: needs.state,
+      ofStory: (sourceId, identity) =>
+        storyHistoryIn(answeredHistory, sourceId, identity),
+    }),
+    [needs, answeredHistory],
+  );
   return {
     sessions,
+    history,
     settledFor,
     offersReading,
     readsSettled,

@@ -88,12 +88,14 @@ export function SelectedStoryActions({
     sourceId,
     selected?.stage === "done" ? selected.record : undefined,
   );
+  // Its Follow up and review cover every one of its sessions, once read.
+  const readDone = selectedDone?.awaitsSessions ? undefined : selectedDone;
   if (work === undefined || selected === undefined) return reviewChanges(true);
   if (selected.stage === "done") {
     const doneSessions =
-      selectedDone === undefined
+      readDone === undefined
         ? []
-        : selectedDone.sessions.filter((session) => !isOpen(session));
+        : readDone.sessions.filter((session) => !isOpen(session));
     return (
       <SelectedStoryGroup reviewChanges={reviewChanges}>
         <StoryNotes
@@ -101,7 +103,7 @@ export function SelectedStoryActions({
           identity={selected.identity}
           title={done?.title ?? selected.identity}
         />
-        {done !== undefined && selectedDone !== undefined && (
+        {done !== undefined && readDone !== undefined && (
           // Keyed by its story, so an open composer and an in-flight request
           // stay with the story that started them.
           <StoryFollowUp
@@ -114,11 +116,11 @@ export function SelectedStoryActions({
             launches={launches}
           />
         )}
-        {selectedDone !== undefined && (
+        {readDone !== undefined && (
           <StoryReviewStateAction
-            key={selectedDone.record.identity}
-            identity={selectedDone.record.identity}
-            sessions={reviewableSessions(selectedDone)}
+            key={readDone.record.identity}
+            identity={readDone.record.identity}
+            sessions={reviewableSessions(readDone)}
             states={reviewStates}
           />
         )}

@@ -2,10 +2,8 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { expect, onTestFinished, test, vi, type Mock } from "vitest";
 import { page } from "vitest/browser";
-import {
-  useMachineOverview,
-  machineSessionsSilenceMs,
-} from "../../src/machineOverview.ts";
+import { useMachineOverview } from "../../src/machineOverview.ts";
+import { machineSessionsSilenceMs } from "../../src/machineOverviewSchedule.ts";
 import {
   authenticatedMachineReads,
   type MachineReadSource,

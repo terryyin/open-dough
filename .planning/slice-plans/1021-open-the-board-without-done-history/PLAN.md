@@ -128,7 +128,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 2. Let story cards state the history they show
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: Add the page's need owner and the `reading` or `read` answer.
 Backlog, Taken and Recently done cards state their stories and wait for them, and
@@ -282,6 +282,11 @@ about 450 kB.
 - MakeMe builders under `Distribution/tests/support/` load no dashboard source
   at run time: native evidence copies their import closure without it, and only
   the hosted Distribution Shell Tests notice.
+- Slice 2: `sessionHistoryNeeds.ts` owns stated needs, the held rule and
+  `ofStory`. `MachineReadSource.namesHistory` is the switch slice 4 turns on and
+  removes. The page reads its overview before published work arrives, so a visit
+  makes two overview reads once naming is on. A selected Taken story's history
+  is already needed through its card.
 
 ## Story obligations
 
@@ -294,6 +299,26 @@ Disposition: no user cost "The cost of a visit follows the work on screen": `Sha
 Reported: slice 1 — "No test sends a history-naming read over a real socket yet"
 Story clause: "opening the Board shows the open sessions and Recently done as today"
 Disposition: receiving slice 4
+
+### G3. Recently done cards do not wait before the first overview answer
+Reported: slice 2 — "Before the first overview answer, Recently done cards behave as today: the column says "Reading sessions…", but the cards do not, and they do not withhold the review mark or Follow up."
+Story clause: "Counts, unread reports and review marks are never wrong while history is still arriving."
+Disposition: receiving slice 4
+
+### G4. Recovery and held reads are proved by typed cases only
+Reported: slice 2 — "No direct test for: recovery after a failed history read; the held rule and dropped needs on a mounted page; withholding published-only sessions while a story is unread; holding back "absent" for a session destination whose own story is unread"
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: receiving slice 4
+
+### G5. Stories past 1,000 keys would stay on "Reading sessions…"
+Reported: slice 2 — "Over 1,000 keys, the stories cut from the history would stay on "Reading sessions…"."
+Story clause: "Every Done session stays reachable"
+Disposition: no user cost "The cost of a visit follows the work on screen": views name only mounted cards, ten Done stories at a time, so passing 1,000 needs about a hundred Show older steps on one page, and a fresh visit starts from ten.
+
+### G6. "None kept" also needs a zero Done count
+Reported: slice 2 — "A project whose only session is Done and names no story now reads "No sessions are listed in Recently done.""
+Story clause: "Counts, unread reports and review marks are never wrong"
+Disposition: no user cost "opens or refreshes the Board without downloading the sessions they finished long ago": the project does keep a session, so the new words are true where the old ones were not.
 
 ## Verification and delivery
 

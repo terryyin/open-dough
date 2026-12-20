@@ -12,6 +12,8 @@ export type BoardFrameMachine = {
   readonly answer?: MachineAnswer & { readonly revision?: string };
   // A case-owned reader it can change, hold pending or fail.
   readonly read?: MachineReadSource["readSessionsSince"];
+  // Whether the page's reads name the Done history its views need.
+  readonly namesHistory?: boolean;
   readonly readRetainedSession?:
     MachineReadSource["readRetainedSession"] | undefined;
   readonly accept?: (
@@ -24,6 +26,7 @@ export type BoardFrameMachine = {
 export function boardFrameMachineSessions({
   answer = emptyMachineAnswer(),
   read,
+  namesHistory = false,
   readRetainedSession,
   accept,
   waitForChange = () => Promise.resolve(undefined),
@@ -31,6 +34,7 @@ export function boardFrameMachineSessions({
   const machine = pageReadsSupplying({}).machine;
   return {
     ...machine,
+    namesHistory,
     readRetainedSession: readRetainedSession ?? machine.readRetainedSession,
     waitForAttemptChange: waitForChange,
     readSessionsSince:

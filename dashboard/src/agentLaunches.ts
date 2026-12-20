@@ -31,6 +31,7 @@ export function useAgentLaunches(
   const projects = useProjects();
   const {
     sessions,
+    history,
     settledFor,
     offersReading,
     readsSettled,
@@ -93,6 +94,8 @@ export function useAgentLaunches(
     rereadSessions: rereadFresh,
     records: readAnswered ? configuredKnown : undefined,
     readRetainedSession: retained.readRetainedSession,
+    history,
+    doneCounts: sessions.doneCounts,
     workspaces: sessions.workspaces,
     sessionsSettled: settledFor === projects,
     creations,

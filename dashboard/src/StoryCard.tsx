@@ -69,8 +69,9 @@ export function StoryCard({
   launches: ComponentProps<typeof StoryCardLaunches>["launches"] &
     ComponentProps<typeof SessionFollowUp>["launches"] &
     Pick<ReadSessions, "records">;
-  // This story's own Done sessions, oldest first (`./columnSessions.ts`).
-  doneSessions: readonly LaunchWithState[];
+  // This story's own Done sessions, oldest first (`./columnSessions.ts`);
+  // undefined while they are being read.
+  doneSessions: readonly LaunchWithState[] | undefined;
   // Whether this card is the page's selected story, which highlights it.
   selected: boolean;
   onSelect: (identity: string) => void;
