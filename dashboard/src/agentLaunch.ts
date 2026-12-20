@@ -1,12 +1,5 @@
-// An agent launch: the developer asks the local launch boundary
-// (`../server/launchBoundary.ts`) to start an agent host on one published
-// work item, for one workflow. It requests an agent assignment -- the
-// published fact Taken and Preparing already derive from -- and origin still
-// decides every story fact; a launch record is only this machine's evidence
-// that a host session was started. Workflows, request, host session, result,
-// and record are spelled once here, with the endpoint and its limits, and no
-// Node import, so the browser and the server read the same shapes. Host
-// values are the shared profile vocabulary.
+// A launch is machine-local evidence. The server and browser share its
+// shapes here while published origin remains the authority for story facts.
 
 import { creationViewSchema } from "./launchCreation.ts";
 import { hostOperationsSchema } from "./sessionCapabilities.ts";
@@ -17,6 +10,7 @@ import { sessionPolicySchema } from "./launchRequest.ts";
 import { attemptObservationSchema } from "./launchOutcome.ts";
 import { feedbackMaintenanceStateSchema } from "./feedbackMaintenanceState.ts";
 import { sessionShown } from "./sessionShown.ts";
+import { sessionFinishedAt } from "./hostedOutcome.ts";
 import { localWorkspaceSchema } from "./localWorkspace.ts";
 import {
   launchSubject,
@@ -71,7 +65,7 @@ export function storyCardSessionsOf(
   return storySessionsOf(records, sourceId, identity).filter(isOpen);
 }
 
-// The sessions still open in every project, by the cards' rule, those that
+// The sessions still open in every project, those that
 // need the developer first, earliest launch first, then every other one,
 // newest launch first, so a state change moves a session between the two
 // groups; or undefined while the machine's sessions are not yet read.
@@ -79,7 +73,9 @@ export function openSessionsOf(
   records: readonly LaunchWithState[] | undefined,
 ): readonly LaunchWithState[] | undefined {
   const launchedAt = (record: LaunchRecord) => Date.parse(record.launchedAt);
-  const open = records?.filter(isOpen);
+  const open = records?.filter(
+    (record) => sessionFinishedAt(record) === undefined,
+  );
   const needs = (record: LaunchWithState) =>
     sessionShown(record).needsAttention;
   return (
@@ -97,7 +93,7 @@ export function openSessionsOf(
 // the same size (`./recentlyDoneSessionsRange.ts`).
 export const recentlyDoneSessionsInitialLimit = 20;
 
-// Done sessions across every configured project, newest completion first.
+// Retained sessions across every configured project, newest completion first.
 // Equal completion times break ties by host-qualified session identity.
 // The sidebar's progressive shown prefix lives in
 // `./recentlyDoneSessionsRange.ts`; callers take the full ordered set.
@@ -106,12 +102,20 @@ export function doneSessionsOf(
 ): readonly LaunchWithState[] | undefined {
   if (records === undefined) return undefined;
   return records
-    .filter((record) => record.doneAt !== undefined)
-    .toSorted((a, b) => {
-      const byDone = Date.parse(b.doneAt ?? "") - Date.parse(a.doneAt ?? "");
-      if (byDone !== 0) return byDone;
-      return sessionKey(a.session).localeCompare(sessionKey(b.session));
-    });
+    .flatMap((record) => {
+      const finishedAt = sessionFinishedAt(record);
+      return finishedAt === undefined
+        ? []
+        : [{ record, at: Date.parse(finishedAt) }];
+    })
+    .toSorted(
+      (a, b) =>
+        b.at - a.at ||
+        sessionKey(a.record.session).localeCompare(
+          sessionKey(b.record.session),
+        ),
+    )
+    .map(({ record }) => record);
 }
 
 // Whether the boundary can raise its macOS notifications

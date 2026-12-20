@@ -317,7 +317,7 @@ reference extraction passed with authored lint and typechecks.
 ### 6. Retain finished sessions and reopen the chosen thread
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A matching terminal outcome moves a cloud launch out of the open
 Sessions count into the retained list, showing success or failure. Unknown runs
@@ -332,6 +332,22 @@ still open. Restart the Dashboard with the same home, filter and open the older
 row. Assert exact `codex resume --cloud --no-alt-screen <id>` arguments and no
 second launch. Exercise the opposite outcome and absent evidence through the
 same reading. Preserve local mark-done, report and retention journeys.
+
+The [restart journey](../../../e2e/launches/agent-launch-cloud-outcome-retention.spec.ts)
+starts with three saved launches for one queued story. Two real Git receipts
+move the active count from three to two to one through the revision stream.
+Each retained row exposes the confirmed outcome. The third stays open. Removing
+the isolated outcome ref and restarting the server preserves the two results.
+Opening the older row resumes its exact Cloud thread and submits no turn.
+The Board still reads the story as queued.
+
+The [retention check](../../../dashboard/backend-tests/launches/hosted-outcome-retention.spec.ts)
+covers both sides of the existing 30-day boundary and the independent manual
+Done mark. The focused frontend selection passed 138 cases, the backend
+selection passed four, and four existing Board and reopen E2E cases passed.
+The final age-label check covered the restart journey and five age or touch
+cases. The same finish-time rule drives sidebar selection, row age and
+retention. The coordinator found no further refactor candidate.
 
 ### 7. Confirm when hosted Refinement lands its preparation
 

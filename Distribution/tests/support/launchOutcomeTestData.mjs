@@ -1,12 +1,6 @@
 // @ts-check
-// What a kept launch records after it started, as the dashboard's machine
-// store holds it: its final report, whether the developer read it, its
-// landing and its Done mark, each with fixed receipts and references
-// (`./launchTestData.mjs`). A final report can also be arranged on its own
-// (`./completionReportTestData.mjs`), as can the submission a session reports
-// it with (`./completionSubmissionTestData.mjs`). The landing is the evidence
-// `./launchLandingEvidenceTestData.mjs` describes. What its Done captured comes
-// from `LaunchDoneCaptureBuilder`.
+// The retained outcomes of a launch: its hosted result, report, landing
+// evidence and developer Done mark.
 
 import { finalReport } from "./completionReportTestData.mjs";
 import { LaunchDoneCaptureBuilder } from "./launchDoneCaptureTestData.mjs";
@@ -36,6 +30,7 @@ export { CompletionSubmissionBuilder } from "./completionSubmissionTestData.mjs"
  *   landing?: NonNullable<LaunchRecord["landing"]> | LaunchLandingBuilder,
  *   landingReporting?: import("../../../dashboard/src/launchLanding.ts").LandingReporting,
  *   doneAt?: string,
+ *   hostedOutcome?: LaunchRecord["hostedOutcome"],
  *   doneProblem?: string,
  *   returnedToBacklog?: boolean,
  *   branchEntry?: import("../../../dashboard/src/sessionBranchResult.ts").SessionBranchEntry,
@@ -65,6 +60,12 @@ function received(landing, receipt, identity) {
 export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
   /** @type {LaunchOutcome} */
   #outcome = {};
+
+  /** @param {NonNullable<LaunchRecord["hostedOutcome"]>} hostedOutcome */
+  withHostedOutcome(hostedOutcome) {
+    this.#outcome = { ...this.#outcome, hostedOutcome: { ...hostedOutcome } };
+    return this;
+  }
 
   /**
    * The session reported its completion, with this final report message
@@ -206,6 +207,7 @@ export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
       landing: statedLanding,
       landingReporting,
       doneAt,
+      hostedOutcome,
       doneProblem,
       returnedToBacklog,
       branchEntry,
@@ -237,6 +239,7 @@ export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
         landingReporting: structuredClone(landingReporting),
       }),
       ...(doneAt !== undefined && { doneAt }),
+      ...(hostedOutcome !== undefined && { hostedOutcome }),
       ...(doneProblem !== undefined && { doneProblem }),
       ...(branchEntry && { branchEntry: structuredClone(branchEntry) }),
       ...this.doneCaptureFacts(doneAt ?? at),

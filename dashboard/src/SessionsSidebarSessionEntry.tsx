@@ -8,6 +8,11 @@ import { ChevronRight, MessageSquareText } from "lucide-react";
 import { Icon, IconButton } from "./Icon.tsx";
 import { launchSubject, type LaunchWithState } from "./agentLaunch.ts";
 import { isCloudSession } from "./hostSession.ts";
+import {
+  hostedOutcomeLabel,
+  hostedOutcomeOf,
+  sessionFinishedAt,
+} from "./hostedOutcome.ts";
 import { sessionAccessControl } from "./LaunchSession.tsx";
 import { projectLabel, useProjects } from "./projectList.tsx";
 import { sessionAccess, workspaceLimitation } from "./sessionAccess.ts";
@@ -88,8 +93,9 @@ export function SessionsSidebarSessionEntry({
   const { entryClass, label, tone, unreadReportWords } = shownSession(record);
   const { note } = sessionShown(record);
   const launchedAt = new Date(record.launchedAt);
+  const finishedAt = sessionFinishedAt(record);
   const completedAt =
-    record.doneAt === undefined ? undefined : new Date(record.doneAt);
+    finishedAt === undefined ? undefined : new Date(finishedAt);
   const ageAt = completedAt ?? launchedAt;
   const now = useTickingNow(sessionsSidebarTickMs);
   const { shownSession: inSidePanel, hostOperations } = usePageSessions();
@@ -104,14 +110,22 @@ export function SessionsSidebarSessionEntry({
   const contextId = useId();
   const choiceId = useId();
   const reviewId = useId();
+  const outcome = hostedOutcomeOf(record)?.outcome;
+  const completionWord = record.doneAt === undefined ? "Finished" : "Completed";
   const whenWords =
     completedAt !== undefined
-      ? `Completed ${completedAt.toLocaleString()}`
+      ? `${completionWord} ${completedAt.toLocaleString()}`
       : `${record.firstInput !== undefined && record.firstInput.state !== "confirmed" ? "Conversation created" : "Launched"} ${launchedAt.toLocaleString()}`;
   const followUpStory = completedFollowUpStory(record);
   const projectWorkflow = `${projectLabel(projects, source)} · ${name}`;
   const cloudContext = isCloudSession(record.session)
-    ? `${sessionHostName(record.session)} · ${projectWorkflow}`
+    ? [
+        sessionHostName(record.session),
+        projectWorkflow,
+        outcome && hostedOutcomeLabel[outcome],
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : undefined;
   const description = [
     cloudContext === undefined ? undefined : contextId,
@@ -178,14 +192,11 @@ export function SessionsSidebarSessionEntry({
       <time
         className="sessions-sidebar-session-entry-elapsed"
         dateTime={ageAt.toISOString()}
-        {...(completedAt === undefined
-          ? {}
-          : {
-              // Distinguish completion age from open-list launch age for
-              // assistive technology; Session details repeats the Completed
-              // moment for touch discovery.
-              "aria-label": `Completed ${elapsedWords(now - ageAt.getTime())} ago`,
-            })}
+        aria-label={
+          completedAt === undefined
+            ? undefined
+            : `${completionWord} ${elapsedWords(now - ageAt.getTime())} ago`
+        }
       >
         {elapsedWords(now - ageAt.getTime())}
       </time>

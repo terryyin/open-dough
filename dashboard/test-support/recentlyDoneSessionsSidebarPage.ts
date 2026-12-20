@@ -43,6 +43,10 @@ export function recentlyDoneParts(page: Page) {
     entries.filter({
       has: page.getByRole("heading", { name: title, exact: true }),
     });
+  const access = (entry: Locator) =>
+    sessionEntryAccessControl(entry, {
+      name: /^(Open terminal|Read final report)$/,
+    });
   return {
     sidebar,
     button,
@@ -65,6 +69,10 @@ export function recentlyDoneParts(page: Page) {
     titles: entries.getByRole("heading", { level: 3 }),
     // The row with exactly this title; its review cue and association-check status.
     row,
+    finishedCloudRun: (title: string, outcome: "Succeeded" | "Failed") => {
+      const entry = row(title).filter({ hasText: ` · ${outcome}` });
+      return { entry, open: access(entry) };
+    },
     reviewCue: (title: string) => sessionReviewCue(row(title)),
     choiceStatus: (title: string) =>
       row(title).locator(".sessions-sidebar-session-entry-choice"),
@@ -73,16 +81,19 @@ export function recentlyDoneParts(page: Page) {
     // the access it opens (Open terminal or Read final report), described by
     // the title.
     select: (title: string) => region.getByRole("button", { name: title }),
-    open: (title: string) =>
-      sessionEntryAccessControl(row(title), {
-        name: /^(Open terminal|Read final report)$/,
-      }),
+    open: (title: string) => access(row(title)),
     divider: sidebar.getByRole("separator", {
       name: "Recently done sessions divider",
       exact: true,
     }),
     running: runningCursorParts(page),
   };
+}
+
+export async function showRecentlyDoneCloudSessions(page: Page) {
+  const shown = await showRecentlyDone(page);
+  await shown.sidebar.getByRole("checkbox", { name: "Cloud only" }).check();
+  return shown;
 }
 
 export type RecentlyDoneParts = ReturnType<typeof recentlyDoneParts>;

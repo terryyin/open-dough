@@ -39,8 +39,8 @@ const story = {
   title: "Recognize saved sessions",
   source: source.id,
 };
-const finishedAt = "2026-11-01T14:20:00.000Z";
-const before = "2026-11-01T14:19:00.000Z";
+const finishedAt = new Date(Date.now() - 60_000).toISOString();
+const before = new Date(Date.parse(finishedAt) - 60_000).toISOString();
 
 function cloud(
   sessionId: string,
