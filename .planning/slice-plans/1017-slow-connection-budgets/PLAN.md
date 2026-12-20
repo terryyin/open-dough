@@ -175,7 +175,7 @@ missing interval. Give the developer the paired visit and rate tables.
 ### 3. Catch expensive Board visits
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Opening and revisiting a fixed published Board gives a selectable
 card within separate transfer limits.
@@ -188,6 +188,19 @@ using the response-size observations for completed requests alongside the
 whole-connection cap so re-fetched scripts cannot hide growth. Keep the existing one-publication
 delta check distinct. Exercise excess asset and repeat data independently.
 Close sockets on success and failure. Run the browser command below.
+
+Delivered: [board-traffic.spec.ts](../../../e2e/observation/board-traffic.spec.ts)
+caps each visit at 470,000 B (15 runs, 438,593 to 438,961) and the reload's
+data reads at 9,200 B (8,276 to 8,280). The browser command passed 7 tests.
+Scratch faults, since removed: an extra script on either visit (about
+572,700 B), all data reads repeated (16,554 B) and only the largest repeated
+(9,476 B) each failed their own limit. A withheld card failed the card check.
+Fixture data reads are about 8 kB against about 450 kB of Sessions reads
+locally on the deployment, so this guard does not cover growth with a long
+session history. The existing one-publication delta check does, for updates.
+
+Learning: start an idle window after `ConnectionMark.shows("connected")`. The
+first stream message fetches a 52.5 kB animation.
 
 ### 4. Catch excessive idle transfers
 
