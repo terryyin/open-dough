@@ -177,3 +177,26 @@ Each step has its own external observation. No outstanding slice concern identif
 ## Learnings
 
 ## Story obligations
+
+## Execution complete
+
+Product advice: Keep the queued monitoring story next. Smaller initial
+JavaScript and a bounded one-session update address Board reads while
+completed machine history and repeated notes still have separate costs.
+
+Published implementation comprises b6d19c3c3 (visible opening), 6865a3f8f
+(view delivery and session test timing), 08f1d34c4 (gzip) and 2969e3785
+(validated reuse). Planning and assignment commits are excluded. Review
+found no outstanding product correction. The production journeys observe
+actual imports, imagery, recovery and the cost of a publication. HTTP
+and browser reader checks cover negotiation, authority and reconstruction
+at their respective boundaries. The tests verified the changes during
+development. The frozen-clock failures drove the script delivery repair.
+The direct Git replay strengthens the size comparison. Latency over a
+live Tailscale connection remains unmeasured.
+
+The project’s immediate product direction concerns reviewable intent.
+These urgent travel improvements keep Intent and terminal destinations
+reachable through the existing published and live evidence boundaries.
+Hosted validation remains with CI. Process review follows the targeted
+coverage check in wrap-up.
