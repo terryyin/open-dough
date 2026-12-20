@@ -130,14 +130,13 @@ export function intentCiProof() {
       }
     },
     async showsUnsorted(names: readonly string[]) {
-      await expect
-        .poll(() => ({
-          sorted: table.element().querySelectorAll("th[aria-sort]").length,
-          rows: [...table.element().querySelectorAll("tbody tr th")].map((th) =>
-            ciReadingText(th.textContent),
-          ),
-        }))
-        .toEqual({ sorted: 0, rows: [...names] });
+      const shown = await table.findElement();
+      expect(shown.querySelectorAll("th[aria-sort]")).toHaveLength(0);
+      expect(
+        Array.from(shown.querySelectorAll("tbody tr th"), (th) =>
+          ciReadingText(th.textContent),
+        ),
+      ).toEqual(names);
     },
     async showsSortedBy(
       column: string,
