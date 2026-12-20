@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Shunka-chan",
-  "email": "shunka-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-494#open-the-board-without-downloading-every-done-session",
-  "host": "claude"
-}

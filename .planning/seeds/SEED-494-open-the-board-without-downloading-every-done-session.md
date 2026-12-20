@@ -15,7 +15,7 @@ scope: one story
 
 **Identity:** SEED-494#open-the-board-without-downloading-every-done-session
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1021-open-the-board-without-done-history/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"52bfa03ea8b13f28cb351718d85a38087a8d8781ed0c02afac6b7448ffaded4b","plan":"6236e1df609a2537bd352132bfe52a8c5ac16e9de94cd549aee818f1f22e79be"}}
 ```
 
 #### Goal
@@ -44,34 +44,55 @@ Measured on 2026-12-20 against the deployed Dashboard from its own host, with
   and the oldest was 30 days old. Dropping only the Done message text had
   already been done and left this cost.
 
-#### Recommended direction
+#### Direction
 
-Send open sessions with the Board, and the Done sessions only where a view
-shows them, such as Recently done or an opened Done list. Letting a refresh
-reuse an unchanged answer would also help, but a cold visit would still pay
-for the whole history, so it comes second. Planning chooses the approach.
+A visit brings the open sessions and only the Done sessions its views show:
+those on the Board's story cards, those of the story being reviewed or
+followed up, and the latest ones in an opened Recently done sessions list. On
+the same data this is about 14 Done sessions and 11 kB instead of 299 kB.
+Published sessions follow the shown Done stories, about 3 kB instead of 139 kB.
+
+Letting a refresh reuse an unchanged answer was considered and left out. A
+cold visit would still pay for the whole history, and what remains is small.
 
 #### Scope
 
 Covers the Sessions list of this machine and the published session listing on
-a Board visit. Every Done session stays reachable, with its report, landing,
-Follow up and history. Counts and unread reports stay right. Changes how much
-is kept and how long are excluded.
+a Board visit, on a refresh and while the Board stays open.
+
+- Every Done session stays reachable with its report, landing, Follow up and
+  history. Older ones arrive when the developer asks for them.
+- Counts, unread reports and review marks are never wrong while history is
+  still arriving. A view that needs it says so or waits.
+- A failed history read leaves the open sessions and the rest of the Board
+  usable and is tried again.
+
+Excluded: how much history is kept and for how long, the other parts of a
+visit such as scripts, images and the done catalog, and any new view or
+search of old sessions.
 
 The slow-connection comparison left open by
 [SEED-491](https://github.com/terryyin/open-dough/blob/bb0db769c9c7f5ac6bbd2f8aa36bfd026b92035f/.planning/seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md)
 belongs here: run the probe above from another machine on a real slow link
 before and after the change, including a session that changes state and a
-terminal exchange. Only the developer can arrange that link.
+terminal exchange. Only the developer can arrange that link. The change can be
+built and delivered without it, since the bytes above do not depend on the link.
 
 #### Key examples
 
 - With 6 open sessions and 998 Done ones, opening the Board shows the open
-  sessions and Recently done as today, and receives a small fraction of the
+  sessions and Recently done as today, and receives less than 10% of the
   present 450 kB of session data.
-- With 500 more sessions marked Done, the same visit costs about the same.
+- With 500 more sessions marked Done on other stories, the same visit costs
+  about the same.
+- A Backlog story with two Done sessions shows the count 2 on its card, and
+  opening it lists both.
 - A developer opens an older Done session from its story or the Done list, and
   its report, landing and Follow up are there.
+- The developer opens Recently done sessions in the sidebar. The 20 latest
+  appear, and scrolling to the end brings older ones until the history ends.
+- A session on a shown story is marked Done. It leaves the open list and
+  appears as Done on its story's card, without a moment in neither place.
 - Refreshing with nothing changed shows the same Board.
 - A byte limit on a Board visit with a long Done history fails when the whole
   history travels again. The present limits use almost no history, so they do
