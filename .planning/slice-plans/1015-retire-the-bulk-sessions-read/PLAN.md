@@ -140,3 +140,19 @@ in pageRequestNotes.ts. Rechecked the raw HTTP refusal and reply, the
 attempt ID and terminal focus in agent-launch-ad-hoc-resolved.spec.ts,
 and the retained serialization probes. No production or proof gap remained.
 In refactor1.log, `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- agent-launch-sessions- agent-launch-retained- && npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- agent-launch-retained- recently-done-card-membership-mount && npm run --silent lint -- --authored && npm run --silent test:e2e -- agent-launch-ad-hoc-resolved agent-launch-retained-history` passed 52 backend, 14 browser and 3 E2E cases.
+
+## Execution complete
+
+Product advice: No change to the backlog. Scoped report and attempt reads
+support existing monitoring, review and startup workflows. The eliminated
+work was local JSON preparation. The synthetic replay showed a smaller
+single-session response and little change in compressed overview bytes.
+It does not establish a live network latency target.
+
+Reviewed the admitted scope and examples at afe3761ec against 9a29d3d7b.
+The E2E readers helped identify the old contract. The backend probes cover
+omitted serialization and exact shape, frontend tests cover disclosure
+races, and the real service verifies HTTP refusal and cross-page recovery.
+No remaining product correction or worthwhile test relocation identified.
+The published implementation is awaiting CI. Process review follows the
+targeted intent check at wrap-up.

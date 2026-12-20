@@ -30,12 +30,3 @@ Remove the unused aggregate machine Sessions history answer, its generation,
 obsolete wire data, proof dependencies and stale guidance. Preserve all stored
 records, published history, notifications, scoped reads and report freshness.
 Board resources, notes and terminal behavior stay intact.
-
-**Key examples:**
-
-- A machine retains many Done sessions and settled starts. An overview
-  lists sessions and attempts needing attention without preparing a full
-  history. Asking for the old aggregate is refused.
-- Inspecting one Done session or following one accepted start returns that
-  item. A changed receipt cannot restore stale text. A missing or unreadable
-  item still has the corresponding scoped result.
