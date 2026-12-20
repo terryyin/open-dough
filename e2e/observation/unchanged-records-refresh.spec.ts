@@ -139,8 +139,8 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
   afterGitHubStops,
 }) => {
   const { history, story, kept, added } =
-    await test.step("Given 647 published sessions", () =>
-      sessionPublication(647));
+    await test.step("Given 200 published sessions", () =>
+      sessionPublication(200));
   const origin =
     await test.step("And I am reading the Board on a wide screen", async () => {
       await page.setViewportSize({ width: 1600, height: 900 });
@@ -164,8 +164,9 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
       ).toBeVisible();
       return transfers();
     });
-  await test.step("And the initial listing includes all 647 sessions", () => {
-    expect(before.listing?.sessions).toHaveLength(647);
+  await test.step("And the full 200-session listing exceeds 10 kB", () => {
+    expect(before.listing?.sessions).toHaveLength(200);
+    expect(before.listingBytes).toBeGreaterThan(10_000);
   });
   await test.step("When one more session is published", async () => {
     origin.moveTrunk(origin.published.published);
@@ -191,7 +192,7 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
     });
   await test.step("And the Board reuses its planning records at the new pin", () => {
     expect(after.listing).toMatchObject({
-      count: 648,
+      count: 201,
       revision: origin.revisions.published,
     });
     expect(after.records.length).toBeGreaterThanOrEqual(5);
@@ -207,6 +208,7 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
       contentType: "application/json",
       body: JSON.stringify({
         cold: before.bytes,
+        fullListing: before.listingBytes,
         refresh: after.bytes,
         reads: after.reads,
       }),

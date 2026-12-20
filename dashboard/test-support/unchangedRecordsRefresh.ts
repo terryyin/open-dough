@@ -8,6 +8,7 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { executed } from "./recentlyDoneRecords.ts";
+import { commitOf, indices } from "./support/sessionsReplayValues.ts";
 import type { Page, Response } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
 import { shortRevision, expectMembership, parts } from "./dashboardPage.ts";
@@ -168,7 +169,16 @@ export function sessionPublication(count: number) {
       doneRecords: [story],
       files: files([
         kept,
-        ...Array.from({ length: count - 1 }, () => session().please()),
+        // Distinct commit pairs keep the compressed listing larger than the
+        // refresh budget without requiring two expensive reads of a larger tree.
+        ...indices(count - 1).map((index) =>
+          session()
+            .closing({
+              base: commitOf(`base-${index}`),
+              candidate: commitOf(`candidate-${index}`),
+            })
+            .please(),
+        ),
       ]),
     })
     .withRevision("published", { files: files([added]) })
@@ -214,6 +224,7 @@ export function boardTransfers(page: Page) {
     );
     return {
       listing: listing?.body,
+      listingBytes: listing?.bytes,
       changed: Array.isArray(listing?.body.order)
         ? listing.body.order.filter((item: unknown) => !Array.isArray(item))
         : undefined,

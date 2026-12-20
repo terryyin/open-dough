@@ -176,6 +176,15 @@ Each step has its own external observation. No outstanding slice concern identif
 
 ## Learnings
 
+CI run 50568463577 spent 13.24 s on the first listing alone. A delayed
+Git fixture reproduced the 30 s timeout on the second pin. The maintained
+journey now exercises 200 to 201 records with distinct commit pairs and
+requires the full listing alone to exceed 10,000 encoded bytes. The same
+budget, one added session, body reuse and visible Done card checks stand.
+The repaired journey passed with the same Git delay and ordinary runs.
+See [the diagnosis](diagnosis-refresh-budget.md) for commands and results.
+The measured 647 to 648 comparison above still describes the same product.
+
 ## Story obligations
 
 ## Execution complete
@@ -186,7 +195,8 @@ completed machine history and repeated notes still have separate costs.
 
 Published implementation comprises b6d19c3c3 (visible opening), 6865a3f8f
 (view delivery and session test timing), 08f1d34c4 (gzip) and 2969e3785
-(validated reuse). Planning and assignment commits are excluded. Review
+(validated reuse). The subsequent CI fixture repair keeps that product unchanged.
+Planning and assignment commits are excluded. Review
 found no outstanding product correction. The production journeys observe
 actual imports, imagery, recovery and the cost of a publication. HTTP
 and browser reader checks cover negotiation, authority and reconstruction
