@@ -39,9 +39,11 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
   give accepted Git ranges, and a [local report](../../../.agents/skills/dough-land/references/dashboard-completion.md)
   uses a loopback receipt. Neither presently supplies a cold hosted workflow
   outcome. Reuse the installed workflows' final outcome judgment and the
-  existing Dashboard machine read and launch store. Slice 1 chooses the verified
-  hosted evidence route. Skip the cloud observation when there is no safe route
-  to evidence for that launch and show its outcome as unknown.
+  existing Dashboard machine read and launch store. Slice 1 verified that an
+  exact Git ref can carry a workflow-owned receipt through a disconnect. A
+  decision is needed before real launches add a receipt write on the configured
+  project's origin. When a saved launch has no exact evidence, show its
+  outcome as unknown.
 - Key the outcome to the confirmed native thread and the launch it belongs to.
   Validate project, story and workflow against the saved subject when carried by
   the evidence. Accept a terminal result once and preserve it across repeat or
@@ -84,13 +86,18 @@ Open Dough integration checkout, on
 `6d9c606893fe5345dbf8ae706596fe0a5bc1e0c0` on `main` and that story branch.
 Origin accepted the row increment `8b83754efb466e6283f3a7a164ff95eefd779af2`
 on the story branch with CI observation attached.
+The filter increment `e8a5f7c21362c75a01bd414734ad24a62422ca5a` passed
+[story branch CI](https://github.com/terryyin/open-dough/actions/runs/50603218113).
 
 GitHub Actions `ci.yml` observes Story Branch delivery. Codex coordinator
 `rio-5cd8d56f` armed `/tmp/dough-ci-501/watch-2gSSBR` for the origin story
 branch in this checkout (cell `g108:10`, command session `96864`, PID `88137`).
+That observer stopped at the first handoff. The resumed coordinator uses
+`/tmp/dough-ci-501/watch-UefvL4` (cell `g121:5`, command session `86992`,
+PID `6865`).
 
-Slice 1 awaits a named isolated published project and signed-in usage approval.
-The row and filter slices are independent of that probe. At the Take revision the
+Terry authorized the signed-in outcome probe on the isolated repository
+`terryyin/open-dough-cloud-probe`. At the Take revision the
 [Board eligibility](../../../dashboard/src/cloudStory.ts) and
 [server admission](../../../dashboard/server/cloudLaunchAdmission.ts) both
 require a Trunk Mode plan for hosted Execution. Recheck before the native
@@ -103,7 +110,7 @@ Preparation checkout `4c9d4705f`, 2026-12-20, macOS, Node 24.21.0.
 | Consumer | Observation and result | Remainder |
 | --- | --- | --- |
 | Legacy outcome and current list (2–5) | Read the saved Lizard refinement for `SEED-091#pr-861-rust-local-functions` with `node --experimental-transform-types --input-type=module` and passed its saved launch through `doneSessionsOf`, `openSessionsOf` and `sessionShown` with the hosted unknown observation. The current saved entry reads Done and holds no workflow completion report. Removing only `doneAt` in memory reproduces its original open “Hosted session” reading. The [actual landing](https://github.com/terryyin/lizard/commit/eef131b10a3f3650cef8349e848bd411da842b6c) adds the plan and removes the profile. `git ls-tree -r --name-only eef131b1 .planning/sessions` in Lizard contains no record at the saved native thread's ID. | This reconstruction covers list classification. The dated field report covers the original active figure. It supplies no exact legacy workflow outcome. |
-| Native evidence (1, 4–7) | Codex CLI 0.179.0 accepted `codex exec --cloud --json --help` and `codex resume --cloud --no-alt-screen --help`. The [December attention trial](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#attention-research-2026-12-15) observed a workflow question as a final answer and the signed-in client reading the thread. | Help establishes invocation only. Cold read of a typed terminal workflow result, same-thread correlation, and failed/unknown discrimination require the signed-in isolated probe. |
+| Native evidence (1, 4–7) | The authorized signed-in probe in slice 1 read the exact Git receipts for success and explicit failure after disconnect. The completed question had no receipt and remained unknown. | The probe publisher is controlled. Slices 6–7 own installed workflow proof. A production receipt requires deciding the extra Git write on the configured origin. |
 | Saved Refinement and return (2–6) | `caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts` passed all four cases. The retained launch reopened the saved thread without another submission, and the Board read the plan after missing the publication. | These runs used the synthetic host and never supplied a confirmed workflow outcome. |
 | Execution return timing (5, 7) | At `adec0ff9d` on macOS, holding the simulated receipt for six seconds reproduced the five-second timeout. The installed start exited 0 and the published SHA matched the isolated origin. With the repaired fixture, the same delay passed the full return journey in 14.0 seconds. | The original timeout had no child telemetry. This reproduces a false timeout without assuming the cause of that earlier run. |
 | Execution return after [repair](https://github.com/terryyin/open-dough/commit/a87843e7414570f823999e71a3e2f360e2ba30fa) (5, 7) | On the same Mac, `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-*.spec.ts` passed all nine cases. At `a87843e74` the original three-file selection (both Refinement files above and `agent-launch-cloud-execution-return.spec.ts`) passed all five. The receipt matched origin, the Board read closure after time away and the retained terminal reopened the original thread without resubmission. An injected clone failure reported Git exit 129. | The controlled host exercises the existing launch path. It establishes neither native outcome recovery nor cloud branch admission. |
@@ -124,7 +131,7 @@ Preparation checkout `4c9d4705f`, 2026-12-20, macOS, Node 24.21.0.
 ### 1. Read a hosted workflow outcome after disconnect
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With no originating CLI client or Dashboard running at the moment of
 finish, a fresh read on the signed-in machine identifies a known successful
@@ -145,6 +152,43 @@ CLI version, exact authorized read, evidence shape, disconnect timing and observ
 outcomes. Record only redacted output needed for the adapter and tests. If a cold
 read cannot recover both finishes safely and distinguish the question, stop 4–7
 and bring the evidence back for replanning. The list work in 2–3 can proceed.
+
+On 2026-12-20 Codex CLI 0.179.0 ran the controlled workflow in the authorized
+published project at `666fb35d2`. Three confirmed launches for the same saved
+story and workflow used `codex exec --cloud --json` with distinct launch
+references. Each originating process exited immediately after `turn.started`.
+The success and failure outcome timestamps followed disconnection by 84 and
+107 seconds respectively. The launch receipt joined each reference to its
+confirmed native thread. A fresh `codex resume --cloud --no-alt-screen <id>`
+showed the matching success, terminal failure and unanswered question without
+submitting input. A second question read replayed the same original exchange.
+
+Two independent `git ls-remote --refs`, exact-ref fetch and pinned file reads
+recovered versioned JSON receipts for
+[success](https://github.com/terryyin/open-dough-cloud-probe/commit/203924172c2d117e773943a9e1ab802a14d53926)
+and [failure](https://github.com/terryyin/open-dough-cloud-probe/commit/fdf24a85777e29a674b7bcea6222f982b4d3cd3b).
+Each commit added only the receipt and descended directly from the pinned base.
+The receipt contains the project, story, workflow, launch reference, explicit
+outcome, exit code and timestamp. The question's exact ref was absent and its
+outcome stayed unknown. The two reads agreed, and the project's `main` tip
+remained at the base. These reads never contact the thread. The local App
+Server's `thread/read` returned `-32600` for the exact failure and question
+threads. Git receipts are the verified machine-readable route. The native
+terminal replay supplies independent ground truth. The Dashboard's
+`syncedReviewRepository` and `recordTextAt` also fetched both exact refs and
+read the same two receipts at their pinned commits.
+
+The successful probes and the two Git reads are retained under the checkout's
+`open-dough/evidence` Git path. An initial launcher exited before capturing
+confirmation because its Python version lacked the timeout operation. Its
+reference remained unclassified. The successful case used a fresh reference
+and a supported interpreter. The probe did not run actual preparation or
+execution on the fixture story.
+
+Before slices 4–7 use this route for real launches, settle authority for the
+additional remote receipt write and choose its retention under the existing
+publication and Dashboard ownership rules. Keep the proof independent of
+Board state and reuse the shared Review repository and pinned reads.
 
 ### 2. Recognize cloud launches in the mixed Sessions list
 
@@ -303,4 +347,12 @@ Dashboard can recover a hosted result. The row and filter changes in 2–3
 can proceed independently. Slices 4–5 cover matching, persistence and
 return. Slices 6–7 exercise the two distinct workflow completion paths.
 The repaired return test verifies the published Take, offline closure and
-same-thread return. Native usage still needs authorization in slice 1.
+same-thread return. The signed-in probe now confirms cold Git receipt recovery.
+
+## Story obligations
+
+### G1. Confirm a production source for exact hosted outcome receipts
+
+Reported: slice 1 — "The local App Server refused reads of both hosted threads. Exact Git receipts worked in the probe, and real launches need authority to publish them."
+Story clause: "Match finish evidence to the exact launch so two runs on one story can have different outcomes."
+Disposition: receiving slice 4
