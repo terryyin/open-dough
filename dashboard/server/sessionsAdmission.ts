@@ -1,4 +1,5 @@
-// Sessions read admission: which audience asks, the held revision, and
+// Sessions read admission: which audience asks, the Done history an overview
+// read names (`../src/sessionHistory.ts`), the held revision, and
 // whether the ask must be answered by an observation begun after it arrived.
 import type { IncomingHttpHeaders } from "node:http";
 import {
@@ -12,12 +13,21 @@ import {
   sessionsFreshHeader,
   sessionsRevisionHeader,
 } from "../src/machineSessionsRevision.ts";
+import {
+  historyKeysLimit,
+  latestLimit,
+  sessionHistoryFrom,
+  type SessionHistory,
+} from "../src/sessionHistory.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
 
 type SessionsAudience =
-  | { readonly audience: "overview" }
+  | {
+      readonly audience: "overview";
+      readonly history: SessionHistory;
+    }
   | { readonly audience: "attempt"; readonly attemptId: string }
   | { readonly audience: "session"; readonly session: SessionReference };
 
@@ -63,7 +73,13 @@ function audienceOf(url: URL): SessionsAudience {
     !url.searchParams.has(retainedSessionScope.host) &&
     !url.searchParams.has(retainedSessionScope.session)
   ) {
-    return { audience: "overview" };
+    const history = sessionHistoryFrom(url.searchParams);
+    if (history === "oversized")
+      throw new RefusedRequest(
+        400,
+        `The sessions request names more history than ${String(historyKeysLimit)} keys or the ${String(latestLimit)} latest sessions.`,
+      );
+    if (history !== "malformed") return { audience: "overview", history };
   }
   throw new RefusedRequest(400, "The sessions request is malformed.");
 }

@@ -1,17 +1,15 @@
 // Compare the real overview with a page served the same sessions in full
 // from the seeded records. Both should show the same Board, expanded
-// Recently done entries, and opened report.
+// Recently done entries, and opened report, while the real one lists none of
+// the Done sessions on stories the Board does not show.
 
 import type { Page, Route } from "@playwright/test";
 import {
-  agentLaunchEndpoint,
   launchRecordSchema,
   type LaunchRecord,
 } from "../../dashboard/src/agentLaunch.ts";
-import {
-  sessionsAudienceParameter,
-  sessionsRevisionHeader,
-} from "../../dashboard/src/machineSessionsRevision.ts";
+import { sessionsRevisionHeader } from "../../dashboard/src/machineSessionsRevision.ts";
+import { sessionHistoryQuery } from "../../dashboard/src/sessionHistory.ts";
 import {
   shownDoneSessionEntriesOf,
   parts,
@@ -33,6 +31,12 @@ import {
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
+import { otherStoriesDoneSessions } from "../../dashboard/test-support/support/otherStoriesHistory.ts";
+import { everyDoneSession } from "../../dashboard/test-support/support/everyDoneSession.ts";
+import {
+  isOverviewRead,
+  watchListedSessions,
+} from "../../dashboard/test-support/support/overviewAnswerFacts.ts";
 import { replayRecords } from "../../dashboard/test-support/support/sessionsReplayRecords.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
@@ -87,17 +91,14 @@ function retainedSessions(
   });
 }
 
-const isOverviewRead = (url: URL) =>
-  url.pathname === agentLaunchEndpoint &&
-  !url.searchParams.has(sessionsAudienceParameter);
-
 type Entry = { session: { host: string; sessionId: string } };
 const keyOf = ({ session }: Entry) => `${session.host}:${session.sessionId}`;
 
-// The landing evidence of each full answer served.
-const servedLandings: number[] = [];
+// The sessions and landing evidence of each full answer served.
+const served: { readonly sessions: number; readonly landings: number }[] = [];
 
-// Restore the original records, keeping the server's observed state.
+// List every session and restore the original records, keeping the server's
+// observed state.
 async function answerInFull(route: Route, retained: readonly LaunchRecord[]) {
   const request = route.request();
   if (request.method() !== "GET") return route.continue();
@@ -110,19 +111,27 @@ async function answerInFull(route: Route, retained: readonly LaunchRecord[]) {
     ),
     origin: new URL(request.url()).origin,
   };
-  const regular = await route.fetch({ headers });
+  const url = new URL(request.url());
+  url.search = sessionHistoryQuery(everyDoneSession).toString();
+  const regular = await route.fetch({ url: url.href, headers });
   const byKey = new Map(retained.map((entry) => [keyOf(entry), entry]));
   const answer = (await regular.json()) as { records: Entry[] };
   const records = answer.records.map((entry) => ({
     ...entry,
     ...byKey.get(keyOf(entry)),
   }));
-  servedLandings.push(records.filter((entry) => "landing" in entry).length);
+  served.push({
+    sessions: records.length,
+    landings: records.filter((entry) => "landing" in entry).length,
+  });
   await route.fulfill({ response: regular, json: { ...answer, records } });
 }
 
-// What the page shows of the retained sessions, closed and then opened.
+// What the page shows of the retained sessions, closed and then opened, and
+// the sessions its answers listed before the sidebar's list opened.
 async function shownRetained(page: Page, message: string) {
+  const listedSessions = watchListedSessions(page);
+  await page.goto("/");
   const board = parts(page);
   const recent = board.recentlyDone;
   const backlogCard = storyCard(board.backlog, backlogStoryTitle);
@@ -138,8 +147,9 @@ async function shownRetained(page: Page, message: string) {
       column.innerText(),
     ),
   );
+  const onBoard = await listedSessions();
   const sidebar = await showRecentlyDone(page);
-  await expect(sidebar.entries).toHaveCount(5);
+  await expect(sidebar.entries).toHaveCount(20);
   const expanded = await sidebar.body.innerText();
   await sidebar.header.click();
   await sidebar.button.click();
@@ -149,7 +159,7 @@ async function shownRetained(page: Page, message: string) {
   await expectExpanded(report, "Completed with attention", message);
   const shown = { columns, expanded, opened: await entry.innerText() };
   await report.heading.click();
-  return shown;
+  return { shown, onBoard };
 }
 
 test("retained sessions listed by their listing facts show as the full answer showed them", async ({
@@ -173,18 +183,26 @@ test("retained sessions listed by their listing facts show as the full answer sh
         .please(),
     ),
   });
-  keepLaunchStore(dashboard, { "open-dough": retained });
+  // Finished before the retained ones.
+  const others = otherStoriesDoneSessions(60, openedAt);
+  keepLaunchStore(dashboard, { "open-dough": [...others, ...retained] });
   await pausePageClockAt(page, new Date(openedAt));
   await showPage(page, origin);
   const listed = await shownRetained(page, message);
 
   await page.route(isOverviewRead, (route) => answerInFull(route, retained));
-  await page.goto("/");
   const full = await shownRetained(page, message);
 
-  expect(servedLandings.length).toBeGreaterThan(0);
-  expect(servedLandings.every((count) => count === 5)).toBe(true);
-  expect(listed).toEqual(full);
-  expect(listed.columns[2]).toContain("Recently done\n\n4 entries");
-  expect(listed.opened).toContain(message);
+  expect(served.length).toBeGreaterThan(0);
+  for (const answer of served)
+    expect(answer).toEqual({
+      sessions: others.length + retained.length,
+      landings: retained.length,
+    });
+  expect(listed.shown).toEqual(full.shown);
+  expect(listed.shown.columns[2]).toContain("Recently done\n\n4 entries");
+  expect(listed.shown.opened).toContain(message);
+  expect(listed.onBoard.toSorted()).toEqual(
+    retained.map(({ session }) => session.sessionId).toSorted(),
+  );
 });

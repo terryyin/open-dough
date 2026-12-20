@@ -1,7 +1,7 @@
 // JSON responses from the local launch boundary, including refused requests.
 // A full shared answer (`./machineSessionObservation.ts`) is negotiated: a
 // caller accepting gzip under HTTP Semantics §12.5.3 receives it gzip-encoded,
-// from bytes encoded at most once per revision and shared by every viewer
+// from bytes encoded once per revision and history and shared by viewers
 // (`SharedGzip`); any other caller, one sending no `Accept-Encoding` or
 // refusing gzip with `q=0` among them, receives the same JSON unencoded.
 // Either varies by `Accept-Encoding`. Every other answer, an unchanged one
@@ -71,26 +71,38 @@ export type SharedAnswer = {
   readonly gzipped?: () => Promise<Buffer>;
 };
 
-// The gzip encoding of one audience's answer, encoded asynchronously at most
-// once per revision and shared by every viewer asking for that revision. It
-// keeps only the latest revision's; a failed encoding is tried again by the
-// next viewer.
-export class SharedGzip {
-  private latest:
-    | { readonly revision: string; readonly encoded: Promise<Buffer> }
-    | undefined;
+// How many encodings are kept: one for each of the few histories viewers name
+// of the current revision.
+const keptEncodings = 8;
 
-  // The encoding of `serialized`, the answer under `revision`, on first need.
-  of(revision: string, serialized: () => string): () => Promise<Buffer> {
+// The gzip encodings of the overview's answers, each encoded asynchronously at
+// most once while kept and shared by every viewer asked the same answer. It
+// keeps those asked for last; a failed encoding is tried again by the next
+// viewer.
+export class SharedGzip {
+  private readonly kept = new Map<string, Promise<Buffer>>();
+
+  // The encoding of `serialized`, the answer `name` tells apart from every
+  // other, on first need.
+  of(name: string, serialized: string): () => Promise<Buffer> {
     return () => {
-      if (this.latest?.revision === revision) return this.latest.encoded;
-      const latest = { revision, encoded: gzipJson(serialized()) };
-      this.latest = latest;
-      latest.encoded.catch(() => {
-        if (this.latest === latest) this.latest = undefined;
-      });
-      return latest.encoded;
+      const encoded = this.kept.get(name) ?? this.encode(name, serialized);
+      this.kept.delete(name);
+      this.kept.set(name, encoded);
+      for (const oldest of this.kept.keys()) {
+        if (this.kept.size <= keptEncodings) break;
+        this.kept.delete(oldest);
+      }
+      return encoded;
     };
+  }
+
+  private encode(name: string, serialized: string): Promise<Buffer> {
+    const encoded = gzipJson(serialized);
+    encoded.catch(() => {
+      if (this.kept.get(name) === encoded) this.kept.delete(name);
+    });
+    return encoded;
   }
 }
 

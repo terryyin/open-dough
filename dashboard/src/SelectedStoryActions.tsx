@@ -70,7 +70,10 @@ export function SelectedStoryActions({
   readonly launches: ComponentProps<typeof SelectedWorkActions>["launches"] &
     ComponentProps<typeof TakenStoryFollowUp>["launches"] &
     ComponentProps<typeof StoryFollowUp>["launches"] &
-    Pick<MachineSessions, "launched" | "records" | "storyStartupOf">;
+    Pick<
+      MachineSessions,
+      "launched" | "records" | "history" | "storyStartupOf"
+    >;
   // The selected Recently done entry from the listed records, before paging.
   readonly selectedDone?: Listed | undefined;
   // The catalog revision that entry's body was read at.
@@ -88,12 +91,14 @@ export function SelectedStoryActions({
     sourceId,
     selected?.stage === "done" ? selected.record : undefined,
   );
+  // Its Follow up and review cover every one of its sessions, once read.
+  const readDone = selectedDone?.awaitsSessions ? undefined : selectedDone;
   if (work === undefined || selected === undefined) return reviewChanges(true);
   if (selected.stage === "done") {
     const doneSessions =
-      selectedDone === undefined
+      readDone === undefined
         ? []
-        : selectedDone.sessions.filter((session) => !isOpen(session));
+        : readDone.sessions.filter((session) => !isOpen(session));
     return (
       <SelectedStoryGroup reviewChanges={reviewChanges}>
         <StoryNotes
@@ -101,7 +106,7 @@ export function SelectedStoryActions({
           identity={selected.identity}
           title={done?.title ?? selected.identity}
         />
-        {done !== undefined && selectedDone !== undefined && (
+        {done !== undefined && readDone !== undefined && (
           // Keyed by its story, so an open composer and an in-flight request
           // stay with the story that started them.
           <StoryFollowUp
@@ -114,11 +119,11 @@ export function SelectedStoryActions({
             launches={launches}
           />
         )}
-        {selectedDone !== undefined && (
+        {readDone !== undefined && (
           <StoryReviewStateAction
-            key={selectedDone.record.identity}
-            identity={selectedDone.record.identity}
-            sessions={reviewableSessions(selectedDone)}
+            key={readDone.record.identity}
+            identity={readDone.record.identity}
+            sessions={reviewableSessions(readDone)}
             states={reviewStates}
           />
         )}
@@ -142,9 +147,11 @@ export function SelectedStoryActions({
         : undefined,
     current: currentTerminalOf(sessions, hostOperations),
   };
-  // Whole-story Follow up reads every session the story retains.
+  // Whole-story Follow up reads every session the story retains. The story's
+  // card states the need for them.
   const followsUp =
     taken &&
+    launches.history.ofStory(sourceId, entry.identity) === "read" &&
     offersFollowUp(
       storySessionsOf(launches.records, sourceId, entry.identity),
       hostOperations,

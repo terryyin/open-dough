@@ -1,5 +1,5 @@
 // The Done card tracks open follow-ups while their entries stay in place.
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
@@ -18,13 +18,11 @@ import {
   machineReader,
   mountSessions,
   pollNow,
+  pollOnDemand,
 } from "./recently-done-sidebar-mount-page.ts";
 
 test("a Done story counts its open follow-ups as they close and reopen in place", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  pollOnDemand();
   const first = "Tighten the pause wording";
   const second = "Show when the pause ends";
   const earlier = "Explain the pause controls";

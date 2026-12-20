@@ -123,9 +123,12 @@ export async function expectRevealsSince(
   name: string,
   behavior: "smooth" | "auto",
 ): Promise<void> {
-  const reveals = (await revealsOf(page)).slice(since);
-  expect(reveals.length).toBeGreaterThan(0);
-  for (const reveal of reveals) {
+  const revealsSince = async () => (await revealsOf(page)).slice(since);
+  // A reveal follows the reads that place its entry.
+  await expect
+    .poll(async () => (await revealsSince()).length)
+    .toBeGreaterThan(0);
+  for (const reveal of await revealsSince()) {
     expect(reveal).toEqual({ name, behavior });
   }
 }

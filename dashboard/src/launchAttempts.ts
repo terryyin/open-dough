@@ -37,6 +37,7 @@ import {
   type OnLaunched,
 } from "./pageAttempt.ts";
 import { useLaunchStarts, type LaunchWorkItem } from "./launchStarts.ts";
+import type { PageSessionHistory } from "./sessionHistoryNeeds.ts";
 import {
   storiesAsked,
   storyStartup,
@@ -112,6 +113,7 @@ export function useLaunchAttempts({
   answeredAsk,
   asksSoFar,
   records,
+  history,
   reads,
   reread,
   published,
@@ -127,6 +129,7 @@ export function useLaunchAttempts({
   readonly answeredAsk: number;
   readonly asksSoFar: () => number;
   readonly records: readonly LaunchWithState[];
+  readonly history: Pick<PageSessionHistory, "state">;
   readonly reads: number;
   readonly reread: () => void;
   readonly published: PublishedShown;
@@ -140,6 +143,7 @@ export function useLaunchAttempts({
     observed,
     readRetainedAttempt,
     records,
+    history,
     answeredAsk,
     asksSoFar,
     reread,

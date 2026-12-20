@@ -87,8 +87,14 @@ function boardSessions() {
   };
 }
 
+// Every session is read, so none is kept beyond the records.
+const everySessionRead: Parameters<typeof columnSessionsOf>[3] = {
+  historyOf: () => "read",
+  doneCounts: {},
+};
+
 const placedOnBoard = (records: readonly LaunchWithState[]) =>
-  columnSessionsOf(sourceId, records, [unfinished.identity]);
+  columnSessionsOf(sourceId, records, [unfinished.identity], everySessionRead);
 
 // Recently done, fed only the Done sessions the rule leaves to it, beside
 // a historical done card for the unfinished identity; suppression uses every
@@ -141,7 +147,12 @@ test("sessions with no listed card do not create a Recently done entry", () => {
 
 test("an identical story identity from another project does not match the card", () => {
   const { records, otherProject } = boardSessions();
-  const elsewhere = columnSessionsOf("other-project", records, []);
+  const elsewhere = columnSessionsOf(
+    "other-project",
+    records,
+    [],
+    everySessionRead,
+  );
   expect(keys(elsewhere.forDoneCards)).toEqual(keys([otherProject]));
   expect(
     keys(placedOnBoard(records).doneOnCard(unfinished.identity)),

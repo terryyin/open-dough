@@ -9,10 +9,11 @@
 // longer carries can be read by its retained attempt ID.
 
 import { useCallback, useEffect } from "react";
-import type {
-  AgentLaunchRequest,
-  AttemptObservation,
-  LaunchWithState,
+import {
+  storyOf,
+  type AgentLaunchRequest,
+  type AttemptObservation,
+  type LaunchWithState,
 } from "./agentLaunch.ts";
 import type { requestAgentAcceptance } from "./agentLaunchClient.ts";
 import { withAttachmentClaims } from "./launchAttachmentClient.ts";
@@ -25,6 +26,11 @@ import {
   type OnLaunched,
   type PageAttempt,
 } from "./pageAttempt.ts";
+import { historyKeysNaming } from "./sessionHistory.ts";
+import {
+  useHistoryNeed,
+  type PageSessionHistory,
+} from "./sessionHistoryNeeds.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { useFollowedAttempts } from "./followedAttempts.ts";
 
@@ -33,6 +39,7 @@ export function useAskedLaunches({
   observed,
   readRetainedAttempt,
   records,
+  history,
   answeredAsk,
   asksSoFar,
   reread,
@@ -41,6 +48,7 @@ export function useAskedLaunches({
   readonly observed: readonly AttemptObservation[];
   readonly readRetainedAttempt: MachineReadSource["readRetainedAttempt"];
   readonly records: readonly LaunchWithState[];
+  readonly history: Pick<PageSessionHistory, "state">;
   // Which read of the machine's sessions, counted as asked, answered
   // latest, and how many were asked so far.
   readonly answeredAsk: number;
@@ -48,6 +56,19 @@ export function useAskedLaunches({
   readonly reread: () => void;
 }) {
   const { values: pages, set: setPage } = useKeyedState<PageAttempt>();
+  // A followed launch's session can be marked Done elsewhere before it is
+  // listed here.
+  useHistoryNeed(
+    history,
+    [...pages.values()].flatMap((page) =>
+      page.kind === "accepted"
+        ? historyKeysNaming(page.attempt.request.source, {
+            identity: storyOf(page.attempt.request),
+            reference: page.attempt.reporting?.reference,
+          })
+        : [],
+    ),
+  );
   const resolved = useFollowedAttempts(
     pages,
     observed,

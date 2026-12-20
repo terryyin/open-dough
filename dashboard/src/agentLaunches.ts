@@ -11,7 +11,9 @@ import {
   type LaunchRecordActions,
 } from "./launchRecordActions.ts";
 import { launchOffers, type LaunchOffers } from "./launchOffers.ts";
+import { newestDoneSessions } from "./newestDoneSessions.ts";
 import type { ReadSessions } from "./readSessions.ts";
+import { newestIn } from "./sessionHistoryNeeds.ts";
 import { useRetainedSessions } from "./retainedHistory.ts";
 import { storyStarts } from "./storyStarts.ts";
 
@@ -31,6 +33,8 @@ export function useAgentLaunches(
   const projects = useProjects();
   const {
     sessions,
+    history,
+    neededHistory,
     settledFor,
     offersReading,
     readsSettled,
@@ -73,6 +77,7 @@ export function useAgentLaunches(
     answeredAsk,
     asksSoFar: () => asks.current,
     records: known,
+    history,
     reads: readsSettled,
     reread,
     published,
@@ -80,19 +85,32 @@ export function useAgentLaunches(
 
   const recordActions = useLaunchRecordActions({
     requests: machine,
+    neededHistory,
     setRecords,
     setFacts,
     deletedAt,
   });
 
+  const configured = (sourceId: string) =>
+    projects.some((project) => project.id === sourceId);
   const configuredKnown = retained.records.filter((record) =>
-    projects.some((project) => project.id === record.request.source),
+    configured(record.request.source),
   );
   return {
     rereadOffers,
     rereadSessions: rereadFresh,
     records: readAnswered ? configuredKnown : undefined,
     readRetainedSession: retained.readRetainedSession,
+    history,
+    doneCounts: sessions.doneCounts,
+    newestDone: readAnswered
+      ? newestDoneSessions({
+          records: retained.records,
+          latest: newestIn(sessions.history),
+          doneCounts: sessions.doneCounts,
+          configured,
+        })
+      : undefined,
     workspaces: sessions.workspaces,
     sessionsSettled: settledFor === projects,
     creations,

@@ -190,7 +190,6 @@ export function observationSupplying(options?: {
         records: [],
         unreadable: [],
       }),
-    listPublishedSessions: () => Promise.resolve([]),
     readBranchHead: (...args) => {
       const at = args[1];
       const branch = args[2];

@@ -1,5 +1,5 @@
-// Read the real overview through the shared wire contract. Keep the
-// expected listing independent of the production projection.
+// Read the real overview, naming every Done session, through the shared wire
+// contract. Keep the expected listing independent of the production projection.
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type {
   AttemptObservation,
@@ -7,6 +7,7 @@ import type {
 } from "../../src/agentLaunch.ts";
 import { machineSessionsReadSchema } from "../../src/machineSessionsRevision.ts";
 import { SessionsAnswerFragments } from "../../server/machineSessionsFragments.ts";
+import { everyDoneSession } from "./everyDoneSession.ts";
 
 export function observedSession(
   sessionId: string,
@@ -35,7 +36,7 @@ export function readOverview(
         .answeringAttempts(...attempts)
         .please(),
     )
-    .serialized();
+    .serialized(everyDoneSession);
   const overview = machineSessionsReadSchema.parse(JSON.parse(wire));
   if ("unchanged" in overview) throw new Error("Expected a full overview");
   return { ...overview, wire };

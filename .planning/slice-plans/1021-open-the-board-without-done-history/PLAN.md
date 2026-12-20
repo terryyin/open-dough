@@ -104,7 +104,7 @@ are reverted.
 ### 1. Answer a Sessions read with the open sessions and the named history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The machine keeps open and Done sessions → a Sessions read names some
 stories, references and a `latest` count → it gets every open session, exactly
@@ -128,7 +128,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 2. Let story cards state the history they show
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: Add the page's need owner and the `reading` or `read` answer.
 Backlog, Taken and Recently done cards state their stories and wait for them, and
@@ -150,7 +150,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 ### 3. Let the remaining views state the history they show
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: The opened sidebar list, Intent's session scopes, Follow up, the
 side panel and followed launches state their needs through the same owner. The
@@ -170,7 +170,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 ### 4. Open the Board with only the Done sessions it shows
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A machine with a long Done history → the developer opens or refreshes
 the Board → open sessions, card counts, Recently done and unread reports read as
@@ -196,7 +196,7 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/ ob
 ### 5. Answer a published-session read for named stories
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A project publishes many session records → a pinned read names some
 stories → it gets exactly those stories' valid records in path order, or that the
@@ -214,7 +214,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 6. Show published sessions from the shown stories' records only
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The developer opens the Board → Recently done shows each story's
 published sessions and review mark as before, and only those stories' records
@@ -235,7 +235,7 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- recently-don
 ### 7. Catch a Board visit that brings the whole history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Board with 500 Done sessions and 500 published records on stories it
 does not show → open and reload it → its card is readable and its Done count is
@@ -272,6 +272,146 @@ does not happen in time, use the seed's figures as the byte baseline and report
 the missing times. After deployment, run `--only unattended` on the host for the
 bytes and record the totals here: session data under 45 kB for a visit, against
 about 450 kB.
+
+Before, measured 2026-12-20 on the host against the deployed build
+`index-BSposFhQ.js` with `--only visits --headless`, three cold and warm pairs:
+
+| Received per visit | Cold | Refresh |
+| --- | --- | --- |
+| Whole connection | 1,608–1,610 kB | 759 kB |
+| Sessions reads | 443 kB | 443 kB |
+| Board reads, published sessions included | 156–158 kB | 156 kB |
+
+The developer was away, so a slow link is emulated in the browser with
+`--throttle 1600,750,150` (1.6 Mbit/s down, 0.75 up, 150 ms): the same build,
+three pairs, on 2026-12-21:
+
+| Emulated slow link | Cold | Refresh |
+| --- | --- | --- |
+| Card usable | 3.7–3.9 s | 1.6–3.2 s |
+| Received until usable | 1,230 kB | 523–544 kB |
+| Sessions reads | 442–444 kB | 442–452 kB |
+
+Settling took 14–27 s, set by background reads, so it is no comparison. Still
+open: both runs after deployment.
+
+## Learnings
+
+- Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form and
+  limits (1,000 keys, 100,000 latest). An empty history writes no
+  parameters. `doneCounts` leaves out a project that keeps none and is `{}`
+  before the first read, so "none kept" also needs the read to have answered.
+- MakeMe builders under `Distribution/tests/support/` load no dashboard source
+  at run time: native evidence copies their import closure without it, and only
+  the hosted Distribution Shell Tests notice.
+- Slice 2: `sessionHistoryNeeds.ts` owns stated needs, the held rule and
+  `ofStory`. `MachineReadSource.namesHistory` is the switch slice 4 turns on and
+  removes. The page reads its overview before published work arrives, so a visit
+  makes two overview reads once naming is on. A selected Taken story's history
+  is already needed through its card.
+- Slice 3: `useHistoryNeed` states keys and `latest`; `useStorySessionsHistory`
+  covers a story with its published sessions' references; `newestDone` is the
+  only source of the sidebar list's rows. `historyAnsweringMachine` answers
+  reads that name history and can change its answer within a case.
+- Slice 4: a visit with projects makes two opening overview reads, first the
+  open sessions and then the named history, so the Board traffic reload's data
+  limit rose from 9,200 to 10,200 bytes (9,498 measured in eight runs). No view
+  may read `records` as if it held every Done session; use the Done counts.
+- Slice 5: `sessionHistoryQuery({ keys, latest: 0 })` spells the stories of a
+  published read, and `boardTransfer.ts` already tells held answers apart by it.
+  The backend filter `board` matches `dashboard/` and runs the whole suite;
+  name spec paths instead.
+- Slice 6: `shownPublishedSessions.ts` owns the published read of the stated
+  stories; a project that shows no Done story reads none. A sidebar row asks
+  for its linked Done story only, which matches that story's card.
+- Slice 7: `done-history-traffic.spec.ts` opens and reloads a Board beside 500
+  Done sessions and 500 published records it does not show. Its data reads move
+  under 12 kB against a 14 kB limit; either whole history moves at least 50 kB.
+  The Board reload's data limit is back down to 9,800 bytes (9,072 measured).
+- A hung-up fake terminal writes its last file after `TerminalAttachments.close()`
+  returns. Specs that delete its root await `processesEnded` first.
+
+## Story obligations
+
+### G1. Dropped and failed gzip encodings have no direct test
+Reported: slice 1 — "Dropping gzip encodings beyond the 8 kept, and retrying a failed encoding, have no direct test."
+Story clause: "The cost of a visit follows the work on screen"
+Disposition: no user cost "The cost of a visit follows the work on screen": `SharedGzip` in `dashboard/server/agentLaunchResponse.ts` encodes a dropped or failed answer again for the next viewer, so only server work repeats and the bytes and content stay the same.
+
+### G2. No history-naming read has crossed a real socket
+Reported: slice 1 — "No test sends a history-naming read over a real socket yet"
+Story clause: "opening the Board shows the open sessions and Recently done as today"
+Disposition: proved by slice 4: `e2e/sessions/agent-launch-done-listing.spec.ts` and `older-done-story-sessions.spec.ts` read named history from the running server and check which sessions its answers list.
+
+### G3. Recently done cards do not wait before the first overview answer
+Reported: slice 2 — "Before the first overview answer, Recently done cards behave as today: the column says "Reading sessions…", but the cards do not, and they do not withhold the review mark or Follow up."
+Story clause: "Counts, unread reports and review marks are never wrong while history is still arriving."
+Disposition: proved by slice 4: `dashboard/frontend-tests/sessions/story-history-recovery.spec.ts`, first case; `awaits` in `recentlyDoneView.ts` no longer depends on a first answer.
+
+### G4. Recovery and held reads are proved by typed cases only
+Reported: slice 2 — "No direct test for: recovery after a failed history read; the held rule and dropped needs on a mounted page; withholding published-only sessions while a story is unread; holding back "absent" for a session destination whose own story is unread"
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: proved by slice 4: recovery, held rule and dropped needs in `story-history-recovery.spec.ts`; "absent" in `recently-done-destination-history.spec.ts`; published-only sessions in `intent-session-scope-history.spec.ts`.
+
+### G5. Stories past 1,000 keys would stay on "Reading sessions…"
+Reported: slice 2 — "Over 1,000 keys, the stories cut from the history would stay on "Reading sessions…"."
+Story clause: "Every Done session stays reachable"
+Disposition: no user cost "The cost of a visit follows the work on screen": views name only mounted cards, ten Done stories at a time, so passing 1,000 needs about a hundred Show older steps on one page, and a fresh visit starts from ten.
+
+### G6. "None kept" also needs a zero Done count
+Reported: slice 2 — "A project whose only session is Done and names no story now reads "No sessions are listed in Recently done.""
+Story clause: "Counts, unread reports and review marks are never wrong"
+Disposition: no user cost "opens or refreshes the Board without downloading the sessions they finished long ago": the project does keep a session, so the new words are true where the old ones were not.
+
+### G7. A session with neither story nor reporting reference has no key
+Reported: slice 3 — "A side-panel session with neither a story nor a reporting reference has no history key. Once naming is on, a Done mark elsewhere leaves it in the state it was opened with."
+Story clause: "Counts, unread reports and review marks are never wrong"
+Disposition: no user cost "The cost of a visit follows the work on screen": every launch carries a reporting context; all 737 records this machine keeps on 2026-12-20 have one, so no such session exists.
+
+### G8. A deletion can place a card's older session in the spare batch
+Reported: slice 3 — "After this page deletes one of the newest Done sessions, a card's older session could briefly take the last loaded row until the next read."
+Story clause: "scrolling to the end brings older ones until the history ends"
+Disposition: no user cost "opens or refreshes the Board without downloading the sessions they finished long ago": that row is the last of the spare batch of 20 below the shown rows, and the deletion itself makes the page read again (`invalidateRevision` in `machineOverview.ts`).
+
+### G9. A session published while a Follow up dialog is open joins late
+Reported: slice 3 — "A session published while a Follow up dialog is open joins the choices only once its launch is read, and nothing says so."
+Story clause: "its report, landing and Follow up are there"
+Disposition: no user cost "The cost of a visit follows the work on screen": the dialog was opened for the sessions read before it, and the new one joins with the read its publication causes.
+
+### G10. No failed history read in the sidebar list, Intent or Follow up
+Reported: slice 3 — "No case covers a failed history read in these views." and "In Intent, a chosen session that isn't listed yet shows as reading while its story is unread. No direct test."
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: proved by slice 4: `recently-done-sessions-history.spec.ts` for the sidebar list and `intent-session-scope-history.spec.ts` for Intent, Follow up and a chosen session being read.
+
+### G11. The Follow up key by story has no direct test
+Reported: slice 4 — "The Follow up key has no direct test."
+Story clause: "A view that needs it says so or waits."
+Disposition: no user cost "The cost of a visit follows the work on screen": the React key in `StoryAnchoredFollowUp.tsx` makes each story a new `StoryFollowUpSession`, whose waiting is proved in `intent-session-scope-history.spec.ts`.
+
+### G12. No browser-held published answer carries stories yet
+Reported: slice 5 — "Browser-held answer: it is not tested with a `history` query."
+Story clause: "Published sessions follow the shown Done stories"
+Disposition: proved by slice 6: `dashboard/frontend-tests/observation/authenticated-read-reuse.spec.ts`, "a held answer for some stories continues at a newer revision…", and `e2e/observation/unchanged-records-refresh.spec.ts`.
+
+### G13. Git work and the eight kept listings are not counted per story set
+Reported: slice 5 — "no test counts Git reads for viewers naming different stories" and "the server keeps only 8 listings to compute changes from, and different story sets now share them."
+Story clause: "The cost of a visit follows the work on screen"
+Disposition: no user cost "The cost of a visit follows the work on screen": `performPublishedSessionsRead` selects after the same pinned, memoised listing and blob reads, and an evicted base only sends the named stories' records whole, about 3 kB.
+
+### G14. Intent did not say its published sessions were being read
+Reported: slice 6 — "Nothing asserts what Intent or its file Follow up shows while the published read is still held, only after it answers or fails."
+Story clause: "A view that needs it says so or waits."
+Disposition: proved by slice 6: `dashboard/frontend-tests/intent/intent-published-sessions-reading.spec.ts`, where the Review scope says its sessions are being read and the file Follow up waits.
+
+### G15. The wait on a hidden page after a rate limit is untested
+Reported: slice 6 — "Retry after a rate limit is proved on the typed owner, not on a mounted page. The wait on a hidden page is untested."
+Story clause: "A failed history read leaves the open sessions and the rest of the Board usable and is tried again."
+Disposition: no user cost "The cost of a visit follows the work on screen": nobody sees a hidden page, and `PublishedSessionsOnPage` passes the limit's end and visibility as one fact to the owner whose retry `shown-published-sessions.spec.ts` proves.
+
+### G16. Two ways into Review scope's reading words are untested
+Reported: slice 6 — "No test covers the name of a chosen session that isn't listed yet." and "The entry is not asserted when only this machine's history is outstanding."
+Story clause: "A view that needs it says so or waits."
+Disposition: no user cost "The cost of a visit follows the work on screen": both use the same `sessionsReading` fact from `useStorySessionsHistory`, whose words the held published read proves, and both end with the read that is already being retried.
 
 ## Verification and delivery
 

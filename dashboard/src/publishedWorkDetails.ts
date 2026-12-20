@@ -12,10 +12,6 @@ import { withAssignments } from "./assignmentPlacement.ts";
 import { readAttributedAssignments } from "./assignmentAttribution.ts";
 import { profileAdditionsAt } from "./authenticatedProfileRead.ts";
 import { readDoneStories, type DoneStories } from "./doneStories.ts";
-import {
-  readPublishedSessions,
-  type PublishedSessions,
-} from "./publishedSessions.ts";
 import type { ObservationOutcomes } from "./observationOutcomes.ts";
 import type { PublishedObservationReadSource } from "./publishedObservationReadSource.ts";
 import {
@@ -28,7 +24,10 @@ import { withCarriedFacts } from "./carriedFacts.ts";
 
 type DetailReads = Omit<
   PublishedObservationReadSource,
-  "readSnapshot" | "checkRevision" | "subscribeRevision"
+  | "readSnapshot"
+  | "checkRevision"
+  | "subscribeRevision"
+  | "listPublishedSessions"
 >;
 
 // Enriches a membership snapshot with independent detail groups. Same-
@@ -51,7 +50,6 @@ export async function readPublishedDetails(
     readProfiles,
     readProfileAddition,
     readDoneCatalog,
-    listPublishedSessions,
     readCommitTime,
     readBranchHead,
     readFileOnBranch,
@@ -63,12 +61,6 @@ export async function readPublishedDetails(
   let done: DoneStories =
     sameRevision && work.done !== undefined && work.done.status !== "loading"
       ? work.done
-      : { status: "loading" };
-  let publishedSessions: PublishedSessions =
-    sameRevision &&
-    work.publishedSessions !== undefined &&
-    work.publishedSessions.status === "listed"
-      ? work.publishedSessions
       : { status: "loading" };
   const answered = (): PublishedWork => {
     // Trunk's plan facts do not establish a Taken entry's progress until
@@ -88,7 +80,6 @@ export async function readPublishedDetails(
     return {
       ...withKnownProgressSources(withOwners),
       done,
-      publishedSessions,
     };
   };
   const shownWith = (read: PublishedWork) => {
@@ -112,16 +103,6 @@ export async function readPublishedDetails(
     readDoneCatalog,
   ).then((read) => {
     done = read;
-    show();
-  });
-  // Published sessions, like done stories, are their own gap.
-  const sessionsRead = readPublishedSessions(
-    (revision, ask) => listPublishedSessions(work.source, revision, ask),
-    work.revision,
-    untilEither,
-    bound,
-  ).then((read) => {
-    publishedSessions = read;
     show();
   });
   // Owners and preparers come from the agent profiles at the same
@@ -226,7 +207,6 @@ export async function readPublishedDetails(
     progressed,
     attributed,
     doneRead,
-    sessionsRead,
   ] as const;
   try {
     const [, , snapshotUnread] = await Promise.all(details);

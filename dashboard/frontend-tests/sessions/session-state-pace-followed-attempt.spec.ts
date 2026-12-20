@@ -2,7 +2,6 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchAttemptRecord } from "../../src/agentLaunch.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
-import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { controlledRevisionDelivery } from "../observation/revision-stream-delivery-supply.ts";
 import {
@@ -10,6 +9,7 @@ import {
   readyStory,
   workingSession,
 } from "./session-card-mount.ts";
+import { pageOpened } from "./page-opening-reads.ts";
 import { cardSession } from "./session-card-page.ts";
 
 function attemptAnswer(
@@ -25,6 +25,14 @@ function attemptAnswer(
       .afterChanges(change)
       .please(),
   );
+}
+
+function signal() {
+  let tell = () => {};
+  const told = new Promise<void>((resolve) => {
+    tell = resolve;
+  });
+  return { tell, told };
 }
 
 test("a pace begins only once the read that a followed attempt's change asks for is answered", async () => {
@@ -49,82 +57,72 @@ test("a pace begins only once the read that a followed attempt's change asks for
     ...attemptAnswer(finished, 2, false).observing(working).please(),
     revision: "settled",
   };
-  let tellChange = () => {};
-  let settleRead = () => {};
-  const changed = new Promise<boolean>((resolve) => {
-    tellChange = () => {
-      resolve(true);
-    };
-  });
-  const prompted = new Promise<MachineSessionsRead>((resolve) => {
-    settleRead = () => {
-      resolve(settled);
-    };
-  });
+  const change = signal();
+  const settling = signal();
   // Each retried expect.poll or expect.element check moves fake timers on by
   // its interval, which can carry the clock past the pace under test; these
   // signals let the page answer in real time while the clock stands still.
-  let followAttempt = () => {};
-  const attemptFollowed = new Promise<void>((resolve) => {
-    followAttempt = resolve;
-  });
-  let askChangeRead = () => {};
-  const changeReadAsked = new Promise<void>((resolve) => {
-    askChangeRead = resolve;
-  });
+  const attemptFollowed = signal();
+  const changeReadAsked = signal();
   const waitForAttemptChange = vi.fn<MachineReadSource["waitForAttemptChange"]>(
     () => {
-      followAttempt();
-      return changed;
+      attemptFollowed.tell();
+      return change.told.then(() => true);
     },
   );
   const readTimes: number[] = [];
-  const readSessionsSince = vi
-    .fn<MachineReadSource["readSessionsSince"]>(() => {
+  const answers = [
+    () => Promise.resolve(initial),
+    () => Promise.resolve(initial),
+    () => {
+      changeReadAsked.tell();
+      return settling.told.then(() => settled);
+    },
+  ];
+  const readSessionsSince = vi.fn<MachineReadSource["readSessionsSince"]>(
+    () => {
       readTimes.push(Date.now());
-      return Promise.resolve(settled);
-    })
-    .mockImplementationOnce(() => {
-      readTimes.push(Date.now());
-      return Promise.resolve(initial);
-    })
-    .mockImplementationOnce(() => {
-      readTimes.push(Date.now());
-      askChangeRead();
-      return prompted;
-    });
+      return answers.shift()?.() ?? Promise.resolve(settled);
+    },
+  );
   await mountSessionCards({
     machineReads: { waitForAttemptChange, readSessionsSince },
   });
-  await attemptFollowed;
+  await attemptFollowed.told;
+  await pageOpened(readSessionsSince);
   expect(waitForAttemptChange.mock.calls).toHaveLength(1);
   expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
     id: running.id,
     changes: 1,
   });
 
-  const opened = readTimes[0];
-  if (opened === undefined) throw new Error("The initial read was not asked.");
+  const opening = [...readTimes];
+  const opened = opening.at(-1);
+  if (opened === undefined) throw new Error("The opening was not read.");
   await vi.advanceTimersByTimeAsync(opened + checkIntervalMs - Date.now() - 1);
-  expect(readTimes).toEqual([opened]);
+  expect(readTimes).toEqual(opening);
   const changedAt = Date.now();
-  tellChange();
-  await changeReadAsked;
-  expect(readTimes).toEqual([opened, changedAt]);
+  change.tell();
+  await changeReadAsked.told;
+  expect(readTimes).toEqual([...opening, changedAt]);
 
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  expect(readTimes).toEqual([opened, changedAt]);
+  expect(readTimes).toEqual([...opening, changedAt]);
   const settledAt = Date.now();
-  settleRead();
+  settling.tell();
   while (cardSession().working.query() === null)
     await new Promise((painted) => requestAnimationFrame(painted));
   await cardSession().reads("Working");
   await vi.advanceTimersByTimeAsync(
     settledAt + checkIntervalMs - Date.now() - 1,
   );
-  expect(readTimes).toEqual([opened, changedAt]);
+  expect(readTimes).toEqual([...opening, changedAt]);
   await vi.advanceTimersByTimeAsync(1);
-  expect(readTimes).toEqual([opened, changedAt, settledAt + checkIntervalMs]);
+  expect(readTimes).toEqual([
+    ...opening,
+    changedAt,
+    settledAt + checkIntervalMs,
+  ]);
 });
 
 test("a failed attempt wait retries while the session stream keeps the overview quiet", async () => {
@@ -147,6 +145,7 @@ test("a failed attempt wait retries while the session stream keeps the overview 
     machineReads: { waitForAttemptChange },
     subscribeRevision: delivery.subscribeRevision,
   });
+  await pageOpened(machine.readSessionsSince);
   await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(1);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   delivery.subscriptions[0]?.handlers.onSessionsRevision?.("running");
@@ -158,7 +157,7 @@ test("a failed attempt wait retries while the session stream keeps the overview 
     id: attempt.id,
     changes: 1,
   });
-  expect(machine.readSessionsSince).toHaveBeenCalledTimes(1);
+  expect(machine.readSessionsSince).not.toHaveBeenCalled();
 });
 
 async function mountAttemptWaitRetry() {
@@ -188,6 +187,7 @@ async function mountAttemptWaitRetry() {
     machineReads: { waitForAttemptChange },
     subscribeRevision: delivery.subscribeRevision,
   });
+  await pageOpened(machine.readSessionsSince);
   await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(1);
   expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
     id: attempt.id,
@@ -215,7 +215,7 @@ async function mountAttemptWaitRetry() {
     });
     await vi.advanceTimersByTimeAsync(checkIntervalMs);
     expect(waitForAttemptChange).toHaveBeenCalledTimes(2);
-    expect(machine.readSessionsSince).toHaveBeenCalledTimes(2);
+    expect(machine.readSessionsSince).toHaveBeenCalledTimes(1);
   }
 
   return {

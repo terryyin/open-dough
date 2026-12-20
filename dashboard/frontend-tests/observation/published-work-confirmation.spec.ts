@@ -40,7 +40,6 @@ function read(
         Promise.resolve({ profiles: [], settings: undefined }),
       readDoneCatalog: () =>
         Promise.resolve({ status: "catalogued", records: [], unreadable: [] }),
-      listPublishedSessions: () => Promise.resolve([]),
     },
   );
 }

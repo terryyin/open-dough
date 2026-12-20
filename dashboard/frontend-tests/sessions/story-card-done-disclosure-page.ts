@@ -1,10 +1,11 @@
 // A story card's Done disclosure as the reader finds and operates it: its
 // summary with the Done count, and the Done history rows it reveals.
 import { expect } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page, userEvent, type Locator } from "vitest/browser";
 
-export function doneDisclosure() {
-  const label = page.getByText("Done", { exact: true });
+// `within` is the card holding it, when the page shows "Done" elsewhere too.
+export function doneDisclosure(within: Pick<Locator, "getByText"> = page) {
+  const label = within.getByText("Done", { exact: true });
   const summary = () => {
     const found = label.element().closest("summary");
     if (found === null) throw new Error("Done label sits in no summary");

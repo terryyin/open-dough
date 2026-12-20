@@ -48,7 +48,7 @@ export function ListedEntry({
   readonly selectedIdentity: string | undefined;
   readonly onSelect: (identity: string) => void;
 }) {
-  const { record, sessions, followUps } = each;
+  const { record, sessions, followUps, awaitsSessions } = each;
   const { publishedOf, publishedOnly } = pairedPublished(each);
   const detail = detailOf(record);
   return (
@@ -59,6 +59,7 @@ export function ListedEntry({
       said={unreadWords(detail, record.fileName)}
       sessions={sessions}
       followUps={followUps}
+      awaitsSessions={awaitsSessions}
       publishedOf={publishedOf}
       publishedOnly={publishedOnly}
       project={project}
@@ -74,11 +75,13 @@ export function ListedEntry({
         />
       }
       reviewState={
-        <StoryReviewPartial
-          identity={record.identity}
-          sessions={reviewableSessions(each)}
-          states={reviewStates}
-        />
+        awaitsSessions ? undefined : (
+          <StoryReviewPartial
+            identity={record.identity}
+            sessions={reviewableSessions(each)}
+            states={reviewStates}
+          />
+        )
       }
     />
   );

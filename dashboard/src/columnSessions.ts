@@ -10,14 +10,26 @@ import {
   storySessionsOf,
   type LaunchWithState,
 } from "./agentLaunch.ts";
+import type { StoryHistory } from "./sessionHistoryNeeds.ts";
 
-// An unfinished card's own Done sessions, oldest first, by its identity.
-export type DoneOnCard = (identity: string) => readonly LaunchWithState[];
+// An unfinished card's own Done sessions, oldest first, by its identity;
+// undefined while its story's history is being read.
+export type DoneOnCard = (
+  identity: string,
+) => readonly LaunchWithState[] | undefined;
 
 export function columnSessionsOf(
   sourceId: string,
   records: readonly LaunchWithState[] | undefined,
   unfinishedIdentities: readonly string[],
+  {
+    historyOf,
+    doneCounts,
+  }: {
+    readonly historyOf: (identity: string) => StoryHistory;
+    // How many Done sessions each project keeps, in `records` or not.
+    readonly doneCounts: Readonly<Record<string, number>>;
+  },
 ) {
   const project = projectSessionsOf(records, sourceId)?.filter(
     ({ request }) => storyOf(request) !== undefined,
@@ -30,10 +42,12 @@ export function columnSessionsOf(
   );
   const held = new Set([...onCards.values()].flat());
   const doneOnCard: DoneOnCard = (identity) =>
-    (onCards.get(identity) ?? []).filter((record) => !isOpen(record));
+    historyOf(identity) === "reading"
+      ? undefined
+      : (onCards.get(identity) ?? []).filter((record) => !isOpen(record));
   return {
     forDoneCards: project?.filter((record) => !held.has(record)),
     doneOnCard,
-    noneKept: project?.length === 0,
+    noneKept: project?.length === 0 && (doneCounts[sourceId] ?? 0) === 0,
   };
 }

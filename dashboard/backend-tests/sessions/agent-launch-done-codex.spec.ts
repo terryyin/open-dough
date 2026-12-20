@@ -21,7 +21,7 @@ import { admittedDone } from "../../server/sessionAdmission.ts";
 import { TerminalAttachments } from "../../server/terminalAttachments.ts";
 import {
   codexAttaches,
-  codexEnded,
+  codexEndOnceGone,
   codexLines,
 } from "../../test-support/support/codexTerminal.ts";
 import {
@@ -29,7 +29,7 @@ import {
   installFakeCodex,
   type FakeCodex,
 } from "../../test-support/support/fakeCodex.ts";
-import { processRunning } from "../../test-support/support/processGroup.ts";
+import { processesEnded } from "../../test-support/support/processGroup.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 
@@ -59,6 +59,7 @@ beforeEach(async () => {
     native.release();
     await marks.close();
     terminals.close();
+    await processesEnded(codexAttaches(native).map(({ pid }) => pid));
     launches.close();
     await launches.drain();
     await native.close();
@@ -186,8 +187,7 @@ for (const status of ["active", "idle", "notLoaded"] as const) {
         if (attached === undefined)
           throw new Error("The native attachment was not recorded.");
         const { pid } = attached;
-        await expect.poll(() => codexEnded(native, pid)).toBe("SIGHUP");
-        await expect.poll(() => processRunning(pid)).toBe(false);
+        await expect.poll(() => codexEndOnceGone(native, pid)).toBe("SIGHUP");
         expect(codexLines(native, pid)).toEqual([]);
       }
     });

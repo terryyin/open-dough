@@ -1,14 +1,17 @@
 import { gunzipSync } from "node:zlib";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { backlogPath } from "../../test-support/publishedOriginBasics.ts";
+import {
+  sessionHistoryQuery,
+  storyHistoryKey,
+} from "../../src/sessionHistory.ts";
 import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
+import { sessionRecordFiles } from "../../test-support/support/sessionRecordFiles.ts";
 import {
   readUrl,
   verifyPublishedBacklog,
@@ -16,21 +19,15 @@ import {
 
 let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
 let revision: string;
+const story = "SEED-1#shown";
 const sessions = Array.from({ length: 12 }, () =>
-  makeMe.aSessionRecord.please(),
+  makeMe.aSessionRecord.forStory(story).please(),
 );
 
 beforeAll(async () => {
   boundary = await startInProcessAuthenticatedRead();
   const { origin, github } = boundary;
-  const published = publishes({
-    files: Object.fromEntries(
-      sessions.map((record) => [
-        sessionRecordPathBeside(backlogPath, record.sessionId),
-        JSON.stringify(record),
-      ]),
-    ),
-  });
+  const published = publishes({ files: sessionRecordFiles(sessions) });
   github.serve(everyRepository, published);
   revision = published.revision;
   await verifyPublishedBacklog({ baseURL: origin, origin, github }, revision);
@@ -42,8 +39,12 @@ afterAll(async () => {
 
 function listing(encoding?: string) {
   const { origin } = boundary;
+  const keys = new Set([
+    storyHistoryKey(makeMe.aPublishedSource.openDough.please().id, story),
+  ]);
+  const named = sessionHistoryQuery({ keys, latest: 0 }).toString();
   return rawRequest({
-    url: readUrl(origin, `&revision=${revision}&sessions=published`),
+    url: readUrl(origin, `&revision=${revision}&sessions=published&${named}`),
     headers: {
       Origin: origin,
       ...(encoding !== undefined && { "Accept-Encoding": encoding }),

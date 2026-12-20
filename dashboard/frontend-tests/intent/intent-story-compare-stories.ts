@@ -7,6 +7,7 @@
 // landed run.
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import type { PublishedSessionRecord } from "../../src/publishedSessionRecord.ts";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
@@ -14,6 +15,7 @@ import type { PageReads } from "../../src/pageReads.tsx";
 import type { ReviewSource } from "../../src/reviewSource.ts";
 import { unanswered } from "../../test-support/support/waitUntil.ts";
 import { recordOutsideCalls } from "./intent-outside-calls.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { mountStoryIntent } from "./intent-story-perspective.tsx";
 import { scopeReadsOf } from "./intent-ci-scope-page.tsx";
 import {
@@ -157,11 +159,14 @@ export async function openDoneStoryComparison({
   viewport,
   storyResult,
   publishedSessions,
+  listPublishedSessions = listingPublishedSessions(publishedSessions),
   machine,
   ...review
 }: ReviewAnswers & {
   // The session close records the project published, listed with its work.
   readonly publishedSessions?: readonly PublishedSessionRecord[];
+  // A case-owned listing of them, which may hold or fail its reads.
+  readonly listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
   readonly machine?: MachineAnswer;
   readonly ci?: Partial<IntentCiReadSource>;
   readonly storyResult?: PageReads["storyResult"];
@@ -191,18 +196,10 @@ export async function openDoneStoryComparison({
           .retrievedAt(new Date("2026-11-02T00:00:00Z"))
           .please(),
         done,
-        ...(publishedSessions === undefined
-          ? {}
-          : {
-              publishedSessions: {
-                status: "listed",
-                revision: fullSha("a1a1a1a"),
-                sessions: publishedSessions,
-              },
-            }),
       })
       .please(),
     ...(machine === undefined ? {} : { machine }),
+    listPublishedSessions,
     reads: {
       intent: makeMe.anIntentReadSource
         .reading({

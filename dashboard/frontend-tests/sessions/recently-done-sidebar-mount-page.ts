@@ -1,7 +1,7 @@
 // Mounts the configured dashboard over three projects with a machine reader
 // the case answers, holds or fails, and reads the Sessions sidebar's Recently
 // done section.
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
@@ -13,7 +13,10 @@ import type { PublishedObservationReadSource } from "../../src/publishedObservat
 import type { SessionServices } from "../../src/sessionServices.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
-import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
+import {
+  mountBoardFrame,
+  type BoardFrameMachine,
+} from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
 
 type Catalogued = Extract<DoneStories, { status: "catalogued" }>;
@@ -65,16 +68,12 @@ export function machineReader(first: Answer) {
     answer,
     hold: () => {
       let release = () => {};
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const held = next;
-      next = () =>
-        new Promise<MachineSessionsRead | undefined>((resolve) => {
-          release = () => {
-            resolve(held());
-          };
-        });
-      return () => {
-        release();
-      };
+      next = () => released.then(held);
+      return release;
     },
     fail: () => {
       next = () => Promise.resolve(undefined);
@@ -107,13 +106,23 @@ export const ageShown = (row: Element | undefined) =>
   row?.querySelector<HTMLElement>(".sessions-sidebar-session-entry-elapsed") ??
   undefined;
 
+// Keeps the machine polls of this case from running until `pollNow`.
+export function pollOnDemand() {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
 // Lets the next machine poll run now instead of after its interval.
 export function pollNow() {
   vi.advanceTimersByTime(checkIntervalMs);
 }
 
+type SessionsReader = Required<Pick<BoardFrameMachine, "read">>;
+
 export async function mountSessions(
-  answer: Answer | ReturnType<typeof machineReader>,
+  answer: Answer | SessionsReader,
   {
     awaitSessionsRead = true,
     done = {},
@@ -123,6 +132,7 @@ export async function mountSessions(
     view = "stories",
     sessions,
     reviewStates,
+    listPublishedSessions,
   }: {
     awaitSessionsRead?: boolean;
     // Each project's published done catalog; others list none.
@@ -138,6 +148,8 @@ export async function mountSessions(
     sessions?: SessionServices;
     // Each project's story review states, read and changed.
     reviewStates?: StoryReviewStatesReadSource;
+    // The published sessions of every project; none by default.
+    listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
   } = {},
 ) {
   const [first, ...otherWork] = projectsWith(done);
@@ -157,6 +169,7 @@ export async function mountSessions(
       ...(doneBodies === undefined ? {} : { done: doneBodies }),
       ...(sessions === undefined ? {} : { sessions }),
       ...(reviewStates === undefined ? {} : { reviewStates }),
+      ...(listPublishedSessions === undefined ? {} : { listPublishedSessions }),
     },
   );
   await page.getByRole("button", { name: /^Sessions/ }).click();
