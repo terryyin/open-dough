@@ -67,6 +67,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {FreshPreparationBuilder} aFreshPreparation
  * @property {ConfiguredProjectBuilder} aConfiguredProject
  * @property {FactBuilder<PublishedRevision>} aPublishedRevision
+ * @property {FactBuilder<import("../../src/skills/dough-execute-plan/scripts/hosted-outcome-receipt.mjs").HostedOutcomeReceipt>} aHostedOutcomeReceipt
  * @property {StoryPreparationBuilder} aStoryPreparation
  * @property {typeof releaseMakeMe.aRelease} aRelease
  * @property {typeof releaseMakeMe.aReleaseListing} aReleaseListing
@@ -143,6 +144,7 @@ export const makeMe = Object.defineProperties(
     }),
     ...factBuilderProperties([
       "aPublishedRevision",
+      "aHostedOutcomeReceipt",
       "aReviewedStory",
       "aReviewedFile",
       "anIncrementPublication",

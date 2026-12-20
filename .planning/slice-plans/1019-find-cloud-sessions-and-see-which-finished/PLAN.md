@@ -17,7 +17,7 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
 - This plan uses Story Branch Mode. For hosted Execution, follow the
   [cloud branch policy](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
   The current Board only launches trunk executions. The reader and Sessions
-  work can proceed independently. Before the native Execution check in 7,
+  work can proceed independently. Before the native Execution check in 8,
   verify that the candidate Board supports branch launches. If it still
   requires trunk, defer that check until the branch launch path is available.
   Never authorize a hosted trunk run to complete the check.
@@ -40,10 +40,11 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
   uses a loopback receipt. Neither presently supplies a cold hosted workflow
   outcome. Reuse the installed workflows' final outcome judgment and the
   existing Dashboard machine read and launch store. Slice 1 verified that an
-  exact Git ref can carry a workflow-owned receipt through a disconnect. A
-  decision is needed before real launches add a receipt write on the configured
-  project's origin. When a saved launch has no exact evidence, show its
-  outcome as unknown.
+  exact Git ref can carry a workflow-owned receipt through a disconnect. Terry
+  approved one dedicated ref per project with one immutable receipt per launch.
+  Publish workflow judgments on `refs/heads/open-dough/hosted-outcomes` on the
+  configured origin. An absent or unreadable receipt keeps a run unknown. The
+  Board still reads actual closure from origin.
 - Key the outcome to the confirmed native thread and the launch it belongs to.
   Validate project, story and workflow against the saved subject when carried by
   the evidence. Accept a terminal result once and preserve it across repeat or
@@ -92,16 +93,17 @@ The filter increment `e8a5f7c21362c75a01bd414734ad24a62422ca5a` passed
 GitHub Actions `ci.yml` observes Story Branch delivery. Codex coordinator
 `rio-5cd8d56f` armed `/tmp/dough-ci-501/watch-2gSSBR` for the origin story
 branch in this checkout (cell `g108:10`, command session `96864`, PID `88137`).
-That observer stopped at the first handoff. The resumed coordinator uses
-`/tmp/dough-ci-501/watch-UefvL4` (cell `g121:5`, command session `86992`,
-PID `6865`).
+That observer stopped at the first handoff. The observer of the probe
+increment at `/tmp/dough-ci-501/watch-UefvL4` also stopped. The resumed
+coordinator uses `/tmp/dough-ci-501/watch-8BMmRU` (cell `g122:6`, command
+session `90221`, PID `75074`).
 
 Terry authorized the signed-in outcome probe on the isolated repository
 `terryyin/open-dough-cloud-probe`. At the Take revision the
 [Board eligibility](../../../dashboard/src/cloudStory.ts) and
 [server admission](../../../dashboard/server/cloudLaunchAdmission.ts) both
 require a Trunk Mode plan for hosted Execution. Recheck before the native
-Execution part of slice 7.
+Execution part of slice 8.
 
 ## Decisive premises
 
@@ -110,21 +112,21 @@ Preparation checkout `4c9d4705f`, 2026-12-20, macOS, Node 24.21.0.
 | Consumer | Observation and result | Remainder |
 | --- | --- | --- |
 | Legacy outcome and current list (2–5) | Read the saved Lizard refinement for `SEED-091#pr-861-rust-local-functions` with `node --experimental-transform-types --input-type=module` and passed its saved launch through `doneSessionsOf`, `openSessionsOf` and `sessionShown` with the hosted unknown observation. The current saved entry reads Done and holds no workflow completion report. Removing only `doneAt` in memory reproduces its original open “Hosted session” reading. The [actual landing](https://github.com/terryyin/lizard/commit/eef131b10a3f3650cef8349e848bd411da842b6c) adds the plan and removes the profile. `git ls-tree -r --name-only eef131b1 .planning/sessions` in Lizard contains no record at the saved native thread's ID. | This reconstruction covers list classification. The dated field report covers the original active figure. It supplies no exact legacy workflow outcome. |
-| Native evidence (1, 4–7) | The authorized signed-in probe in slice 1 read the exact Git receipts for success and explicit failure after disconnect. The completed question had no receipt and remained unknown. | The probe publisher is controlled. Slices 6–7 own installed workflow proof. A production receipt requires deciding the extra Git write on the configured origin. |
-| Saved Refinement and return (2–6) | `caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts` passed all four cases. The retained launch reopened the saved thread without another submission, and the Board read the plan after missing the publication. | These runs used the synthetic host and never supplied a confirmed workflow outcome. |
-| Execution return timing (5, 7) | At `adec0ff9d` on macOS, holding the simulated receipt for six seconds reproduced the five-second timeout. The installed start exited 0 and the published SHA matched the isolated origin. With the repaired fixture, the same delay passed the full return journey in 14.0 seconds. | The original timeout had no child telemetry. This reproduces a false timeout without assuming the cause of that earlier run. |
-| Execution return after [repair](https://github.com/terryyin/open-dough/commit/a87843e7414570f823999e71a3e2f360e2ba30fa) (5, 7) | On the same Mac, `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-*.spec.ts` passed all nine cases. At `a87843e74` the original three-file selection (both Refinement files above and `agent-launch-cloud-execution-return.spec.ts`) passed all five. The receipt matched origin, the Board read closure after time away and the retained terminal reopened the original thread without resubmission. An injected clone failure reported Git exit 129. | The controlled host exercises the existing launch path. It establishes neither native outcome recovery nor cloud branch admission. |
-| Story Branch integration (7) | At `51fc49fd4`, `caffeinate -s -i node --test --test-concurrency=1 Distribution/tests/skills/dough-story-wrap-up/{story-branch-session-record,closure-story-branch-cleanup}.test.mjs` passed both cases. After integration the record survived branch removal and retained only the session’s published changes. | These cases establish installed integration and cleanup. Slice 7 still owns hosted workflow outcomes and Board observations before and after merge. |
+| Native evidence (1, 4–8) | The authorized signed-in probe in slice 1 read the exact Git receipts for success and explicit failure after disconnect. The completed question had no receipt and remained unknown. | The probe publisher is controlled. Slices 7–8 own installed workflow proof. Slice 4 verifies concurrent appends on the approved shared ref. |
+| Saved Refinement and return (2–7) | `caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts` passed all four cases. The retained launch reopened the saved thread without another submission, and the Board read the plan after missing the publication. | These runs used the synthetic host and never supplied a confirmed workflow outcome. |
+| Execution return timing (6, 8) | At `adec0ff9d` on macOS, holding the simulated receipt for six seconds reproduced the five-second timeout. The installed start exited 0 and the published SHA matched the isolated origin. With the repaired fixture, the same delay passed the full return journey in 14.0 seconds. | The original timeout had no child telemetry. This reproduces a false timeout without assuming the cause of that earlier run. |
+| Execution return after [repair](https://github.com/terryyin/open-dough/commit/a87843e7414570f823999e71a3e2f360e2ba30fa) (6, 8) | On the same Mac, `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-*.spec.ts` passed all nine cases. At `a87843e74` the original three-file selection (both Refinement files above and `agent-launch-cloud-execution-return.spec.ts`) passed all five. The receipt matched origin, the Board read closure after time away and the retained terminal reopened the original thread without resubmission. An injected clone failure reported Git exit 129. | The controlled host exercises the existing launch path. It establishes neither native outcome recovery nor cloud branch admission. |
+| Story Branch integration (8) | At `51fc49fd4`, `caffeinate -s -i node --test --test-concurrency=1 Distribution/tests/skills/dough-story-wrap-up/{story-branch-session-record,closure-story-branch-cleanup}.test.mjs` passed both cases. After integration the record survived branch removal and retained only the session’s published changes. | These cases establish installed integration and cleanup. Slice 8 still owns hosted workflow outcomes and Board observations before and after merge. |
 
 ## Proof ownership
 
 | Story promise | Slice and discriminating observation |
 | --- | --- |
 | Cloud marker and identifying context in the mixed list | 2. Inspect actual rows from mixed projects and locations, including a finished row whose card is gone. |
-| Find only cloud runs and open the chosen one | 3, 5. Filter both lists before paging, clear the filter and open the older chosen record rather than the newest run. The terminal resumes the chosen thread without submitting. |
-| Cold outcome recovery, duplicate isolation and unknown | 1, 4. Re-read the real hosted evidence after disconnect. Through the Dashboard observation entry point, persist one matching result and leave the other launch, mismatched reports and incomplete readings alone. |
-| Both kinds of finish leave the active count and remain accessible | 5. Compare the figures and sections before and after the live update and a restart, then reopen a retained session. |
-| Refinement finishes queued; Execution Done requires origin closure | 6, 7. Read actual workflow output and Board placement after time away, including an explicit Execution failure without closure. |
+| Find only cloud runs and open the chosen one | 3, 6. Filter both lists before paging, clear the filter and open the older chosen record rather than the newest run. The terminal resumes the chosen thread without submitting. |
+| Cold outcome recovery, duplicate isolation and unknown | 1, 4, 5. Re-read the real hosted evidence after disconnect. Through the Dashboard observation entry point, persist one matching result and leave the other launch, mismatched reports and incomplete readings alone. |
+| Both kinds of finish leave the active count and remain accessible | 6. Compare the figures and sections before and after the live update and a restart, then reopen a retained session. |
+| Refinement finishes queued; Execution Done requires origin closure | 7, 8. Read actual workflow output and Board placement after time away, including an explicit Execution failure without closure. |
 
 ## Ordered slices
 
@@ -140,7 +142,7 @@ The same read leaves an idle or question-ending thread unclassified. The read
 adds no input or turn and can be repeated.
 
 Proof: Ask Terry once for the signed-in isolated published project and authorized
-usage for this probe and the final native checks in 6–7. Use the launch CLI and
+usage for this probe and the final native checks in 7–8. Use the launch CLI and
 flags from the production host. Obtain known ground truth for success, terminal
 failure, and a question without a terminal result. Start two runs with the same
 story and use the signed-in client to confirm the outcomes and saved thread IDs.
@@ -150,7 +152,7 @@ receipt if the reachable host surface can retain it. Reconnect through a fresh
 reader, read twice, and verify the conversation acquired no turn. Retain the
 CLI version, exact authorized read, evidence shape, disconnect timing and observed
 outcomes. Record only redacted output needed for the adapter and tests. If a cold
-read cannot recover both finishes safely and distinguish the question, stop 4–7
+read cannot recover both finishes safely and distinguish the question, stop 4–8
 and bring the evidence back for replanning. The list work in 2–3 can proceed.
 
 On 2026-12-20 Codex CLI 0.179.0 ran the controlled workflow in the authorized
@@ -185,10 +187,10 @@ reference remained unclassified. The successful case used a fresh reference
 and a supported interpreter. The probe did not run actual preparation or
 execution on the fixture story.
 
-Before slices 4–7 use this route for real launches, settle authority for the
-additional remote receipt write and choose its retention under the existing
-publication and Dashboard ownership rules. Keep the proof independent of
-Board state and reuse the shared Review repository and pinned reads.
+The approved project ref retains minimal published workflow evidence. Sessions
+continues to discover only this machine’s retained launches. The Dashboard's
+read does not mutate or prune published receipts. Keep the proof independent
+of Board state and reuse the shared Review repository and pinned reads.
 
 ### 2. Recognize cloud launches in the mixed Sessions list
 
@@ -234,7 +236,7 @@ Proof: Drive the sidebar toggle in the Sessions frontend runner. Use open and
 retained records with local entries newer than the desired cloud result, include
 no matches, and cover focus, the independently scrolling retained list and the
 figures. Preserve loading as a distinct reading. Exercise the chosen entry's
-Open action through the existing sidebar journey (see 5 for actual resume).
+Open action through the existing sidebar journey (see 6 for actual resume).
 
 Accepted proof in
 [`sessions-sidebar-cloud-filter.spec.ts`](../../../dashboard/frontend-tests/sessions/sessions-sidebar-cloud-filter.spec.ts)
@@ -246,30 +248,64 @@ The Grok section releases its room while filtered and restores its expansion
 when cleared. The corrected candidate passed 160 frontend cases across 58 files,
 16 focused E2E cases, authored lint and both typechecks. The E2E readers include
 the short zoomed sidebar, list resizing, retained paging and reopening, and
-the host figures. Slice 5 owns the actual Codex resume arguments.
+the host figures. Slice 6 owns the actual Codex resume arguments.
 
 The filter selects the records once in the sidebar and uses the existing list
 and sizing owners. The header keeps the title figures together with the filter.
 The coordinator found no further refactor candidate in the affected paths.
 
-### 4. Keep each confirmed outcome with its saved launch
+### 4. Publish immutable receipts on one project ref
+
+Type: Behavior
+Status: done
+
+Behavior: A workflow with an authorized launch reference and a settled result
+can append a small receipt on origin's dedicated outcome ref. Simultaneous
+finishes each keep their receipt even when the ref was absent or both started
+from the same tip. Replaying a matching outcome preserves the accepted receipt.
+Conflicting evidence for the same launch is refused. Trunk and story refs are
+independent.
+
+Proof: Exercise the installed writer on an isolated origin with simultaneous
+independent publishers. Read the resulting commits and receipt files through a
+fresh Git client. Prove concurrent creation and append, exact launch ownership,
+idempotency, refusal of a competing result for one launch, and unchanged trunk
+and story refs. Keep the publisher's typed receipt schema and ref together for
+the Dashboard reader. Reuse the existing bounded Git transport and exact-candidate
+publication logic where it fits. Publish only after the workflow has made its
+terminal judgment. The launch wiring and actual workflow close remain in 7–8.
+
+The [installed writer](../../../Distribution/src/skills/dough-execute-plan/scripts/hosted-outcome-publication.mjs)
+and [receipt contract](../../../Distribution/src/skills/dough-execute-plan/scripts/hosted-outcome-receipt.mjs)
+own the shared ref, its project marker and the immutable launch files.
+The [six focused cases](../../../Distribution/tests/skills/dough-execute-plan/hosted-outcome-publication.test.mjs)
+passed with authored lint and both typechecks. A real pre-receive barrier
+held distinct candidates at an identical old tip for both an absent ref and
+an existing ref. The losing contender appended from the winning commit. A
+fresh clone recovered both outcomes and confirmed unchanged trunk and story
+refs. Replays preserved the original receipt, conflicts preserved origin,
+and a rejected push supplied no receipt. The writer's stricter verification
+of both origin URLs serves its publication boundary. The coordinator found
+no further refactor candidate in the affected paths.
+
+### 5. Keep each confirmed outcome with its saved launch
 
 Type: Behavior
 Status: planned
 
-Behavior: When the Dashboard reads the confirmed hosted evidence chosen in 1,
+Behavior: When the Dashboard reads the project outcome ref established in 4,
 the machine observation for the matching launch carries its terminal outcome.
 Another run on the same story stays open. A restarted Dashboard can still read
 the settled result, including when the next provider read is unavailable.
 
 Proof: Drive the machine session read and existing revision delivery with a real
-temporary launch store and a controlled Codex boundary reproducing the probe's
-typed input. Supply correct success and failure results, missing results, a
+temporary launch store and the shared pinned Git read over a controlled origin
+that publishes the typed receipts from 4. Supply correct success and failure results, missing results, a
 question and conflicting or mismatching identity. Observe the retained result
 on the original launch across a fresh reader and a duplicate delivery. Check
 that nearby records and local Codex observation still have their own readings.
 
-### 5. Retain finished sessions and reopen the chosen thread
+### 6. Retain finished sessions and reopen the chosen thread
 
 Type: Behavior
 Status: planned
@@ -281,14 +317,14 @@ cloud filter still finds the finished session when selected, and its Open action
 resumes its own thread.
 
 Proof: Use the production listing, figures and terminal route with the controlled
-provider evidence from 4. Launch two sessions for one story and confirm a finish
+provider evidence from 5. Launch two sessions for one story and confirm a finish
 for the older run. Observe one fewer active session and that the newer run is
 still open. Restart the Dashboard with the same home, filter and open the older
 row. Assert exact `codex resume --cloud --no-alt-screen <id>` arguments and no
 second launch. Exercise the opposite outcome and absent evidence through the
 same reading. Preserve local mark-done, report and retention journeys.
 
-### 6. Confirm when hosted Refinement lands its preparation
+### 7. Confirm when hosted Refinement lands its preparation
 
 Type: Behavior
 Status: planned
@@ -305,7 +341,7 @@ generate the result. On the authorized signed-in setup from 1, repeat the native
 Refinement through the candidate Dashboard, with its server stopped during
 landing, and reopen the original thread after restart.
 
-### 7. Confirm how hosted Execution ended
+### 8. Confirm how hosted Execution ended
 
 Type: Behavior
 Status: planned
@@ -332,20 +368,21 @@ and the [repository test guidance](../../../AGENTS.md#test-automation). Run
 long macOS checks from a fully awake Mac on AC power under `caffeinate -s -i`.
 For delegated proof, compose `npm run --silent lint -- --authored &&` before
 the runner, after `npm run format`. Use the `test:dashboard:frontend` Sessions
-and affected navigation readers for 2–3 and 5, the `test:dashboard:backend`
-launch and observation readers for 4, and `test:e2e` cloud launches and retained
-Sessions consumers for 5–7. Include the installed Distribution preparation
+and affected navigation readers for 2–3 and 6, the `test:dashboard:backend`
+launch and observation readers for 5, and `test:e2e` cloud launches and retained
+Sessions consumers for 6–8. Run the focused installed writer proof for 4. Include the installed Distribution preparation
 session-close and Story Branch session-record cases for changed workflow output
-in 6–7. Run static checks on affected dashboard/Distribution consumers after
+in 7–8. Run static checks on affected dashboard/Distribution consumers after
 typed changes. See [ADR 0005](../../../docs/adrs/0005-cross-tool-validation-accepted.md)
 for native checks separate from CI.
 
 ## Preparation assessment
 
-Retain all seven slices. The first probe tests whether a disconnected
-Dashboard can recover a hosted result. The row and filter changes in 2–3
-can proceed independently. Slices 4–5 cover matching, persistence and
-return. Slices 6–7 exercise the two distinct workflow completion paths.
+Retain eight slices. The first probe tested whether a disconnected Dashboard
+can recover a hosted result. Slices 2–3 delivered the row and filter.
+Slice 4 settles concurrent publication on the shared ref. Slices 5–6 cover
+matching, persistence and return. Slices 7–8 exercise the two distinct
+workflow completion paths.
 The repaired return test verifies the published Take, offline closure and
 same-thread return. The signed-in probe now confirms cold Git receipt recovery.
 
@@ -355,4 +392,4 @@ same-thread return. The signed-in probe now confirms cold Git receipt recovery.
 
 Reported: slice 1 — "The local App Server refused reads of both hosted threads. Exact Git receipts worked in the probe, and real launches need authority to publish them."
 Story clause: "Match finish evidence to the exact launch so two runs on one story can have different outcomes."
-Disposition: receiving slice 4
+Disposition: receiving slice 5
