@@ -84,3 +84,41 @@ No speculative repair, retries, longer timeouts or hosted repeat campaign.
 The [plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
 keeps the evidence and examples. Long local macOS checks need an awake
 machine on AC power.
+
+<a id="read-ci-logs-through-a-current-github-cli"></a>
+
+### Read failed CI logs through a current GitHub CLI
+
+**Identity:** SEED-010#read-ci-logs-through-a-current-github-cli
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** When a GitHub Actions job fails, the agent repairing it reads the
+failing assertion through the installed CI diagnostic, whichever supported
+GitHub CLI version the machine has.
+
+**Evidence.** [ODF-633](../../docs/maintainer/findings/ODF-633.md). Two
+executions on 2026-12-20 got only “gh failed” for logs that held the failing
+assertions, and each worked out its own way to fetch them. Reproduced on
+2026-12-21: version 2.108.0 refuses a log that contains terminal escape
+sequences unless `--allow-escape-sequences` is passed, and version 2.76.2
+rejects that flag. Everyone who updates the CLI meets this on a failing job with
+coloured output.
+
+**Scope.** The diagnostic’s job-log read works with both kinds of CLI and gives
+the agent text without escape sequences. When the CLI refuses for another
+reason, the report carries that reason in place of “gh failed”. Reads other than
+job logs keep their present requests.
+
+**Key examples.**
+
+- CLI 2.108.0, job 156024717075 of this repository: the diagnostic shows the
+  failed assertion.
+- CLI 2.76.2, the same job: the same result.
+- A log without escape sequences: one request, as today.
+
+**Evaluation.** In the next three failed CI runs repaired on a machine with CLI
+2.108.0 or later, the first diagnostic call shows the failing assertion and no
+execution fetches a log by hand. Record the result and the first release that
+contains the response at ODF-633.
