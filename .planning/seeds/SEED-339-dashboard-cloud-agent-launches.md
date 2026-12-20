@@ -164,34 +164,69 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#find-cloud-sessions-and-see-which-finished
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md","assessment":"not-ready","reasons":["The cloud execution-return proof intermittently timed out waiting for the simulated Take. Slices 5 and 7 need a stable observation of the published Take and terminal return before reassessment."],"basis":{"document":"7bfd30783b7e2bfb7942e948164a124d9f6b69e64cf331fc94afa62c1feec1b0","plan":"5986444490c522fa101383889a4bfa816b4b05c9b9a5c89565ad992757a8099c"}}
 ```
 
-A developer who has forgotten which project or story they launched can
-filter Sessions to cloud runs, recognize the host, project, story and
-workflow, and reopen the right conversation. Show a clear cloud marker
-even in the mixed list. Keep finished runs discoverable after a restart
-and remove them from the active count once their finish is confirmed.
+#### Goal
+
+A developer returning to the Dashboard can find and reopen the Codex
+Cloud Refinement or Execution they launched, even when they no longer
+remember its project or story. They can tell which runs finished and how
+those runs ended without opening terminals one by one.
 
 On 20 December 2026 the Lizard Codex Cloud refinement for PR #861
 [landed its plan and released Preparing](https://github.com/terryyin/lizard/commit/eef131b10a3f3650cef8349e848bd411da842b6c).
-The Board showed Ready for execution, yet Sessions still counted the
-run as active under “Hosted session”. Opening terminals one by one to
-find the result requires remembering where to look.
+The Board showed Ready for execution while Sessions still counted the
+run as active under “Hosted session”.
 
-With two runs on the same story, a confirmed finish for one leaves the
-other alone. Distinguish success from a reported failure. If the outcome
-is unknown, say so. Silence, an idle thread or a turn ending with a
-question cannot establish completion. A finished refinement leaves the
-story queued. Only published closure establishes Done for execution.
+#### Scope
+
+In Sessions, identify cloud runs in the mixed list and offer a cloud-only
+view across projects, including retained finished runs. Identify the host,
+project, story and workflow in each cloud entry. Reopen that entry's saved
+conversation. Keep confirmed finishes discoverable after a Dashboard
+restart within the existing Sessions history retention, and exclude those
+runs from the active count.
+
+Distinguish a confirmed successful finish, a confirmed failed finish and
+an unknown outcome. Match finish evidence to the exact launch so two runs
+on one story can have different outcomes. Silence, an idle thread, an exit
+from the launch client, a completed turn ending in a question and a change
+to the story's Board state are insufficient evidence. Keep saved runs
+without exact finish evidence discoverable with an unknown outcome.
+Origin governs the Board. Refinement can finish with its story in Backlog,
+and only published story closure establishes Done for Execution.
+
+This covers saved Codex Cloud Refinement and Execution launches from this
+machine. Defer input alerts, access from another dashboard, launch model
+and effort choices, and delivery for other providers. Native proof uses
+authorized Codex Cloud usage and an isolated published project. Run long
+local checks on an awake Mac on AC power.
+
+#### Key examples
+
+- **Find a run across projects.** With local and hosted runs from different
+  projects in Sessions, select cloud-only. Identify the intended run by
+  host, project, story and workflow, then open its original thread. Return
+  to the mixed list and recognize the same entry by its cloud marker.
+- **Return after a refinement finished.** Close the Dashboard while two
+  runs on one story are open. One lands its plan, releases Preparing and
+  confirms its finish. On restart that run is still findable and reopenable
+  among retained finishes, with one fewer active run. The second run's
+  latest turn asks a question and its outcome stays unknown. The Board
+  shows the published plan on the queued story.
+- **Distinguish execution outcomes.** A hosted Execution explicitly ends
+  in failure and a different one publishes closure and confirms success.
+  Sessions shows the two outcomes and excludes both from the active count.
+  The Board shows Done only for the story with published closure.
 
 **Priority after the Lizard trial** — Find the result first, then offer
 model and effort choices. Both precede the earlier input indicator in
 the backlog. Finding a finished run works independently of input alerts,
 another dashboard or changes to launch settings.
 
-**Effort hypothesis** — L, low confidence. Confirming which run finished
-may require the hosted workflow to identify the launch in its result.
+**Effort hypothesis** — L until a cold read can recover an explicit
+workflow outcome tied to the launch after the Dashboard has disconnected.
 
 <a id="choose-model-and-reasoning-effort-for-cloud-sessions"></a>
 
