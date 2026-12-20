@@ -162,6 +162,7 @@ export function SelectedStoryActions({
           <StartupFrame reason={reason}>
             <SelectedWorkActions
               sourceId={sourceId}
+              target={work.source.ref}
               entry={entry}
               launches={launches}
               {...workActions}

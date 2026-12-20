@@ -32,6 +32,7 @@ export const offersWork = ({ backlog, kept, current }: WorkActions) =>
 
 export function SelectedWorkActions({
   sourceId,
+  target,
   entry,
   launches,
   backlog,
@@ -39,6 +40,7 @@ export function SelectedWorkActions({
   current,
 }: WorkActions & {
   readonly sourceId: string;
+  readonly target: string;
   readonly entry: WorkEntry;
   readonly launches: ComponentProps<typeof SelectedBacklogStarts>["launches"] &
     ComponentProps<typeof SelectedKeptStart>["launches"];
@@ -54,6 +56,7 @@ export function SelectedWorkActions({
         <SelectedBacklogStarts
           key={`starts ${entry.identity}`}
           sourceId={sourceId}
+          target={target}
           entry={entry}
           dependencyProblem={dependencyStartReason(startEligibilityOf(entry))}
           launches={launches}
@@ -64,6 +67,7 @@ export function SelectedWorkActions({
         <SelectedKeptStart
           key={entry.identity}
           sourceId={sourceId}
+          target={target}
           entry={entry}
           kept={kept}
           launches={launches}

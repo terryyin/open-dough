@@ -1,7 +1,6 @@
 // Codex CLI cloud events identify a thread before they confirm the turn.
 // Only confirmation creates a dashboard session. Its subsequent activity
 // and the workflow's Git publications are independent of the CLI exit.
-import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
@@ -13,6 +12,7 @@ import {
   launchSessionName,
   type HostLaunch,
 } from "../../hostLaunch.ts";
+import type { CloudSubmission } from "../../cloudSubmission.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
 import type { SubmissionCheckout } from "../../submissionCheckout.ts";
 import { inOwnRepository } from "../../submissionContents.ts";
@@ -142,32 +142,17 @@ function submission(
 export async function launchCloud(
   source: PublishedSource,
   request: StoryInput,
-  checkout: SubmissionCheckout | undefined,
+  cloud: CloudSubmission | undefined,
   signal: AbortSignal,
   record: LaunchRecording | undefined,
 ): Promise<HostLaunch> {
-  if (!record || !request.cloudRevision || !checkout || request.reporting)
+  if (!record || !cloud || request.reporting)
     throw new Error(
       "Codex Cloud needs a verified published checkout and independent recording.",
     );
-  const target = `origin/${source.ref}`;
-  const execution = request.workflow === "execution";
-  const required = execution
-    ? "queued, Ready and eligible with its Trunk Mode plan"
-    : "queued";
-  const authority = execution
-    ? `I authorize creation of a hosted workspace, one Take, execution, delivery and wrap-up on ${target} for this story only. No assignment exists yet. Use stable publisher ID codex-cloud.${randomUUID()}. Use the configured CI checks. Report the Take and completion receipts or any blocker.`
-    : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution.`;
-  const input = storyInput(
-    request,
-    [
-      "Run the installed tracked workflow in Codex Cloud.",
-      `Before mutation verify the GitHub origin is ${source.repository}, fetched ${target} is ${request.cloudRevision}, and ${request.identity} is ${required} there. Stop on mismatch.`,
-      authority,
-    ].join(" "),
-  );
+  const input = storyInput(request, cloud.instruction);
   signal.throwIfAborted();
-  const result = await submission(checkout, input, signal);
+  const result = await submission(cloud.checkout, input, signal);
   if (!("thread" in result)) return result;
   const session: CodexSession = {
     host: "codex",

@@ -54,6 +54,7 @@ import "./agent-launch.css";
 export function StartLaunch({
   work,
   sourceId,
+  target,
   workflow,
   establishesStart: establishesForHost,
   options: optionsForHost,
@@ -69,6 +70,8 @@ export function StartLaunch({
   readonly onHostChanged?: () => void;
   readonly work: Pick<WorkEntry, "identity" | "title" | "cloudExecution">;
   readonly sourceId: string;
+  // The branch of origin the project integrates into.
+  readonly target: string;
   readonly workflow: LaunchWorkflow;
   // Whether the project's installed skill establishes a start for this
   // workflow's Start; without it the words are those of a plain session start.
@@ -192,7 +195,9 @@ export function StartLaunch({
               ? "Codex Cloud uses a hosted checkout and default settings."
               : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
           }
-          effects={cloud ? cloudEffects(workflow) : <StartEffects {...words} />}
+          effects={
+            cloud ? cloudEffects(workflow, target) : <StartEffects {...words} />
+          }
           details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined

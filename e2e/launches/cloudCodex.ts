@@ -3,6 +3,7 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { installHostedStart } from "./cloudHostedStart.ts";
 import { installSubmissionCapture } from "./cloudSubmission.ts";
 import { appendedFileRecords } from "../../dashboard/test-support/support/appendedRecords.ts";
 import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
@@ -15,6 +16,7 @@ function installCloudCommand(codexProtocol: FakeCodex, origin: string) {
   const executable = path.join(codexProtocol.binDir, "codex");
   renameSync(executable, `${executable}.cjs`);
   installSubmissionCapture(codexProtocol.binDir);
+  installHostedStart(codexProtocol.binDir, origin);
   writeFileSync(
     executable,
     `#!/usr/bin/env node
@@ -27,22 +29,9 @@ console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
 if (fs.existsSync(home + "/refuse")) {
   console.log(JSON.stringify({type:"error", message:"Cloud turn refused"}));
   process.exitCode = 1;
-} else if (process.argv[5].startsWith("$dough-execute-plan ")) {
+} else if (process.argv[5].startsWith("$dough-execute-plan ") || fs.existsSync(home + "/prepare")) {
   console.log(JSON.stringify({type:"turn.started"}));
-  // A separate clone runs the installed Take with the submitted identity.
-  const run = require("node:child_process").execFileSync;
-  const hosted = home + "/hosted";
-  const [, identity, mode] = process.argv[5].split(/\\s+/);
-  const [, publisher] = process.argv[5].match(/publisher ID ([a-z0-9.-]+)\\./);
-  run("git", ["clone", "-c", "user.name=Cloud Developer", "-c",
-    "user.email=cloud@example.test", ${JSON.stringify(origin)}, hosted]);
-  const receipt = run(process.execPath, [
-    ".agents/skills/dough-execute-plan/scripts/execution-start.mjs", "start",
-    "--integration", hosted, "--workspace", hosted + "/.worktrees/example",
-    "--branch", "exec/example", "--identity", identity, "--publisher-id", publisher,
-    "--mode", mode.slice(2), "--remote", "origin", "--target", "main",
-    "--push-authorized", "--workspace-authorized", "--host", "codex",
-  ], {cwd: hosted});
+  const receipt = require("./hosted-start.cjs").start(process.argv[5]);
   console.log(JSON.stringify({type:"turn.completed"}));
   fs.writeFileSync(home + "/receipt", receipt);
   fs.renameSync(home + "/receipt", home + "/completed");
@@ -66,8 +55,14 @@ export function cloudSubmissions(home: string) {
   return appendedFileRecords<Submission>(path.join(home, "submitted"));
 }
 
-// The hosted Take receipt becomes readable only after the turn ends.
-export function completedTake(home: string) {
+// Lets a refinement's hosted turn announce its preparation and end, instead of
+// staying connected.
+export function prepareInCloud(home: string) {
+  writeFileSync(path.join(home, "prepare"), "");
+}
+
+// The hosted start's receipt becomes readable only after the turn ends.
+export function completedStart(home: string) {
   const file = path.join(home, "completed");
   return existsSync(file)
     ? (JSON.parse(readFileSync(file, "utf8")) as unknown)

@@ -5,7 +5,7 @@
 // detail; opening already-read detail costs no extra request. Settled file
 // outcomes are retained on the observation's outcome owner.
 
-import { cloudExecutionEligible } from "./cloudStory.ts";
+import { cloudExecutionRefusal } from "./cloudStory.ts";
 import type { ObservationOutcomes } from "./observationOutcomes.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import {
@@ -214,9 +214,8 @@ export async function enrichPreparation(
     byIdentity.set(entry.identity, {
       preparation,
       dependencies,
-      ...(cloudExecutionEligible({ preparation, dependencies }, plan) && {
-        cloudExecution: true,
-      }),
+      ...(cloudExecutionRefusal({ preparation, dependencies }, plan) ===
+        undefined && { cloudExecution: true }),
       ...(peek.status === "recorded" &&
         peek.approach.kind === "planned" &&
         path !== undefined && {

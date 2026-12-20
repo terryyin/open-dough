@@ -234,14 +234,15 @@ from the Review repository into a new temporary folder.
 stays until that client closes. `launchRun.ts` builds it before the 30 s
 launch wait, with a 120 s limit. This project took 7.8 s. Hosts receive it
 as the last `launch` argument. Claude asks "Trust this folder?" for each new
-path, with "No, exit" selected, so slice 6 decides whether it needs a fixed
-path. A killed Dashboard leaves its folder in the temporary directory. Codex
-has not yet run natively from such a folder, which slice 5 observes.
+path, with "No, exit" selected. Trust is kept per path and survives a rebuilt
+folder (observed 2026-12-20), so slice 6 uses one fixed path per project that
+the developer trusts once. The Dashboard never answers that prompt. A killed
+Dashboard leaves its folder in the temporary directory.
 
 ### 5. Replace Codex Cloud trunk delivery with branch integration
 
 Type: Behavior
-Status: planned
+Status: done
 
 Apply the shared rule to Board visibility, preview, fresh server admission
 and submitted instructions. Remove the automatic `--trunk` and trunk-only
@@ -270,6 +271,28 @@ accepted merge followed by refused cleanup must not cause another merge.
 Run the native Codex Board execution in the probe project. Inspect the
 same refs and terminal independently. Exercise a stale pin on the hosted
 command and confirm no Take, including on retry.
+
+**Delivered.** `cloudInstruction.ts` writes the instruction for every cloud
+host and `hosted-start-input.mjs` builds its `--hosted-start` argument. The
+launch identity is the Dashboard's attempt ID. `publishedHostedStart.ts`
+checks the pinned tree, so each project needs an Open Dough update before its
+next cloud start. Hosts receive `{ checkout, instruction }`. `pinCloudRequest`
+still admits only Codex and `cloudEffects` names it, both for slice 6.
+
+**Observed natively 2026-12-20** in the probe, with the candidate installed at
+`d483076` and confirmed from a fresh clone:
+
+- The Board started SEED-005 in thread `6b277a57` from a published-only
+  folder. One Take `463c66a` sits on the pin. Increment and closure stayed on
+  `story/seed-005-find-quiet-desks` until `main` fast-forwarded to `10074e4`.
+  The session deleted its branch, the folder was removed, and Recently done
+  reopened the thread's terminal.
+- In thread `6b277955` the pin `d5f3040` was refused as
+  `hosted-revision-moved`, and the same command without its input as
+  `hosted-start-refused`. No branch, worktree or Take remained.
+
+Six hosted sessions are spent. SEED-006 and SEED-007 are queued, unrefined,
+for slices 7 and 8.
 
 ### 6. Start Claude Code cloud Refinement from a queued story
 

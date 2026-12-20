@@ -31,6 +31,7 @@ export async function openRefinement(
     createElement(StartLaunch, {
       work: request,
       sourceId: source.id,
+      target: "main",
       workflow: "refinement",
       establishesStart: false,
       note: undefined,

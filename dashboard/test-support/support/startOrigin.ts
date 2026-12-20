@@ -17,7 +17,6 @@ import {
   queuedReadyRepository,
   reviewedStorySeed,
   storyA,
-  storyPlanPath,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
@@ -40,6 +39,7 @@ import {
   otherQueuedIdentity,
   queuedIdentity,
   queuedTitle,
+  repositoryDeciding,
 } from "./queuedStories.ts";
 
 const exec = promisify(execFile);
@@ -81,12 +81,9 @@ export const queuedOriginRepository: [StartRepository, { option: true }] = [
 ];
 
 // Stories A and B Ready, with Story A's published plan deciding Trunk Mode.
-export const trunkDecidedRepository: StartRepository = queuedReadyRepository({
-  files: {
-    [`.planning/${storyPlanPath(storyA)}`]:
-      "# A plan\n\n## Current decisions\n\n- This plan uses Trunk Mode (`--trunk`).\n\n## Ordered slices\n\nExecute the selected startup story.\n",
-  },
-}).please();
+export const trunkDecidedRepository: StartRepository = repositoryDeciding(
+  "This plan uses Trunk Mode (`--trunk`).",
+);
 
 // Story A's seed edited after its readiness review, keeping the recorded
 // assessment bytes.

@@ -86,7 +86,7 @@ export const existingChangesSchema = z.string().regex(/^[0-9a-f]{64}$/);
 // A work item's identity as a request names it.
 export const workIdentitySchema = oneLine;
 
-const storyLaunchRequestSchema = z.object({
+export const storyLaunchRequestSchema = z.object({
   source: z.string().min(1).max(launchTextLimit),
   identity: workIdentitySchema,
   title: oneLine,

@@ -41,10 +41,10 @@ export type CloudClient = keyof typeof clients;
 
 export const source = makeMe.aPublishedSource.openDough.please();
 
-export async function cloudSubmissionCase() {
-  const origin = await startOrigin(queuedReadyRepository().please(), {
-    host: "codex",
-  });
+export async function cloudSubmissionCase(
+  repository = queuedReadyRepository().please(),
+) {
+  const origin = await startOrigin(repository, { host: "codex" });
   const inMachine = (name: string) => path.join(origin.machine, name);
   const bin = inMachine("cloud-bin");
   const temporary = inMachine("tmp");

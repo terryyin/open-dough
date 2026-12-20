@@ -1,13 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import {
-  storyA,
-  storyB,
-  storyPlanPath,
-  reviewedStorySeed,
-  queuedSeedWithDependency,
-} from "../../Distribution/tests/support/queued-repository.mjs";
 import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import {
   parts,
@@ -25,20 +18,22 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
   queuedIdentity,
-  trunkDecidedRepository,
-} from "../../dashboard/test-support/support/startOrigin.ts";
+  repositoryDeciding,
+  storyAPlanDeciding,
+} from "../../dashboard/test-support/support/queuedStories.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   cloudSubmissions,
-  completedTake,
+  completedStart,
   prepareCloudProject,
   thread,
 } from "./cloudCodex.ts";
+import { hostedBranch } from "./cloudHostedStart.ts";
 
 test.use({
   preparationHost: "codex",
-  originRepository: trunkDecidedRepository,
+  originRepository: repositoryDeciding("This plan uses Story Branch Mode."),
 });
 
 test("A completed cloud turn leaves the execution Taken with its terminal available after reload", async ({
@@ -48,7 +43,7 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
   codexProtocol,
 }) => {
   const { published, native } =
-    await test.step("Given Story A is Ready for Trunk Mode", () =>
+    await test.step("Given Story A is Ready with a Story Branch Mode plan", () =>
       prepareCloudProject({ codexProtocol, page, origin }));
   const base = await test.step("And the published base has failing CI", () => {
     const base = origin.revision("base");
@@ -69,16 +64,19 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
     await expect(dialog.dialog).toContainText("one Take");
     await expect(dialog.dialog).toContainText("Cloud usage may incur charges.");
   });
-  await test.step("And the command selects Trunk Mode for Story A", async () => {
+  await test.step("And the command selects a story branch for Story A", async () => {
     await expect(dialog.dialog).toContainText(
-      `$dough-execute-plan ${queuedIdentity} --trunk`,
+      `$dough-execute-plan ${queuedIdentity} --mode story-branch`,
     );
-    await expect(dialog.dialog).toContainText("Trunk Mode");
+    await expect(dialog.dialog).not.toContainText(/trunk/i);
   });
-  await test.step("And Start explains delivery and wrap-up on origin", async () => {
-    await expect(dialog.dialog).toContainText("delivery");
-    await expect(dialog.dialog).toContainText("wrap-up");
-    await expect(dialog.dialog).toContainText("origin");
+  await test.step("And Start explains the story branch and its automatic merge into main", async () => {
+    await expect(dialog.dialog).toContainText(
+      "publish the work and its closure on a story branch",
+    );
+    await expect(dialog.dialog).toContainText(
+      "After the project’s normal checks pass, it merges that branch into main automatically",
+    );
   });
   await test.step("When I submit my instruction", async () => {
     await dialog.fillDraft("Repair the base.");
@@ -106,19 +104,10 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
       return cloudSubmissions(dashboard.home)[0]?.args[3];
     });
   await test.step("And the execution selects the story and confirmed base", () => {
-    expect(prompt).toContain(`$dough-execute-plan ${queuedIdentity} --trunk`);
-    expect(prompt).toContain("terryyin/open-dough");
-    expect(prompt).toContain(`origin/main is ${base}`);
-  });
-  await test.step("And the hosted workflow must check eligibility before taking", () => {
-    expect(prompt).toContain("Ready and eligible with its Trunk Mode plan");
-    expect(prompt).toContain("Stop on mismatch.");
-  });
-  await test.step("And I authorize a single Take through wrap-up", () => {
     expect(prompt).toContain(
-      "I authorize creation of a hosted workspace, one Take",
+      `$dough-execute-plan ${queuedIdentity} --mode story-branch\n`,
     );
-    expect(prompt).toContain("delivery and wrap-up");
+    expect(prompt).toContain(`origin/main is exactly ${base}`);
   });
   await test.step("And my instruction travels without a local handoff", () => {
     expect(prompt).toContain("Repair the base.");
@@ -126,23 +115,33 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
     expect(prompt).not.toMatch(/localhost|127\.0\.0\.1|Established start/);
   });
   await test.step("And the completed turn has a published Take receipt", async () => {
-    await expect.poll(() => completedTake(dashboard.home)).toBeDefined();
+    await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
     const head = (await origin.originGit("rev-parse", "main")).trim();
-    expect(completedTake(dashboard.home)).toMatchObject({
+    expect(completedStart(dashboard.home)).toMatchObject({
       ok: true,
       publishedSha: head,
-      startingRevision: base,
+      requestedRevision: base,
+      observedRevision: base,
     });
   });
-  await test.step("And origin has one new commit from the hosted publisher", async () => {
+  await test.step("And origin has one new commit, traced to this launch", async () => {
     expect((await origin.originGit("rev-parse", "main^")).trim()).toBe(base);
     const message = await origin.originGit("log", "-1", "--format=%B", "main");
-    expect(message).toContain("Claim-Publisher: codex-cloud.");
+    expect(message).toContain(`Claim-Publisher: codex-cloud.${attempt.id}\n`);
+    expect(message).toContain(`Hosted-Launch: ${attempt.id}\n`);
   });
-  await test.step("And Story A remains Taken in Trunk Mode", async () => {
+  await test.step("And Story A is Taken on its story branch, published on origin", async () => {
     expect(await origin.takenProfiles()).toMatchObject([
-      { identity: queuedIdentity, host: "codex", mode: "trunk" },
+      {
+        identity: queuedIdentity,
+        host: "codex",
+        mode: "story-branch",
+        branch: hostedBranch,
+      },
     ]);
+    expect(await origin.originGit("rev-parse", hostedBranch)).toBe(
+      await origin.originGit("rev-parse", "main"),
+    );
   });
   await test.step("And the dashboard created no local workspace or reporter", () => {
     expect(existsSync(path.join(origin.project, ".worktrees"))).toBe(false);
@@ -183,65 +182,29 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
   });
 });
 
-for (const [change, file, text] of [
-  [
-    "Story Branch Mode",
-    `.planning/${storyPlanPath(storyA)}`,
-    "# A plan\n\n## Current decisions\n\n- This plan uses Story Branch Mode.\n",
-  ],
-  [
-    "a withdrawn Ready assessment",
-    ".planning/seeds/A.md",
-    reviewedStorySeed(storyA, {
-      assessment: "not-ready",
-      reasons: ["Scope changed"],
-    }),
-  ],
-  [
-    "a blocking dependency",
-    ".planning/seeds/A.md",
-    queuedSeedWithDependency(
-      storyA,
-      makeMe.aSupplierAgreement
-        .with({
-          supplier: storyB,
-          state: "waiting",
-        })
-        .please(),
-    ),
-  ],
-] as const) {
-  test(`Cloud execution rechecks origin for ${change} before submitting`, async ({
-    dashboard,
-    page,
-    origin,
-    codexProtocol,
-  }) => {
-    await test.step("Given a Ready Trunk Mode story", () =>
-      prepareCloudProject({ codexProtocol, page, origin }));
-    const { card, dialog } =
-      await test.step("And I chose Cloud execution", async () => {
-        const card = storyCard(parts(page).backlog, "Story A");
-        const dialog = await (
-          await pressStoryStart(card, "execution")
-        ).chooseCloud();
-        return { card, dialog };
-      });
-    await test.step(`And origin now records ${change}`, async () => {
-      await origin.publishRevision({
-        message: change,
-        files: { [file]: text },
-      });
-    });
-    await test.step("When I press Start", async () => {
-      await dialog.start();
-    });
-    await test.step("Then the published change blocks submission", async () => {
-      await expect(card).toContainText(
-        "Cloud execution requires a Ready Trunk Mode story",
-      );
-      expect(cloudSubmissions(dashboard.home)).toHaveLength(0);
-      expect(await origin.takenProfiles()).toHaveLength(0);
-    });
+// The other refusals are in
+// ../../dashboard/backend-tests/launches/cloud-launch-admission.spec.ts.
+test("Start is refused once the published plan has switched to Trunk Mode", async ({
+  dashboard,
+  page,
+  origin,
+  codexProtocol,
+}) => {
+  await test.step("Given a Ready story with a Story Branch Mode plan", () =>
+    prepareCloudProject({ codexProtocol, page, origin }));
+  const card = storyCard(parts(page).backlog, "Story A");
+  const dialog =
+    await test.step("And I chose Codex Cloud to execute it", async () =>
+      (await pressStoryStart(card, "execution")).chooseCloud());
+  await test.step("And origin now records a Trunk Mode plan", () =>
+    origin.publishRevision({
+      message: "Decide Trunk Mode",
+      files: storyAPlanDeciding("This plan uses Trunk Mode."),
+    }));
+  await test.step("When I press Start", () => dialog.start());
+  await test.step("Then the card says why and nothing was submitted or taken", async () => {
+    await expect(card).toContainText("the story's plan decides Trunk Mode");
+    expect(cloudSubmissions(dashboard.home)).toHaveLength(0);
+    expect(await origin.takenProfiles()).toHaveLength(0);
   });
-}
+});

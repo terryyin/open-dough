@@ -1,5 +1,4 @@
 import { agentIdentity } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   queuedReadyPlanning,
   queuedRepositoryWithRoughStory,
@@ -23,14 +22,18 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
+import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   cloudSubmissions,
+  completedStart,
   prepareCloudProject,
+  prepareInCloud,
   thread,
   unloadCloudThread,
 } from "./cloudCodex.ts";
+import { hostedAgent } from "./cloudHostedStart.ts";
 
 test.use({
   preparationHost: "codex",
@@ -43,11 +46,14 @@ test("Return to a refined Backlog story and its cloud conversation after missing
   origin,
   codexProtocol,
 }) => {
-  const { native, published } =
-    await test.step("Given Story C is queued without a plan", () =>
-      prepareCloudProject({ codexProtocol, page, origin }));
+  const { native, published, pin } =
+    await test.step("Given Story C is queued without a plan", async () => ({
+      ...(await prepareCloudProject({ codexProtocol, page, origin })),
+      pin: origin.revision("queued"),
+    }));
   const card =
     await test.step("When I start cloud refinement for Story C", async () => {
+      prepareInCloud(dashboard.home);
       const card = storyCard(parts(page).backlog, roughStoryC.title);
       await (
         await (await pressStoryStart(card, "refinement")).chooseCloud()
@@ -57,17 +63,16 @@ test("Return to a refined Backlog story and its cloud conversation after missing
   await test.step("Then the story retains its hosted session", async () => {
     await expect(storyCardSessions(card)).toContainText("Codex Cloud");
   });
-  const assignment =
-    await test.step("When origin announces the preparation", async () => {
-      const profile = makeMe.anAgentProfile
-        .preparing({
-          name: "Yui",
-          identity: roughStoryC.identity,
-          host: "codex",
-        })
-        .please();
-      await origin.publishRevision({ agentProfiles: [profile] });
-      return profile;
+  const agent =
+    await test.step("When the hosted workflow announces the preparation on the revision I started from", async () => {
+      await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
+      expect(completedStart(dashboard.home)).toMatchObject({
+        ok: true,
+        requestedRevision: pin,
+        observedRevision: pin,
+      });
+      expect((await origin.originGit("rev-parse", "main^")).trim()).toBe(pin);
+      return hostedAgent(origin);
     });
   await test.step("And I reload before the preparation lands", async () => {
     await page.reload();
@@ -84,11 +89,12 @@ test("Return to a refined Backlog story and its cloud conversation after missing
   });
   const landing =
     await test.step("And origin publishes the refinement and releases the assignment", () => {
+      git(origin.project, "pull", "--quiet", "--ff-only", "origin", "main");
       const { files, storyStates } = queuedReadyPlanning([roughStoryC]);
       return origin.publishRevision({
         files,
         storyStates,
-        remove: [`.planning/${agentIdentity(assignment.name).path}`],
+        remove: [`.planning/${agentIdentity(agent).path}`],
       });
     });
   await test.step("And I return with the thread unavailable locally", async () => {

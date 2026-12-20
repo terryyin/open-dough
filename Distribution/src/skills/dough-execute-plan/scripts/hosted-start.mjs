@@ -1,73 +1,20 @@
 // The start of Open Dough work on a cloud host, bound to the published
-// revision its launcher verified. Owns the one hosted start input a launcher
-// supplies and the installed start commands consume, recognizing a hosted
-// process, and matching the input to the command's request and checkout.
-// Claiming the work at that revision stays with each start command.
+// revision its launcher verified. Owns recognizing a hosted process and
+// matching its launch's input (`./hosted-start-input.mjs`) to the command's
+// request and checkout. Claiming the work at that revision stays with each
+// start command.
+import {
+  describeProblems,
+  hostedStartFlag,
+  parseHostedStart,
+} from "./hosted-start-input.mjs";
 import { configuredValues, git } from "./publication-git.mjs";
-
-const hostedStartFlag = "--hosted-start";
-const hostedStartVersion = 1;
 
 // Stop statuses a start command reports for a hosted start: its input is
 // missing, invalid or contradicted; or the target is no longer at the
 // requested revision.
 export const hostedStartRefused = "hosted-start-refused";
 export const hostedRevisionMoved = "hosted-revision-moved";
-
-const line = /^[^\p{Cc}]*\S[^\p{Cc}]*$/u;
-const fields = {
-  version: {
-    valid: (value) => value === hostedStartVersion,
-    expected: `the number ${hostedStartVersion}`,
-  },
-  repository: {
-    valid: matching(/^[\w.-]+\/[\w.-]+$/),
-    expected: 'the GitHub repository as "owner/name"',
-  },
-  target: { valid: matching(line), expected: "the target branch name" },
-  revision: {
-    valid: matching(/^[0-9a-f]{40}$/),
-    expected: "the full 40-character lowercase commit SHA",
-  },
-  identity: { valid: matching(line), expected: "the story identity" },
-  workflow: {
-    valid: (value) => value === "refinement" || value === "execution",
-    expected: '"refinement" or "execution"',
-  },
-  launch: {
-    valid: matching(/^[\w][\w.:-]*$/),
-    expected: "the launch identity, without spaces",
-  },
-};
-
-function matching(pattern) {
-  return (value) => typeof value === "string" && pattern.test(value);
-}
-
-// Each missing, invalid or unknown field of a candidate input, as
-// `{ field, error }`.
-function inputProblems(candidate) {
-  if (
-    candidate === null ||
-    typeof candidate !== "object" ||
-    Array.isArray(candidate)
-  )
-    return [{ field: hostedStartFlag, error: "must be a JSON object" }];
-  const problems = [];
-  for (const [field, { valid, expected }] of Object.entries(fields)) {
-    if (!Object.hasOwn(candidate, field))
-      problems.push({ field, error: `missing; expected ${expected}` });
-    else if (!valid(candidate[field]))
-      problems.push({ field, error: `invalid; expected ${expected}` });
-  }
-  for (const field of Object.keys(candidate))
-    if (!Object.hasOwn(fields, field))
-      problems.push({ field, error: "unknown field" });
-  return problems;
-}
-
-const describe = (problems) =>
-  problems.map(({ field, error }) => `${field}: ${error}`).join("; ");
 
 // The cloud host running this process, or undefined in a local one. Codex's
 // CODEX_CI, CODEX_SESSION_ID and CODEX_THREAD_ID also exist locally.
@@ -89,14 +36,8 @@ function readHostedStart(value, request, environment) {
     const error = `missing; this ${host} cloud session can start work only from its launch's hosted start input`;
     return { missing: true, problems: [{ field: hostedStartFlag, error }] };
   }
-  let input;
-  try {
-    input = JSON.parse(value);
-  } catch {
-    return { problems: [{ field: hostedStartFlag, error: "is not JSON" }] };
-  }
-  const problems = inputProblems(input);
-  if (problems.length > 0) return { problems };
+  const { input, problems } = parseHostedStart(value);
+  if (!input) return { problems };
   for (const field of ["identity", "target", "workflow"])
     if (input[field] !== request[field])
       problems.push({
@@ -163,7 +104,7 @@ export function hostedProblemFields(problems, input) {
   return {
     ...(input ? { requestedRevision: input.revision } : {}),
     problems,
-    error: `${describe(problems)}; nothing was started`,
+    error: `${describeProblems(problems)}; nothing was started`,
   };
 }
 

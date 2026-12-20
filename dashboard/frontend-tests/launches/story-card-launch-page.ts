@@ -43,6 +43,7 @@ export async function mountStoryLaunches(
     createElement(StoryLaunchHandoffOnPage, {
       children: createElement(SelectedBacklogStarts, {
         sourceId: source.id,
+        target: source.ref,
         entry: work,
         dependencyProblem: undefined,
         launches: {
