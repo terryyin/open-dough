@@ -104,7 +104,7 @@ Preparation checkout `87c6ed73a`, 2026-12-20, macOS. Scratch edits are reverted.
 ### 1. Keep independent priority changes in one backlog merge
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Two versions of a backlog move different stories → they are merged,
 rebased or reconciled → the result holds both moves. When both versions move one
@@ -120,8 +120,11 @@ refusals keep their text. Split the order module first in the same slice.
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/product-backlog-merge*.test.mjs Distribution/tests/support/product-backlog-git-merge*.test.mjs Distribution/tests/support/product-backlog-git-rebase*.test.mjs
 ```
 
-A new shipped module also owes the installation inventory its check. Search for
-a sibling such as `product-backlog-order.mjs` in tests and run what lists it.
+Result: `BacklogError` carries `disputed`, the identities as the first branch
+argument names them, or as the second does when the first lacks them. It is empty
+for a clash in direction or other text, so the publisher needs a sentence for that
+case. A story both sides moved and agree on is not named. No test lists shipped
+modules by name. `shipped-script-imports.test.mjs` covers a new one.
 
 ### 2. Publish a draft over a compatible change
 
@@ -200,6 +203,18 @@ status and search for its remaining readers.
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/navigation/backlog-recovery.spec.ts dashboard/frontend-tests/navigation/backlog-save.spec.ts
 npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/server/backlog-order.spec.ts
 ```
+
+## Story obligations
+
+### G1. Disputed identities are unasserted for title, link and plan clashes
+Reported: slice 1 — "`disputed` is not asserted for title, link or plan clashes, or for a removal against a changed entry."
+Story clause: "The draft contributes only its priority moves."
+Disposition: no user cost "The draft contributes only its priority moves.": the draft is the base with a new order, so Save cannot meet a title, link or plan clash, and the removal it can meet is asserted.
+
+### G2. No Git adapter test holds independent moves
+Reported: slice 1 — "No Git merge or rebase test holds independent moves."
+Story clause: "agents' backlog merges and rebases gain it too"
+Disposition: proved by slice 1: both adapters call the same `mergeBacklogs`, whose order test holds the independent moves in either branch order, and the adapter suites pass.
 
 ## Verification and delivery
 

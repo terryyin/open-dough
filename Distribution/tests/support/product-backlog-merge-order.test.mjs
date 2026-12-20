@@ -45,6 +45,17 @@ test("merge order keeps a reprioritization the other branch left alone", () => {
   assert.equal(merged.source, backlogOf([], list("CAB")));
 });
 
+test("merge order keeps independent reprioritizations from both branches", () => {
+  // One branch gave B the place above A; the other gave E the place above D.
+  const ancestor = mergeBacklog({ queued: "ABCDE" });
+  const one = mergeBacklog({ queued: "BACDE" });
+  const other = mergeBacklog({ queued: "ABCED" });
+
+  const both = backlogOf([], list("BACED"));
+  assert.equal(mergeBacklogs(ancestor, one, other).source, both);
+  assert.equal(mergeBacklogs(ancestor, other, one).source, both);
+});
+
 test("merge order does not read an untouched order as undoing a reprioritization", () => {
   // One branch reprioritized B above A; the other left that order alone and
   // completed C. Leaving an order alone is not an instruction to restore it,
