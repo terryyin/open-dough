@@ -26,22 +26,22 @@ import { watchResponses, watchStreamMessages } from "./browserTraffic.ts";
 import { ConnectionMark } from "./connectionMark.ts";
 import { test } from "./trafficTest.ts";
 
-// Fifteen unchanged runs moved 438,607 to 438,853 bytes for the opening and
-// 438,593 to 438,961 for the reload: request interception turns the browser
+// Nine unchanged runs moved 446,931 to 447,175 bytes for the opening and
+// 446,921 to 447,165 for the reload: request interception turns the browser
 // cache off, so the reload fetches the scripts again and is no warm visit.
-// About 31 kB of headroom leaves room for ordinary page growth and is far less
+// About 23 kB of headroom leaves room for ordinary page growth and is far less
 // than fetching either main script (133 and 207 kB) once more.
 const visitLimit = 470_000;
-// The reload's data reads moved exactly 9,498 bytes in eight unchanged runs.
+// The reload's data reads moved exactly 9,072 bytes in nine unchanged runs.
 // Two of them read the sessions: one as the page opens, and one naming the
 // stories its published work then shows. A repeated read would be lost in the
 // limit above, so they have their own. Its 0.7 kB of headroom is less than
 // repeating the largest read (1.2 kB).
-const repeatReadsLimit = 10_200;
+const repeatReadsLimit = 9_800;
 
-// Seven unchanged runs of the quiet minute each moved exactly 4,844 bytes: four
+// Nine unchanged runs of the quiet minute each moved exactly 4,868 bytes: four
 // confirmations, four reads of the automatic start messages (633 bytes each)
-// and one of the sessions (784). The 0.6 kB of headroom leaves room for longer
+// and one of the sessions (808). The 0.5 kB of headroom leaves room for longer
 // headers and is less than one more of either read.
 const idleLimit = 5_400;
 const quietMinuteConfirmations = 60_000 / checkIntervalMs;

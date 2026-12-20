@@ -31,6 +31,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
+import { otherStoriesDoneSessions } from "../../dashboard/test-support/support/otherStoriesHistory.ts";
 import { everyDoneSession } from "../../dashboard/test-support/support/everyDoneSession.ts";
 import {
   isOverviewRead,
@@ -89,22 +90,6 @@ function retainedSessions(
     });
   });
 }
-
-// Done sessions on stories no Board card shows, finished before the retained
-// ones.
-const otherSessions = (openedAt: number): LaunchRecord[] =>
-  [...Array(60).keys()].map((index) => {
-    const launchedAt = openedAt - (index + 30) * 60 * minute;
-    return makeMe.aLaunchRecord
-      .executing({
-        identity: `SEED-901#other-${String(index)}`,
-        title: `Other story ${String(index + 1)}`,
-      })
-      .inClaudeSession({ sessionId: `other-${String(index)}` })
-      .launchedAt(new Date(launchedAt).toISOString())
-      .markedDoneAt(new Date(launchedAt + 30 * minute).toISOString())
-      .please();
-  });
 
 type Entry = { session: { host: string; sessionId: string } };
 const keyOf = ({ session }: Entry) => `${session.host}:${session.sessionId}`;
@@ -198,7 +183,8 @@ test("retained sessions listed by their listing facts show as the full answer sh
         .please(),
     ),
   });
-  const others = otherSessions(openedAt);
+  // Finished before the retained ones.
+  const others = otherStoriesDoneSessions(60, openedAt);
   keepLaunchStore(dashboard, { "open-dough": [...others, ...retained] });
   await pausePageClockAt(page, new Date(openedAt));
   await showPage(page, origin);

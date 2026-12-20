@@ -1,18 +1,17 @@
 import { gunzipSync } from "node:zlib";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
   sessionHistoryQuery,
   storyHistoryKey,
 } from "../../src/sessionHistory.ts";
-import { backlogPath } from "../../test-support/publishedOriginBasics.ts";
 import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
+import { sessionRecordFiles } from "../../test-support/support/sessionRecordFiles.ts";
 import {
   readUrl,
   verifyPublishedBacklog,
@@ -28,14 +27,7 @@ const sessions = Array.from({ length: 12 }, () =>
 beforeAll(async () => {
   boundary = await startInProcessAuthenticatedRead();
   const { origin, github } = boundary;
-  const published = publishes({
-    files: Object.fromEntries(
-      sessions.map((record) => [
-        sessionRecordPathBeside(backlogPath, record.sessionId),
-        JSON.stringify(record),
-      ]),
-    ),
-  });
+  const published = publishes({ files: sessionRecordFiles(sessions) });
   github.serve(everyRepository, published);
   revision = published.revision;
   await verifyPublishedBacklog({ baseURL: origin, origin, github }, revision);

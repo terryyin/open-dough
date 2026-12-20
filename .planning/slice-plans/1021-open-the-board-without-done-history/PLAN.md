@@ -235,7 +235,7 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- recently-don
 ### 7. Catch a Board visit that brings the whole history
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Board with 500 Done sessions and 500 published records on stories it
 does not show → open and reload it → its card is readable and its Done count is
@@ -302,6 +302,10 @@ about 450 kB.
 - Slice 6: `shownPublishedSessions.ts` owns the published read of the stated
   stories; a project that shows no Done story reads none. A sidebar row asks
   for its linked Done story only, which matches that story's card.
+- Slice 7: `done-history-traffic.spec.ts` opens and reloads a Board beside 500
+  Done sessions and 500 published records it does not show. Its data reads move
+  under 12 kB against a 14 kB limit; either whole history moves at least 50 kB.
+  The Board reload's data limit is back down to 9,800 bytes (9,072 measured).
 
 ## Story obligations
 
