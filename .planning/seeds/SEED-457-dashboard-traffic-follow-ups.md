@@ -32,17 +32,27 @@ and tracking work, then during longer monitoring sessions.
 
 **Identity:** SEED-457#use-less-roaming-data-while-monitoring-sessions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1013-monitor-roaming/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6fcf6c94833f891df2358a3af9cddcf27b870feddca35d77a1400c82bc1ffee7","plan":"755b194cd5d7840e2b40349e5ae54d67d29d2f94a92d1b9e0e2b87c158f9b959"}}
 ```
 
-A developer monitoring work can still reach older completed Sessions,
-read current notes and use an interactive terminal without repeatedly
-transferring unnecessary data. Bound the completed history on opening,
-avoid unchanged note bodies and investigate terminal traffic, reducing
-waste where measured while preserving interactive fidelity.
+**Goal** — A developer monitoring the remote dashboard while roaming spends
+less data opening Sessions, reading notes and following a live terminal.
 
-The overview carried 986 completed records among 990 (410 kB compressed).
-A selected story repeated 7,246 B of notes every 15 s. Measure terminal
-traffic separately with representative output. No prerequisite. This
-second priority has greater uncertainty around retained history and live
-redraws. Keep it independent of the Board opening improvements.
+**Scope** — Bound the completed detail transferred on opening. Preserve
+listing order, counts, status, Board placement, report freshness and follow-ups.
+Avoid transferring unchanged notes while keeping the current refresh cadence.
+Measure representative redraws and reduce traffic where worthwhile, preserving
+terminal input and output fidelity for both negotiating and ordinary clients.
+Only the browser-to-server link over Tailscale is in scope. Leave upstream Git,
+GitHub and retention policy alone. Run long local checks awake on AC.
+
+**Key examples**
+
+- Of 990 Sessions, 986 are Done. Opening the overview leaves older reports
+  on the server. The developer can page back, inspect a report and follow up
+  with the latest context, even after an updated report.
+- A project with 7,246 bytes of notes is polled again after 15 seconds. An
+  unchanged answer leaves out the notes. After an edit the reader sees it.
+- A terminal emits repeated full-screen redraws interspersed with keystrokes.
+  A compatible client receives fewer bytes and the same ordered output,
+  and input still works without compression.
