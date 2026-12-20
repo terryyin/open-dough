@@ -127,7 +127,6 @@ for (const alreadyPublished of [false, true]) {
     assert.deepEqual([...pushed.values()].sort(), [base, base, parent].sort());
     assert.equal(pushed.get(tip), parent);
     assert.equal(pushed.get(parent), base);
-    t.diagnostic(JSON.stringify({ base, parent, tip, pushes: [...pushed] }));
     assert.equal(await lsRemoteSha(origin, "refs/heads/main"), trunkSha);
     assert.equal(await lsRemoteSha(origin, "refs/heads/exec/story"), trunkSha);
     assert.deepEqual(await captureCheckout(integration), before);
