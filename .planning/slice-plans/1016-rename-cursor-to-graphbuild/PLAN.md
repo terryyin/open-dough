@@ -49,6 +49,14 @@ support wrapper. A test whose subject is the communicated name expects the
 literal GraphBuild. A test about something else reads `hostName("cursor")`
 instead of copying the spelling.
 
+Fields inside the `hostDescriptions.cursor` initializer read the same name
+constant as `.name`. They do not call `hostName` while that object is still
+being created, and they are not a second naming service.
+
+`cursorCannotLoadChat` stays the provisional native sentence. The ANSI fixture
+"Cursor is waiting for workspace trust" stays native screen text. Neither is
+this host's spoken name.
+
 Local gate under AGENTS.md and the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
 Verify AC and run long macOS checks fully awake under `caffeinate -s -i`.
 Prefix focused proofs with `npm run --silent lint -- --authored &&`.
@@ -90,63 +98,123 @@ proof starts:
 
 `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/frontend.vitest.config.mts dashboard/frontend-tests/launches/startup-recovery.spec.ts -t "Cursor recovery offers Recheck"`
 
-### 2. Say GraphBuild in the remaining words and their checks
+### 2. Say GraphBuild for the runner and the sessions section
 
 Type: Behavior
 Status: planned
 
-Behavior: Labels, runner sentences, launch and recovery explanations, and
-instruction-delivery words that name this host say GraphBuild. An expectation
-whose subject is that communicated name requires GraphBuild. The reporting
-instruction still records the host id `cursor`. Guidance about the Cursor
-editor still says Cursor.
+Behavior: The runner status sentences and the Sessions sidebar section for
+this host say GraphBuild. They do not say Grok Build.
 
-Proof: Compose the remaining developer-facing sentences from `hostName("cursor")`.
-Keep a literal GraphBuild assertion on the unconfirmed-stop explanation in
-the stop journey, and on the launch notice a developer reads while the first
-instruction is still being taken. Search again for "Grok Build" and for a
-developer-visible "Cursor" that names this host. Excluded hits stay: the host
-id, branch namespace, editor and installation wording, historical records,
-other stories, vendor addresses, and the Accepted ADR sentence. Run the
-readers the search finds, including the stop journey and the cursor launch
-terminal specs.
+Proof: Compose those sentences from `hostName("cursor")`. Update the page
+objects and specs that read the section title or "The Grok Build runner".
+Run `dashboard/frontend-tests/sessions/cursor-runner-sessions-ui.spec.ts` and
+the e2e specs that assert those sentences. Leave stop, launch, recovery, and
+model sentences for later slices. No file this slice edits starts over 250
+lines.
 
-Two files this slice edits are already over 250 lines. Split them along these
-seams before the name edit, then keep each file at or under 250 lines.
+### 3. Say GraphBuild when a stop is unconfirmed
 
-`e2e/sessions/agent-session-cursor-stop.spec.ts` is 264 lines. Confirmed stop
-stays in that file: the active working session ends, and a later confirmed
-stop clears a retained unconfirmed stop. Unconfirmed stop moves to
-`e2e/sessions/agent-session-cursor-stop-unconfirmed.spec.ts`: the runner
-cannot be reached, the session is already locally done, and the runner still
-holds the session past confirmation. The several-sessions file stays as it
-is. Preserved proof is those same journeys.
+Type: Behavior
+Status: planned
 
-`dashboard/backend-tests/terminals/agent-terminal-cursor-launch.spec.ts` is
-260 lines. A ready screen that accepts the instruction and later typing stays
-in that file (its first three tests). A screen that is not the composer yet
+Behavior: The unconfirmed-stop explanation says GraphBuild. An expectation
+whose subject is that explanation requires the literal GraphBuild.
+
+Proof: Split `e2e/sessions/agent-session-cursor-stop.spec.ts` before the name
+edit. Confirmed stop stays in that file: the active working session ends, and
+a later confirmed stop clears a retained unconfirmed stop. Unconfirmed stop
+moves to `e2e/sessions/agent-session-cursor-stop-unconfirmed.spec.ts`: the
+runner cannot be reached, the session is already locally done, and the runner
+still holds the session past confirmation. The several-sessions file stays.
+Search the stem `agent-session-cursor-stop` in selectors and comments that
+select tests, and update those. Historical finding notes stay. Keep each file
+at or under 250 lines. Run the confirmed and unconfirmed stop specs.
+
+### 4. Say GraphBuild while the first instruction is still being taken
+
+Type: Behavior
+Status: planned
+
+Behavior: The launch notice a developer reads while workspace trust or the
+first instruction is still open says GraphBuild. An expectation whose subject
+is that notice requires the literal GraphBuild.
+
+Proof: Split `dashboard/backend-tests/terminals/agent-terminal-cursor-launch.spec.ts`
+before the name edit. A ready screen that accepts the instruction and later
+typing stays (its first three tests). A screen that is not the composer yet
 moves to `dashboard/backend-tests/terminals/agent-terminal-cursor-launch-unready.spec.ts`:
 trust that never becomes the composer, a screen that becomes ready, a trust
 screen that becomes the arrow composer, and the long instruction on that
-composer. The existing wait spec keeps the launch-bound timeout and stays
-under 250 lines; edit its GraphBuild sentence in place.
+composer. Edit the GraphBuild sentence in
+`agent-terminal-cursor-launch-wait.spec.ts` in place. Search the stem
+`agent-terminal-cursor-launch` in selectors and update the ones that select
+tests. Historical finding notes stay. Keep each file at or under 250 lines.
+Run those three specs and `e2e/launches/cursor-startup-trust.spec.ts`.
 
-Search those stems in test selectors, workflow globs, and comments that point
-at the old paths, and update the ones that select tests. Historical finding
-notes that mention the old paths stay. No expected product edit starts above
-250 lines. `dashboard/server/hosts/cursor/stop.ts` is 54 lines and
-`dashboard/src/RunningCursorSessions.tsx` is 176.
+### 5. Say GraphBuild in the model and effort choices
+
+Type: Behavior
+Status: planned
+
+Behavior: Model-catalog, verification, and reasoning-effort sentences that
+name this host say GraphBuild. An expectation whose subject is that name
+requires GraphBuild.
+
+Proof: Compose them from the shared name. Catalog fields inside
+`hostDescriptions.cursor` use the name constant from Current decisions. Run
+the cursor model launch specs and
+`e2e/launches/agent-launch-cursor-model-effort.spec.ts`. Leave recovery and
+effort-family explanations for later slices.
+
+### 6. Say GraphBuild when a launch or recovery explains this host
+
+Type: Behavior
+Status: planned
+
+Behavior: Launch and recovery explanations that name this host, other than
+the runner status, the unconfirmed stop, and the still-open instruction
+notice, say GraphBuild.
+
+Proof: Compose those sentences from `hostName("cursor")`. Run the readers
+that assert them, including the cursor session recovery and session-scope
+specs. The native trust-screen fixture and `cursorCannotLoadChat` stay as
+Current decisions say.
+
+### 7. Say GraphBuild in the effort-family explanations
+
+Type: Behavior
+Status: planned
+
+Behavior: Developer-facing effort sentences that name this host, including
+the explicit-family and ambiguous-family explanations, say GraphBuild. The
+reporting instruction still records the host id `cursor`. Guidance about the
+Cursor editor still says Cursor.
+
+Proof: Compose those sentences from `hostName("cursor")`. Run
+`dashboard/backend-tests/usage-history/agent-effort-selection.spec.ts` and
+`dashboard/backend-tests/usage-history/agent-effort-cursor-selection.spec.ts`.
+Search again for "Grok Build" and for a developer-visible "Cursor" that names
+this host. Excluded hits stay: the host id, branch namespace, editor and
+installation wording, historical records, other stories, vendor addresses,
+the Accepted ADR sentence, the native trust-screen fixture, and
+`cursorCannotLoadChat`. Run any remaining in-scope reader that search finds.
 
 ## Plan review
 
-Slice-plan refinement was not needed. The two slices are one spoken name:
-first where it is already shared, then the sentences that still spell it.
-Further cuts would split that name by file. This review found no remaining
-slice-specific concern.
+Slice 2 of the two-slice plan overran before proof. The remaining spoken name
+is still one name, so the story stays. The remaining sentences are split by
+proof loop: runner and section, unconfirmed stop, launch notice, model and
+effort choices, other launch and recovery explanations, then effort-family
+explanations with the closing search. Seven slices, with slice 1 done.
 
 ## Learnings
 
-Slice 1 used 15.3 active minutes and is the story's first overrun. The implementer returned the name change and its proof at 12.6 minutes. Acceptance before the clock was paused crossed the limit. The sizing assumption that the composed-reader search and acceptance would finish inside 15 minutes was false by a few tenths. The product change is the one shared name plus the readers that already used it. Slice 2 still owns the sentences that spell the name themselves.
+Slice 1 used 15.3 active minutes and is the story's first overrun. The implementer returned the name change and its proof at 12.6 minutes. Acceptance before the clock was paused crossed the limit. The sizing assumption that the composed-reader search and acceptance would finish inside 15 minutes was false by a few tenths. The product change is the one shared name plus the readers that already used it.
+
+Slice 2 of the two-slice plan used 16.7 active minutes and is the second overrun. The implementer returned at 15.2 minutes with the name edit in the tree and no proof command started. The sizing assumption that every remaining sentence, both file splits, and the stop and launch proofs fit in one 15-minute slice was false. The unproven edit was reverted. The report is `slice2-report.md` in this checkout's evidence directory.
+
+Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
 
@@ -173,5 +241,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
-- Ordinary publication target is the remote execution branch. The claim's CI is unobserved: the host bridge did not confirm `CI_MONITOR_READY`, so no story-branch observer was started.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch. The claim itself stayed unobserved.
