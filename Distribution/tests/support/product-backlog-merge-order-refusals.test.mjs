@@ -5,9 +5,13 @@ import { occurrences } from "./product-backlog-fixture.mjs";
 import {
   branchFrom,
   mergeBacklog,
+  mergeDispute,
   mergeRefusal,
   named,
 } from "./product-backlog-merge-fixture.mjs";
+
+const differentOrders =
+  /"## Backlog list": the versions put the entries they share in different orders, and neither order is the one the ancestor had\./;
 
 test("merge order refuses completing work the other branch reprioritized", async (t) => {
   // Both branch versions are the real operations' own doing. From the queue
@@ -64,10 +68,21 @@ test("merge order refuses two branches moving one entry different ways", () => {
     mergeBacklog({ queued: "ACDB" }),
   );
 
-  assert.match(
-    refused,
-    /"## Backlog list": the versions put the entries they share in different orders/,
+  assert.match(refused, differentOrders);
+});
+
+test("merge order refuses reprioritizations that leave no single order", () => {
+  // One branch put B above A and the other put C above B. A still comes before
+  // C for both of them, so the three priorities run in a circle.
+  const ancestor = mergeBacklog({ queued: "ABC" });
+
+  const refused = mergeRefusal(
+    ancestor,
+    mergeBacklog({ queued: "BAC" }),
+    mergeBacklog({ queued: "ACB" }),
   );
+
+  assert.match(refused, differentOrders);
 });
 
 test("merge order refuses a queue position the versions do not determine", () => {
@@ -156,3 +171,61 @@ test("merge order refuses one entry queued at the head on one branch and below i
     ),
   );
 });
+
+// A caller that tells its reader in its own words reads the disputed work from
+// the refusal itself: only that work, in the order the lists hold it.
+for (const { dispute, queued, first, second, disputed } of [
+  {
+    dispute: "work one branch removed and the other reprioritized",
+    queued: "ABCD",
+    first: "CD",
+    second: "ACDB",
+    disputed: "B",
+  },
+  {
+    dispute: "one entry moved to two places",
+    queued: "ABCD",
+    first: "ACBD",
+    second: "ACDB",
+    disputed: "B",
+  },
+  {
+    dispute: "every entry of a circular order",
+    queued: "ABC",
+    first: "BAC",
+    second: "ACB",
+    disputed: "ABC",
+  },
+  {
+    dispute: "two entries queued in one place",
+    queued: "AB",
+    first: "XAB",
+    second: "YAB",
+    disputed: "XY",
+  },
+  {
+    dispute:
+      "an entry queued after the one a move makes last, and one queued last",
+    queued: "AB",
+    first: "AXB",
+    second: "BAY",
+    disputed: "XY",
+  },
+  {
+    dispute: "one entry queued in two places",
+    queued: "AB",
+    first: "XAB",
+    second: "AXB",
+    disputed: "X",
+  },
+]) {
+  test(`merge order refusal carries the identity of ${dispute}`, () => {
+    const refused = mergeDispute(
+      mergeBacklog({ queued }),
+      mergeBacklog({ queued: first }),
+      mergeBacklog({ queued: second }),
+    );
+
+    assert.deepEqual(refused.disputed, [...disputed].map(named));
+  });
+}

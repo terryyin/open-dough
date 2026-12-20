@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-386_save-a-reorder-over-compatible-backlog-changes.json",
+      "identity": "SEED-386#save-a-reorder-over-compatible-backlog-changes",
+      "completedAt": "2026-12-20T10:35:22.568Z",
+      "blob": "7b4ab4f5323067c0dfc6797871915832d2ae3397"
+    },
+    {
       "fileName": "SEED-484_type-the-grok-build-instruction-into-the-arrow-composer.json",
       "identity": "SEED-484#type-the-grok-build-instruction-into-the-arrow-composer",
       "completedAt": "2026-12-20T10:01:33.684Z",
@@ -2244,18 +2250,6 @@
       "identity": "SEED-413#ad-hoc-branch-result-handoff",
       "completedAt": "2026-11-20T10:44:20.373Z",
       "blob": "2ba277a1e36d66ef5b6e7d46d11fcf0557793544"
-    },
-    {
-      "fileName": "SEED-413_ad-hoc-done-lifecycle.json",
-      "identity": "SEED-413#ad-hoc-done-lifecycle",
-      "completedAt": "2026-11-20T10:31:25.612Z",
-      "blob": "7d7dfb88dc8e214a28ee487771d6c5e7514c6c40"
-    },
-    {
-      "fileName": "SEED-414_review-done-sessions-on-open-story-cards.json",
-      "identity": "SEED-414#review-done-sessions-on-open-story-cards",
-      "completedAt": "2026-11-20T10:28:14.846Z",
-      "blob": "ecca50a94466b9216888fccbe2c26677f36ec9e1"
     }
   ],
   "unreadable": []
