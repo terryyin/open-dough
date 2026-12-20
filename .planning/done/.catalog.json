@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-484_type-the-grok-build-instruction-into-the-arrow-composer.json",
+      "identity": "SEED-484#type-the-grok-build-instruction-into-the-arrow-composer",
+      "completedAt": "2026-12-20T10:01:33.684Z",
+      "blob": "a00e31e17e16f729addc8d704b360bd97e76302b"
+    },
+    {
       "fileName": "SEED-491_measure-and-guard-dashboard-performance-on-slow-connections.json",
       "identity": "SEED-491#measure-and-guard-dashboard-performance-on-slow-connections",
       "completedAt": "2026-12-20T09:45:10.740Z",
