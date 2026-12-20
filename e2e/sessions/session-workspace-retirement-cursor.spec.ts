@@ -6,6 +6,7 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "../../dashboard/test-support/dashboardTest.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
@@ -116,7 +117,7 @@ test("missing Cursor workspace with quiet empty completion keeps report and dire
     "Quiet completion was recorded with no attention message.",
   );
   await expect(panel).toContainText(
-    "Grok Build cannot read a native final report here.",
+    `${hostName("cursor")} cannot read a native final report here.`,
   );
   await expect(panel).toContainText("The saved conversation is unchanged.");
   await expect(panel).toContainText(workspaceMissing);
@@ -156,7 +157,7 @@ test("missing Cursor workspace without completion states product closure, unavai
   await expect(panel).toContainText(workspaceMissing);
   await expect(panel).toContainText("No final dashboard message was saved.");
   await expect(panel).toContainText(
-    "Grok Build cannot read a native final report here.",
+    `${hostName("cursor")} cannot read a native final report here.`,
   );
   await expect(panel).not.toContainText(
     "No retained final report is available.",

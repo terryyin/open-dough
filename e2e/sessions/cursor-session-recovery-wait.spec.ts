@@ -72,6 +72,9 @@ test.describe("Recover keep-wait expiry", () => {
       kind: string;
       explanation?: string;
     };
+    expect(body.explanation).toContain(
+      "GraphBuild did not show it took the instruction in time.",
+    );
     expect(
       {
         status: recover.status(),

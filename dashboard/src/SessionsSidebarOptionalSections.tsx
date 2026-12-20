@@ -10,7 +10,10 @@ import {
 import type { LaunchWithState } from "./agentLaunch.ts";
 import { RecentlyDoneSessions } from "./RecentlyDoneSessions.tsx";
 import { ResizeDivider, type DividerRange } from "./ResizeDivider.tsx";
-import { RunningCursorSessions } from "./RunningCursorSessions.tsx";
+import {
+  RunningCursorSessions,
+  runningCursorSessionsLabel,
+} from "./RunningCursorSessions.tsx";
 import type { OpenSessionsSidebarSessionEntry } from "./SessionsSidebarSessionEntry.tsx";
 import type { RecentlyDoneRowSelection } from "./recentlyDoneSelection.ts";
 import {
@@ -129,7 +132,7 @@ export function SessionsSidebarOptionalSections({
         records={records}
         onOpen={onOpen}
         divider={sectionDivider(
-          "Running Grok Build sessions",
+          runningCursorSessionsLabel(),
           "running-cursor-sessions-divider",
           heights.runningCursor.range,
         )}

@@ -8,6 +8,7 @@ import {
 } from "../src/completionReport.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { configuredProject } from "./projectConfiguration.ts";
+import { hostName } from "../src/sessionCapabilities.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
 import type { IncomingMessage } from "node:http";
 import { deleteRecordRequestSchema } from "../src/deleteRecord.ts";
@@ -209,7 +210,7 @@ export async function recoverRequest(
   if (parsed.data.host !== "cursor") {
     throw new RefusedRequest(
       400,
-      "Only a Grok Build session can be recovered.",
+      `Only a ${hostName("cursor")} session can be recovered.`,
     );
   }
   const source = knownSource(parsed.data.source);
@@ -231,7 +232,7 @@ export async function recoverRequest(
   ) {
     throw new RefusedRequest(
       400,
-      "This session is already held by the Grok Build runner.",
+      `This session is already held by the ${hostName("cursor")} runner.`,
     );
   }
   return { kind: "recover" as const, source, record };

@@ -2,6 +2,7 @@
 // boundary's transient native offerings.
 import { isCloudRequest, type AgentLaunchRequest } from "../src/agentLaunch.ts";
 import { cursorModelVerificationMessage } from "../src/hostDescription.ts";
+import { hostName } from "../src/sessionCapabilities.ts";
 import { effortBlocked } from "../src/launchEffort.ts";
 import { launchHost, type LaunchHost } from "./launchHosts.ts";
 import { sessionHostSchema } from "../src/sessionReference.ts";
@@ -44,7 +45,9 @@ export async function admitLaunchSettings(
   if (request.model === undefined && request.effort === undefined) return;
   const modelCatalog = host.description.modelCatalog;
   const effortSetting =
-    request.host === "cursor" ? "your Grok Build setting" : "the Codex setting";
+    request.host === "cursor"
+      ? `your ${hostName("cursor")} setting`
+      : "the Codex setting";
   const staleEffort = `The selected reasoning effort is no longer supported by this model. Choose a supported effort or use ${effortSetting}.`;
   try {
     const options = await host.options(AbortSignal.timeout(10_000));

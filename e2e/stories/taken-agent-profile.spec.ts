@@ -5,6 +5,7 @@
 // boundary, the shared profile reader, and the page decide everything shown.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -142,7 +143,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
       "Yuma-chan · Fixture Committer · Codex · gpt-5-codex",
     );
     await expect(scanLine(modelless)).toHaveText(
-      "Sola-chan · Fixture Committer · Grok Build · model not recorded",
+      `Sola-chan · Fixture Committer · ${hostName("cursor")} · model not recorded`,
     );
     await expect(scanLine(lastInRotation)).toHaveText(
       "Rina-chan · Fixture Committer · Claude Code · claude-opus-5-5",
@@ -158,7 +159,10 @@ test("each Taken card shows its published agent profile, or says plainly that no
         branchStory,
         ["Story Branch Mode", "story-branch.svg", "Codex", "codex.png"],
       ],
-      [modelless, ["Trunk Mode", "trunk.svg", "Grok Build", "cursor.png"]],
+      [
+        modelless,
+        ["Trunk Mode", "trunk.svg", hostName("cursor"), "cursor.png"],
+      ],
     ] as const;
     for (const [title, marks] of uniqueMarks) {
       await inspected(title);
@@ -184,7 +188,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
 
   await test.step("a profile that does not record the model says so", async () => {
     await expect(detail(modelless)).toContainText(
-      "Sola-chan · Trunk Mode · Grok Build · model not recorded",
+      `Sola-chan · Trunk Mode · ${hostName("cursor")} · model not recorded`,
     );
   });
 

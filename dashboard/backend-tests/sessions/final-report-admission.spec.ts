@@ -13,6 +13,7 @@ import { Socket } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
+import { hostName } from "../../src/sessionCapabilities.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
@@ -196,8 +197,7 @@ test("final report admission refuses unknown projects, unrecorded or wrong-host 
   // Recorded Cursor sessions answer their retained report, with no native read.
   const cursor = (session: string) =>
     final({ ...codex, host: "cursor", session });
-  const nativeLimit =
-    "Grok Build cannot read a native final report here. The saved conversation is unchanged.";
+  const nativeLimit = `${hostName("cursor")} cannot read a native final report here. The saved conversation is unchanged.`;
   const noMessage = `No final dashboard message was saved. ${nativeLimit}`;
   expect(await cursor(cursorSessions.reported)).toEqual({
     status: 200,

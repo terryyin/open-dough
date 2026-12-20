@@ -1,4 +1,4 @@
-// The open list, Recently done and Running Grok Build sessions share the Sessions
+// The open list, Recently done and Running GraphBuild sessions share the Sessions
 // sidebar's room, each keeping its floor; the Recently done divider drags and
 // keys within it with native Chromium input, wheeling one list to its end
 // leaves the others where they were, and a short window keeps every control
@@ -6,6 +6,7 @@
 import { expect, onTestFinished, test } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { hostName } from "../../src/sessionCapabilities.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { browserSession } from "../review/browser-session.ts";
 import {
@@ -36,7 +37,7 @@ const running = makeMe.aRunningCursorSessions
   .please();
 
 const runningHeader = page.getByRole("button", {
-  name: "Running Grok Build sessions",
+  name: `Running ${hostName("cursor")} sessions`,
   exact: true,
 });
 
@@ -163,7 +164,9 @@ async function crowdedSidebar() {
     .poll(
       () =>
         page
-          .getByRole("region", { name: "Running Grok Build sessions" })
+          .getByRole("region", {
+            name: `Running ${hostName("cursor")} sessions`,
+          })
           .getByRole("list")
           .getByRole("button")
           .all().length,

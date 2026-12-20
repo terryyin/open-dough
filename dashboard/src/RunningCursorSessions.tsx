@@ -21,6 +21,7 @@ import {
 } from "./cursorRunnerSessions.ts";
 import { projectLabel, useProjects } from "./projectList.tsx";
 import type { OpenSessionsSidebarSessionEntry } from "./SessionsSidebarSessionEntry.tsx";
+import { hostName } from "./sessionCapabilities.ts";
 import { sessionKey } from "./sessionReference.ts";
 
 type Listed = RunningCursorSessions | "unanswered";
@@ -42,6 +43,10 @@ function openable(
   );
 }
 
+export function runningCursorSessionsLabel(): string {
+  return `Running ${hostName("cursor")} sessions`;
+}
+
 export function RunningCursorSessions({
   shown,
   open,
@@ -60,6 +65,7 @@ export function RunningCursorSessions({
   // The divider between this section and the session list, while expanded.
   readonly divider: ReactNode;
 }) {
+  const sectionLabel = runningCursorSessionsLabel();
   const projects = useProjects();
   const { readRunningCursorSessions } = useSessionServices();
   const contentId = useId();
@@ -120,10 +126,7 @@ export function RunningCursorSessions({
       ? listed.sessions
       : [];
   return (
-    <section
-      className="running-cursor-sessions"
-      aria-label="Running Grok Build sessions"
-    >
+    <section className="running-cursor-sessions" aria-label={sectionLabel}>
       {open && divider}
       <button
         type="button"
@@ -135,7 +138,7 @@ export function RunningCursorSessions({
           onToggle();
         }}
       >
-        Running Grok Build sessions
+        {sectionLabel}
       </button>
       {open && (
         <div id={contentId} className="running-cursor-body">

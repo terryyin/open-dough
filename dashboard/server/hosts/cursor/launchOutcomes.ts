@@ -2,6 +2,7 @@
 // a launch ends with when Cursor, the runner, or recording does not carry
 // it to a kept client, and the abort wait that races the keep.
 import type { CursorSession } from "../../../src/launchRecord.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { HostLaunch } from "../../hostLaunch.ts";
 import { setRecordPendingInputExplanation } from "../../launchRecordStore.ts";
@@ -21,7 +22,7 @@ export function notInstalled(): HostLaunch {
   return {
     kind: "failed",
     reason: "not-installed",
-    explanation: `Grok Build (\`${cursorAgent}\`) was not found on this machine. Install and authenticate it, then start again.`,
+    explanation: `${hostName("cursor")} (\`${cursorAgent}\`) was not found on this machine. Install and authenticate it, then start again.`,
   };
 }
 
@@ -31,7 +32,7 @@ export function missingLaunchPath(workspace: string): HostLaunch {
     return {
       kind: "failed",
       reason: "folder-not-found",
-      explanation: `The Grok Build workspace ${workspace} was not found on this machine. No agent was started.`,
+      explanation: `The ${hostName("cursor")} workspace ${workspace} was not found on this machine. No agent was started.`,
     };
   }
   return notInstalled();
@@ -41,8 +42,7 @@ export function runnerUnreachable(): HostLaunch {
   return {
     kind: "failed",
     reason: "unavailable",
-    explanation:
-      "The Grok Build runner on this machine could not be reached. No agent was started.",
+    explanation: `The ${hostName("cursor")} runner on this machine could not be reached. No agent was started.`,
   };
 }
 
@@ -65,8 +65,7 @@ export function noSessionId(): HostLaunch {
   return {
     kind: "uncertain",
     reason: "unconfirmed",
-    explanation:
-      "Grok Build did not print a session id. No prompt was submitted.",
+    explanation: `${hostName("cursor")} did not print a session id. No prompt was submitted.`,
   };
 }
 
@@ -75,8 +74,7 @@ export function timedOut(session: CursorSession | undefined): HostLaunch {
     return {
       kind: "uncertain",
       reason: "timed-out",
-      explanation:
-        "Grok Build did not answer in time. No session id was printed.",
+      explanation: `${hostName("cursor")} did not answer in time. No session id was printed.`,
     };
   }
   return {

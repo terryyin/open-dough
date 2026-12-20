@@ -11,6 +11,7 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import { cursorRunnerSpawnHelper } from "../../dashboard/server/hosts/cursor/runnerSpawnHelper.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import { makeRecordedHelperProofMissing } from "../../dashboard/test-support/support/cursorRunnerRecordedAddress.ts";
@@ -56,7 +57,7 @@ workingCursorTest(
 
     const running = await openRunningList(page);
     await expect(running.region).toContainText(
-      "The Grok Build runner is running.",
+      `The ${hostName("cursor")} runner is running.`,
     );
     await expect(running.heldRows(/Open Dough/)).toHaveCount(2);
     expect(readCursorRunnerAddress(dashboard.home)?.pid).toBe(
@@ -104,7 +105,7 @@ workingCursorTest(
     );
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);
     expect(cursor.attaches()).toHaveLength(3);
-    // Sidebar stayed open from the earlier Running Grok Build sessions read;
+    // Sidebar stayed open from the earlier Running GraphBuild sessions read;
     // wait for the new session to join the two held rows there.
     await expect(running.heldRows(/Open Dough/)).toHaveCount(3);
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);
