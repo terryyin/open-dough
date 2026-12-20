@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { trackOnly } from "../dough-execute-plan/hosted-start-test-fixtures.mjs";
 import { advanceOriginFromAnotherWriter } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import { landWorktree } from "./dough-land-test-fixtures.mjs";
 import {
@@ -170,12 +171,7 @@ test("a workspace without an assignment of its own is left as found when the inp
 
 test("a clone that does not track the target still starts on its freshly fetched revision and stages the release", async (t) => {
   const { trunk, clone, workspace, start } = await hostedClone(t);
-  await git(
-    clone,
-    "config",
-    "remote.origin.fetch",
-    "+refs/heads/work:refs/remotes/origin/work",
-  );
+  await trackOnly(clone, "work");
   const pin = await advanceOriginFromAnotherWriter(trunk.origin);
   await git(trunk.origin, "branch", "work", pin);
 

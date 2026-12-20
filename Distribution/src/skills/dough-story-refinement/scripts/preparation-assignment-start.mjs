@@ -19,7 +19,7 @@ import {
   hostedReceipt,
   refuseMissingInput,
   refuseMovedRevision,
-  removeCreatedWorkspace,
+  removeSpentWorkspace,
   requestedHostedStart,
   resumableAnnouncement,
 } from "./preparation-hosted-start.mjs";
@@ -71,7 +71,7 @@ export async function startPreparation(input, environment) {
   // acceptance is still unknown keeps the workspace that can settle it.
   const spent = request.hosted && !result.ok && !result.candidateSha;
   const kept =
-    spent && (await removeCreatedWorkspace(request, repository, selection));
+    spent && (await removeSpentWorkspace(request, repository, selection));
   if (spent && !kept) return result;
   return { ...result, selection, ...kept };
 }

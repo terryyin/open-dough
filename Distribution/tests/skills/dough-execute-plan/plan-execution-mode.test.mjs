@@ -1,7 +1,10 @@
 // Which execution mode a published plan's Current decisions decide.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planExecutionMode } from "../../../src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs";
+import {
+  planExecutionMode,
+  planModeDecisions,
+} from "../../../src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs";
 
 const plan = (decisions, rest = "") =>
   `# Plan\n\n## Current decisions\n\n${decisions}\n\n## Ordered slices\n\n${rest}\n`;
@@ -39,3 +42,13 @@ for (const [name, text] of [
   test(`${name} decides no mode`, () => {
     assert.equal(planExecutionMode(text), undefined);
   });
+
+test("a silent plan decides nothing while a contradicting one decides both modes", () => {
+  assert.deepEqual(planModeDecisions(plan("- Reuse the source reader.")), []);
+  assert.deepEqual(
+    planModeDecisions(
+      plan("- This plan uses Trunk Mode.\n- This plan uses Story Branch Mode."),
+    ),
+    ["trunk", "story-branch"],
+  );
+});

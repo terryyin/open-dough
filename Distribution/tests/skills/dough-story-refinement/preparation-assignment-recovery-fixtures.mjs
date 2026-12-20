@@ -72,10 +72,13 @@ function hook(trunk, name, body) {
 export const refusePushes = (trunk) =>
   hook(trunk, "pre-receive", "echo 'trunk is frozen' >&2\nexit 1\n");
 
-// Opens a reference-transaction hook body that acts once main is updated.
-const onceMainAccepted = `[ "$1" = committed ] || exit 0
-grep -q ' refs/heads/main$' || exit 0
+// Opens a hook body that reads ref updates and acts only on one of `branch`.
+const onlyFor = (branch) => `grep -q ' refs/heads/${branch}$' || exit 0
 `;
+
+// Opens a reference-transaction hook body that acts once `branch` is updated.
+const onceAccepted = (branch) => `[ "$1" = committed ] || exit 0
+${onlyFor(branch)}`;
 
 // The next push to main is accepted, then the connection drops before the
 // pusher hears so: the receive process dies after updating the ref. The
@@ -85,7 +88,7 @@ export function loseNextResponse(trunk) {
   hook(
     trunk,
     "reference-transaction",
-    `${onceMainAccepted}[ -e '${marker}' ] && exit 0
+    `${onceAccepted("main")}[ -e '${marker}' ] && exit 0
 touch '${marker}'
 kill -9 $PPID
 `,
@@ -93,15 +96,15 @@ kill -9 $PPID
   return () => existsSync(marker);
 }
 
-// The next push to main leaves its fate unknown: origin becomes unreachable
+// The next push to `branch` leaves its fate unknown: origin becomes unreachable
 // right after accepting it, or before receiving it. The returned function
 // brings origin back.
-export function loseOriginDuringNextPush(trunk, { accepted }) {
+export function loseOriginDuringNextPush(trunk, { accepted, branch = "main" }) {
   const away = `${trunk.origin}-away`;
   const lift = hook(
     trunk,
     accepted ? "reference-transaction" : "pre-receive",
-    `${accepted ? onceMainAccepted : ""}mv '${trunk.origin}' '${away}'
+    `${(accepted ? onceAccepted : onlyFor)(branch)}mv '${trunk.origin}' '${away}'
 kill -9 $PPID
 `,
   );

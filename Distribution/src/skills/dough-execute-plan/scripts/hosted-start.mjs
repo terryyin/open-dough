@@ -3,7 +3,7 @@
 // supplies and the installed start commands consume, recognizing a hosted
 // process, and matching the input to the command's request and checkout.
 // Claiming the work at that revision stays with each start command.
-import { git } from "./publication-git.mjs";
+import { configuredValues, git } from "./publication-git.mjs";
 
 const hostedStartFlag = "--hosted-start";
 const hostedStartVersion = 1;
@@ -82,7 +82,7 @@ function cloudHostOf(environment) {
 // otherwise `{ input }`, `{ problems }` for an unusable or contradicting
 // input, or `{ problems, missing: true }` for a hosted process given none.
 // `request` carries the command's own `identity`, `target` and `workflow`.
-export function readHostedStart(value, request, environment) {
+function readHostedStart(value, request, environment) {
   if (value === undefined) {
     const host = cloudHostOf(environment);
     if (!host) return undefined;
@@ -121,23 +121,13 @@ function gitHubRepositoryOf(url) {
   return undefined;
 }
 
-async function configured(checkout, key) {
-  try {
-    const { stdout } = await git(checkout, "config", "--get-all", key);
-    return stdout.split("\n").filter(Boolean);
-  } catch (error) {
-    if (error.code === 1) return [];
-    throw error;
-  }
-}
-
 // Why `checkout`'s `remote` is not the input's repository, as problems. Reads
 // the configured URLs, before any `insteadOf` rewriting, including a separate
 // push URL. A URL can carry credentials, so no error repeats one.
-export async function hostedRepositoryProblems(checkout, remote, input) {
+async function hostedRepositoryProblems(checkout, remote, input) {
   const urls = [
-    ...(await configured(checkout, `remote.${remote}.url`)),
-    ...(await configured(checkout, `remote.${remote}.pushurl`)),
+    ...(await configuredValues(checkout, `remote.${remote}.url`)),
+    ...(await configuredValues(checkout, `remote.${remote}.pushurl`)),
   ];
   const refused = (error) => [{ field: "repository", error }];
   if (urls.length === 0) return refused(`remote ${remote} has no URL`);
@@ -152,6 +142,22 @@ export async function hostedRepositoryProblems(checkout, remote, input) {
   return [];
 }
 
+// `readHostedStart` for a start reading `repository`, also matching the input
+// to that checkout's `remote`. Without a repository, the command's own
+// workspace selection refuses the request.
+export async function matchHostedStart(value, request, environment, checkout) {
+  const hosted = readHostedStart(value, request, environment);
+  const { repository, remote } = checkout;
+  if (!hosted?.input || hosted.problems || !repository) return hosted;
+  let problems;
+  try {
+    problems = await hostedRepositoryProblems(repository, remote, hosted.input);
+  } catch (error) {
+    problems = [{ field: "repository", error: error.stderr || error.message }];
+  }
+  return problems.length > 0 ? { ...hosted, problems } : hosted;
+}
+
 // The receipt fields of a start refused for `problems`.
 export function hostedProblemFields(problems, input) {
   return {
@@ -163,10 +169,36 @@ export function hostedProblemFields(problems, input) {
 
 // The receipt fields naming the revision a launch requested and the one the
 // start observed on the target.
-export const hostedRevisions = (requested, observed) => ({
+const hostedRevisions = (requested, observed) => ({
   requestedRevision: requested,
   observedRevision: observed,
 });
+
+// `result` with the revisions of a start given `input`. A claim, also one not
+// yet confirmed (`claimed`), stands on the requested revision; otherwise the
+// start observed the fetched target, if it got that far.
+export function withHostedRevisions(input, result, claimed, fetched) {
+  const requested = input?.revision;
+  if (requested === undefined) return result;
+  const observed = claimed ? requested : fetched;
+  return {
+    requestedRevision: requested,
+    ...(observed ? { observedRevision: observed } : {}),
+    ...result,
+  };
+}
+
+// The fields of the stop for a target whose tip `observed` is not the
+// requested revision, or undefined while it is. `ref` names the target and
+// `nothing` says what the start did not do.
+export function movedRevisionFields(input, observed, ref, nothing) {
+  const requested = input?.revision;
+  if (requested === undefined || requested === observed) return undefined;
+  return {
+    ...hostedRevisions(requested, observed),
+    error: `${ref} is at ${observed}, not the requested ${requested}; ${nothing}`,
+  };
+}
 
 // The commit message trailer tracing a claim to its launch.
 const launchTrailer = "Hosted-Launch";
@@ -174,9 +206,41 @@ export const hostedLaunchLine = ({ launch }) => `${launchTrailer}: ${launch}\n`;
 
 // The launch and requested revision the claim commit `sha` was made for, or
 // undefined for a claim no hosted start made. Its parent is that revision.
-export async function hostedClaim(checkout, sha) {
+async function hostedClaim(checkout, sha) {
   const format = `--format=%P%n%(trailers:key=${launchTrailer},valueonly)`;
   const { stdout } = await git(checkout, "log", "-1", format, sha);
   const [revision, launch] = stdout.split("\n");
   return launch ? { revision, launch } : undefined;
+}
+
+// Whether the start given `input` made the claim commit `sha`.
+export async function isHostedClaimOf(checkout, sha, input) {
+  const claim = await hostedClaim(checkout, sha);
+  return claim?.revision === input.revision && claim.launch === input.launch;
+}
+
+// The published claim `sha` as `{ revisions, problems }`: the receipt
+// revisions its hosted start recorded, if one made it, and why `input`, when
+// given, was made for another start. `held` names the claim in an error.
+export async function matchHostedClaim(checkout, sha, input, held) {
+  const claim = await hostedClaim(checkout, sha);
+  const problems = ["revision", "launch"]
+    .filter((field) => input && input[field] !== claim?.[field])
+    .map((field) => ({
+      field,
+      error: `is ${input[field]}, but ${held} ${sha} was started for ${claim?.[field] ?? "none"}`,
+    }));
+  const revisions = claim && hostedRevisions(claim.revision, claim.revision);
+  return { revisions, problems };
+}
+
+// Removes the clean workspace and branch a refused start created at
+// `startingRevision`.
+export async function removeCreatedWorkspace(
+  repository,
+  { workspace, branch, startingRevision },
+) {
+  await git(repository, "worktree", "remove", workspace);
+  const ref = `refs/heads/${branch}`;
+  await git(repository, "update-ref", "-d", ref, startingRevision);
 }

@@ -3,13 +3,15 @@
 // the workspace and origin as they were. Every function is a no-op for a
 // local start, whose request carries no `hosted`.
 import {
-  hostedClaim,
   hostedProblemFields,
-  hostedRepositoryProblems,
   hostedRevisionMoved,
-  hostedRevisions,
   hostedStartRefused,
-  readHostedStart,
+  isHostedClaimOf,
+  matchHostedClaim,
+  matchHostedStart,
+  movedRevisionFields,
+  removeCreatedWorkspace,
+  withHostedRevisions,
 } from "../../dough-execute-plan/scripts/hosted-start.mjs";
 import {
   git,
@@ -29,26 +31,15 @@ const refused = ({ workspace }, problems, input) =>
 // repository. `repository` is the checkout this start reads; without one, the
 // workspace selection refuses the request itself.
 export async function requestedHostedStart(request, repository, environment) {
-  const hosted = readHostedStart(
+  const hosted = await matchHostedStart(
     request.hostedStart,
     { ...request, workflow: "refinement" },
     environment,
+    { repository, remote: request.remote },
   );
   if (!hosted) return { ok: true, request };
-  if (hosted.missing) return { ok: true, request: { ...request, hosted } };
-  if (hosted.problems) return refused(request, hosted.problems, hosted.input);
-  let problems = [];
-  try {
-    if (repository)
-      problems = await hostedRepositoryProblems(
-        repository,
-        request.remote,
-        hosted.input,
-      );
-  } catch (error) {
-    problems = [{ field: "repository", error: errorText(error) }];
-  }
-  if (problems.length > 0) return refused(request, problems, hosted.input);
+  if (hosted.problems && !hosted.missing)
+    return refused(request, hosted.problems, hosted.input);
   return { ok: true, request: { ...request, hosted } };
 }
 
@@ -62,13 +53,16 @@ export function refuseMissingInput(request) {
 // The stop for a target whose fetched tip `observed` is not the requested
 // revision.
 export function refuseMovedRevision(request, observed) {
-  const requested = request.hosted?.input?.revision;
-  if (requested === undefined || requested === observed) return undefined;
-  return stop(hostedRevisionMoved, {
-    workspace: request.workspace,
-    ...hostedRevisions(requested, observed),
-    error: `${request.remote}/${request.target} is at ${observed}, not the requested ${requested}; no preparation was announced`,
-  });
+  const moved = movedRevisionFields(
+    request.hosted?.input,
+    observed,
+    `${request.remote}/${request.target}`,
+    "no preparation was announced",
+  );
+  return (
+    moved &&
+    stop(hostedRevisionMoved, { workspace: request.workspace, ...moved })
+  );
 }
 
 // For the published assignment `own` this workspace holds: the revisions its
@@ -76,18 +70,15 @@ export function refuseMovedRevision(request, observed) {
 export async function contradictedClaim(request, own) {
   if (!request.hosted) return {};
   const { input } = request.hosted;
-  const claim = await hostedClaim(request.workspace, own.allocation);
-  const problems = ["revision", "launch"]
-    .filter((field) => input && input[field] !== claim?.[field])
-    .map((field) => ({
-      field,
-      error: `is ${input[field]}, but this workspace's assignment ${own.allocation} was started for ${claim?.[field] ?? "none"}`,
-    }));
-  if (problems.length > 0)
-    return { refusal: refused(request, problems, input) };
-  return {
-    revisions: claim && hostedRevisions(claim.revision, claim.revision),
-  };
+  const { revisions, problems } = await matchHostedClaim(
+    request.workspace,
+    own.allocation,
+    input,
+    "this workspace's assignment",
+  );
+  return problems.length > 0
+    ? { refusal: refused(request, problems, input) }
+    : { revisions };
 }
 
 // The unconfirmed announcement `found` as one this hosted start can push
@@ -99,9 +90,7 @@ export async function resumableAnnouncement(request, found, base) {
     return undefined;
   const { workspace } = request;
   const { allocation: sha, path, profile } = found.own;
-  const claim = await hostedClaim(workspace, sha);
-  if (claim?.revision !== base || claim.launch !== input.launch)
-    return undefined;
+  if (!(await isHostedClaimOf(workspace, sha, input))) return undefined;
   if ((await revParse(workspace, "HEAD")) !== sha) return undefined;
   if ((await git(workspace, "status", "--porcelain")).stdout !== "")
     return undefined;
@@ -111,34 +100,20 @@ export async function resumableAnnouncement(request, found, base) {
 // `result` naming the requested and observed revisions of a hosted start,
 // where the result does not already.
 export function hostedReceipt(request, result) {
-  const requested = request.hosted?.input?.revision;
-  if (requested === undefined) return result;
-  // An announcement, also one not yet confirmed, stands on that revision.
   const announced = result.ok || result.candidateSha;
-  const observed = announced ? requested : result.fetched;
-  return {
-    requestedRevision: requested,
-    ...(observed ? { observedRevision: observed } : {}),
-    ...result,
-  };
+  const input = request.hosted?.input;
+  return withHostedRevisions(input, result, announced, result.fetched);
 }
 
-// Removes the clean workspace and branch this start created, or returns why
-// they remain.
-export async function removeCreatedWorkspace(
+// Removes what this start created for its refused announcement, or returns
+// why it remains.
+export async function removeSpentWorkspace(
   { workspace },
   repository,
   selection,
 ) {
   try {
-    await git(repository, "worktree", "remove", workspace);
-    await git(
-      repository,
-      "update-ref",
-      "-d",
-      `refs/heads/${selection.branch}`,
-      selection.startingRevision,
-    );
+    await removeCreatedWorkspace(repository, { workspace, ...selection });
     return undefined;
   } catch (error) {
     return { cleanupError: errorText(error) };

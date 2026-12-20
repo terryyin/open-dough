@@ -171,7 +171,7 @@ runs in a hosted session.
 ### 3. Bind the hosted Take to one story branch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Apply the same guard to [execution start](../../../Distribution/src/skills/dough-execute-plan/scripts/execution-start.mjs).
 Require the eligible published story and branch mode before claiming.
@@ -184,6 +184,26 @@ profile mode and branch through an independent fetch. Exercise missing
 and wrong SHA, moving target on retry, wrong story, incompatible mode and
 the hosted command with its cloud arguments stripped. None may take work
 or silently become a local start. Keep explicit local trunk working.
+
+**Delivered.** `execution-hosted-start.mjs` adapts the shared input for
+execution. A hosted start refuses explicit trunk, a plan that decides trunk
+or contradicts itself, `--admit`, and a branch name already on origin. It
+never replays onto a moved target. Not Ready and blocked stories keep
+`source-refused`. `planModeDecisions` lists every mode a plan decides, for
+slice 5's browser and admission rules. Publication, closure, retirement and
+freshness now fetch their exact target, so a clone tracking only `main` can
+deliver its story branch. `preparation-one-shot-recheck.mjs` still runs a
+plain fetch. Slice 5's builder would take `hosted-start.mjs` past the file
+limit, so split it there. Proof is in the three
+`workspace-publication-startup-hosted*.test.mjs` specs.
+
+**Open on local proof.** At machine load 17 and above, several Dashboard
+backend specs passed their 5 s limit, among them
+`isolated-start-before-establishment.spec.ts` and
+`intent-ci-status-story-branch.spec.ts`. At load 8 to 10 the previous commit
+and this slice each passed all 165 cases twice, in equal time. The previous
+commit was not run at the higher load. Compare durations with CI before
+completion.
 
 ### 4. Submit only the published project
 
