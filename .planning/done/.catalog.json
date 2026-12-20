@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-492_ad-hoc-work.json",
+      "identity": "SEED-492#ad-hoc-work",
+      "completedAt": "2026-12-20T06:12:59.193Z",
+      "blob": "d5b45a5a0c5a71eec664b891fbdaa8073c1289e8"
+    },
+    {
       "fileName": "SEED-490_retire-the-bulk-sessions-read.json",
       "identity": "SEED-490#retire-the-bulk-sessions-read",
       "completedAt": "2026-12-20T04:56:40.735Z",
@@ -2244,24 +2250,6 @@
       "identity": "SEED-413#story-launch-session-review-cases",
       "completedAt": "2026-11-20T06:19:55.892Z",
       "blob": "b079fd8808d287fd894bf8ee9b62f5a6bda5687d"
-    },
-    {
-      "fileName": "SEED-413_narrow-ad-hoc-review-handler-contracts.json",
-      "identity": "SEED-413#narrow-ad-hoc-review-handler-contracts",
-      "completedAt": "2026-11-20T05:44:56.426Z",
-      "blob": "130de9bd682d18cbff5fb70ab04912b848d7ad05"
-    },
-    {
-      "fileName": "SEED-413_renovate-remaining-dashboard-backend-unit-tests.json",
-      "identity": "SEED-413#renovate-remaining-dashboard-backend-unit-tests",
-      "completedAt": "2026-11-20T05:40:42.192Z",
-      "blob": "87497f64509ac7ea0b303e0abcf488950a8cd0c8"
-    },
-    {
-      "fileName": "SEED-413_refuse-story-launch-session-file-reads.json",
-      "identity": "SEED-413#refuse-story-launch-session-file-reads",
-      "completedAt": "2026-11-20T04:51:13.508Z",
-      "blob": "348eba00e75c942803cade67b1ae9fa39d9b6746"
     }
   ],
   "unreadable": []
