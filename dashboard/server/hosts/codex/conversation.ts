@@ -21,7 +21,7 @@ export function observe(
   rpc: CodexRpc,
   session: CodexSession,
   evidence: FirstInput,
-  record: LaunchRecording,
+  record: Pick<LaunchRecording, "session">,
 ): void {
   rpc.watchThread(session.sessionId);
   rpc.observe(

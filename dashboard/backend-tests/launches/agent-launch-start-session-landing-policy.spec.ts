@@ -10,9 +10,11 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { LaunchRecord } from "../../src/agentLaunch.ts";
 import { completionReceiptSchema } from "../../src/completionReport.ts";
+import { acceptanceSchema } from "../../src/launchOutcome.ts";
+import { settledOutcome } from "../../test-support/acceptedAttempts.ts";
 import {
+  accept,
   deleteRecord,
-  launch,
 } from "../../test-support/agentLaunchBoundary.ts";
 import {
   quote,
@@ -69,9 +71,16 @@ const originMain = () => git(origin.origin, "rev-parse", "main");
 
 test("an isolated blank Start can land its published story through managed delivery", async () => {
   const native = dashboard.codex;
-  await launch(dashboard, {
+  const response = await accept(dashboard, {
     ...makeMe.aLaunchRequest.adHoc({ host: "codex" }).please(),
     policy: { workspace: "isolated", landing: "auto-land" },
+  });
+  expect(response.status).toBe(200);
+  const accepted = acceptanceSchema.parse(JSON.parse(response.body));
+  if (accepted.kind !== "accepted")
+    throw new Error(`Expected Start acceptance, got ${accepted.kind}`);
+  expect(await settledOutcome(dashboard, accepted.attempt.id)).toMatchObject({
+    kind: "launched",
   });
   const record = keptLaunchRecords(dashboard)[0] as LaunchRecord | undefined;
   if (!record) throw new Error("No bound launch");

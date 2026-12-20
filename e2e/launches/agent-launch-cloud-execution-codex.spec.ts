@@ -41,7 +41,7 @@ test.use({
   originRepository: trunkDecidedRepository,
 });
 
-test("A completed cloud turn leaves the execution Taken with its terminal available after reload", async ({
+test("Cloud execution with effort alone leaves the execution Taken with its terminal available after reload", async ({
   dashboard,
   page,
   origin,
@@ -80,7 +80,8 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
     await expect(dialog.dialog).toContainText("wrap-up");
     await expect(dialog.dialog).toContainText("origin");
   });
-  await test.step("When I submit my instruction", async () => {
+  await test.step("When I submit my instruction with an effort and the Cloud default model", async () => {
+    await dialog.chooseEffort("ultra");
     await dialog.fillDraft("Repair the base.");
     await dialog.start();
   });
@@ -100,10 +101,15 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
       publication: { kind: "none" },
     });
   });
-  const prompt =
-    await test.step("And Codex receives one instruction", async () => {
+  const submission =
+    await test.step("And Codex receives one opening input", async () => {
       await expect.poll(() => cloudSubmissions(dashboard.home)).toHaveLength(1);
-      return cloudSubmissions(dashboard.home)[0]?.args[3];
+      return cloudSubmissions(dashboard.home)[0];
+    });
+  const prompt =
+    await test.step("And the native command specifies only the chosen effort", () => {
+      expect(submission?.args.slice(3, -1)).toEqual(["--effort", "ultra"]);
+      return submission?.args.at(-1);
     });
   await test.step("And the execution selects the story and confirmed base", () => {
     expect(prompt).toContain(`$dough-execute-plan ${queuedIdentity} --trunk`);

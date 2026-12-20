@@ -20,12 +20,21 @@ function installCloudCommand(codexProtocol: FakeCodex, origin: string) {
 if (process.argv[2] !== "exec") return require("./codex.cjs");
 const fs = require("node:fs");
 const home = require("node:os").homedir();
+const prompt = process.argv.at(-1);
 fs.appendFileSync(home + "/submitted", JSON.stringify({args:process.argv.slice(2), cwd:process.cwd(), pid:process.pid}) + "\\n");
 console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
 if (fs.existsSync(home + "/refuse")) {
   console.log(JSON.stringify({type:"error", message:"Cloud turn refused"}));
   process.exitCode = 1;
-} else if (process.argv[5].startsWith("$dough-execute-plan ")) {
+} else if (fs.existsSync(home + "/hold-refusal")) {
+  const watcher = fs.watch(home, () => {
+    if (!fs.existsSync(home + "/release-refusal")) return;
+    watcher.close();
+    console.log(JSON.stringify({type:"turn.failed", error:{message:"The requested model is unavailable (modelNotFound)"}}));
+    process.exitCode = 1;
+  });
+  console.log(JSON.stringify({type:"turn.started"}));
+} else if (prompt.startsWith("$dough-execute-plan ")) {
   console.log(JSON.stringify({type:"turn.started"}));
   function finish(result) {
     fs.writeFileSync(home + "/receipt", result);
@@ -37,8 +46,8 @@ if (fs.existsSync(home + "/refuse")) {
   // A separate clone runs the installed Take with the submitted identity.
   const run = require("node:child_process").execFileSync;
   const hosted = home + "/hosted";
-  const [, identity, mode] = process.argv[5].split(/\\s+/);
-  const [, publisher] = process.argv[5].match(/publisher ID ([a-z0-9.-]+)\\./);
+  const [, identity, mode] = prompt.split(/\\s+/);
+  const [, publisher] = prompt.match(/publisher ID ([a-z0-9.-]+)\\./);
   run("git", ["clone", "-c", "user.name=Cloud Developer", "-c",
     "user.email=cloud@example.test", ${JSON.stringify(origin)}, hosted]);
   const receipt = run(process.execPath, [
@@ -93,6 +102,13 @@ export async function expectPublishedTake(home: string, origin: StartOrigin) {
 
 export function refuseCloudTurn(home: string) {
   writeFileSync(path.join(home, "refuse"), "");
+}
+
+export function holdCloudTurnRefusal(home: string) {
+  writeFileSync(path.join(home, "hold-refusal"), "");
+  return () => {
+    writeFileSync(path.join(home, "release-refusal"), "");
+  };
 }
 
 export async function prepareCloudProject({

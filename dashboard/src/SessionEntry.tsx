@@ -10,6 +10,7 @@
 // Retained entries show their listing facts.
 
 import { isCloudSession } from "./hostSession.ts";
+import { CloudOpeningSettings } from "./CloudOpeningSettings.tsx";
 import { hasCompletionMessage } from "./completionReport.ts";
 import { completionOf } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
@@ -93,6 +94,7 @@ export function SessionEntry({
 }) {
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
+  const cloud = isCloudSession(record.session);
   const { ongoing, cardNamesStory, takesFocus, assignment, facts, actions } =
     placed(placement);
   const repeatedHost =
@@ -153,12 +155,10 @@ export function SessionEntry({
           {stateWords}
           {ongoing && !repeatedHost && (
             <p className="session-entry-host">
-              {isCloudSession(record.session)
-                ? "Codex Cloud"
-                : hostName(record.session.host)}
+              {cloud ? "Codex Cloud" : hostName(record.session.host)}
             </p>
           )}
-          {!repeatedModel && modelWords !== undefined && (
+          {!cloud && !repeatedModel && modelWords !== undefined && (
             <p className="session-entry-model">{modelWords}</p>
           )}
         </div>
@@ -183,6 +183,7 @@ export function SessionEntry({
           />
         )}
       </div>
+      {cloud && <CloudOpeningSettings request={record.request} />}
       {facts}
       {hasCompletionMessage(report) && (
         <SessionAttentionMessage record={record} report={report} say={say} />

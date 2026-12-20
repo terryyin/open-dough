@@ -189,7 +189,7 @@ export function StartLaunch({
           }
           description={
             cloud
-              ? "Codex Cloud uses a hosted checkout and default settings."
+              ? "Codex Cloud uses a hosted checkout. Model and effort choices come from local Codex."
               : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
           }
           effects={cloud ? cloudEffects(workflow) : <StartEffects {...words} />}
