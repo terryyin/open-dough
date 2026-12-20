@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8f2d694d-6f35-4611-8169-891bea183c06",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T07:02:20.093Z",
+  "story": "SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions",
+  "ranges": [
+    {
+      "base": "c1283110ac7831a49bffa3d7d9722a79fa817364",
+      "candidate": "79280b079b2f43875e787052455672156e318a79"
+    }
+  ]
+}
