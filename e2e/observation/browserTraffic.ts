@@ -100,3 +100,33 @@ export function watchResponses(page: Page) {
     },
   };
 }
+
+// Counts the messages the page's event stream delivers, as the browser decodes
+// them: confirmations that `revision` is unchanged, and every other message by
+// its event name. Watch before the page opens; no content is kept.
+export async function watchStreamMessages(page: Page, revision: string) {
+  const counts = new Map<string, number>();
+  const browser = await page.context().newCDPSession(page);
+  browser.on("Network.eventSourceMessageReceived", ({ eventName, data }) => {
+    const name = isUnchanged(data, revision) ? "unchanged" : eventName;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  });
+  await browser.send("Network.enable");
+  return {
+    // Starts a window; the answer counts the messages delivered since.
+    startWindow() {
+      const before = new Map(counts);
+      return () =>
+        Object.fromEntries(
+          [...counts]
+            .map(([name, count]) => [name, count - (before.get(name) ?? 0)])
+            .filter(([, count]) => count !== 0),
+        ) as Record<string, number>;
+    },
+  };
+}
+
+function isUnchanged(data: string, revision: string) {
+  const message = JSON.parse(data) as { changed?: boolean; revision?: string };
+  return message.changed === false && message.revision === revision;
+}

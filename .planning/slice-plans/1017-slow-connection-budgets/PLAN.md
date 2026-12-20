@@ -205,7 +205,7 @@ first stream message fetches a 52.5 kB animation.
 ### 4. Catch excessive idle transfers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A settled, unchanged Board continues to receive confirmations
 without repeatedly paying for full state.
@@ -218,6 +218,16 @@ card remains and fresh confirmations actually arrive. Include background
 HTTP and ongoing SSE traffic in the byte check. Use event boundaries and
 controlled ticks, never a timed minute in CI. Demonstrate excess repeated
 data on the open connection. Run the browser command below.
+
+Delivered: a quiet minute of four checks, each with one unchanged
+confirmation, stays under 5,400 B. Seven runs each took exactly 4,844 B. The
+test releases the server's origin checks one at a time, so no uncounted
+confirmation reaches the window. Scratch faults, since removed: 1,200 B more
+per message (9,684 B) and one repeated settings read (5,685 B) failed the cap
+with the same delivery. Withheld confirmations failed delivery. Repeating the
+opening Board reads failed by the 30 s timeout, with no byte figure.
+The local quiet minute on the deployment took 78 kB, mostly CI status, Board
+reads and images, which this unchanged fixture does not send.
 
 ### 5. Catch expensive session changes
 
