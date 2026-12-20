@@ -15,6 +15,12 @@ other dashboards and providers outside this story.
 
 ## Current decisions
 
+- Slice 1 is blocked on an authoritative hosted read. The live Default
+  mode workflow asked for a real decision as a final answer, and an
+  explicit request for structured input did not produce a blocking
+  event. Resume when a supported hosted read and a workflow mechanism
+  that exposes an outstanding request are identified. Keep the original
+  question, approval and offline examples as the acceptance criteria.
 - A request counts while it requires the developer and is still pending
   on that thread. Use a current authoritative reading or reconcile
   identified requests with their resolutions. A late resolution for A
@@ -63,6 +69,43 @@ cores. The controlled CLI supplies no evidence about live delivery.
 | Other consumers (3–4) | In `node --experimental-transform-types --input-type=module`, passed two same-story cloud records through recurring `withStates`, first normally, then with a typed host result for the older thread only, then normally. Both read Hosted initially and finally. During waiting, `attentionSummary` counted one, `openSessionsOf` put it first, `alertReading` returned Needs input and `recordDeletable` became false. `currentTerminalOf` still picked the newer ID. | Protect alert delivery and target the entry directly. |
 | Harness (3–5) | Backend command below passed 8 cases for local alert transitions, continuity and terminal startup. | Add hosted cases. |
 
+## Native probe, 2026-12-20
+
+Terry authorized the isolated project, its publications and Codex Cloud
+usage. Ran on macOS 26.6.2 on AC with Codex CLI 0.179.0, signed in with
+ChatGPT, using the default Cloud environment and Default mode. The
+execution candidate was `d95a4e0ca55b61366b006bd2f69f4a8fa15f79d5`.
+The [private trial project](https://github.com/terryyin/open-dough-cloud-input-probe-f1e3af93)
+started at `ef2cd943d6468d5fc270a83cb050d2c158c36088` with its own
+queued story and the candidate's shipped skills.
+
+- From the trial checkout, ran
+  `codex exec --cloud --json "$(cat ../refinement-prompt.txt)" </dev/null`
+  without a terminal. The installed Refinement workflow checked the
+  origin, revision and queue, then published Preparing at `ec48c87`.
+  The JSON stream emitted `thread.started` and `turn.started` on the
+  same thread. The real audience question arrived as `item.completed`
+  for an `agent_message` with `phase: final_answer` and item ID
+  `item_2`. The turn stayed open with no blocking request ID or flag.
+- A fresh `codex app-server --stdio` with `thread/read` returned
+  `-32600` and `thread not loaded` for that exact hosted ID before
+  the question, while it was outstanding, and after the reply.
+  `codex resume --cloud --no-alt-screen <thread-id>` showed
+  **Working** while the question was outstanding. Disconnecting the
+  resumed client without replying left the original stream open.
+- Reopened the same ID and answered as customers. The reply asked
+  Refinement to use `request_user_input` for the unresolved channel
+  decision. The terminal and original stream showed the answer was
+  received, then returned a final message reporting that the native
+  tool was unavailable in Default mode. Item `item_3` was another
+  `final_answer`. The stream emitted `turn.completed` and exited
+  successfully while the channel decision stayed open. A fresh
+  `codex agents --cloud` overview showed **Needs you 0**.
+- No passive source in the trial distinguished an outstanding request
+  from ongoing work or an ordinary final answer. No cold reconciliation
+  was demonstrated. Slice 2 and the dependent Dashboard slices were
+  left pending under the probe rule.
+
 ## Ordered slices
 
 ### 1. Distinguish a blocked workflow question from an ordinary message
@@ -81,8 +124,10 @@ Proof: Before any paid run obtain Terry's authorization for the isolated
 project, its hosted workflow publications and the trials in 1–2 and 4–6
 together. Use a signed-in Mac with access to that project. Compare CLI
 events and a fresh authorized read against the actual conversation.
-If plain questions are ambiguous, try an explicit blocking request in
-the hosted instruction and check the installed workflow actually uses it.
+The native probe above already tried the Default mode question and an
+explicit request for blocking input. Before repeating a paid run,
+identify the supported read and the mechanism the installed hosted
+workflow can use to request blocking input.
 Open `codex resume --cloud --no-alt-screen <id>`, close without answering,
 then answer on reopening. Disconnect the observer across another question
 and across its reply from a second client. Verify a cold read can
