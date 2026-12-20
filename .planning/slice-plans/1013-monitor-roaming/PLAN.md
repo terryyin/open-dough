@@ -150,3 +150,9 @@ No further refinement needed. No remaining slice-specific concerns identified.
 ## Learnings
 
 ## Story obligations
+
+### G1. Two Done report checks still read the old answer
+
+Reported: slice 1 — "CI 50575314381 shards 2 and 5 looked for a complete report on the overview after Done."
+Story clause: "Preserve listing order, counts, status, Board placement, report freshness and follow-ups."
+Disposition: proved by slice 1: [diagnosis and commands](diagnosis-retained-landing.md). After Done, story-branch-retained-landing compares the full scoped report with the original. agent-completion-cursor reads the original receipt from the typed listing. Both failed locally before the repair and passed after, with eight adjacent cases. Only these subject specs and planning records changed, reviewed directly.

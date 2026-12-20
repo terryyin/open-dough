@@ -18,7 +18,11 @@ import {
   queuedIdentity,
   queuedTitle,
 } from "../../dashboard/test-support/support/startOrigin.ts";
-import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import {
+  launchWithStateSchema,
+  type LaunchRecord,
+} from "../../dashboard/src/launchRecord.ts";
+import { completionOf } from "../../dashboard/src/sessionListing.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
   parts,
@@ -155,12 +159,13 @@ test("Cursor installed report offers local Done without a native stop capability
   await markDone(card);
   await expect(listed).toHaveCount(0);
   expect(cursor.calls()).toHaveLength(before);
-  const [done] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
-  expect(done?.doneAt).toBeDefined();
-  expect(done?.doneProblem).toBeUndefined();
+  const [listing] = await recordsOf(dashboard, "open-dough");
+  const done = launchWithStateSchema.parse(listing);
+  expect(done.doneAt).toBeDefined();
+  expect(done.doneProblem).toBeUndefined();
   const doneEntry = await shownDoneSessionEntriesOf(page, "Story A");
   await expect(sessionStateOf(doneEntry)).toContainText("Done");
-  expect(done?.completion?.receipt).toBe(receipt.receipt);
+  expect(completionOf(done)?.receipt).toBe(receipt.receipt);
   expect(
     (
       await markDoneAtBoundary(dashboard, {

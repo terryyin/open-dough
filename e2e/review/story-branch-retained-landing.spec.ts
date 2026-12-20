@@ -4,8 +4,15 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
+import {
+  retainedSessionReadSchema,
+  retainedSessionScope,
+  sessionsAudienceParameter,
+} from "../../dashboard/src/machineSessionsRevision.ts";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { markDone } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import {
   lastAttachEnded,
   openTerminal,
@@ -167,9 +174,20 @@ test("a retained unfinished landing keeps the published prefix, local suffix, cl
   });
   expect(acknowledged.status).toBe(200);
   expect((await claimedRecord(server)).doneAt).toBeDefined();
-  expect((await claimedRecord(server)).completion).toEqual(
-    unfinished.completion,
-  );
+  const query = new URLSearchParams({
+    [sessionsAudienceParameter]: retainedSessionScope.audience,
+    [retainedSessionScope.host]: record.session.host,
+    [retainedSessionScope.session]: record.session.sessionId,
+  });
+  const detail = await rawRequest({
+    url: `${server.baseURL}${agentLaunchEndpoint}?${query.toString()}`,
+    headers: { Origin: server.origin },
+  });
+  expect(detail.status).toBe(200);
+  const retained = retainedSessionReadSchema.parse(JSON.parse(detail.body));
+  if (retained.kind !== "found")
+    throw new Error(`Retained session was ${retained.kind}`);
+  expect(retained.record.completion).toEqual(unfinished.completion);
   expect(executionRecordBytes(workspace, start.plan, start.agent)).toEqual(
     before,
   );
