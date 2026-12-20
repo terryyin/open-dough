@@ -92,12 +92,48 @@ function isArrowComposerLine(line: string): boolean {
 // Chrome that can sit under the current boxed composer: its model footer,
 // the mode hint, and a stop hint on its own line. Transcript after the box
 // means the box has scrolled away.
+function isArrowTrailingChrome(line: string): boolean {
+  return line.startsWith("Shift+Tab") || line === workingMarker;
+}
+
 function isArrowChrome(line: string): boolean {
-  return (
-    /^[╭╰].*[╮╯]$/u.test(line) ||
-    line.startsWith("Shift+Tab") ||
-    line === workingMarker
-  );
+  return /^[╭╰].*[╮╯]$/u.test(line) || isArrowTrailingChrome(line);
+}
+
+function boxInterior(line: string): string {
+  return line
+    .replace(/^[│|]\s?/u, "")
+    .replace(/\s?[│|]$/u, "")
+    .replace(/^❯\s?/u, "")
+    .trim();
+}
+
+// Text inside the current boxed composer. A box left above later transcript
+// is not current, and the model footer under the box is not the draft.
+export function arrowComposerDraft(screen: string): string {
+  const lines = nonemptyLines(screen);
+  let end = -1;
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    if (/^╰.*╯$/u.test(lines[index] ?? "")) {
+      end = index;
+      break;
+    }
+  }
+  if (end < 0 || !lines.slice(end + 1).every(isArrowTrailingChrome)) return "";
+  let start = -1;
+  for (let index = end - 1; index >= 0; index -= 1) {
+    if (/^╭.*╮$/u.test(lines[index] ?? "")) {
+      start = index;
+      break;
+    }
+  }
+  if (start < 0) return "";
+  const interior = lines.slice(start + 1, end);
+  if (!interior.some((line) => line.includes("❯"))) return "";
+  return interior
+    .map(boxInterior)
+    .filter((line) => line !== "")
+    .join("\n");
 }
 
 function currentArrowComposer(lines: readonly string[]): string | undefined {
