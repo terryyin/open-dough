@@ -29,10 +29,10 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
+- [Open and refresh the Board over a slow connection](seeds/SEED-457-dashboard-traffic-follow-ups.md#open-and-refresh-the-board-over-a-slow-connection) — SEED-457#open-and-refresh-the-board-over-a-slow-connection ([plan](slice-plans/1012-open-and-refresh-the-board-over-a-slow-connection/PLAN.md))
 
 ## Backlog list
 
-- [Open and refresh the Board over a slow connection](seeds/SEED-457-dashboard-traffic-follow-ups.md#open-and-refresh-the-board-over-a-slow-connection) — SEED-457#open-and-refresh-the-board-over-a-slow-connection
 - [Use less roaming data while monitoring sessions](seeds/SEED-457-dashboard-traffic-follow-ups.md#use-less-roaming-data-while-monitoring-sessions) — SEED-457#use-less-roaming-data-while-monitoring-sessions
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
 - [Rename Cursor to GraphBuild](seeds/SEED-486-rename-cursor-to-graphbuild.md#rename-cursor-to-graphbuild) — SEED-486#rename-cursor-to-graphbuild
