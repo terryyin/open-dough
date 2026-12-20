@@ -234,7 +234,7 @@ workflow outcome tied to the launch after the Dashboard has disconnected.
 
 **Identity:** SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1018-choose-model-and-reasoning-effort-for-cloud-sessions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"358406250c380a330ecbf5e8658f81675043f7858e6d9c60bd267ad5ddabaa22","plan":"090d06a69dca1e04ebb75f534f16845f8526a6a4bed886c6ba8d0a4177113b27"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1018-choose-model-and-reasoning-effort-for-cloud-sessions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"5204004e6ef459adebac6dd38ebe324c935920f1335748bbeee3c3ac84bd5802","plan":"39a370ff7891c1fcc104bf55cc53bb1e588fc7947e015ce77c86e271d3c65343"}}
 ```
 
 **Goal.** A developer starting Refinement or Execution on Codex Cloud can

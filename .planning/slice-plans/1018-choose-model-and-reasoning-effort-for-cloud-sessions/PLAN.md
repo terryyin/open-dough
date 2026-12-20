@@ -12,6 +12,13 @@ The saved session shows each requested setting and labels unreported opening
 settings Unknown. Preserve the project pin, existing hosted admission, default
 launches, local launch behavior, and terminal reopen.
 
+## Execution context
+
+- Story Branch Mode in the Dashboard-owned
+  `codex/choose-model-and-reasoning-effort-for-cloud-sess` worktree, with
+  `origin/main` as the integration target. The published Take is `0e5a002c1`.
+  The scope decision and probe proof reached the story branch at `d8bffe5a5`.
+
 ## Current decisions
 
 - On 2026-12-20 Terry authorized using the local Codex model and effort catalog
@@ -93,7 +100,7 @@ discovery and shifts unreported effective values to the saved-entry proof.
 ### 2. Forward explicit Cloud settings and surface native refusal
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior — Tracked Cloud admission permits optional model and effort while
 keeping existing Git, workflow, policy, attachment and reporting guards.
@@ -108,6 +115,15 @@ native boundary with a controlled CLI. Cover failure after acknowledgment
 using the observed event sequence and reopening the same kept thread; preserve
 early refusal and no automatic resubmission. Make unsupported CLI flags
 visible as ordinary CLI refusal. Do not use a timer as provider acknowledgment.
+
+Evidence — The backend launch suite and impacted local Codex test passed 542
+cases. The local managed landing proof synchronizes on the relevant accepted
+attempt and passed with its default timeout. The controlled Cloud refusal
+stayed visible live and after reload and opened the
+original thread after one submission. All 10 Cloud E2E cases passed after
+integrating `6d9c60689`, including the existing hosted Take proof repair.
+Evidence and exact commands are in `cloud-submission-slice-2.md` in the
+checkout's Git evidence directory.
 
 ### 3. Choose Cloud model and effort in tracked launches
 

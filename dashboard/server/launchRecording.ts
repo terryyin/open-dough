@@ -7,6 +7,7 @@ import type {
 } from "../src/launchRecord.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 import {
+  changeSessionRecord,
   keepCreation,
   keepRecord,
   removeCreation,
@@ -19,6 +20,7 @@ import type { LandingStores } from "./launchLandingReporting.ts";
 
 export type LaunchRecording = {
   session(session: HostSession, evidence: FirstInput): Promise<void>;
+  openingTurnFailed: (explanation: string) => Promise<void>;
   creating(workspace: string, endpoint: string): Promise<void>;
   refused(): Promise<void>;
 };
@@ -65,6 +67,21 @@ export function launchRecording(
       if (!(await updateRecord(request.source, record, stores)))
         throw new Error("The launch record was deleted.");
       retained = record;
+    },
+    async openingTurnFailed(explanation: string) {
+      const kept = retained;
+      if (kept === undefined) return;
+      await changeSessionRecord(
+        request.source,
+        kept.session,
+        (record) =>
+          record.launchedAt === kept.launchedAt &&
+          record.firstInput?.state === "confirmed"
+            ? { ...record, firstInput: { ...record.firstInput, explanation } }
+            : record,
+        undefined,
+        stores,
+      );
     },
     async creating(workspace: string, endpoint: string) {
       await keepCreation(

@@ -1,6 +1,6 @@
 // Startup settings admission keeps static host aliases distinct from a host
 // boundary's transient native offerings.
-import type { AgentLaunchRequest } from "../src/agentLaunch.ts";
+import { isCloudRequest, type AgentLaunchRequest } from "../src/agentLaunch.ts";
 import { cursorModelVerificationMessage } from "../src/hostDescription.ts";
 import { effortBlocked } from "../src/launchEffort.ts";
 import { launchHost, type LaunchHost } from "./launchHosts.ts";
@@ -15,6 +15,8 @@ export async function admitLaunchSettings(
   request: AgentLaunchRequest,
   host: LaunchHost,
 ): Promise<void> {
+  // Cloud uses the local catalog as a picker and lets the hosted CLI validate.
+  if (isCloudRequest(request)) return;
   // A host's fixed efforts are its whole offering. Codex efforts are checked
   // against the chosen model's native offering below. Grok Build uses the
   // same fixed list for every listed model.

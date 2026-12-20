@@ -173,8 +173,6 @@ test("a native lifecycle callback retains done intent and a diagnostic before un
       });
       if (!updated) throw new Error("The launch record was deleted.");
     },
-    creating: () => Promise.reject(new Error("Expected an existing record.")),
-    refused: () => Promise.reject(new Error("Expected an existing record.")),
   });
   native.interruptError = { code: -32000, message: "Native stop refused." };
 
