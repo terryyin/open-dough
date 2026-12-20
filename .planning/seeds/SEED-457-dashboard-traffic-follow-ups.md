@@ -39,7 +39,7 @@ deferred portraits and split code. These are hypotheses for delivery.
 
 **Identity:** SEED-457#open-and-refresh-the-board-over-a-slow-connection
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-open-and-refresh-the-board-over-a-slow-connection/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"fec7aa03eebf9d32903b8d639188b0481559ca69fdb92075f6520fde308b38fa","plan":"242c377ae7c4aa03f54899be5efc6e67f9a0e0eb6b2635d9cda364693b746ce0"}}
 ```
 
 A traveling developer can read the first cards sooner and follow new
@@ -53,6 +53,31 @@ to a8ba7affd added one of 648 published sessions yet transferred 597 kB
 in 17 successful Board reads. Compression alone still cost 190 kB.
 This is the first priority even if later monitoring work is deferred.
 No prerequisite. Most uncertainty concerns reuse across revisions.
+
+#### Goal
+
+Make the first useful Board and its updates affordable to a developer on
+a slow metered browser connection while preserving freshness.
+
+#### Scope
+
+Keep all three columns, focus and paging, direct review links, live terminal
+access, and the existing Git authority and disclosure boundaries. Cover cold
+open and the same page receiving a new pin. No persistent storage of private
+answers. Leave sessions history, notes and live terminal output to the next
+story. Evaluate encoded response bytes separately from first-card latency.
+
+#### Key examples
+
+- Open Backlog on a phone. Cards appear without transferring hidden columns'
+  portrait sheets or the optional Terminal and Review implementations. Reveal
+  their views and the corresponding images and tools work.
+- Request a large Board answer with gzip and receive the same data compressed.
+  A client declining gzip still reads it. Streams deliver promptly.
+- Publish one session beside hundreds of unchanged records. A live page can
+  show it without downloading the entire list or other unchanged Board bodies.
+  Recheck changed facts and moved branches. A new page or a missing baseline
+  can always obtain a valid full answer. Never carry facts between projects.
 
 <a id="use-less-roaming-data-while-monitoring-sessions"></a>
 
