@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
-- [Open and refresh the Board over a slow connection](seeds/SEED-457-dashboard-traffic-follow-ups.md#open-and-refresh-the-board-over-a-slow-connection) — SEED-457#open-and-refresh-the-board-over-a-slow-connection ([plan](slice-plans/1012-open-and-refresh-the-board-over-a-slow-connection/PLAN.md))
 
 ## Backlog list
 
