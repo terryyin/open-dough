@@ -199,29 +199,48 @@ may require the hosted workflow to identify the launch in its result.
 
 **Identity:** SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1018-choose-model-and-reasoning-effort-for-cloud-sessions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"358406250c380a330ecbf5e8658f81675043f7858e6d9c60bd267ad5ddabaa22","plan":"090d06a69dca1e04ebb75f534f16845f8526a6a4bed886c6ba8d0a4177113b27"}}
 ```
 
-A developer starting cloud Refinement or Execution can choose the model
-and reasoning effort supported by the selected cloud host, or leave
-either at its default. Start with Codex Cloud. Keep local launch choices
-unchanged.
+**Goal.** A developer starting Refinement or Execution on Codex Cloud can
+choose how the opening work runs and see what Codex used when returning to
+the session. The Lizard PR #861 launch sent no overrides. Its terminal
+later showed GPT-6.3-Astra with high effort, after the choice could have
+changed how the work ran.
 
-The Lizard PR #861 launch sent no overrides. Its terminal later showed
-GPT-6.3-Astra with high effort. Reading the terminal after launch helps
-explain one run but gives the developer no control over the next one.
+**Scope.** Offer the model and reasoning effort supported by the signed-in
+Codex Cloud account and let either setting use the cloud default independently.
+For an effort-only choice, use the cloud default model and offer efforts that
+are supported for it. Apply explicit choices to the opening turn of the
+existing tracked Refinement and eligible Execution starts. Preserve local
+launch choices and the eligibility rules for hosted work. Keep default starts
+available when customization is unavailable.
 
-Choose a supported pair and start once. The hosted session uses those
-choices. On return, show what was requested and what the host confirms
-it used, including when it resolved a default. Label an unreported value
-as unknown. If an explicit choice becomes unavailable, explain it before
-launch or surface the host's refusal. Never silently substitute a default
-or start a second session. Leave the default path usable when a host
-offers no customization.
+Show the requested settings and the host-confirmed opening-turn settings
+on the saved session when the developer returns. Show a host-resolved
+default when reported and **Unknown** for any unreported value. If a choice
+goes stale, explain the problem before submission or surface the host's
+refusal. Silent fallback can run the workflow at an unintended cost or
+capability. A second submission risks duplicate work and assignments.
 
-**Effort hypothesis** — M, medium confidence. Verify which settings the
-cloud host accepts and reports for a real launch. This can ship on its
-own or be deferred while developers continue with defaults.
+Changing settings after launch, customizing other hosted providers, and
+cross-dashboard settings synchronization are deferred. This story can ship
+independently of cloud session filtering, finish detection, and input alerts.
+
+**Key examples**
+
+- A developer selects an offered model and effort in Cloud Refinement.
+  Start sends one opening turn using both values. After reopening the
+  Dashboard, the same session shows the requested and confirmed pair.
+- A developer starts an eligible Cloud Execution with an explicit effort and
+  the model left at default. The hosted start delegates model selection to
+  Codex and applies the effort. A model-only start likewise delegates effort.
+- When customization is unavailable, both defaults still allow a start. On
+  return, the session shows each value the host reported and labels a missing
+  value **Unknown**.
+- A previously offered pair has become unavailable by Start. The developer
+  sees why it could not be used. Reopening or checking the outcome of an
+  ambiguous submission keeps the original session and submits no second turn.
 
 <a id="show-when-codex-cloud-needs-input"></a>
 
