@@ -21,7 +21,7 @@ import {
   useSessionsSidebar,
 } from "./SessionsSidebar.tsx";
 import type { OpenSessionsSidebarSessionEntry } from "./SessionsSidebarSessionEntry.tsx";
-import { Terminal } from "./Terminal.tsx";
+import { OnDemandTerminal } from "./OnDemandViews.tsx";
 import { usePageSidePanel } from "./pageSidePanel.ts";
 import { shownRecord } from "./sidePanelContent.ts";
 import { SessionsOnPage, type SessionOperation } from "./pageSessions.ts";
@@ -194,7 +194,7 @@ export function PageFrame({
                         />
                       )}
                       {terminal && (
-                        <Terminal
+                        <OnDemandTerminal
                           key={sessionKey(terminal.record.session)}
                           session={terminal}
                           current={shownRecord(records, terminal)}

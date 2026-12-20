@@ -36,7 +36,7 @@
   height: calc(3 * (var(--portrait-size) + 2 * var(--portrait-edge)));
   border: inherit;
   border-radius: inherit;
-  background-image: var(--portrait-large), var(--portrait);
+  background-image: var(--portrait);
   background-position: var(--portrait-tile), var(--portrait-tile);
   background-size: inherit;
   background-repeat: inherit;
@@ -56,6 +56,7 @@
 
 .agent-portrait:hover::after,
 .agent-portrait.portrait-gesture-blend:hover::before {
+  background-image: var(--portrait-large), var(--portrait);
   opacity: 1;
   transform: translateY(-50%);
 }

@@ -1,10 +1,27 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type CSSProperties,
+} from "react";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import {
   agentNames,
   nerdAgentNames,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
 import "./agent-portrait.css";
+
+// A paged Board keeps clipped columns and their focus targets mounted.
+// Keep a portrait in place once seen, without requesting new hidden images.
+export const PortraitsVisible = createContext(true);
+
+export function useShowPortrait(identity: string | undefined) {
+  const visible = useContext(PortraitsVisible);
+  const [seen, setSeen] = useState(visible ? identity : undefined);
+  if (visible && seen !== identity) setSeen(identity);
+  return visible || seen === identity;
+}
 
 const portraitsPerAtlas = 6;
 
@@ -60,6 +77,9 @@ export function AgentPortrait({
   name: string;
   label?: string | undefined;
 }) {
+  if (!useShowPortrait(name)) {
+    return <span className="agent-portrait" aria-hidden="true" />;
+  }
   if (nerdAgentNames.includes(name)) {
     return <NerdCartoonPortrait name={name} label={label} />;
   }

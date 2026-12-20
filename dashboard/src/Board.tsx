@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { PortraitsVisible } from "./AgentPortrait.tsx";
 import type { OpenRoster } from "./AgentAssignmentFacts.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { useBoardProjection, type BoardProjection } from "./boardProjection.ts";
@@ -48,15 +49,19 @@ export function BoardRegion({
   launches,
   onOpenRoster,
   projection,
-}: BoardProps & { readonly projection: BoardProjection }) {
+  active = true,
+}: BoardProps & {
+  readonly projection: BoardProjection;
+  readonly active?: boolean;
+}) {
   const { placed, recent } = projection;
   const columns = columnsOf(work);
   const summaries: readonly ColumnSummary[] = [
     ...columns.map(({ column }) => column),
     recent.column,
   ];
-  const { frame, row, shown, leftmost, move, sliding, slid, hidden } =
-    useColumnPaging(summaries.length);
+  const { frame, row, shown, leftmost, move, sliding, slid, hidden, visible } =
+    useColumnPaging(summaries.length, active);
   const left = summaries[leftmost - 1];
   const right = summaries[leftmost + shown];
   const swipeView = useBoardSwipe(move);
@@ -114,17 +119,20 @@ export function BoardRegion({
           <Columns
             work={work}
             columns={columns}
+            showsPortraits={visible}
             launches={launches}
             doneOnCard={placed.doneOnCard}
             onOpenRoster={onOpenRoster}
           />
-          <RecentlyDone
-            view={recent}
-            sourceId={sourceId}
-            publishedRevision={work.revision}
-            project={project}
-            launches={launches}
-          />
+          <PortraitsVisible value={visible(columns.length)}>
+            <RecentlyDone
+              view={recent}
+              sourceId={sourceId}
+              publishedRevision={work.revision}
+              project={project}
+              launches={launches}
+            />
+          </PortraitsVisible>
         </div>
       </div>
       {right && (

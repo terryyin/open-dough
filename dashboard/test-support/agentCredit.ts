@@ -12,6 +12,7 @@ import { inspectedDetail } from "./storyCardControls.ts";
 // session's terminal panel, or one of their credit parts, such as a card's
 // owner or scan line.
 export function credit(holder: Locator) {
+  const portrait = holder.locator(".agent-portrait");
   return {
     // A Taken card's owner, or the gap that stands in its place.
     owner: holder.locator(".story-card-owner"),
@@ -20,7 +21,8 @@ export function credit(holder: Locator) {
     activity: holder.locator(".preparing-activity"),
     agent: holder.locator(".owner-agent"),
     // The agent's portrait beside its name.
-    portrait: holder.locator(".agent-portrait"),
+    portrait,
+    hoverPortrait: () => portrait.hover(),
     // The scan line: agent · human · host · model.
     line: holder.locator(".owner-line"),
     // The detail's and roster's summary: agent or mode · host · model.

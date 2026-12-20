@@ -26,7 +26,7 @@ Independent refactor before each delivery.
 ### 1. Open the visible Board first
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Behavior: The opening Board asks only for visible portrait assets and defers
@@ -40,6 +40,28 @@ Premise: The deployed phone replay mounted 11 portraits in hidden columns
 in a disposable build reduced initial JS to 339 kB and showed 15 cards.
 Reuse column paging visibility, CSS hover and React lazy boundaries. Preserve
 the alternate cartoon path, existing fallback and reduced motion.
+
+The production preview loaded only the visible column’s small sheet on a
+390 × 844 phone. In e2e/stories/board-opening-resources.spec.ts, paging
+requested the next sheet, hover requested its enlargement, and opening Terminal
+and Review requested their scripts and showed the session and Intent. A replaced
+script showed loading and recovery. The failure fixture must refuse both
+preload and import until reload. The eight focused journeys passed after that
+repair. The wider 75 journeys and 232 mounted tests covered keyboard, touch,
+reduced motion, cartoon and human avatar fallback and retained destinations.
+The three initial scripts in dashboard/dist/index.html totaled 343.26 kB
+gzip in Vite’s build report (down 32% from 503 kB). This is an asset size
+comparison. No live Tailscale latency measurement was taken.
+
+Independent refactor unified the ordered columns and named the request
+checks. Rechecked the eight journeys, mounted tests and build.
+
+Accepted commands run under the AC power wrapper above
+
+- `npm run --silent lint -- --authored && npm run test:e2e -- agent-roster.spec.ts agent-terminal-done-reopen.spec.ts story-card-review-intent.spec.ts board-opening-resources.spec.ts`
+- `npm run --silent lint -- --authored && npm run test:e2e -- stories/ agent-terminal-done-reopen.spec.ts story-card-review-intent.spec.ts agent-terminal-avatar.spec.ts intent-ci-follow-up-return.spec.ts`
+- `npm run --silent lint -- --authored && npm run test:dashboard:frontend -- navigation/ stories/`
+- `npm run --silent lint -- --authored && npm run build:dashboard`
 
 ### 2. Transfer large Board responses compressed
 
@@ -76,6 +98,12 @@ and target principle for ordered published records. Keep memory bounded and
 fall back to full data. Existing per-pin checks continue to guard reachability.
 
 ## Current decisions
+
+Execution started at Honoka-chan’s claim c945384fc on codex/board-roaming-457
+in .worktrees/board-roaming-457 (created at c24dfd166, planning df10539a5).
+The publisher codex-open-and-refresh-the-board-over-a-slow-connection-457
+uses origin/main under coordinator board-roaming-457. CI watches push events
+for that target in terryyin/open-dough (ci.yml).
 
 This plan uses Trunk Mode (`--trunk`) for incremental deployment and feedback.
 [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)

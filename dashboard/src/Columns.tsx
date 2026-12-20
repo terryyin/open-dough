@@ -1,3 +1,4 @@
+import { PortraitsVisible } from "./AgentPortrait.tsx";
 import { SortableBacklog } from "./SortableBacklog.tsx";
 import { useBacklogEdit } from "./BacklogEditor.tsx";
 import { useLayoutEffect, type ReactNode } from "react";
@@ -29,14 +30,24 @@ export function columnsOf(work: PublishedWork) {
     entries,
   });
   return [
-    column("Backlog", work.backlog),
-    column("Taken", work.taken),
+    {
+      ...column("Backlog", work.backlog),
+      prioritized: true,
+      showsSliceProgress: false,
+    },
+    {
+      ...column("Taken", work.taken),
+      prioritized: false,
+      showsSliceProgress: true,
+      unreadableProfiles: work.unreadableProfiles,
+    },
   ] as const;
 }
 
 function Column({
   work,
-  view,
+  column: { name, entries: count },
+  entries,
   prioritized,
   showsSliceProgress,
   launches,
@@ -46,9 +57,8 @@ function Column({
   inspected,
   onOpenRoster,
   unreadableProfiles,
-}: {
+}: ColumnView & {
   work: PublishedWork;
-  view: ColumnView;
   prioritized: boolean;
   showsSliceProgress: boolean;
   launches: MachineSessions;
@@ -59,10 +69,6 @@ function Column({
   onOpenRoster: OpenRoster;
   unreadableProfiles?: readonly UnreadableProfile[] | undefined;
 }) {
-  const {
-    column: { name, entries: count },
-    entries,
-  } = view;
   const card = (entry: WorkEntry, index: number, handle?: ReactNode) => (
     <StoryCard
       work={work}
@@ -120,18 +126,19 @@ function Column({
 export function Columns({
   work,
   columns,
+  showsPortraits,
   launches,
   doneOnCard,
   onOpenRoster,
 }: {
   work: PublishedWork;
   columns: ReturnType<typeof columnsOf>;
+  showsPortraits: (column: number) => boolean;
   launches: MachineSessions;
   // Each unfinished card's own Done sessions (`./columnSessions.ts`).
   doneOnCard: DoneOnCard;
   onOpenRoster: OpenRoster;
 }) {
-  const [backlog, taken] = columns;
   const { selectedIdentity, toggle } = useStorySelection(work.source.id);
   const { inspected, open: inspect } = useStoryInspection(work.source.id);
   const { opening } = useStoryNavigation();
@@ -147,34 +154,21 @@ export function Columns({
     return stop;
   }, [opening, work.source.id, inspect]);
   return (
-    <>
-      <div className="columns">
-        <Column
-          work={work}
-          view={backlog}
-          prioritized
-          showsSliceProgress={false}
-          launches={launches}
-          doneOnCard={doneOnCard}
-          selectedIdentity={selectedIdentity}
-          onSelect={toggle}
-          inspected={inspected}
-          onOpenRoster={onOpenRoster}
-        />
-        <Column
-          work={work}
-          view={taken}
-          prioritized={false}
-          showsSliceProgress
-          launches={launches}
-          doneOnCard={doneOnCard}
-          selectedIdentity={selectedIdentity}
-          onSelect={toggle}
-          inspected={inspected}
-          onOpenRoster={onOpenRoster}
-          unreadableProfiles={work.unreadableProfiles}
-        />
-      </div>
-    </>
+    <div className="columns">
+      {columns.map((view, index) => (
+        <PortraitsVisible key={view.column.name} value={showsPortraits(index)}>
+          <Column
+            {...view}
+            work={work}
+            launches={launches}
+            doneOnCard={doneOnCard}
+            selectedIdentity={selectedIdentity}
+            onSelect={toggle}
+            inspected={inspected}
+            onOpenRoster={onOpenRoster}
+          />
+        </PortraitsVisible>
+      ))}
+    </div>
   );
 }

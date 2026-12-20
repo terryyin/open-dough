@@ -2,12 +2,12 @@ import { BoardRegion } from "./Board.tsx";
 import type { BoardProjection } from "./boardProjection.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
-import { IntentOnPage } from "./IntentPerspective.tsx";
+import { Suspense } from "react";
 import { IntentReadRecovery } from "./intentReadRecovery.tsx";
 import type { Visibility } from "./pageVisibility.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
-import { RetainedFollowUpPerspective } from "./RetainedFollowUpPerspective.tsx";
+import { IntentOnPage, RetainedFollowUpPerspective } from "./OnDemandViews.tsx";
 
 // The project's Board, kept mounted while hidden, and the Intent body that
 // replaces it when the route shows the Intent perspective.
@@ -41,6 +41,7 @@ export function BoardOrIntent({
       {work && projection && (
         <main hidden={!showsBoard}>
           <BoardRegion
+            active={showsBoard}
             sourceId={source.id}
             project={source.label}
             work={work}
@@ -52,22 +53,24 @@ export function BoardOrIntent({
       )}
       {showsIntent && (
         <IntentReadRecovery visibility={visibility} limitStands={limitStands}>
-          {followUp !== undefined ? (
-            <RetainedFollowUpPerspective
-              source={source}
-              work={work}
-              records={launches.records}
-              workspaces={launches.workspaces}
-              destination={followUp}
-            />
-          ) : (
-            <IntentOnPage
-              source={source}
-              work={work}
-              records={launches.records}
-              workspaces={launches.workspaces}
-            />
-          )}
+          <Suspense fallback={<p role="status">Loading Intent…</p>}>
+            {followUp !== undefined ? (
+              <RetainedFollowUpPerspective
+                source={source}
+                work={work}
+                records={launches.records}
+                workspaces={launches.workspaces}
+                destination={followUp}
+              />
+            ) : (
+              <IntentOnPage
+                source={source}
+                work={work}
+                records={launches.records}
+                workspaces={launches.workspaces}
+              />
+            )}
+          </Suspense>
         </IntentReadRecovery>
       )}
     </>

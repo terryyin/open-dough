@@ -42,6 +42,8 @@ export type ColumnPaging = {
   // The columns, counted from 0, that are neither shown nor sliding out of
   // view.
   readonly hidden: readonly number[];
+  // Defer image requests until the first width measurement.
+  readonly visible: (column: number) => boolean;
 };
 
 // How many of the `columns` the frame's stylesheet says fit right now.
@@ -106,10 +108,14 @@ function columnHolding(row: Element, element: Element): number | undefined {
   return column < 0 ? undefined : column;
 }
 
-export function useColumnPaging(columns: number): ColumnPaging {
+export function useColumnPaging(
+  columns: number,
+  active: boolean,
+): ColumnPaging {
   const frame = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(columns);
+  const [measuredCount, setShown] = useState<number>();
+  const shown = measuredCount ?? columns;
   const [position, setPosition] = useState(keptPosition.read);
   const [sliding, setSliding] = useState(false);
   // Where a slide started, whose columns stay until it ends.
@@ -125,7 +131,12 @@ export function useColumnPaging(columns: number): ColumnPaging {
 
   useLayoutEffect(() => {
     const measured = frame.current;
-    if (!measured) return undefined;
+    // An inactive Board has no width. Measure anew on return before
+    // exposing any images in the columns clipped by the active layout.
+    if (!active || !measured) {
+      setShown(undefined);
+      return undefined;
+    }
     const measure = () => {
       setShown(columnsShown(measured, columns));
     };
@@ -135,7 +146,7 @@ export function useColumnPaging(columns: number): ColumnPaging {
     return () => {
       observer.disconnect();
     };
-  }, [columns]);
+  }, [active, columns]);
 
   // The view moves to a position as a slide, unless the developer asked for
   // reduced motion, where it moves at once and no slide is left waiting to
@@ -211,5 +222,7 @@ export function useColumnPaging(columns: number): ColumnPaging {
     if (event.target === event.currentTarget) setSliding(false);
   }, []);
 
-  return { frame, row, shown, leftmost, move, sliding, slid, hidden };
+  const visible = (column: number) =>
+    active && measuredCount !== undefined && !hidden.includes(column);
+  return { frame, row, shown, leftmost, move, sliding, slid, hidden, visible };
 }

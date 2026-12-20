@@ -6,6 +6,7 @@
 // (`HumanCreditBrief`).
 
 import { useState, type ReactNode } from "react";
+import { useShowPortrait } from "./AgentPortrait.tsx";
 import type { AgentAssignment } from "./agentAssignments.ts";
 import "./agent-assignment.css";
 
@@ -30,6 +31,7 @@ function HumanAvatar({
   withInitials?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const shown = useShowPortrait(avatar);
   if (avatar === undefined || failed) {
     if (!withInitials) return null;
     return (
@@ -38,6 +40,7 @@ function HumanAvatar({
       </span>
     );
   }
+  if (!shown) return <span className="human-avatar" aria-hidden="true" />;
   return (
     <img
       className="human-avatar"

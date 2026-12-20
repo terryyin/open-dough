@@ -26,6 +26,11 @@ export function parts(page: Page) {
     }),
     // The review content, in place of the Board.
     intent: page.getByRole("main", { name: "Intent", exact: true }),
+    openingTerminal: page.getByRole("region", { name: "Opening terminal" }),
+    loadingView: (message: string) =>
+      page.getByRole("status").filter({ hasText: message }),
+    reloadView: () =>
+      page.getByRole("button", { name: "Reload dashboard" }).click(),
     board,
     backlog: board.getByRole("region", { name: "Backlog", exact: true }),
     taken: board.getByRole("region", { name: "Taken", exact: true }),
