@@ -273,6 +273,18 @@ the missing times. After deployment, run `--only unattended` on the host for the
 bytes and record the totals here: session data under 45 kB for a visit, against
 about 450 kB.
 
+Before, measured 2026-12-20 on the host against the deployed build
+`index-BSposFhQ.js` with `--only visits --headless`, three cold and warm pairs:
+
+| Received per visit | Cold | Refresh |
+| --- | --- | --- |
+| Whole connection | 1,608–1,610 kB | 759 kB |
+| Sessions reads | 443 kB | 443 kB |
+| Board reads, published sessions included | 156–158 kB | 156 kB |
+
+These are bytes only: the host's times say nothing about a slow link. Still
+open: the developer's slow-link run before deployment, and both runs after it.
+
 ## Learnings
 
 - Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form and
