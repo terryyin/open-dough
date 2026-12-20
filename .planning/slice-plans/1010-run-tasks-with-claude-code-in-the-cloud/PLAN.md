@@ -140,7 +140,7 @@ left queued and Ready there. Later native runs need their own new stories.
 ### 2. Bind cloud Refinement to the published revision
 
 Type: Behavior
-Status: planned
+Status: done
 
 Extend [preparation start](../../../Distribution/src/skills/dough-story-refinement/scripts/preparation-assignment.mjs)
 with the shared hosted input. Verify repository, target, story, queued
@@ -156,6 +156,17 @@ Omit the pin, lie in the prompt, change the repository or advance origin
 between fetch and push. Each refusal leaves no new assignment or branch
 on origin. Preserve the other writer's commit. Cover continuation after
 an uncertain push and ordinary local preparation.
+
+**Delivered.** One input, `--hosted-start '<JSON>'`, owned by
+`hosted-start.mjs`: version, repository, target, revision, identity, workflow
+and launch. Slice 5 adds its builder there. A hosted process without it may
+only continue the assignment its workspace holds. Stops are
+`hosted-start-refused` and `hosted-revision-moved`, and the announcement
+carries a `Hosted-Launch` trailer. Proof is in
+`preparation-assignment-hosted.test.mjs` and
+`preparation-assignment-hosted-race.test.mjs`. `--one-shot` publishes no
+assignment and takes no pin. Specs that start work fail when the suite itself
+runs in a hosted session.
 
 ### 3. Bind the hosted Take to one story branch
 

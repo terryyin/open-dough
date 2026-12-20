@@ -119,6 +119,13 @@ export async function fetchedTarget(workspace, targetRef, remote = "origin") {
   return readTrackingTip(workspace, originTrackingRef(targetRef, remote));
 }
 
+// Fetch `branch` of `remote` into its tracking ref, also in a clone whose own
+// fetch configuration does not track that branch.
+export async function fetchBranch(cwd, remote, branch) {
+  const refspec = `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`;
+  await git(cwd, "fetch", "--quiet", remote, refspec);
+}
+
 // Fetch and pin the observed tip of an authorized tracking ref for a decision.
 export async function observePublicationTarget(workspace, remote, tracking) {
   await git(workspace, "fetch", remote);

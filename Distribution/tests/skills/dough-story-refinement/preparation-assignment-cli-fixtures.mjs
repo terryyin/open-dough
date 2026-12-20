@@ -25,20 +25,23 @@ async function runJson(args, options = {}) {
 
 // Runs the installed-shape CLI `operation` for `identity` in `workspace`
 // against origin/main, as the shared guidance teaches.
-function assignment(operation, workspace, identity, extra) {
-  return runJson([
-    assignmentCli,
-    operation,
-    "--workspace",
-    workspace,
-    "--identity",
-    identity,
-    "--remote",
-    "origin",
-    "--target",
-    "main",
-    ...extra,
-  ]);
+function assignment(operation, workspace, identity, extra, options) {
+  return runJson(
+    [
+      assignmentCli,
+      operation,
+      "--workspace",
+      workspace,
+      "--identity",
+      identity,
+      "--remote",
+      "origin",
+      "--target",
+      "main",
+      ...extra,
+    ],
+    options,
+  );
 }
 
 // Operations that publish run with trunk authority from a separate workspace.
@@ -48,11 +51,20 @@ const publishing = (trunk) => [
   "--push-authorized",
 ];
 
-export function startPreparation(trunk, workspace, identity, extra = []) {
-  return assignment("start", workspace, identity, [
-    ...publishing(trunk),
-    ...extra,
-  ]);
+export function startPreparation(
+  trunk,
+  workspace,
+  identity,
+  extra = [],
+  options = {},
+) {
+  return assignment(
+    "start",
+    workspace,
+    identity,
+    [...publishing(trunk), ...extra],
+    options,
+  );
 }
 
 export function continuePreparation(trunk, workspace, identity, extra = []) {
@@ -84,6 +96,6 @@ export function abandonLostPreparation(trunk, profile, extra = []) {
   ]);
 }
 
-export function releasePreparation(workspace, identity) {
-  return assignment("release", workspace, identity, []);
+export function releasePreparation(workspace, identity, options = {}) {
+  return assignment("release", workspace, identity, [], options);
 }

@@ -2,7 +2,13 @@
 // names, a remote that refuses pushes or loses a response after accepting,
 // and a rival writer racing a push. They shape the remote only; announcing,
 // releasing and abandoning stay with the production CLI.
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { renderAgentProfile } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { agentNames } from "../../../src/skills/dough-product-backlog/scripts/product-backlog-agent-rotation.mjs";
@@ -66,6 +72,11 @@ function hook(trunk, name, body) {
 export const refusePushes = (trunk) =>
   hook(trunk, "pre-receive", "echo 'trunk is frozen' >&2\nexit 1\n");
 
+// Opens a reference-transaction hook body that acts once main is updated.
+const onceMainAccepted = `[ "$1" = committed ] || exit 0
+grep -q ' refs/heads/main$' || exit 0
+`;
+
 // The next push to main is accepted, then the connection drops before the
 // pusher hears so: the receive process dies after updating the ref. The
 // returned function says whether that has happened.
@@ -74,14 +85,30 @@ export function loseNextResponse(trunk) {
   hook(
     trunk,
     "reference-transaction",
-    `[ "$1" = committed ] || exit 0
-grep -q ' refs/heads/main$' || exit 0
-[ -e '${marker}' ] && exit 0
+    `${onceMainAccepted}[ -e '${marker}' ] && exit 0
 touch '${marker}'
 kill -9 $PPID
 `,
   );
   return () => existsSync(marker);
+}
+
+// The next push to main leaves its fate unknown: origin becomes unreachable
+// right after accepting it, or before receiving it. The returned function
+// brings origin back.
+export function loseOriginDuringNextPush(trunk, { accepted }) {
+  const away = `${trunk.origin}-away`;
+  const lift = hook(
+    trunk,
+    accepted ? "reference-transaction" : "pre-receive",
+    `${accepted ? onceMainAccepted : ""}mv '${trunk.origin}' '${away}'
+kill -9 $PPID
+`,
+  );
+  return () => {
+    renameSync(away, trunk.origin);
+    lift();
+  };
 }
 
 // Before the next push from `checkout` (or any worktree of it) leaves, another
