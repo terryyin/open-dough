@@ -149,7 +149,7 @@ After independent consolidation, repeated 156 backend and six mounted cases pass
 
 ### 3. Transfer live screen redraws compactly
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A terminal that negotiates compression receives large redraws over
 fewer bytes. Input, text order, binary controls and clients without compression
@@ -159,6 +159,26 @@ Proof: Measure bytes at the real terminal WebSocket upgrade for repeated
 ANSI frames with and without negotiation, verify exact output, controls and
 interactive input. Use a controlled host attachment at the native boundary.
 Run terminal and session attachment readers.
+
+Accepted proof on cee8d65fd with owned edits. agent-terminal-boundary
+uses a controlled native attachment at the real AgentTerminals upgrade.
+For 100 synthetic 22-row ANSI frames plus two echoes the unmodified
+server used 185,076 B in both cases. With independent message compression
+the negotiating client read 17,428 B versus 185,076 B ordinary. Both
+received identical ordered text and binary readiness frames. Counts
+exclude handshake and transport overhead. Passed 117 backend, 42
+mounted and 79 E2E including terminal attachment, input and resize.
+Commands under caffeinate.
+Independent consolidation of the shared native stand-in repeated the same
+measurement and passed all 13 affected backend cases.
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- terminals/ agent-terminal-reopen agent-launch-done`
+
+- `npm run --silent lint -- --authored && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- $(git diff --name-only) $(rg -l "agentTerminals\.ts|agent-terminal-boundary\.spec\.ts" --glob "*.{tsx,ts,mjs}" dashboard e2e) && npm run --silent test:dashboard:backend -- agent-launch-codex-startup agent-launch-host-identity agent-terminal-done-codex-boundary session-workspace-retirement-startup agent-completion-quiet-rename && npm run --silent test:dashboard:frontend -- terminals/ agent-terminal-done compact-session-entry`
+
+- `npm run --silent lint -- --authored && npm run --silent test:e2e -- terminals/ sessions/agent-terminal- sessions/session-workspace-retirement sessions/agent-session-cursor- sessions/recently-done-sessions-sidebar-reopen`
+
+- `npm run --silent lint -- --authored && node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- dashboard/backend-tests/support/syntheticPty.ts $(rg -l "syntheticPty\.ts|recoveredCursorPty\.ts" --glob "*.{tsx,ts,mjs}") && npm run --silent test:dashboard:backend -- agent-terminal-boundary kept-client-screen-write-queue live-terminal-diagnostic-capture cursor-recover-split-paint cursor-recover-submitted-chip`
 
 ## Review
 

@@ -55,7 +55,15 @@ function refuseUpgrade(socket: Duplex, { status, message }: RefusedRequest) {
 }
 
 export class AgentTerminals {
-  private readonly sockets = new WebSocketServer({ noServer: true });
+  private readonly sockets = new WebSocketServer({
+    noServer: true,
+    // Compress large redraws independently, leaving small messages alone.
+    perMessageDeflate: {
+      serverNoContextTakeover: true,
+      clientNoContextTakeover: true,
+      threshold: 1024,
+    },
+  });
   private readonly attachments = new TerminalAttachments();
   private closed = false;
   private readonly httpServer: HttpServer | null;

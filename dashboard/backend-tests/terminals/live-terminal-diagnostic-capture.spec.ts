@@ -10,40 +10,7 @@ import {
   LiveTerminalClient,
 } from "../../server/liveTerminalClient.ts";
 import { settleKeep } from "../../server/terminalKeep.ts";
-
-type SyntheticPty = {
-  readonly pty: IPty;
-  readonly emit: (chunk: string) => void;
-  readonly exit: () => void;
-};
-
-function syntheticPty(): SyntheticPty {
-  let onData: ((chunk: string) => void) | undefined;
-  let onExit: (() => void) | undefined;
-  return {
-    pty: {
-      cols: 80,
-      rows: 24,
-      onData: (listener: (chunk: string) => void) => {
-        onData = listener;
-        return { dispose() {} };
-      },
-      onExit: (listener: () => void) => {
-        onExit = listener;
-        return { dispose() {} };
-      },
-      resize: () => {},
-      kill: () => {},
-      write: () => {},
-    } as unknown as IPty,
-    emit: (chunk: string) => {
-      onData?.(chunk);
-    },
-    exit: () => {
-      onExit?.();
-    },
-  };
-}
+import { syntheticPty } from "../support/syntheticPty.ts";
 
 const session = makeMe.aHostSession
   .cursor({
