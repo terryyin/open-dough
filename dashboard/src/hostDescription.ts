@@ -109,7 +109,7 @@ export const hostDescriptions = {
       "Check the dashboard history and native Codex conversations before continuing; a recorded conversation is resumed, never submitted again.",
   },
   cursor: {
-    name: "Grok Build",
+    name: "GraphBuild",
     branchNamespace: "cursor/",
     // This invocation spells a skill as `/dough-execute-plan`.
     skillSigil: "/",

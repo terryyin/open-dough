@@ -23,6 +23,7 @@ import {
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   deploymentCursorTest as test,
   expect,
@@ -57,7 +58,9 @@ for (const text of ["", "why is the CI slow?"]) {
     });
     await page.goto("/");
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
-    await launch.showsName("Start a session in Open Dough in Grok Build");
+    await launch.showsName(
+      `Start a session in Open Dough in ${hostName("cursor")}`,
+    );
     await expect(launch.model).toHaveValue("");
     if (!blank) await launch.fillDraft(text);
     await launch.start();

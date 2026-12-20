@@ -13,6 +13,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   expect,
   test,
@@ -50,7 +51,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   });
   const launch = await pressStoryStart(queued, "execution");
   await launch.chooseHost("cursor");
-  await launch.showsName("Start execution in Grok Build");
+  await launch.showsName(`Start execution in ${hostName("cursor")}`);
   await expect(launch.model).toHaveValue("");
   await launch.fillDraft("Implement the selected slice.");
   await launch.start();

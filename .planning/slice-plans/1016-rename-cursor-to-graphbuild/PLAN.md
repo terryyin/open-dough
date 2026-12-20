@@ -69,7 +69,7 @@ was written.
 ### 1. Show GraphBuild where the host name is already shared
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With this host available, the developer opens it. Dashboard text
 composed through `hostName` or `hostDescriptions.cursor.name`, including the
@@ -143,3 +143,35 @@ Slice-plan refinement was not needed. The two slices are one spoken name:
 first where it is already shared, then the sentences that still spell it.
 Further cuts would split that name by file. This review found no remaining
 slice-specific concern.
+
+## Learnings
+
+Slice 1 used 15.3 active minutes and is the story's first overrun. The implementer returned the name change and its proof at 12.6 minutes. Acceptance before the clock was paused crossed the limit. The sizing assumption that the composed-reader search and acceptance would finish inside 15 minutes was false by a few tenths. The product change is the one shared name plus the readers that already used it. Slice 2 still owns the sentences that spell the name themselves.
+
+## Accepted proof
+
+Promise: dashboard text composed through `hostName` or `hostDescriptions.cursor.name`, including the startup recovery heading and the displayed host name, says GraphBuild.
+
+- Boundary: `StartupRecovery` mounted in Vitest browser mode. Setup: `makeMe.anAcceptedAttempt.adHoc({ host: "cursor" })`. Observation: `startup-recovery.spec.ts` heading "Ad hoc session · session start in GraphBuild". Command: `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/frontend.vitest.config.mts dashboard/frontend-tests/launches/startup-recovery.spec.ts -t "Cursor recovery offers Recheck"`. Result: pass, 1 selected, 3 skipped. Run record: `slice1-startup-recovery.log.run.json`, exitStatus 0, revision `b4052ff6790b71337eabc3cfea35cdf64ac711b0`.
+- Boundary: story card, launch headings, preparation credit, and retained final-report sentence. Setup: published profile and recorded cursor sessions. Observation: those sentences equal text composed with `hostName("cursor")` in `taken-agent-profile.spec.ts`, the three cursor launch specs, `session-attribution.spec.ts`, `session-workspace-retirement-cursor.spec.ts`, and `final-report-admission.spec.ts`. Commands: the backend Vitest file and the Playwright file list in `slice1-report.md`. Result: pass. Run records: `slice1-final-report.log.run.json` and `slice1-composed-readers.log.run.json`, both exitStatus 0 at the same revision.
+
+Refactor: none — already clean. Report: `slice1-refactor-report.md`.
+
+## Story obligations
+
+### G1. Session row host text is not asserted
+Reported: slice 1 — "No whole-text reader asserts a cursor session row's `.session-entry-host`."
+Story clause: "The dashboard and the session's displayed host name say GraphBuild."
+Disposition: proved by slice 1: startup-recovery.spec.ts heading "Ad hoc session · session start in GraphBuild"; taken-agent-profile.spec.ts scan line and mark equal hostName("cursor"); SessionEntry.tsx renders hostName(record.session.host) on .session-entry-host with no other spelling.
+
+### G2. Launches directory was not run as a directory
+Reported: slice 1 — "dashboard/frontend-tests/launches/ was not run as a directory."
+Story clause: "The dashboard and the session's displayed host name say GraphBuild."
+Disposition: no user cost "The dashboard, the session's displayed host name, and the other words Open Dough shows or sends for that host say GraphBuild": the filtered recovery test observed the heading, and the skipped tests in that file do not assert this host's composed name.
+
+## Execution
+
+- Mode: story-branch. Replanning permission: existing planning authority preserved.
+- Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Ordinary publication target is the remote execution branch. The claim's CI is unobserved: the host bridge did not confirm `CI_MONITOR_READY`, so no story-branch observer was started.

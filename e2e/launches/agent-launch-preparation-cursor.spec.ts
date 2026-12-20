@@ -18,6 +18,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   expect,
   test,
@@ -61,7 +62,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   const launchDialog = await (
     await pressStoryStart(card, "refinement")
   ).chooseHost("cursor");
-  await launchDialog.showsName("Start refinement in Grok Build");
+  await launchDialog.showsName(`Start refinement in ${hostName("cursor")}`);
   await expect(launchDialog.model).toHaveValue("");
   await (await launchDialog.fillDraft(instruction)).start();
 

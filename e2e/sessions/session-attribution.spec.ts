@@ -18,6 +18,7 @@ import {
   storyC,
 } from "../../dashboard/test-support/preparingJourney.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"] });
@@ -85,7 +86,7 @@ test("a retained session keeps its own listing facts after release and a later p
       hasText: journey.preparers.refining,
     }),
   ).toHaveText(
-    `${journey.preparers.refining} · Later Allocator · Grok Build · later-model`,
+    `${journey.preparers.refining} · Later Allocator · ${hostName("cursor")} · later-model`,
   );
   const originalAfterReuse = sessionEntryShowing(
     storyCard(parts(page).backlog, storyC),
