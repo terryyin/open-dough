@@ -34,6 +34,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Measure and guard dashboard performance on slow connections](seeds/SEED-491-measure-and-guard-dashboard-performance-on-slow-connections.md#measure-and-guard-dashboard-performance-on-slow-connections) — SEED-491#measure-and-guard-dashboard-performance-on-slow-connections
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
 - [Save a reorder over compatible backlog changes](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes) — SEED-386#save-a-reorder-over-compatible-backlog-changes
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
