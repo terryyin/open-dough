@@ -90,6 +90,48 @@ bytes and limit in failure output. Also withhold the expected update to
 show that cheaper broken delivery fails. Restore and rerun. Record exact
 commands, setup, observed effects and results here. Avoid shipping faults.
 
+### Run the live comparison
+
+[live-cost.mjs](live-cost.mjs) is the probe for slices 1–2. Run it on a
+remote client on the slow link, awake and on this branch after `npm ci` and
+`npx playwright install chromium`. It opens its own browser window:
+
+`node .planning/slice-plans/1017-slow-connection-budgets/live-cost.mjs --url https://<dashboard tailnet name>/ --connection "<kind of link>"`
+
+It takes three cold and warm pairs, an idle minute, a Sessions window that
+waits for a real state change, then asks for the disposable session's terminal
+to be opened and typed into for a minute. It saves aggregate figures in
+`dashboard-live-cost.json`, also when a later step fails. That file holds no
+URL, identifier or text. Its `path` says direct, relayed or `LOCAL`.
+
+It counts TCP payload in both directions across all sockets at a loopback
+pipe on the client, TLS and HTTP/2 framing included. IP and TCP headers,
+retransmits and tunnel overhead are outside it. The browser's own encoded
+response sizes rank the contributors and are kept apart.
+
+Checked on the deployment host against the deployed Dashboard on 2026-12-20.
+This is no slow-link result. One HTTP/2 socket carried everything. Of four
+pairs, cold visits took 1.5–1.7 MB down and warm ones 0.75–0.84 MB, with
+scripts about 340 kB cold and under 100 B warm. Sessions reads were about
+450 kB in both. Browser figures left 1–6% of received bytes unattributed
+(TLS and framing). A quiet minute took 78 kB in total, mostly CI status and
+settings, Board reads and images. The state-change and terminal windows have
+not been observed there.
+
+Slices 3–6 proceed before that run. Their calibration uses repeated fixture
+runs and the contributors above. Slice 2 then compares them with the live
+figures and revises a workload that misses a major live contributor.
+
+Slice 1 used 33.6 active minutes. Its estimate left out building the probe.
+Only the owner-operated observation remains.
+
+## Story obligations
+
+### G1. Live slow-connection comparison awaits a remote client
+Reported: slice 1 — "The deployment host can only check the method; no remote client on a slow link was available to the executor."
+Story clause: "Measure the deployed Dashboard from one visible browser tab on a real slow Tailscale connection."
+Disposition: return
+
 ## Ordered slices
 
 ### 1. Compare a cold Board with a warm refresh on the real link
