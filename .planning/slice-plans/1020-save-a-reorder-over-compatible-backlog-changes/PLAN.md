@@ -208,7 +208,7 @@ bundles the reconcile module.
 ### 4. Confirm a reconciled Save after a lost answer
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Save's answer is lost → the Board checks fresh origin → if origin holds
 the draft's moves, with or without other changes, the edit ends. If it does not and
@@ -247,7 +247,7 @@ Disposition: proved by slice 3: `backlog-incoming.spec.ts`, "after a conflict a 
 ### G4. A lost answer after a reconciled push reads as incoming
 Reported: slice 2 — "A lost answer after a reconciled push still reads as incoming until slice 4."
 Story clause: "answer is checked against origin under the same rules before another Save"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `backlog-recovery.spec.ts`, "origin holding the draft's moves with $change confirms the Save", "fresh origin holding $held permits only an explicit retry" and "fresh origin with C above B shows the conflict and keeps Save and Cancel".
 
 ### G5. The conflict message is unchecked at narrow width
 Reported: slice 2 — "The conflict message at narrow width, which slice 3 covers."
@@ -258,6 +258,11 @@ Disposition: proved by slice 3: `backlog-incoming.spec.ts`, "a conflict message 
 Reported: slice 2 — "It now says the branch advanced even if the backlog changed."
 Story clause: "automatic retry after a lost"
 Disposition: no user cost "a compatible change never costs a fresh edit": the sentence is true in both cases, nothing is published, the draft stays and the next Save reconciles with the new tip.
+
+### G7. An order that does not fit its own base is unasserted in the recovery check
+Reported: slice 4 — "No test covers a plain `BacklogError` (an order that does not fit its own base) staying unconfirmed."
+Story clause: "checked against origin under the same rules before another Save"
+Disposition: no user cost "checked against origin under the same rules before another Save": the Board builds every order from the stories of its own base, so this input cannot arise there, and the check treats it as unconfirmed.
 
 ## Verification and delivery
 

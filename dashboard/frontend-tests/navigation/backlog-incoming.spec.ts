@@ -12,6 +12,7 @@ import {
   b,
   bUpdated,
   c,
+  d,
   work,
   narrow,
   changedFacts,
@@ -29,7 +30,6 @@ import {
   priorities,
 } from "./backlog-editing.ts";
 
-const d = story("D", 4);
 const e = story("E", 5);
 const dAddedCTaken = laterBoard("c", [a, b, d], [c]);
 const accepted = { status: "accepted", revision: "d".repeat(40) } as const;

@@ -4,11 +4,12 @@ import { activateButton } from "../page-objects/activateButton.ts";
 import { activate, selectCard } from "./recent-stories-frame.ts";
 import { mountBoard } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
-import { boardWork, story } from "./board-work.ts";
+import { boardWork } from "./board-work.ts";
 import {
   a,
   b,
   c,
+  d,
   work,
   other,
   refreshed,
@@ -113,7 +114,7 @@ test("the tinted draft stays with its project through selection and an unrelated
 test("incoming membership leaves C only in Taken and locks moves until Cancel", async () => {
   const { supply, move } = await draftWithBFirst();
   const tint = background(backlog);
-  supply([laterBoard("b", [a, story("D", 4), b], [c])]);
+  supply([laterBoard("b", [a, d, b], [c])]);
   await expect.element(incoming).toBeVisible();
   expect(background(backlog)).toBe(tint);
   await priorities("B", "A", "D");

@@ -42,10 +42,7 @@ export function canSubmit({ publication }: Draft) {
 
 // While a Save is unsettled, a changed backlog may be our own push.
 export function hasIncomingChange(draft: Draft, shown: string) {
-  return (
-    draft.publication?.status === "incoming" ||
-    (canSubmit(draft) && draft.baseText !== shown)
-  );
+  return canSubmit(draft) && draft.baseText !== shown;
 }
 
 // An accepted order is held until the Board catches up with it. The Board may

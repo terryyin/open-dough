@@ -19,7 +19,6 @@ export type BacklogOrderRequest = z.infer<typeof backlogOrderRequestSchema>;
 
 export const backlogOrderResultSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("accepted"), revision }),
-  z.strictObject({ status: z.literal("incoming") }),
   z.strictObject({
     status: z.literal("conflict"),
     message: z.string().min(1),

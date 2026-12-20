@@ -18,6 +18,8 @@ import { boardWork, story } from "./board-work.ts";
 export const a = story("A", 1);
 export const b = story("B", 2);
 export const c = story("C", 3);
+// Not on the first Board; a later change adds it.
+export const d = story("D", 4);
 const listed = (entries: PublishedWork["backlog"]) =>
   entries.map(({ title, identity, canonical }) => ({
     title,
