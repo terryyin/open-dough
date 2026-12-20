@@ -71,14 +71,12 @@ export async function pinCloudRequest(
   if (
     request.host !== "codex" ||
     request.policy !== undefined ||
-    request.model !== undefined ||
-    request.effort !== undefined ||
     request.options?.length ||
     request.attachmentClaims?.length ||
     request.attachments !== undefined
   )
     return refused(
-      `Codex Cloud requires tracked ${request.workflow} with default settings and no attachments.`,
+      `Codex Cloud requires tracked ${request.workflow} with the standard session policy, no workflow options, and no attachments.`,
     );
 
   const folder = machine.checkout(source);

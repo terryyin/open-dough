@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "dd795620-d025-4ff2-b1b9-ef1710e46ab3",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T09:27:50.533Z",
+  "story": "SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions",
+  "ranges": [
+    {
+      "base": "0e5a002c1da9ed92d1e2424c47ffe6def5879c74",
+      "candidate": "d8bffe5a51d638d317d9bc2aa15bdbdb27e4e06f"
+    },
+    {
+      "base": "d8bffe5a51d638d317d9bc2aa15bdbdb27e4e06f",
+      "candidate": "ccd62fdc29023a85ee272808db0e03f1113b55af"
+    },
+    {
+      "base": "ccd62fdc29023a85ee272808db0e03f1113b55af",
+      "candidate": "c3eddc48bb2a68a7978cd2b84c4202dead437b1b"
+    },
+    {
+      "base": "c3eddc48bb2a68a7978cd2b84c4202dead437b1b",
+      "candidate": "7eb48f83663e9c08ca390bd4c371f21cc6f2d801"
+    },
+    {
+      "base": "7eb48f83663e9c08ca390bd4c371f21cc6f2d801",
+      "candidate": "de08264ad123987c4a40edd351bb7ea3a7dbc423"
+    },
+    {
+      "base": "de08264ad123987c4a40edd351bb7ea3a7dbc423",
+      "candidate": "758136b71f405955b9ab9cdb0aee5349476bf01f"
+    }
+  ]
+}

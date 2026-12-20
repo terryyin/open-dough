@@ -15,7 +15,9 @@ import { present } from "./sessions-sidebar-page.ts";
 
 const cloudOnly = page.getByRole("checkbox", { name: "Cloud only" });
 const sessions = page.getByRole("button", { name: "Sessions", exact: true });
-const grok = page.getByRole("button", { name: "Running Grok Build sessions" });
+const graphBuild = page.getByRole("button", {
+  name: "Running GraphBuild sessions",
+});
 const openBody = () =>
   present(document.querySelector(".sessions-sidebar-sessions"), "open list");
 const openList = () => page.elementLocator(openBody());
@@ -85,7 +87,7 @@ test("Cloud only keeps cross-project open launches, counts the visible set, and 
   await expect.element(figure("3 active sessions")).toBeVisible();
   await expect.element(figure("1 session needs attention")).toBeVisible();
   await shown.header.click();
-  await grok.click();
+  await graphBuild.click();
   const divider = shown.region.getByRole("separator", {
     name: "Recently done sessions divider",
   });
@@ -100,7 +102,7 @@ test("Cloud only keeps cross-project open launches, counts the visible set, and 
   await expect.poll(titles).toEqual(["Remote plan", "Remote work"]);
   await expect.element(figure("2 active sessions")).toBeVisible();
   await expect.element(figure("0 sessions need attention")).toBeVisible();
-  await expect.element(grok).not.toBeInTheDocument();
+  await expect.element(graphBuild).not.toBeInTheDocument();
   await expect
     .poll(() => Number(divider.element().getAttribute("aria-valuemax")))
     .toBeGreaterThan(availableWithGrok);
@@ -127,7 +129,7 @@ test("Cloud only keeps cross-project open launches, counts the visible set, and 
     ]);
   await expect.element(figure("3 active sessions")).toBeVisible();
   await expect.element(figure("1 session needs attention")).toBeVisible();
-  await expect.element(grok).toHaveAttribute("aria-expanded", "true");
+  await expect.element(graphBuild).toHaveAttribute("aria-expanded", "true");
 });
 
 test("Recently done fills its pages with cloud matches and opens the chosen older thread after scrolling", async () => {

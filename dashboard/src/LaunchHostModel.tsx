@@ -10,11 +10,32 @@ import { hostName, launchHosts } from "./sessionCapabilities.ts";
 import { hostDescription, type HostDescription } from "./hostDescription.ts";
 import { type AgentLaunchRequest, type LaunchModel } from "./agentLaunch.ts";
 
-function chosenFeedback(
-  item: LaunchHostOptions["models"][number] | undefined,
+type LaunchCatalog = {
+  options?: LaunchHostOptions;
+  error?: string;
+  retry: () => void;
+};
+
+function modelFeedback(
+  model: LaunchModel,
   modelCatalog: NonNullable<HostDescription["modelCatalog"]>,
+  { options, error }: LaunchCatalog,
+  inCloud: boolean,
 ): string {
-  if (item === undefined) return modelCatalog.unavailable;
+  if (error !== undefined)
+    return inCloud
+      ? "Local Codex choices could not be read. Retry or use Cloud defaults."
+      : error;
+  if (options === undefined) return modelCatalog.reading;
+  if (model === "")
+    return inCloud
+      ? "Codex Cloud chooses the model."
+      : modelCatalog.defaultNote;
+  const item = options.models.find((item) => item.model === model);
+  if (item === undefined)
+    return inCloud
+      ? "This model is unavailable in local Codex. Choose another model or use the Cloud default."
+      : modelCatalog.unavailable;
   return [item.description, modelCatalog.chosenNote]
     .filter((part) => part !== undefined && part !== "")
     .join(" ");
@@ -29,19 +50,17 @@ export function LaunchHostModel({
   catalog,
   effort,
   onEffort,
+  inCloud = false,
   // Feedback maintenance keeps Codex-only effort until that story lands.
   effortHosts = launchHosts,
 }: {
-  readonly catalog: {
-    options?: LaunchHostOptions;
-    error?: string;
-    retry: () => void;
-  };
+  readonly catalog: LaunchCatalog;
   readonly effort: string;
   readonly onEffort: (effort: string) => void;
   readonly effortHosts?: readonly AgentLaunchRequest["host"][];
   readonly id: string;
   readonly host: AgentLaunchRequest["host"];
+  readonly inCloud?: boolean;
   // Absent when the host is fixed.
   readonly onHost: ((host: AgentLaunchRequest["host"]) => void) | undefined;
   readonly model: LaunchModel;
@@ -51,26 +70,28 @@ export function LaunchHostModel({
   const showEffort = effortHosts.includes(host);
   return (
     <div className="launch-dialog-row">
-      <div className="launch-dialog-field">
-        <label htmlFor={`${id}-host`}>Host</label>
-        <select
-          id={`${id}-host`}
-          className="frame-input"
-          value={host}
-          disabled={onHost === undefined}
-          onChange={(event) => {
-            onHost?.(event.target.value as AgentLaunchRequest["host"]);
-            onModel("");
-            onEffort("");
-          }}
-        >
-          {launchHosts.map((choice) => (
-            <option key={choice} value={choice}>
-              {hostName(choice)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {!inCloud && (
+        <div className="launch-dialog-field">
+          <label htmlFor={`${id}-host`}>Host</label>
+          <select
+            id={`${id}-host`}
+            className="frame-input"
+            value={host}
+            disabled={onHost === undefined}
+            onChange={(event) => {
+              onHost?.(event.target.value as AgentLaunchRequest["host"]);
+              onModel("");
+              onEffort("");
+            }}
+          >
+            {launchHosts.map((choice) => (
+              <option key={choice} value={choice}>
+                {hostName(choice)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="launch-dialog-field">
         <label htmlFor={`${id}-model`}>Model</label>
         <select
@@ -85,8 +106,10 @@ export function LaunchHostModel({
           }}
         >
           <option value="">
-            {modelCatalog?.defaultLabel ??
-              `Default (your ${hostName(host)} setting)`}
+            {inCloud
+              ? "Use Cloud default"
+              : (modelCatalog?.defaultLabel ??
+                `Default (your ${hostName(host)} setting)`)}
           </option>
           {modelCatalog !== undefined &&
             model !== "" &&
@@ -109,19 +132,7 @@ export function LaunchHostModel({
         </select>
         {modelCatalog !== undefined && (
           <div id={`${id}-model-feedback`} className="quiet" aria-live="polite">
-            <p>
-              {catalog.error ??
-                (catalog.options === undefined
-                  ? modelCatalog.reading
-                  : model === ""
-                    ? modelCatalog.defaultNote
-                    : chosenFeedback(
-                        catalog.options.models.find(
-                          (item) => item.model === model,
-                        ),
-                        modelCatalog,
-                      ))}
-            </p>
+            <p>{modelFeedback(model, modelCatalog, catalog, inCloud)}</p>
             {catalog.error && (
               <button
                 type="button"
@@ -143,33 +154,33 @@ export function LaunchHostModel({
           onEffort={onEffort}
           options={catalog.options}
           error={catalog.error}
+          inCloud={inCloud}
         />
       )}
     </div>
   );
 }
 
-// Default settings only. Leave local choices intact when toggling.
 export function CloudChoice({
   selected,
   select,
-  custom,
-}: CloudSelection & { readonly custom: boolean }) {
+  restricted,
+}: CloudSelection & { readonly restricted: boolean }) {
   return (
     <label>
       <input
         type="checkbox"
         checked={selected}
-        disabled={custom && !selected}
+        disabled={restricted && !selected}
         onChange={(event) => {
           select(event.target.checked);
         }}
       />{" "}
       Run in Codex Cloud
-      {custom && (
+      {restricted && (
         <span className="quiet">
           {" "}
-          (requires default settings and no images)
+          (requires standard session and workflow options, with no images)
         </span>
       )}
     </label>

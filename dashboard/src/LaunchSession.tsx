@@ -8,6 +8,7 @@ import {
   type SessionAccess,
 } from "./sessionAccess.ts";
 import { type LaunchWithState } from "./agentLaunch.ts";
+import { isCloudSession } from "./hostSession.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
 import {
@@ -79,6 +80,11 @@ export function LaunchSessionNotice({
     !(input?.intent === "blank" && input.state === "not-requested");
   return (
     <>
+      {isCloudSession(record.session) &&
+        input?.state === "confirmed" &&
+        input.explanation !== undefined && (
+          <p className="launch-problem">{input.explanation}</p>
+        )}
       {inputUncertain && (
         <p className="launch-problem">
           {input?.intent === "blank"

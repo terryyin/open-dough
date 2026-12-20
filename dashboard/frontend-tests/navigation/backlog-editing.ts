@@ -1,3 +1,7 @@
+import type {
+  BacklogOrderRequest,
+  BacklogOrderResult,
+} from "../../src/backlogOrder.ts";
 import type { publishBacklogOrder } from "../../src/backlogOrderClient.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
@@ -14,17 +18,34 @@ import { boardWork, story } from "./board-work.ts";
 export const a = story("A", 1);
 export const b = story("B", 2);
 export const c = story("C", 3);
+// Not on the first Board; a later change adds it.
+export const d = story("D", 4);
+const listed = (entries: PublishedWork["backlog"]) =>
+  entries.map(({ title, identity, canonical }) => ({
+    title,
+    identity,
+    href: canonical.recorded,
+  }));
 export function queueText(...entries: PublishedWork["backlog"]) {
-  return renderPublishedBacklog({
-    queued: entries.map(({ title, identity, canonical }) => ({
-      title,
-      identity,
-      href: canonical.recorded,
-    })),
+  return renderPublishedBacklog({ queued: listed(entries) });
+}
+// A later Board whose cards and file text state the same queue and Taken.
+export function laterBoard(
+  revision: string,
+  queued: PublishedWork["backlog"],
+  taken: PublishedWork["taken"] = [],
+) {
+  return boardWork(queued, {
+    revision: revision.repeat(40),
+    taken,
+    backlogText: renderPublishedBacklog({
+      queued: listed(queued),
+      taken: listed(taken),
+    }),
   });
 }
 export const work = boardWork([a, b, c], { backlogText: queueText(a, b, c) });
-const bUpdated = story("B", 2, {
+export const bUpdated = story("B", 2, {
   dependencies: {
     status: "unavailable",
     problem: "New dependency observation",
@@ -45,6 +66,7 @@ export const other = boardWork([story("X", 4)], {
 export const incoming = page.getByText("Edited · Incoming changes", {
   exact: true,
 });
+export const saving = page.getByText("Edited · Saving…", { exact: true });
 export const cancel = page.getByRole("button", { name: "Cancel", exact: true });
 export const edited = page.getByText("Edited", { exact: true });
 export const backlog = board.column("Backlog");
@@ -117,4 +139,22 @@ export async function draftWithBFirst(
   await priorities("B", "A", "C");
   await expect.element(edited).toBeVisible();
   return actions;
+}
+
+// Records each Save and leaves it pending until the test answers the latest.
+export function heldPublication() {
+  const requests: BacklogOrderRequest[] = [];
+  let settle!: (result: BacklogOrderResult) => void;
+  return {
+    requests,
+    publish: (request: BacklogOrderRequest) => {
+      requests.push(request);
+      return new Promise<BacklogOrderResult>((resolve) => {
+        settle = resolve;
+      });
+    },
+    answer: (result: BacklogOrderResult) => {
+      settle(result);
+    },
+  };
 }

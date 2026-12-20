@@ -5,6 +5,7 @@ import { z } from "zod";
 import { cursorHeldLabelSchema } from "./cursorHeldLabel.ts";
 import { agentLaunchEndpoint } from "./launchRequest.ts";
 import { launchRecordSchema } from "./launchRecord.ts";
+import { hostName } from "./sessionCapabilities.ts";
 
 export const cursorRunnerSessionsEndpoint = `${agentLaunchEndpoint}/cursor-sessions`;
 
@@ -27,15 +28,16 @@ export type CursorRunnerStatus = z.infer<typeof cursorRunnerStatusSchema>;
 export function cursorRunnerSentence(
   runner: CursorRunnerStatus | "reading",
 ): string {
+  const name = hostName("cursor");
   switch (runner) {
     case "reading":
-      return "Reading the Grok Build runner…";
+      return `Reading the ${name} runner…`;
     case "running":
-      return "The Grok Build runner is running.";
+      return `The ${name} runner is running.`;
     case "not-running":
-      return "The Grok Build runner is not running.";
+      return `The ${name} runner is not running.`;
     case "unreachable":
-      return "The Grok Build runner cannot be reached.";
+      return `The ${name} runner cannot be reached.`;
   }
 }
 

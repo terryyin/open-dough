@@ -69,17 +69,16 @@ export function LaunchDialog({
     notOfferedLine,
   );
   const { selected, flags } = selection;
-  const { model, setModel, effort, setEffort, catalog, settingsBlocked } =
-    useLaunchSettings(readOptions, sourceId, host, projectContext);
-  const attachments = useLaunchAttachments();
   const inCloud = cloud?.selected === true;
-  const custom =
-    model !== "" ||
-    effort !== "" ||
+  const { model, setModel, effort, setEffort, catalog, settingsBlocked } =
+    useLaunchSettings(readOptions, sourceId, host, projectContext, inCloud);
+  const attachments = useLaunchAttachments();
+  const cloudRestricted =
     flags.length > 0 ||
     attachments.files.length > 0 ||
     session.chosen.policy !== undefined;
-  const cannotSubmit = (inCloud && custom) || settingsBlocked || dictation.busy;
+  const cannotSubmit =
+    (inCloud && cloudRestricted) || settingsBlocked || dictation.busy;
   // Unless a launch found existing changes to confirm, closes with its answer.
   const confirmation = useLaunchConfirmation({
     id,
@@ -160,27 +159,30 @@ export function LaunchDialog({
               }}
             />
             {dictation.controls}
-            {cloud && <CloudChoice {...cloud} custom={custom} />}
+            {cloud && <CloudChoice {...cloud} restricted={cloudRestricted} />}
+            {!inCloud && (
+              <LaunchAttachments
+                id={id}
+                items={attachments.items}
+                refusals={attachments.refusals}
+                onAdd={attachments.addFiles}
+                onRemove={attachments.removeAt}
+                disabled={dictation.busy}
+              />
+            )}
+            <LaunchHostModel
+              id={id}
+              host={host}
+              onHost={onHost}
+              model={model}
+              onModel={setModel}
+              effort={effort}
+              onEffort={setEffort}
+              catalog={catalog}
+              inCloud={inCloud}
+            />
             {!inCloud && (
               <>
-                <LaunchAttachments
-                  id={id}
-                  items={attachments.items}
-                  refusals={attachments.refusals}
-                  onAdd={attachments.addFiles}
-                  onRemove={attachments.removeAt}
-                  disabled={dictation.busy}
-                />
-                <LaunchHostModel
-                  id={id}
-                  host={host}
-                  onHost={onHost}
-                  model={model}
-                  onModel={setModel}
-                  effort={effort}
-                  onEffort={setEffort}
-                  catalog={catalog}
-                />
                 {session.group(id)}
                 {options !== undefined && options.options.length > 0 ? (
                   <LaunchOptions

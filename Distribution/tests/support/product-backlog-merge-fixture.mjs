@@ -16,16 +16,21 @@ export function reportedMergeChanges(outcome) {
 }
 
 export function mergeRefusal(ancestor, first, second) {
-  let message;
+  return mergeDispute(ancestor, first, second).message;
+}
+
+// The whole refusal, for a case that also reads which work it disputes.
+export function mergeDispute(ancestor, first, second) {
+  let refused;
   assert.throws(
     () => mergeBacklogs(ancestor, first, second),
     (error) => {
       assert.ok(error instanceof BacklogError);
-      message = error.message;
+      refused = error;
       return true;
     },
   );
-  return message;
+  return refused;
 }
 
 // Entries named by a single letter, so a list's order reads as its letters and

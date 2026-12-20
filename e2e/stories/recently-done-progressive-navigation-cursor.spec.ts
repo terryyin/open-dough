@@ -1,5 +1,5 @@
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
-// A Running Grok Build sessions row the runner still holds, for a session whose
+// A Running GraphBuild sessions row the runner still holds, for a session whose
 // retained Done record belongs to the published story at ordinal 27, chosen from another
 // project: Open Dough's stories show, Recently done extends exactly through
 // the entry, reading only the records through it, and the entry is brought
@@ -13,6 +13,7 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // published stories are read once.
 
 import { agentTerminalEndpoint } from "../../dashboard/src/agentTerminal.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -64,7 +65,7 @@ test.use({
   cursorScreen: "working",
 });
 
-test("choosing a Running Grok Build sessions row from Pygardon reveals its published Done story once entries 1 to 27 are read, and closing its terminal returns the keyboard to the session", async ({
+test(`choosing a Running ${hostName("cursor")} sessions row from Pygardon reveals its published Done story once entries 1 to 27 are read, and closing its terminal returns the keyboard to the session`, async ({
   afterGitHubStops,
   page,
   dashboard,

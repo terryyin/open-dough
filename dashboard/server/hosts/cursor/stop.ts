@@ -4,6 +4,7 @@
 // delivered — throws a HostOperationFailure naming the remaining state.
 import type { HostSession } from "../../../src/agentLaunch.ts";
 import { cursorRunnerSentence } from "../../../src/cursorRunnerSessions.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import { HostOperationFailure } from "../../hostLaunch.ts";
 import {
@@ -29,7 +30,7 @@ export async function stopCursor(
   const delivered = await hangupCursorClient(session, undefined, signal);
   if (!delivered) {
     throw new HostOperationFailure(
-      "Stop unconfirmed: the hangup could not be delivered to the Grok Build runner, so this session may still be held and working.",
+      `Stop unconfirmed: the hangup could not be delivered to the ${hostName("cursor")} runner, so this session may still be held and working.`,
     );
   }
   const deadline = Date.now() + confirmWaitMs;
@@ -46,7 +47,7 @@ export async function stopCursor(
     if (held === undefined) return;
     if (Date.now() >= deadline || signal.aborted) {
       throw new HostOperationFailure(
-        `Stop unconfirmed: the Grok Build runner still holds this session (${held.label}); it may still be working.`,
+        `Stop unconfirmed: the ${hostName("cursor")} runner still holds this session (${held.label}); it may still be working.`,
       );
     }
     await sleep(confirmPollMs);

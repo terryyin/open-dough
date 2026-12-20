@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "e1051b6b-d522-4f45-bb93-1c65579c72de",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T09:52:52.969Z",
+  "story": "SEED-491#measure-and-guard-dashboard-performance-on-slow-connections",
+  "ranges": [
+    {
+      "base": "c1283110ac7831a49bffa3d7d9722a79fa817364",
+      "candidate": "f6f378c5a3362428a191ef0a1198057ff28eebe3"
+    },
+    {
+      "base": "f6f378c5a3362428a191ef0a1198057ff28eebe3",
+      "candidate": "baf52d956b65f5e8cc9923dd5cf811999f5873c0"
+    },
+    {
+      "base": "baf52d956b65f5e8cc9923dd5cf811999f5873c0",
+      "candidate": "044556cae23fb6e6a2279e49d6714a4a16109c8d"
+    },
+    {
+      "base": "044556cae23fb6e6a2279e49d6714a4a16109c8d",
+      "candidate": "08d591e84003de139759ce59207dbb17338ca81c"
+    },
+    {
+      "base": "08d591e84003de139759ce59207dbb17338ca81c",
+      "candidate": "1d7ad02211860801d04db3d89a40e0eb603e6864"
+    },
+    {
+      "base": "1d7ad02211860801d04db3d89a40e0eb603e6864",
+      "candidate": "f64e9e6365c8e09a93d43d6f1ea14059cf46af20"
+    }
+  ]
+}

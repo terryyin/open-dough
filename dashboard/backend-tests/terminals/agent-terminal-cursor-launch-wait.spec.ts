@@ -35,9 +35,11 @@ function expectInstructionDeliveryTimedOut(
   launched: RawResponse,
   session: CursorSession,
 ) {
-  expect(JSON.parse(launched.body)).toEqual(
-    instructionDeliveryTimedOut(session),
+  const body = JSON.parse(launched.body) as { explanation?: string };
+  expect(body.explanation).toContain(
+    "GraphBuild did not show it took the instruction in time.",
   );
+  expect(body).toEqual(instructionDeliveryTimedOut(session));
 }
 
 describe(`Cursor launch wait`, () => {
@@ -116,13 +118,13 @@ describe(`Cursor launch wait`, () => {
           kind: "uncertain",
           reason: "timed-out",
           explanation:
-            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "GraphBuild is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const delivered = expectKeptCursorInstruction(server, instruction);
         expect(recorded.firstInput).toMatchObject({
           state: "uncertain",
           explanation:
-            "Grok Build is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
+            "GraphBuild is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.",
         });
         const pid = cursor.attaches()[0]?.pid ?? 0;
         expect(cursor.input(pid)).toBe("");

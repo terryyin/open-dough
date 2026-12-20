@@ -14,13 +14,16 @@ export function useLaunchSettings(
   sourceId: string,
   host: AgentLaunchRequest["host"],
   projectContext: boolean,
+  inCloud: boolean,
 ) {
-  const [model, setModel] = useState<LaunchModel>("");
-  const [effort, setEffort] = useState(() => initialEffort(host));
+  const [local, setLocal] = useState(() => defaultSettings(host));
+  const [cloud, setCloud] = useState(() => defaultSettings("codex"));
   useEffect(() => {
-    setModel("");
-    setEffort(initialEffort(host));
+    setLocal(defaultSettings(host));
+    setCloud(defaultSettings("codex"));
   }, [sourceId, host]);
+  const { model, effort } = inCloud ? cloud : local;
+  const setSettings = inCloud ? setCloud : setLocal;
   const catalog = useLaunchHostOptions(
     readOptions,
     sourceId,
@@ -33,11 +36,22 @@ export function useLaunchSettings(
     effort,
     catalog.options,
   );
-  return { model, setModel, effort, setEffort, catalog, settingsBlocked };
+  return {
+    model,
+    setModel: (model: LaunchModel) => {
+      setSettings((previous) => ({ ...previous, model }));
+    },
+    effort,
+    setEffort: (effort: string) => {
+      setSettings((previous) => ({ ...previous, effort }));
+    },
+    catalog,
+    settingsBlocked,
+  };
 }
 
-function initialEffort(host: AgentLaunchRequest["host"]): string {
-  return hostDescription(host).defaultEffort ?? "";
+function defaultSettings(host: AgentLaunchRequest["host"]) {
+  return { model: "", effort: hostDescription(host).defaultEffort ?? "" };
 }
 
 // A chosen model the host's catalog does not offer, or an effort the chosen

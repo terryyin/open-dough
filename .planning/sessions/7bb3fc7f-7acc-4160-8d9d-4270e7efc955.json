@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "7bb3fc7f-7acc-4160-8d9d-4270e7efc955",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T09:50:32.899Z",
+  "story": "SEED-386#save-a-reorder-over-compatible-backlog-changes",
+  "ranges": [
+    {
+      "base": "bb088356b78728343ff80854dc9d51b732bec79f",
+      "candidate": "f8ca03feb8ca79c7142feb3e58a63ff60da7d361"
+    }
+  ]
+}
