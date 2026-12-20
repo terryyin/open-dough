@@ -1,9 +1,10 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { appendedFileRecords } from "../../dashboard/test-support/support/appendedRecords.ts";
+import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
 
 export const thread = "aaaa1111-2222-4777-8666-000000112233";
@@ -26,6 +27,13 @@ if (fs.existsSync(home + "/refuse")) {
   process.exitCode = 1;
 } else if (process.argv[5].startsWith("$dough-execute-plan ")) {
   console.log(JSON.stringify({type:"turn.started"}));
+  function finish(result) {
+    fs.writeFileSync(home + "/receipt", result);
+    fs.renameSync(home + "/receipt", home + "/completed");
+  }
+  process.once("uncaughtExceptionMonitor", error => finish(JSON.stringify({
+    failure: error.message, status: error.status, stdout: error.stdout?.toString()
+  })));
   // A separate clone runs the installed Take with the submitted identity.
   const run = require("node:child_process").execFileSync;
   const hosted = home + "/hosted";
@@ -41,8 +49,7 @@ if (fs.existsSync(home + "/refuse")) {
     "--push-authorized", "--workspace-authorized", "--host", "codex",
   ], {cwd: hosted});
   console.log(JSON.stringify({type:"turn.completed"}));
-  fs.writeFileSync(home + "/receipt", receipt);
-  fs.renameSync(home + "/receipt", home + "/completed");
+  finish(receipt);
 } else {
   // Keep the CLI connected to a hosted turn until the dashboard closes.
   process.on("SIGTERM", () => {
@@ -63,12 +70,25 @@ export function cloudSubmissions(home: string) {
   return appendedFileRecords<Submission>(path.join(home, "submitted"));
 }
 
-// The hosted Take receipt becomes readable only after the turn ends.
-export function completedTake(home: string) {
+// The installed start runs a real clone and push. Use the launch budget
+// for its atomic outcome, and surface child failures without retrying them.
+export async function expectPublishedTake(home: string, origin: StartOrigin) {
   const file = path.join(home, "completed");
-  return existsSync(file)
-    ? (JSON.parse(readFileSync(file, "utf8")) as unknown)
-    : undefined;
+  await expect
+    .poll(() => existsSync(file), {
+      timeout: launchWaitMs,
+      message:
+        "Expected the hosted Take to produce a receipt or a runner failure",
+    })
+    .toBe(true);
+  const outcome: unknown = JSON.parse(readFileSync(file, "utf8"));
+  if (outcome && typeof outcome === "object" && "failure" in outcome)
+    throw new Error(`Hosted Take failed: ${JSON.stringify(outcome)}`);
+  expect(outcome).toMatchObject({
+    ok: true,
+    publishedSha: (await origin.originGit("rev-parse", "main")).trim(),
+  });
+  return outcome;
 }
 
 export function refuseCloudTurn(home: string) {

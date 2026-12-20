@@ -27,7 +27,7 @@ import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   cloudSubmissions,
-  completedTake,
+  expectPublishedTake,
   prepareCloudProject,
   thread,
   unloadCloudThread,
@@ -57,11 +57,11 @@ test("Reopen the cloud execution from Recently done after missing its published 
     );
     await (await start.chooseCloud()).start();
   });
+  await test.step("And the turn ends with only the Take published", () =>
+    expectPublishedTake(dashboard.home, origin));
   const agent =
-    await test.step("And the turn ends with only the Take published", async () => {
-      await expect.poll(() => completedTake(dashboard.home)).toBeDefined();
-      const [profile] = await origin.takenProfiles();
-      const name = agentNameOf(profile?.agent);
+    await test.step("And origin identifies the assigned agent", async () => {
+      const name = agentNameOf((await origin.takenProfiles())[0]?.agent);
       if (!name)
         throw new Error("Expected the hosted execution's assigned agent");
       return name;

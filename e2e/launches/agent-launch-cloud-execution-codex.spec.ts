@@ -31,7 +31,7 @@ import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   cloudSubmissions,
-  completedTake,
+  expectPublishedTake,
   prepareCloudProject,
   thread,
 } from "./cloudCodex.ts";
@@ -126,13 +126,8 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
     expect(prompt).not.toMatch(/localhost|127\.0\.0\.1|Established start/);
   });
   await test.step("And the completed turn has a published Take receipt", async () => {
-    await expect.poll(() => completedTake(dashboard.home)).toBeDefined();
-    const head = (await origin.originGit("rev-parse", "main")).trim();
-    expect(completedTake(dashboard.home)).toMatchObject({
-      ok: true,
-      publishedSha: head,
-      startingRevision: base,
-    });
+    const receipt = await expectPublishedTake(dashboard.home, origin);
+    expect(receipt).toMatchObject({ startingRevision: base });
   });
   await test.step("And origin has one new commit from the hosted publisher", async () => {
     expect((await origin.originGit("rev-parse", "main^")).trim()).toBe(base);

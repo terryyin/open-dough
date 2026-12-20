@@ -164,7 +164,7 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#find-cloud-sessions-and-see-which-finished
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md","assessment":"not-ready","reasons":["The cloud execution-return proof intermittently timed out waiting for the simulated Take. Slices 5 and 7 need a stable observation of the published Take and terminal return before reassessment."],"basis":{"document":"7bfd30783b7e2bfb7942e948164a124d9f6b69e64cf331fc94afa62c1feec1b0","plan":"5986444490c522fa101383889a4bfa816b4b05c9b9a5c89565ad992757a8099c"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"7bfd30783b7e2bfb7942e948164a124d9f6b69e64cf331fc94afa62c1feec1b0","plan":"35ca43211325c25b9fc43077d0425cfb7d183b6f11400230e6d4c6de3a2d8a9c"}}
 ```
 
 #### Goal

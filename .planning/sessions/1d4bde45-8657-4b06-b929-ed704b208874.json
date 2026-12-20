@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sessionId": "1d4bde45-8657-4b06-b929-ed704b208874",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T07:38:07.755Z",
+  "story": "SEED-493#observe-the-cloud-take",
+  "ranges": [
+    {
+      "base": "adec0ff9dbc025ca366469d9d3b7a667c685395e",
+      "candidate": "a87843e7414570f823999e71a3e2f360e2ba30fa"
+    },
+    {
+      "base": "a87843e7414570f823999e71a3e2f360e2ba30fa",
+      "candidate": "214203561172424b08b4ac6dc55c2868e0cad4f5"
+    }
+  ]
+}
