@@ -120,6 +120,31 @@ No hosted session was started. Documentation is from code.claude.com.
   commands without asking. The default mode for a session created by the
   CLI is undocumented.
 
+### Grok Build cloud, 2026-12-20
+
+The dashboard host `cursor` is already shown as Grok Build. On this Mac
+`agent cloud` manages cloud agents. `agent cloud send` pushes local
+changes on a temporary `cursor/cloud-agent-*` branch, so a launch from
+the developer's checkout would send unpublished work.
+
+The [Cloud Agents API](https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints)
+is a public beta at `POST https://api.cursor.com/v1/agents`. Its
+TypeScript SDK defaults `workOnCurrentBranch` to false, which pushes a
+new `cursor/…` branch, and `autoCreatePR` to false. Setting
+`autoCreatePR` opens a pull request when the run finishes. The create
+call names no branch and merges nothing. Posting an existing
+`bc-<uuid>` again returns 409.
+
+`agent cloud list` on `terryyin/open-dough` showed two finished agents
+with that older shape: `cursor/speed-slow-frontend-cases-33c5` became
+[pull request 2](https://github.com/terryyin/open-dough/pull/2) and
+`cursor/submit-wrapped-revived-cursor-continuation-e406` became
+[pull request 3](https://github.com/terryyin/open-dough/pull/3). Terry
+merged both on 2026-11-28. The newest finished agent that list
+returned, `bc-8ce5d166-fae3-48a3-9fbc-e920f91270ad`, recorded no branch
+and no pull request. No cloud agent was started for this check, so a
+push from the VM onto trunk is unobserved.
+
 ## Order and scope reduction
 
 Add the input indicator next, then access from another computer.
@@ -224,17 +249,115 @@ worked. Prove the same account can reconnect from a second machine.
 
 **Identity:** SEED-339#run-tasks-on-cursor-cloud-agents
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1014-run-tasks-on-cursor-cloud-agents/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c15e36db73aeb3a50d5b0377a4785a22bee4173cf775d01f970e9a6a83a2acb3","plan":"f2ca5dc813ea746257adfe8dc12d50f27992df7c3f1685142332730ce20d5d2c"}}
 ```
 
-A developer launches Open Dough work on a Cursor Cloud Agent and can
-return after a dashboard restart to inspect the same run and any branch
-it produced. A lost response must not lead to duplicate work. The developer
-can distinguish a provider branch from changes accepted on the project's
-target, even if no other cloud host is supported.
+#### Goal
 
-**Effort hypothesis** — M, medium confidence, assuming Cursor's documented
-run identity and result suffice without changing the installed workflow.
+A developer starts Refinement or Execution on a Grok Build cloud agent
+from the Board and can leave. On return the same run is still there,
+its branch is distinct from trunk, and that branch has been landed by
+the dashboard through the installed publication for the workflow.
+
+#### Scope
+
+Use the two story actions under Story Branch Mode only. Refinement
+starts from a queued story. Execution starts from a Ready story-branch
+story. The project is connected, with installed skills and the story
+published on origin. The Grok Build account can reach that repository.
+Local starts stay as they are. Codex Cloud stays on its own path.
+
+- **Story branch only.** The hosted session publishes the story branch
+  and stops before land or wrap-up. It does not publish onto trunk
+  during the session. Trunk Mode is refused for this cloud host: the
+  platform's direct push onto the starting ref would put unfinished
+  work on trunk, and the developer requires Story Branch Mode only.
+- **Requested revision.** The dashboard asks for the exact revision it
+  verified on origin. The create starts from that revision. On a
+  mismatch the session stops with no assignment.
+- **Published content only.** The create sends nothing absent from
+  origin. `agent cloud send` is not the launch, because it pushes
+  local changes. The developer's checkout may be dirty and stays
+  untouched.
+- **One run.** The dashboard chooses a `bc-<uuid>` and keeps it before
+  trusting the response. A lost response retries that id. A 409 is the
+  same run and sends no second prompt.
+- **Reopening.** The story links to the cloud agent. The link survives
+  a dashboard restart and stays with the story in Backlog, Taken and
+  Recently done.
+- **Branch and trunk.** The branch the run reports is the story branch.
+  The dashboard shows it beside what trunk has accepted. A finished
+  run is not landed. Git on origin establishes Preparing, Taken and
+  Done.
+- **Landing.** When the run has finished and the dashboard is running,
+  it starts the installed Dough Land for refinement, or Story Wrap Up
+  for execution, against that published branch. It does not merge a
+  pull request. While the computer is asleep, trunk stays as it was.
+
+Deferred: the cloud VM landing itself while the computer is off, an
+automatic pull request, an embedded terminal, needs-input replies,
+model and effort choices, ad hoc work, stopping a hosted session from
+the dashboard, sessions started outside it, and usage.
+
+#### Key examples
+
+- **Refinement.** Start a queued story and close the laptop. On return
+  the same agent opens. While the run is unfinished, trunk does not
+  hold the refinement. After the run finishes and the dashboard is
+  running, Dough Land runs against the provider branch. Preparing
+  clears once trunk accepts it.
+- **Execution.** Start a Ready story-branch story. One Take appears on
+  the provider branch. A Ready Trunk Mode story offers no cloud
+  execution. After the run finishes, Story Wrap Up runs against that
+  branch. The story reaches Recently done only once trunk holds the
+  closure, and the agent still opens.
+- **Lost response.** The create response never arrives. The next
+  attempt uses the stored id, receives the existing agent, and does
+  not send another prompt.
+- **Local work in progress.** The checkout is on another branch with
+  uncommitted edits and an unpushed commit. The hosted session starts
+  from the published revision without them, and the checkout is unchanged.
+- **Another revision.** Origin moved after the dialog was opened. The
+  start stops with no assignment and no saved agent.
+- **Asleep.** The run finishes while the laptop is off. Trunk is
+  unchanged until the dashboard runs again and starts the land or
+  wrap-up.
+
+#### UI
+
+Start offers **Run in Grok Build cloud** where Codex offers Codex Cloud,
+for a queued refinement and for execution of a Ready story-branch story.
+The dialog says the session publishes a story branch, that the dashboard
+lands that branch when the run finishes, and that Trunk Mode is
+unavailable. Where a local session offers **Open terminal**, a hosted
+Grok session offers **Open cloud agent**. The story shows the provider
+branch and whether trunk contains the land. Run status is local
+observation and never stands in for Git.
+
+#### Architecture
+
+The cloud agent is a crew on a side lot. The lot number is the `cursor/…`
+branch the platform assigns, and that number is the story branch. The
+dashboard is the clerk who, once the crew is finished, files the lot
+through the existing land or wrap-up. A finished sign on the lot is not
+the building entered on the street. The analogy breaks where a clerk
+would also accept a pull request as the filing: a GitHub merge carries
+no Preparing, Take, session record or done catalog, so the clerk starts
+the installed publication and leaves the request unmerged.
+
+This follows
+[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them).
+The launch record on this machine keeps the agent id, its link and the
+requested revision. The run's status and branch are local observation.
+Git on origin is Preparing, Taken, Done and the landed commits. The
+dashboard starts the workflow; it does not become a second integrator.
+[ADR 0009](../../docs/adrs/0009-git-branching-and-integration.md) is
+Proposed and binds nothing.
+
+**Effort hypothesis** — L, medium confidence. The Codex Cloud launch
+path exists. The land and wrap-up trigger does not, and whether a
+create with pull requests left off still opens one is unchecked until
+the plan's first slice.
 
 <a id="run-tasks-with-claude-code-in-the-cloud"></a>
 
