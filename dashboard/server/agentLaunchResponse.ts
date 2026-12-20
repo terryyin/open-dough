@@ -8,8 +8,7 @@
 // among them, is sent as JSON unencoded, and none is stored by the browser.
 import type { AutomaticStartMessagesAnswer } from "../src/automaticStartMessage.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { promisify } from "node:util";
-import { gzip } from "node:zlib";
+import { encodedJson, gzipJson } from "./jsonEncoding.ts";
 import type {
   Acceptance,
   ChangedAnswer,
@@ -72,8 +71,6 @@ export type SharedAnswer = {
   readonly gzipped?: () => Promise<Buffer>;
 };
 
-const gzipped = promisify(gzip);
-
 // The gzip encoding of one audience's answer, encoded asynchronously at most
 // once per revision and shared by every viewer asking for that revision. It
 // keeps only the latest revision's; a failed encoding is tried again by the
@@ -87,56 +84,13 @@ export class SharedGzip {
   of(revision: string, serialized: () => string): () => Promise<Buffer> {
     return () => {
       if (this.latest?.revision === revision) return this.latest.encoded;
-      const latest = { revision, encoded: gzipped(serialized()) };
+      const latest = { revision, encoded: gzipJson(serialized()) };
       this.latest = latest;
       latest.encoded.catch(() => {
         if (this.latest === latest) this.latest = undefined;
       });
       return latest.encoded;
     };
-  }
-}
-
-// An HTTP Semantics §12.5.3 qvalue, or undefined when malformed.
-function qvalue(parameters: readonly string[]): number | undefined {
-  for (const parameter of parameters) {
-    const [name, value] = parameter.split("=").map((part) => part.trim());
-    if (name?.toLowerCase() !== "q") continue;
-    return value !== undefined &&
-      /^(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)$/.test(value)
-      ? Number(value)
-      : undefined;
-  }
-  return 1;
-}
-
-// Whether an `Accept-Encoding` field value accepts gzip: named, or `*` when it
-// is not, with a nonzero weight. A request without the field is answered
-// unencoded, as an unknown caller's.
-function acceptsGzip(field: string | undefined): boolean {
-  if (field === undefined) return false;
-  let named: number | undefined;
-  let any: number | undefined;
-  for (const member of field.split(",")) {
-    const [coding = "", ...parameters] = member.split(";");
-    const name = coding.trim().toLowerCase();
-    const weight = qvalue(parameters) ?? 0;
-    if (name === "gzip" || name === "x-gzip") named ??= weight;
-    else if (name === "*") any ??= weight;
-  }
-  return (named ?? any ?? 0) > 0;
-}
-
-async function encodedFor(
-  acceptEncoding: string | undefined,
-  answer: SharedAnswer,
-): Promise<Buffer | undefined> {
-  if (!acceptsGzip(acceptEncoding)) return undefined;
-  try {
-    return await answer.gzipped?.();
-  } catch {
-    // The same JSON unencoded still answers the caller.
-    return undefined;
   }
 }
 
@@ -162,20 +116,15 @@ export async function launchResponse(
       headers,
       body: Buffer.from(JSON.stringify(answer.body)),
     };
-  const negotiated = answer.gzipped !== undefined;
-  const encoded = negotiated
-    ? await encodedFor(acceptEncoding, answer)
-    : undefined;
-  const body = encoded ?? Buffer.from(answer.serialized);
+  const encoded = await encodedJson(
+    acceptEncoding,
+    answer.serialized,
+    answer.gzipped,
+  );
   return {
     status: answer.status,
-    headers: {
-      ...headers,
-      "Content-Length": String(body.length),
-      ...(negotiated && { Vary: "Accept-Encoding" }),
-      ...(encoded !== undefined && { "Content-Encoding": "gzip" }),
-    },
-    body,
+    headers: { ...headers, ...encoded.headers },
+    body: encoded.body,
   };
 }
 

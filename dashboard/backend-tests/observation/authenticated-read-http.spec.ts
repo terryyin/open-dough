@@ -108,7 +108,7 @@ function checkRevision(
       source,
       since: shownRevision,
     }),
-    headers: { Origin: origin },
+    headers: { Origin: origin, "Accept-Encoding": "gzip" },
     ...options,
   });
 }
@@ -164,8 +164,9 @@ test("serves the matched avatar bytes with bounded image headers", async () => {
   github.serveAvatars(avatarPublication.avatarHost);
   const response = await http.rawRequest({
     url: avatarUrl(earlier),
-    headers: { Origin: origin },
+    headers: { Origin: origin, "Accept-Encoding": "gzip" },
   });
+  expect(response.headers["content-encoding"]).toBeUndefined();
   expect(response).toMatchObject({
     status: 200,
     headers: {
@@ -200,6 +201,7 @@ test("reports actionable login guidance for the selected source without exposing
   );
   const response = await checkRevision(undefined, pygardon.id);
   expect(response.status).toBe(502);
+  expect(response.headers["content-encoding"]).toBeUndefined();
   expect(response.headers["cache-control"]).toBe("no-store");
   expect(JSON.parse(response.body)).toEqual({
     error:

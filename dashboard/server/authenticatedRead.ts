@@ -49,6 +49,7 @@ import {
   type DiagnosticOutcome,
 } from "./readDiagnostics.ts";
 import type { Outcome } from "./readOutcome.ts";
+import { encodedJson, gzipJson } from "./jsonEncoding.ts";
 import { withReadTiming } from "./readTiming.ts";
 import { parseRequestedRead } from "./requestedRead.ts";
 import { parseRequestedRevisionStream } from "./requestedRevisionStream.ts";
@@ -82,15 +83,18 @@ async function answer(
   return read.kind === "refused" ? read : perform(req, boundary, source, read);
 }
 
-function respond(
+// Keep short acknowledgments and revision checks off the compression pool.
+const minimumGzipBytes = 1024;
+
+async function respond(
+  req: IncomingMessage,
   res: ServerResponse,
   outcome: Outcome | AvatarOutcome | DiagnosticOutcome,
   serverTiming: string,
-): void {
+): Promise<void> {
   // Disconnect is a cancellation trigger; a closed response has no audience.
-  if (res.writableEnded || res.destroyed) {
-    return;
-  }
+  const disconnected = () => res.writableEnded || res.destroyed;
+  if (disconnected()) return;
   // Never cache: answers may differ per invocation and must not linger. An
   // avatar is kept by this process instead.
   const headers = {
@@ -115,8 +119,17 @@ function respond(
     return;
   }
   if (outcome.kind === "answered") {
-    res.writeHead(200, headers);
-    res.end(JSON.stringify(outcome.answer));
+    const serialized = JSON.stringify(outcome.answer);
+    const encoded = await encodedJson(
+      req.headers["accept-encoding"],
+      serialized,
+      Buffer.byteLength(serialized) >= minimumGzipBytes
+        ? () => gzipJson(serialized)
+        : undefined,
+    );
+    if (disconnected()) return;
+    res.writeHead(200, { ...headers, ...encoded.headers });
+    res.end(encoded.body);
     return;
   }
   res.writeHead(outcome.kind === "refused" ? outcome.status : 502, headers);
@@ -171,7 +184,8 @@ export function installAuthenticatedReadMiddleware(
       return;
     }
     if (closed) {
-      respond(
+      void respond(
+        req,
         res,
         { kind: "refused", status: 503, message: "This dashboard is closing." },
         "",
@@ -183,11 +197,11 @@ export function installAuthenticatedReadMiddleware(
       if (stream !== undefined) {
         const source = admittedAuthenticatedRead(req, url.searchParams);
         if ("kind" in source) {
-          respond(res, source, "");
+          void respond(req, res, source, "");
           return;
         }
         if ("kind" in stream) {
-          respond(res, stream, "");
+          void respond(req, res, stream, "");
           return;
         }
         void streams.open(source, stream, req, res);
@@ -195,9 +209,7 @@ export function installAuthenticatedReadMiddleware(
       }
     }
     void withReadTiming(() => answer(req, boundary, url)).then(
-      ({ outcome, serverTiming }) => {
-        respond(res, outcome, serverTiming);
-      },
+      ({ outcome, serverTiming }) => respond(req, res, outcome, serverTiming),
     );
   };
   middlewares.use(handler);

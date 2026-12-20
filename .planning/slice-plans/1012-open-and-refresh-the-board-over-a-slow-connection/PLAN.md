@@ -66,7 +66,7 @@ Accepted commands run under the AC power wrapper above
 ### 2. Transfer large Board responses compressed
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 8 active minutes
 
 Behavior: A capable browser receives large successful authenticated JSON
@@ -75,6 +75,25 @@ no-store and instantaneous event delivery.
 Proof: HTTP boundary comparison with gzip, identity and refusal plus existing
 stream tests. The pinned 416,522-byte listing compressed to 136,199 bytes in
 the replay. Share negotiation from agentLaunchResponse with authenticatedRead.
+
+The authenticated boundary now negotiates gzip for successful JSON answers
+of at least 1 KiB. Encoding is asynchronous and reuses launch negotiation.
+The raw HTTP tests in authenticated-read-encoding.spec.ts verified fewer
+bytes, exact decoding, length, Vary, no-store and timing with 12 published
+session records. Both an omitted header and an explicit refusal with wildcard
+produced plain data. Short checks, images, login failures and prompt event
+delivery remained uncompressed. All 45 selected cases passed, including
+machine-session negotiation and order reconstruction. Proof remained valid
+after 6865a3f8f because the intervening repair touched only views and a
+mounted test. The repaired deferred views open on script completion even with
+a paused page clock. All 22 selected browser cases and four mounted cases
+passed and initial JavaScript measured 343.24 kB gzip after the repair.
+
+Independent refactor found no change necessary.
+
+Accepted command under the AC power wrapper above
+
+- `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- --workers=1 authenticated-read-http.spec.ts authenticated-read-encoding.spec.ts authenticated-read-revision-stream.spec.ts agent-launch-sessions-encoding.spec.ts agent-launch-sessions-changes.spec.ts`
 
 ### 3. Follow publications without retransmitting unchanged records
 
