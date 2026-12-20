@@ -23,6 +23,7 @@ import { stayedUp } from "../../dashboard/test-support/support/keptCursorTurn.ts
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 const sessionNote = "The chosen model applies to this session only.";
 const laterSessionsWarning =
   "Grok Build also saves a chosen model as your Grok Build setting for later sessions.";
@@ -87,8 +88,8 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     throw new Error("Cursor did not start a terminal client.");
   }
   const sessionId = client.sessionId;
-  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
   expect(prompt.split("\n\n")[0]).toMatch(/^\/dough-execute-plan /);
   expect(client.args).toEqual([
     "--session-id",
@@ -97,6 +98,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     workspace,
     "--model",
     "gpt-5.2",
+    ...cursorInitialPromptArgs(prompt),
   ]);
   const record = keptRecord(dashboard.home);
   expect(record.request.model).toBe("gpt-5.2");
@@ -120,6 +122,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     workspace,
     "--model",
     "gpt-5.2",
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(await origin.takenProfiles()).toEqual([
     expect.objectContaining({ host: "cursor", model: "gpt-5.2" }),
@@ -178,8 +181,8 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
-  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
   expectAdHocReportingInput(
     prompt,
     "why is the CI slow?",
@@ -191,6 +194,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
     client.sessionId,
     "--cwd",
     origin.project,
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(keptRecord(dashboard.home).request).not.toHaveProperty("model");
   expectDefaultLaunchHasNoScope(

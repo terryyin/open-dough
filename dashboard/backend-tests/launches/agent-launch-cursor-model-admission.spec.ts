@@ -16,6 +16,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { cursorHost } from "../../server/cursorHost.ts";
+import { cursorInitialPromptArgs } from "../../server/hosts/cursor/command.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { stopCursorRunner } from "../../server/hosts/cursor/runnerClient.ts";
 import { keptRecords } from "../../server/launchRecordStore.ts";
@@ -148,6 +149,7 @@ describe("launching on an admitted model", () => {
     if (client === undefined)
       throw new Error("Expected the prompted Cursor client.");
     expect(realpathSync(client.cwd)).toBe(realpathSync(origin.project));
+    const prompt = client.args.at(-1) ?? "";
     expect(client.args).toEqual([
       "--session-id",
       client.sessionId,
@@ -157,6 +159,7 @@ describe("launching on an admitted model", () => {
       "gpt-5.2",
       "--reasoning-effort",
       "low",
+      ...cursorInitialPromptArgs(prompt),
     ]);
     expect((await keptRecords(source.id))[0]?.request).toMatchObject({
       model: "gpt-5.2",

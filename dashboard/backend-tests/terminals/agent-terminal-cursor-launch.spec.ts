@@ -1,6 +1,6 @@
-// An instructed Cursor launch starts one kept terminal client and enters the
-// instruction when that client's screen is ready. Opening the terminal joins
-// that client. A screen that is not ready does not receive the instruction.
+// An instructed Cursor launch starts one kept terminal client and confirms
+// the initial prompt when that client's screen is ready. Opening the terminal
+// joins that client. A screen that is not ready does not confirm it.
 // A client that leaves before acceptance is agent-terminal-cursor-exit.spec.ts.
 import { realpathSync } from "node:fs";
 import path from "node:path";
@@ -18,6 +18,7 @@ import {
   withInstructedCursor,
 } from "../../test-support/support/keptCursorTurn.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
+import { cursorInitialPromptArgs } from "../../server/hosts/cursor/command.ts";
 
 const instruction = "hold this launch";
 const notice =
@@ -54,6 +55,7 @@ describe(`Cursor launch turn`, () => {
           sessionId,
           "--cwd",
           workspace,
+          ...cursorInitialPromptArgs(recorded.firstInput?.instruction ?? ""),
         ]);
         expect(client).toMatchObject({
           cwd: realpathSync(workspace),
@@ -64,9 +66,7 @@ describe(`Cursor launch turn`, () => {
         });
         if (client === undefined) throw new Error("No attached Cursor client.");
         expect(path.basename(client.executable)).toBe("cursor-agent");
-        expect(enteredInstruction(cursor, pid)).toBe(
-          recorded.firstInput?.instruction,
-        );
+        expect(cursor.input(pid)).toBe("");
         expect(processRunning(pid)).toBe(true);
 
         const terminal = await openCursorTerminal(server, sessionId);
@@ -93,7 +93,7 @@ describe(`Cursor launch turn`, () => {
     );
   }, 60_000);
 
-  test("a long multiline instruction is submitted after Cursor shows it as pasted text", async () => {
+  test("a long multiline instruction is the initial prompt and is not typed", async () => {
     const cursor = installFakeCursor({ screen: "composer" });
     const story = `${instruction}\n${"line of the launch instruction. ".repeat(40)}`;
     await withInstructedCursor(
@@ -105,7 +105,8 @@ describe(`Cursor launch turn`, () => {
         await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
-        expect(enteredInstruction(cursor, pid)).toBe(
+        expect(cursor.input(pid)).toBe("");
+        expect(cursor.attaches()[0]?.args.at(-1)).toBe(
           expectKeptCursorInstruction(server, story),
         );
       },
@@ -194,11 +195,10 @@ describe(`Cursor launch turn`, () => {
 
         cursor.showReady();
         await expect
-          .poll(() => enteredInstruction(cursor, pid))
-          .toContain(instruction);
-        await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
+        expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
+        expect(cursor.attaches()[0]?.args.at(-1)).toContain(instruction);
         expect(cursor.attaches()).toHaveLength(1);
         expect(cursor.attaches()[0]?.pid).toBe(pid);
         expect(processRunning(pid)).toBe(true);
@@ -228,18 +228,17 @@ describe(`Cursor launch turn`, () => {
         cursor.setAttachMode("arrow");
         expect(await shows(terminal, "❯")).toBe(true);
         await expect
-          .poll(() => enteredInstruction(cursor, pid))
-          .toContain(instruction);
-        await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
+        expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
+        expect(cursor.attaches()[0]?.args.at(-1)).toContain(instruction);
         expect(cursor.attaches()).toHaveLength(1);
         expect(cursor.attaches()[0]?.pid).toBe(pid);
       },
     );
   }, 60_000);
 
-  test("a long multiline instruction is submitted on the arrow composer", async () => {
+  test("a long multiline instruction is confirmed on the arrow composer without typing", async () => {
     const cursor = installFakeCursor({ screen: "arrow" });
     const story = `${instruction}\n${"line of the launch instruction. ".repeat(40)}`;
     await withInstructedCursor(
@@ -251,7 +250,8 @@ describe(`Cursor launch turn`, () => {
         await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
-        expect(enteredInstruction(cursor, pid)).toBe(
+        expect(cursor.input(pid)).toBe("");
+        expect(cursor.attaches()[0]?.args.at(-1)).toBe(
           expectKeptCursorInstruction(server, story),
         );
       },

@@ -14,3 +14,10 @@ export function cursorResumeFlags(
 ): readonly string[] {
   return ["--cwd", workspace, "--resume", sessionId];
 }
+
+// Grok Build submits this positional text as the interactive session's
+// initial prompt. `--verbatim` sends it unchanged. `--` stops a leading
+// dash from being parsed as a flag. The dashboard does not type or paste it.
+export function cursorInitialPromptArgs(prompt: string): readonly string[] {
+  return ["--verbatim", "--", prompt];
+}

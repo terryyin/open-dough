@@ -5,6 +5,7 @@
 // agent-terminal-cursor-launch.spec.ts.
 import { describe, expect, test } from "vitest";
 import { instructionDeliveryTimedOutExplanation } from "../../server/hosts/cursor/instructionDelivery.ts";
+import { cursorInitialPromptArgs } from "../../server/hosts/cursor/command.ts";
 import { launchWaitMs } from "../../test-support/support/launchWait.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
 import {
@@ -12,7 +13,6 @@ import {
   heldOnWorkspaceTrust,
   keptCursor,
   expectKeptCursorInstruction,
-  keptFirstInputState,
   withInstructedCursor,
 } from "../../test-support/support/keptCursorTurn.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
@@ -62,7 +62,8 @@ describe(`Cursor launch wait`, () => {
         await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
-        expect(enteredInstruction(cursor, pid)).toContain(instruction);
+        expect(enteredInstruction(cursor, pid)).not.toContain(instruction);
+        expect(cursor.attaches()[0]?.args.at(-1)).toContain(instruction);
         expect(processRunning(pid)).toBe(true);
         expect(cursor.attaches()).toHaveLength(1);
       },
@@ -75,7 +76,7 @@ describe(`Cursor launch wait`, () => {
     );
   }, 60_000);
 
-  test("a submitted paste chip left silent times out as uncertain while first input stays confirmed", async () => {
+  test("a launch confirms its initial prompt without waiting on a paste chip", async () => {
     const cursor = installFakeCursor({
       screen: "composer",
       holdAfterPaste: true,
@@ -87,23 +88,18 @@ describe(`Cursor launch wait`, () => {
       story,
       (server, launched) => {
         const recorded = keptCursor(server.home);
-        const session = recorded.session;
-        if (session.host !== "cursor") {
+        if (recorded.session.host !== "cursor") {
           throw new Error("Missing recorded Cursor session.");
         }
-        expectInstructionDeliveryTimedOut(launched, session);
+        expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
         expect(recorded.firstInput?.state).toBe("confirmed");
-        expectKeptCursorInstruction(server, story);
         const pid = cursor.attaches()[0]?.pid ?? 0;
+        expect(cursor.input(pid)).toBe("");
+        expect(cursor.attaches()[0]?.args.at(-1)).toBe(
+          expectKeptCursorInstruction(server, story),
+        );
         expect(processRunning(pid)).toBe(true);
         expect(cursor.attaches()).toHaveLength(1);
-      },
-      async (server) => {
-        await expect
-          .poll(() => keptFirstInputState(server.home), {
-            timeout: launchWaitMs,
-          })
-          .toBe("confirmed");
       },
     );
   }, 60_000);
@@ -139,7 +135,7 @@ describe(`Cursor launch wait`, () => {
         await expect
           .poll(() => keptCursor(server.home).firstInput?.state)
           .toBe("confirmed");
-        expect(cursor.input(pid)).toBe(`a${delivered}\r`);
+        expect(cursor.input(pid)).toBe("a");
         expect(keptCursor(server.home).firstInput).toEqual({
           state: "confirmed",
           instruction: delivered,
@@ -153,6 +149,7 @@ describe(`Cursor launch wait`, () => {
           recorded.session.host === "cursor"
             ? recorded.session.continuation.workspace
             : "",
+          ...cursorInitialPromptArgs(delivered),
         ]);
       },
       heldOnWorkspaceTrust,

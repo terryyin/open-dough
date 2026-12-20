@@ -10,6 +10,7 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // nothing typed before the page first read the machine's sessions, and so
 // before it knew which hosts have a terminal here, still opens its terminal.
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import {
   terminalPanel,
   terminalScreenParts,
@@ -69,8 +70,12 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   const pid = cursor.attaches()[0]?.pid ?? 0;
   expect(processRunning(pid)).toBe(true);
   expect(cursor.calls().map((call) => call.args)).toEqual([]);
-  expect(cursor.attaches()[0]?.args).not.toContain(instruction);
-  await expect.poll(() => cursor.input(pid)).toContain(instruction);
+  const prompt = cursor.attaches()[0]?.args.at(-1) ?? "";
+  expect(prompt).toContain(instruction);
+  expect(cursor.attaches()[0]?.args.slice(-3)).toEqual(
+    cursorInitialPromptArgs(prompt),
+  );
+  expect(cursor.input(pid)).not.toContain(instruction);
 
   await openCurrentTakenTerminal(recent);
   await expect(rows).toContainText("ctrl+c to stop");
@@ -145,8 +150,8 @@ test("a Cursor start with nothing typed and an attached image presents the termi
   expect(cursor.attaches()).toHaveLength(1);
   const pid = cursor.attaches()[0]?.pid ?? 0;
   expect(processRunning(pid)).toBe(true);
-  await expect.poll(() => cursor.input(pid)).toMatch(/\r$/u);
-  const prompt = cursor.input(pid);
+  const prompt = cursor.attaches()[0]?.args.at(-1) ?? "";
+  expect(cursor.input(pid)).toBe("");
   const listed = /^Attached images:\n1\. (.+)$/mu.exec(prompt)?.[1] ?? "";
   expect(prompt.startsWith("Attached images:\n1. ")).toBe(true);
   expectCopiedAttachmentPath(listed, dashboard.home, "1-card.png");

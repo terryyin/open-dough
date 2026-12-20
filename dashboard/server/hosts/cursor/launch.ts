@@ -2,9 +2,9 @@
 // session id. An instruction then starts one kept terminal client in the
 // machine-local Cursor runner, `cursor-agent --session-id <id> --cwd <path>`
 // plus `--model` only when one was chosen and `--reasoning-effort` only when
-// one was chosen. This process does not spawn that
-// agent. The instruction is written into that client when its screen is ready
-// for one. The record stays uncertain until that write, and the client
+// one was chosen, then `--verbatim -- <prompt>`. This process does not spawn
+// that agent. The opening instruction is that positional initial prompt.
+// The record stays uncertain until the screen is ready for that session, and the client
 // exiting does not accept it. The launch returns once the client is running
 // and the first screen has been judged, or the launch wait aborts while keep
 // is still open — that abort answers uncertain/timed-out for unconfirmed
@@ -47,7 +47,11 @@ import {
   removeCursorSessionScope,
 } from "./sessionScope.ts";
 import { setRecordPendingInputExplanation } from "../../launchRecordStore.ts";
-import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
+import {
+  cursorCreateFlags,
+  cursorInitialPromptArgs,
+  cursorResumeFlags,
+} from "./command.ts";
 import { currentCursorRunnerPort } from "./runnerCurrent.ts";
 import { keepCursorClient } from "./runnerClient.ts";
 import { terminalHandoffRequested } from "../../terminalHandoff.ts";
@@ -128,7 +132,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     },
   };
   // Blank keeps the id and starts no client. A prompt stays uncertain until
-  // it is written into a screen that is ready for an instruction.
+  // the started session's screen is ready.
   const first: FirstInput =
     prompt === undefined
       ? { state: "not-requested", intent: "blank" }
@@ -163,6 +167,7 @@ export const launchCursor: LaunchHost["launch"] = async (
       ...(chosenEffort === undefined
         ? []
         : ["--reasoning-effort", chosenEffort]),
+      ...cursorInitialPromptArgs(prompt),
     ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
@@ -171,6 +176,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     session,
     ...(configScope === undefined ? {} : { configScope }),
     instruction: prompt,
+    initialPrompt: true,
     ...(attachTerminal ? { handoff: true } : {}),
   });
   const outcome = await Promise.race([

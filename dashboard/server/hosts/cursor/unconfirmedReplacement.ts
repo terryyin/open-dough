@@ -10,7 +10,11 @@ import type { CursorSession } from "../../../src/hostSession.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { cursorAgent } from "./exec.ts";
-import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
+import {
+  cursorCreateFlags,
+  cursorInitialPromptArgs,
+  cursorResumeFlags,
+} from "./command.ts";
 import {
   aborted,
   missingLaunchPath,
@@ -107,7 +111,10 @@ export const recoverUnconfirmedCursor: NonNullable<
   });
   const kept = await keepCursorClient({
     command: cursorAgent,
-    args: [...cursorCreateFlags(workspace, session.sessionId)],
+    args: [
+      ...cursorCreateFlags(workspace, session.sessionId),
+      ...cursorInitialPromptArgs(instruction),
+    ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
     rows: cursorTerminalSize.rows,
@@ -115,6 +122,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     session,
     ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
     instruction,
+    initialPrompt: true,
   });
   if (kept.kind === "unreachable") return runnerUnreachable();
   if (kept.kind === "missing") return missingLaunchPath(workspace);

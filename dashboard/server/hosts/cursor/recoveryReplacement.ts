@@ -10,7 +10,11 @@ import type { AgentLaunches } from "../../agentLaunches.ts";
 import { replaceKeptSession } from "../../launchRecordStore.ts";
 import type { PublishedSource } from "../../../src/publishedSource.ts";
 import { cursorAgent } from "./exec.ts";
-import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
+import {
+  cursorCreateFlags,
+  cursorInitialPromptArgs,
+  cursorResumeFlags,
+} from "./command.ts";
 import { cursorRecoveryContinuation } from "./recoveryContinuation.ts";
 import { keepCursorClient } from "./runnerClient.ts";
 import { recordedCursorSessionScope } from "./sessionScope.ts";
@@ -102,7 +106,10 @@ export async function replaceCannotLoadChat(
   }
   const kept = await keepCursorClient({
     command: cursorAgent,
-    args: [...cursorCreateFlags(workspace, session.sessionId)],
+    args: [
+      ...cursorCreateFlags(workspace, session.sessionId),
+      ...cursorInitialPromptArgs(instruction),
+    ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
     rows: cursorTerminalSize.rows,
@@ -110,7 +117,7 @@ export async function replaceCannotLoadChat(
     session,
     ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
     instruction,
-    idleComposer: true,
+    initialPrompt: true,
   });
   if (kept.kind === "unreachable" || kept.kind === "missing") {
     return {

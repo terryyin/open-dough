@@ -7,6 +7,7 @@
 // the public launch boundary (heldCursorExecutions); Recover and Open
 // terminal keep the discriminating UI observations.
 import { mkdirSync, rmSync } from "node:fs";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import path from "node:path";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import {
@@ -141,11 +142,13 @@ test("cannot-load replacement for a scoped session keeps the scope and sends no 
   const replacement = cursor.attaches().at(-1);
   expectContinuationThroughScope(replacement, scope);
   expect(replacement?.sessionId).toBe(replacementId);
+  const prompt = replacement?.args.at(-1) ?? "";
   expect(replacement?.args).toEqual([
     "--session-id",
     replacementId,
     "--cwd",
     workspace,
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(cursor.sharedConfig()).toBe(sharedBefore);
   expect(JSON.parse(cursor.configIn(scope)) as unknown).toMatchObject({

@@ -47,3 +47,37 @@ test("after first-screen instruction entry, further chunks do not evaluate launc
     instruction.dispose();
   }
 });
+
+test("an initial prompt confirms on a ready screen and nothing is written", async () => {
+  const observed = { typed: [] as string[], confirmed: 0 };
+  const instruction = new LaunchInstruction(
+    {
+      instruction: "Explain the dashboard\nwith a second line",
+      initialPrompt: true,
+      ready: showsCursorComposer,
+      onEntered: () => {
+        observed.confirmed += 1;
+        return Promise.resolve();
+      },
+    },
+    { cols: 80, rows: 24 },
+    {
+      tracked: () => true,
+      writeInstruction: (data) => {
+        observed.typed.push(data);
+        return true;
+      },
+    },
+  );
+  try {
+    await instruction.write(
+      "\u001b[?2026h\u001b[2J\u001b[HDo you trust this workspace?\r\n\u001b[?2026l",
+    );
+    await instruction.firstScreen;
+    expect(observed).toEqual({ typed: [], confirmed: 0 });
+    await instruction.write(idleComposer);
+    expect(observed).toEqual({ typed: [], confirmed: 1 });
+  } finally {
+    instruction.dispose();
+  }
+});

@@ -1,4 +1,5 @@
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 // Cursor opens in the borrowed checkout after the origin accepts its Taken
 // story. The dashboard chooses the session id. An instruction starts
 // cursor-agent with --session-id and --cwd; a blank start keeps that id and
@@ -95,10 +96,17 @@ for (const text of ["", "why is the CI slow?"]) {
     }
     expect(client.executable.endsWith(`${path.sep}cursor-agent`)).toBe(true);
     expect(client.sessionId).toBe(sessionId);
+    const prompt = client.args.at(-1) ?? "";
     expect(client.args).toEqual(
       blank
         ? ["--cwd", origin.project, "--resume", sessionId]
-        : ["--session-id", sessionId, "--cwd", origin.project],
+        : [
+            "--session-id",
+            sessionId,
+            "--cwd",
+            origin.project,
+            ...cursorInitialPromptArgs(prompt),
+          ],
     );
     expect(client.cwd).toBe(realpathSync(origin.project));
     expect(developerShellViolations(client.env, fakeCursorHost)).toEqual([]);
@@ -116,9 +124,7 @@ for (const text of ["", "why is the CI slow?"]) {
         intent: "blank",
       });
     } else {
-      // The client records the instruction once its return submits it.
-      await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
-      const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+      expect(cursor.input(client.pid)).toBe("");
       expectAdHocReportingInput(prompt, text, record.request, dashboard);
       expect(prompt.split("\n\n")[0]).toBe(text);
       expect(prompt.split("\n\n")[0]).not.toContain("dough-");

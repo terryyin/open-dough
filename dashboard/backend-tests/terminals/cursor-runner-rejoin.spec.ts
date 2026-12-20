@@ -109,8 +109,10 @@ test("a trust screen stays unconfirmed across a restart until that client is rea
   expect(keptCursor(server.home).firstInput?.state).toBe("uncertain");
   cursor.showReady();
   await expect
-    .poll(() => cursor.input(pid), { timeout: 5_000 })
-    .toContain(instruction);
+    .poll(() => keptCursor(server.home).firstInput?.state, { timeout: 5_000 })
+    .toBe("confirmed");
+  expect(cursor.input(pid)).not.toContain(instruction);
+  expect(cursor.attaches()[0]?.args.at(-1)).toContain(instruction);
   await expect
     .poll(() => keptCursor(server.home).firstInput?.state, { timeout: 5_000 })
     .toBe("confirmed");

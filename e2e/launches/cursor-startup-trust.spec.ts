@@ -14,6 +14,7 @@ import {
   keptRecord,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { heldOnWorkspaceTrust } from "../../dashboard/test-support/support/keptCursorTurn.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import {
   terminalPanel,
   terminalScreenParts,
@@ -76,7 +77,10 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
       state: "confirmed",
       instruction,
     });
-  expect(cursor.input(pid)).toBe(`a${instruction}\r`);
+  expect(cursor.input(pid)).toBe("a");
+  expect(cursor.attaches()[0]?.args.slice(-3)).toEqual(
+    cursorInitialPromptArgs(instruction),
+  );
   expect(cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(pid);
   // The page's existing session reread replaces the pending explanation.

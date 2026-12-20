@@ -2,7 +2,10 @@
 "use strict";
 // Proof stand-in for cursor-agent. create-chat prints FAKE_CURSOR_SESSION_ID,
 // or one shot from FAKE_CURSOR_NEXT_SESSION_FILE when that file has an id.
-// A resume with no prompt is the terminal client (./fake-cursor-attach).
+// A session id starts the terminal client (./fake-cursor-attach), including
+// when a positional initial prompt is present. The real CLI submits that
+// prompt itself; this stand-in records it on the attach and does not copy
+// it onto stdin.
 // models is logged apart from launch argv. Launch/attach records carry
 // ./fake-host-environment.cjs fields.
 const fs = require("node:fs");
@@ -51,27 +54,9 @@ if (home) {
     if (error.code !== "ENOENT") throw error;
   }
 }
-// A resume with no prompt argument is the terminal client, including
-// `--model <id>` and `--reasoning-effort <level>`. A prompt argument is not.
-// The client stays out of the
-// launch argv log.
-const valuedFlags = new Set([
-  "--workspace",
-  "--cwd",
-  "--resume",
-  "--session-id",
-  "--model",
-  "--reasoning-effort",
-]);
-const positionals = [];
-for (let i = 0; i < args.length; i += 1) {
-  if (valuedFlags.has(args[i])) {
-    i += 1;
-    continue;
-  }
-  if (args[i].startsWith("-")) continue;
-  positionals.push(args[i]);
-}
+// A session id starts the terminal client, including `--model <id>`,
+// `--reasoning-effort <level>`, and a positional initial prompt. The client
+// stays out of the launch argv log.
 const resumeAt = args.indexOf("--resume");
 const sessionAt = args.indexOf("--session-id");
 const resumed =
@@ -80,7 +65,7 @@ const resumed =
     : sessionAt >= 0
       ? args[sessionAt + 1]
       : undefined;
-const attaching = resumed !== undefined && positionals.length === 0;
+const attaching = resumed !== undefined;
 if (log && !attaching) {
   fs.appendFileSync(
     log,
@@ -121,9 +106,6 @@ if (attaching) {
     stored,
     env,
   });
-} else if (resumed !== undefined) {
-  process.stderr.write("a prompt argument is not a terminal client\n");
-  process.exit(2);
 } else {
   process.exit(0);
 }

@@ -21,6 +21,7 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
 
@@ -84,11 +85,18 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   const [record] = keptLaunchRecords(dashboard);
   if (record && !("session" in record))
     throw new Error("Expected a kept launch");
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   expect(client.stdinTTY).toBe(true);
   expect(client.stdoutTTY).toBe(true);
-  expect(client.args).toEqual(["--session-id", sessionId, "--cwd", workspace]);
+  expect(cursor.input(client.pid)).toBe("");
+  expect(client.args).toEqual([
+    "--session-id",
+    sessionId,
+    "--cwd",
+    workspace,
+    ...cursorInitialPromptArgs(prompt),
+  ]);
   expect(record?.session).toMatchObject({
     host: "cursor",
     sessionId,
