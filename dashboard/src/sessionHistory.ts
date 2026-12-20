@@ -5,8 +5,8 @@
 // select what they show by full identity, so two names sharing a key only
 // bring a session nobody shows.
 
-import { isOpen, launchSubject } from "./agentLaunch.ts";
-import type { LaunchRecord, LaunchWithState } from "./launchRecord.ts";
+import { launchSubject } from "./agentLaunch.ts";
+import type { LaunchWithState } from "./launchRecord.ts";
 import { reportingReferenceOf } from "./sessionListing.ts";
 
 export type SessionHistory = {
@@ -50,20 +50,6 @@ export function historyKeysOf(session: LaunchWithState): readonly string[] {
       ? []
       : [referenceHistoryKey(source, reference)]),
   ];
-}
-
-// How many Done sessions each project keeps, whatever history is named. A
-// project keeping none is absent.
-export function doneCountsOf(
-  records: readonly LaunchRecord[],
-): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const record of records) {
-    if (isOpen(record)) continue;
-    const { source } = record.request;
-    counts[source] = (counts[source] ?? 0) + 1;
-  }
-  return counts;
 }
 
 // The keys as one parameter value, the same for the same set.

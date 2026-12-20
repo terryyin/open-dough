@@ -275,10 +275,13 @@ about 450 kB.
 
 ## Learnings
 
-- Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form, limits
-  (1,000 keys, 100,000 latest) and `doneCountsOf`. An empty history writes no
+- Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form and
+  limits (1,000 keys, 100,000 latest). An empty history writes no
   parameters. `doneCounts` leaves out a project that keeps none and is `{}`
   before the first read, so "none kept" also needs the read to have answered.
+- MakeMe builders under `Distribution/tests/support/` load no dashboard source
+  at run time: native evidence copies their import closure without it, and only
+  the hosted Distribution Shell Tests notice.
 
 ## Story obligations
 

@@ -11,11 +11,7 @@ import {
   type LaunchWithState,
 } from "../src/agentLaunch.ts";
 import { attemptsNeedingAttention } from "../src/launchAttemptSelection.ts";
-import {
-  doneCountsOf,
-  historyKeysOf,
-  type SessionHistory,
-} from "../src/sessionHistory.ts";
+import { historyKeysOf, type SessionHistory } from "../src/sessionHistory.ts";
 import { sessionListing } from "../src/sessionListing.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 
@@ -63,6 +59,20 @@ function sameKept(a: LaunchWithState, b: LaunchWithState): boolean {
         (b as Record<string, unknown>)[key]
     );
   });
+}
+
+// How many Done sessions each project keeps, whatever history is named. A
+// project keeping none is absent.
+function doneCountsOf(
+  records: readonly LaunchWithState[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const record of records) {
+    if (isOpen(record)) continue;
+    const { source } = record.request;
+    counts[source] = (counts[source] ?? 0) + 1;
+  }
+  return counts;
 }
 
 // An answer's records by session key and listing, and its other fields.

@@ -6,7 +6,6 @@
 // and the starts the machine is establishing. Revision envelopes around it
 // are `../../../dashboard/src/machineSessionsRevision.ts`.
 
-import { doneCountsOf } from "../../../dashboard/src/sessionHistory.ts";
 import {
   ObservedLaunchBuilder,
   SessionStateBuilder,
@@ -182,6 +181,16 @@ export class MachineAnswerBuilder {
     return this;
   }
 
+  // Each project's number of observed records marked Done.
+  #doneCounts() {
+    /** @type {MachineAnswer["doneCounts"]} */
+    const counts = {};
+    for (const { doneAt, request } of this.#records)
+      if (doneAt !== undefined)
+        counts[request.source] = (counts[request.source] ?? 0) + 1;
+    return counts;
+  }
+
   /** @returns {MachineAnswer} */
   please() {
     const establishedBy = (/** @type {string} */ workflow) => [
@@ -218,7 +227,7 @@ export class MachineAnswerBuilder {
       attempts: structuredClone(this.#attempts),
       attemptsReadable: this.#attemptsReadable,
       records: structuredClone(this.#records),
-      doneCounts: doneCountsOf(this.#records),
+      doneCounts: this.#doneCounts(),
       creations: structuredClone(this.#creations),
       alerts: { available: false, reason: "No alerts are arranged." },
       establishing: establishedBy("execution"),
