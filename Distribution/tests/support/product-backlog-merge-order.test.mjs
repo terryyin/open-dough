@@ -31,6 +31,24 @@ test("merge order places each branch's addition where that branch put it", () =>
   assert.equal(merged.source, backlogOf([], list("AXBYC")));
 });
 
+test("merge order keeps work added last behind a reprioritization", () => {
+  // One branch gave B the place above A; the other queued D last, after C.
+  // Its neighbour in that branch is not what it was placed by, so D stays last
+  // even when the reprioritization moves that neighbour to the front.
+  const ancestor = mergeBacklog({ queued: "ABC" });
+  const added = mergeBacklog({ queued: "ABCD" });
+
+  for (const [moved, queue] of [
+    ["BAC", "BACD"],
+    ["CAB", "CABD"],
+  ]) {
+    const reprioritized = mergeBacklog({ queued: moved });
+    const both = backlogOf([], list(queue));
+    assert.equal(mergeBacklogs(ancestor, reprioritized, added).source, both);
+    assert.equal(mergeBacklogs(ancestor, added, reprioritized).source, both);
+  }
+});
+
 test("merge order keeps a reprioritization the other branch left alone", () => {
   // One branch moved C to the front of the queue. The other branch wrote the
   // queue out exactly as the ancestor had it, which says nothing about C.

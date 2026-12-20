@@ -15,19 +15,23 @@ import { mergeOrder, sameOrder } from "./product-backlog-order-changes.mjs";
 
 // Where an entry the settled order does not place sits: the settled entry it
 // comes after in the version that listed it there, or the start of the list.
-// That relative position is the only thing beyond the settled order a merge
-// knows about where an entry belongs, and the one rule decides it like any
-// other value, so a place one version never named is no evidence at all about
-// the place the other version gave it.
+// An entry that version listed after every settled entry was put last, so it
+// comes after whichever entry the settled order puts last. That place is the
+// only thing beyond the settled order a merge knows about where an entry
+// belongs, and the one rule decides it like any other value, so a place one
+// version never named is no evidence at all about the place the other version
+// gave it.
 function placementsIn(order, settled) {
   const held = new Set(settled);
+  const last = settled.at(-1) ?? null;
+  const lastHeld = order.findLastIndex((key) => held.has(key));
   const placements = new Map();
   let after = null;
-  for (const key of order) {
+  for (const [at, key] of order.entries()) {
     if (held.has(key)) {
       after = key;
     } else {
-      placements.set(key, after);
+      placements.set(key, at > lastHeld ? last : after);
     }
   }
   return placements;

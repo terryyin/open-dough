@@ -40,6 +40,13 @@ editable Board and explicit Save as delivered.
   inverted needs an entry that only that side moved, under `reorderedWork`.
   Otherwise both sides moved the same entry to different places, which is a
   conflict. A result with no single total order is a conflict too.
+- **Work added last stays last.** The queue rule places an addition after the
+  surviving entry it follows. When the other version moves that entry up, work
+  queued last moves up with it. The source's first example needs it to stay last,
+  so an addition with no surviving entry after it in its own version goes after
+  the last settled entry. Additions elsewhere keep following the entry above them,
+  and two additions in one place are still refused. This is part of the shared
+  rule, so agents' merges and rebases gain it too.
 - **Naming a dispute.** `mergeBacklogs` refusals speak of branch versions and hand
   repair, which suits agents. Carry the disputed identities on the thrown error as
   data and let the publisher write the developer's sentence, with story titles,
@@ -92,7 +99,7 @@ Preparation checkout `87c6ed73a`, 2026-12-20, macOS. Scratch edits are reverted.
 
 | Consumer | Observation and result | Remainder |
 | --- | --- | --- |
-| Source examples through the existing rules (1, 2) | Called `mergeBacklogs` with `mergeBacklog` fixtures. Added D with C taken gave B, A, D and C in Taken. Taking B, adding D after A and repeating the published move also merged. Removing a moved story was refused. B above A with E above D was **refused**, so the existing rules do not keep independent priority changes. | None. Slice 1 exists because of the refusal. |
+| Source examples through the existing rules (1, 2) | Called `mergeBacklogs` with `mergeBacklog` fixtures. Added D with C taken was recorded as B, A, D, but slice 2 found that it gives B, D, A when D is added last. Taking B, adding D after A and repeating the published move also merged. Removing a moved story was refused. B above A with E above D was **refused**, so the existing rules do not keep independent priority changes. | Slice 1 exists because of the refusal. Slice 2 adds the rule for work added last. A scratch edit of it gave B, A, D and passed the pure merge suites. |
 | Extended `mergeOrder` (1) | Applied the pair rule to the real file as a scratch edit. The independent example merged to B, A, C, E, D, and moving one entry to two places stayed refused. `node --test` on the `product-backlog-merge*`, `product-backlog-git-{merge,rebase}*` and `product-backlog-reorder` tests passed 72 of 72. | None. |
 | Rule over every order (1, 4) | Ran the rule on all pairs of orders of three, four and five entries. Swapping the sides never changed the answer. The existing accepting cases run before the new rule, so their results are unchanged. B above A with C above B was refused. Merging the draft with its own published result returned that result except in 2 of 304 merges of four entries and 54 of 4,028 of five, all heavy reshuffles, which were refused. | In those cases a lost answer reads as a conflict although the order is published. Nothing is lost and Cancel shows it. Accepted. |
 | Publisher on a moved origin (2) | Ran `publishBacklogOrder` against a disposable bare origin. With the backlog changed it returned `incoming` and pushed nothing. With the same bytes at a newer revision it published B, A, C. | No retained test covers the publisher with Git. Slice 2 adds it. |
@@ -129,7 +136,9 @@ modules by name. `shipped-script-imports.test.mjs` covers a new one.
 ### 2. Publish a draft over a compatible change
 
 Type: Behavior
-Status: planned
+Status: done
+
+Structure first: extend the shared queue rule so work added last stays last.
 
 Behavior: The backlog on trunk changed after the draft's base → Save → one reorder
 commit on the fetched tip holds both changes and every other published byte, and
@@ -142,7 +151,9 @@ Interim: an observed incoming change still leaves only Cancel until slice 3. A
 lost answer after a reconciled push still reads as incoming until slice 4. Neither
 can overwrite or repeat a publication.
 
-Proof: Reconciliation cases call the pure operation with the source's examples and
+Proof: In `product-backlog-merge-order.test.mjs`, B above A with D added last gives
+B, A, C, D in either branch order. The Git merge and rebase suites stay green.
+Reconciliation cases call the pure operation with the source's examples and
 compare the whole text, including an irregular separator. One retained publisher
 test uses a disposable bare origin made with `createBareFixtureRemote`. It moves
 the backlog after the base and reads origin independently for one new commit, its
@@ -156,6 +167,12 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/server/backlog-order.spec.ts
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/navigation/backlog-save.spec.ts
 ```
+
+Result: `reconcileReorder(base, identities, current)` in
+`product-backlog-reconcile-reorder.mjs` returns `{source, changed}`. It throws
+`ReorderConflict`, whose `message` is already the developer's sentence and whose
+`cause` is the merge's refusal. A plain `BacklogError` is a malformed request and
+stays `failed`. Trunk without a backlog file is `failed`.
 
 ### 3. Save from the Board while a change is incoming
 
@@ -215,6 +232,26 @@ Disposition: no user cost "The draft contributes only its priority moves.": the 
 Reported: slice 1 — "No Git merge or rebase test holds independent moves."
 Story clause: "agents' backlog merges and rebases gain it too"
 Disposition: proved by slice 1: both adapters call the same `mergeBacklogs`, whose order test holds the independent moves in either branch order, and the adapter suites pass.
+
+### G3. An observed incoming change still leaves only Cancel
+Reported: slice 2 — "An observed incoming change still leaves only Cancel, including after a conflict, until slice 3."
+Story clause: "offer Save as well as Cancel"
+Disposition: receiving slice 3
+
+### G4. A lost answer after a reconciled push reads as incoming
+Reported: slice 2 — "A lost answer after a reconciled push still reads as incoming until slice 4."
+Story clause: "answer is checked against origin under the same rules before another Save"
+Disposition: receiving slice 4
+
+### G5. The conflict message is unchecked at narrow width
+Reported: slice 2 — "The conflict message at narrow width, which slice 3 covers."
+Story clause: "Save and Cancel stay available."
+Disposition: receiving slice 3
+
+### G6. The rejected-push sentence is unasserted when the backlog also changed
+Reported: slice 2 — "It now says the branch advanced even if the backlog changed."
+Story clause: "automatic retry after a lost"
+Disposition: no user cost "a compatible change never costs a fresh edit": the sentence is true in both cases, nothing is published, the draft stays and the next Save reconciles with the new tip.
 
 ## Verification and delivery
 

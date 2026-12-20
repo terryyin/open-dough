@@ -87,7 +87,11 @@ export function BacklogEditor({
   const accepted = publication?.status === "accepted";
   const saving = publication?.status === "saving";
   const edited = draft !== undefined && !accepted;
-  const locked = publication !== undefined && publication.status !== "failed";
+  // Neither a failure nor a conflict published anything, so the draft stays.
+  const locked =
+    publication !== undefined &&
+    publication.status !== "failed" &&
+    publication.status !== "conflict";
   if (draft && draft.baseText !== work.backlogText) {
     // Until the POST or its fresh check settles, the change may be our own.
     // After acceptance the first changed file replaces the held order.

@@ -5,7 +5,10 @@ import {
   admitBacklogOrder,
   saveBacklogOrder,
 } from "../../server/backlogOrderBoundary.ts";
-import type { BacklogOrderRequest } from "../../src/backlogOrder.ts";
+import {
+  backlogOrderResultSchema,
+  type BacklogOrderRequest,
+} from "../../src/backlogOrder.ts";
 
 const project = makeMe.aConfiguredProject
   .with({
@@ -112,13 +115,18 @@ test("a project removed while verifying the checkout cannot publish", async () =
   expect(publish).not.toHaveBeenCalled();
 });
 
-test("an edit overtaken at origin reaches the Board as incoming changes", async () => {
+test("a conflicting order reaches the Board with its message and the trunk revision", async () => {
+  const conflict = {
+    status: "conflict",
+    message: "Your order and the one on origin disagree about “B”.",
+    incoming: "d".repeat(40),
+  } as const;
   const result = await saveBacklogOrder(request, signal, {
     lookup,
     inspect,
-    publish: () => Promise.resolve({ status: "incoming" }),
+    publish: () => Promise.resolve(conflict),
   });
-  expect(result).toEqual({ status: "incoming" });
+  expect(backlogOrderResultSchema.parse(result)).toEqual(conflict);
 });
 
 test("a definite failure returns the workflow's retry guidance", async () => {

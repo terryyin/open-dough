@@ -204,6 +204,14 @@ for (const { dispute, queued, first, second, disputed } of [
     disputed: "XY",
   },
   {
+    dispute:
+      "an entry queued after the one a move makes last, and one queued last",
+    queued: "AB",
+    first: "AXB",
+    second: "BAY",
+    disputed: "XY",
+  },
+  {
     dispute: "one entry queued in two places",
     queued: "AB",
     first: "XAB",

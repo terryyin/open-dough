@@ -17,7 +17,6 @@ import {
   changedFacts,
   cancel,
   save,
-  incoming,
   backlog,
   taken,
   reorderB,
@@ -95,17 +94,20 @@ test("acceptance clears the bar and tint but holds the order across a late old s
   await priorities("C", "A", "B");
 });
 
-test("an incoming refusal at Save leaves only Cancel available", async () => {
+test("a conflict names the dispute and keeps the priorities, Save and Cancel", async () => {
   const { answer, requests } = await readyToSave();
   await activateButton(save);
-  answer({ status: "incoming" });
-  await expect.element(incoming).toBeVisible();
-  await expect.element(save).toBeDisabled();
-  await expect.element(reorderB).toBeDisabled();
+  const message = "Your order and the one on origin disagree about “B”.";
+  answer({ status: "conflict", message, incoming: "e".repeat(40) });
+  await expect
+    .element(page.getByText(`Edited · ${message}`, { exact: true }))
+    .toBeVisible();
   await priorities("B", "C", "A");
-  await activateButton(cancel);
-  await priorities("A", "B", "C");
-  expect(requests).toHaveLength(1);
+  await expect.element(cancel).toBeEnabled();
+  await activateButton(save);
+  await expect.element(saving).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toEqual(requests[0]);
 });
 
 test("Save failure keeps the private priorities and reports the reason", async () => {
