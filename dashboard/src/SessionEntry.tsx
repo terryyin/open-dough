@@ -9,14 +9,13 @@
 //   credit and actions and whether the card already names its story.
 // Retained entries show their listing facts.
 
-import { isCloudSession } from "./hostSession.ts";
 import { hasCompletionMessage } from "./completionReport.ts";
 import { completionOf } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
 import {
-  hostName,
   marksLocalDone,
   offersMarkDone,
+  sessionHostName,
 } from "./sessionCapabilities.ts";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
@@ -153,9 +152,7 @@ export function SessionEntry({
           {stateWords}
           {ongoing && !repeatedHost && (
             <p className="session-entry-host">
-              {isCloudSession(record.session)
-                ? "Codex Cloud"
-                : hostName(record.session.host)}
+              {sessionHostName(record.session)}
             </p>
           )}
           {!repeatedModel && modelWords !== undefined && (

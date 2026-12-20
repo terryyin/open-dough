@@ -1,6 +1,6 @@
 // Native operation availability is supplied by the local boundary, never inferred
 // from a host name. The browser receives facts only, not native implementations.
-import { isCloudSession } from "./hostSession.ts";
+import { isCloudSession, type HostSession } from "./hostSession.ts";
 import { completionOf } from "./sessionListing.ts";
 import type { LaunchWithState } from "./launchRecord.ts";
 import { z } from "zod";
@@ -12,6 +12,9 @@ import { hostDescription } from "./hostDescription.ts";
 export { launchHosts } from "./hostDescription.ts";
 export function hostName(host: SessionReference["host"]): string {
   return hostDescription(host).name;
+}
+export function sessionHostName(session: HostSession): string {
+  return isCloudSession(session) ? "Codex Cloud" : hostName(session.host);
 }
 export const hostOperationsSchema = z.partialRecord(
   sessionHostSchema,

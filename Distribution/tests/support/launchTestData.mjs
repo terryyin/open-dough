@@ -133,10 +133,8 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
   }
 
   /**
-   * A Codex thread and where it continues: the saved workspace and the
-   * app-server endpoint, with the resume arguments and a notice as
-   * `./hostSessionTestData.mjs` states them; a predecessor thread kept none.
-   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts} [session]
+   * A Codex thread, hosted or with its local continuation.
+   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").CodexThreadFacts} [session]
    */
   inCodexSession(session = { sessionId: "codex-session" }) {
     this.#session = codexSession(session);

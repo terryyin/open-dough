@@ -73,6 +73,27 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
   for the verified native route, preserving the local observer. Slices 2–4 own
   these seams and run the affected row, sidebar and host readers.
 
+## Execution context
+
+The Dashboard's established Take assigned Rio-chan to this Story Branch
+execution as `dashboard-territory.local-open-dough`. The worktree is
+`.worktrees/find-cloud-sessions-and-see-which-finished` under the local
+Open Dough integration checkout, on
+`codex/find-cloud-sessions-and-see-which-finished`. The starting revision is
+`e7584756a69a9bb507092fd22bd69090fb81184f`. Origin accepted the Take
+`6d9c606893fe5345dbf8ae706596fe0a5bc1e0c0` on `main` and that story branch.
+
+GitHub Actions `ci.yml` observes Story Branch delivery. Codex coordinator
+`rio-5cd8d56f` armed `/tmp/dough-ci-501/watch-2gSSBR` for the origin story
+branch in this checkout (cell `g108:10`, command session `96864`, PID `88137`).
+
+Slice 1 awaits a named isolated published project and signed-in usage approval.
+Slice 2 can proceed under the existing plan. At the Take revision the
+[Board eligibility](../../../dashboard/src/cloudStory.ts) and
+[server admission](../../../dashboard/server/cloudLaunchAdmission.ts) both
+require a Trunk Mode plan for hosted Execution. Recheck before the native
+Execution part of slice 7.
+
 ## Decisive premises
 
 Preparation checkout `4c9d4705f`, 2026-12-20, macOS, Node 24.21.0.
@@ -126,7 +147,7 @@ and bring the evidence back for replanning. The list work in 2–3 can proceed.
 ### 2. Recognize cloud launches in the mixed Sessions list
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With saved local and cloud records from multiple projects, opening
 Sessions identifies Codex Cloud entries at a glance and shows their project,
@@ -138,6 +159,20 @@ frontend Sessions path. Check the visible and accessible row contents and the
 existing Open action. Include two similar titles across projects, a local row
 and the retained cloud row. Check narrow width and keyboard access where the
 changed row contents can affect them.
+
+Accepted proof comes from the mounted Sessions cases in
+[`sessions-sidebar-cloud.spec.ts`](../../../dashboard/frontend-tests/sessions/sessions-sidebar-cloud.spec.ts).
+The same-titled cloud rows show distinct projects and workflows beside a local
+row. The retained row supplies its saved context without a Board card at
+350 px. Keyboard activation passes each chosen thread to the terminal panel.
+The affected frontend selection passed 153 cases across 55 files. The existing
+[cloud launch journey](../../../e2e/launches/agent-launch-cloud-codex.spec.ts)
+passed all three cases, including the Board card label and exact hosted resume
+through the controlled client. Authored lint and both typechecks passed.
+
+The Board and sidebar reuse one cloud host label. The row retains the existing
+access controls and keeps its cloud context in the saved launch presentation.
+The coordinator found no further refactor candidate in these affected paths.
 
 ### 3. Filter open and retained Sessions to cloud launches
 

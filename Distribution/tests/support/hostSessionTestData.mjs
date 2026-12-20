@@ -63,8 +63,8 @@ export function claudeSession({
 }
 
 /**
- * A Codex thread kept by a predecessor record, which saved no continuation.
- * @typedef {{ sessionId: string, continuation?: undefined }} PredecessorCodexFacts
+ * A hosted Codex thread or an older local thread with no saved continuation.
+ * @typedef {{ sessionId: string, location?: "cloud", continuation?: undefined }} CodexThreadFacts
  */
 
 /**
@@ -74,15 +74,24 @@ export function claudeSession({
  */
 /**
  * @overload
- * @param {CodexFacts | PredecessorCodexFacts} facts
+ * @param {CodexFacts | CodexThreadFacts} facts
  * @returns {(name: string) => CodexSession}
  */
 /**
- * @param {CodexFacts | PredecessorCodexFacts} facts
+ * @param {CodexFacts | CodexThreadFacts} facts
  * @returns {(name: string) => CodexSession}
  */
-export function codexSession({ sessionId, continuation }) {
-  if (!continuation) return (name) => ({ host: "codex", sessionId, name });
+export function codexSession(facts) {
+  const { sessionId } = facts;
+  if (!facts.continuation) {
+    const { location } = facts;
+    return (name) => ({
+      host: "codex",
+      sessionId,
+      name,
+      ...(location === undefined ? {} : { location }),
+    });
+  }
   const {
     workspace,
     endpoint,
@@ -96,7 +105,7 @@ export function codexSession({ sessionId, continuation }) {
       sessionId,
     ],
     notice,
-  } = continuation;
+  } = facts.continuation;
   return (name) => ({
     host: "codex",
     sessionId,
@@ -173,7 +182,7 @@ export const hostSessionChoices = {
   /**
    * A Codex thread with its saved continuation, or a predecessor that kept
    * none.
-   * @param {CodexFacts | PredecessorCodexFacts} facts
+   * @param {CodexFacts | CodexThreadFacts} facts
    */
   codex: (facts) =>
     new HostSessionBuilder(codexSession(facts), facts.sessionId),

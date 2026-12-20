@@ -1,27 +1,5 @@
-import { sessionAccess, workspaceLimitation } from "./sessionAccess.ts";
-import { sessionKey } from "./sessionReference.ts";
-// One Sessions sidebar Session entry (`./SessionsSidebar.tsx`): on desktop, one line
-// of story title, cut with an ellipsis when long, and, at the end, how long ago
-// its session was launched — or, for a Done entry, how long ago it was marked
-// done (`./sessionsSidebarElapsed.ts`). Its session's own state's kind shows by
-// the style, thickness, and colour of its left border, with the state's label,
-// hidden from sight, for assistive technology. An unread report shows apart
-// from that state, by a message mark before the elapsed time and a faint tint
-// across the entry, its words hidden from sight for assistive technology. The
-// state as a card entry shows it (`shownSession`), with any unread report's
-// words, the project and workflow, the model asked for, and the launch or
-// completion time are its tooltip, along with a Done follow-up's saved source.
-// With coarse input, Session details reveals those same facts, the full title
-// and story identity before opening. The entry's row control is named by
-// its title; in the open list and Running
-// Cursor sessions it opens, going to its story and session (`./PageFrame.tsx`).
-// In Recently done sessions the row control selects instead
-// (`./recentlyDoneSelection.ts`): pressed, and ringed inside, while chosen,
-// with a status while its done story is checked or cannot be; a separate
-// Open terminal or Read final report control, shown only where that access is
-// available, opens as the row did. It is current, and outlined, while the
-// Side panel shows its session.
-
+// A Sessions row opens its saved launch. Recently done rows select the story
+// and offer a separate Open control when the launch is accessible.
 import { sessionReviewed, useStoryReviewStates } from "./storyReviewStates.ts";
 import { publishedRecordOf, reviewableSession } from "./recentlyDoneListing.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
@@ -29,8 +7,12 @@ import { useId } from "react";
 import { ChevronRight, MessageSquareText } from "lucide-react";
 import { Icon, IconButton } from "./Icon.tsx";
 import { launchSubject, type LaunchWithState } from "./agentLaunch.ts";
+import { isCloudSession } from "./hostSession.ts";
 import { sessionAccessControl } from "./LaunchSession.tsx";
 import { projectLabel, useProjects } from "./projectList.tsx";
+import { sessionAccess, workspaceLimitation } from "./sessionAccess.ts";
+import { sessionHostName } from "./sessionCapabilities.ts";
+import { sessionKey } from "./sessionReference.ts";
 import { shownSession } from "./ShownSession.tsx";
 import { sessionShown } from "./sessionShown.ts";
 import { elapsedWords } from "./sessionsSidebarElapsed.ts";
@@ -119,6 +101,7 @@ export function SessionsSidebarSessionEntry({
     selection === undefined ? undefined : sessionAccess(record, hostOperations);
   const limitation = workspaceLimitation(record);
   const titleId = useId();
+  const contextId = useId();
   const choiceId = useId();
   const reviewId = useId();
   const whenWords =
@@ -126,6 +109,17 @@ export function SessionsSidebarSessionEntry({
       ? `Completed ${completedAt.toLocaleString()}`
       : `${record.firstInput !== undefined && record.firstInput.state !== "confirmed" ? "Conversation created" : "Launched"} ${launchedAt.toLocaleString()}`;
   const followUpStory = completedFollowUpStory(record);
+  const projectWorkflow = `${projectLabel(projects, source)} · ${name}`;
+  const cloudContext = isCloudSession(record.session)
+    ? `${sessionHostName(record.session)} · ${projectWorkflow}`
+    : undefined;
+  const description = [
+    cloudContext === undefined ? undefined : contextId,
+    chosenWords === undefined ? undefined : choiceId,
+    needsReview ? reviewId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const facts = [
     ...(needsReview
       ? [
@@ -135,7 +129,7 @@ export function SessionsSidebarSessionEntry({
     ...(limitation === undefined ? [] : [limitation]),
     note === undefined ? label : `${label}: ${note}`,
     ...(unreadReportWords === undefined ? [] : [unreadReportWords]),
-    `${projectLabel(projects, source)} · ${name}`,
+    cloudContext ?? projectWorkflow,
     ...(followUpStory === undefined ? [] : [`Follow-up of ${followUpStory}`]),
     ...(modelWords === undefined ? [] : [modelWords]),
     whenWords,
@@ -149,18 +143,10 @@ export function SessionsSidebarSessionEntry({
         className="sessions-sidebar-session-entry-open"
         aria-labelledby={titleId}
         aria-current={current || undefined}
-        {...(selection === undefined
-          ? {}
-          : {
-              "aria-pressed": choice !== undefined,
-              "aria-describedby":
-                [
-                  chosenWords === undefined ? undefined : choiceId,
-                  needsReview ? reviewId : undefined,
-                ]
-                  .filter(Boolean)
-                  .join(" ") || undefined,
-            })}
+        aria-pressed={
+          selection === undefined ? undefined : choice !== undefined
+        }
+        aria-describedby={description || undefined}
         title={facts.join("\n")}
         onClick={(event) => {
           if (selection === undefined)
@@ -209,13 +195,20 @@ export function SessionsSidebarSessionEntry({
           align="end"
           className="sessions-sidebar-session-entry-access"
           groupClassName="sessions-sidebar-session-entry-access-group"
-          aria-describedby={titleId}
+          aria-describedby={
+            cloudContext === undefined ? titleId : `${titleId} ${contextId}`
+          }
           onClick={(event) => {
             onOpen({ record, control: event.currentTarget, access });
           }}
         />
       )}
       <span className="visually-hidden">{label}</span>
+      {cloudContext !== undefined && (
+        <span id={contextId} className="sessions-sidebar-session-entry-cloud">
+          {cloudContext}
+        </span>
+      )}
       {chosenWords !== undefined && (
         <p
           id={choiceId}
