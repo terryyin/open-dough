@@ -101,7 +101,7 @@ proof starts:
 ### 2. Say GraphBuild for the runner and the sessions section
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The runner status sentences and the Sessions sidebar section for
 this host say GraphBuild. They do not say Grok Build.
@@ -214,6 +214,8 @@ Slice 1 used 15.3 active minutes and is the story's first overrun. The implement
 
 Slice 2 of the two-slice plan used 16.7 active minutes and is the second overrun. The implementer returned at 15.2 minutes with the name edit in the tree and no proof command started. The sizing assumption that every remaining sentence, both file splits, and the stop and launch proofs fit in one 15-minute slice was false. The unproven edit was reverted. The report is `slice2-report.md` in this checkout's evidence directory.
 
+The narrowed slice 2 returned at 9.6 active minutes with the runner sentences and the section title composed through `hostName("cursor")`, and both proof commands had already passed. The clock was paused at 11.5 minutes. The section title had two production copies of that composition. The refactor pass made `runningCursorSessionsLabel` the one composer, and the frontend specs were rerun after that edit.
+
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
@@ -224,6 +226,13 @@ Promise: dashboard text composed through `hostName` or `hostDescriptions.cursor.
 - Boundary: story card, launch headings, preparation credit, and retained final-report sentence. Setup: published profile and recorded cursor sessions. Observation: those sentences equal text composed with `hostName("cursor")` in `taken-agent-profile.spec.ts`, the three cursor launch specs, `session-attribution.spec.ts`, `session-workspace-retirement-cursor.spec.ts`, and `final-report-admission.spec.ts`. Commands: the backend Vitest file and the Playwright file list in `slice1-report.md`. Result: pass. Run records: `slice1-final-report.log.run.json` and `slice1-composed-readers.log.run.json`, both exitStatus 0 at the same revision.
 
 Refactor: none — already clean. Report: `slice1-refactor-report.md`.
+
+Promise: the runner status sentences and the Sessions sidebar section for this host say GraphBuild.
+
+- Boundary: runner wording and the running-sessions section, mounted in Vitest browser mode. Setup: `makeMe` cursor launch records and running-session answers. Observation: `cursor-runner-sessions-ui.spec.ts` sees "Reading the GraphBuild runner…", "The GraphBuild runner is running.", and "The GraphBuild runner cannot be reached."; both frontend specs find the section as ``Running ${hostName("cursor")} sessions``. Command: `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/frontend.vitest.config.mts dashboard/frontend-tests/sessions/cursor-runner-sessions-ui.spec.ts dashboard/frontend-tests/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts`. Result: pass, 5 tests. Run record: `slice2-runner-ui.log.run.json`, exitStatus 0, revision `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. The same command was rerun after `runningCursorSessionsLabel` was extracted: exit 0, 5 tests.
+- Boundary: the e2e sessions and recently-done stories that read those sentences or the section. Setup: the existing cursor fixture journeys. Observation: the running, not-running, and unreachable sentences, and the divider name, compose `hostName("cursor")`. Command: the Playwright file list in `slice2-runner-report.md`. Result: pass, 19 tests. Run record: `slice2-runner-e2e.log.run.json`, exitStatus 0, same revision. Not rerun after the label extraction; no e2e path changed.
+
+Refactor: `runningCursorSessionsLabel` is the one section-title composer. Report: `slice2-runner-refactor-report.md`.
 
 ## Story obligations
 
@@ -241,5 +250,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
-- Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch. The claim itself stayed unobserved.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.

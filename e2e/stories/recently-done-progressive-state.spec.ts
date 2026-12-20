@@ -11,6 +11,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { agentTerminalEndpoint } from "../../dashboard/src/agentTerminal.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   rem,
@@ -166,7 +167,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
   });
 });
 
-test("Show latest 10 while a Running Grok Build sessions row's published Done story is still read supersedes the journey; once read nothing reveals it, and choosing the row again does", async ({
+test(`Show latest 10 while a Running ${hostName("cursor")} sessions row's published Done story is still read supersedes the journey; once read nothing reveals it, and choosing the row again does`, async ({
   afterGitHubStops,
   page,
   dashboard,

@@ -1,6 +1,7 @@
 // Stopping one of several held Cursor sessions leaves the others
-// running under Running Grok Build sessions. Single-session stop and
+// running under Running GraphBuild sessions. Single-session stop and
 // unconfirmed-stop journeys live in ./agent-session-cursor-stop.spec.ts.
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import {
   entryShowing,
@@ -25,7 +26,7 @@ import {
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 
 workingCursorTest(
-  "Stop on one of several held Cursor sessions ends only that client and leaves the others running under Running Grok Build sessions",
+  `Stop on one of several held Cursor sessions ends only that client and leaves the others running under Running ${hostName("cursor")} sessions`,
   async ({ page, dashboard, origin, cursor }) => {
     await startScopedCursorExecution(page, origin, cursor, dashboard.home);
     const scopedId = cursor.attaches()[0]?.sessionId;
