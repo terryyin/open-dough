@@ -314,6 +314,16 @@ rewrite and a fresh Dashboard reader while origin is unavailable. Both the
 31-case backend selection and the focused check after consolidating host
 reference extraction passed with authored lint and typechecks.
 
+The signed-in proof in 7 found that older Dashboard versions rewrite the
+shared launch document without the newer hosted fields. Persist the exact
+binding and accepted result next to that document and restore them only onto
+the same launch. The [mixed-version regression](../../../dashboard/backend-tests/sessions/hosted-outcome-compatibility.spec.ts)
+exercises both rewrites, an unavailable origin in a fresh reader, a later
+launch reusing a thread, and recovery from a damaged hosted-evidence file.
+Ordinary backups also capture the restored fields after an older rewrite.
+Authored lint, typechecks and 27 backend cases in nine files passed.
+The independent review found no further refactor candidate.
+
 ### 6. Retain finished sessions and reopen the chosen thread
 
 Type: Behavior
@@ -381,10 +391,31 @@ silent Distribution gate passed both named cases, four Cloud E2E cases
 passed, and authored lint and typechecks passed. The installed writer remains
 optional at the admitted revision for predecessor installations.
 
-The independent signed-in candidate check remains pending. It requires one
-authorized native Refinement on the disposable project, with the candidate
-workflow installed there. The controlled handoff and the execution's separate
-closure path can progress without using the native account.
+The authorized signed-in launch on `terryyin/open-dough-cloud-probe` opened
+`SEED-006#find-atlases` in thread `6b27becd-c138-83ec-9b9a-e37f539a509c`.
+With the candidate Dashboard stopped, the workflow published a matching
+failure receipt at `07dc03b5d9f199a8b2b857a0a715ec2473ad8884`. Reopening
+the original native conversation confirmed `hosted-start-refused`. The probe's
+installed preparation assignment required `--hosted-start`, which this
+Dashboard did not supply. The probe stayed queued on
+`d2dbe1522db7f570845ab15d1f3195d6dc8cf0cb` with no Preparing or plan.
+The older Dashboard's shared launch-record schema also reproduced stripping
+the candidate's hosted binding and result in a full rewrite.
+
+After restoring this probe's missing binding from its confirmed first input,
+the restarted Dashboard showed `Codex Cloud · Failed` in Recently done,
+retained the Git receipt's original outcome time, and reopened the exact
+saved thread from that row without starting another turn. This verifies the
+native failure return. It used the original failure receipt and one local
+restoration of the binding that the pre-repair Dashboard lost.
+
+The successful signed-in check remains pending. Pair the Dashboard and
+project installation with the published hosted-start contract from
+[the supplier plan](../1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md),
+reconcile the shared launch and session code, then obtain authorization for a
+new native launch. Verify the published plan, release and success receipt
+with the Dashboard stopped, then reopen the original thread from the
+restarted Dashboard.
 
 ### 8. Confirm how hosted Execution ended
 
@@ -421,9 +452,11 @@ typechecks passed. The launch handoff now reuses the same capability check and
 receipt shape for Refinement and Execution.
 
 The candidate Board and server still require Trunk Mode for a hosted Execution.
-Defer the signed-in Story Branch success and failure cases until the published
-branch admission path is available. The controlled Trunk fixture verifies the
-handoff only. The isolated Story Branch runs verify the installed closure.
+Defer the signed-in Story Branch success and failure cases until the
+[supplier plan](../1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md)
+publishes the Story Branch admission path. The controlled Trunk fixture
+verifies the handoff only. The isolated Story Branch runs verify the installed
+closure.
 
 ## Local gates
 

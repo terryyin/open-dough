@@ -1,16 +1,11 @@
-// This machine's launch records (`../src/agentLaunch.ts`), kept for the local
-// launch boundary (`./agentLaunches.ts`) in one file outside every repository:
-// `~/.open-dough/dashboard/agent-launches.json`, resolved through `HOME` like
-// `./executionCheckout.ts`. One JSON document holds each catalog project's
-// records by project id. Every read and write consults the file, so each
-// dashboard server on this machine -- dev and preview alike -- sees every
-// launch. A write adds a launch, sets or clears a kept session's done time,
-// or deletes a kept session.
-// A record not marked done is kept however long ago it was launched. A record
-// marked done more than `launchRetentionDays` before a read is not answered,
-// and a write moves it into launch history (`./launchHistory.ts`) once that
-// history holds it. The file is read, replaced atomically, and moved aside
-// when unreadable as `./machineJsonStore.ts` describes.
+// Every Dashboard on this machine shares the launch records in
+// `~/.open-dough/dashboard/agent-launches.json`, grouped by catalog project id.
+// Hosted outcome evidence is also kept beside the records so an older
+// Dashboard can rewrite the main document without dropping that evidence.
+// Open records are kept regardless of their launch time. Finished records
+// older than `launchRetentionDays` move into launch history on the next write
+// once that history holds them. The documents are replaced atomically and
+// moved aside when unreadable as `./machineJsonStore.ts` describes.
 
 import { z } from "zod";
 import { creationSchema } from "../src/launchCreation.ts";
@@ -26,7 +21,7 @@ import {
   replaceMachineJson,
   type MachineJsonStore,
 } from "./machineJsonStore.ts";
-import { machineDocumentAt } from "./machineHome.ts";
+import { machineDashboardDirectory, machineDocumentAt } from "./machineHome.ts";
 import {
   newlyDeliveredEntries,
   notifyRecordsDelivered,
@@ -34,6 +29,10 @@ import {
 import { withinRetention } from "./launchRecordRetention.ts";
 import { launchRecordsDocumentName } from "./launchRecordPaths.ts";
 import { prepareReadyHandoffUpdate } from "./readySessionHandoffs.ts";
+import {
+  restoreHostedOutcomeEvidence,
+  stageHostedOutcomeEvidence,
+} from "./launchRecordHostedOutcomes.ts";
 
 const storeSchema = z.record(
   z.string(),
@@ -56,17 +55,30 @@ function launchStore(home?: string): MachineJsonStore<StoredRecords> {
   };
 }
 
-// Reads the single shared document without changing retained evidence.
-export function readStoredRecords(home?: string) {
-  return readMachineJson(launchStore(home));
+// Reads the shared launch records without changing retained evidence.
+export async function readStoredRecords(home?: string) {
+  const read = await readMachineJson(launchStore(home));
+  return read.kind === "unreadable"
+    ? read
+    : {
+        ...read,
+        document: await restoreHostedOutcomeEvidence(
+          read.document,
+          machineDashboardDirectory(home),
+        ),
+      };
 }
 
 // Creation entries describe work to resume. Recovery only retains launches
 // that already have native session identities.
-export function launchRecordsForBackup(
+export async function launchRecordsForBackup(
   bytes: Buffer,
-): Record<string, LaunchRecord[]> {
-  const records = storeSchema.parse(JSON.parse(bytes.toString("utf8")));
+  sourceDirectory: string,
+): Promise<Record<string, LaunchRecord[]>> {
+  const records = await restoreHostedOutcomeEvidence(
+    storeSchema.parse(JSON.parse(bytes.toString("utf8"))),
+    sourceDirectory,
+  );
   return Object.fromEntries(
     Object.entries(records).map(([project, entries]) => [
       project,
@@ -189,7 +201,8 @@ export async function replaceRecords(
       const leftAt = new Date(now).toISOString();
       outcome.dropped = [];
       outcome.delivered = [];
-      const { kept, agedOut } = recordRetention(stored, now);
+      const current = await restoreHostedOutcomeEvidence(stored);
+      const { kept, agedOut } = recordRetention(current, now);
       const next = await change(kept);
       outcome.leftAsIs = next === leaveMachineJson;
       if (next === leaveMachineJson) return leaveMachineJson;
@@ -223,7 +236,7 @@ export async function replaceRecords(
       publishHandoffs = await prepareReadyHandoffUpdate(
         sessionEntries(retained).map(({ record }) => record),
       );
-      return retained;
+      return stageHostedOutcomeEvidence(current, retained);
     },
     async () => publishHandoffs?.(),
   );
