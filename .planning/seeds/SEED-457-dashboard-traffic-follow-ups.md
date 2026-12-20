@@ -45,14 +45,3 @@ Measure representative redraws and reduce traffic where worthwhile, preserving
 terminal input and output fidelity for both negotiating and ordinary clients.
 Only the browser-to-server link over Tailscale is in scope. Leave upstream Git,
 GitHub and retention policy alone. Run long local checks awake on AC.
-
-**Key examples**
-
-- Of 990 Sessions, 986 are Done. Opening the overview leaves older reports
-  on the server. The developer can page back, inspect a report and follow up
-  with the latest context, even after an updated report.
-- A project with 7,246 bytes of notes is polled again after 15 seconds. An
-  unchanged answer leaves out the notes. After an edit the reader sees it.
-- A terminal emits repeated full-screen redraws interspersed with keystrokes.
-  A compatible client receives fewer bytes and the same ordered output,
-  and input still works without compression.

@@ -194,3 +194,23 @@ No further refinement needed. No remaining slice-specific concerns identified.
 Reported: slice 1 — "CI 50575314381 shards 2 and 5 looked for a complete report on the overview after Done."
 Story clause: "Preserve listing order, counts, status, Board placement, report freshness and follow-ups."
 Disposition: proved by slice 1: [diagnosis and commands](diagnosis-retained-landing.md). After Done, story-branch-retained-landing compares the full scoped report with the original. agent-completion-cursor reads the original receipt from the typed listing. Both failed locally before the repair and passed after, with eight adjacent cases. Only these subject specs and planning records changed, reviewed directly.
+
+## Execution complete
+
+Product advice: Keep the current queue. These comparisons establish savings
+on the measured browser workloads. No data yet supports changing the refresh
+interval, retention or upstream work. The compact listing still grows with
+session count. The real roaming bill depends on use and transport overhead.
+
+Reviewed against f4c195f33. 6c805566a delivers scoped reports, 5b82985d9
+restores the two CI assertions, cee8d65fd validates notes and f4b6b7b96
+negotiates terminal compression. Concurrent cloud planning, session records
+and Grok composer detection are separate. On the reconciled terminal commit
+16 backend cases passed including Cursor recovery and draft handling.
+
+Typed listing, notes and socket tests drove the changes. Mounted coverage
+exercises late responses and disclosure. Retain E2E for the real Dashboard,
+session and launch boundaries, including the corrected Done checks.
+The existing read and terminal boundaries still own those decisions. No
+correction plan needed. CI remains under observation. Process review follows
+the Intent Coverage check in wrap-up.
