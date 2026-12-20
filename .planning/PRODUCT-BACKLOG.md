@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
 - [Use less roaming data while monitoring sessions](seeds/SEED-457-dashboard-traffic-follow-ups.md#use-less-roaming-data-while-monitoring-sessions) — SEED-457#use-less-roaming-data-while-monitoring-sessions ([plan](slice-plans/1013-monitor-roaming/PLAN.md))
-- [The grok build, previously known as cursor, is having the same problem again. When a session is started the initial prompt stuck at the input box of the session without entering. Fix this as a bug fixing and land](seeds/SEED-489-ad-hoc-work.md#ad-hoc-work) — SEED-489#ad-hoc-work
 - [Run Open Dough tasks with Claude Code in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud) — SEED-339#run-tasks-with-claude-code-in-the-cloud ([plan](slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md))
 
 ## Backlog list
