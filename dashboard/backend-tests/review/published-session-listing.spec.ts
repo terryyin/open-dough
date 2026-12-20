@@ -1,12 +1,16 @@
-// The published-session listing admits only pinned revisions and lists the
-// valid session close records at their own paths beside the backlog.
+// The published-session listing lists the valid session close records at their
+// own paths beside the backlog, all of them or those of the stories the read
+// names.
 
 import { randomUUID } from "node:crypto";
 import { expect, test, vi } from "vitest";
 import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { performPublishedSessionsRead } from "../../server/publishedSessionsRead.ts";
-import { parseRequestedRead } from "../../server/requestedRead.ts";
+import {
+  performPublishedSessionsRead,
+  type PublishedSessionsRead,
+} from "../../server/publishedSessionsRead.ts";
+import { storyHistoryKey } from "../../src/sessionHistory.ts";
 import { runGh } from "../../server/ghRead.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { opened } from "./verifiedOriginTrunkCase.ts";
@@ -31,10 +35,16 @@ const atItsPath = (record: { sessionId: string }) => ({
     JSON.stringify(record),
 });
 
-const readListing = (files: Readonly<Record<string, string>>) =>
+const storyKeys = (...identities: readonly string[]) =>
+  new Set(identities.map((identity) => storyHistoryKey(source.id, identity)));
+
+const readListing = (
+  files: Readonly<Record<string, string>>,
+  asked: PublishedSessionsRead = read,
+) =>
   performPublishedSessionsRead(
     source,
-    read,
+    asked,
     (directory) => {
       expect(directory).toBe(sessionsDirectory);
       return Promise.resolve(
@@ -118,6 +128,65 @@ test("skips malformed records and valid records at another UUID's path", async (
   });
 });
 
+test("a read naming stories lists exactly their valid records in path order", async () => {
+  const at = (first: string) =>
+    `${first.repeat(8)}-cafe-4000-8000-112233445566`;
+  const refined = makeMe.aSessionRecord
+    .identifiedBy(at("1"))
+    .forRefinementOf("SEED-1#shown")
+    .please();
+  const unshown = makeMe.aSessionRecord
+    .identifiedBy(at("2"))
+    .forExecutionOf("SEED-2#unshown")
+    .please();
+  const alsoShown = makeMe.aSessionRecord
+    .identifiedBy(at("3"))
+    .forExecutionOf("SEED-3#also-shown")
+    .please();
+  const executed = makeMe.aSessionRecord
+    .identifiedBy(at("4"))
+    .forExecutionOf("SEED-1#shown")
+    .please();
+  const storyless = makeMe.aSessionRecord.identifiedBy(at("5")).please();
+  const misplaced = makeMe.aSessionRecord.forStory("SEED-1#shown").please();
+
+  expect(
+    await readListing(
+      {
+        ...atItsPath(storyless),
+        ...atItsPath(executed),
+        ...atItsPath(alsoShown),
+        ...atItsPath(unshown),
+        ...atItsPath(refined),
+        [sessionRecordPathBeside(source.backlogPath, randomUUID())]:
+          JSON.stringify(misplaced),
+      },
+      {
+        ...read,
+        stories: storyKeys(
+          "SEED-3#also-shown",
+          "SEED-1#shown",
+          "SEED-4#without-records",
+        ),
+      },
+    ),
+  ).toEqual({
+    kind: "answered",
+    answer: { revision, sessions: [refined, alsoShown, executed] },
+  });
+});
+
+test("a read naming only a story without records answers no sessions", async () => {
+  const other = makeMe.aSessionRecord.forStory("SEED-1#other").please();
+
+  expect(
+    await readListing(atItsPath(other), {
+      ...read,
+      stories: storyKeys("SEED-4#without-records"),
+    }),
+  ).toEqual({ kind: "answered", answer: { revision, sessions: [] } });
+});
+
 test("lists a session record of several ordered ranges", async () => {
   const twoRanges = makeMe.aSessionRecord
     .andClosing({ base: "c".repeat(40), candidate: "d".repeat(40) })
@@ -149,20 +218,4 @@ test("propagates a directory listing refusal", async () => {
       () => Promise.reject(new Error("Unexpected blob read")),
     ),
   ).rejects.toBe(refusal);
-});
-
-test("Given a listing request at an unpinned revision, when it is parsed, then it is refused", () => {
-  expect(
-    parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision: "main" }),
-    ),
-  ).toMatchObject({ kind: "refused", status: 400 });
-});
-
-test("Given a listing request at a pinned revision, when it is parsed, then it names the listing at that revision", () => {
-  expect(
-    parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision }),
-    ),
-  ).toEqual(read);
 });

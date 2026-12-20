@@ -196,7 +196,7 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- sessions/ ob
 ### 5. Answer a published-session read for named stories
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A project publishes many session records → a pinned read names some
 stories → it gets exactly those stories' valid records in path order, or that the
@@ -295,6 +295,10 @@ about 450 kB.
   open sessions and then the named history, so the Board traffic reload's data
   limit rose from 9,200 to 10,200 bytes (9,498 measured in eight runs). No view
   may read `records` as if it held every Done session; use the Done counts.
+- Slice 5: `sessionHistoryQuery({ keys, latest: 0 })` spells the stories of a
+  published read, and `boardTransfer.ts` already tells held answers apart by it.
+  The backend filter `board` matches `dashboard/` and runs the whole suite;
+  name spec paths instead.
 
 ## Story obligations
 
@@ -352,6 +356,16 @@ Disposition: proved by slice 4: `recently-done-sessions-history.spec.ts` for the
 Reported: slice 4 — "The Follow up key has no direct test."
 Story clause: "A view that needs it says so or waits."
 Disposition: no user cost "The cost of a visit follows the work on screen": the React key in `StoryAnchoredFollowUp.tsx` makes each story a new `StoryFollowUpSession`, whose waiting is proved in `intent-session-scope-history.spec.ts`.
+
+### G12. No browser-held published answer carries stories yet
+Reported: slice 5 — "Browser-held answer: it is not tested with a `history` query."
+Story clause: "Published sessions follow the shown Done stories"
+Disposition: receiving slice 6
+
+### G13. Git work and the eight kept listings are not counted per story set
+Reported: slice 5 — "no test counts Git reads for viewers naming different stories" and "the server keeps only 8 listings to compute changes from, and different story sets now share them."
+Story clause: "The cost of a visit follows the work on screen"
+Disposition: no user cost "The cost of a visit follows the work on screen": `performPublishedSessionsRead` selects after the same pinned, memoised listing and blob reads, and an evicted base only sends the named stories' records whole, about 3 kB.
 
 ## Verification and delivery
 
