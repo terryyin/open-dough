@@ -33,6 +33,7 @@ intent introduced or affected by a newly developed story.
 - [Open the Board without downloading every Done session](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session) — SEED-494#open-the-board-without-downloading-every-done-session ([plan](slice-plans/1021-open-the-board-without-done-history/PLAN.md))
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input ([plan](slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md))
 - [Run Open Dough tasks on Cursor Cloud Agents](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents) — SEED-339#run-tasks-on-cursor-cloud-agents ([plan](slice-plans/1014-run-tasks-on-cursor-cloud-agents/PLAN.md))
+- [Feedback maintenance](seeds/SEED-495-ad-hoc-work.md#ad-hoc-work) — SEED-495#ad-hoc-work
 
 ## Backlog list
 
