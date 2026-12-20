@@ -67,7 +67,7 @@ test("refuses an effort the CLI does not accept before creating a Cursor chat", 
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "Grok Build reasoning effort must be one of low, medium, high, xhigh.",
+      "GraphBuild reasoning effort must be one of low, medium, high, xhigh.",
   });
   expect(cursor.calls()).toEqual([]);
 });
@@ -78,7 +78,7 @@ test("a launch naming a model Cursor does not list is refused before create-chat
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "The selected Grok Build model is no longer available. Choose another model or use your Grok Build setting.",
+      "The selected GraphBuild model is no longer available. Choose another model or use your GraphBuild setting.",
   });
   expect(cursor.modelReads()).toHaveLength(1);
   expect(cursor.calls()).toEqual([]);

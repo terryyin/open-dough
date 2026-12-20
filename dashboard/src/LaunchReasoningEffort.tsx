@@ -44,9 +44,13 @@ export function LaunchReasoningEffort({
   const blocked = effortBlocked(options, model, effort, host);
   const hasEmptyEffort = efforts.some((item) => item.effort === "");
   const setting =
-    host === "cursor" ? "your Grok Build setting" : "the Codex setting";
+    host === "cursor"
+      ? `your ${hostName("cursor")} setting`
+      : "the Codex setting";
   const emptyLabel =
-    host === "cursor" ? "Use your Grok Build setting" : "Use Codex setting";
+    host === "cursor"
+      ? `Use your ${hostName("cursor")} setting`
+      : "Use Codex setting";
   return (
     <div className="launch-dialog-field">
       <label htmlFor={`${id}-effort`}>Reasoning effort</label>
@@ -83,7 +87,7 @@ export function LaunchReasoningEffort({
           : (error ??
             (host === "cursor"
               ? effort === ""
-                ? "Grok Build uses its configured reasoning effort for this session."
+                ? `${hostName("cursor")} uses its configured reasoning effort for this session.`
                 : `${effort} applies to this session only.`
               : options === undefined
                 ? `Reading ${hostName(host)} reasoning efforts… You can use ${setting}.`

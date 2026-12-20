@@ -6,6 +6,7 @@
 // `String.prototype.trim` keeps.
 import type { ExecException } from "node:child_process";
 import type { LaunchHostOptions } from "../../../src/launchHostOptions.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { execCursor } from "./exec.ts";
 import { projectCursorModels } from "./modelIds.ts";
 
@@ -51,12 +52,12 @@ function commandFailure(
     signal.reason.name === "TimeoutError"
   )
     return new CursorModelLookupError(
-      "Grok Build CLI timed out while listing models.",
+      `${hostName("cursor")} CLI timed out while listing models.`,
     );
   if (error.code === "ENOENT")
     return new CursorModelLookupError(
       "Intent could not find cursor-agent on its PATH.",
-      "Check the Grok Build CLI installation, then retry.",
+      `Check the ${hostName("cursor")} CLI installation, then retry.`,
     );
   if (error.code === "EACCES")
     return new CursorModelLookupError(
@@ -65,16 +66,16 @@ function commandFailure(
     );
   if (/^(?:Error:\s*)?Authentication required\b/imu.test(stderr))
     return new CursorModelLookupError(
-      "Grok Build CLI requires sign-in.",
+      `${hostName("cursor")} CLI requires sign-in.`,
       "Run cursor-agent login, then retry.",
     );
   const reason =
     typeof error.code === "number"
-      ? `Grok Build CLI exited with code ${String(error.code)} while listing models.`
-      : "Intent could not complete the Grok Build CLI model lookup.";
+      ? `${hostName("cursor")} CLI exited with code ${String(error.code)} while listing models.`
+      : `Intent could not complete the ${hostName("cursor")} CLI model lookup.`;
   return new CursorModelLookupError(
     reason,
-    "Run cursor-agent models for details, then retry, or use your Grok Build setting.",
+    `Run cursor-agent models for details, then retry, or use your ${hostName("cursor")} setting.`,
   );
 }
 
@@ -86,7 +87,7 @@ export async function cursorOptions(
   const listed = listedCursorModels(run.stdout);
   if (listed.length === 0)
     throw new CursorModelLookupError(
-      "Grok Build CLI returned no recognizable models.",
+      `${hostName("cursor")} CLI returned no recognizable models.`,
     );
   return { models: projectCursorModels(listed) };
 }

@@ -155,7 +155,7 @@ Run those three specs and `e2e/launches/cursor-startup-trust.spec.ts`.
 ### 5. Say GraphBuild in the model and effort choices
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Model-catalog, verification, and reasoning-effort sentences that
 name this host say GraphBuild. An expectation whose subject is that name
@@ -220,6 +220,8 @@ Slice 3 returned at 4.2 active minutes with the unconfirmed-stop explanations co
 
 Slice 4 returned with both proof commands passed and the clock paused at 9.3 minutes. `agent-terminal-cursor-launch.spec.ts` was 260 lines; the first three ready-screen tests stayed and the four not-yet-composer tests moved. No producer exists for "is still working on this session's launch prompt"; that absence check was left. The first backend run failed once in `heldOnWorkspaceTrust` before the wording assertion, with `ECONNREFUSED 127.0.0.1:20267`, while another worktree was running a broad Playwright launch and session suite. An isolated rerun of that test passed, and the retained full backend command passed 10 tests. Trust recognition was not changed.
 
+Slice 5 returned at 8.2 active minutes and the clock was paused at 9. Catalog fields, the verification message, and the passive-status note use one `cursorName` constant defined before `hostDescriptions`. Other model and effort sentences call `hostName("cursor")`. No producer exists for the later-sessions warning. The planned commands did not run the blank-model reader or the passive-status readers; those three specs were run afterward and passed.
+
 Story boundary: slice 1 is delivered at `580359f60af434006273e59ca67148bd6b3edab4`. Composed text already says GraphBuild. The remaining scope is the sentences that still spell the name, and the checks of those words. Continuing this story: the goal is one spoken name, and stopping after slice 1 would leave both names on screen. The next slices are one proof loop each.
 
 ## Accepted proof
@@ -251,6 +253,14 @@ Promise: the launch notice a developer reads while workspace trust is still open
 
 Refactor: skipped. The trust explanation is the one constant `cursorWorkspaceTrustExplanation`, composed from `hostName("cursor")`. The launch-spec split follows the settled seam. Report: none.
 
+Promise: model-catalog, verification, and reasoning-effort sentences that name this host say GraphBuild.
+
+- Boundary: dashboard server launch-settings admission through the fake Cursor client. Setup: `makeMe.aLaunchRequest.adHoc({ host: "cursor" })` and `installFakeCursor`. Observation: `agent-launch-cursor-model-verification.spec.ts` requires the literal "GraphBuild model choices could not be verified" sentences for an unsuccessful listing and for no recognizable models; `agent-launch-cursor-model-admission.spec.ts` requires "GraphBuild reasoning effort must be one of low, medium, high, xhigh." and "The selected GraphBuild model is no longer available. Choose another model or use your GraphBuild setting." Command: `npm run --silent lint -- --authored && caffeinate -s -i npx vitest run --config dashboard/backend.vitest.config.mts dashboard/backend-tests/launches/agent-launch-cursor-model-verification.spec.ts dashboard/backend-tests/launches/agent-launch-cursor-model-admission.spec.ts`. Result: pass, 7 tests. Run record: `slice5-model-backend.log.run.json`, exitStatus 0, revision `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6`.
+- Boundary: the rendered Start dialog for a cursor launch. Setup: `publishCommittedOrigin` and `openProjectLaunch` or `pressStoryStart` on host cursor, with the fake model list. Observation: `agent-launch-cursor-model.spec.ts` requires "Default (your GraphBuild setting)", "GraphBuild starts with your current GraphBuild model setting.", and the unreadable-catalog sentence; `agent-launch-cursor-model-verification.spec.ts` requires the sign-in verification sentence; `agent-launch-cursor-model-effort.spec.ts` requires "Use your GraphBuild setting". Command: `npm run --silent lint -- --authored && caffeinate -s -i npx playwright test --config e2e/playwright.config.ts e2e/launches/agent-launch-cursor-model.spec.ts e2e/launches/agent-launch-cursor-model-verification.spec.ts e2e/launches/agent-launch-cursor-model-effort.spec.ts`. Result: pass, 5 tests. Run record: `slice5-model-e2e.log.run.json`, exitStatus 0, same revision.
+- Boundary: the blank-model refusal and the passive-status note. Setup: the existing ad-hoc cursor launch and cursor session journeys. Observation: `agent-launch-ad-hoc-cursor.spec.ts` requires the literal blank-model GraphBuild sentence; `cursor-session-recovery.spec.ts` and `agent-session-cursor.spec.ts` require "Activity unknown: GraphBuild has no passive status for this session". Command: `npm run --silent lint -- --authored && caffeinate -s -i npx playwright test --config e2e/playwright.config.ts e2e/launches/agent-launch-ad-hoc-cursor.spec.ts e2e/sessions/cursor-session-recovery.spec.ts e2e/sessions/agent-session-cursor.spec.ts`. Result: pass, 12 tests. Run record: `slice5-model-readers.log.run.json`, exitStatus 0, same revision.
+
+Refactor: skipped. `cursorName` is the catalog constant `.name` already uses, and `hostName` still reads that name. The repeated "your … setting" phrase already lived in the dialog and in admission; folding it into one helper would cross those two boundaries. Report: none.
+
 ## Story obligations
 
 ### G1. Session row host text is not asserted
@@ -267,5 +277,5 @@ Disposition: no user cost "The dashboard, the session's displayed host name, and
 
 - Mode: story-branch. Replanning permission: existing planning authority preserved.
 - Checkout: `/Users/terryyin/git/open-dough/.worktrees/rename-cursor-to-graphbuild`, branch `cursor/rename-cursor-to-graphbuild`, created for this story.
-- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
+- Published claim `b4052ff6790b71337eabc3cfea35cdf64ac711b0`. Accepted slice 1 increment `580359f60af434006273e59ca67148bd6b3edab4`. Accepted replan increment `4ef01ce69a8ab35dffe56b4846ddcc45b1e75739`. Accepted slice 2 increment `55593fc638c4644ee0f08fcb51000c6e28ed9b74`. Accepted slice 3 increment `f916d8a0688fddf38d166a1f37d4e0f1090f7a88`. Accepted slice 4 increment `6ef311ae8032c3a3ae5f8dcf076859802be3b1d6` on `origin/cursor/rename-cursor-to-graphbuild`. Starting revision `da65bf8cd90429466990cee57743e175b42843e0`. Integration target `origin/main`.
 - Ordinary publication target is the remote execution branch. Slice 1's delivery attached this coordinator's observer of that branch, and the replan reused it. The claim itself stayed unobserved.
