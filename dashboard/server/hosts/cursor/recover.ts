@@ -10,6 +10,7 @@
 // kill the client.
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
 import { showsCursorCannotLoad } from "../../../src/cursorCannotLoad.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { RecoverSessionAnswer } from "../../../src/sessionRecovery.ts";
 import type { AgentLaunches } from "../../agentLaunches.ts";
 import type { PublishedSource } from "../../../src/publishedSource.ts";
@@ -36,23 +37,21 @@ async function afterKeep(
   if (kept.kind === "unreachable") {
     return {
       kind: "failed",
-      explanation:
-        "The Grok Build runner on this machine could not be reached. No agent was started.",
+      explanation: `The ${hostName("cursor")} runner on this machine could not be reached. No agent was started.`,
       record: await joined(),
     };
   }
   if (kept.kind === "missing") {
     return {
       kind: "failed",
-      explanation: `Grok Build (\`${cursorAgent}\`) was not found on this machine. No agent was started.`,
+      explanation: `${hostName("cursor")} (\`${cursorAgent}\`) was not found on this machine. No agent was started.`,
       record: await joined(),
     };
   }
   if (kept.kind === "failed") {
     return {
       kind: "failed",
-      explanation:
-        "Grok Build could not resume this session. No agent was left running.",
+      explanation: `${hostName("cursor")} could not resume this session. No agent was left running.`,
       record: await joined(),
     };
   }
@@ -68,7 +67,7 @@ async function afterKeep(
       kind: "failed",
       explanation:
         text === ""
-          ? "Grok Build exited before the session could be recovered. No agent was left running."
+          ? `${hostName("cursor")} exited before the session could be recovered. No agent was left running.`
           : text,
       record: await joined(),
     };
@@ -99,7 +98,7 @@ export async function recoverCursorSession(
   if (record.session.host !== "cursor") {
     return {
       kind: "failed",
-      explanation: "Only a Grok Build session can be recovered this way.",
+      explanation: `Only a ${hostName("cursor")} session can be recovered this way.`,
     };
   }
   const workspace = record.session.continuation.workspace;

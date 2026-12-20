@@ -32,20 +32,20 @@ test("a listed Cursor model offers reasoning effort and Start sends the model an
   await page.goto("/");
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(launch.model.locator("option")).toHaveText([
-    "Default (your Grok Build setting)",
+    "Default (your GraphBuild setting)",
     "Auto",
     "GPT-5.2",
   ]);
   const effort = launch.effort;
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
-    "Use your Grok Build setting",
+    "Use your GraphBuild setting",
     ...effortLevels,
   ]);
   await launch.chooseModel("auto");
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
-    "Use your Grok Build setting",
+    "Use your GraphBuild setting",
     ...effortLevels,
   ]);
   await launch.fillDraft("why is the CI slow?");

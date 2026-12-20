@@ -19,14 +19,14 @@ test.each([
     models: undefined,
     stderr: "Private diagnostic from Cursor.",
     explanation:
-      "Grok Build CLI exited with code 1 while listing models. Run cursor-agent models for details, then retry, or use your Grok Build setting.",
+      "GraphBuild CLI exited with code 1 while listing models. Run cursor-agent models for details, then retry, or use your GraphBuild setting.",
   },
   {
     name: "Cursor returns no recognizable models",
     models: [],
     stderr: undefined,
     explanation:
-      "Grok Build CLI returned no recognizable models. Retry, or use your Grok Build setting.",
+      "GraphBuild CLI returned no recognizable models. Retry, or use your GraphBuild setting.",
   },
 ])(
   "model verification explains when $name",
@@ -48,7 +48,7 @@ test.each([
       admitLaunchSettings(request, cursorHost),
     ).rejects.toMatchObject({
       status: 503,
-      message: `Grok Build model choices could not be verified. ${explanation}`,
+      message: `GraphBuild model choices could not be verified. ${explanation}`,
     });
     expect(cursor.calls()).toEqual([]);
   },

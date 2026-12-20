@@ -24,6 +24,7 @@ import {
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   deploymentCursorTest as test,
   expect,
@@ -58,7 +59,9 @@ for (const text of ["", "why is the CI slow?"]) {
     });
     await page.goto("/");
     const launch = await openProjectLaunch(page, "Open Dough", "cursor");
-    await launch.showsName("Start a session in Open Dough in Grok Build");
+    await launch.showsName(
+      `Start a session in Open Dough in ${hostName("cursor")}`,
+    );
     await expect(launch.model).toHaveValue("");
     if (!blank) await launch.fillDraft(text);
     await launch.start();
@@ -173,7 +176,7 @@ test("a blank Cursor Start session with a chosen model is refused before a clien
 
   await launch.expectHidden();
   await expect(parts(page).dashboardLaunchProblem).toHaveText(
-    "Launch failed: Grok Build applies a chosen model or reasoning effort with the first instruction. Add an instruction, or use your Grok Build setting. Nothing was launched.",
+    "Launch failed: GraphBuild applies a chosen model or reasoning effort with the first instruction. Add an instruction, or use your GraphBuild setting. Nothing was launched.",
   );
   await expect(startSession(page, "Open Dough")).toBeEnabled();
   await expect(parts(page).recentlyDone.getByRole("article")).toHaveCount(0);

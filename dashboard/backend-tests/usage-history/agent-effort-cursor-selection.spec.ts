@@ -81,7 +81,7 @@ test("Cursor ambiguous families list recoverable roots and an explicit root sele
   const roots = [root, other];
   await expect(
     cursorEffortOutput(home, roots, ["--family", "family", "--json"]),
-  ).rejects.toThrow("Cursor family is ambiguous");
+  ).rejects.toThrow("GraphBuild family is ambiguous");
   const catalog = listedCursorFamilies(
     await cursorEffortOutput(home, roots, ["--list", "--json"]),
   );

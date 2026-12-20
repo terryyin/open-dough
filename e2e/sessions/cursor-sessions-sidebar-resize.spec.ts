@@ -1,4 +1,4 @@
-// Resizing the expanded Running Grok Build sessions section of the Sessions
+// Resizing the expanded Running GraphBuild sessions section of the Sessions
 // sidebar against the session list above it, with the divider between them:
 // dragged with the mouse, or with Up and Down while it holds the keyboard.
 // Both lists keep a usable floor and their own scrolling at either bound; a
@@ -7,6 +7,7 @@
 // lists' saved sessions and runner answers are preconditions only; the held
 // client is real, and resizing asks it nothing.
 import type { Locator } from "@playwright/test";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import { expectFocusedAndIndicated } from "../../dashboard/test-support/accessibleReading.ts";
 import {
   expandCrowded,
@@ -41,7 +42,7 @@ async function expectBothInReach(
     });
   await expectInside(shown.entries.first(), shown.list);
   await expectInside(
-    shown.body.getByText("The Grok Build runner is running."),
+    shown.body.getByText(`The ${hostName("cursor")} runner is running.`),
     shown.body,
   );
   await expectInside(heldRows.first(), shown.body);
@@ -73,7 +74,7 @@ test("dragging the divider or pressing Up and Down resizes both lists within the
 
   await test.step("the divider between the lists is a horizontal separator that says the Cursor list's height and bounds", async () => {
     await expect(divider).toHaveAccessibleName(
-      "Running Grok Build sessions divider",
+      `Running ${hostName("cursor")} sessions divider`,
     );
     await expect(divider).toHaveAttribute("aria-orientation", "horizontal");
     await expect(divider).toHaveAttribute("aria-valuemin", String(floor));

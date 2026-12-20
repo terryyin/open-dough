@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-486_rename-cursor-to-graphbuild.json",
+      "identity": "SEED-486#rename-cursor-to-graphbuild",
+      "completedAt": "2026-12-20T08:29:23.583Z",
+      "blob": "a400a6541bf3ecd8faa2b88b1fd45e431af92b8b"
+    },
+    {
       "fileName": "SEED-493_observe-the-cloud-take.json",
       "identity": "SEED-493#observe-the-cloud-take",
       "completedAt": "2026-12-20T07:30:21.511Z",

@@ -1,4 +1,4 @@
-// Quiet expanded Running Grok Build sessions asks about once per second, shows a
+// Quiet expanded Running GraphBuild sessions asks about once per second, shows a
 // label or membership change within about one second, and ends that demand on
 // collapse. Listing, unreachable, and feedback journeys stay in
 // ./cursor-runner-sessions.spec.ts; bounded slow-answer demand stays in
@@ -6,6 +6,7 @@
 import { hangupCursorClient } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
 import { cursorHeldLabel } from "../../dashboard/src/cursorHeldLabel.ts";
 import { askGapMs } from "../../dashboard/src/cursorRunnerSessions.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   passPageMsAnswered,
   pausePageClock,
@@ -50,7 +51,9 @@ quiet(
       const running = await openRunningList(page);
       const { sidebar, region } = running;
       const row = running.heldRows(/Open Dough/);
-      await expect(region).toContainText("The Grok Build runner is running.");
+      await expect(region).toContainText(
+        `The ${hostName("cursor")} runner is running.`,
+      );
       await expect(row).toContainText("working");
       await expect.poll(() => demand.started()).toBeGreaterThanOrEqual(1);
       await expect.poll(() => gate.sessionsReads()).toBeGreaterThanOrEqual(1);
@@ -114,7 +117,9 @@ membership(
     }
     await hangupCursorClient(record.session, dashboard.home);
     await expect(rows).toHaveCount(0, { timeout: changeWithinBoundMs });
-    await expect(region).toContainText("The Grok Build runner is running.");
+    await expect(region).toContainText(
+      `The ${hostName("cursor")} runner is running.`,
+    );
     await expect(listed).toHaveCount(0);
   },
 );

@@ -91,7 +91,9 @@ test("missing workspace, trust, unreachable runner, and unclassified exit explai
     );
     const beforeUnreachable = cursor.attaches().length;
     await recover.click();
-    await expect(problem).toContainText("could not be reached");
+    await expect(problem).toContainText(
+      "The GraphBuild runner on this machine could not be reached. No agent was started.",
+    );
     expect(cursor.attaches()).toHaveLength(beforeUnreachable);
   } finally {
     await release();

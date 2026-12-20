@@ -10,6 +10,7 @@ import { accessSync, constants, statSync } from "node:fs";
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { machineDashboardPath } from "../../machineHome.ts";
 
 // The developer's current effective Cursor configuration directory.
@@ -93,8 +94,7 @@ export function recordedCursorSessionScope(
     return {
       kind: "unavailable",
       scope: configScope,
-      explanation:
-        "The Grok Build configuration saved for this session is missing or cannot be read, so the session was not continued with your shared Grok Build configuration. Nothing was started.",
+      explanation: `The ${hostName("cursor")} configuration saved for this session is missing or cannot be read, so the session was not continued with your shared ${hostName("cursor")} configuration. Nothing was started.`,
     };
   }
   return {
