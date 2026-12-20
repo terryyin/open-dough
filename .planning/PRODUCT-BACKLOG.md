@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Type the Grok Build instruction into the arrow composer](seeds/SEED-484-type-the-grok-build-instruction-into-the-arrow-composer.md#type-the-grok-build-instruction-into-the-arrow-composer) — SEED-484#type-the-grok-build-instruction-into-the-arrow-composer
 - [Run Open Dough tasks with Claude Code in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud) — SEED-339#run-tasks-with-claude-code-in-the-cloud ([plan](slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md))
-- [Retire the bulk Sessions read](seeds/SEED-490-retire-the-bulk-sessions-read.md#retire-the-bulk-sessions-read) — SEED-490#retire-the-bulk-sessions-read ([plan](slice-plans/1015-retire-the-bulk-sessions-read/PLAN.md))
 
 ## Backlog list
 

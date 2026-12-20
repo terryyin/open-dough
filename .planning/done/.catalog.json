@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-490_retire-the-bulk-sessions-read.json",
+      "identity": "SEED-490#retire-the-bulk-sessions-read",
+      "completedAt": "2026-12-20T04:56:40.735Z",
+      "blob": "7f6410936c93e3adeebfaa80876d9f17839e9a51"
+    },
+    {
       "fileName": "SEED-457_use-less-roaming-data-while-monitoring-sessions.json",
       "identity": "SEED-457#use-less-roaming-data-while-monitoring-sessions",
       "completedAt": "2026-12-20T04:10:46.294Z",

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-490#retire-the-bulk-sessions-read",
+  "title": "Retire the bulk Sessions read",
+  "completedAt": "2026-12-20T04:56:40.735Z",
+  "developer": "Terry Yin",
+  "agent": "Ai-chan",
+  "host": "codex",
+  "model": "gpt-6",
+  "intentCoverage": {
+    "report": "**Caught.** SEED-490#retire-the-bulk-sessions-read at 58319642836aaa13681e7d95d9c4c4b5b3c602f5. Inserting `JSON.stringify(rest.attempts)` before filtering in `dashboard/server/machineSessionsFragments.ts:101` triggered “Encoded retained evidence” in the `toJSON` guard at `agent-launch-sessions-history.spec.ts:92`. An independent counter on the fixture’s reconciled `openStart` recorded 0 → 1 → 0 encodings during preparation. Only `doneStart` and `unsettled` remained visible throughout.\n\nOn AC, `caffeinate -s -i sh -c 'npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- agent-launch-sessions-history'` passed 5/5, failed only the omitted serialization check, then passed 5/5 after restoration. Git status and diff matched the clean baseline. Detached checkout removed.\n\n**Next proof action.** Keep the existing guard. This confirms the plan’s proof for reconciled attempts. No additional repair identified.\n\n- **Test runtime.** 3.884 s measured from Vitest durations of 2.76 s, 569 ms and 555 ms.\n- **Human effort.** Unavailable. No separate human time record.\n- **Agent effort.** Unavailable. No separate agent usage meter.\n\n\n- **Invocation-to-report elapsed.** 68945 ms (measured), from 1797742443000 to 1797742511945 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition for 58319642836aaa13681e7d95d9c4c4b5b3c602f5 — Caught, no follow-up.\n"
+  }
+}
