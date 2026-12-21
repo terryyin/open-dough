@@ -148,9 +148,7 @@ test("the details follow the chosen comparison", async () => {
   await expect.element(story.refreshButton).toBeVisible();
 
   await story.includeMerged();
-  await expect
-    .poll(() => story.scope.element().textContent)
-    .toBe("Whole story");
+  await expect.poll(story.scopeText).toBe("Whole story");
   await story.openScope();
   expect(
     story.scopeList

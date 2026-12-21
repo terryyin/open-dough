@@ -3,10 +3,12 @@
 // follow-up this machine retained, plus any further published `records`,
 // retained `launches` and Done `others`, read through CI as `ci` answers.
 // Each review read is recorded by its `published` UUID; a session's review
-// answers once `sessionsHeld` settles. `refreshTo` shows a new revision of
-// the same work as the page's revision stream does, once the page asks for
-// that revision's sessions, and returns `listing`, which answers that list
-// with the sessions plus any `further` records; until then it is pending.
+// answers once `sessionsHeld` settles. The first published listing answers at
+// once, or on `settleListing` for a case that mounts with `listingHeld`.
+// `refreshTo` shows a new revision of the same work as the page's revision
+// stream does, once the page asks for that revision's sessions, and returns
+// `listing`, which answers that list with the sessions plus any `further`
+// records; until then it is pending.
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -18,7 +20,6 @@ import {
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
-import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { unanswered } from "../../test-support/support/waitUntil.ts";
 import {
   mountBoardFrame,
@@ -29,6 +30,7 @@ import {
   catalogs,
   source,
 } from "../sessions/recently-done-card-membership-mount-page.ts";
+import { publishedListing } from "../sessions/published-listing-supply.ts";
 import { doneCard } from "../sessions/recently-done-column-page.ts";
 import {
   executionName,
@@ -99,12 +101,14 @@ export async function mountDoneStory({
   others = [] as readonly (typeof source)[],
   ci = undefined as IntentCiReadSource | undefined,
   sessionsHeld = Promise.resolve(),
+  listingHeld = false,
   machineOf = (answer: MachineAnswer): BoardFrameMachine => ({ answer }),
 } = {}) {
   const reads: (string | undefined)[] = [];
   const sessions = [published, retainedRecord, ...records];
-  const listings = new Map<string, Promise<PublishedSessionRecord[]>>();
-  const listed: string[] = [];
+  const supply = publishedListing(sessions);
+  const settleListing = supply.hold();
+  if (!listingHeld) settleListing();
   const review: ReviewSource = {
     fileDiff: unanswered,
     fileText: unanswered,
@@ -145,36 +149,34 @@ export async function mountDoneStory({
       done: doneBodies,
       review,
       ...(ci === undefined ? {} : { ci }),
-      listPublishedSessions: async (...asked) => {
-        const [, revision] = asked;
-        listed.push(revision);
-        const answer = (await listings.get(revision)) ?? sessions;
-        return listingPublishedSessions(answer)(...asked);
-      },
+      listPublishedSessions: supply.list,
     },
   );
   return {
     reads,
+    settleListing,
     refreshTo: async (revision: string) => {
-      let listing: (...further: PublishedSessionRecord[]) => void = () => {};
-      listings.set(
-        revision,
-        new Promise((resolve) => {
-          listing = (...further) => {
-            resolve([...sessions, ...further]);
-          };
-        }),
-      );
+      const settle = supply.hold();
       frame.queueSnapshot({ ...work, revision });
       frame.revisionChanged(revision);
-      await expect.poll(() => listed).toContain(revision);
-      return listing;
+      await expect
+        .poll(() => supply.asks.map((asked) => asked.revision))
+        .toContain(revision);
+      return (...further: PublishedSessionRecord[]) => {
+        supply.publish([...sessions, ...further]);
+        settle();
+      };
     },
   };
 }
 
 export const reviewSessionChanges = (entry: ReturnType<typeof doneCard>) =>
   entry.getByRole("button", { name: "Review session changes", exact: true });
+
+// A follow-up this machine retained, with no published record known, opens
+// Intent without a review of its changes.
+export const openInIntent = (entry: ReturnType<typeof doneCard>) =>
+  entry.getByRole("button", { name: "Open in Intent", exact: true });
 
 // Intent shows the story with `chosen` named by Review scope and Story Home
 // counting its comparison's `files`: a session's one file, the whole story's

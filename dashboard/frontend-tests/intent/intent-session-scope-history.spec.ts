@@ -2,7 +2,8 @@
 // another story: until the page has read that launch, the story offers no
 // Follow up and Review scope says the session is being read; then the session
 // has its retained title. A failed read keeps both as they are until the next
-// check.
+// check. A session opened before the story's published sessions, or its own
+// launch, are read is named by Review scope as being read, then by its title.
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -18,15 +19,20 @@ import {
   pollNow,
   pollOnDemand,
 } from "../sessions/recently-done-sidebar-mount-page.ts";
-import { doneCard } from "../sessions/recently-done-column-page.ts";
+import {
+  doneCard,
+  heldFollowUp,
+} from "../sessions/recently-done-column-page.ts";
 import { source } from "../sessions/recently-done-card-membership-mount-page.ts";
 import {
   adHocFollowUp,
   adHocOption,
   expectIntentAt,
   mountDoneStory,
+  openInIntent,
   publishedEntry,
   publishedName,
+  retainedName,
   reviewSessionChanges,
 } from "./intent-session-review-mount.ts";
 import { intentStoryCompare } from "./intent-story-compare-page.ts";
@@ -41,7 +47,9 @@ const record = publishedSessionRecordSchema.parse(
 const launch = adHocFollowUp(title, record, 18, {
   storyIdentity: "SEED-990#another",
 });
-const readingName = `Reading sessions… — ${new Date(record.closedAt).toLocaleString()}`;
+const readingNameOf = ({ closedAt }: { readonly closedAt: string }) =>
+  `Reading sessions… — ${new Date(closedAt).toLocaleString()}`;
+const readingName = readingNameOf(record);
 
 async function mountHeld() {
   let machine: ReturnType<typeof historyAnsweringMachine> | undefined;
@@ -102,7 +110,7 @@ test("after a failed read, Review scope still says the session is being read, an
   await expect
     .poll(() => {
       pollNow();
-      return story.scope.element().textContent;
+      return story.scopeText();
     })
     .toContain(title);
 });
@@ -123,7 +131,25 @@ test("after a failed read, Follow up is offered at the next check", async () => 
     .not.toBeNull();
 });
 
-test("a session opened before its story's sessions are read shows as being read, not as unpublished", async () => {
+test("a session opened before its story's published sessions are read is named as being read, then by its title", async () => {
+  const { settleListing } = await mountDoneStory({ listingHeld: true });
+  await openInIntent(heldFollowUp(source.title, retainedName)).click();
+  const story = intentStoryCompare();
+  await expect.poll(story.scopeText).toBe("Reading sessions…");
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    "Reading sessions…",
+  ]);
+
+  settleListing();
+
+  await expectIntentAt(retainedName);
+  expect(await story.scopeNames()).not.toContain("Reading sessions…");
+});
+
+// Opens the story's own published session while this machine's launches of the
+// story, the session's among them, are still held.
+async function openBeforeLaunchesRead() {
   const opened = publishedSessionRecordSchema.parse(
     makeMe.aSessionRecord
       .forStory(source.identity)
@@ -158,6 +184,11 @@ test("a session opened before its story's sessions are read shows as being read,
     .toBeVisible();
   expect(publishedEntry().query()).toBeNull();
   await reviewSessionChanges(doneCard(source.title)).click();
+  return { opened, settle };
+}
+
+test("a session opened before its story's sessions are read shows as being read, not as unpublished", async () => {
+  const { opened, settle } = await openBeforeLaunchesRead();
   const intent = page.getByRole("main", { name: "Intent", exact: true });
   await expect
     .element(intent)
@@ -165,11 +196,24 @@ test("a session opened before its story's sessions are read shows as being read,
   expect(
     intent.getByText("This session published no comparison.").query(),
   ).toBeNull();
-  await expect
-    .poll(() => intentStoryCompare().scope.query()?.textContent)
-    .toContain("Reading sessions…");
+  await expect.poll(intentStoryCompare().scopeText).toBe(readingNameOf(opened));
 
   settle("answer");
 
   await expectIntentAt("Still open here", "1 changed file");
+});
+
+test("Review scope ends with a disabled reading entry until its story's launches are read", async () => {
+  const { settle } = await openBeforeLaunchesRead();
+  const story = intentStoryCompare();
+  await expect.element(story.scope).toBeVisible();
+  expect((await story.scopeNames()).at(-1)).toBe("Reading sessions…");
+  await expect
+    .element(story.scopeOption("Reading sessions…"))
+    .toHaveAttribute("aria-disabled", "true");
+
+  settle("answer");
+
+  await expectIntentAt("Still open here");
+  expect(await story.scopeNames()).not.toContain("Reading sessions…");
 });

@@ -11,6 +11,7 @@ import {
 } from "./recently-done-card-membership-mount-page.ts";
 import {
   doneCard,
+  heldFollowUp,
   heldSessions,
   standaloneName,
 } from "./recently-done-column-page.ts";
@@ -52,8 +53,7 @@ test("a Done story counts its open follow-ups as they close and reopen in place"
     catalogs({ "open-dough": [source, other], doughnut: [source] }),
   );
   const card = doneCard(source.title);
-  const entry = (title: string) =>
-    card.getByRole("article", { name: standaloneName(title), exact: true });
+  const entry = (title: string) => heldFollowUp(source.title, title);
   const oneOpen = card.getByText("1 open follow-up", { exact: true });
   const working = entry(first).getByText("Working", { exact: true });
   await expect.element(working).toBeVisible();

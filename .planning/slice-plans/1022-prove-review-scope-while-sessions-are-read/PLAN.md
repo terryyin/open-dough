@@ -83,7 +83,7 @@ scratch edits reverted afterwards. Command form, as the slice uses:
 | Promise | Owner | Proof |
 | --- | --- | --- |
 | A chosen session not listed while the published sessions are read is named "Reading sessions…" by closed Review scope, then by its name | Slice 1 | New case in `intent-session-scope-history.spec.ts`: with the first published listing held, Open in Intent on the Done card's retained follow-up; closed scope text equals "Reading sessions…" and `scopeNames()` equals Whole story and the reading entry; after the listing answers, `expectIntentAt(retainedName)` and no reading entry. Reverting `named` to `listed` fails it |
-| The disabled "Reading sessions…" entry appears while only this machine's history is outstanding | Slice 1 | The last history case, tightened: while the machine's history is held, `scopeNames()` ends with "Reading sessions…" and `scopeOption("Reading sessions…")` has `aria-disabled="true"`; after `settle("answer")` no name is "Reading sessions…" |
+| The disabled "Reading sessions…" entry appears while only this machine's history is outstanding | Slice 1 | Its own case, "Review scope ends with a disabled reading entry until its story's launches are read", sharing the last history case's setup: while the machine's history is held, `scopeNames()` ends with "Reading sessions…" and `scopeOption("Reading sessions…")` has `aria-disabled="true"`; after `settle("answer")` no name is "Reading sessions…" |
 | A chosen unread launch is named exactly while it is read (optional) | Slice 1 | Last history case asserts the closed scope's exact trimmed text, "Reading sessions… — <the record's close time>", instead of `toContain` |
 
 ## Current decisions
@@ -103,7 +103,7 @@ scratch edits reverted afterwards. Command form, as the slice uses:
 
 ### 1. Review scope names unread chosen sessions in its tests
 Type: Behavior
-Status: planned
+Status: done
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/intent`, plus a scratch revert of `named` to `listed` in `IntentScopeSelect.tsx` that the new case fails, restored before delivery.
 
 Behavior: the story's published sessions are held → a developer chooses Open
@@ -112,6 +112,25 @@ in Intent on the Done card's retained follow-up → closed scope reads exactly
 read answers. Only this machine's history is held → a developer opens Review
 scope → the list ends with the disabled reading entry, gone once the history
 is read.
+
+## Learnings
+
+- Accepted proof on the refactored candidate: the slice's lint and Intent
+  command plus the two edited `recently-done-card-membership*` specs, 424
+  tests in 163 files passed. In `intent-session-scope-history.spec.ts`,
+  scratch faults in `IntentScopeSelect.tsx` each failed only the owning case:
+  `named` reduced to `listed` (closed scope read "Whole story"), the reading
+  entry dropped once a session is listed, and the entry left enabled.
+- While only a launch kept under another story is outstanding, the list has
+  no disabled entry: every session of the story is already listed, one of them
+  as "Reading sessions… — <close time>".
+
+## Story obligations
+
+### G1. The disabled state was not fault-tested on its own
+Reported: slice 1 — "I did not fault-test promise 3's exact text, or the aria-disabled assertion on its own."
+Story clause: "the list ends with a disabled "Reading sessions…" entry"
+Disposition: proved by slice 1: scratch `disabled: false` fails only "Review scope ends with a disabled reading entry until its story's launches are read"; promise 3 compares the whole closed text with `toBe`
 
 ## Refinement and readiness
 
