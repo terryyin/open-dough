@@ -9,22 +9,26 @@ import {
   expectRefusal,
 } from "../support/cloudStartCase.ts";
 
-test("Claude Code cloud takes a refinement without the local default effort", async () => {
-  const machine = await cloudStart(undefined, "claude");
+test.each(["refinement", "execution"] as const)(
+  "Claude Code cloud takes an %s without the local default effort",
+  async (workflow) => {
+    const machine = await cloudStart(undefined, "claude");
 
-  await expectAdmission(machine, "refinement");
+    await expectAdmission(machine, workflow);
 
-  const request = machine.run.mock.calls[0]?.[0].request;
-  expect(request).toMatchObject(cloudRequest("refinement", "claude"));
-  expect(request).not.toHaveProperty("effort");
-  expect(request).not.toHaveProperty("model");
-});
+    const request = machine.run.mock.calls[0]?.[0].request;
+    expect(request).toMatchObject(cloudRequest(workflow, "claude"));
+    expect(request).not.toHaveProperty("effort");
+    expect(request).not.toHaveProperty("model");
+  },
+);
 
-test.each([
-  ["claude", "execution", "Claude Code cloud cannot run tracked execution yet"],
-  ["cursor", "refinement", "Grok Build has no cloud"],
-] as const)("a %s cloud %s is refused", async (host, workflow, reason) => {
-  await expectRefusal(await cloudStart(undefined, host), reason, workflow);
+test("a cursor cloud refinement is refused", async () => {
+  await expectRefusal(
+    await cloudStart(undefined, "cursor"),
+    "Grok Build has no cloud",
+    "refinement",
+  );
 });
 
 test("Claude Code cloud refuses a chosen effort", async () => {

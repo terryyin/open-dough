@@ -1,18 +1,15 @@
 // Launch request and recorded-request contracts shared by the browser and server.
 import { z } from "zod";
 import { agentHosts } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
-import { sessionPolicyFlags } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-policy.mjs";
 import { baseCiConfirmationSchema } from "./baseCiConfirmation.ts";
 import { launchWorkflowNames } from "./launchWorkflow.ts";
 import { launchModelSchema, launchSettingSchema } from "./launchHostOptions.ts";
 import { followUpSchema, sameFollowUpSource } from "./followUpRequest.ts";
 import {
-  policyOf,
   sameUnattachedPolicy,
   sessionPolicySchema,
   unattachedPolicyOf,
   unattachedSessionPolicySchema,
-  type SessionPolicy,
 } from "./launchRequestSessionPolicy.ts";
 
 export {
@@ -62,21 +59,6 @@ const launchOptions = {
     .optional(),
   attachmentDigests: z.array(launchAttachmentDigest).max(5).optional(),
 };
-
-// What a story's command line takes after its skill, as every host and the
-// dialog spell it: the work item's identity, the flags of its policy, then
-// the options selected.
-export function launchArguments(request: {
-  readonly identity: string;
-  readonly policy?: SessionPolicy | undefined;
-  readonly options?: readonly string[] | undefined;
-}): string[] {
-  return [
-    request.identity,
-    ...sessionPolicyFlags(policyOf(request)),
-    ...(request.options ?? []),
-  ];
-}
 
 // The observed existing changes in the execution checkout a developer confirmed
 // may join the session's result: the fingerprint of what the dashboard showed

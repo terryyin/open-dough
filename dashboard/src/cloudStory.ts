@@ -7,24 +7,13 @@ import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { startEligibilityOf } from "./startEligibility.ts";
 
-// Each host's cloud: its name, the workflows it can run from here, and the
-// site its session opens on when that is not a terminal here.
+// Each host's cloud, which runs both tracked workflows from here: its name and
+// the site its session opens on when that is not a terminal here.
 const clouds: Partial<
-  Record<
-    HostIdentity,
-    {
-      readonly name: string;
-      readonly workflows: readonly LaunchWorkflow[];
-      readonly site?: string;
-    }
-  >
+  Record<HostIdentity, { readonly name: string; readonly site?: string }>
 > = {
-  claude: {
-    name: "Claude Code cloud",
-    workflows: ["refinement"],
-    site: "claude.ai",
-  },
-  codex: { name: "Codex Cloud", workflows: ["refinement", "execution"] },
+  claude: { name: "Claude Code cloud", site: "claude.ai" },
+  codex: { name: "Codex Cloud" },
 };
 
 export function cloudName(host: HostIdentity): string {
@@ -36,18 +25,12 @@ export function openHostedSessionWords(host: HostIdentity): string {
   return `Open on ${clouds[host]?.site ?? cloudName(host)}`;
 }
 
-// Why `host` cannot run `workflow` in its cloud, or nothing when it can. The
+// Why `host` cannot run work in its cloud, or nothing when it can. The
 // dialog's offer and the server's admission both ask this.
-export function cloudHostRefusal(
-  host: HostIdentity,
-  workflow: LaunchWorkflow,
-): string | undefined {
-  const cloud = clouds[host];
-  if (cloud === undefined)
-    return `${hostDescription(host).name} has no cloud this dashboard can start. Nothing was submitted.`;
-  return cloud.workflows.includes(workflow)
-    ? undefined
-    : `${cloud.name} cannot run tracked ${workflow} yet. Nothing was submitted.`;
+export function cloudHostRefusal(host: HostIdentity): string | undefined {
+  return clouds[host] === undefined
+    ? `${hostDescription(host).name} has no cloud this dashboard can start. Nothing was submitted.`
+    : undefined;
 }
 
 // Why a story cannot be executed in the cloud, or nothing when it can. The

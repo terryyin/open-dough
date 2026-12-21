@@ -99,7 +99,7 @@ export async function pinCloudRequest(
   machine: LaunchMachine,
 ) {
   const cloud = cloudName(request.host);
-  const unsupported = cloudHostRefusal(request.host, request.workflow);
+  const unsupported = cloudHostRefusal(request.host);
   if (unsupported !== undefined) return refused(unsupported);
   if (
     request.policy !== undefined ||

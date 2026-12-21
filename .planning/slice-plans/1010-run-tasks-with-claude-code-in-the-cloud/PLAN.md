@@ -361,10 +361,27 @@ Native, 2026-12-20, built Board on `22898e5b0`: the first start of
 returned. No hosted Claude session is recorded yet, probe main is still
 `666fb35`, and the power log shows no sleep, so nothing else is proven.
 
+Native, 2026-12-21, with Terry away and authorizing it: the coordinator
+trusted the folder, then started again from the built Board on `22898e5b0`
+at the moved pin `d2dbe15`. That pin was another story's fixture commit.
+`claude --cloud` returned `session_01WcuQCBVSmEDCQ8m28JF4P2` in 3 s, with
+one submission. The Board was stopped at 23:43:33Z, standing in for the
+closed lid. With nothing local running, origin/main gained `5f74914`
+(Preparing, parent `d2dbe15`, 23:43:47Z), then `5ae0ae4` (seed, plan and
+release in one commit, 23:44:35Z), then session record `8f95604`. The
+session reported `announced`, then `continued`, with requested and observed
+revisions equal. After a rebuild and restart, the card read "Slice planned |
+Ready for execution" with Preparing cleared. Selected story actions linked
+to exactly `https://claude.ai/code/session_01WcuQCBVSmEDCQ8m28JF4P2`,
+`_blank`, `noopener noreferrer`, and the intercepted new tab opened that
+address. Open: the card keeps "Hosted session" after the refinement ended,
+since nothing reports its end. The hosted outcome ref belongs to another
+story. Commits credit `Claude <noreply@anthropic.com>`.
+
 ### 8. Return to a Claude Execution merged into main
 
 Type: Behavior
-Status: planned
+Status: done
 
 Offer Claude cloud Execution on the same terms as Codex. Use the same
 installed Take and integration path. The session opens while Taken and
@@ -381,6 +398,20 @@ obsolete pin. Verify both reported SHAs and unchanged origin on rejection.
 Verify the guarded start still refuses a missing pin in the actual hosted
 environment, without executing an unguarded alternative. Record the
 cleanup disposition separately from the merge receipt.
+
+**Code delivered, native Board run pending.** `cloudStory.ts` no longer
+lists workflows per host: every cloud runs both. `storyCommand.ts` builds
+every host's command, with cloud flags in the cloud.
+
+Native, 2026-12-21, guard trial in Claude cloud session
+`session_01WcuQCCAmtMTBeWPGb4cVdr` with `CLAUDE_CODE_REMOTE=true`, running
+the installed `execution-start.mjs` for `SEED-006#find-atlases` with pin
+`d2dbe15` while main stood at `8f95604`. Two runs each returned
+`hosted-revision-moved`, requested `d2dbe15` and observed `8f95604`. The run
+without input returned `hosted-start-refused` ("missing; this claude cloud
+session can start work only from its launch's hosted start input"). All
+three exited 1. `git ls-remote origin` was identical before and after, and
+no worktree remained.
 
 ## Promise ownership
 

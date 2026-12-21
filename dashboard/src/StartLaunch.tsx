@@ -16,14 +16,13 @@
 // follows from them. A kept start shows the policy it was started with.
 
 import { hostName } from "./sessionCapabilities.ts";
-import { skillInvocation } from "./hostDescription.ts";
 import type { AgentLaunchRequest } from "./agentLaunch.ts";
 import { useCallback, useRef, useState } from "react";
 import {
   defaultSessionPolicy,
-  launchArguments,
   launchWorkflows,
   policyOf,
+  storyCommand,
   type KeptStart,
   type LaunchChoices,
   type SessionPolicy,
@@ -33,7 +32,7 @@ import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
 import type { WorkEntry } from "./publishedWork.ts";
-import { cloudFlags, cloudHostRefusal, cloudWords } from "./cloudStory.ts";
+import { cloudHostRefusal, cloudWords } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -122,7 +121,7 @@ export function StartLaunch({
   const [cloud, setCloud] = useState(false);
   const hosted = cloudWords(host, workflow, target);
   const offersCloud =
-    cloudHostRefusal(host, workflow) === undefined &&
+    cloudHostRefusal(host) === undefined &&
     (workflow === "refinement" || work.cloudExecution === true) &&
     establishesStart &&
     resumes === undefined &&
@@ -204,11 +203,12 @@ export function StartLaunch({
               : undefined
           }
           fieldLabel="Instruction (optional)"
-          command={[
-            skillInvocation(host, skill),
-            ...launchArguments({ identity: work.identity, policy }),
-            ...(cloud ? cloudFlags(workflow) : []),
-          ].join(" ")}
+          command={storyCommand(host, {
+            identity: work.identity,
+            workflow,
+            location: cloud ? "cloud" : undefined,
+            policy,
+          })}
           session={storySession({
             policy,
             onPolicy: setPolicy,

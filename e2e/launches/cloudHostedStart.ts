@@ -34,12 +34,11 @@ const hostedHosts = {
   claude: { signal: { CLAUDE_CODE_REMOTE: "true" }, skills: ".claude/skills/" },
 };
 
+export type HostedHost = keyof typeof hostedHosts;
+
 // Runs what the hosted clone installed for `host`, in that host's environment
 // and a home of its own, and answers the result it prints.
-export function hostedCommands(
-  home: string,
-  host: keyof typeof hostedHosts = "codex",
-) {
+export function hostedCommands(home: string, host: HostedHost = "codex") {
   const { signal, skills } = hostedHosts[host];
   const clone = hostedClone(home);
   const ownHome = path.join(home, "hosted-home");
@@ -112,7 +111,7 @@ exports.start = (prompt) => {
   git("-C", hosted, "remote", "set-url", "origin", github);
   git("-C", hosted, "config", ${JSON.stringify(`url.${origin}.insteadOf`)}, github);
   const scripts = "${skills}" + skill.slice(1) + "/scripts/";
-  const workflow = skill === "$dough-execute-plan"
+  const workflow = skill.slice(1) === "dough-execute-plan"
     ? ["execution-start.mjs", "start", "--repository", hosted,
        "--publisher-id", publisher, ...selected, "--workspace-authorized"]
     : ["preparation-assignment.mjs", "start", "--repository", hosted];

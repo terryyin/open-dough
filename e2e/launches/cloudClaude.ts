@@ -13,6 +13,8 @@ import {
 import path from "node:path";
 import { test as base } from "../../dashboard/test-support/support/preparationPage.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
+import { restart } from "../../dashboard/test-support/responsiveRecovery.ts";
+import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
   claudeCloudClient,
   claudeSubmissions,
@@ -87,7 +89,12 @@ ${rest.join("\n")}`,
 }
 
 // The Board of a project whose dashboard finds the controlled client first.
-export const test = base.extend<{ cloudProject: undefined }>({
+// `startAgain` starts the Dashboard again on the closed one's machine and
+// address.
+export const test = base.extend<{
+  cloudProject: undefined;
+  startAgain: () => Promise<void>;
+}>({
   pathPrefix: async ({ origin }, use) => {
     const binDir = path.join(origin.machine, "cloud-bin");
     installClaudeCloud(
@@ -111,4 +118,11 @@ export const test = base.extend<{ cloudProject: undefined }>({
     },
     { auto: true },
   ],
+  startAgain: async ({ dashboard, origin, github }, use) => {
+    const started: DashboardServer[] = [];
+    await use(async () => {
+      started.push(await restart(dashboard, origin, github));
+    });
+    for (const server of started) await server.close();
+  },
 });

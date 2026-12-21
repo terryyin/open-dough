@@ -16,7 +16,6 @@ import {
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { planHref } from "../../dashboard/test-support/queuedPlanNavigation.ts";
-import { restart } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   openSessionsSidebar,
   sessionsSidebarParts,
@@ -30,14 +29,13 @@ import {
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
-import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { hostedSessionUrl } from "../../dashboard/test-support/support/claudeCloudClient.ts";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   claudeCloudSubmissions,
   expect,
-  test as base,
+  test,
   trustSubmissionFolder,
 } from "./cloudClaude.ts";
 import { completedStart } from "./cloudCodex.ts";
@@ -49,17 +47,6 @@ import {
   openOnWebName,
   serveClaudeSite,
 } from "./hostedSessionPage.ts";
-
-// Starts the Dashboard again on the closed one's machine and address.
-const test = base.extend<{ startAgain: () => Promise<void> }>({
-  startAgain: async ({ dashboard, origin, github }, use) => {
-    const started: DashboardServer[] = [];
-    await use(async () => {
-      started.push(await restart(dashboard, origin, github));
-    });
-    for (const server of started) await server.close();
-  },
-});
 
 test.use({
   originRepository: queuedRepositoryWithRoughStory(roughStoryC).please(),

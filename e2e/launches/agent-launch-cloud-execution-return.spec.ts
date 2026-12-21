@@ -1,9 +1,4 @@
-import {
-  completionRevision,
-  storyA,
-  storyB,
-  storyPlanPath,
-} from "../../Distribution/tests/support/queued-repository.mjs";
+import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import {
@@ -21,7 +16,6 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
-import { dashboardDeveloper } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -39,7 +33,7 @@ import {
   ontoMain,
   refusePushes,
 } from "./cloudHostedDelivery.ts";
-import { hostedAgent, hostedBranch } from "./cloudHostedStart.ts";
+import { hostedBranch } from "./cloudHostedStart.ts";
 
 test.use({ preparationHost: "codex" });
 
@@ -62,35 +56,15 @@ async function finishedOnItsBranch(
     );
     await (await start.chooseCloud()).start();
   });
-  const { agent, taken } =
+  const taken =
     await test.step("And the hosted workflow takes it", async () => {
       await expect.poll(() => completedStart(home)).toMatchObject({ ok: true });
-      return { agent: await hostedAgent(origin), taken: await mainOf(origin) };
+      return mainOf(origin);
     });
   const hosted = hostedDelivery(home, origin);
   const closure =
-    await test.step("And publishes its work and closure on the story branch alone", async () => {
-      await hosted.publish({
-        message: "Deliver the reading room",
-        files: { "product.txt": "Delivered in the cloud\n" },
-      });
-      const completion = completionRevision({
-        story: storyA,
-        queued: [storyB],
-        agent,
-        host: "codex",
-        developer: dashboardDeveloper.name,
-        completedAt: new Date().toISOString(),
-      });
-      return hosted.publish({
-        ...completion,
-        remove: [
-          ...(completion.remove ?? []),
-          ".planning/seeds/A.md",
-          `.planning/${storyPlanPath(storyA)}`,
-        ],
-      });
-    });
+    await test.step("And publishes its work and closure on the story branch alone", () =>
+      hosted.publishWorkAndClosure());
   await test.step("Then main still has only the Take", async () => {
     expect(await mainOf(origin)).toBe(taken);
   });

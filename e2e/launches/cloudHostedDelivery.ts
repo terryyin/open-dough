@@ -9,16 +9,25 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import {
+  completionRevision,
+  storyA,
+  storyB,
+  storyPlanPath,
+} from "../../Distribution/tests/support/queued-repository.mjs";
 import type { RevisionFacts } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { completionCi } from "../../dashboard/test-support/support/completionCi.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
+import { dashboardDeveloper } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import {
   commitHosted,
   hostedBranch,
   hostedClone,
+  hostedAgent,
   hostedCommands,
   hostedWorkspace,
+  type HostedHost,
 } from "./cloudHostedStart.ts";
 
 // Refuses, on origin, each push `refuses` matches until allowed again.
@@ -42,15 +51,44 @@ export const deletingABranch = "0000000000000000000000000000000000000000*";
 export const mainOf = async (origin: StartOrigin) =>
   (await origin.originGit("rev-parse", "main")).trim();
 
-export function hostedDelivery(home: string, origin: StartOrigin) {
+export function hostedDelivery(
+  home: string,
+  origin: StartOrigin,
+  host: HostedHost = "codex",
+) {
   const workspace = hostedWorkspace(home);
-  const { hosted, run } = hostedCommands(home);
+  const { hosted, run } = hostedCommands(home, host);
+  // Publishes `revision` on the story branch alone and answers its commit.
+  const publish = async (revision: RevisionFacts) => {
+    await commitHosted(home, revision);
+    git(workspace, "push", "--quiet", "origin", `HEAD:${hostedBranch}`);
+    return git(workspace, "rev-parse", "HEAD");
+  };
   return {
-    // Publishes `revision` on the story branch alone and answers its commit.
-    async publish(revision: RevisionFacts) {
-      await commitHosted(home, revision);
-      git(workspace, "push", "--quiet", "origin", `HEAD:${hostedBranch}`);
-      return git(workspace, "rev-parse", "HEAD");
+    // Publishes Story A's work, then its Take's agent's closure of it, on the
+    // story branch alone and answers the closure's commit.
+    async publishWorkAndClosure() {
+      const agent = await hostedAgent(origin);
+      await publish({
+        message: "Deliver the reading room",
+        files: { "product.txt": "Delivered in the cloud\n" },
+      });
+      const completion = completionRevision({
+        story: storyA,
+        queued: [storyB],
+        agent,
+        host,
+        developer: dashboardDeveloper.name,
+        completedAt: new Date().toISOString(),
+      });
+      return publish({
+        ...completion,
+        remove: [
+          ...(completion.remove ?? []),
+          ".planning/seeds/A.md",
+          `.planning/${storyPlanPath(storyA)}`,
+        ],
+      });
     },
     integrate: (publishedTip: string) =>
       run("dough-execute-plan", "history-preserving-publication.mjs", [
