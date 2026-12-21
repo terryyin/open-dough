@@ -1,28 +1,23 @@
-import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 // The terminal's header shows the portrait of the agent the session's
 // kept record names (its start's or preparation's `agent`), to the left of
 // the title and session rows and proportionate to both, named and titled by the
 // agent; with no recorded agent, or no portrait for it, there is none, and
 // the rows are as before. No developer identity shows in the panel. The
-// Claude session starts through the dashboard without an agent. The portrait
-// cases keep it as the session of a story's execution or refinement.
+// dashboard opens the same kept Claude session as ad hoc work without an
+// agent, then as the session of a story's execution or refinement.
 // An Odd-e nerds member's cartoon is answered by the test, since
 // the cartoons are never in the repository. The synthetic `claude`
-// (./fixtures/fake-claude) is attached; the real one is never reached.
+// is attached; the real one is never reached.
 
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
-import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
-  sessionEntriesIn,
+  sessionEntryShowing,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  attempts,
-  recordsOf,
-} from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expectServed } from "../../dashboard/test-support/agentPortrait.ts";
 import { avatarPng } from "../../dashboard/test-support/avatarAnswers.ts";
 import { expectTerminalPreviewFits } from "../../dashboard/test-support/terminalPortraitPreview.ts";
@@ -32,13 +27,11 @@ import {
   takenStory,
 } from "../../dashboard/test-support/launchJourney.ts";
 import {
+  openTerminalFromEntry,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
-import {
-  keptLaunchStore,
-  launchStoreFile,
-} from "../../dashboard/test-support/support/launchStore.ts";
+import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import { keepMachineDocument } from "../../dashboard/test-support/support/machineDocument.ts";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -59,7 +52,6 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
     branch: "claude/agent-workspace",
   };
   mkdirSync(where.workspace);
-  dashboard.claudeScenario("launched");
   await page.route(
     /\/agent-avatars\/odd-e-nerds\/cartoon\/stanly\.webp$/,
     (route) => route.fulfill(avatarPng(40)),
@@ -68,6 +60,32 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
     /\/agent-avatars\/odd-e-nerds\/cartoon\/ruuf\.webp$/,
     (route) => route.fulfill({ status: 404 }),
   );
+
+  const title = "Ad hoc work";
+  const startedAt = Date.now();
+  const launchedAt = new Date(startedAt).toISOString();
+  const sessionId = dashboard.claudeListsSession({
+    name: title,
+    cwd: where.workspace,
+    startedAt,
+  });
+
+  const keep = async (record: LaunchRecord) => {
+    await keepMachineDocument(launchStoreFile(dashboard), {
+      "open-dough": [record],
+    });
+    await expect
+      .poll(() => recordsOf(dashboard, "open-dough"))
+      .toEqual([expect.objectContaining(record)]);
+  };
+  await keep(
+    makeMe.aLaunchRecord
+      .adHoc({ title, storyIdentity: takenIdentity })
+      .inIsolatedWorkspace(where)
+      .inClaudeSession({ sessionId })
+      .launchedAt(launchedAt)
+      .please(),
+  );
   await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
   const panel = terminalPanel(page);
   const { rows } = terminalScreenParts(panel);
@@ -75,21 +93,7 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
   const heading = terminalScreenParts(panel).heading;
   const identity = panel.locator(".terminal-identity");
   const portrait = credit(identity).portrait;
-  const entry = sessionEntriesIn(parts(page).board);
-
-  const launch = await openProjectLaunch(page, "Open Dough");
-  await launch.showsName("Start a session in Open Dough in Claude Code");
-  await launch.start();
-  // Opening the terminal can page Taken out of view. Wait for the page's
-  // final write of the kept launch before the case replaces that record.
-  await expect
-    .poll(async () => (await attempts(dashboard))[0]?.reconciledAt)
-    .toBeDefined();
-  const [adHoc] = keptLaunchStore(dashboard)["open-dough"] ?? [];
-  if (!adHoc || !("session" in adHoc))
-    throw new Error("Expected the kept ad hoc launch");
-  const { sessionId } = adHoc.session;
-  const title = adHoc.request.title;
+  const entry = sessionEntryShowing(parts(page).board, sessionId);
 
   const expectRows = async (storyTitle: string, sessionLabel: string) => {
     await expect(heading).toHaveText(storyTitle);
@@ -98,12 +102,7 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
 
   // Keep the story launch and reopen its Claude session on the reloaded page.
   const reopen = async (record: LaunchRecord) => {
-    await keepMachineDocument(launchStoreFile(dashboard), {
-      "open-dough": [record],
-    });
-    await expect
-      .poll(() => recordsOf(dashboard, "open-dough"))
-      .toEqual([expect.objectContaining(record)]);
+    await keep(record);
     await page.reload();
     await openTerminalFromEntry(entry);
     await expect(rows).toContainText(`attached ${sessionId.slice(0, 8)}`);
@@ -124,6 +123,7 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
   };
 
   await test.step("an ad hoc session with no agent shows no portrait and its two rows", async () => {
+    await openTerminalFromEntry(entry);
     await expect(panel).toHaveCount(1);
     await expect(rows).toContainText(`attached ${sessionId.slice(0, 8)}`);
     await expect(portrait).toHaveCount(0);
@@ -132,7 +132,6 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
   });
 
   const story = { identity: takenIdentity, title: takenStory };
-  const { launchedAt } = adHoc;
   await test.step("a preparation by Yui-chan shows Yui's atlas tile, proportionate to both rows, named and titled Yui-chan", async () => {
     await reopen(
       makeMe.aLaunchRecord
