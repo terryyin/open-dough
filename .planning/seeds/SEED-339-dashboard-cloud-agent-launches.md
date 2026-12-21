@@ -415,6 +415,19 @@ path exists. The land and wrap-up trigger does not, and whether a
 create with pull requests left off still opens one is unchecked until
 the plan's first slice.
 
+<a id="carry-the-deferred-grok-build-cloud-behaviors"></a>
+
+### Carry the Grok Build cloud behaviors the first launch left deferred
+
+**Identity:** SEED-339#carry-the-deferred-grok-build-cloud-behaviors
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer who starts Grok Build cloud from the Board still lacks the behaviors the first launch left out. Held together until refinement chooses a first cut: the cloud VM landing itself while the computer is off, an automatic pull request, an embedded terminal, needs-input replies, model and effort choices, ad hoc work, stopping a hosted session from the dashboard, sessions started outside it, and usage.
+
+These came from [Run Open Dough tasks on Cursor Cloud Agents](https://github.com/terryyin/open-dough/blob/7991d999c17994780d33b59166f63137b09c2133/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents).
+
 <a id="delete-a-merged-claude-cloud-branch"></a>
 
 ### Delete the merged branch a Claude Code cloud execution leaves behind
