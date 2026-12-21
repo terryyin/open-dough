@@ -42,7 +42,8 @@ export function FinalReport({
   onMarkDone,
 }: {
   readonly session: SessionRequest;
-  // The session as the page reads it now, which Mark as done decides by.
+  // The session as the page reads it now, which decides whether and how Mark
+  // as done is offered.
   readonly current: LaunchWithState;
   readonly onClose: () => void;
   readonly onMarkDone: MarkSessionDone;
@@ -104,8 +105,8 @@ export function FinalReport({
             <p>{name} session</p>
           </div>
           <div className="side-panel-actions">
-            {marksRecordDone(hostOperations, record) &&
-              record.doneAt === undefined && (
+            {marksRecordDone(hostOperations, current) &&
+              current.doneAt === undefined && (
                 <button
                   ref={asking.control}
                   type="button"

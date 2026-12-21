@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sessionId": "2262da95-4f23-47c9-9d6e-a7d694076684",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T02:13:10.036Z",
+  "story": "SEED-339#run-tasks-with-claude-code-in-the-cloud",
+  "ranges": [
+    {
+      "base": "cfb66f08b0101baa6c146248b9d147193a5e7f1e",
+      "candidate": "08c7fd2eddb6c110698049e7ef538dd35c04fe42"
+    },
+    {
+      "base": "08c7fd2eddb6c110698049e7ef538dd35c04fe42",
+      "candidate": "a56d4e7e97ee54563c8cdc32b57bb053ab113a0b"
+    },
+    {
+      "base": "a56d4e7e97ee54563c8cdc32b57bb053ab113a0b",
+      "candidate": "567521e1d6d1babef33561fc2a1e20316b12c886"
+    },
+    {
+      "base": "567521e1d6d1babef33561fc2a1e20316b12c886",
+      "candidate": "1262d1dd36742d0772bd73feaf8e1cbc772758e3"
+    },
+    {
+      "base": "1262d1dd36742d0772bd73feaf8e1cbc772758e3",
+      "candidate": "9e02ad9e5a53118b14948dd18fc8fea35c075e29"
+    },
+    {
+      "base": "9e02ad9e5a53118b14948dd18fc8fea35c075e29",
+      "candidate": "e8dec068f322ebc2b1782a9644cc63e11eff3bf1"
+    },
+    {
+      "base": "e8dec068f322ebc2b1782a9644cc63e11eff3bf1",
+      "candidate": "22898e5b0385e1c78ba26dc589937e6ff45b888f"
+    },
+    {
+      "base": "22898e5b0385e1c78ba26dc589937e6ff45b888f",
+      "candidate": "d0bbf39c77f004fb60cffa8f1193bb44e002bfdd"
+    },
+    {
+      "base": "d0bbf39c77f004fb60cffa8f1193bb44e002bfdd",
+      "candidate": "6fa55c3679dcf76fb3d66c05da21831ba1c02f5f"
+    },
+    {
+      "base": "6fa55c3679dcf76fb3d66c05da21831ba1c02f5f",
+      "candidate": "5abaa48ef2ef58a0952ec8af0ffb0a31e87f3064"
+    },
+    {
+      "base": "5abaa48ef2ef58a0952ec8af0ffb0a31e87f3064",
+      "candidate": "71b512f8c11422a9989cc936c6320fb84cca92a2"
+    },
+    {
+      "base": "71b512f8c11422a9989cc936c6320fb84cca92a2",
+      "candidate": "b376b8e14f1ac18234f257d1cd3d08ca8967fa61"
+    },
+    {
+      "base": "b376b8e14f1ac18234f257d1cd3d08ca8967fa61",
+      "candidate": "692352cefef8a514dfab324a8e5a451e35cdcaf7"
+    },
+    {
+      "base": "692352cefef8a514dfab324a8e5a451e35cdcaf7",
+      "candidate": "e1a936e049b70f3217b9924500109311af52f601"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
+import type { NewestDoneSessions } from "./newestDoneSessions.ts";
 import { RecentlyDoneSessions } from "./RecentlyDoneSessions.tsx";
 import { ResizeDivider, type DividerRange } from "./ResizeDivider.tsx";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./RunningCursorSessions.tsx";
 import type { OpenSessionsSidebarSessionEntry } from "./SessionsSidebarSessionEntry.tsx";
 import type { RecentlyDoneRowSelection } from "./recentlyDoneSelection.ts";
+import type { PageSessionHistory } from "./sessionHistoryNeeds.ts";
 import {
   useSessionsSidebarHeights,
   type SessionsSidebarSectionHeights,
@@ -92,6 +94,8 @@ export function useOptionalSidebarSectionState(
 export function SessionsSidebarOptionalSections({
   sidebarOpen,
   records,
+  newestDone,
+  history,
   onOpen,
   recentlyDone,
   recentlyDoneOpen,
@@ -102,6 +106,8 @@ export function SessionsSidebarOptionalSections({
 }: {
   readonly sidebarOpen: boolean;
   readonly records: readonly LaunchWithState[] | undefined;
+  readonly newestDone: NewestDoneSessions | undefined;
+  readonly history: Pick<PageSessionHistory, "state">;
   readonly onOpen: OpenSessionsSidebarSessionEntry;
   readonly recentlyDone: RecentlyDoneRowSelection;
   readonly recentlyDoneOpen: boolean;
@@ -116,7 +122,8 @@ export function SessionsSidebarOptionalSections({
         shown={sidebarOpen}
         open={recentlyDoneOpen}
         onToggle={onToggleRecentlyDone}
-        records={records}
+        newestDone={newestDone}
+        history={history}
         onOpen={onOpen}
         selection={recentlyDone}
         divider={sectionDivider(

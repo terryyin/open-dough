@@ -656,3 +656,18 @@ Concrete defect — [AGENTS.md](AGENTS.md#test-automation) puts `npm run --silen
 
 ### Occurrences
 - Execution: SEED-475#ad-hoc-work (plan 995, first implementation `a12606e30`); 2026-12-09, before `bd3d01a39` was committed at 03:20Z, Claude Code 2.1.340, claude-fable-5-2, release 0.3.122. Slice 3’s focused proof passed on `scripts/test-environment.bash` and three new shell checks. Delivery’s `npm run --silent format` then refused on SC2312: one command substitution inside `[[ ]]` and two passed as direct arguments. Effect: one refused delivery, then a second run of the 13-file focused proof and of the PATH-equivalence script after the substitutions were assigned to variables. No story queued.
+
+<a id="dd-705"></a>
+
+## DD-705 — Observe the native terminal draft before submitting a probe reply
+Other — A rapid automated text and Enter sequence left the reply in the Codex Cloud composer. Watching the draft and submitting separately gave an observable exchange.
+### Occurrences
+- Execution: SEED-339#run-open-dough-tasks-in-the-cloud (plan 1007, first implementation `e35acefb4`)
+  - Timestamp: 2026-12-15T13:15:53.297Z
+  - Tool: Codex
+  - Model: GPT-6
+  - Open Dough release: 0.3.122 (installed at Take `fd848e01b`)
+  - Evidence: plan 1007 at `991d096af`, native acceptance in slices 3 and 4, CLI 0.177.4. Timestamp marks the separate Enter trial.
+  - Observed effect: checking the reopened thread first ruled out an already submitted reply. The agent echoed ELM528 in Refinement and OAK374 in Execution after separate submission.
+
+**Responsibility (2026-12-21):** moved from DearDough.md during project findings maintenance: the rapid text and Enter sequence came from this repository's own probe of the Codex Cloud terminal, not from shared guidance. One execution, one extra look at the thread; no story queued. Source recovery: `75a69db9c941ca4ca90f57c26b0edd88602e8331:DearDough.md`.

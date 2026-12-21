@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "sessionId": "ddb2e0a0-591c-4777-91d0-871a80acac41",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T00:39:46.584Z",
+  "story": "SEED-494#open-the-board-without-downloading-every-done-session",
+  "ranges": [
+    {
+      "base": "c5e5f99f55859834642b7f280a9b92054c47fdcc",
+      "candidate": "f670fd9e8f9acf4eded4151151ce9c20ad495b98"
+    },
+    {
+      "base": "f670fd9e8f9acf4eded4151151ce9c20ad495b98",
+      "candidate": "ed4ad2553ee2ea5bdec52589c248a07e2f4c48d4"
+    },
+    {
+      "base": "ed4ad2553ee2ea5bdec52589c248a07e2f4c48d4",
+      "candidate": "0f90b664097d431f06125e78d038008defea33a2"
+    },
+    {
+      "base": "0f90b664097d431f06125e78d038008defea33a2",
+      "candidate": "3f63808ee2fb9449c27b4c26b43c2e027ce90ef5"
+    },
+    {
+      "base": "3f63808ee2fb9449c27b4c26b43c2e027ce90ef5",
+      "candidate": "a4d272501333a7bfce68999dc785cce0a2009c54"
+    },
+    {
+      "base": "a4d272501333a7bfce68999dc785cce0a2009c54",
+      "candidate": "f6302ee59458bab7c914747cc19cf21cad4e5d68"
+    },
+    {
+      "base": "f6302ee59458bab7c914747cc19cf21cad4e5d68",
+      "candidate": "4f4f1787778f63d6c2ccad019634b56633b7557b"
+    },
+    {
+      "base": "4f4f1787778f63d6c2ccad019634b56633b7557b",
+      "candidate": "01742e6c166e0452c337b162a57bedfc20250f0c"
+    },
+    {
+      "base": "01742e6c166e0452c337b162a57bedfc20250f0c",
+      "candidate": "ef48104d1f1476c8dff7651cec7ba4abc8173775"
+    },
+    {
+      "base": "ef48104d1f1476c8dff7651cec7ba4abc8173775",
+      "candidate": "e0d9b20c836c062dc990b4f260bd509fe4ef072f"
+    },
+    {
+      "base": "e0d9b20c836c062dc990b4f260bd509fe4ef072f",
+      "candidate": "f6ee8138ab22fb6825fbc9f96d9776f11905b5c2"
+    },
+    {
+      "base": "f6ee8138ab22fb6825fbc9f96d9776f11905b5c2",
+      "candidate": "24bd208a558445f480b680d723540b26c5126518"
+    },
+    {
+      "base": "24bd208a558445f480b680d723540b26c5126518",
+      "candidate": "e1ef40833285e095f2f5d6286cd2e70498e33efb"
+    },
+    {
+      "base": "a392db800eddfd1f931c98eb08287b4d314c9767",
+      "candidate": "87d4564ed30e1b34bbdeb3f9e00ab240fe511737"
+    },
+    {
+      "base": "0d5feed21679eee414955e65da2e908c39ba4042",
+      "candidate": "19b8224346d7d94cbb138a0f6b1cfe504fe1dc8f"
+    }
+  ]
+}

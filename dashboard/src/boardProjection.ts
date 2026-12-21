@@ -7,6 +7,7 @@ import { columnSessionsOf } from "./columnSessions.ts";
 import { useStorySelection } from "./pageStorySelection.tsx";
 import type { PublishedWork } from "./publishedWork.ts";
 import { useRecentlyDone, type RecentlyDoneView } from "./recentlyDoneView.ts";
+import { useStoryHistoryNeed } from "./sessionHistoryNeeds.ts";
 
 export type BoardProjection = {
   readonly placed: ReturnType<typeof columnSessionsOf>;
@@ -32,10 +33,16 @@ export function useBoardProjection({
   // One placement over the retained sessions, so cards show their own Done
   // history as they show their open sessions; the column and Recently done
   // readings wait for the machine's sessions read to answer.
+  const { history, doneCounts } = launches;
+  useStoryHistoryNeed(history, sourceId, unfinishedIdentities);
   const placed = columnSessionsOf(
     sourceId,
     launches.launched,
     unfinishedIdentities,
+    {
+      historyOf: (identity) => history.ofStory(sourceId, identity),
+      doneCounts,
+    },
   );
   const read = launches.records !== undefined;
   const { selectedIdentity } = useStorySelection(sourceId);
@@ -49,6 +56,7 @@ export function useBoardProjection({
       ready && launches.sessionsSettled && read
         ? placed.forDoneCards
         : undefined,
+    history,
     noneKept: ready && read && placed.noneKept,
     sessionsSettled: ready && launches.sessionsSettled,
     includeIdentity: ready ? selectedIdentity : undefined,

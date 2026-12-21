@@ -11,6 +11,7 @@ import {
 } from "./launchWorkflow.ts";
 import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
 import { hostName } from "./sessionCapabilities.ts";
+import { readingSessions } from "./readingSessions.ts";
 import { reportingReferenceOf } from "./sessionListing.ts";
 import type { SessionReference } from "./sessionReference.ts";
 
@@ -73,8 +74,9 @@ export function storySessions(
 // A session as one of Intent's review scopes: keyed once by its reporting
 // reference and carrying its published record's UUID when one is listed. An
 // ad hoc session is named by its retained launch's title, otherwise as
-// "Title unavailable" with its close time; other sessions by their workflow
-// and time. A listed record also carries its recorded pairs.
+// "Title unavailable" with its close time; while that launch is being read, it
+// says so and has no details. Other sessions are named by their workflow and
+// time. A listed record also carries its recorded pairs.
 export type SessionScope = {
   readonly key: string;
   readonly label: string;
@@ -115,6 +117,8 @@ export function storySessionScopes(
   published: readonly PublishedSessionRecord[],
   sourceId: string,
   identity: string,
+  // The published sessions whose launch here is still being read.
+  unread: ReadonlySet<string>,
 ): readonly SessionScope[] {
   return storySessions(records, published, sourceId, identity)
     .map((session) => {
@@ -122,8 +126,11 @@ export function storySessionScopes(
       const time = retained?.launchedAt ?? record?.closedAt ?? "";
       const adHoc =
         (retained?.request.workflow ?? record?.workflow) === "ad-hoc";
+      const reading = retained === undefined && unread.has(record.sessionId);
       const kind = adHoc
-        ? "Title unavailable"
+        ? reading
+          ? readingSessions
+          : "Title unavailable"
         : retained === undefined
           ? sessionWorkflowName(record.workflow)
           : launchKindName(retained.request.workflow);
@@ -136,7 +143,8 @@ export function storySessionScopes(
           ? title
           : `${kind} — ${new Date(time).toLocaleString()}`;
       const key = followUpSessionKey(choice);
-      const details = adHoc ? { details: adHocDetails(session, title) } : {};
+      const details =
+        adHoc && !reading ? { details: adHocDetails(session, title) } : {};
       const scope: SessionScope =
         record === undefined
           ? { key, label, adHoc, ...details }

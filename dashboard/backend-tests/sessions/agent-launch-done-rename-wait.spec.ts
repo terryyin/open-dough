@@ -18,6 +18,7 @@ import {
   installFakeClaude,
   type FakeClaudeControls,
 } from "../../test-support/support/fakeClaude.ts";
+import { processesEnded } from "../../test-support/support/processGroup.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const sessionId = "588c4c19-0000-4000-8000-000000000003";
@@ -56,6 +57,7 @@ beforeEach(() => {
     launches.close();
     await marks.close();
     terminals.close();
+    await processesEnded(claude.claudeAttaches().map(({ pid }) => pid));
     await launches.drain();
     unmount();
     vi.unstubAllEnvs();

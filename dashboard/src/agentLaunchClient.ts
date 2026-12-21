@@ -18,6 +18,7 @@ import {
   acceptanceSchema,
   agentAcceptEndpoint,
   agentContinueEndpoint,
+  agentNoSessionEndpoint,
   agentReconciledEndpoint,
   agentUpdateWorktreeEndpoint,
   agentVerifyEndpoint,
@@ -32,6 +33,8 @@ import {
   runningCursorSessionsSchema,
   type RunningCursorSessions,
 } from "./cursorRunnerSessions.ts";
+import { cloudSessionsHint } from "./cloudStory.ts";
+import { isCloudRequest } from "./launchRequest.ts";
 import { hostDescription } from "./hostDescription.ts";
 import {
   terminalHandoffAttach,
@@ -81,9 +84,11 @@ export type AcceptanceAnswer =
 
 function noTrustedAnswer(
   what: string,
-  host: AgentLaunchRequest["host"],
+  request: AgentLaunchRequest,
 ): AcceptanceAnswer {
-  const hint = hostDescription(host).uncertaintyHint;
+  const hint = isCloudRequest(request)
+    ? cloudSessionsHint(request.host)
+    : hostDescription(request.host).uncertaintyHint;
   return {
     kind: "uncertain",
     unacknowledged: true,
@@ -98,12 +103,7 @@ export function requestAgentAcceptance(
   // until the socket joins.
   attachTerminal = false,
 ): Promise<AcceptanceAnswer> {
-  return askAcceptance(
-    agentAcceptEndpoint,
-    request,
-    request.host,
-    attachTerminal,
-  );
+  return askAcceptance(agentAcceptEndpoint, request, request, attachTerminal);
 }
 
 // Asks the local service to continue the project's kept attempt that needs
@@ -114,7 +114,7 @@ export function requestAttemptContinuation(
   return askAcceptance(
     agentContinueEndpoint,
     attemptReference(attempt),
-    attempt.request.host,
+    attempt.request,
   );
 }
 
@@ -126,14 +126,14 @@ export function requestUpdateWorktreeAndRetry(
   return askAcceptance(
     agentUpdateWorktreeEndpoint,
     attemptReference(attempt),
-    attempt.request.host,
+    attempt.request,
   );
 }
 
 async function askAcceptance(
   endpoint: string,
   body: unknown,
-  host: AgentLaunchRequest["host"],
+  request: AgentLaunchRequest,
   attachTerminal = false,
 ): Promise<AcceptanceAnswer> {
   let response: Response;
@@ -146,7 +146,7 @@ async function askAcceptance(
         : undefined,
     );
   } catch {
-    return noTrustedAnswer("could not be reached", host);
+    return noTrustedAnswer("could not be reached", request);
   }
   const answered: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
@@ -157,14 +157,14 @@ async function askAcceptance(
           kind: "failed",
           explanation: `${refused.data.error} Nothing was launched.`,
         }
-      : noTrustedAnswer(`answered HTTP ${String(response.status)}`, host);
+      : noTrustedAnswer(`answered HTTP ${String(response.status)}`, request);
   }
   const answer = acceptanceSchema.safeParse(answered);
   return answer.success
     ? answer.data
     : noTrustedAnswer(
         "answered in a shape this dashboard does not understand",
-        host,
+        request,
       );
 }
 
@@ -184,7 +184,16 @@ export async function noteAttemptReconciled(
 // Asks the local service to settle a story attempt whose launch is uncertain
 // from its host's own session listing: the attempt as settled, or why it
 // stays unresolved, including when no trustworthy answer came.
-export async function requestLaunchVerification(
+export const requestLaunchVerification = (attempt: AttemptObservation) =>
+  askSettlement(agentVerifyEndpoint, attempt);
+
+// Tells the local service that the developer found no session of an
+// unconfirmed cloud start, answered as a verification is.
+export const requestNoSession = (attempt: AttemptObservation) =>
+  askSettlement(agentNoSessionEndpoint, attempt);
+
+async function askSettlement(
+  endpoint: string,
   attempt: AttemptObservation,
 ): Promise<VerifiedAnswer> {
   const unanswered = (what: string): VerifiedAnswer => ({
@@ -192,10 +201,7 @@ export async function requestLaunchVerification(
     explanation: `The local dashboard server ${what}, so whether this launch started its session is still not known.`,
   });
   try {
-    const response = await postJson(
-      agentVerifyEndpoint,
-      attemptReference(attempt),
-    );
+    const response = await postJson(endpoint, attemptReference(attempt));
     const answered: unknown = await response.json().catch(() => undefined);
     if (!response.ok) {
       const refused = refusal.safeParse(answered);

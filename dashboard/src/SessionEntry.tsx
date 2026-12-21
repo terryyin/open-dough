@@ -2,13 +2,14 @@
 // Its native observations and supported controls stay distinct from story facts.
 // - Ongoing, on its story's card (`./StoryCardSessions.tsx`), which names its
 //   story: the card's border shows its Working (`./storyCardLiveWork.ts`), the
-//   Selected story actions open its terminal (`./SelectedWorkActions.tsx`), a
+//   Selected story actions reopen it (`./SelectedWorkActions.tsx`), a
 //   single story-card assignment it repeats leaves its host and model unsaid,
 //   and the entry the developer's own launch just listed takes the keyboard.
 // - Completed (`./CompletedSessionCard.tsx`): its card decides its own facts,
 //   credit and actions and whether the card already names its story.
 // Retained entries show their listing facts.
 
+import { cloudName, cloudTakesSettings } from "./cloudStory.ts";
 import { isCloudSession } from "./hostSession.ts";
 import { CloudOpeningSettings } from "./CloudOpeningSettings.tsx";
 import { hasCompletionMessage } from "./completionReport.ts";
@@ -109,7 +110,7 @@ export function SessionEntry({
   const report = completionOf(record);
   const { entryClass, stateWords } = shownSession(record, ongoing);
   const { shownSession: shown, hostOperations } = usePageSessions();
-  const localDone = marksLocalDone(hostOperations, record.session.host);
+  const localDone = marksLocalDone(hostOperations, record.session);
   const key = sessionKey(record.session);
   const current = shown?.key === key;
   const inFinalReport = current && shown.kind === "final-report";
@@ -155,7 +156,9 @@ export function SessionEntry({
           {stateWords}
           {ongoing && !repeatedHost && (
             <p className="session-entry-host">
-              {cloud ? "Codex Cloud" : hostName(record.session.host)}
+              {cloud
+                ? cloudName(record.session.host)
+                : hostName(record.session.host)}
             </p>
           )}
           {!cloud && !repeatedModel && modelWords !== undefined && (
@@ -183,7 +186,9 @@ export function SessionEntry({
           />
         )}
       </div>
-      {cloud && <CloudOpeningSettings request={record.request} />}
+      {cloud && cloudTakesSettings(record.session.host) && (
+        <CloudOpeningSettings request={record.request} />
+      )}
       {facts}
       {hasCompletionMessage(report) && (
         <SessionAttentionMessage record={record} report={report} say={say} />
@@ -194,7 +199,7 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} terminalInActions={ongoing} />
+        <LaunchSession record={record} reopensInActions={ongoing} />
         {actions}
         <RecoverSession record={record} say={say} />
       </div>

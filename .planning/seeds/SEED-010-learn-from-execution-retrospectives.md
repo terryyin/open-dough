@@ -84,3 +84,120 @@ No speculative repair, retries, longer timeouts or hosted repeat campaign.
 The [plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
 keeps the evidence and examples. Long local macOS checks need an awake
 machine on AC power.
+
+<a id="read-ci-logs-through-a-current-github-cli"></a>
+
+### Read failed CI logs through a current GitHub CLI
+
+**Identity:** SEED-010#read-ci-logs-through-a-current-github-cli
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** When a GitHub Actions job fails, the agent repairing it reads the
+failing assertion through the installed CI diagnostic, whichever supported
+GitHub CLI version the machine has.
+
+**Evidence.** [ODF-633](../../docs/maintainer/findings/ODF-633.md). Two
+executions on 2026-12-20 got only “gh failed” for logs that held the failing
+assertions, and each worked out its own way to fetch them. Reproduced on
+2026-12-21: version 2.108.0 refuses a log that contains terminal escape
+sequences unless `--allow-escape-sequences` is passed, and version 2.76.2
+rejects that flag. Everyone who updates the CLI meets this on a failing job with
+coloured output.
+
+**Scope.** The diagnostic’s job-log read works with both kinds of CLI and gives
+the agent text without escape sequences. When the CLI refuses for another
+reason, the report carries that reason in place of “gh failed”. Reads other than
+job logs keep their present requests.
+
+**Key examples.**
+
+- CLI 2.108.0, job 156024717075 of this repository: the diagnostic shows the
+  failed assertion.
+- CLI 2.76.2, the same job: the same result.
+- A log without escape sequences: one request, as today.
+
+**Evaluation.** In the next three failed CI runs repaired on a machine with CLI
+2.108.0 or later, the first diagnostic call shows the failing assertion and no
+execution fetches a log by hand. Record the result and the first release that
+contains the response at ODF-633.
+
+<a id="admit-the-goal-forms-seeds-use"></a>
+
+### Admit a story whose Goal is written in a form its seeds already use
+
+**Identity:** SEED-010#admit-the-goal-forms-seeds-use
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** An agent that drafts a story in the form of its project's existing
+seeds gets it admitted, or is told the exact form admission needs.
+
+**Evidence.** [ODF-480](../../docs/maintainer/findings/ODF-480.md). Admission
+reads the Goal only from a line that starts with `**Goal:**`. Pygardon's seeds
+write `**Goal.**`, and an Open Dough seed used a `#### Goal` heading. Two
+executions in two projects were refused with “no recorded Goal”, edited the
+field and renewed the readiness assessment. Decision (Terry, 2026-12-21): queue
+a response.
+
+**Scope.** The reader of a story's Goal and the refusal it produces. Refinement
+decides between reading the forms that existing seeds use and naming the
+required form in the refusal. Planning and refinement guidance keeps writing
+one form.
+
+**Key examples.**
+
+- A story with `**Goal.** Text` is admitted with that text as its Goal, or the
+  refusal says to write `**Goal:**`.
+- A story with a `#### Goal` heading and a paragraph below it: the same.
+- A story without any Goal is refused as today.
+
+**Evaluation.** Over the next month, no execution in Open Dough or a client
+records an admission refused for the form of its Goal. Record the result and the
+first release that contains the response at ODF-480.
+
+<a id="leave-no-admitted-draft-behind"></a>
+
+### Leave no draft behind in the checkout that admitted it
+
+**Identity:** SEED-010#leave-no-admitted-draft-behind
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** After an agent admits drafted work from the worktree it was given,
+that worktree holds no leftover copy of the published seed and plan, and the
+agent needs no second worktree to start.
+
+**Evidence.** [ODF-634](../../docs/maintainer/findings/ODF-634.md) and
+[ODF-479](../../docs/maintainer/findings/ODF-479.md). In Open Dough, admission
+published the drafts from a preparation worktree and then stopped its cleanup
+with `unexpected-branch`, because that checkout was not on the target branch;
+the coordinator compared and removed the drafts by hand. In Pygardon, admission
+refused one worktree as both the draft holder and the owned workspace, and the
+second worktree it forced left the draft stranded the same way. Decision (Terry,
+2026-12-21): queue a response.
+
+**Scope.** Admission of drafted work when the checkout that holds the drafts is
+a worktree on another branch. The published seed and plan are withdrawn from
+that checkout when they match what was published, and kept with a clear report
+when they differ. Whether one worktree may serve as both draft holder and owned
+workspace is decided in refinement. Admission from a default checkout on the
+target branch keeps its present behavior.
+
+**Key examples.**
+
+- Drafts in a preparation worktree, identical to the published files: after the
+  Take, that worktree is clean and the result reports the withdrawal.
+- A draft that differs from the published file: it stays, and the result names
+  it.
+- An agent placed in one named worktree that holds the draft: it starts
+  execution without a hand-made second worktree, or the refusal says what to
+  supply instead.
+
+**Evaluation.** In the next three admissions from a preparation worktree, no
+coordinator removes drafts by hand and no result carries `unexpected-branch`.
+Record the result and the first release that contains the response at ODF-634
+and ODF-479.

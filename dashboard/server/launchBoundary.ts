@@ -12,7 +12,9 @@
 // through their durable outcome before a production replacement; a POST to
 // `/__agent-launch/verify` settles a story attempt whose launch is uncertain
 // from its host's own session listing, or answers why it stays unresolved; a
-// same-origin GET of `/__agent-launch/changed?attempt=` answers once that accepted attempt
+// POST to `/__agent-launch/no-session` settles an unconfirmed cloud start the
+// developer says started no session; a same-origin GET of
+// `/__agent-launch/changed?attempt=` answers once that accepted attempt
 // changed, at once if it has since the observation whose change count `seen=`
 // names, or after a bounded wait. A same-origin GET of the final report
 // endpoint reads one kept session's final report through its host, bounded
@@ -89,6 +91,7 @@ import { LandedCiCollection, machineLifecycle } from "./landedCiCollection.ts";
 import { ReviewInitialSync } from "./reviewInitialSync.ts";
 import { installReviewInitialSyncMiddleware } from "./reviewInitialSyncBoundary.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import { submissionCheckoutsRemoved } from "./submissionCheckout.ts";
 import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 
 export function installAgentLaunchMiddleware(
@@ -183,7 +186,11 @@ export function installAgentLaunchMiddleware(
       terminals.close();
       launches.close();
       closeReviewInitialSyncRequests();
-      await Promise.all([doneSettled, reviewInitialSync.close()]);
+      await Promise.all([
+        doneSettled,
+        reviewInitialSync.close(),
+        submissionCheckoutsRemoved(),
+      ]);
     },
   };
 }

@@ -88,20 +88,20 @@ test.describe("with a stream", () => {
       await admitted;
     });
 
-    await test.step("Then the Board settles one overview read", async () => {
+    await test.step("Then the Board settles its two opening overview reads", async () => {
       await untilPageRequestsAnswered(page);
-      expect(overviews).toHaveLength(1);
+      expect(overviews).toHaveLength(2);
     });
 
     await test.step("When the developer opens Settings", () =>
       settings(page).click());
 
-    await test.step("Then Settings shows the current maintenance fact from that overview", async () => {
+    await test.step("Then Settings shows the current maintenance fact from those reads", async () => {
       await expect(settingsLine(page)).toHaveText(
         "Next due date not read yet. Last automatic launch: none yet.",
       );
       await untilPageRequestsAnswered(page);
-      expect(overviews).toHaveLength(1);
+      expect(overviews).toHaveLength(2);
     });
 
     await test.step("When the machine records the completed maintenance launch", () =>
@@ -112,8 +112,8 @@ test.describe("with a stream", () => {
 
     await test.step("And the changed overview read carries the revision already held", async () => {
       await untilPageRequestsAnswered(page);
-      expect(overviews).toHaveLength(2);
-      expect(overviews[1]?.headers()[sessionsRevisionHeader]).toBeDefined();
+      expect(overviews).toHaveLength(3);
+      expect(overviews[2]?.headers()[sessionsRevisionHeader]).toBeDefined();
     });
 
     await test.step("When a polling interval passes on the quiet machine", async () => {
@@ -125,7 +125,7 @@ test.describe("with a stream", () => {
       await expect(settingsLine(page)).toHaveText(
         completedMaintenanceStatus(due),
       );
-      expect(overviews).toHaveLength(2);
+      expect(overviews).toHaveLength(3);
     });
 
     await test.step("When the developer returns to the Board", () =>
@@ -134,7 +134,7 @@ test.describe("with a stream", () => {
     await test.step("Then the Board restores Settings focus and keeps the same overview", async () => {
       await expect(settings(page)).toBeFocused();
       await untilPageRequestsAnswered(page);
-      expect(overviews).toHaveLength(2);
+      expect(overviews).toHaveLength(3);
     });
 
     await test.step("And the page has still opened just one stream", () => {

@@ -1,7 +1,6 @@
 // The dashboard records the native thread at opening-turn acknowledgment.
 // A later refusal of that turn stays on the kept session.
-import { randomUUID } from "node:crypto";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
 import type { CodexSession } from "../../../src/agentLaunch.ts";
@@ -12,16 +11,18 @@ import {
   launchSessionName,
   type HostLaunch,
 } from "../../hostLaunch.ts";
+import type { CloudSubmission } from "../../cloudSubmission.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
-import type { LocalFolder } from "../../localFolder.ts";
+import type { SubmissionCheckout } from "../../submissionCheckout.ts";
+import { SubmissionClients } from "../../submissionClients.ts";
+import { inOwnRepository } from "../../submissionContents.ts";
 import { storyInput, type StoryInput } from "./input.ts";
 
 // Keep draining the JSON stream while the hosted turn runs. When the
 // dashboard closes, retire its own CLI clients, never the saved threads.
-const clients = new Set<ChildProcess>();
+const clients = new SubmissionClients();
 export function closeCloudClients() {
-  for (const client of clients) client.kill();
-  clients.clear();
+  clients.stopAll();
 }
 
 const cloudEvent = z.discriminatedUnion("type", [
@@ -36,7 +37,7 @@ const cloudEvent = z.discriminatedUnion("type", [
 ]);
 
 function submission(
-  cwd: string,
+  checkout: SubmissionCheckout,
   args: string[],
   signal: AbortSignal,
 ): Promise<
@@ -45,13 +46,18 @@ function submission(
 > {
   return new Promise((resolve) => {
     const client = spawn("codex", args, {
-      cwd,
-      env: developerShellEnvironment(process.env),
+      cwd: checkout.path,
+      env: inOwnRepository(developerShellEnvironment(process.env)),
       stdio: ["ignore", "pipe", "pipe"],
     });
-    clients.add(client);
+    const submitting = clients.follow(checkout, (forced) => {
+      client.kill(forced);
+      if (forced === undefined) return;
+      client.stdout.destroy();
+      client.stderr.destroy();
+    });
     client.once("close", () => {
-      clients.delete(client);
+      submitting.closed();
     });
     const lines = createInterface({ input: client.stdout });
     let reportOpeningFailure: (explanation?: string) => void;
@@ -145,36 +151,21 @@ function submission(
 export async function launchCloud(
   source: PublishedSource,
   request: StoryInput,
-  folder: LocalFolder,
+  cloud: CloudSubmission | undefined,
   signal: AbortSignal,
   record: LaunchRecording | undefined,
 ): Promise<HostLaunch> {
-  if (!record || !request.cloudRevision || request.reporting)
+  if (!record || !cloud || request.reporting)
     throw new Error(
-      "Codex Cloud needs a verified published revision and independent recording.",
+      "Codex Cloud needs a verified published checkout and independent recording.",
     );
-  const target = `origin/${source.ref}`;
-  const execution = request.workflow === "execution";
-  const required = execution
-    ? "queued, Ready and eligible with its Trunk Mode plan"
-    : "queued";
-  const authority = execution
-    ? `I authorize creation of a hosted workspace, one Take, execution, delivery and wrap-up on ${target} for this story only. No assignment exists yet. Use stable publisher ID codex-cloud.${randomUUID()}. Use the configured CI checks. Report the Take and completion receipts or any blocker.`
-    : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution.`;
-  const input = storyInput(
-    request,
-    [
-      "Run the installed tracked workflow in Codex Cloud.",
-      `Before mutation verify the GitHub origin is ${source.repository}, fetched ${target} is ${request.cloudRevision}, and ${request.identity} is ${required} there. Stop on mismatch.`,
-      authority,
-    ].join(" "),
-  );
+  const input = storyInput(request, cloud.instruction);
   signal.throwIfAborted();
   const args = ["exec", "--cloud", "--json"];
   if (request.model !== undefined) args.push("--model", request.model);
   if (request.effort !== undefined) args.push("--effort", request.effort);
   args.push(input);
-  const result = await submission(folder.path, args, signal);
+  const result = await submission(cloud.checkout, args, signal);
   if (!("thread" in result)) return result;
   const session: CodexSession = {
     host: "codex",

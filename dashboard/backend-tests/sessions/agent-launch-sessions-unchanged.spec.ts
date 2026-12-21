@@ -6,10 +6,13 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { LaunchWithState } from "../../src/agentLaunch.ts";
 import { machineSessionsReadSchema } from "../../src/machineSessionsRevision.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { observedSession } from "../../test-support/support/retainedDetail.ts";
 
 const now = "2026-11-25T09:00:00.000Z";
+// Every case's viewer is shown both sessions, once Done.
+const history = { ...noHistory, latest: 2 };
 const staying = new AbortController().signal;
 
 // One server's shared observation of `records`, whose observed inputs move
@@ -29,7 +32,7 @@ function machine(...initial: LaunchWithState[]) {
     },
     async ask(held?: string) {
       const { serialized } = await observation.answerFor(
-        { audience: "overview", held, fresh: false },
+        { audience: "overview", history, held, fresh: false },
         staying,
       );
       return machineSessionsReadSchema.parse(JSON.parse(serialized));

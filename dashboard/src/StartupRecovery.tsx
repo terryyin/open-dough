@@ -1,20 +1,20 @@
 // Startup recovery outside the story frame (`./startupRecoveries.ts`): known
-// facts, Recheck, Continue, and Update worktree and retry for incomplete
-// install. Unaccepted answers keep the attempt; unread attempts may still
-// leave an earlier startup unresolved.
+// facts, Recheck, Continue, Update worktree and retry for incomplete install,
+// and No session started in place of Continue for a cloud start. Unaccepted
+// answers keep the attempt; unread attempts may still leave an earlier startup
+// unresolved.
 
 import { useId } from "react";
 import {
+  isCloudRequest,
   startName,
   publicationRecordingStopped,
   sessionStartRetained,
-  settled,
   type AgentLaunchRequest,
-  type AttemptObservation,
 } from "./agentLaunch.ts";
-import { Moment } from "./Moment.tsx";
+import { KeptAttemptFacts } from "./KeptAttemptFacts.tsx";
+import { noSessionAdvice } from "./cloudStory.ts";
 import { hostDescription } from "./hostDescription.ts";
-import { shortRevision } from "./publishedWork.ts";
 import { hostName } from "./sessionCapabilities.ts";
 import {
   LaunchExplanation,
@@ -36,47 +36,6 @@ function subjectOf(request: AgentLaunchRequest): string {
     : `${request.title} (${request.identity})`;
 }
 
-function publicationWords({ publication }: AttemptObservation): string {
-  switch (publication.kind) {
-    case "none":
-      return "It publishes no assignment.";
-    case "unknown":
-      return "Whether it published its assignment is not known.";
-    case "published":
-      return publication.revision === undefined
-        ? "Its assignment was published."
-        : `Its assignment was published at revision ${shortRevision(publication.revision)}.`;
-  }
-}
-
-// What this machine keeps of the accepted attempt.
-function KnownFacts({ attempt }: { readonly attempt: AttemptObservation }) {
-  const { outcome } = attempt;
-  return (
-    <p className="quiet">
-      Accepted on this machine <Moment at={new Date(attempt.acceptedAt)} />.{" "}
-      {publicationWords(attempt)}{" "}
-      {outcome === undefined ? (
-        settled(attempt) ? (
-          "Its session reported completion."
-        ) : (
-          "It never settled."
-        )
-      ) : outcome.kind === "launched" ? (
-        "Its session started."
-      ) : outcome.kind === "existing-changes" ? (
-        "It stopped at the execution checkout's unconfirmed changes."
-      ) : outcome.kind === "base-ci" ? (
-        "It stopped at the origin target's unconfirmed base CI."
-      ) : (
-        <>
-          Its last answer: <LaunchExplanation text={outcome.explanation} />
-        </>
-      )}
-    </p>
-  );
-}
-
 function RecoveryEntry({
   item,
   actions,
@@ -96,6 +55,7 @@ function RecoveryEntry({
   } = item;
   const subject = subjectOf(request);
   const named = startName(request.workflow);
+  const cloud = isCloudRequest(request);
   const continues =
     attempt !== undefined && cause !== "waiting" && cause !== "unacknowledged";
   const nativeCheckAdvice =
@@ -103,8 +63,11 @@ function RecoveryEntry({
     !publicationRecordingStopped(attempt) &&
     !sessionStartRetained(attempt) &&
     !offersWorktreeUpdate
-      ? hostDescription(request.host).nativeCheckAdvice
+      ? cloud
+        ? noSessionAdvice(request.host)
+        : hostDescription(request.host).nativeCheckAdvice
       : undefined;
+  const advised = nativeCheckAdvice === undefined ? undefined : `${id}-check`;
   return (
     <article
       className="startup-recovery-entry"
@@ -135,7 +98,7 @@ function RecoveryEntry({
           <LaunchExplanation text={problem} />
         </p>
       )}
-      {attempt !== undefined && <KnownFacts attempt={attempt} />}
+      {attempt !== undefined && <KeptAttemptFacts attempt={attempt} />}
       {nativeCheckAdvice !== undefined && (
         <p className="quiet" id={`${id}-check`}>
           <LaunchExplanation text={nativeCheckAdvice} />
@@ -163,13 +126,24 @@ function RecoveryEntry({
             {continuing ? "Updating…" : "Update worktree and retry"}
           </button>
         )}
-        {continues && (
+        {continues && cloud && (
+          <button
+            type="button"
+            aria-label={`No session started for ${named} of ${subject}`}
+            aria-describedby={advised}
+            disabled={continuing}
+            onClick={() => {
+              actions.confirmNoSession(attempt);
+            }}
+          >
+            {continuing ? "Confirming…" : "No session started"}
+          </button>
+        )}
+        {continues && !cloud && (
           <button
             type="button"
             aria-label={`Continue ${named} of ${subject}`}
-            aria-describedby={
-              nativeCheckAdvice === undefined ? undefined : `${id}-check`
-            }
+            aria-describedby={advised}
             disabled={continuing}
             onClick={() => {
               actions.continueStartup(attempt);

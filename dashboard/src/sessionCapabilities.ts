@@ -1,6 +1,11 @@
 // Native operation availability is supplied by the local boundary, never inferred
 // from a host name. The browser receives facts only, not native implementations.
-import { isCloudSession } from "./hostSession.ts";
+import {
+  isClaudeCloudSession,
+  isCloudSession,
+  opensInTerminal,
+  type HostSession,
+} from "./hostSession.ts";
 import { completionOf } from "./sessionListing.ts";
 import type { LaunchWithState } from "./launchRecord.ts";
 import { z } from "zod";
@@ -27,9 +32,9 @@ export type HostOperations = z.infer<typeof hostOperationsSchema>;
 
 export function embeddedTerminal(
   operations: HostOperations,
-  host: SessionReference["host"],
+  session: HostSession,
 ): boolean {
-  return operations[host]?.attach === true;
+  return opensInTerminal(session) && operations[session.host]?.attach === true;
 }
 export function marksDone(
   operations: HostOperations,
@@ -48,23 +53,30 @@ export function offersSeparateStop(
   return operations[host]?.stop === true && !marksDone(operations, host);
 }
 // Whether Mark as done is only a local dashboard acknowledgement for this
-// host: no native stop, rename, or removal follows the mark.
+// session: no native stop, rename, or removal follows the mark. So it is for
+// every session of a host whose Done is local, and for one hosted on
+// claude.ai, which nothing here controls.
 export function marksLocalDone(
   operations: HostOperations,
-  host: SessionReference["host"],
+  session: HostSession,
 ): boolean {
-  return operations[host]?.localDone === true;
+  return (
+    isClaudeCloudSession(session) ||
+    operations[session.host]?.localDone === true
+  );
 }
 // A reported session is marked done locally where its host has no native stop.
+// Of the cloud sessions, only one hosted on claude.ai is marked, locally.
 export function marksRecordDone(
   operations: HostOperations,
   record: Pick<LaunchWithState, "session" | "completion" | "completionListing">,
 ): boolean {
-  if (isCloudSession(record.session)) return false;
+  if (isCloudSession(record.session))
+    return isClaudeCloudSession(record.session);
   return (
     completionOf(record) !== undefined ||
     marksDone(operations, record.session.host) ||
-    marksLocalDone(operations, record.session.host)
+    marksLocalDone(operations, record.session)
   );
 }
 // Whether Mark as done is offered for this record on its entry: it can be

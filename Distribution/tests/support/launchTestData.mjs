@@ -1,7 +1,8 @@
 // @ts-check
 import {
+  anyClaudeSession,
+  anyCodexSession,
   claudeSession,
-  codexSession,
   cursorSession,
 } from "./hostSessionTestData.mjs";
 import { testDataTimestamp } from "./testDataDefaults.mjs";
@@ -125,10 +126,10 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
   /**
    * A `claude` session, by its ID and short ID, which is otherwise the ID's
    * first eight characters.
-   * @param {import("./hostSessionTestData.mjs").ClaudeFacts} session
+   * @param {import("./hostSessionTestData.mjs").ClaudeFacts | { cloud: string }} session `cloud` is the ID of one hosted on claude.ai
    */
   inClaudeSession(session) {
-    this.#session = claudeSession(session);
+    this.#session = anyClaudeSession(session);
     return this;
   }
 
@@ -136,10 +137,10 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
    * A Codex thread and where it continues: the saved workspace and the
    * app-server endpoint, with the resume arguments and a notice as
    * `./hostSessionTestData.mjs` states them; a predecessor thread kept none.
-   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts} [session]
+   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts | { cloud: string }} [session] `cloud` is the ID of one hosted in Codex Cloud
    */
   inCodexSession(session = { sessionId: "codex-session" }) {
-    this.#session = codexSession(session);
+    this.#session = anyCodexSession(session);
     return this;
   }
 

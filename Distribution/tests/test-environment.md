@@ -14,6 +14,11 @@ environment in `scripts/test-environment.bash`, before any check starts:
 - **CI's uncolored output.** `FORCE_COLOR` and `NO_COLOR` are unset, so a
   check that compares tool output, such as Node's assertion diffs, sees the
   same bytes as in CI.
+- **No cloud host.** `CLAUDE_CODE_REMOTE`, `CODEX_CAAS_SESSION_ID` and
+  `CODEX_ENVIRONMENT_ID` are unset, so checks give the same verdict inside a
+  hosted session, where the start commands would refuse an ordinary start. A
+  check of hosted work sets its own signal. The dashboard and E2E runners unset
+  them too (`dashboard/test-support/support/disposableTestMachine.mjs`).
 - **CI's Git state.** No global, system, or inherited configuration,
   identity or repository-location variables such as an alternate object
   store; automatic maintenance off, so no detached repack

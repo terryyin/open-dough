@@ -21,6 +21,7 @@ import { FollowUpBuilder } from "./followUpTestData.mjs";
 import { copyFacts } from "./factBuilder.mjs";
 import { LaunchLandingBuilder } from "./launchLandingEvidenceTestData.mjs";
 import { LaunchRecordBuilder } from "./launchTestData.mjs";
+import { LaunchRequestBuilder } from "./incomingLaunchRequestTestData.mjs";
 import { AcceptedAttemptBuilder } from "./launchAttemptTestData.mjs";
 import { AttemptObservationBuilder } from "./launchAttemptObservationTestData.mjs";
 import { CreationRecordBuilder } from "./launchCreationTestData.mjs";
@@ -61,6 +62,7 @@ import { dashboardBackupSettingMakeMeProperties } from "./dashboardBackupSetting
  *     readonly aLaunchHostOptions: import("./factBuilder.mjs").FactBuilder<
  *       import("../../../dashboard/src/launchHostOptions.ts").LaunchHostOptions
  *     >;
+ *     readonly aLaunchRequest: LaunchRequestBuilder;
  *     readonly anAcceptedAttempt: AcceptedAttemptBuilder;
  *     readonly anAttemptObservation: AttemptObservationBuilder;
  *     readonly aCreationRecord: CreationRecordBuilder;
@@ -172,6 +174,12 @@ export const makeMe = Object.defineProperties(/** @type {PageMakeMe} */ ({}), {
     enumerable: true,
     get() {
       return new CreationRecordBuilder();
+    },
+  },
+  aLaunchRequest: {
+    enumerable: true,
+    get() {
+      return new LaunchRequestBuilder();
     },
   },
   anAcceptedAttempt: {

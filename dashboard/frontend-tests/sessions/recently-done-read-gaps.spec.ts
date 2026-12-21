@@ -1,9 +1,6 @@
 import { createElement } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { publishedSessionRecordSchema } from "../../src/publishedSessionRecord.ts";
-import type { PublishedSessions } from "../../src/publishedSessions.ts";
 import { RecentlyDoneReadGaps } from "../../src/RecentlyDone.tsx";
 import { recentlyDoneProblems } from "../../src/recentlyDoneView.ts";
 import type { UnavailableGap } from "../../src/readWaitBound.ts";
@@ -32,16 +29,8 @@ test("the done-catalog problem precedes the published-listing problem", () => {
   ]);
 });
 
-test("a listed published session contributes no problem", () => {
-  const listed: PublishedSessions = {
-    status: "listed",
-    revision: "a".repeat(40),
-    sessions: [
-      publishedSessionRecordSchema.parse(makeMe.aSessionRecord.please()),
-    ],
-  };
-
-  expect(recentlyDoneProblems(doneGap, listed)).toEqual([doneGap.problem]);
+test("published sessions without a gap contribute no problem", () => {
+  expect(recentlyDoneProblems(doneGap, undefined)).toEqual([doneGap.problem]);
 });
 
 test("Recently done renders the two read gaps in order", async () => {

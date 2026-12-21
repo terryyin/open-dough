@@ -14,6 +14,7 @@ import { access, constants, stat } from "node:fs/promises";
 import path from "node:path";
 import { spawn as spawnPty, type IPty } from "@lydell/node-pty";
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
+import { isCloudSession } from "../../../src/hostSession.ts";
 import {
   HostOperationFailure,
   type SessionObservation,
@@ -216,7 +217,11 @@ export async function observeClaudeSessions(
   folder: LocalFolder,
   signal: AbortSignal,
 ): Promise<readonly SessionObservation[]> {
-  return claudeObservations(records, await claudeSessions(folder, signal));
+  // The local listing knows nothing of hosted sessions.
+  const local = records.filter(({ session }) => !isCloudSession(session));
+  return local.length === 0
+    ? []
+    : claudeObservations(local, await claudeSessions(folder, signal));
 }
 
 // The recorded conversations as one listing answers them: each listed one's

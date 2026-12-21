@@ -24,6 +24,7 @@ import {
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { OwnedAttempts } from "./ownedAttempts.ts";
 import { continueAttempt } from "./launchAttemptContinuation.ts";
+import { confirmNoSession } from "./launchAttemptNoSession.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import { admitAttempt, conflictWithAttempts } from "./launchAttemptAdmit.ts";
 import {
@@ -181,6 +182,16 @@ export class LaunchAttemptOwner {
       verify,
       machine.attempts,
     );
+  }
+
+  // Settles the project's unconfirmed cloud start `id` as having started no
+  // session, as the developer says, or answers why not.
+  confirmNoSession(
+    sourceId: string,
+    id: string,
+    machine: LaunchMachine = machineLaunch,
+  ): Promise<VerifiedAnswer> {
+    return confirmNoSession(this.owned, this.verifying, sourceId, id, machine);
   }
 
   // Waits for an owned attempt's next change, or none when it has changed

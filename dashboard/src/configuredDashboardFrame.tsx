@@ -40,6 +40,8 @@ export function ConfiguredDashboardFrame({
   readonly launches: Pick<
     MachineSessions,
     | "records"
+    | "newestDone"
+    | "history"
     | "alerts"
     | "hostOperations"
     | "markDone"

@@ -2,7 +2,7 @@
 import type { LaunchWithState } from "./agentLaunch.ts";
 import type { SessionShown, SessionTone } from "./sessionShown.ts";
 import { hostDescription } from "./hostDescription.ts";
-import { isCloudSession } from "./hostSession.ts";
+import { isCloudSession, opensInTerminal } from "./hostSession.ts";
 
 type NativeSession = Pick<LaunchWithState, "sessionState" | "doneAt"> &
   Partial<Pick<LaunchWithState, "session">>;
@@ -11,7 +11,9 @@ function unknownObservation(session: LaunchWithState["session"]) {
   if (isCloudSession(session))
     return {
       label: "Hosted session",
-      note: "Use the terminal to read and reply",
+      note: opensInTerminal(session)
+        ? "Use the terminal to read and reply"
+        : "Read and reply on claude.ai",
     };
   return hostDescription(session.host).unknownObservation;
 }

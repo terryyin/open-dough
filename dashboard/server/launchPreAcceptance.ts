@@ -3,6 +3,7 @@
 // folder, a host's creation awaiting reconciliation (`./launchCreation.ts`),
 // or the start's own pre-launch answer (`./launchStart.ts`).
 
+import { cloudName } from "../src/cloudStory.ts";
 import {
   isCloudRequest,
   policyOf,
@@ -223,8 +224,7 @@ export function preContinuationAnswer(
     return Promise.resolve({
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation:
-        "Check Codex Cloud for the original thread. This dashboard cannot safely resubmit that request.",
+      explanation: `Check ${cloudName(request.host)} for the original session. This dashboard cannot safely resubmit that request.`,
     });
   const session = request.workflow === "ad-hoc";
   const running = session

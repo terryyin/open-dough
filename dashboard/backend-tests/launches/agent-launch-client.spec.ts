@@ -1,7 +1,8 @@
 // The public request client keeps the selected host's recovery advice when
 // no server answer can be trusted. This observes client behavior, not a native
 // launch; the fetch substitute supplies only the failed HTTP precondition.
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { requestAgentAcceptance } from "../../src/agentLaunchClient.ts";
 
 for (const [host, hint] of [
@@ -36,3 +37,21 @@ for (const [host, hint] of [
     });
   }
 }
+
+test("a cloud start whose answer was lost points to its cloud's sessions", async () => {
+  vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("offline"));
+
+  expect(
+    await requestAgentAcceptance(
+      makeMe.aLaunchRequest
+        .refining({ identity: "SEED-1#story", title: "Story", host: "claude" })
+        .inTheCloudAt("a".repeat(40))
+        .please(),
+    ),
+  ).toMatchObject({
+    unacknowledged: true,
+    explanation: expect.stringMatching(
+      /started\. Check https:\/\/claude\.ai\/code for it\.$/,
+    ) as string,
+  });
+});

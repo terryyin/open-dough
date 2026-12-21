@@ -10,6 +10,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { isOpen, storyCardSessionsOf, storySessionsOf } from "./agentLaunch.ts";
+import { isCloudSession } from "./hostSession.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { ReviewChangesAt } from "./DashboardActions.tsx";
 import { useDoneStoryRead } from "./doneStoriesRead.ts";
@@ -20,7 +21,7 @@ import type { PublishedWork } from "./publishedWork.ts";
 import { reviewableSessions, type Listed } from "./recentlyDoneListing.ts";
 import { selectedEntryOf } from "./selectedEntry.ts";
 import { offersWork, SelectedWorkActions } from "./SelectedWorkActions.tsx";
-import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
+import { currentSessionOf, offersFollowUp } from "./sessionAccess.ts";
 import { StartupFrame } from "./StartupFrame.tsx";
 import { StoryNotes } from "./StoryNotesControl.tsx";
 import { StoryReviewStateAction } from "./StoryReviewStateAction.tsx";
@@ -70,7 +71,10 @@ export function SelectedStoryActions({
   readonly launches: ComponentProps<typeof SelectedWorkActions>["launches"] &
     ComponentProps<typeof TakenStoryFollowUp>["launches"] &
     ComponentProps<typeof StoryFollowUp>["launches"] &
-    Pick<MachineSessions, "launched" | "records" | "storyStartupOf">;
+    Pick<
+      MachineSessions,
+      "launched" | "records" | "history" | "storyStartupOf"
+    >;
   // The selected Recently done entry from the listed records, before paging.
   readonly selectedDone?: Listed | undefined;
   // The catalog revision that entry's body was read at.
@@ -88,12 +92,18 @@ export function SelectedStoryActions({
     sourceId,
     selected?.stage === "done" ? selected.record : undefined,
   );
+  // Its Follow up and review cover every one of its sessions, once read.
+  const readDone = selectedDone?.awaitsSessions ? undefined : selectedDone;
   if (work === undefined || selected === undefined) return reviewChanges(true);
   if (selected.stage === "done") {
     const doneSessions =
-      selectedDone === undefined
+      readDone === undefined
         ? []
-        : selectedDone.sessions.filter((session) => !isOpen(session));
+        : // A hosted session counts whether or not it was marked done
+          // here, and still reopens.
+          readDone.sessions.filter(
+            (record) => !isOpen(record) || isCloudSession(record.session),
+          );
     return (
       <SelectedStoryGroup reviewChanges={reviewChanges}>
         <StoryNotes
@@ -101,7 +111,7 @@ export function SelectedStoryActions({
           identity={selected.identity}
           title={done?.title ?? selected.identity}
         />
-        {done !== undefined && selectedDone !== undefined && (
+        {done !== undefined && readDone !== undefined && (
           // Keyed by its story, so an open composer and an in-flight request
           // stay with the story that started them.
           <StoryFollowUp
@@ -114,11 +124,11 @@ export function SelectedStoryActions({
             launches={launches}
           />
         )}
-        {selectedDone !== undefined && (
+        {readDone !== undefined && (
           <StoryReviewStateAction
-            key={selectedDone.record.identity}
-            identity={selectedDone.record.identity}
-            sessions={reviewableSessions(selectedDone)}
+            key={readDone.record.identity}
+            identity={readDone.record.identity}
+            sessions={reviewableSessions(readDone)}
             states={reviewStates}
           />
         )}
@@ -132,7 +142,7 @@ export function SelectedStoryActions({
     sourceId,
     entry.identity,
   );
-  // An ongoing session replaces the story's Starts with its current terminal.
+  // An ongoing session replaces the story's Starts with its current session.
   const ongoing = sessions.length > 0;
   const workActions = {
     backlog: selected.stage === "backlog" && !ongoing,
@@ -140,11 +150,13 @@ export function SelectedStoryActions({
       taken && !ongoing
         ? launches.keptStartOf(sourceId, entry.identity, "execution")
         : undefined,
-    current: currentTerminalOf(sessions, hostOperations),
+    current: currentSessionOf(sessions, hostOperations),
   };
-  // Whole-story Follow up reads every session the story retains.
+  // Whole-story Follow up reads every session the story retains. The story's
+  // card states the need for them.
   const followsUp =
     taken &&
+    launches.history.ofStory(sourceId, entry.identity) === "read" &&
     offersFollowUp(
       storySessionsOf(launches.records, sourceId, entry.identity),
       hostOperations,
@@ -162,6 +174,7 @@ export function SelectedStoryActions({
           <StartupFrame reason={reason}>
             <SelectedWorkActions
               sourceId={sourceId}
+              target={work.source.ref}
               entry={entry}
               launches={launches}
               {...workActions}

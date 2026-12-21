@@ -2,7 +2,7 @@
 // Launch/landing MakeMe builders kept as accessors for fresh-builder semantics.
 import { LaunchReviewedSessionBuilder } from "./launchReviewedSessionTestData.mjs";
 import { CreationRecordBuilder } from "./launchCreationTestData.mjs";
-import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
+import { LaunchRequestBuilder } from "./incomingLaunchRequestTestData.mjs";
 import { ReportingAttemptBuilder } from "./launchReportingAttemptTestData.mjs";
 import { AttemptObservationBuilder } from "./launchAttemptObservationTestData.mjs";
 import { MachineAnswerBuilder } from "./machineAnswerTestData.mjs";
@@ -43,7 +43,7 @@ import { copyFacts } from "./factBuilder.mjs";
  * @typedef {object} LaunchMakeMe
  * @property {FactBuilder<StartRecord>} aStartRecord
  * @property {import("./launchReviewedSessionTestData.mjs").LaunchReviewedSessionBuilder} aLaunchRecord
- * @property {import("./launchRequestTestData.mjs").LaunchRequestBuilder} aLaunchRequest
+ * @property {import("./incomingLaunchRequestTestData.mjs").LaunchRequestBuilder} aLaunchRequest
  * @property {import("./launchCreationTestData.mjs").CreationRecordBuilder} aCreationRecord
  * @property {import("./completionReportTestData.mjs").CompletionReportBuilder} aCompletionReport
  * @property {import("./completionSubmissionTestData.mjs").CompletionSubmissionBuilder} aCompletionSubmission

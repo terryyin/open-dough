@@ -28,11 +28,13 @@ const toolbarWorkflows = [
 
 export function SelectedBacklogStarts({
   sourceId,
+  target,
   entry,
   dependencyProblem,
   launches,
 }: {
   readonly sourceId: string;
+  readonly target: string;
   readonly entry: WorkEntry;
   // Why dependencies make a new execution unavailable (`./startEligibility.ts`).
   readonly dependencyProblem: string | undefined;
@@ -71,6 +73,7 @@ export function SelectedBacklogStarts({
       <StartLaunch
         key={workflow}
         sourceId={sourceId}
+        target={target}
         onHostChanged={launches.rereadOffers}
         work={entry}
         workflow={workflow}

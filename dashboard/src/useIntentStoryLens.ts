@@ -25,6 +25,7 @@ import type { LaunchRecord } from "./launchRecord.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import { storyReviewOffered } from "./storyReviewLandedRun.ts";
+import { useStorySessionsHistory } from "./storySessionsHistory.ts";
 import { useStoryComparison } from "./useStoryComparison.ts";
 
 // The selected story as Intent names it: an active story by its published
@@ -118,6 +119,9 @@ export function useIntentStoryLens({
       ? undefined
       : lensStoryOf(work, selectedIdentity, doneRecord);
   usePublishIntentStoryTitle(source.id, story);
+  const sessionsHistory = useStorySessionsHistory(source.id, selectedIdentity);
+  // The story's sessions are unread while some of them may be missing.
+  const known = sessionsHistory.story === "read" ? records : undefined;
   const taken = work?.taken.find(
     ({ identity }) => identity === selectedIdentity,
   );
@@ -125,7 +129,7 @@ export function useIntentStoryLens({
     story === undefined
       ? false
       : storyReviewOffered(
-          records,
+          known,
           source.id,
           story.identity,
           story.completed || taken !== undefined,
@@ -149,7 +153,8 @@ export function useIntentStoryLens({
     completed: story?.completed ?? false,
     taken: taken !== undefined,
     enabled: offered === true,
-    records,
+    records: known,
+    sessionsHistory,
   });
   const comparison: LensComparison =
     offered === undefined

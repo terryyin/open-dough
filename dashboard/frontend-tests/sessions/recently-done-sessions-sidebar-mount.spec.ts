@@ -1,7 +1,7 @@
 // Recently done sessions in the production Sessions sidebar, mounted in the
 // configured dashboard frame over typed machine answers: retained rows across
 // projects, project identity, newest-first order and completion age.
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
@@ -13,6 +13,7 @@ import {
   mountSessions,
   openSessionRow,
   pollNow,
+  pollOnDemand,
 } from "./recently-done-sidebar-mount-page.ts";
 
 test("Recently done lists completed sessions across projects newest completion first, with completion age and project identity", async () => {
@@ -119,10 +120,7 @@ test("an expanded Recently done with no retained sessions says none are listed",
 });
 
 test("Recently done reveals 20, 40 and 45 newest first from the overview, keeps that range through collapse, hiding, a cross-project Select and refresh, and moves focus off a removed row", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  pollOnDemand();
   // Two of them share a completion time and keep their order.
   const selectStory = makeMe.aDoneRecord
     .completed({

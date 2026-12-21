@@ -185,6 +185,8 @@ export const useInstructionTranscription = (): InstructionTranscriptionSource =>
 export const useDoneRecordReads = (): DoneRecordReadSource =>
   usePageReads().done;
 export const useDoneLinkReads = (): DoneLinkReads => usePageReads().observation;
+export const usePublishedSessionsRead = () =>
+  usePageReads().observation.listPublishedSessions;
 export const usePublishedSnapshotRead = () =>
   usePageReads().observation.readSnapshot;
 export const useSessionAssignmentReads = (): Pick<

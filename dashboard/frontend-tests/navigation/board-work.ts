@@ -48,11 +48,6 @@ export function boardWork(
         records: [],
         unreadable: [],
       },
-      publishedSessions: {
-        status: "listed",
-        revision: empty.revision,
-        sessions: [],
-      },
       ...evidence,
     })
     .please();

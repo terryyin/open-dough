@@ -66,7 +66,9 @@ function DoneStoryAnchoredFollowUp({
   const story = useReviewedStoryFollowUp(reviewed, shownStory);
   if (story === undefined || file === undefined) return null;
   return (
+    // Keyed by its story, whose sessions it waits for before it offers.
     <StoryFollowUpSession
+      key={story.story.identity}
       {...story}
       launches={launches}
       file={file}

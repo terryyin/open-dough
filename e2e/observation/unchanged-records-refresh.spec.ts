@@ -164,9 +164,10 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
       ).toBeVisible();
       return transfers();
     });
-  await test.step("And the full 200-session listing exceeds 10 kB", () => {
-    expect(before.listing?.sessions).toHaveLength(200);
-    expect(before.listingBytes).toBeGreaterThan(10_000);
+  await test.step("And only that session of the shown story travels", () => {
+    expect(before.listing?.sessions).toEqual([
+      expect.objectContaining({ sessionId: kept }),
+    ]);
   });
   await test.step("When one more session is published", async () => {
     origin.moveTrunk(origin.published.published);
@@ -192,7 +193,7 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
     });
   await test.step("And the Board reuses its planning records at the new pin", () => {
     expect(after.listing).toMatchObject({
-      count: 201,
+      count: 2,
       revision: origin.revisions.published,
     });
     expect(after.records.length).toBeGreaterThanOrEqual(5);
@@ -208,7 +209,7 @@ test("one publication among hundreds updates Recently done in under 10 kB of Boa
       contentType: "application/json",
       body: JSON.stringify({
         cold: before.bytes,
-        fullListing: before.listingBytes,
+        listing: before.listingBytes,
         refresh: after.bytes,
         reads: after.reads,
       }),

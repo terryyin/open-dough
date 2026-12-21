@@ -1,64 +1,126 @@
 // A launch record's native session and its host's continuation capabilities.
 // Every session entry (`./SessionEntry.tsx`) uses this presentation; embedded
-// terminal access additionally requires the host capability and `attachOpens`.
+// terminal access additionally requires the host capability and `attachOpens`,
+// and a session its host shows only on the web is a link there.
 
 import {
   sessionAccess,
   workspaceLimitation,
   type SessionAccess,
+  type SidePanelAccess,
 } from "./sessionAccess.ts";
+import { openHostedSessionWords } from "./cloudStory.ts";
 import { type LaunchWithState } from "./agentLaunch.ts";
 import { isCloudSession } from "./hostSession.ts";
 import { usePageSessions } from "./pageSessions.ts";
-import { useFrameDescription } from "./protectedFrame.ts";
+import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
+import { leaveDashboard } from "./sourceLink.ts";
+import type { ReactNode } from "react";
 import {
   ArrowUpRight,
   FileText,
+  Globe,
   Terminal,
   type LucideIcon,
 } from "lucide-react";
 import { Icon } from "./Icon.tsx";
 import "./agent-launch.css";
 
-// What a control that opens a session's access says and shows.
-export const sessionAccessControl: Record<
-  SessionAccess,
-  { readonly label: string; readonly icon: LucideIcon }
-> = {
+type AccessControl = { readonly label: string; readonly icon: LucideIcon };
+
+const sidePanelControls: Record<SidePanelAccess, AccessControl> = {
   terminal: { label: "Open terminal", icon: Terminal },
   "final-report": { label: "Read final report", icon: FileText },
 };
 
+// What the control that opens `record` by `access` says and shows.
+export const sessionAccessControl = (
+  { session }: LaunchWithState,
+  { kind }: SessionAccess,
+): AccessControl =>
+  kind === "web"
+    ? { label: openHostedSessionWords(session.host), icon: Globe }
+    : sidePanelControls[kind];
+
+// The link that opens a hosted session at its saved address in a new tab, in
+// the look of the control it stands in for. It asks nothing of the dashboard.
+// A protected frame withholds the address, as it disables its buttons.
+export function WebAccessLink({
+  url,
+  className,
+  children,
+  "aria-label": label,
+  "aria-describedby": own,
+}: {
+  readonly url: string;
+  readonly className: string;
+  readonly children: ReactNode;
+  readonly "aria-label"?: string;
+  readonly "aria-describedby"?: string;
+}) {
+  const described = useFrameDescription(own);
+  const held = useFrameReason() !== undefined;
+  return (
+    <a
+      {...(held
+        ? { role: "link", "aria-disabled": true }
+        : { href: url, ...leaveDashboard })}
+      className={className}
+      aria-label={label}
+      aria-describedby={described}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function LaunchSession({
   record,
-  terminalInActions,
+  reopensInActions,
 }: {
   readonly record: LaunchWithState;
-  // Set where the Selected story actions open this session's terminal.
-  readonly terminalInActions?: boolean | undefined;
+  // Set where the Selected story actions reopen this session.
+  readonly reopensInActions?: boolean | undefined;
 }) {
   const { openSession, hostOperations } = usePageSessions();
   const access = sessionAccess(record, hostOperations);
   const described = useFrameDescription();
   if (
     access === undefined ||
-    (access === "terminal" && terminalInActions === true)
+    (access.kind !== "final-report" && reopensInActions === true)
   )
     return null;
+  const look = "frame-button frame-button-primary";
+  const { label, icon } = sessionAccessControl(record, access);
+  const content = (
+    <>
+      <Icon icon={icon} />
+      {label}
+      <Icon icon={ArrowUpRight} />
+    </>
+  );
   return (
     <p className="launch-open session-primary-action">
-      <button
-        type="button"
-        className="frame-button frame-button-primary"
-        aria-describedby={described}
-        onClick={(event) => {
-          openSession({ record, control: event.currentTarget, access });
-        }}
-      >
-        <Icon icon={sessionAccessControl[access].icon} />
-        {sessionAccessControl[access].label}
-        <Icon icon={ArrowUpRight} />
-      </button>
+      {access.kind === "web" ? (
+        <WebAccessLink url={access.url} className={look}>
+          {content}
+        </WebAccessLink>
+      ) : (
+        <button
+          type="button"
+          className={look}
+          aria-describedby={described}
+          onClick={(event) => {
+            openSession({
+              record,
+              control: event.currentTarget,
+              access: access.kind,
+            });
+          }}
+        >
+          {content}
+        </button>
+      )}
     </p>
   );
 }

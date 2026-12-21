@@ -120,10 +120,13 @@ export async function acceptLaunchRequest(
   return owner.accept(resolved, run, reportingOrigin, machine);
 }
 
-// A new attempt that chose no effort runs at its host's default, if any.
+// A new local attempt that chose no effort runs at its host's default, if any.
+// Cloud work takes the cloud's own settings.
 function withDefaultEffort(request: AgentLaunchRequest): AgentLaunchRequest {
   const effort = hostDescription(request.host).defaultEffort;
-  return request.effort !== undefined || effort === undefined
+  return request.effort !== undefined ||
+    effort === undefined ||
+    isCloudRequest(request)
     ? request
     : { ...request, effort };
 }

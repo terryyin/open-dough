@@ -14,11 +14,14 @@ import {
 
 export function SessionsSidebarOpenList({
   records,
+  doneKept,
   alerts,
   open,
   onOpen,
 }: {
   readonly records: readonly LaunchWithState[] | undefined;
+  // How many Done sessions the machine keeps, in `records` or not.
+  readonly doneKept: number;
   readonly alerts: Alerts | undefined;
   readonly open: boolean;
   readonly onOpen: OpenSessionsSidebarSessionEntry;
@@ -31,7 +34,7 @@ export function SessionsSidebarOpenList({
       )}
       <SessionList
         sessions={sessions}
-        {...(records !== undefined && records.length > 0
+        {...(records !== undefined && (records.length > 0 || doneKept > 0)
           ? { none: "No sessions launched from this dashboard are open." }
           : {})}
       >

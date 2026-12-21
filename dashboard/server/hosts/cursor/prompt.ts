@@ -1,11 +1,9 @@
 import { reportingInstruction } from "../../reportingInstruction.ts";
 // Cursor's first prompt. The skill mark is this host's own sigil.
 import {
-  launchArguments,
-  launchWorkflows,
+  storyCommand,
   type RecordedLaunchRequest,
 } from "../../../src/agentLaunch.ts";
-import { skillInvocation } from "../../../src/hostDescription.ts";
 import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { EstablishedHandoff } from "../../hostLaunch.ts";
 import { developerPart } from "../../../src/launchAttachments.ts";
@@ -21,10 +19,7 @@ export function cursorPrompt(
     return unattachedInput(request, handoff?.formatted);
   }
   const own = developerPart(request);
-  const skill = [
-    skillInvocation("cursor", launchWorkflows[request.workflow].skill),
-    ...launchArguments(request),
-  ].join(" ");
+  const skill = storyCommand("cursor", request);
   return [skill, handoff?.formatted, reportingInstruction(request), own]
     .filter((part) => part !== undefined && part !== "")
     .join("\n\n");

@@ -29,6 +29,7 @@ async function mountRecovery(
   const actions = {
     continueStartup: nothing,
     updateWorktreeAndRetry: nothing,
+    confirmNoSession: nothing,
     recheckStartups: nothing,
   };
   await mountComponent(

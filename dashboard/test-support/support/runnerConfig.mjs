@@ -4,12 +4,13 @@
 // root, CI job and output directory and keeps its own global setup, so it
 // reads no other runner's split, times, proof record, deadline or output
 // directory, and selects only its own root's specs (prepareFocusedRun).
-import { availableParallelism, homedir, tmpdir } from "node:os";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dashboardBrowserArgs } from "./browserArgs.ts";
 import { acquireLocalSuite } from "../../../scripts/local-test-suite.mjs";
+import { useDisposableTestMachine } from "./disposableTestMachine.mjs";
 import { fullGroupSuite } from "./fullSuiteSelection.mjs";
 import { remainingSuiteTime } from "./suiteDeadline.mjs";
 import { browserGroupSelection } from "./browserTestGroups.mjs";
@@ -21,29 +22,6 @@ import {
 import { groupTestMatch, groupTestProjects, runOutputs } from "./testFiles.mjs";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
-
-export function useDisposableTestHome() {
-  // Browser runners still need the browser registry from the original home.
-  const browserPath =
-    process.env["PLAYWRIGHT_BROWSERS_PATH"] ??
-    process.env["npm_config_playwright_browsers_path"] ??
-    process.env["npm_package_config_playwright_browsers_path"];
-  if (!browserPath) {
-    const home = homedir();
-    const cache =
-      process.platform === "darwin"
-        ? path.join(home, "Library", "Caches")
-        : process.platform === "win32"
-          ? process.env["LOCALAPPDATA"] || path.join(home, "AppData", "Local")
-          : process.env["XDG_CACHE_HOME"] || path.join(home, ".cache");
-    process.env["PLAYWRIGHT_BROWSERS_PATH"] = path.join(cache, "ms-playwright");
-  }
-
-  const home = mkdtempSync(path.join(tmpdir(), "dough-dashboard-test-home-"));
-  process.env["HOME"] = home;
-  if (process.platform === "win32") process.env["USERPROFILE"] = home;
-  process.once("exit", () => rmSync(home, { recursive: true, force: true }));
-}
 
 /**
  * Prepares this process for the run: its isolated environment, local suite
@@ -71,7 +49,7 @@ async function prepareGroupRun(variables, outputs) {
   // Workers reload it, but only the runner admits a full local run before
   // global setup.
   const runner = process.env["TEST_WORKER_INDEX"] === undefined;
-  if (runner) useDisposableTestHome();
+  if (runner) useDisposableTestMachine();
   if (
     runner &&
     !process.env["CI"] &&
