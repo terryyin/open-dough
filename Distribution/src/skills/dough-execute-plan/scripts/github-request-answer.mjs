@@ -6,8 +6,10 @@
 // Failures expose fixed categories and HTTP statuses, never raw stderr.
 
 import { RequestBoundReached } from "./github-request-outstanding.mjs";
+import { printedFailure } from "./github-request-printed-failure.mjs";
 import { longestDirectedWaitSeconds } from "./github-request-rules.mjs";
 /** @import { OwnerUnavailableFailure } from "./github-request-owner-failure.mjs" */
+/** @import { GhExit } from "./github-request-printed-failure.mjs" */
 
 // Why a `gh` call did not answer, as far as can be said without repeating
 // anything `gh` printed. A `rate-limited` wait is how long the asking process
@@ -59,7 +61,7 @@ import { longestDirectedWaitSeconds } from "./github-request-rules.mjs";
 //   exit has none. A conditional caller still decides from `status` first (a
 //   `304` exits non-zero too).
 // - `askedAt`: when this answer was asked of GitHub, by this machine's clock:
-//   the start of the one `gh` call it shares.
+//   the start of the `gh` run that gave it.
 /**
  * @template [Failure=GhRequestFailure]
  * @typedef {{
@@ -194,39 +196,10 @@ function limitedAsDirected(answer, nowMs) {
     : { kind: "rate-limited", status: answer.status, waitSeconds };
 }
 
-// What `gh` printed about a failure, when GitHub's answer directed no wait:
-// `gh` exits 4 when it has no usable login, and says so by pointing at
-// `gh auth login`; an HTTP error ends its stderr with "(HTTP <status>)", and a
-// rate limit or a failed connection names itself.
-// Timing out is never inferred from `gh`'s output: it is a requester's own
-// bound or the shared call's (`./github-requests.mjs`).
-function classify(error, stderr) {
-  if (error.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
-    return { kind: "output-bound" };
-  }
-  if (error.code === "ENOENT") {
-    return { kind: "not-installed" };
-  }
-  if (Number(error.code) === 4 || /\bgh auth login\b/.test(stderr)) {
-    return { kind: "not-logged-in" };
-  }
-  const http = /\(HTTP (\d{3})\)/.exec(stderr);
-  if (http?.[1] !== undefined) {
-    const status = Number(http[1]);
-    return /rate limit/i.test(stderr)
-      ? { kind: "rate-limited", status }
-      : { kind: "http", status };
-  }
-  if (/\berror connecting to\b/.test(stderr)) {
-    return { kind: "unreachable" };
-  }
-  return { kind: "failed" };
-}
-
 // What one `gh` call printed and how it exited, read as its answer; `nowMs`
 // is when it is read, from which a directed wait is counted.
 /**
- * @param {{ readonly code?: string | number | null | undefined } | null} error
+ * @param {GhExit} error
  * @param {string} stdout
  * @param {string} stderr
  * @param {string} askedAt
@@ -243,7 +216,7 @@ export function readAnswer(error, stdout, stderr, askedAt, nowMs = Date.now()) {
         ? ""
         : (included?.body ?? stdout),
     failure: error
-      ? (limitedAsDirected(included, nowMs) ?? classify(error, stderr))
+      ? (limitedAsDirected(included, nowMs) ?? printedFailure(error, stderr))
       : undefined,
     askedAt,
   };

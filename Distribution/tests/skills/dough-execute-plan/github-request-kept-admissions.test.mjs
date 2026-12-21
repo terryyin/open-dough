@@ -1,8 +1,9 @@
 // What one request owner keeps of a rate limit's wait in its endpoint
 // directory and what the owner started next begins with, without any owner
 // process: the wait left, the backoff reached and the one request that goes
-// first, never a wait that was not stored, and a turn held for a call at
-// GitHub that is not the owner's own.
+// first, never a wait that was not stored. Also what the admitted calls make
+// of it: a turn held for a call at GitHub that is not the owner's own, and a
+// wait met during a call that holds back its repeat.
 import assert from "node:assert/strict";
 import {
   mkdirSync,
@@ -42,6 +43,17 @@ const answered = () => ({
   failure: undefined,
   askedAt: new Date().toISOString(),
 });
+
+const bounds = { boundMs: 30_000, maxBufferBytes: 1_000_000, scope: "any" };
+const admittedCalls = (
+  directory,
+  admissions = new KeptAdmissions(directory, 60_000),
+) =>
+  new AdmittedCalls({
+    admissions,
+    owned: new OwnedCalls(directory, 1),
+    loginStands: async () => true,
+  });
 
 // Whether a second request must wait for the first one's turn to end.
 async function oneGoesFirst(admission) {
@@ -148,15 +160,10 @@ test("a call at GitHub that is not the owner's own holds one of its eight turns 
   const { github } = loginMachine(t, { holdLogs: true });
   github.enter();
   const directory = endpointDirectory(t);
-  const calls = new AdmittedCalls({
-    admissions: new KeptAdmissions(directory, 60_000),
-    owned: new OwnedCalls(directory, 1),
-    loginStands: async () => true,
-  });
+  const calls = admittedCalls(directory);
   const leaving = Array.from(Array(8), () => Promise.withResolvers());
   for (const { promise } of leaving) calls.occupied("core", promise);
 
-  const bounds = { boundMs: 30_000, maxBufferBytes: 1_000_000, scope: "any" };
   const waits = [1, 2].map((job) => calls.request(log(job), never(), bounds));
   leaving[0].resolve();
   await until(() => github.asked().length === 1, "one log was asked");
@@ -170,4 +177,23 @@ test("a call at GitHub that is not the owner's own holds one of its eight turns 
   assert.equal(github.mostUnderWay(), 1);
   for (const { resolve } of leaving) resolve();
   assert.deepEqual(readdirSync(directory), []);
+});
+
+test("a log gh withholds for its escape sequences is not asked again while a wait met meanwhile stands", async (t) => {
+  const { github } = loginMachine(t);
+  github.set({
+    log: "\u001b[31mred\u001b[0m",
+    holdLogs: true,
+    refusesEscapeSequences: true,
+  });
+  github.enter();
+  const directory = endpointDirectory(t);
+  const admissions = new KeptAdmissions(directory, 60_000);
+  const calls = admittedCalls(directory, admissions);
+  const waits = calls.request(log(1), never(), bounds);
+  await until(() => github.asked().length === 1, "the log was asked");
+  admissions.of("core").answered(limited(60), Date.now());
+  github.releaseLogs();
+  assert.equal((await waits).failure.kind, "held-back");
+  assert.equal(github.asked().length, 1);
 });

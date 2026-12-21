@@ -105,8 +105,16 @@ two results in the plan.
 
 ### 1. A coloured job log is read whichever CLI runs
 Type: Behavior
-Status: planned
+Status: done
 Proof: the focused command with the three new fixture cases, then the real-CLI command for both `GH_BIN` values with their results recorded here.
+
+Accepted 2026-12-21: the focused command passes with the three cases. The
+real-CLI command with 2.108.0 and with 2.76.2 exits 0 and prints identical
+output: no `logUnavailable`, no escape character, and job 156024717224 lists
+`FAIL: e2e/sessions/agent-launch-session-state-pace.spec.ts:117`; job
+156024717075 lists no failure (`no-recognized-failure`, ODF-570). The repeat
+applies to reads only, so a workflow rerun is never sent twice, and not while a
+rate-limit wait met meanwhile stands.
 
 Behavior: a failed job's log holds terminal escape sequences → the agent runs
 `ci-github-diagnostic.mjs failure` on a machine whose CLI refuses them by
@@ -122,6 +130,18 @@ Proof: the focused command, with the extended "failed" cases.
 Behavior: `gh` exits non-zero for a reason no category covers → the diagnostic
 reports the job's log unavailable with the CLI's exit status, and GitHub's HTTP
 status when GitHub had answered, and with nothing the CLI printed.
+
+`ci-github-diagnostic-logs.test.mjs` is three lines below the file-size limit.
+This slice moves slice 1's three coloured and plain log cases to
+`ci-github-diagnostic-coloured-logs.test.mjs` and adds that file to the focused
+command.
+
+## Story obligations
+
+### G1. A login change or departure between the two runs has no test
+Reported: slice 1 — "no test covers a login change or a requester leaving between the two runs."
+Story clause: "the agent repairing it reads the failing assertion through the installed CI diagnostic"
+Disposition: no user cost "the agent repairing it reads the failing assertion through the installed CI diagnostic": in `AdmittedCalls` the repeat asks the same `#refusalToRun` as the first run and then ends in the same unanswered path, so the requester has left or its login no longer stands and no result is owed to it.
 
 ## Refinement and readiness
 

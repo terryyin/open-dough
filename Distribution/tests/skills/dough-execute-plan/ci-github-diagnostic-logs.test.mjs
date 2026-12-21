@@ -1,5 +1,6 @@
-// The diagnostic CLI's partial evidence contract against real subprocesses:
-// missing logs retain safe causes and steps; held logs carry numeric waits.
+// The diagnostic CLI's job logs against real subprocesses: a coloured log is
+// read whichever `gh` runs; missing logs retain safe causes and steps; held
+// logs carry numeric waits.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { GitHubAcquisitionHeld } from "../../../src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
@@ -23,28 +24,16 @@ const run = (github) =>
   ]);
 const steps = [{ number: 2, name: "Run tests", conclusion: "failure" }];
 const excerpt = "##[error]expected true, got false";
+const refusedWith = (statusLine) => ({
+  head: `HTTP/2.0 ${statusLine}`,
+  code: 1,
+  body: secret,
+  stderr: `gh: ${secret} (HTTP ${statusLine.slice(0, 3)})`,
+});
 
 for (const [cause, answer, message] of [
-  [
-    "expired 404",
-    {
-      head: "HTTP/2.0 404 Not Found",
-      code: 1,
-      body: secret,
-      stderr: `gh: ${secret} (HTTP 404)`,
-    },
-    "HTTP 404",
-  ],
-  [
-    "expired 410",
-    {
-      head: "HTTP/2.0 410 Gone",
-      code: 1,
-      body: secret,
-      stderr: `gh: ${secret} (HTTP 410)`,
-    },
-    "HTTP 410",
-  ],
+  ["expired 404", refusedWith("404 Not Found"), "HTTP 404"],
+  ["expired 410", refusedWith("410 Gone"), "HTTP 410"],
   [
     "failed",
     {
@@ -97,6 +86,45 @@ for (const [cause, answer, message] of [
   });
 }
 
+const failingTest = "FAIL: e2e/login.spec.ts:7";
+const colouredLog = `\u001b[31m${failingTest}\u001b[0m`;
+const logCall = apiCall("jobs/1000/logs");
+const allowingLogCall = logCall.replace(
+  "--include",
+  "--include --allow-escape-sequences",
+);
+
+for (const [scenario, state, logCalls] of [
+  [
+    "coloured log is read through a gh that refuses escape sequences",
+    { log: colouredLog, refusesEscapeSequences: true },
+    [logCall, allowingLogCall],
+  ],
+  [
+    "coloured log is read in one call through a gh that prints them",
+    { log: colouredLog },
+    [logCall],
+  ],
+  [
+    "plain log is read in one call through a gh that refuses escape sequences",
+    { log: failingTest, refusesEscapeSequences: true },
+    [logCall],
+  ],
+]) {
+  test(`a ${scenario}`, async (t) => {
+    const github = instrumentedGithubFixture(t, { jobs: [job(0)], ...state });
+    const diagnostic = run(github);
+    assert.equal(await diagnostic.exited, 0, diagnostic.stderr());
+    const [read] = JSON.parse(diagnostic.stdout()).failedJobs;
+    assert.deepEqual(read.log.lines, [failingTest]);
+    assert.deepEqual(read.failures, [{ kind: "test", line: failingTest }]);
+    assert.deepEqual(
+      github.asked().filter((call) => call.endsWith("/logs")),
+      logCalls,
+    );
+  });
+}
+
 test("a held-only log exits 75 with its numeric wait and failed steps", async (t) => {
   const github = instrumentedGithubFixture(t, { jobs: [job(0)] });
   github.limit(1, "/logs", 60);
@@ -131,11 +159,7 @@ test("mixed held, expired and readable logs exit 75 while preserving every job's
         holdLogs: true,
         stderr: `gh: ${secret} (HTTP 429)`,
       },
-      "jobs/1001/logs": {
-        head: "HTTP/2.0 410 Gone",
-        code: 1,
-        stderr: `gh: ${secret} (HTTP 410)`,
-      },
+      "jobs/1001/logs": refusedWith("410 Gone"),
     },
   });
   const diagnostic = run(github);
@@ -177,11 +201,7 @@ for (const held of [false, true]) {
     const github = instrumentedGithubFixture(t, {
       jobs: [job(0)],
       answers: {
-        "runs/42/attempts/2/jobs": {
-          head: "HTTP/2.0 503 Unavailable",
-          code: 1,
-          stderr: `gh: ${secret} (HTTP 503)`,
-        },
+        "runs/42/attempts/2/jobs": refusedWith("503 Unavailable"),
       },
     });
     if (held) github.limit(1, "/jobs?", 60);
