@@ -15,12 +15,13 @@ other dashboards and providers outside this story.
 
 ## Current decisions
 
-- Slice 1 is blocked on an authoritative hosted read. The live Default
-  mode workflow asked for a real decision as a final answer, and an
-  explicit request for structured input did not produce a blocking
-  event. Resume when a supported hosted read and a workflow mechanism
-  that exposes an outstanding request are identified. Keep the original
-  question, approval and offline examples as the acceptance criteria.
+- Slice 1 has a verified passive hosted read for the trial thread.
+  Positive pending and resolved readings are still required. The live
+  Default mode workflow produced an asynchronous question. Its channel
+  follow-up could not invoke the native blocking tool, and the hosted
+  CLI could not enter Plan mode. Resume when the installed workflow
+  can produce a blocking request whose current state the hosted read
+  exposes. Keep the question, approval and offline acceptance examples.
 - A request counts while it requires the developer and is still pending
   on that thread. Use a current authoritative reading or reconcile
   identified requests with their resolutions. A late resolution for A
@@ -106,6 +107,34 @@ queued story and the candidate's shipped skills.
   was demonstrated. Slice 2 and the dependent Dashboard slices were
   left pending under the probe rule.
 
+### Passive Cloud read, 2026-12-21
+
+On the same Mac and signed-in account, used a disposable read-only binary
+built with Rust 1.99.1 from the
+[Codex 0.179.0 Cloud client](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cloud-client/README.md)
+at `def35dcf1e9d26e96d542cbe87d9db15d088cb6b`. The binary used the
+official login library and was restricted to the saved private trial
+thread. After the interactive client disconnected, ran
+`native-reader/target/debug/open-dough-native-read-probe --history`
+and a second fresh process without `--history`. Both
+[`ReadThread` calls](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cloud-client/src/lib.rs#L319-L333)
+returned the matching thread ID and `status.type: idle`. Neither
+process attached, resumed or submitted a turn. The transport was
+verified for this account and trial, with no general rollout claim.
+
+The bounded `ListItems` page recovered an earlier `FinalAnswer` with
+one typed asynchronous question, the following user message without a
+question-reply envelope, and a later `FinalAnswer` with zero questions.
+The persisted question alone therefore gives no current wait reading.
+The same reopened terminal rendered the typed question in history.
+Selecting `/plan` reported **Plan mode unavailable right now** and
+posted no turn. OpenAI's
+[asynchronous question handler](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/core/src/tools/handlers/request_user_input_async.rs)
+explains how the question travels as an agent message. The
+[Cloud status type](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cloud-client/src/activation.rs#L147-L164)
+has wait flags, but this trial observed neither a pending flag nor a
+pending-to-resolved transition. No paid turn was repeated.
+
 ## Ordered slices
 
 ### 1. Distinguish a blocked workflow question from an ordinary message
@@ -124,10 +153,10 @@ Proof: Before any paid run obtain Terry's authorization for the isolated
 project, its hosted workflow publications and the trials in 1–2 and 4–6
 together. Use a signed-in Mac with access to that project. Compare CLI
 events and a fresh authorized read against the actual conversation.
-The native probe above already tried the Default mode question and an
-explicit request for blocking input. Before repeating a paid run,
-identify the supported read and the mechanism the installed hosted
-workflow can use to request blocking input.
+Reuse the verified passive Cloud read. Before repeating a paid run,
+identify how the installed hosted workflow can produce a genuine
+blocking input request. A typed asynchronous question in stored
+history is insufficient as the pending-state oracle.
 Open `codex resume --cloud --no-alt-screen <id>`, close without answering,
 then answer on reopening. Disconnect the observer across another question
 and across its reply from a second client. Verify a cold read can
