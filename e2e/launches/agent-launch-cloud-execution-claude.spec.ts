@@ -1,7 +1,8 @@
 // A story executed in Claude Code cloud on the same terms as Codex Cloud
 // (./agent-launch-cloud-execution-return.spec.ts): one Take, work and closure
 // on its story branch, then the hosted wrap-up's merge into main. Its session
-// opens on claude.ai, answered by ./hostedSessionPage.ts.
+// opens on claude.ai, answered by ./hostedSessionPage.ts. That cloud leaves the
+// merged branch on origin, and this dashboard deletes it.
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemptPage.ts";
@@ -17,6 +18,7 @@ import {
   selectedStoryLink,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
+import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { hostedSessionUrl } from "../../dashboard/test-support/support/claudeCloudClient.ts";
 import {
   queuedIdentity,
@@ -40,6 +42,13 @@ import {
 test.use({
   originRepository: repositoryDeciding("This plan uses Story Branch Mode."),
 });
+
+const branchesOf = (origin: StartOrigin) =>
+  origin.originGit(
+    "for-each-ref",
+    "--format=%(refname:short)",
+    `refs/heads/${hostedBranch}`,
+  );
 
 const cards = (page: Page) => ({
   backlog: storyCard(parts(page).backlog, storyA.title),
@@ -66,7 +75,7 @@ test("Return to the Claude Code cloud execution from Recently done after its sto
       `/dough-execute-plan ${queuedIdentity} --mode story-branch`,
     );
     await expect(dialog.dialog).toContainText(
-      "Start authorizes Claude Code cloud to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into main automatically",
+      "Start authorizes Claude Code cloud to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into main automatically. This dashboard then deletes the merged branch from origin.",
     );
   });
   const attempt = await test.step("When I start it", async () => {
@@ -99,6 +108,11 @@ test("Return to the Claude Code cloud execution from Recently done after its sto
       expect((await origin.originGit("rev-parse", "main^")).trim()).toBe(pin);
       return mainOf(origin);
     });
+  await test.step("And the reloaded Board that shows it Taken keeps its branch on origin", async () => {
+    await page.reload();
+    await expect(cards(page).active).toHaveCount(1);
+    expect(await branchesOf(origin)).toContain(hostedBranch);
+  });
   const hosted = hostedDelivery(dashboard.home, origin, "claude");
   const closure =
     await test.step("When the session publishes its work and closure on the story branch alone", () =>
@@ -112,6 +126,9 @@ test("Return to the Claude Code cloud execution from Recently done after its sto
       "Hosted session",
     );
     await expect(cards(page).done).toHaveCount(0);
+  });
+  await test.step("And the branch that alone holds the closure is still on origin", async () => {
+    expect(await branchesOf(origin)).toContain(hostedBranch);
   });
   await test.step("And the Taken story's actions open the session on claude.ai", async () => {
     await selectStory(cards(page).active);
@@ -142,6 +159,9 @@ test("Return to the Claude Code cloud execution from Recently done after its sto
     await expect(storyCardSessions(cards(page).done)).toContainText(
       "Hosted session",
     );
+  });
+  await test.step("And its merged branch is gone from origin", async () => {
+    await expect.poll(() => branchesOf(origin)).toBe("");
   });
   await test.step("And its session entry still opens the same session", async () => {
     await followToHostedSession(

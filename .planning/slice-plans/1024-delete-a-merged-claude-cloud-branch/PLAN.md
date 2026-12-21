@@ -116,7 +116,7 @@ slice 2 must carry the branch state there too.
 ### 2. Delete the merged branch once its story is closed
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: with a Claude Code cloud execution launched here, the Board reads the
 project after fetched trunk gained the story's closure and the branch tip. The
@@ -135,10 +135,16 @@ retried, and one pass while its own check runs. With the closure condition
 removed in a scratch edit, the Take-only case must fail.
 
 ```sh
-npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts dashboard/backend-tests/review/shared-verified-origin-trunk.spec.ts dashboard/backend-tests/review/shared-origin-trunk-required-branch.spec.ts
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts dashboard/backend-tests/launches/merged-cloud-branch-pass.spec.ts dashboard/backend-tests/review/shared-verified-origin-trunk.spec.ts dashboard/backend-tests/review/shared-origin-trunk-required-branch.spec.ts
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/launches/launch-cloud-choice.spec.ts
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-execution-claude.spec.ts e2e/launches/agent-launch-cloud-execution-return.spec.ts
 ```
+
+Learning: the pass is `dashboard/server/mergedCloudBranches.ts` and
+`cloudBranchDeletion.ts`. It reads heads only from `trunk.required`: a watched
+branch's head can come from a later advertisement than trunk's, and an
+`unrecorded` answer pairs the former trunk with new heads. The three native
+writers carry the whole `hostedLaunch`, so slice 3's fields need no edit there.
 
 ### 3. Say why a branch stays after closure
 
@@ -159,7 +165,7 @@ A second pass at the same trunk revision asks origin nothing. A mounted
 launch.
 
 ```sh
-npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts dashboard/backend-tests/launches/merged-cloud-branch-pass.spec.ts
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/sessions/kept-cloud-branch.spec.ts dashboard/frontend-tests/sessions/compact-session-entry.spec.ts
 ```
 
@@ -168,3 +174,10 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend 
 Slice-plan refinement was not needed: one rule drives all three slices, each
 with its own proof. No slice-specific concern remains. Until slice 3 a kept
 branch has no explanation, which is today's behavior.
+
+## Story obligations
+
+### G1. A kept branch is unexplained and judged after every check
+Reported: slice 2 — "Until slice 3: a kept or refused branch is judged again after every verified check."
+Story clause: "is named on its session entry with the reason"
+Disposition: receiving slice 3

@@ -22,6 +22,29 @@ import {
 } from "./reachablePaths.ts";
 import { listedAgentProfiles } from "./recordsBesideBacklog.ts";
 
+// A published agent profile as its parser answers it.
+export type ParsedStoryProfile = {
+  readonly ok: boolean;
+  readonly profile?: {
+    readonly identity: string;
+    readonly activity: string;
+    readonly mode?: string;
+    readonly branch?: string;
+  };
+};
+
+// The branch a Story Branch Mode profile records, when its name may be used.
+export function recordedStoryBranch({
+  mode,
+  branch,
+}: NonNullable<ParsedStoryProfile["profile"]>): string | undefined {
+  return mode === "story-branch" &&
+    branch !== undefined &&
+    isSafeBranchName(branch)
+    ? branch
+    : undefined;
+}
+
 // Recorded branches of Taken entries, from the backlog and profiles at the
 // same revision. An unusable name does not become a Git or provider target.
 export async function takenEntriesByBranch(
@@ -41,28 +64,15 @@ export async function takenEntriesByBranch(
       currentWatches
         ? parseAgentProfileFile(path.split("/").at(-1) ?? path, text)
         : parseAgentProfile(text)
-    ) as {
-      ok: boolean;
-      profile?: {
-        identity: string;
-        activity: string;
-        mode?: string;
-        branch?: string;
-      };
-    };
+    ) as ParsedStoryProfile;
     const profile = read.profile;
     if (!read.ok || profile?.activity !== "execution") continue;
     claims.set(profile.identity, (claims.get(profile.identity) ?? 0) + 1);
-    if (
-      profile.mode !== "story-branch" ||
-      profile.branch === undefined ||
-      !isSafeBranchName(profile.branch)
-    )
-      continue;
-    const identities =
-      identitiesByBranch.get(profile.branch) ?? new Set<string>();
+    const branch = recordedStoryBranch(profile);
+    if (branch === undefined) continue;
+    const identities = identitiesByBranch.get(branch) ?? new Set<string>();
     identities.add(profile.identity);
-    identitiesByBranch.set(profile.branch, identities);
+    identitiesByBranch.set(branch, identities);
   }
   if (identitiesByBranch.size === 0) return new Map();
   const taken = canonicalEntriesFromBacklog(

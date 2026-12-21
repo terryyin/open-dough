@@ -116,6 +116,8 @@ export class SharedVerifiedOriginTrunk {
   private readonly reuseMs: () => number;
   private readonly deadline: () => AbortSignal;
   private readonly inactivityMs: number;
+  private readonly onVerified:
+    ((source: PublishedSource, revision: string) => void) | undefined;
   private readonly closing = new AbortController();
   private readonly running = new Set<Promise<unknown>>();
 
@@ -123,10 +125,15 @@ export class SharedVerifiedOriginTrunk {
     reuseMs = revisionCheckReuseMs,
     deadline = () => AbortSignal.timeout(readWaitLimitMs),
     inactivityMs = reviewSyncBounds.neverSyncedMs,
-  }: SharedVerifiedOriginTrunkOptions = {}) {
+    onVerified,
+  }: SharedVerifiedOriginTrunkOptions & {
+    // Told each trunk revision a check verified, as that check answers.
+    readonly onVerified?: (source: PublishedSource, revision: string) => void;
+  } = {}) {
     this.reuseMs = reuseMs;
     this.deadline = deadline;
     this.inactivityMs = inactivityMs;
+    this.onVerified = onVerified;
   }
 
   demand(
@@ -216,7 +223,9 @@ export class SharedVerifiedOriginTrunk {
             (bound = AbortSignal.any([this.deadline(), this.closing.signal])),
             required,
           );
-      return { askedAt, trunk: projectOnBoard(source, pinned, confirmed) };
+      const trunk = projectOnBoard(source, pinned, confirmed);
+      if (trunk.kind === "verified") this.onVerified?.(source, trunk.revision);
+      return { askedAt, trunk };
     } catch (error) {
       if (bound.aborted) throw new GhFailure({ kind: "timed-out" });
       throw error;
