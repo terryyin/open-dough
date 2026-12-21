@@ -232,6 +232,11 @@ with a `pre-push` hook publishing a rival commit once; requiring a clean
 status for the rebuild fails the staged and unstaged cases.
 `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-same-worktree.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-agent-race.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-race.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-admission-recovery.test.mjs`
 
+## Execution complete
+
+Product advice: no change. The delivered behavior matches the story, and no
+correction, new story or reordering is needed.
+
 ## Local gates
 
 Each slice runs its focused command above. The start scripts are loaded by
