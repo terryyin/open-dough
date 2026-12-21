@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yua-chan",
-  "email": "yua-chan@example.org",
-  "identity": "SEED-339#run-tasks-with-claude-code-in-the-cloud",
-  "mode": "story-branch",
-  "branch": "claude/run-open-dough-tasks-with-claude-code-in-the-clo",
-  "host": "claude"
-}

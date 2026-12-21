@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-339_run-tasks-with-claude-code-in-the-cloud.json",
+      "identity": "SEED-339#run-tasks-with-claude-code-in-the-cloud",
+      "completedAt": "2026-12-21T01:42:34.995Z",
+      "blob": "aacfd3ef31da03a731d4aee7d7ddc321cdc064c4"
+    },
+    {
       "fileName": "SEED-494_open-the-board-without-downloading-every-done-session.json",
       "identity": "SEED-494#open-the-board-without-downloading-every-done-session",
       "completedAt": "2026-12-21T00:16:28.371Z",
@@ -2196,12 +2202,6 @@
       "identity": "SEED-413#reduce-review-diff-reading-to-logic-cases",
       "completedAt": "2026-11-21T02:00:15.378Z",
       "blob": "b805347a0e49f186b3bbb3596ac9e0099fc08248"
-    },
-    {
-      "fileName": "SEED-413_observe-done-deliveries-over-typed-records.json",
-      "identity": "SEED-413#observe-done-deliveries-over-typed-records",
-      "completedAt": "2026-11-21T01:35:21.380Z",
-      "blob": "f304c5dff72ab4398402dccf93cd4209c1a28318"
     }
   ],
   "unreadable": []

@@ -15,7 +15,7 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
 ## Current decisions
 
 - This plan uses Story Branch Mode. For hosted Execution, follow the
-  [cloud branch policy](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
+  [cloud branch policy](https://github.com/terryyin/open-dough/blob/1d2f96367d34dc2658925ff75d7c22602d0eee40/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
   The current Board only launches trunk executions. The reader and Sessions
   work can proceed independently. Before the native Execution check in 7,
   verify that the candidate Board supports branch launches. If it still
