@@ -72,7 +72,8 @@ for (const { name, trunk = {}, drafts = () => ({}), request = {}, refusal } of [
         "unselected",
       ),
     }),
-    refusal: /has no recorded Goal/,
+    refusal:
+      /seeds\/A\.md#n has no recorded Goal; write it as `\*\*Goal:\*\* <text>` in the story's section$/,
   },
   {
     name: "queued work",

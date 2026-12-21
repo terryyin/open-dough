@@ -71,7 +71,7 @@ all from not recorded to recorded.
 ### 2. The refusal names the form to write
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a drafted story has recorded preparation facts and no Goal in a form
 the reader knows → admission → it is refused with “`<key>` has no recorded
@@ -83,6 +83,10 @@ Proof: the existing “a drafted story without a Goal” row in
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/execution-admission-source.test.mjs
 ```
+
+Evidence: the row failed on the old message, then the command passed, as did
+the admission refusal, owned draft, execution source and own plan suites. No
+refactor pass: one message string in a caller the slice 1 pass had traced.
 
 Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md) when the
 selector enables it for an edited test file. Failures follow the
