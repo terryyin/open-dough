@@ -14,7 +14,7 @@ import {
 import { SessionsSidebarSessionAccess } from "./SessionsSidebarSessionAccess.tsx";
 import { projectLabel, useProjects } from "./projectList.tsx";
 import { sessionAccess, workspaceLimitation } from "./sessionAccess.ts";
-import { sessionHostName } from "./sessionCapabilities.ts";
+import { sessionHostName } from "./cloudStory.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { shownSession } from "./ShownSession.tsx";
 import { sessionShown } from "./sessionShown.ts";

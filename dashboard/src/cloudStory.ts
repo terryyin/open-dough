@@ -3,6 +3,7 @@
 // branch: its plan decides Story Branch Mode or no mode at all.
 import { planModeDecisions } from "../../Distribution/src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs";
 import { hostDescription, type HostIdentity } from "./hostDescription.ts";
+import { isCloudSession, type HostSession } from "./hostSession.ts";
 import { isCloudRequest, type AgentLaunchRequest } from "./launchRequest.ts";
 import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
@@ -41,6 +42,12 @@ const clouds: Partial<
 
 export function cloudName(host: HostIdentity): string {
   return clouds[host]?.name ?? `${hostDescription(host).name} cloud`;
+}
+
+export function sessionHostName(session: HostSession): string {
+  return isCloudSession(session)
+    ? cloudName(session.host)
+    : hostDescription(session.host).name;
 }
 
 export function cloudTakesSettings(host: HostIdentity): boolean {

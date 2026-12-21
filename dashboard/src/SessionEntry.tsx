@@ -9,17 +9,13 @@
 //   credit and actions and whether the card already names its story.
 // Retained entries show their listing facts.
 
-import { cloudTakesSettings } from "./cloudStory.ts";
+import { cloudTakesSettings, sessionHostName } from "./cloudStory.ts";
 import { isCloudSession } from "./hostSession.ts";
 import { CloudOpeningSettings } from "./CloudOpeningSettings.tsx";
 import { hasCompletionMessage } from "./completionReport.ts";
 import { completionOf } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
-import {
-  marksLocalDone,
-  offersMarkDone,
-  sessionHostName,
-} from "./sessionCapabilities.ts";
+import { marksLocalDone, offersMarkDone } from "./sessionCapabilities.ts";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import { IconButton } from "./Icon.tsx";
