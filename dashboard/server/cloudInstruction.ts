@@ -39,7 +39,7 @@ export function cloudInstruction(
       : undefined,
     execution
       ? `I authorize creation of a hosted workspace, one Take on ${target}, one remote story branch, publication of execution increments and closure on that branch only, and then, once the project's normal CI checks pass, automatic Story Wrap Up integration of the finished branch into freshly fetched ${target}, its session record, and retirement including deletion of that remote branch, for this story only. Keep implementation off ${source.ref} until that integration. No pull request, no force push. If branch deletion is refused, report it as outstanding and do not repeat the integration.`
-      : `I authorize creation of a hosted workspace, one Preparing announcement, preparation landing and release on ${target} for this story only. No execution, no pull request, no force push.`,
+      : `I authorize creation of a hosted workspace, one preparation branch that stays unpublished in it, and publication on ${target} of one Preparing announcement, the preparation landing with its release, and its session record, for this story only. No execution, no pull request, no force push.`,
     `Report the ${execution ? "Take and completion" : "announcement and landing"} receipts, or any blocker.`,
   ]
     .filter((part) => part !== undefined)

@@ -10,8 +10,8 @@ import { startEligibilityOf } from "./startEligibility.ts";
 
 // Each host's cloud, which runs both tracked workflows from here: its name, the
 // site its session opens on when that is not a terminal here, where the
-// developer finds its sessions, and whether a start may choose its model and
-// effort.
+// developer finds its sessions, what becomes of a story branch on origin once
+// merged, and whether a start may choose its model and effort.
 const clouds: Partial<
   Record<
     HostIdentity,
@@ -19,6 +19,7 @@ const clouds: Partial<
       readonly name: string;
       readonly site?: string;
       readonly sessions: string;
+      readonly mergedBranch: "deleted" | "stays";
       readonly takesSettings?: true;
     }
   >
@@ -27,10 +28,13 @@ const clouds: Partial<
     name: "Claude Code cloud",
     site: "claude.ai",
     sessions: "https://claude.ai/code",
+    // Its cloud refuses to delete a branch on origin.
+    mergedBranch: "stays",
   },
   codex: {
     name: "Codex Cloud",
     sessions: "Codex Cloud's own history",
+    mergedBranch: "deleted",
     takesSettings: true,
   },
 };
@@ -109,6 +113,10 @@ export function cloudWords(
 ) {
   const name = cloudName(host);
   const site = clouds[host]?.site;
+  const afterMerge =
+    clouds[host]?.mergedBranch === "deleted"
+      ? " and deletes it."
+      : ". The merged branch stays on origin for you to delete.";
   return {
     description: [
       cloudTakesSettings(host)
@@ -118,7 +126,7 @@ export function cloudWords(
     ].join(" "),
     effects:
       workflow === "execution"
-        ? `Start authorizes ${name} to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically and deletes it. Cloud usage may incur charges.`
-        : `Start authorizes ${name} to publish Preparing, the refinement and its release to origin. Cloud usage may incur charges.`,
+        ? `Start authorizes ${name} to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically${afterMerge} Cloud usage may incur charges.`
+        : `Start authorizes ${name} to prepare the story on a preparation branch that stays in its hosted checkout, and to publish Preparing, the finished refinement and its session record to ${target} on origin. Cloud usage may incur charges.`,
   };
 }

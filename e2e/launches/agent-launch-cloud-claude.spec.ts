@@ -62,12 +62,9 @@ test("Claude Code cloud refinement starts once from the published project and pr
       ).chooseCloud("claude");
       return { card, dialog };
     });
-  await test.step("Then the dialog says where the session opens and what Start publishes", async () => {
+  await test.step("Then the dialog says where the session opens", async () => {
     await expect(dialog.dialog).toContainText(
       "Claude Code cloud uses a hosted checkout and default settings. The session opens on claude.ai.",
-    );
-    await expect(dialog.dialog).toContainText(
-      "Start authorizes Claude Code cloud to publish Preparing, the refinement and its release to origin.",
     );
   });
   const attempt = await test.step("When I start it", async () => {

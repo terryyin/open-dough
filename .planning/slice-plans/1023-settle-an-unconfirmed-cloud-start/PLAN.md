@@ -84,7 +84,7 @@ a session this machine recorded. No browser journey was needed.
 ### 2. Read what each cloud will do before Start
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the developer chooses a cloud → for Execution, Claude's text says
 that the merged branch stays on origin to be deleted by the developer, and
@@ -94,6 +94,10 @@ session record it publishes.
 
 Proof: `dashboard/frontend-tests/launches/launch-cloud-choice.spec.ts` for
 each host and workflow, and the backend `cloud-instruction` spec.
+
+Accepted proof: both named specs. The preparation branch is never pushed, so
+the text says that it stays in the hosted checkout. The `clouds` table now
+requires each host's `mergedBranch`.
 
 ### 3. Run Open Dough's tests inside a hosted session
 

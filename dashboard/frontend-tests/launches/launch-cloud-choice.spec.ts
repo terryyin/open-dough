@@ -71,3 +71,36 @@ test("execution is offered in Claude Code cloud and Codex Cloud only", async () 
   await form.host.selectOptions("cursor");
   await expect.poll(() => cloud(/^Run in/).elements()).toEqual([]);
 });
+
+test.each([
+  [
+    "execution",
+    "claude",
+    /After the project’s normal checks pass, it merges that branch into main automatically\. The merged branch stays on origin for you to delete\./,
+  ],
+  [
+    "execution",
+    "codex",
+    /After the project’s normal checks pass, it merges that branch into main automatically and deletes it\./,
+  ],
+  [
+    "refinement",
+    "claude",
+    /Start authorizes Claude Code cloud to prepare the story on a preparation branch that stays in its hosted checkout, and to publish Preparing, the finished refinement and its session record to main on origin\./,
+  ],
+  [
+    "refinement",
+    "codex",
+    /Start authorizes Codex Cloud to prepare the story on a preparation branch that stays in its hosted checkout, and to publish Preparing, the finished refinement and its session record to main on origin\./,
+  ],
+] as const)(
+  "before a cloud %s, Start says what %s does with its branch and main",
+  async (workflow, host, words) => {
+    const { form, cloud } = await openStart(workflow);
+    await form.host.selectOptions(host);
+
+    await cloud(/^Run in/).click();
+
+    await expect.element(form.start).toHaveAccessibleDescription(words);
+  },
+);

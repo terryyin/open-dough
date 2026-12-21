@@ -49,6 +49,22 @@ test.each([
   },
 );
 
+test.each(["claude", "codex"] as const)(
+  "a %s cloud refinement may publish its session record, but not its branch",
+  (host) => {
+    const instruction = cloudInstruction(
+      { ...source, ref: "release" },
+      { host, identity: "SEED-1#plain", workflow: "refinement" },
+      revision,
+      launch,
+    );
+
+    expect(instruction).toContain(
+      "I authorize creation of a hosted workspace, one preparation branch that stays unpublished in it, and publication on origin/release of one Preparing announcement, the preparation landing with its release, and its session record, for this story only. No execution, no pull request, no force push.",
+    );
+  },
+);
+
 test("a story the installed commands would refuse gets no instruction", () => {
   expect(() =>
     cloudInstruction(
