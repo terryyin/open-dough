@@ -92,12 +92,14 @@ machine on AC power.
 
 **Identity:** SEED-010#leave-no-admitted-draft-behind
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1023-leave-no-admitted-draft-behind/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f6c5bf93896e6c2956365fa19fb8c3c6e640a3aa4e1ab48643328e9d9f514504","plan":"4143b9070ce728f78964beae143735c0885cff5dda18382db2396a8a96f0d164"}}
 ```
 
-**Goal:** After an agent admits drafted work from the worktree it was given,
-that worktree holds no leftover copy of the published seed and plan, and the
-agent needs no second worktree to start.
+**Goal:** An agent that drafts accepted work in a worktree admits it from that
+worktree and is left with no cleanup: the worktree holds no leftover copy of
+the published seed and plan, and the agent starts execution in the worktree it
+was given instead of making a second one. Coordinators stop comparing and
+removing drafts by hand after each such admission.
 
 **Evidence.** [ODF-634](../../docs/maintainer/findings/ODF-634.md) and
 [ODF-479](../../docs/maintainer/findings/ODF-479.md). In Open Dough, admission
@@ -108,24 +110,63 @@ refused one worktree as both the draft holder and the owned workspace, and the
 second worktree it forced left the draft stranded the same way. Decision (Terry,
 2026-12-21): queue a response.
 
-**Scope.** Admission of drafted work when the checkout that holds the drafts is
-a worktree on another branch. The published seed and plan are withdrawn from
-that checkout when they match what was published, and kept with a clear report
-when they differ. Whether one worktree may serve as both draft holder and owned
-workspace is decided in refinement. Admission from a default checkout on the
-target branch keeps its present behavior.
+**Scope.** Admission of drafted work (`start --admit` with the draft's checkout
+as `--integration`) when that checkout is a linked worktree on its own branch.
+
+- *Withdrawal does not depend on the branch.* After the claim is confirmed,
+  each published seed section and plan that still matches what was published
+  is withdrawn from the draft's checkout, whatever branch it is on. The
+  present protections stay: a draft edited, re-moded or staged since, sibling
+  sections, and a checkout whose `HEAD` is not an ancestor of the claim are
+  left alone.
+- *The result says what happened to each draft.* It names every withdrawn path
+  and every published path it kept, so a kept draft is visible without
+  comparing files.
+- *A draft worktree is not a default checkout to refresh.* For a linked
+  worktree on its own branch the result carries no `unexpected-branch` stop.
+  The repository's main checkout off the target branch keeps that report.
+- *One worktree may hold the draft and be the owned workspace* (decided in
+  refinement, 2026-12-21: the goal is to start where the agent was placed, and
+  a refusal with better wording would still force the second worktree). A
+  start naming the same worktree as `--integration` and `--workspace`, on that
+  worktree's branch, publishes the claim from it. The worktree then stands at
+  the accepted claim with the admitted seed and plan committed in it. Its
+  other uncommitted edits remain, uncommitted; when trunk moves during the
+  claim push a staged file may come back unstaged.
+- [Admit accepted work](../../Distribution/src/skills/dough-execute-plan/references/admit-accepted-work.md)
+  says how an agent already placed in a worktree admits from it.
+
+Scope limits: drafts committed on the worktree's branch are not withdrawn or
+rewritten; a worktree with commits fetched trunk lacks keeps the present
+refusal to continue on fetched trunk; queued Take, launch-owned drafts
+(`--owned-draft`), `--carry` and one-shot starts are unchanged. Admission from
+a default checkout on the target branch keeps its present behavior and gains
+only the per-draft report.
 
 **Key examples.**
 
-- Drafts in a preparation worktree, identical to the published files: after the
-  Take, that worktree is clean and the result reports the withdrawal.
-- A draft that differs from the published file: it stays, and the result names
-  it.
-- An agent placed in one named worktree that holds the draft: it starts
-  execution without a hand-made second worktree, or the refusal says what to
-  supply instead.
+- A preparation worktree on its own branch holds an uncommitted seed section
+  and plan; admission names it as `--integration` with a separate workspace →
+  after the Take the preparation worktree has no pending changes, and the
+  result lists both paths as withdrawn with no `unexpected-branch`.
+- The same, but the plan was edited after the claim candidate was composed →
+  the seed section is withdrawn, the plan stays as edited, and the result
+  names the plan as kept.
+- An agent placed in worktree `W` on branch `b` drafts the story there and
+  starts with `--integration W --workspace W --branch b --admit` → the claim
+  is published, `W` is at the claim on `b` with no pending draft, and no second
+  worktree exists.
+- The same, with an unrelated uncommitted edit in `W` → the edit is still
+  there, uncommitted, after the start.
+- The main checkout, switched to a feature branch, holds the draft → matching
+  drafts are withdrawn and the result still reports `unexpected-branch` for
+  the refresh.
 
-**Evaluation.** In the next three admissions from a preparation worktree, no
-coordinator removes drafts by hand and no result carries `unexpected-branch`.
-Record the result and the first release that contains the response at ODF-634
-and ODF-479.
+The [plan](../slice-plans/1023-leave-no-admitted-draft-behind/PLAN.md) holds
+the observations and slices.
+
+**Evaluation.** In the next three admissions from a worktree that is not on the
+target branch, no coordinator removes drafts by hand, no result carries
+`unexpected-branch`, and no start is refused for naming one worktree in both
+roles. Record the result and the first release that contains the response at
+ODF-634 and ODF-479.
