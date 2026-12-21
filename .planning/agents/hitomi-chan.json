@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Hitomi-chan",
-  "email": "hitomi-chan@example.org",
-  "identity": "SEED-494#open-the-board-without-downloading-every-done-session",
-  "mode": "story-branch",
-  "branch": "claude/open-the-board-without-downloading-every-done-se",
-  "host": "claude"
-}

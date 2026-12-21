@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-494_open-the-board-without-downloading-every-done-session.json",
+      "identity": "SEED-494#open-the-board-without-downloading-every-done-session",
+      "completedAt": "2026-12-21T00:16:28.371Z",
+      "blob": "3a1cb528d4113743f25de1d210f9c164f7682fc7"
+    },
+    {
       "fileName": "SEED-495_ad-hoc-work.json",
       "identity": "SEED-495#ad-hoc-work",
       "completedAt": "2026-12-20T16:21:04.012Z",
@@ -2196,36 +2202,6 @@
       "identity": "SEED-413#observe-done-deliveries-over-typed-records",
       "completedAt": "2026-11-21T01:35:21.380Z",
       "blob": "f304c5dff72ab4398402dccf93cd4209c1a28318"
-    },
-    {
-      "fileName": "SEED-413_decide-landings-over-typed-attempts-and-records.json",
-      "identity": "SEED-413#decide-landings-over-typed-attempts-and-records",
-      "completedAt": "2026-11-20T18:30:16.325Z",
-      "blob": "37d0381a8b6847cb02b95e91df97940173c3f163"
-    },
-    {
-      "fileName": "SEED-413_mount-usage-token-index-reading.json",
-      "identity": "SEED-413#mount-usage-token-index-reading",
-      "completedAt": "2026-11-20T17:31:38.371Z",
-      "blob": "b866bb4e6757bf75b08d8950bb52d5f05b249d4e"
-    },
-    {
-      "fileName": "SEED-413_split-branch-entry-proposal-from-store.json",
-      "identity": "SEED-413#split-branch-entry-proposal-from-store",
-      "completedAt": "2026-11-20T17:07:18.934Z",
-      "blob": "c60cbacc685ccef9fdf91e3e7b0b72b714ec5e1e"
-    },
-    {
-      "fileName": "SEED-413_split-done-mark-decision-from-store.json",
-      "identity": "SEED-413#split-done-mark-decision-from-store",
-      "completedAt": "2026-11-20T16:57:48.628Z",
-      "blob": "085b137b91eded5448afd61620adb73202491b63"
-    },
-    {
-      "fileName": "SEED-413_mount-story-review-diff-reading.json",
-      "identity": "SEED-413#mount-story-review-diff-reading",
-      "completedAt": "2026-11-20T16:27:40.703Z",
-      "blob": "a937373761ab399173cbdde1c9e9b4b4316fdce9"
     }
   ],
   "unreadable": []
