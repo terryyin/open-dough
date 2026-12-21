@@ -15,6 +15,11 @@ other dashboards and providers outside this story.
 
 ## Current decisions
 
+- Execution stopped on 2026-12-21. Keep using **Hosted session** and
+  **Open terminal** for manual Cloud check-ins. Use a local workflow
+  when a human approval is required. Resume this story when a verified
+  Cloud interface can recover pending requests after a disconnect and
+  a genuine human approval can be tested.
 - Slice 1 has a verified passive hosted read for the trial thread.
   The structured question trial showed generic active status and
   omitted the pending question from a complete page of the active turn.
