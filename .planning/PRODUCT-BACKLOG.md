@@ -31,10 +31,10 @@ intent introduced or affected by a newly developed story.
 - [Find cloud sessions and see which finished](seeds/SEED-339-dashboard-cloud-agent-launches.md#find-cloud-sessions-and-see-which-finished) — SEED-339#find-cloud-sessions-and-see-which-finished ([plan](slice-plans/1019-find-cloud-sessions-and-see-which-finished/PLAN.md))
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input ([plan](slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md))
 - [Run Open Dough tasks on Cursor Cloud Agents](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents) — SEED-339#run-tasks-on-cursor-cloud-agents ([plan](slice-plans/1014-run-tasks-on-cursor-cloud-agents/PLAN.md))
+- [Leave no draft behind in the checkout that admitted it](seeds/SEED-010-learn-from-execution-retrospectives.md#leave-no-admitted-draft-behind) — SEED-010#leave-no-admitted-draft-behind ([plan](slice-plans/1023-leave-no-admitted-draft-behind/PLAN.md))
 
 ## Backlog list
 
-- [Leave no draft behind in the checkout that admitted it](seeds/SEED-010-learn-from-execution-retrospectives.md#leave-no-admitted-draft-behind) — SEED-010#leave-no-admitted-draft-behind
 - [Prove Review scope while a story's sessions are still read](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#prove-review-scope-while-sessions-are-read) — SEED-494#prove-review-scope-while-sessions-are-read
 - [Read published sessions in one Git batch](seeds/SEED-496-batch-published-session-reads.md#batch-published-session-reads) — SEED-496#batch-published-session-reads
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
