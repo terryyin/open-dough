@@ -19,7 +19,7 @@ import {
   takeEntry,
 } from "../../dough-product-backlog/scripts/product-backlog-take.mjs";
 import { hostedLaunchLine } from "./hosted-start.mjs";
-import { git, pendingPaths, pendsOnly, revParse } from "./publication-git.mjs";
+import { git, pendingPaths, revParse } from "./publication-git.mjs";
 import { commitOnly } from "./workspace-publication-claim-commit.mjs";
 import {
   claimCommitMessage,
@@ -115,13 +115,28 @@ async function writeClaim(request, files, agentProfile) {
   return [...admitted, { path: profile }, { path: file }];
 }
 
-// Commits the claim's own paths in a workspace holding no other change than
-// the `draftPaths` it may still draft. A draft pending there stays as it is
-// while its reconciled content is committed. Without a commit, the workspace's
-// files are as they were.
+// Refuses, before anything changes, a workspace admitting its own drafts while
+// it holds an edit to a path the claim writes besides those drafts: committing
+// that path would publish the edit or lose it.
+export async function refuseHeldClaimPaths(request) {
+  if (!request.draftsInWorkspace || request.retained) return undefined;
+  const { workspace, branch, agent } = request;
+  const file = pathOf(request);
+  const written = [file, agent && agentProfileOf(request, file).profile];
+  const held = (await pendingPaths(workspace)).filter((path) =>
+    written.includes(path),
+  );
+  if (held.length === 0) return undefined;
+  const error = `the claim writes ${held.join(" and ")}, which ${workspace} holds a pending edit to`;
+  return stopped("setup-failed", { recovery: { workspace, branch, error } });
+}
+
+// Commits the claim's own paths in a workspace holding no change, or one
+// admitting its own drafts (`draftsInWorkspace`), whose drafts and other edits
+// stay as they are while the drafts' reconciled content is committed. Without a
+// commit, the workspace's files are as they were.
 export async function commitWorkspaceClaim(request) {
   const { workspace, identity, publisherId, startingRevision } = request;
-  const { draftPaths = [] } = request;
   const file = pathOf(request);
   const message = (await git(workspace, "log", "-1", "--format=%B")).stdout;
   const owned = trailers(message);
@@ -133,7 +148,10 @@ export async function commitWorkspaceClaim(request) {
   ) {
     return { ok: true, candidateSha: head, committed: false };
   }
-  if (head !== startingRevision || !(await pendsOnly(workspace, draftPaths))) {
+  const edited =
+    !request.draftsInWorkspace &&
+    (await git(workspace, "status", "--porcelain")).stdout !== "";
+  if (head !== startingRevision || edited) {
     return stopped("setup-failed", {
       recovery: {
         workspace,

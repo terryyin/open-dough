@@ -177,7 +177,7 @@ restoring the request refusal fails them.
 ### 4. Keep the worktree's other edits through same-worktree admission
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: `W` also holds an untracked file, an unstaged edit to a tracked
 file and a staged file, none of them the admitted seed or plan → the same
@@ -216,7 +216,10 @@ with `reset --keep` whatever the worktree's status, and stop with the
 existing recovery when `reset --keep` refuses because trunk changed an edited
 file. A sibling draft in the admitted seed differs from the claim commit too,
 so `reset --keep` alone would refuse it: rebuild around it when trunk left that
-file alone, and keep it intact in every stop. Say in `admit-accepted-work.md` that staging can be lost in this case.
+file alone, and keep it intact in every stop. The rebuild can choose another agent name:
+check that name's profile path and the backlog for a held edit again before
+moving. A resumed start also brings the index back to the claim on the claim's
+own paths (obligation G7). Say in `admit-accepted-work.md` that staging can be lost in this case.
 
 Proof: cases added to `workspace-publication-admission-same-worktree.test.mjs`
 with a `pre-push` hook publishing a rival commit once; requiring a clean
@@ -252,7 +255,7 @@ Disposition: no user cost "is left with no cleanup": the withdrawal a carried ad
 ### G3. Resume with a pending sibling draft is refused
 Reported: slice 3 — "resuming an interrupted start is refused until slice 4"
 Story clause: "Its other uncommitted edits remain, uncommitted"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `workspace-publication-admission-same-worktree-edits.test.mjs`, "a start interrupted … resumes with edits and a sibling draft pending", before the push and after it with the response lost.
 
 ### G4. A trunk move during the push is unproved or stops
 Reported: slice 3 — "a trunk move during the push stops until slice 5. Neither is tested. Also untested: a draft-only trunk move during the push"
@@ -263,6 +266,16 @@ Disposition: receiving slice 5
 Reported: slice 3 — "if trunk lacks that sibling, the start stops with `source-conflict`"
 Story clause: "sibling sections, and a checkout whose `HEAD` is not an ancestor of the claim are left alone"
 Disposition: no user cost "is left with no cleanup": every admission has this section-placement limit today, from any checkout. It refuses before writing anything, names the reason and leaves the drafts in place, so nothing is left behind; placing the sibling before the story admits it.
+
+### G6. A sibling staged in the admitted seed comes back unstaged
+Reported: slice 4 — "A sibling story staged inside the admitted seed keeps its text but comes back unstaged. If the staged version of that seed differs from the file, the staged version is dropped."
+Story clause: "Its other uncommitted edits remain, uncommitted"
+Disposition: no user cost "is left with no cleanup": the sibling's text stays in the file, uncommitted, and only the mark on a file the claim itself commits is reset, as Git does for any file committed by path; a superseded staged version is the older text of the same draft.
+
+### G7. A kill right after the claim commit leaves its paths staged at their old text
+Reported: slice 4 — "If the process is killed between the claim commit and the index update right after it, the claim's paths stay staged at their old text. A same-worktree resume now accepts that state"
+Story clause: "The worktree then stands at the accepted claim with the admitted seed and plan committed in it."
+Disposition: receiving slice 5
 
 ## Learnings
 
@@ -283,3 +296,7 @@ Disposition: no user cost "is left with no cleanup": every admission has this se
   draft's working file is never rewritten. `request.draftsInWorkspace` is the
   one fact that says a start has one worktree in both roles, and `draftPaths`
   names what may be pending there.
+- Slice 4: `draftsInWorkspace` replaced `draftPaths`; `refuseHeldClaimPaths()`
+  in `workspace-publication-claim.mjs` refuses an edit to the backlog or the
+  new agent profile before anything moves. A resume that still has to push
+  answers `published`; one whose push was accepted answers `resumed`.

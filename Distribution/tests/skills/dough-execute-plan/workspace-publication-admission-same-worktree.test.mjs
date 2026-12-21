@@ -24,36 +24,14 @@ import {
   draftLateStory,
   pushFromElsewhere,
   remoteText,
-  storySection,
 } from "./workspace-publication-admission-fixtures.mjs";
-
-const output = async (checkout, ...args) =>
-  (await git(checkout, ...args)).stdout;
-
-const pendingChanges = (checkout) =>
-  output(checkout, "status", "--porcelain", "-uall");
-
-// An agent placed in linked worktree `placed` on `branch` drafts the late
-// story there. `start` names that worktree in both roles.
-async function placedAgent(t, { branch = "placed" } = {}) {
-  const trunk = await materializeRepository(queuedReadyRepository().please());
-  t.after(trunk.cleanup);
-  const placed = join(trunk.fixture, "placed");
-  if (branch === "main") {
-    await git(trunk.integration, "switch", "-qc", "elsewhere");
-    await git(trunk.integration, "worktree", "add", "-q", placed, "main");
-  } else await git(trunk.integration, "worktree", "add", "-qb", branch, placed);
-  const story = draftLateStory({ integration: placed });
-  const start = async ({ mode = "story-branch", integration = placed } = {}) =>
-    (
-      await startCliResult(trunk, mode, story.args, {
-        integration,
-        workspace: placed,
-        branch,
-      })
-    ).receipt;
-  return { trunk, placed, story, start };
-}
+import {
+  draftSibling,
+  output,
+  pendingChanges,
+  placedAgent,
+  refusedUnchanged,
+} from "./workspace-publication-admission-same-worktree-fixtures.mjs";
 
 test("a worktree admits the story drafted in it, without a leftover draft or a second worktree", async (t) => {
   const { trunk, placed, story, start } = await placedAgent(t);
@@ -115,23 +93,6 @@ test("a worktree on the target branch, named through a link, admits its draft on
   assert.equal(await pendingChanges(placed), "");
 });
 
-// The placed agent also drafts a sibling story in the seed, before the late one.
-function draftSibling({ placed, story }) {
-  const file = join(placed, story.seedPath);
-  const sibling = storySection(
-    "sibling",
-    "SEED-A#sibling",
-    "Sibling",
-    "Still being drafted.",
-  );
-  const drafted = readFileSync(file, "utf8").replace(
-    '<a id="late">',
-    `${sibling}\n<a id="late">`,
-  );
-  writeFileSync(file, drafted);
-  return { file, drafted };
-}
-
 test("a sibling drafted in the admitted seed stays pending and unpublished", async (t) => {
   const agent = await placedAgent(t);
   const { trunk, placed, story, start } = agent;
@@ -172,30 +133,20 @@ test("a claim its commit hook refuses leaves the worktree as it was, ready to st
 });
 
 test("a worktree that cannot continue on fetched trunk is refused with its drafts and HEAD unchanged", async (t) => {
-  const { trunk, placed, story, start } = await placedAgent(t);
-  const refusedUnchanged = async (reason) => {
-    const state = async () => [
-      await revParse(placed, "HEAD"),
-      await pendingChanges(placed),
-      readFileSync(join(placed, story.seedPath), "utf8"),
-      await lsRemoteSha(trunk.origin, "refs/heads/main"),
-    ];
-    const before = await state();
-    const receipt = await start();
-    assert.equal(receipt.status, "setup-failed", JSON.stringify(receipt));
-    assert.match(receipt.recovery.error, reason);
-    assert.deepEqual(await state(), before);
-  };
-  writeFileSync(join(placed, "unrelated.txt"), "pending\n");
-  await refusedUnchanged(/pending-edit/);
+  const agent = await placedAgent(t);
+  const { trunk, placed, story } = agent;
+  writeFileSync(join(placed, "unrelated.txt"), "Committed.\n");
   await git(placed, "add", "unrelated.txt");
   await git(placed, "commit", "-qm", "Work trunk lacks");
-  await refusedUnchanged(/unpublished-commits/);
+  await refusedUnchanged(agent, /unpublished-commits/);
   await git(placed, "reset", "-q", "--keep", "HEAD^");
   await appendSiblingElsewhere(trunk, story.seedPath, "rival");
   // Git must refuse the overwrite even where merges stash edits by default.
   await git(placed, "config", "merge.autostash", "true");
-  await refusedUnchanged(/would be overwritten by merge[^]*seeds\/A\.md/);
+  await refusedUnchanged(
+    agent,
+    /would be overwritten by merge[^]*seeds\/A\.md/,
+  );
 });
 
 test("the main worktree is refused in both roles", async (t) => {

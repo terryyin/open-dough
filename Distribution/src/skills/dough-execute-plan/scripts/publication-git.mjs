@@ -140,16 +140,6 @@ export async function pendingPaths(workspace) {
     .map((entry) => entry.slice(3));
 }
 
-// Whether `git status` reports the workspace clean, or its only pending changes
-// are the `drafts` it may hold.
-export async function pendsOnly(workspace, drafts) {
-  const { stdout } = await git(workspace, "status", "--porcelain");
-  return (
-    stdout === "" ||
-    (await pendingPaths(workspace)).every((path) => drafts.includes(path))
-  );
-}
-
 // Whether any fetched ref of `remote` already contains `sha`. A revision the
 // workspace cannot resolve is not held there either.
 export async function remoteHolds(workspace, sha, remote = "origin") {

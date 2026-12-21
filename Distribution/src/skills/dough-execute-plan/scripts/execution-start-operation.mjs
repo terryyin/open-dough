@@ -31,7 +31,10 @@ import {
   claimReceiptAgent,
   reselectClaimAgent,
 } from "./execution-start-agent.mjs";
-import { commitWorkspaceClaim } from "./workspace-publication-claim.mjs";
+import {
+  commitWorkspaceClaim,
+  refuseHeldClaimPaths,
+} from "./workspace-publication-claim.mjs";
 import { selectOwnedWorkspace } from "./workspace-publication-select.mjs";
 import {
   claimMembership,
@@ -76,21 +79,16 @@ async function claimStart(opened) {
   const beforeMaintenance = await maintenance(request);
   // Stops report only this compact local outcome; acceptance reports both.
   const stopMaintenance = reportedMaintenance(beforeMaintenance);
+  const held = await refuseHeldClaimPaths({ ...request, agent });
+  if (held) return { ...held, fetched, ...stopMaintenance };
   // A carried park, validated owned draft or hosted start pins the workspace
-  // selection.
+  // selection; so does a worktree whose held claim paths were just checked.
   const parked = request.carry && (await parkCarriedEdits(request, fetched));
   if (parked && !parked.ok) return { ...parked, ...stopMaintenance };
-  const pinned = parked || request.ownedDraft || request.hosted;
+  const pinned =
+    parked || request.ownedDraft || request.hosted || request.draftsInWorkspace;
   const base = pinned ? fetched : undefined;
-  // The files the owned workspace may still draft while it is claimed.
-  const { homePath, planPath } = selectedSource;
-  const draftPaths = request.draftsInWorkspace ? [homePath, planPath] : [];
-  const selected = await selectOwnedWorkspace({
-    ...request,
-    origin,
-    base,
-    draftPaths,
-  });
+  const selected = await selectOwnedWorkspace({ ...request, origin, base });
   if (!selected.ok) return { ...selected, fetched, ...stopMaintenance };
   // Trunk can move between the source fetch and the workspace's base; the
   // claim names the rotation's next agent on the trunk it is built on.
@@ -105,7 +103,6 @@ async function claimStart(opened) {
     ...request,
     ...selected,
     origin,
-    draftPaths,
     plan: selectedSource.planTarget,
     admission: selectedSource.admission,
     backlogPath,

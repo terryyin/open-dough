@@ -59,11 +59,12 @@ preserving sibling edits, subsequent edits and staged content. Refresh is
 reported separately as `maintenance`.
 
 A worktree admitted in both roles stands at `publishedSha` with its drafts
-committed. A sibling story drafted in the same seed stays there as a pending
-edit. When the worktree cannot continue on fetched trunk, the start stops with
-its drafts in place. Settle any other pending edit or unpublished commit it
-reports. If trunk changed a drafted file, supply a separate `--workspace`,
-where the draft is reconciled.
+committed. Its other edits, including a sibling story drafted in the same seed,
+stay pending as they were. When the worktree cannot continue on fetched trunk,
+the start stops with every edit in place. Settle the unpublished commit or the
+pending edit it names: one the claim or newer trunk would overwrite. If trunk
+changed a drafted file, supply a separate `--workspace`, where the draft is
+reconciled.
 
 A `withdrawn` path needs no cleanup. A `kept` path still holds a draft, while
 execution uses the version at `publishedSha`. Compare the two, carry a wanted

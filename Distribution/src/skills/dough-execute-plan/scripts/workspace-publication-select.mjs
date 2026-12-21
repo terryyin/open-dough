@@ -117,14 +117,14 @@ export async function selectOwnedWorkspace(request) {
       const actual = await revParse(request.workspace, "--show-toplevel");
       // A reused workspace continues on fetched trunk only through refresh's
       // fast-forward eligibility; its own commits, edits, and any ongoing Git
-      // operation stay as they are. Only drafts being admitted may be pending.
+      // operation stay as they are. One admitting its own drafts may hold edits.
       const reused =
         realpathSync(actual) === realpathSync(request.workspace)
           ? await fastForwardToFetchedTrunk(
               request.workspace,
               base,
               request.branch,
-              request.draftPaths,
+              request.draftsInWorkspace,
             )
           : { reason: "not-the-workspace-toplevel" };
       if (!continuable.has(reused.result)) {

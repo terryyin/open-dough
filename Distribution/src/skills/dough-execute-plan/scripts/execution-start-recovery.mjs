@@ -57,6 +57,8 @@ export function sameSelectedSource(a, b) {
   );
 }
 
+// The retained claim is still the workspace's own HEAD, with no edit beside it
+// except in a worktree that admitted its own drafts, which keeps its edits.
 export async function retainedCandidate(
   request,
   selected,
@@ -80,7 +82,7 @@ export async function retainedCandidate(
     claim.identity !== request.identity ||
     claim.publisher !== request.publisherId ||
     head !== expectedHead ||
-    status !== ""
+    (status !== "" && !request.draftsInWorkspace)
   ) {
     return stopped("setup-failed", {
       recovery: recovery(request, selected, sha),
