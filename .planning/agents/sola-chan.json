@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Sola-chan",
-  "email": "sola-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-494#prove-review-scope-while-sessions-are-read",
-  "host": "claude",
-  "model": "fable"
-}

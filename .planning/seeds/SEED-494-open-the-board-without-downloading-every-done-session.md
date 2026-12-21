@@ -15,7 +15,7 @@ scope: one story
 
 **Identity:** SEED-494#prove-review-scope-while-sessions-are-read
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1022-prove-review-scope-while-sessions-are-read/PLAN.md","assessment":"not-ready","reasons":["Decisive premise unobserved: no mounted Intent journey has yet been seen opening a session (card or bookmark) whose key Review scope does not list while only the story's published listing is held; observe it in the form slice 1 uses (or extend mountDoneStory with a held publishedListing) before execution."],"basis":{"document":"da523ec3d4822e979b67df4d14a3d06d6be29dbb899294a13153f606d8c81114","plan":"4eca55445a64f1ee0613f5bebda4c3852fbbbe3d8ea8fb7f9371d9789d228ed9"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1022-prove-review-scope-while-sessions-are-read/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6973f4d2c683163f816ff9b3dc8a0b66288a06921a2ed14f72a2928effb38b36","plan":"cbe632f85ba714bc3628927df130c4fb365bf76302a6ac465cc7baeb8d246c33"}}
 ```
 
 **Plan:** [1022 Prove Review scope while a story's sessions are still read](../slice-plans/1022-prove-review-scope-while-sessions-are-read/PLAN.md)
@@ -33,3 +33,15 @@ supplies cover a session chosen by opening while the story's published
 sessions are still read, and the disabled "Reading sessions…" entry while only
 this machine's history is outstanding. No product change, unless the new
 proof exposes a real defect.
+
+#### Key examples
+
+- A Done story's published sessions are still being read and its card shows
+  a follow-up this machine retained → the developer chooses Open in Intent on
+  that follow-up → closed Review scope reads exactly "Reading sessions…", not
+  "Whole story"; once the sessions are read it reads the follow-up's title
+  and the list has no reading entry.
+- The story's published sessions are read and only this machine's history is
+  outstanding → the developer opens Review scope → the list ends with a
+  disabled "Reading sessions…" entry; once the history is read the entry is
+  gone.

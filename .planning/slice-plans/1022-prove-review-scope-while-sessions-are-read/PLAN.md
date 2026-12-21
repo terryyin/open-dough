@@ -67,22 +67,37 @@ then execution stops for the developer under the
 
 ## Decisive premises
 
+Observed in this plan's preparation worktree at `9024620fd`, 2026-12-21, with
+scratch edits reverted afterwards. Command form, as the slice uses:
+`env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u NO_COLOR -u FORCE_COLOR npm run --silent test:dashboard:frontend -- <spec>`.
+
 | Premise | Slice | Status |
 | --- | --- | --- |
-| A mounted Intent journey can open a session (card or bookmark) whose key the story's scope does not list while the published listing is held, reaching `sessionsReading` with an unlisted chosen key. The existing last history case reaches that state through the Done card's Review session changes while the machine's history is held; whether the same or another opening reaches it while only the published listing is held is not observed. `mountDoneStory` in [intent-session-review-mount.ts](../../../dashboard/frontend-tests/intent/intent-session-review-mount.ts) has no hold on its first published listing. | 1 | open |
+| A mounted Intent journey opens a session Review scope does not list while only the story's published listing is held. | 1 | settled. A scratch spec mounted `mountDoneStory` with its first published listing held (scratch `await` in its `listPublishedSessions`). The Done card showed "Reading sessions…" and the retained follow-up "Follow up here" with Open in Intent (no Review session changes: no published record is known yet). After Open in Intent, closed scope read exactly "Reading sessions…" and `scopeNames()` was `["Whole story", "Reading sessions…"]`. Once the listing answered, closed scope read "Follow up here" and the names were Whole story, the execution and "Follow up here". |
+| The new case fails without the behavior it proves. | 1 | settled. Same scratch spec with `named` reduced to `listed` in `IntentScopeSelect.tsx`: closed scope read "Whole story" while held. |
+| No existing mounted case reaches that state, so none changes meaning. | 1 | settled. A scratch `throw` on `sessionsReading && listed.length < chosenSessions.length` left the whole frontend group green (403 files, 1285 tests, 217 s) and failed the scratch journey above. |
+| While only this machine's history is held and the published listing is read, the list offers the disabled reading entry, which leaves after the read. | 1 | settled. Scratch logs in the last case of `intent-session-scope-history.spec.ts`: held, closed scope read "Reading sessions… — <close time>" (the listed unread launch), the names ended with "Reading sessions…" and that option had `aria-disabled="true"`; after `settle("answer")`, closed scope read "Still open here" and no name was "Reading sessions…". |
 
 ## Outside-in proof
 
 | Promise | Owner | Proof |
 | --- | --- | --- |
-| A chosen session not listed while the published sessions are read is named "Reading sessions…" by closed Review scope, then by its name | Slice 1 | New case: closed scope text equals "Reading sessions…" under a held listing, then the session's name after `settle()`; reverting `named` to `listed` fails it |
-| The disabled "Reading sessions…" entry appears while only this machine's history is outstanding | Slice 1 | New or tightened case: `scopeNames()` includes "Reading sessions…" with `aria-disabled="true"` while the machine's history is held and the listing is read, and it leaves after the read |
-| A chosen unread launch is named exactly while it is read (optional) | Slice 1 | Last history case asserts the exact closed scope text instead of `toContain` |
+| A chosen session not listed while the published sessions are read is named "Reading sessions…" by closed Review scope, then by its name | Slice 1 | New case in `intent-session-scope-history.spec.ts`: with the first published listing held, Open in Intent on the Done card's retained follow-up; closed scope text equals "Reading sessions…" and `scopeNames()` equals Whole story and the reading entry; after the listing answers, `expectIntentAt(retainedName)` and no reading entry. Reverting `named` to `listed` fails it |
+| The disabled "Reading sessions…" entry appears while only this machine's history is outstanding | Slice 1 | The last history case, tightened: while the machine's history is held, `scopeNames()` ends with "Reading sessions…" and `scopeOption("Reading sessions…")` has `aria-disabled="true"`; after `settle("answer")` no name is "Reading sessions…" |
+| A chosen unread launch is named exactly while it is read (optional) | Slice 1 | Last history case asserts the closed scope's exact trimmed text, "Reading sessions… — <the record's close time>", instead of `toContain` |
 
 ## Current decisions
 
-- One test-only slice. Test support may gain a held first published listing
-  for `mountDoneStory` through `publishedListing`, if the journey needs it.
+- One test-only slice.
+- The opening is Open in Intent on the Done card's retained follow-up
+  (`retained`, "Follow up here"). Session cards are the only openings that
+  choose a session, and Review session changes needs a published record,
+  which a held listing has not supplied.
+- `mountDoneStory` gains a way for a case to hold its first published
+  listing, built on `publishedListing(...).hold()`; its default stays an
+  immediate answer.
+- After the held read answers, wait on the closed scope text before reading
+  `scopeNames()`.
 
 ## Slices
 
@@ -91,13 +106,14 @@ Type: Behavior
 Status: planned
 Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/intent`, plus a scratch revert of `named` to `listed` in `IntentScopeSelect.tsx` that the new case fails, restored before delivery.
 
-Behavior: the story's published sessions (or only this machine's history) are
-held → a developer opens a session or opens Review scope → closed scope reads
-exactly "Reading sessions…" for an unlisted chosen session and the list offers
-the disabled reading entry, then the session's name and no reading entry once
-the read answers.
+Behavior: the story's published sessions are held → a developer chooses Open
+in Intent on the Done card's retained follow-up → closed scope reads exactly
+"Reading sessions…", then the follow-up's title and no reading entry once the
+read answers. Only this machine's history is held → a developer opens Review
+scope → the list ends with the disabled reading entry, gone once the history
+is read.
 
 ## Refinement and readiness
 
-Refinement not needed: one bounded test-only slice with mapped proof. Remaining
-concern: the decisive premise above is unobserved in mounted form.
+Refinement not needed: one bounded test-only slice with mapped proof and its
+decisive premises settled in mounted form. No concern remains.
