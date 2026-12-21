@@ -293,6 +293,15 @@ dashboard shards cancelled at the 6-minute job cap during slow artifact uploads.
   - Observed effect: classification reruns and a delivery that rested on targeted proof plus CI. No whole evaluation run at that load was clean.
   - Inference: this is the evaluation family's facet of the same load class. The supplier-watch `wait_for` bounds of 10 s are a test defect under the failure policy, and no story owns them.
 
+- Execution: SEED-339#delete-a-merged-claude-cloud-branch (plan 1024; first implementation `bc9f81d85f911de2585cb40c8cdbf53077946c88`)
+  - Timestamp: 2026-12-21T14:50:51+08:00 (the wide run's start)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown (checkout-bound installed guidance at Take `9c48877f4`)
+  - Evidence: a wide backend run (`launches/`, `review/` and `observation/`, 1,289 cases) at a load the agent put at about 10–14 timed out three untouched cases at Vitest's 5 s default: `review/story-review-offline-sync.spec.ts:22` and `:54`, and `review/story-review-completed.spec.ts:71` (story-branch). The two files alone passed 19/19 with and without the change, `:71` in 1.3–1.7 s. All of `review/` passed 395/395 at load 4–6, and hosted CI passed on `b8f8d9aa6`.
+  - Observed effect: two attribution reruns and one acceptance rerun, about two minutes of proof.
+  - Inference: the backend 5 s facet, as in DD-617, but in one run without a second suite from the same agent.
+
 **Response:** The per-job deadline and bounded process cleanup landed in
 [SEED-289#name-a-test-job-past-its-deadline](.planning/done/SEED-289_name-a-test-job-past-its-deadline.json).
 [SEED-287 completed](.planning/done/SEED-287_fit-dashboard-journeys-in-default-timeout.json). The observations above still include settings cases outside its scope and loaded runs without a comparable post-response result.

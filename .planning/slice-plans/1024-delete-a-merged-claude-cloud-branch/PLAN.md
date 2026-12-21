@@ -175,6 +175,12 @@ Slice-plan refinement was not needed: one rule drives all three slices, each
 with its own proof. No slice-specific concern remains. Until slice 3 a kept
 branch has no explanation, which is today's behavior.
 
+## Execution complete
+
+Product advice: no change. The delivered behavior matches the story, and nothing
+learned here changes the queue. A real GitHub deletion through the lease is
+still first observed with the next Claude Code cloud execution.
+
 ## Story obligations
 
 ### G1. A kept branch is unexplained and judged after every check
