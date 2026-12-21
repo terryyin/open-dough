@@ -16,12 +16,12 @@ other dashboards and providers outside this story.
 ## Current decisions
 
 - Slice 1 has a verified passive hosted read for the trial thread.
-  Positive pending and resolved readings are still required. The live
-  Default mode workflow produced an asynchronous question. Its channel
-  follow-up could not invoke the native blocking tool, and the hosted
-  CLI could not enter Plan mode. Resume when the installed workflow
-  can produce a blocking request whose current state the hosted read
-  exposes. Keep the question, approval and offline acceptance examples.
+  The structured question trial showed generic active status and
+  omitted the pending question from a complete page of the active turn.
+  The question appeared in that page after the reply and completion.
+  Resume when a provider mechanism exposes an outstanding request
+  through a current reading or durable correlated request and resolution.
+  Keep the question, approval and offline acceptance examples.
 - A request counts while it requires the developer and is still pending
   on that thread. Use a current authoritative reading or reconcile
   identified requests with their resolutions. A late resolution for A
@@ -133,7 +133,41 @@ posted no turn. OpenAI's
 explains how the question travels as an agent message. The
 [Cloud status type](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cloud-client/src/activation.rs#L147-L164)
 has wait flags, but this trial observed neither a pending flag nor a
-pending-to-resolved transition. No paid turn was repeated.
+pending-to-resolved transition.
+
+### Structured Refinement question, 2026-12-21
+
+Used the same private trial project, signed-in Mac on AC, Cloud Default
+mode, CLI 0.179.0 and passive reader. With Terry's approval, made one
+additional trial on the saved thread using
+`codex exec --cloud --json resume <thread-id> "$(cat ../structured-refinement-prompt.txt)" </dev/null`.
+The prompt asked the installed Refinement to use native structured
+input for the open channel choice and hold work until the answer.
+It limited the trial to asking and acknowledging the decision.
+
+- The fresh `ReadThread` baseline was `idle`. After submission it
+  returned `active` with `activeFlags: []`. The launch stream then
+  emitted the question as an agent message with `phase: final_answer`.
+- Two independent
+  `native-reader/target/debug/open-dough-native-read-probe --history --latest-turn`
+  processes observed the exact turn `01a296ac-e2b8-7661-9b00-72fa1e63d60a`
+  as `InProgress`, with `activeFlags: []`. Each turn-scoped
+  `ListItems` response had no next page and exposed only the opening
+  user message among its decoded messages. One read was after closing
+  `codex resume --cloud --no-alt-screen <thread-id>` without answering.
+  The terminal showed **Working** and did not recover the pending prompt.
+- Reopened the same terminal and submitted the test choice as a
+  plain-text reply. Refinement acknowledged the choice and the original
+  stream emitted `turn.completed`. After disconnecting both clients,
+  the same passive command read `idle` and the same turn as
+  `Completed`. The history now included the typed question
+  `call_32e9977bca00480d8369c8a386eb0a85`, the plain reply and the
+  acknowledgment. Origin still showed the trial's Preparing revision
+  `ec48c87`.
+- The live stream has no replay guarantee, and the passive readings
+  gave the same result during ordinary work and the unanswered
+  question. Neither supports the offline acceptance case. Slice 1
+  remains blocked and the approval trial is still pending.
 
 ## Ordered slices
 
@@ -154,9 +188,10 @@ project, its hosted workflow publications and the trials in 1–2 and 4–6
 together. Use a signed-in Mac with access to that project. Compare CLI
 events and a fresh authorized read against the actual conversation.
 Reuse the verified passive Cloud read. Before repeating a paid run,
-identify how the installed hosted workflow can produce a genuine
-blocking input request. A typed asynchronous question in stored
-history is insufficient as the pending-state oracle.
+identify a provider mechanism that exposes genuine pending requests
+through a current reading or recoverable request and resolution
+records. The structured question trial recovered the question only
+after the reply, so that mechanism did not satisfy the proof.
 Open `codex resume --cloud --no-alt-screen <id>`, close without answering,
 then answer on reopening. Disconnect the observer across another question
 and across its reply from a second client. Verify a cold read can
