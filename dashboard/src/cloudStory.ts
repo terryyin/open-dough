@@ -20,8 +20,11 @@ const clouds: Partial<
       readonly name: string;
       readonly site?: string;
       readonly sessions: string;
-      readonly mergedBranch: "deleted" | "dashboard-deletes";
+      readonly mergedBranch: "deleted" | "dashboard-deletes" | "stays";
       readonly takesSettings?: true;
+      // Absent means this host's cloud can start execution. False keeps
+      // that offer off until the journey exists.
+      readonly execution?: false;
     }
   >
 > = {
@@ -37,6 +40,11 @@ const clouds: Partial<
     sessions: "Codex Cloud's own history",
     mergedBranch: "deleted",
     takesSettings: true,
+  },
+  cursor: {
+    name: "Grok Build cloud",
+    sessions: "https://cursor.com/agents",
+    mergedBranch: "stays",
   },
 };
 
@@ -78,9 +86,29 @@ export function recoveryChoices(request: AgentLaunchRequest): string {
     : "Recheck or continue it";
 }
 
-// What a link to a hosted session of `host` says it does.
+// What a link to a hosted session of `host` says it does. A Grok Build
+// cloud agent has no site of its own; its link names the agent.
 export function openHostedSessionWords(host: HostIdentity): string {
+  if (host === "cursor") return "Open cloud agent";
   return `Open on ${clouds[host]?.site ?? cloudName(host)}`;
+}
+
+// What an unknown hosted session says about where to read it. Codex cloud
+// still uses the terminal here. Claude names its site. A Grok agent does not.
+export function hostedUnknownNote(host: HostIdentity): string {
+  if (host === "cursor") return "Read and reply in the cloud agent";
+  const site = clouds[host]?.site;
+  return site === undefined
+    ? "Use the terminal to read and reply"
+    : `Read and reply on ${site}`;
+}
+
+// Why a terminal is refused for a session that opens only on the web.
+export function hostedOnlyRefusal(host: HostIdentity): string {
+  const site = clouds[host]?.site;
+  return site === undefined
+    ? "This session opens only at its saved cloud agent."
+    : `This session opens only on ${site}.`;
 }
 
 // Why `host` cannot run work in its cloud, or nothing when it can. The
@@ -89,6 +117,28 @@ export function cloudHostRefusal(host: HostIdentity): string | undefined {
   return clouds[host] === undefined
     ? `${hostDescription(host).name} has no cloud this dashboard can start. Nothing was submitted.`
     : undefined;
+}
+
+// Whether Start shows this host's cloud checkbox for `workflow`.
+export function cloudChoiceOffered(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+  executionAllowed: boolean,
+): boolean {
+  const cloud = clouds[host];
+  if (cloud === undefined) return false;
+  if (workflow === "refinement") return true;
+  return executionAllowed && cloud.execution !== false;
+}
+
+// Why execution is withheld for a host whose cloud starts refinement only.
+export function cloudExecutionOfferRefusal(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+): string | undefined {
+  if (workflow !== "execution" || clouds[host]?.execution !== false)
+    return undefined;
+  return `${cloudName(host)} does not start execution. Nothing was submitted.`;
 }
 
 // Why a story cannot be executed in the cloud, or nothing when it can. The
@@ -125,6 +175,16 @@ export function cloudWords(
   target: string,
 ) {
   const name = cloudName(host);
+  if (host === "cursor" && workflow !== "execution")
+    return {
+      description: `${name} uses a hosted checkout. Trunk Mode is not available.`,
+      effects: `Start authorizes ${name} to publish one story branch. The dashboard lands that branch when the run finishes. Stop before land or wrap-up. Cloud usage may incur charges.`,
+    };
+  if (host === "cursor")
+    return {
+      description: `${name} uses a hosted checkout. Trunk Mode is not available.`,
+      effects: `Start authorizes ${name} to publish one Take on a story branch. The dashboard integrates that branch when the run finishes, then the closure wrap-up publishes from that workspace. No pull request. Cloud usage may incur charges.`,
+    };
   const site = clouds[host]?.site;
   const afterMerge =
     clouds[host]?.mergedBranch === "deleted"

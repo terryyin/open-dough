@@ -11,6 +11,7 @@ import {
   type SettingsViewport,
 } from "./system-settings-browser.ts";
 import "../../src/project-configuration.css";
+import "../../src/api-key-settings.css";
 
 export async function mountOpenAISettings(
   source: OpenAIConfigurationSource,

@@ -44,7 +44,7 @@ export function expectChosenModelScope(
 
 // The recorded scope on a kept record, failing when there is none.
 export function recordedScope(record: LaunchRecord): string {
-  if (record.session.host !== "cursor") {
+  if (record.session.host !== "cursor" || record.session.location === "cloud") {
     throw new Error("The kept session is not a Cursor session.");
   }
   const scope = record.session.continuation.configScope;
@@ -75,7 +75,7 @@ export function expectContinuationWithoutScope(
   cursor: FakeCursor,
   attach: CursorAttach | undefined,
 ): void {
-  if (record.session.host !== "cursor") {
+  if (record.session.host !== "cursor" || record.session.location === "cloud") {
     throw new Error("The kept session is not a Cursor session.");
   }
   expect(record.session.continuation.configScope).toBeUndefined();
@@ -93,7 +93,7 @@ export function expectDefaultLaunchHasNoScope(
   cursor: FakeCursor,
   client: CursorAttach,
 ): void {
-  if (record.session.host !== "cursor") {
+  if (record.session.host !== "cursor" || record.session.location === "cloud") {
     throw new Error("The kept session is not a Cursor session.");
   }
   expect(record.session.continuation.configScope).toBeUndefined();

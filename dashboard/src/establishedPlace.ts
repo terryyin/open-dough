@@ -1,5 +1,6 @@
 // Where a launch established its session to work, and the saved directory
 // its record retains independently of whether the session still exists.
+import { isCursorRunnerSession } from "./hostSession.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
 
 // Where a launch's start established its session to work, a story's or an
@@ -16,7 +17,7 @@ export const establishedPlace = (
 export function recordedWorkspace(record: LaunchRecord): string | undefined {
   if (record.session.host === "codex")
     return record.session.continuation?.workspace;
-  if (record.session.host === "cursor")
+  if (isCursorRunnerSession(record.session))
     return record.session.continuation.workspace;
   return establishedPlace(record)?.workspace;
 }

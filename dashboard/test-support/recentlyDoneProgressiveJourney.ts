@@ -50,7 +50,10 @@ export async function openedWithHeldPublishedStory(
   if (story === undefined || held === undefined)
     throw new Error("The published destination or held story is missing.");
   const nativeCursor = cursor?.session;
-  if (nativeCursor !== undefined && nativeCursor.host !== "cursor")
+  if (
+    nativeCursor !== undefined &&
+    (nativeCursor.host !== "cursor" || nativeCursor.location === "cloud")
+  )
     throw new Error("The retained running session must be Cursor.");
   const { release } = await holdDoneRead(page, asksForDoneRecord(held.path));
   const view = await opened(page, dashboard, publishedStories, {

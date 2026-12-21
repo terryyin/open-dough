@@ -47,7 +47,10 @@ export async function endHeldClient(
     .poll(() => cursor.attaches().at(-1)?.pid ?? 0, { timeout: 15_000 })
     .toBeGreaterThan(0);
   const [record] = keptRecords(home);
-  if (record?.session.host !== "cursor") {
+  if (
+    record?.session.host !== "cursor" ||
+    record.session.location === "cloud"
+  ) {
     throw new Error("Expected a Cursor session.");
   }
   await hangupCursorClient(record.session, home);
@@ -185,7 +188,9 @@ export async function launchSecondHeldSession(
     .toBe(known.size + 1);
   const sessionId = keptRecords(home).find(
     (record) =>
-      record.session.host === "cursor" && !known.has(record.session.sessionId),
+      record.session.host === "cursor" &&
+      record.session.location !== "cloud" &&
+      !known.has(record.session.sessionId),
   )?.session.sessionId;
   if (sessionId === undefined) {
     throw new Error("Missing the second Cursor session.");

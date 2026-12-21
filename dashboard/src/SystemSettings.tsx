@@ -8,6 +8,8 @@ import {
   type FeedbackMaintenanceOverview,
 } from "./FeedbackMaintenanceSettings.tsx";
 import { Icon } from "./Icon.tsx";
+import { GrokBuildSettings } from "./GrokBuildSettings.tsx";
+import type { GrokBuildConfigurationSource } from "./grokBuildConfigurationSource.ts";
 import type { OpenAIConfigurationSource } from "./openAIConfigurationSource.ts";
 import { OpenAISettings } from "./OpenAISettings.tsx";
 import { ProductMark } from "./ProductMark.tsx";
@@ -19,6 +21,7 @@ import type { PublishedSource } from "./publishedSource.ts";
 import { pageUsageSource } from "./usageSource.ts";
 import "./frame-controls.css";
 import "./project-configuration.css";
+import "./api-key-settings.css";
 
 // System settings' separate views: the existing settings together as General,
 // and Usage.
@@ -31,6 +34,7 @@ type SettingsView = (typeof views)[number][0];
 export function SystemSettings({
   projectSettings,
   openAISettings,
+  grokBuildSettings,
   backupSettings,
   overview,
   selectedId,
@@ -39,6 +43,7 @@ export function SystemSettings({
 }: {
   readonly projectSettings: ProjectSettingsSource;
   readonly openAISettings: OpenAIConfigurationSource;
+  readonly grokBuildSettings: GrokBuildConfigurationSource;
   readonly backupSettings: DashboardBackupSource;
   readonly overview: FeedbackMaintenanceOverview;
   readonly selectedId: string | undefined;
@@ -86,6 +91,7 @@ export function SystemSettings({
             onSelect={onSelect}
           />
           <OpenAISettings source={openAISettings} />
+          <GrokBuildSettings source={grokBuildSettings} />
           <TerminalThemeSettings />
           <FeedbackMaintenanceSettings {...overview} />
           <AutomaticStartSettings />

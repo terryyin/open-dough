@@ -25,7 +25,8 @@ export async function keepWatcherClient(
     })
     .please();
   const { session } = record;
-  if (session.host !== "cursor") throw new Error("Missing Cursor session");
+  if (session.host !== "cursor" || session.location === "cloud")
+    throw new Error("Missing Cursor session");
   keepLaunchRecords(home, [record]);
 
   const kept = await keepCursorClientAtPort(port, {

@@ -61,7 +61,7 @@ test("a chosen effort keeps Claude Code cloud from being chosen", async () => {
   await expect.element(cloud(/^Run in Claude Code cloud/)).toBeDisabled();
 });
 
-test("execution is offered in Claude Code cloud and Codex Cloud only", async () => {
+test("execution is offered in each host's cloud", async () => {
   const { form, cloud } = await openStart("execution");
   await expect.element(cloud(/^Run in Claude Code cloud/)).toBeEnabled();
 
@@ -69,7 +69,7 @@ test("execution is offered in Claude Code cloud and Codex Cloud only", async () 
   await expect.element(cloud(/^Run in Codex Cloud/)).toBeEnabled();
 
   await form.host.selectOptions("cursor");
-  await expect.poll(() => cloud(/^Run in/).elements()).toEqual([]);
+  await expect.element(cloud(/^Run in Grok Build cloud/)).toBeEnabled();
 });
 
 test.each([

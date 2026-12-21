@@ -32,7 +32,7 @@ import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
 import type { WorkEntry } from "./publishedWork.ts";
-import { cloudHostRefusal, cloudWords } from "./cloudStory.ts";
+import { cloudChoiceOffered, cloudWords } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -121,8 +121,7 @@ export function StartLaunch({
   const [cloud, setCloud] = useState(false);
   const hosted = cloudWords(host, workflow, target);
   const offersCloud =
-    cloudHostRefusal(host) === undefined &&
-    (workflow === "refinement" || work.cloudExecution === true) &&
+    cloudChoiceOffered(host, workflow, work.cloudExecution === true) &&
     establishesStart &&
     resumes === undefined &&
     note === undefined;

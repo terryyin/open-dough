@@ -1,15 +1,11 @@
 // @ts-check
-// A host's native conversation and how it continues, as a kept launch records
-// it (`./launchTestData.mjs`) or as a terminal or runner consumes it on its
-// own (`makeMe.aHostSession`). Each host keeps its own identity and
-// continuation: a Claude alias, a Codex thread's saved workspace and
-// app-server endpoint, a Cursor chat's workspace and saved configuration
-// scope.
+// A host session as a kept launch records it, or as `makeMe.aHostSession`.
 
 /** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeSession} ClaudeSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeCloudSession} ClaudeCloudSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CodexSession} CodexSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CursorSession} CursorSession */
+/** @typedef {import("../../../dashboard/src/hostSession.ts").CursorCloudSession} CursorCloudSession */
 /**
  * A Codex session with its saved continuation; only a predecessor record
  * lacks one.
@@ -182,8 +178,38 @@ export function cursorSession({
 }
 
 /**
+ * A Cursor agent hosted in the cloud, at its address on cursor.com.
+ * @param {string} sessionId its `bc-…` id
+ * @param {string} [branch] the provider branch, when the confirmed agent has one
+ * @returns {(name: string) => CursorCloudSession}
+ */
+export function cursorCloudSession(sessionId, branch) {
+  return (name) => ({
+    host: "cursor",
+    location: "cloud",
+    sessionId,
+    name,
+    url: `https://cursor.com/agents/${sessionId}`,
+    ...(branch !== undefined && { branch }),
+  });
+}
+
+/**
+ * A local Cursor chat, or a hosted agent by `{ cloud, branch? }`.
+ * @param {(Omit<CursorFacts, "sessionId"> & { sessionId?: string }) | { cloud: string, branch?: string }} facts
+ * @returns {(name: string) => CursorSession | CursorCloudSession}
+ */
+export const anyCursorSession = (facts) =>
+  "cloud" in facts
+    ? cursorCloudSession(facts.cloud, facts.branch)
+    : cursorSession({
+        ...facts,
+        sessionId: facts.sessionId ?? globalThis.crypto.randomUUID(),
+      });
+
+/**
  * A host session on its own, named by its ID unless stated.
- * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession} Session
+ * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession | CursorCloudSession} Session
  */
 class HostSessionBuilder {
   /** @type {(name: string) => Session} */
@@ -230,4 +256,7 @@ export const hostSessionChoices = {
   /** @param {CursorFacts} facts */
   cursor: (facts) =>
     new HostSessionBuilder(cursorSession(facts), facts.sessionId),
+  /** @param {string} sessionId a hosted agent's `bc-…` id */
+  cursorCloud: (sessionId) =>
+    new HostSessionBuilder(cursorCloudSession(sessionId), sessionId),
 };

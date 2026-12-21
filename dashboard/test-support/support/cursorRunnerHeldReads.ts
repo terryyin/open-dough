@@ -201,7 +201,7 @@ export async function rekeepKeptCursorSession(
   home: string,
 ): Promise<CursorKeepResult> {
   const record = keptRecord(home);
-  if (record.session.host !== "cursor") {
+  if (record.session.host !== "cursor" || record.session.location === "cloud") {
     throw new Error("The kept record is not a Cursor session.");
   }
   const [command, ...args] = record.session.continuation.args;

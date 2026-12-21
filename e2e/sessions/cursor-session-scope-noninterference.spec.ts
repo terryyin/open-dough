@@ -54,7 +54,10 @@ test("two overlapping chosen-model launches keep separate scopes and models, wit
     "gpt-5.2",
   );
   const [started] = keptRecords(dashboard.home);
-  if (started?.session.host !== "cursor") {
+  if (
+    started?.session.host !== "cursor" ||
+    started.session.location === "cloud"
+  ) {
     throw new Error("Missing a kept Cursor session.");
   }
   const firstSessionId = started.session.sessionId;
@@ -144,7 +147,10 @@ test("a subsequent Default launch follows a deliberate new shared default while 
   // A subsequent Default launch creates no scope and runs against the
   // shared configuration, whose model is now the deliberate new default.
   const [scoped] = keptRecords(dashboard.home);
-  if (scoped?.session.host !== "cursor") {
+  if (
+    scoped?.session.host !== "cursor" ||
+    scoped.session.location === "cloud"
+  ) {
     throw new Error("Missing a kept Cursor session.");
   }
   const secondSessionId = await launchSecondHeldSession(
@@ -159,7 +165,10 @@ test("a subsequent Default launch follows a deliberate new shared default while 
   const defaulted = records.find(
     (each) => each.session.sessionId === secondSessionId,
   );
-  if (defaulted?.session.host !== "cursor") {
+  if (
+    defaulted?.session.host !== "cursor" ||
+    defaulted.session.location === "cloud"
+  ) {
     throw new Error("Missing the Default Cursor session.");
   }
   expect(defaulted.session.continuation.configScope).toBeUndefined();

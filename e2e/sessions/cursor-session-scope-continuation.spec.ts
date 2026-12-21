@@ -54,7 +54,8 @@ test("recovery and terminal open resume a scoped session through its recorded sc
     { story: storyA, model: "gpt-5.2" },
   ]);
   const [record] = keptRecords(dashboard.home);
-  if (record?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (record?.session.host !== "cursor" || record.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   const sessionId = record.session.sessionId;
   const scope = recordedScope(record);
   const workspace = record.session.continuation.workspace;
@@ -108,7 +109,8 @@ test("cannot-load replacement for a scoped session keeps the scope and sends no 
     { story: storyA, model: "gpt-5.2" },
   ]);
   const [before] = keptRecords(dashboard.home);
-  if (before?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (before?.session.host !== "cursor" || before.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   const scope = recordedScope(before);
   const workspace = before.session.continuation.workspace;
   const sharedBefore = cursor.sharedConfig();
@@ -122,7 +124,8 @@ test("cannot-load replacement for a scoped session keeps the scope and sends no 
   await entry.getByRole("button", { name: "Recover" }).click();
   await expectNormalizedReading(entry, "Awaiting first instruction", false);
   const [after] = keptRecords(dashboard.home);
-  if (after?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (after?.session.host !== "cursor" || after.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   const replacementId = after.session.sessionId;
   expect(replacementId).not.toBe(before.session.sessionId);
   // The replacement record remembers the same scope for later resumes.

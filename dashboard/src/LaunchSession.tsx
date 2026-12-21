@@ -12,7 +12,7 @@ import {
 import { openHostedSessionWords } from "./cloudStory.ts";
 import { type LaunchWithState } from "./agentLaunch.ts";
 import type { BranchStays } from "./hostedLaunch.ts";
-import { isCloudSession } from "./hostSession.ts";
+import { isCloudSession, isCursorCloudSession } from "./hostSession.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
 import { leaveDashboard } from "./sourceLink.ts";
@@ -152,6 +152,9 @@ export function LaunchSessionNotice({
   readonly record: LaunchWithState;
 }) {
   const limitation = workspaceLimitation(record);
+  const branch = isCursorCloudSession(record.session)
+    ? record.session.branch
+    : undefined;
   const continuation =
     "continuation" in record.session ? record.session.continuation : undefined;
   const input = record.firstInput;
@@ -185,6 +188,9 @@ export function LaunchSessionNotice({
         )}
       {record.hostedLaunch?.stays !== undefined && (
         <BranchStaysNotice stays={record.hostedLaunch.stays} />
+      )}
+      {branch !== undefined && (
+        <p className="session-provider-branch">{branch}</p>
       )}
       {limitation !== undefined && <p className="quiet">{limitation}</p>}
     </>

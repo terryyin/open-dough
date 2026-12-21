@@ -59,7 +59,12 @@ replacementTest(
     const other = records.find(
       (record) => record.session.sessionId === otherId,
     );
-    if (scoped?.session.host !== "cursor" || other?.session.host !== "cursor") {
+    if (
+      scoped?.session.host !== "cursor" ||
+      scoped.session.location === "cloud" ||
+      other?.session.host !== "cursor" ||
+      other.session.location === "cloud"
+    ) {
       throw new Error("Missing a held Cursor session.");
     }
 
@@ -141,6 +146,7 @@ replacementTest(
     const thirdSessionId = keptRecords(dashboard.home).find(
       (record) =>
         record.session.host === "cursor" &&
+        record.session.location !== "cloud" &&
         !known.has(record.session.sessionId),
     )?.session.sessionId;
     if (thirdSessionId === undefined) {

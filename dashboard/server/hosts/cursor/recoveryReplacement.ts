@@ -4,7 +4,10 @@
 // keeps that same scope.
 import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
-import type { CursorSession } from "../../../src/hostSession.ts";
+import {
+  isCursorRunnerSession,
+  type CursorSession,
+} from "../../../src/hostSession.ts";
 import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { RecoverSessionAnswer } from "../../../src/sessionRecovery.ts";
 import type { AgentLaunches } from "../../agentLaunches.ts";
@@ -62,7 +65,7 @@ export async function replaceCannotLoadChat(
   record: LaunchRecord,
   launches: AgentLaunches,
 ): Promise<RecoverSessionAnswer> {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     throw new Error("Only a Cursor session can be replaced.");
   }
   const workspace = record.session.continuation.workspace;

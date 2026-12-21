@@ -40,7 +40,11 @@ test("missing workspace, trust, unreachable runner, and unclassified exit explai
   await openTakenCursorSession(page, origin);
   await endHeldClient(page, cursor, dashboard.home);
   const [record] = keptRecords(dashboard.home);
-  if (record === undefined || record.session.host !== "cursor") {
+  if (
+    record === undefined ||
+    record.session.host !== "cursor" ||
+    record.session.location === "cloud"
+  ) {
     throw new Error("Missing Cursor record.");
   }
   const sessionId = record.session.sessionId;

@@ -3,6 +3,7 @@
 // not running, or cannot be reached, answers no sessions.
 import { z } from "zod";
 import { cursorHeldLabelSchema } from "./cursorHeldLabel.ts";
+import { isCursorRunnerSession } from "./hostSession.ts";
 import { agentLaunchEndpoint } from "./launchRequest.ts";
 import { launchRecordSchema } from "./launchRecord.ts";
 import { hostName } from "./sessionCapabilities.ts";
@@ -41,14 +42,20 @@ export function cursorRunnerSentence(
   }
 }
 
+// A row of the local runner listing. A hosted agent is not one, even when a
+// local held label is attached to its record.
+const runningCursorSessionSchema = z
+  .object({
+    record: launchRecordSchema,
+    label: cursorHeldLabelSchema,
+  })
+  .refine((row) => isCursorRunnerSession(row.record.session), {
+    message: "A hosted session is not a Running Cursor sessions row.",
+  });
+
 export const runningCursorSessionsSchema = z.object({
   runner: cursorRunnerStatusSchema,
-  sessions: z.array(
-    z.object({
-      record: launchRecordSchema,
-      label: cursorHeldLabelSchema,
-    }),
-  ),
+  sessions: z.array(runningCursorSessionSchema),
 });
 
 export type RunningCursorSessions = z.infer<typeof runningCursorSessionsSchema>;

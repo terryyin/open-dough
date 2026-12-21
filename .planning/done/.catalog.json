@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-339_run-tasks-on-cursor-cloud-agents.json",
+      "identity": "SEED-339#run-tasks-on-cursor-cloud-agents",
+      "completedAt": "2026-12-21T23:25:21.644Z",
+      "blob": "2e8cc93d2e5b45b16d92dfb599e9e026c1269032"
+    },
+    {
       "fileName": "SEED-339_find-cloud-sessions-and-see-which-finished.json",
       "identity": "SEED-339#find-cloud-sessions-and-see-which-finished",
       "completedAt": "2026-12-21T23:13:17.320Z",

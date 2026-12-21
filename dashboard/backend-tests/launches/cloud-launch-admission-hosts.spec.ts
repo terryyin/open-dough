@@ -23,12 +23,25 @@ test.each(["refinement", "execution"] as const)(
   },
 );
 
-test("a cursor cloud refinement is refused", async () => {
-  await expectRefusal(
-    await cloudStart(undefined, "cursor"),
-    "GraphBuild has no cloud",
-    "refinement",
-  );
+test("a cursor cloud refinement is admitted", async () => {
+  const machine = await cloudStart(undefined, "cursor");
+
+  await expectAdmission(machine, "refinement");
+
+  expect(machine.run.mock.calls[0]?.[0].request).toMatchObject({
+    host: "cursor",
+  });
+});
+
+test("a cursor cloud execution is admitted", async () => {
+  const machine = await cloudStart(undefined, "cursor");
+
+  await expectAdmission(machine, "execution");
+
+  expect(machine.run.mock.calls[0]?.[0].request).toMatchObject({
+    host: "cursor",
+    workflow: "execution",
+  });
 });
 
 test("Codex Cloud takes a chosen model and effort", async () => {

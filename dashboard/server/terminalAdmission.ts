@@ -1,4 +1,5 @@
 // Native terminal admission remains independent of passive report access.
+import { hostedOnlyRefusal } from "../src/cloudStory.ts";
 import { isCloudSession, opensInTerminal } from "../src/hostSession.ts";
 import type { IncomingMessage } from "node:http";
 import { attachOpens, recordedWorkspace } from "../src/agentLaunch.ts";
@@ -43,7 +44,7 @@ export async function attachableSession(
     );
   }
   if (!opensInTerminal(record.session))
-    throw new RefusedRequest(400, "This session opens only on claude.ai.");
+    throw new RefusedRequest(400, hostedOnlyRefusal(record.session.host));
   // A local observation cannot confirm the absence of a hosted thread.
   if (
     !isCloudSession(record.session) &&
