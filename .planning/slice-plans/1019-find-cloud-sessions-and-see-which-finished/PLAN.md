@@ -431,7 +431,7 @@ the original thread without sending another turn or restoring the binding.
 ### 8. Confirm how hosted Execution ended
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A hosted Execution starts from a published Ready story in Story
 Branch Mode. The Board remains Taken while closure exists only on the story
@@ -468,6 +468,24 @@ that start's published pin and guarded launch instruction with the exact
 outcome binding. Use separate Ready stories for the authorized native success
 and terminal failure so their published Done and Taken states can be observed
 independently after the Dashboard disconnects.
+
+Native `SEED-008#find-map-guides` confirmed thread
+`6b29aca6-5cd0-83ec-b128-b107ee2d4097` with binding
+`bd9e2fda-bf8e-4e6e-832b-542203143802`. First `main` held only Take
+`363d049` while work `889680c` and final closure `bddd719` advanced the
+story branch. The Dashboard stayed stopped while `main` accepted the closure,
+the session record `d072ce8` landed, the story branch was removed, and the
+exact success receipt was published at `233f07e`. On restart the Board
+showed Done, Sessions showed `Succeeded`, and the row opened the original
+thread without sending another turn.
+
+Native `SEED-009#find-information-desk` confirmed thread
+`6b29afab-ec3c-83ec-a0b7-01959273f0b5` with binding
+`ed8ba6e5-387f-484c-8af8-d99df5244056`. The probe published Take `1e4e68d`
+and the authorized terminal failure receipt at `9858e2d` while the Dashboard
+was stopped. The probe main remained at the Take and its README stayed intact.
+On restart the Board still showed Taken, the retained session showed
+`Failed`, and its row reopened that exact thread without sending a turn.
 
 ## Local gates
 
