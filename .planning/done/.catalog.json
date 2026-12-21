@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_read-ci-logs-through-a-current-github-cli.json",
+      "identity": "SEED-010#read-ci-logs-through-a-current-github-cli",
+      "completedAt": "2026-12-21T06:50:11.277Z",
+      "blob": "10642c109a70cc85ae77d97dff17f314b4649a89"
+    },
+    {
       "fileName": "SEED-010_admit-the-goal-forms-seeds-use.json",
       "identity": "SEED-010#admit-the-goal-forms-seeds-use",
       "completedAt": "2026-12-21T06:44:38.502Z",

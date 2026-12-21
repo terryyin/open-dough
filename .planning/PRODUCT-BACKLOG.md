@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input ([plan](slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md))
 - [Run Open Dough tasks on Cursor Cloud Agents](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-on-cursor-cloud-agents) — SEED-339#run-tasks-on-cursor-cloud-agents ([plan](slice-plans/1014-run-tasks-on-cursor-cloud-agents/PLAN.md))
 - [Delete the merged branch a Claude Code cloud execution leaves behind](seeds/SEED-339-dashboard-cloud-agent-launches.md#delete-a-merged-claude-cloud-branch) — SEED-339#delete-a-merged-claude-cloud-branch ([plan](slice-plans/1024-delete-a-merged-claude-cloud-branch/PLAN.md))
-- [Read failed CI logs through a current GitHub CLI](seeds/SEED-010-learn-from-execution-retrospectives.md#read-ci-logs-through-a-current-github-cli) — SEED-010#read-ci-logs-through-a-current-github-cli ([plan](slice-plans/1025-read-ci-logs-through-a-current-github-cli/PLAN.md))
 
 ## Backlog list
 

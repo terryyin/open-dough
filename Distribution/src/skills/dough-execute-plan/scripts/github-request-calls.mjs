@@ -1,9 +1,9 @@
 // One request owner's fixed-argument gh calls, each with included status and
 // headers. Reads share outstanding calls; explicit full-workflow repeats
 // bypass sharing and never retry. Every call is admitted once and shares
-// the owner's turns and retained rate-limit wait.
+// the owner's turns and retained rate-limit wait; how it runs `gh` within
+// its turn is `./github-request-run.mjs`'s.
 
-import { execFile } from "node:child_process";
 import { endedAtBound, GhFailure, unasked } from "./github-request-answer.mjs";
 import {
   atRequestBound,
@@ -14,8 +14,9 @@ import {
   readRoutes,
   workflowRerunOperation,
 } from "./github-request-owner-wire.mjs";
+import { ghRun } from "./github-request-run.mjs";
 
-/** @import { GhAnswer } from "./github-request-answer.mjs" */
+/** @import { GhAnswer, GhRequestFailure } from "./github-request-answer.mjs" */
 /** @import { KeptAdmissions } from "./github-request-kept-admissions.mjs" */
 /** @import { OwnedCalls } from "./github-request-owned-calls.mjs" */
 
@@ -102,15 +103,21 @@ export class AdmittedCalls {
    */
   request(args, signal, { boundMs, maxBufferBytes, scope, operation }) {
     const asked = includedArgs(args);
-    const resource = resourceOf(args);
-    if (operation === workflowRerunOperation)
+    const isRead = operation !== workflowRerunOperation;
+    const call = {
+      args: asked,
+      maxBufferBytes,
+      resource: resourceOf(args),
+      isRead,
+    };
+    if (!isRead)
       return atRequestBound(signal, boundMs, (bounded) =>
-        this.#spawned(asked, bounded, maxBufferBytes, resource),
+        this.#spawned(call, bounded),
       );
     return this.#outstanding.waitFor(
       JSON.stringify([scope, asked, maxBufferBytes]),
       signal,
-      (shared) => this.#spawned(asked, shared, maxBufferBytes, resource),
+      (shared) => this.#spawned(call, shared),
       boundMs,
     );
   }
@@ -142,35 +149,21 @@ export class AdmittedCalls {
       .then((turnEnds) => gone.finally(turnEnds));
   }
 
-  // Runs `gh` once, recorded until its process is gone and answered only
-  // then: execFile answers a call `signal` ends as it signals that process,
-  // which may still be exiting. One that cannot be recorded is ended at once,
-  // and its call fails.
-  #ran(args, signal, maxBufferBytes, resource) {
-    return new Promise((resolve) => {
-      let gone = () => undefined;
-      let exited = Promise.resolve();
-      const child = execFile(
-        "gh",
-        [...args],
-        {
-          signal,
-          maxBuffer: maxBufferBytes,
-          encoding: "buffer",
-          env: { ...process.env, GH_PROMPT_DISABLED: "1" },
-        },
-        (...ended) => resolve(exited.then(() => ended)),
-      );
-      if (child.pid === undefined) return;
-      exited = new Promise((exit) => child.once("exit", exit)).then(() =>
-        gone(),
-      );
-      try {
-        gone = this.#owned.started(child.pid, args, resource);
-      } catch {
-        child.kill("SIGKILL");
-      }
-    });
+  // Why a call holding its turn may not run `gh` now, first or again: a rate
+  // limit met meanwhile holds it back, `gh` asks with another login than
+  // these calls are asked under, or every requester has left -- a turn can
+  // pass to a call while they are being ended, as when their owner closes.
+  /**
+   * @param {string} resource
+   * @param {AbortSignal} signal
+   * @returns {Promise<GhRequestFailure | undefined>}
+   */
+  async #refusalToRun(resource, signal) {
+    const heldBack = this.#admissions.refusal(resource);
+    if (heldBack !== undefined) return heldBack;
+    return !(await this.#loginStands()) || signal.aborted
+      ? { kind: "failed" }
+      : undefined;
   }
 
   // One call `#outstanding` started: refused while a rate limit holds its
@@ -180,7 +173,8 @@ export class AdmittedCalls {
   // never reaches GitHub. A call is never run, and its answer never read,
   // once `gh` asks with another login than these calls are asked under:
   // that answer is nobody's here, teaches no limit and is told to no one.
-  async #spawned(args, signal, maxBufferBytes, resource) {
+  async #spawned(call, signal) {
+    const { resource } = call;
     const admission = this.#admissions.of(resource);
     const refused = this.#admissions.refusal(resource);
     if (refused !== undefined) {
@@ -195,40 +189,33 @@ export class AdmittedCalls {
       }
       return unasked({ kind: "failed" });
     }
-    const heldBack = this.#admissions.refusal(resource);
-    if (heldBack !== undefined) {
+    const refusedNow = await this.#refusalToRun(resource, signal);
+    if (refusedNow !== undefined) {
       turnEnds();
-      return unasked(heldBack);
+      return unasked(refusedNow);
     }
-    // A turn can pass to this call while every requester is being ended, as
-    // when their owner closes: a call already ended is never run.
-    if (!(await this.#loginStands()) || signal.aborted) {
-      turnEnds();
-      return unasked({ kind: "failed" });
-    }
-    const askedAt = new Date().toISOString();
     this.#running += 1;
-    const [error, stdout, stderr] = await this.#ran(
-      args,
+    const { error, stdout, stderr, askedAt, unrepeated } = await ghRun(call, {
       signal,
-      maxBufferBytes,
-      resource,
-    );
+      owned: this.#owned,
+      refusalToRepeat: () => this.#refusalToRun(resource, signal),
+    });
     this.#running -= 1;
     // However the call ended, admission learns of it before the turn passes
     // on, so a limit this answer starts holds back the request that takes
     // the turn next, and an ending without one reopens the turns.
     const answered = !signal.aborted && (await this.#loginStands());
-    if (!answered || signal.aborted) {
+    if (!answered || signal.aborted || unrepeated !== undefined) {
       admission.endedUnanswered(askedAt);
       this.#admissions.keep(resource);
       turnEnds();
       if (endedAtBound(signal)) {
         throw new GhFailure({ kind: "timed-out" });
       }
-      // Ordinary departure, shutdown or another login ended the call: not a
-      // retained retryable failure, and not classified as an upstream answer.
-      return unasked({ kind: "failed" }, askedAt);
+      // Ordinary departure, shutdown, another login or a wait before its
+      // repeat ended the call: not a retained retryable failure, and not
+      // classified as an upstream answer.
+      return unasked(unrepeated ?? { kind: "failed" }, askedAt);
     }
     const learned = admission.answered(
       printedAnswer(error, stdout, stderr, askedAt),
