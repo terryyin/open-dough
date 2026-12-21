@@ -4,6 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { launch } from "../../test-support/agentLaunchBoundary.ts";
 import { readCursorRunnerSessions } from "../../server/hosts/cursor/runnerClient.ts";
+import { cursorInitialPromptArgs } from "../../server/hosts/cursor/command.ts";
 import { installFakeCursor } from "../../test-support/support/fakeCursor.ts";
 import {
   enteredInstruction,
@@ -108,8 +109,13 @@ describe(`Cursor client exit`, () => {
         expect(cursor.calls().map((call) => call.args)).toEqual([]);
         const resumed = cursor.attaches().at(-1);
         expect(resumed?.sessionId).toBe(replacementId);
-        expect(enteredInstruction(cursor, resumed?.pid ?? 0)).toBe(
-          expectKeptCursorInstruction(server, instruction),
+        const replacementPrompt = expectKeptCursorInstruction(
+          server,
+          instruction,
+        );
+        expect(cursor.input(resumed?.pid ?? 0)).toBe("");
+        expect(resumed?.args.slice(-3)).toEqual(
+          cursorInitialPromptArgs(replacementPrompt),
         );
         expect(keptCursor(server.home).session.sessionId).toBe(replacementId);
         expect(keptCursor(server.home).firstInput).toMatchObject({

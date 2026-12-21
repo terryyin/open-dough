@@ -1,5 +1,6 @@
 import { sessionActions } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { launchResultSchema } from "../../dashboard/src/launchOutcome.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import type { submitCompletion } from "../../dashboard/server/completionReporting.ts";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -81,12 +82,15 @@ async function reportedCursorCard({
   const context = record.request.reporting;
   expect(cursor.calls().map((call) => call.args)).toEqual([]);
   const client = cursor.attaches()[0];
-  expect(cursor.input(client?.pid ?? 0)).toContain(context.command);
+  const prompt = client?.args.at(-1) ?? "";
+  expect(cursor.input(client?.pid ?? 0)).toBe("");
+  expect(prompt).toContain(context.command);
   expect(client?.args).toEqual([
     "--session-id",
     sessionId,
     "--cwd",
     record.start?.workspace,
+    ...cursorInitialPromptArgs(prompt),
   ]);
   const message = path.join(origin.machine, "cursor-reminder.txt");
   writeFileSync(

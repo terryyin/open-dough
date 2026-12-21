@@ -1,4 +1,4 @@
-// Counts browser demand for Running Grok Build sessions in a native journey.
+// Counts browser demand for Running GraphBuild sessions in a native journey.
 import type { Page, Request } from "@playwright/test";
 import { cursorRunnerSessionsEndpoint } from "../../src/cursorRunnerSessions.ts";
 

@@ -20,15 +20,12 @@
 // endpoint reads one story's published comparison (`./storyReview.ts`),
 // bounded and abandoned the same way, and a GET of its file endpoint
 // reads one file's diff within that comparison. A
-// same-origin GET answers the machine's
-// sessions: every catalog project's launch records, each naming its project,
-// with each session's current state, and the launch attempts accepted with
-// their receipts and outcomes, and whether those kept could be read, from one
-// observation every viewer and the notification observer share
-// (`./machineSessionObservation.ts`), or, asked with `?audience=history`,
-// its retained done sessions and resolved attempts from the same observation
-// (`../src/machineSessionsRevision.ts`); either a retryable 503 past its read
-// wait. A full one is sent gzip-encoded to a caller accepting gzip
+// same-origin GET lists sessions across catalog projects and the attempts
+// needing attention. A scoped GET returns a Done session’s report and landing
+// by host and session ID, or one attempt by ID. Viewers and notifications
+// share an observation.
+// A read past its wait returns a retryable 503. Callers accepting gzip
+// receive the full overview compressed
 // (`./agentLaunchResponse.ts`). A same-origin GET of
 // `/__agent-launch/cursor-sessions` reads whether the Cursor runner is
 // running and which sessions it holds, and starts nothing.

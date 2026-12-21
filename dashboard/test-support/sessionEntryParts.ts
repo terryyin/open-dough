@@ -27,6 +27,28 @@ export const sessionEntryShowing = (scope: Locator, session: string) =>
 export const entryShowing = (entries: Locator, session: string) =>
   entries.and(entries.page().locator(showingSession(session)));
 
+type OpeningSetting = readonly [requested: string, openingTurn: string];
+
+export async function expectCloudOpeningSettings(
+  entry: Locator,
+  settings: { readonly model: OpeningSetting; readonly effort: OpeningSetting },
+) {
+  const table = entry.getByRole("table", { name: "Cloud opening settings" });
+  await expect(table.getByRole("columnheader")).toHaveText([
+    "Setting",
+    "Requested",
+    "Opening turn",
+  ]);
+  const row = (name: string) =>
+    table.getByRole("row").filter({
+      has: entry.page().getByRole("rowheader", { name, exact: true }),
+    });
+  await expect(row("Model").getByRole("cell")).toHaveText(settings.model);
+  await expect(row("Reasoning effort").getByRole("cell")).toHaveText(
+    settings.effort,
+  );
+}
+
 // The state words a session entry shows, on a card, in Done history, or in
 // Recently done.
 export const sessionStateOf = (entry: Locator) =>

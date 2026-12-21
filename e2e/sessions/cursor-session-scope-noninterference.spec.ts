@@ -7,6 +7,7 @@
 // scoped session's launch record retires exactly its scope in
 // ../../dashboard/backend-tests/sessions/launch-history-removed.spec.ts.
 import { existsSync, readdirSync } from "node:fs";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import path from "node:path";
 import {
   parts,
@@ -167,11 +168,13 @@ test("a subsequent Default launch follows a deliberate new shared default while 
     .find((each) => each.sessionId === secondSessionId);
   expect(defaultClient?.env["CURSOR_CONFIG_DIR"]).toBe(cursor.sharedConfigDir);
   expect(defaultClient?.args).not.toContain("--model");
+  const prompt = defaultClient?.args.at(-1) ?? "";
   expect(defaultClient?.args).toEqual([
     "--session-id",
     secondSessionId,
     "--cwd",
     path.join(origin.project, ".worktrees", "story-b"),
+    ...cursorInitialPromptArgs(prompt),
   ]);
   // Exactly the first session's scope exists; the Default launch made none.
   expect(readdirSync(scopesHome(dashboard.home))).toEqual([

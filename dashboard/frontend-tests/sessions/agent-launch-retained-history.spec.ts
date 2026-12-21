@@ -2,7 +2,11 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import { sessionListing } from "../../src/sessionListing.ts";
-import { retainedSessionCard } from "./retained-session-card.ts";
+import {
+  foundSession,
+  heldSession,
+  retainedSessionCard,
+} from "./retained-session-card.ts";
 import { reviewStateStore } from "../stories/recently-done-review-state-mount-page.ts";
 import { selectedStoryAction } from "../page-objects/storyActions.ts";
 import { doneCard } from "./recently-done-column-page.ts";
@@ -13,7 +17,7 @@ function retainedSession(title: string) {
   return { ...card, session: card.session(title) };
 }
 
-test("a failed history read leaves retained sessions as shown and the next opening asks for the same session again", async () => {
+test("a failed detail read leaves retained sessions as shown and the next opening asks for the same session again", async () => {
   const title = "Retained through a failure";
   const { owner, session, observed, published, done, reading, scope } =
     retainedSession(title);
@@ -21,15 +25,11 @@ test("a failed history read leaves retained sessions as shown and the next openi
   const readRetainedSession = vi
     .fn<MachineReadSource["readRetainedSession"]>()
     .mockResolvedValueOnce(undefined)
-    .mockResolvedValue({
-      kind: "found",
-      revision: "history-1",
-      record,
-    });
+    .mockResolvedValue(foundSession(record));
   await mountSessionCards({
     published,
     done,
-    reading: reading("history-1", record),
+    reading: reading("overview-1", record),
     machineReads: { readRetainedSession },
   });
   const entry = doneCard(owner.title).getByRole("article", {
@@ -58,7 +58,7 @@ test("a failed history read leaves retained sessions as shown and the next openi
   expect(summary()).toBe(shown);
 });
 
-test("a history answer adding a retained session's detail keeps its Needs review cue shown", async () => {
+test("a scoped answer adding a retained session's detail keeps its Needs review cue shown", async () => {
   const title = "Retained with its reporting";
   const { owner, session, observed, published, done, reading, scope } =
     retainedSession(title);
@@ -71,19 +71,14 @@ test("a history answer adding a retained session's detail keeps its Needs review
       })
       .please(),
   );
-  let answerHistory = () => {};
+  const { pending, answer } = heldSession(full);
   const readRetainedSession = vi.fn<MachineReadSource["readRetainedSession"]>(
-    () =>
-      new Promise((resolve) => {
-        answerHistory = () => {
-          resolve({ kind: "found", revision: "history-1", record: full });
-        };
-      }),
+    () => pending,
   );
   await mountSessionCards({
     published,
     done,
-    reading: reading("history-1", sessionListing(full)),
+    reading: reading("overview-1", sessionListing(full)),
     machineReads: { readRetainedSession },
     reviewStates: reviewStateStore().read,
   });
@@ -111,7 +106,7 @@ test("a history answer adding a retained session's detail keeps its Needs review
   onTestFinished(() => {
     watching.disconnect();
   });
-  answerHistory();
+  answer();
   // Gives the answer its renders and the links their next read.
   for (let frame = 0; frame < 3; frame += 1)
     await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -124,19 +119,14 @@ test("a held detail read cannot restore a removed retained listing", async () =>
   const { owner, session, observed, published, done, reading } =
     retainedSession(title);
   const record = observed(session.please());
-  let answer = () => {};
+  const { pending, answer } = heldSession(record);
   const readRetainedSession = vi.fn<MachineReadSource["readRetainedSession"]>(
-    () =>
-      new Promise((resolve) => {
-        answer = () => {
-          resolve({ kind: "found", revision: "history-1", record });
-        };
-      }),
+    () => pending,
   );
   const machine = await mountSessionCards({
     published,
     done,
-    reading: reading("history-1", sessionListing(record)),
+    reading: reading("overview-1", sessionListing(record)),
     machineReads: { readRetainedSession },
   });
   const entry = doneCard(owner.title).getByRole("article", {
@@ -147,7 +137,7 @@ test("a held detail read cannot restore a removed retained listing", async () =>
   expect(signal?.aborted).toBe(false);
 
   const reveal = revealPage();
-  machine.answerWith(reading("history-2"));
+  machine.answerWith(reading("overview-2"));
   reveal();
   await expect.element(entry).not.toBeInTheDocument();
   await expect.poll(() => signal?.aborted).toBe(true);
@@ -177,20 +167,12 @@ test("a story follow-up reads the selected session details only on disclosure an
   );
   const readRetainedSession = vi
     .fn<MachineReadSource["readRetainedSession"]>()
-    .mockResolvedValueOnce({
-      kind: "found",
-      revision: "history-1",
-      record: old,
-    })
-    .mockResolvedValue({
-      kind: "found",
-      revision: "history-2",
-      record: current,
-    });
+    .mockResolvedValueOnce(foundSession(old))
+    .mockResolvedValue(foundSession(current));
   await mountSessionCards({
     published,
     done,
-    reading: reading("history-2", sessionListing(current)),
+    reading: reading("overview-2", sessionListing(current)),
     machineReads: { readRetainedSession },
   });
   await doneCard(owner.title)

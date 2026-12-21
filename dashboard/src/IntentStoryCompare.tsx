@@ -21,6 +21,8 @@ export type StoryCompare = {
   // The story's sessions, oldest first, and the chosen ones' keys; none
   // chosen is the whole story.
   readonly sessions?: readonly SessionScope[];
+  // Whether some of the story's sessions may be missing, still being read.
+  readonly sessionsReading: boolean;
   readonly chosen?: readonly string[];
   readonly onChosen?: (chosen: readonly string[]) => void;
   // The number of ranges in a chosen session's published comparison.
@@ -50,7 +52,7 @@ export function IntentStoryCompare({
       run.comparison?.revision.slice(0, 8) ?? "No published comparison",
     ].join(" — "),
   }));
-  const { includeMergedChanges } = compare;
+  const { includeMergedChanges, sessionsReading } = compare;
   const mergedChanges =
     includeMergedChanges === undefined
       ? undefined
@@ -62,10 +64,12 @@ export function IntentStoryCompare({
   return (
     <div className="intent-story-compare" aria-label="Compare" role="group">
       {(sessions.length > 0 ||
+        sessionsReading ||
         runs.length > 0 ||
         mergedChanges !== undefined) && (
         <IntentScopeSelect
           sessions={sessions}
+          sessionsReading={sessionsReading}
           runs={runs}
           ranges={compare.ranges ?? 0}
           chosenRun={compare.chosenRun}

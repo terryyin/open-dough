@@ -17,7 +17,9 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   expect,
   test,
@@ -61,7 +63,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   const launchDialog = await (
     await pressStoryStart(card, "refinement")
   ).chooseHost("cursor");
-  await launchDialog.showsName("Start refinement in Grok Build");
+  await launchDialog.showsName(`Start refinement in ${hostName("cursor")}`);
   await expect(launchDialog.model).toHaveValue("");
   await (await launchDialog.fillDraft(instruction)).start();
 
@@ -95,10 +97,17 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   const [record] = keptLaunchRecords(dashboard);
   if (record && !("session" in record))
     throw new Error("Expected a kept launch");
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
   expect(client.stdinTTY).toBe(true);
   expect(client.stdoutTTY).toBe(true);
-  expect(client.args).toEqual(["--session-id", sessionId, "--cwd", workspace]);
+  expect(cursor.input(client.pid)).toBe("");
+  expect(client.args).toEqual([
+    "--session-id",
+    sessionId,
+    "--cwd",
+    workspace,
+    ...cursorInitialPromptArgs(prompt),
+  ]);
   expect(record?.session).toMatchObject({
     host: "cursor",
     sessionId,

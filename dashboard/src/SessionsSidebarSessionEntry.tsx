@@ -23,9 +23,7 @@ import { sessionKey } from "./sessionReference.ts";
 // its link in either list, and its row goes to its story alone. It is current,
 // and outlined, while the Side panel shows its session.
 
-import { sessionReviewed, useStoryReviewStates } from "./storyReviewStates.ts";
-import { publishedRecordOf, reviewableSession } from "./recentlyDoneListing.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
+import { useRowNeedsReview } from "./sessionsSidebarRowReview.ts";
 import { useId } from "react";
 import { ChevronRight, MessageSquareText } from "lucide-react";
 import { Icon } from "./Icon.tsx";
@@ -87,22 +85,11 @@ export function SessionsSidebarSessionEntry({
 }) {
   const projects = useProjects();
   const { source } = record.request;
-  const { reviewed } = useStoryReviewStates(
-    source,
+  const needsReview = useRowNeedsReview(
+    record,
+    completedStory,
     selection !== undefined && reviewObserved,
   );
-  // The same session as its story card counts: its published record, while
-  // its project's work is read, gives its completion.
-  const published = useCurrentPublishedSessions(source);
-  const reviewable = reviewableSession(
-    record,
-    publishedRecordOf(record, published),
-  );
-  const needsReview =
-    completedStory !== undefined &&
-    reviewed !== undefined &&
-    reviewable !== undefined &&
-    !sessionReviewed(reviewed.get(completedStory), reviewable);
   const { title, identity, name, modelWords } = launchSubject(record.request);
   const { entryClass, label, tone, unreadReportWords } = shownSession(record);
   const { note } = sessionShown(record);

@@ -1,5 +1,5 @@
 // Ad hoc Cursor Start session with a chosen model and only one attached
-// image: the native input's first prompt is the Attached images path list
+// image: the initial prompt is the Attached images path list
 // (the numbered absolute path under the test HOME's launch-attachments
 // folder), then reporting context and the Taken story line. The generic
 // attachment journey is ./agent-launch-ad-hoc-attachments.spec.ts.
@@ -18,6 +18,7 @@ import {
   adHocDeveloperInput,
   expectAdHocReportingInput,
 } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import {
   expectCopiedAttachmentPath,
   pngA,
@@ -54,8 +55,8 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
-  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
   const record = keptRecord(dashboard.home);
 
   expect(record.request.model).toBe("gpt-5.2");
@@ -74,6 +75,7 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
     origin.project,
     "--model",
     "gpt-5.2",
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(cursor.calls()).toEqual([]);
 });

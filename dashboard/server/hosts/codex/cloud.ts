@@ -1,6 +1,5 @@
-// Codex CLI cloud events identify a thread before they confirm the turn.
-// Only confirmation creates a dashboard session. Its subsequent activity
-// and the workflow's Git publications are independent of the CLI exit.
+// The dashboard records the native thread at opening-turn acknowledgment.
+// A later refusal of that turn stays on the kept session.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
@@ -29,6 +28,7 @@ export function closeCloudClients() {
 const cloudEvent = z.discriminatedUnion("type", [
   z.object({ type: z.literal("thread.started"), thread_id: z.uuid() }),
   z.object({ type: z.literal("turn.started") }),
+  z.object({ type: z.literal("turn.completed") }),
   z.object({ type: z.literal("error"), message: z.string() }),
   z.object({
     type: z.literal("turn.failed"),
@@ -38,11 +38,14 @@ const cloudEvent = z.discriminatedUnion("type", [
 
 function submission(
   checkout: SubmissionCheckout,
-  input: string,
+  args: string[],
   signal: AbortSignal,
-): Promise<{ thread: string } | Exclude<HostLaunch, { kind: "launched" }>> {
+): Promise<
+  | { thread: string; openingFailure: Promise<string | undefined> }
+  | Exclude<HostLaunch, { kind: "launched" }>
+> {
   return new Promise((resolve) => {
-    const client = spawn("codex", ["exec", "--cloud", "--json", input], {
+    const client = spawn("codex", args, {
       cwd: checkout.path,
       env: inOwnRepository(developerShellEnvironment(process.env)),
       stdio: ["ignore", "pipe", "pipe"],
@@ -57,19 +60,25 @@ function submission(
       submitting.closed();
     });
     const lines = createInterface({ input: client.stdout });
+    let reportOpeningFailure: (explanation?: string) => void;
+    const openingFailure = new Promise<string | undefined>((settled) => {
+      reportOpeningFailure = settled;
+    });
     let thread: string | undefined;
     let detail = "";
+    let acknowledged = false;
     const abort = () => {
       client.kill();
       unconfirmed("The cloud launch wait ended.");
     };
-    const finish = () => {
+    const finish = (failure?: string) => {
       signal.removeEventListener("abort", abort);
       client.off("close", closed);
       lines.removeAllListeners("line");
       lines.close();
       client.stdout.resume();
       client.stderr.resume();
+      reportOpeningFailure(failure);
     };
     const unconfirmed = (message: string) => {
       finish();
@@ -79,20 +88,26 @@ function submission(
         explanation: `Codex Cloud did not confirm the first input. Check ${thread ?? "cloud history"} before retrying. ${new HostOperationFailure(message).message}`,
       });
     };
-    const closed = () => {
-      unconfirmed(detail);
+    const refused = (explanation: string) => {
+      finish();
+      resolve({ kind: "failed", reason: "refused", explanation });
+    };
+    const closed = (code: number | null) => {
+      if (acknowledged) finish();
+      else if (code === 2 && thread === undefined)
+        refused(
+          `Cannot start Codex Cloud. ${new HostOperationFailure(detail).message}`,
+        );
+      else unconfirmed(detail);
     };
     signal.addEventListener("abort", abort, { once: true });
     client.stderr.setEncoding("utf8").on("data", (chunk: string) => {
       detail = (detail + chunk).slice(-500);
     });
     client.once("error", (error) => {
-      finish();
-      resolve({
-        kind: "failed",
-        reason: "refused",
-        explanation: `Cannot start Codex Cloud. ${error.message}`,
-      });
+      refused(
+        `Cannot start Codex Cloud. ${new HostOperationFailure(error.message).message}`,
+      );
     });
     client.once("close", closed);
     lines.on("line", (line) => {
@@ -104,6 +119,14 @@ function submission(
       }
       const event = cloudEvent.safeParse(raw).data;
       if (!event) return;
+      if (acknowledged) {
+        if (event.type === "turn.failed") {
+          finish(
+            `Codex Cloud's opening turn failed. ${new HostOperationFailure(event.error.message).message}`,
+          );
+        } else if (event.type === "turn.completed") finish();
+        return;
+      }
       if (event.type === "thread.started") {
         thread = event.thread_id;
       } else if (event.type === "turn.started") {
@@ -111,17 +134,15 @@ function submission(
           unconfirmed("Missing cloud thread ID.");
           return;
         }
-        finish();
-        resolve({ thread });
-      } else {
+        acknowledged = true;
+        signal.removeEventListener("abort", abort);
+        resolve({ thread, openingFailure });
+      } else if (event.type === "error" || event.type === "turn.failed") {
         const message =
           event.type === "error" ? event.message : event.error.message;
-        finish();
-        resolve({
-          kind: "failed",
-          reason: "refused",
-          explanation: `Codex Cloud refused the first input. ${new HostOperationFailure(message).message}`,
-        });
+        refused(
+          `Codex Cloud refused the first input. ${new HostOperationFailure(message).message}`,
+        );
       }
     });
   });
@@ -140,7 +161,11 @@ export async function launchCloud(
     );
   const input = storyInput(request, cloud.instruction);
   signal.throwIfAborted();
-  const result = await submission(cloud.checkout, input, signal);
+  const args = ["exec", "--cloud", "--json"];
+  if (request.model !== undefined) args.push("--model", request.model);
+  if (request.effort !== undefined) args.push("--effort", request.effort);
+  args.push(input);
+  const result = await submission(cloud.checkout, args, signal);
   if (!("thread" in result)) return result;
   const session: CodexSession = {
     host: "codex",
@@ -149,5 +174,17 @@ export async function launchCloud(
     name: launchSessionName(source, request),
   };
   await record.session(session, { state: "confirmed", instruction: input });
+  void result.openingFailure
+    .then((explanation) =>
+      explanation === undefined
+        ? undefined
+        : record.openingTurnFailed(explanation),
+    )
+    .catch((error: unknown) => {
+      console.error(
+        "The Codex Cloud opening-turn failure could not be saved.",
+        error,
+      );
+    });
   return { kind: "launched", session, sessionState: { kind: "unknown" } };
 }

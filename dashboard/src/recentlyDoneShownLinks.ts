@@ -5,7 +5,6 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { launchSubject, type LaunchWithState } from "./agentLaunch.ts";
 import type { DoneStories } from "./doneStories.ts";
 import { useDoneLinkReads } from "./pageReads.tsx";
-import { currentPublishedSessions } from "./publishedSessions.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import {
@@ -28,15 +27,6 @@ export const RecentlyDoneLinkSources = createContext<Sources>({
   selected: "",
   work: undefined,
 });
-
-// The project's current published session records, while its work is shown.
-export function useCurrentPublishedSessions(sourceId: string) {
-  const { work } = useContext(RecentlyDoneLinkSources);
-  return currentPublishedSessions(
-    work?.source.id === sourceId ? work.publishedSessions : undefined,
-    new Date(),
-  );
-}
 
 type LinkFacts = {
   readonly key: string;
@@ -70,7 +60,7 @@ export function useShownDoneLinks(
   const { projects, selected, work } = useContext(RecentlyDoneLinkSources);
   const reads = useDoneLinkReads();
   // Only the facts a link reads make up the observation context, so detail a
-  // retained session's history adds keeps the links already shown.
+  // scoped session read adds keeps the links already shown.
   const rows = JSON.stringify((records ?? []).flatMap(linkFactsOf));
   const sources = JSON.stringify(projects);
   const shown = work?.done;

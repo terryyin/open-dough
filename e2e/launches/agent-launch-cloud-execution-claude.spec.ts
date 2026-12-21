@@ -29,9 +29,8 @@ import {
   test,
   trustSubmissionFolder,
 } from "./cloudClaude.ts";
-import { completedStart } from "./cloudCodex.ts";
 import { hostedDelivery, mainOf } from "./cloudHostedDelivery.ts";
-import { hostedBranch } from "./cloudHostedStart.ts";
+import { hostedBranch, hostedStartReceipt } from "./cloudHostedStart.ts";
 import {
   followToHostedSession,
   openOnWebName,
@@ -81,8 +80,7 @@ test("Return to the Claude Code cloud execution from Recently done after its sto
     });
   });
   await test.step("And the hosted start publishes one Take on the pin", async () => {
-    await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
-    expect(completedStart(dashboard.home)).toMatchObject({
+    expect(await hostedStartReceipt(dashboard.home)).toMatchObject({
       ok: true,
       requestedRevision: pin,
       observedRevision: pin,

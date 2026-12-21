@@ -3,7 +3,8 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { readFileOnBranch } from "../../src/authenticatedBranchRead.ts";
 import { readPublishedSnapshot } from "../../src/authenticatedRead.ts";
 import { boardBase, boardContent } from "../../src/boardTransfer.ts";
-import { boundaryPublishedSessions } from "../../src/publishedSessions.ts";
+import { listPublishedSessionsAt } from "../../src/publishedSessions.ts";
+import { storyHistoryKey } from "../../src/sessionHistory.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -12,10 +13,18 @@ afterEach(() => {
 const source = makeMe.aPublishedSource.openDough.please();
 const other = makeMe.aPublishedSource.pygardon.please();
 const signal = new AbortController().signal;
+const naming = (...stories: readonly string[]) =>
+  new Set(stories.map((story) => storyHistoryKey("open-dough", story)));
+const shownStories = naming("SEED-1#shown", "SEED-2#shown");
 const first = "1".repeat(40);
 const next = "2".repeat(40);
 const base = "a".repeat(64);
 const target = "b".repeat(64);
+
+const listing =
+  (project: typeof source, stories = shownStories) =>
+  (revision: string, signal: AbortSignal) =>
+    listPublishedSessionsAt(project, revision, stories, signal);
 
 function served(...answers: [string, unknown][]) {
   const fetched = vi.spyOn(globalThis, "fetch");
@@ -39,11 +48,31 @@ test("a listing can reorder, remove and insert sessions and continue from the re
     [target, { revision: next, base, count: 3, order: [[2, 1], d, [0, 1]] }],
     [target, { revision: next, base: target }],
   );
-  const read = boundaryPublishedSessions(source);
+  const read = listing(source);
   await read(first, signal);
   await expect(read(next, signal)).resolves.toEqual([c, d, a]);
   await expect(read(next, signal)).resolves.toEqual([c, d, a]);
   expect(sent().slice(1)).toEqual([base, target]);
+});
+
+test("a held answer for some stories continues at a newer revision, and is no base for other stories", async () => {
+  const a = makeMe.aSessionRecord.please();
+  const b = makeMe.aSessionRecord.please();
+  const sent = served(
+    [base, { revision: first, sessions: [a] }],
+    [base, { revision: next, base }],
+    [target, { revision: next, sessions: [a, b] }],
+    [target, { revision: next, base: target }],
+    [base, { revision: next, base }],
+  );
+  const shown = listing(source, naming("SEED-3#card"));
+  const further = listing(source, naming("SEED-3#card", "SEED-4#older"));
+  await shown(first, signal);
+  await expect(shown(next, signal)).resolves.toEqual([a]);
+  await expect(further(next, signal)).resolves.toEqual([a, b]);
+  await expect(further(next, signal)).resolves.toEqual([a, b]);
+  await expect(shown(next, signal)).resolves.toEqual([a]);
+  expect(sent()).toEqual([null, base, null, target, base]);
 });
 
 test.each([
@@ -67,7 +96,7 @@ test.each([
       [target, { revision: next, base, count: 2, order }],
       [target, { revision: next, sessions: [a, b] }],
     );
-    const read = boundaryPublishedSessions(source);
+    const read = listing(source);
     await read(first, signal);
     await expect(read(next, signal)).resolves.toEqual([a, b]);
     expect(sent().slice(1)).toEqual([base, null]);
@@ -79,7 +108,7 @@ test("a malformed full listing cannot become a baseline for the next read", asyn
     [base, { revision: first, sessions: [{}] }],
     [base, { revision: first, sessions: [] }],
   );
-  const read = boundaryPublishedSessions(other);
+  const read = listing(other);
   await expect(read(first, signal)).rejects.toThrow("shape");
   await expect(read(first, signal)).resolves.toEqual([]);
   expect(sent()).toEqual([null, null]);

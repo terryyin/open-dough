@@ -30,8 +30,12 @@ export const cursorRunnerKeepRequest = z.object({
   // CURSOR_CONFIG_DIR. Absent for Default sessions.
   configScope: z.string().min(1).optional(),
   // Absent when recovery resumes without typing. An empty string still types
-  // a return through LaunchInstruction, as launch already does.
+  // a return through LaunchInstruction, as a typed continuation does.
   instruction: z.string().optional(),
+  // A new session's opening instruction is already in args as the positional
+  // initial prompt. The runner confirms it when the screen is ready and does
+  // not type it. Resume continuations omit this.
+  initialPrompt: z.boolean().optional(),
   // Recovery: type only on the idle composer, not a working paint that still
   // shows the follow-up line. Launch omits this and uses the broader ready.
   idleComposer: z.boolean().optional(),

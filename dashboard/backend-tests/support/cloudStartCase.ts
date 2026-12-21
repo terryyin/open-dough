@@ -85,9 +85,9 @@ type CloudStart = Awaited<ReturnType<typeof cloudStart>>;
 
 export async function expectAdmission(
   { pin, run, start }: CloudStart,
-  workflow?: Workflow,
+  ...request: Parameters<CloudStart["start"]>
 ) {
-  expect(await start(workflow)).toMatchObject({ kind: "accepted" });
+  expect(await start(...request)).toMatchObject({ kind: "accepted" });
   expect(run).toHaveBeenCalledOnce();
   expect(run.mock.calls[0]?.[0].request).toMatchObject({
     identity: storyA.identity,

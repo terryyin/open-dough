@@ -13,10 +13,11 @@ import { homeReviewRepository } from "./support/reviewRepositoryFixture.ts";
 // Every later Git transfer of `repository`'s trunk check under `home`, after
 // the Board already opened from it, waits at the origin's upload-pack; so
 // does a Review's own fetch, which shares that repository. `untilHeld` waits
-// until one waits; `held` counts those that waited; `fail` ends each waiting
-// and later transfer as an origin that hung up; `releaseAt` lets them through
-// to a copy of the origin whose trunk is still `revision`, and `release` to
-// the origin itself.
+// until one waits; `held` counts those that waited; `letNextThrough` waits for
+// the next one and lets only that through; `fail` ends each waiting and later
+// transfer as an origin that hung up; `releaseAt` lets them through to a copy
+// of the origin whose trunk is still `revision`, and `release` to the origin
+// itself.
 export function holdLaterTrunkTransfers(home: string, repository: string) {
   const origin = routedOrigin(home, repository);
   const at = (name: string) => path.join(home, `later-upload-pack-${name}`);
@@ -25,12 +26,13 @@ export function holdLaterTrunkTransfers(home: string, repository: string) {
   const failing = at("failing");
   const served = at("served");
   const gate = at("gate");
+  const through = at("through");
   writeFileSync(log, "");
   writeFileSync(
     gate,
     `#!/bin/sh
-printf 'held\\n' >> "${log}"
-while [ ! -f "${released}" ]; do
+printf '%s\\n' "$$" >> "${log}"
+while [ ! -f "${released}" ] && [ ! -f "${through}-$$" ]; do
   if [ -f "${failing}" ]; then exit 1; fi
   sleep 0.05
 done
@@ -45,11 +47,17 @@ exec git upload-pack "$@"
     "remote.origin.uploadpack",
     gate,
   );
-  const held = () =>
-    readFileSync(log, "utf8").split("\n").filter(Boolean).length;
+  const waited = () => readFileSync(log, "utf8").split("\n").filter(Boolean);
+  const held = () => waited().length;
+  let letThrough = 0;
   return {
     held,
     untilHeld: () => expect.poll(held, { timeout: 30_000 }).toBeGreaterThan(0),
+    letNextThrough: async () => {
+      await expect.poll(held).toBeGreaterThan(letThrough);
+      writeFileSync(`${through}-${String(waited()[letThrough])}`, "");
+      letThrough += 1;
+    },
     fail: () => {
       writeFileSync(failing, "");
     },

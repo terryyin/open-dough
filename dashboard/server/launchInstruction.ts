@@ -1,23 +1,23 @@
-// Enters one launch instruction into a kept client once its server-side
-// screen is ready. A screen inside a synchronized update is judged after
-// that update finishes. A ready screen settles the launch wait even when no synchronized
-// frame arrived, except that a pasted instruction settles it only once the
-// client answered its submitted chip or the composer is showing that text, or
-// a later frame finished showing neither the chip, that text, nor the empty
-// composer. A screen that is not ready still
-// waits for a completed frame. The client exiting also settles the wait. A
-// later screen can still accept the instruction.
+// Enters one typed continuation into a kept client once its server-side
+// screen is ready, or confirms an initial prompt that is already the
+// client's argv. A screen inside a synchronized update is judged after
+// that update finishes. A ready screen settles the launch wait even when no
+// synchronized frame arrived, except that a pasted continuation settles it
+// only once the client answered its submitted chip, or a later frame
+// finished showing neither the chip nor the empty composer. A screen that
+// is not ready still waits for a completed frame. The client exiting also
+// settles the wait. A later screen can still accept the instruction.
 import type { ScreenReadiness } from "./launchHosts.ts";
 import { KeptClientScreen } from "./keptClientScreen.ts";
-import {
-  showsPasteChip,
-  showsUnsentInstruction,
-} from "./launchInstructionDraft.ts";
+import { showsPasteChip } from "./launchInstructionDraft.ts";
 
 export type LaunchInstructionInput = {
   readonly instruction: string;
   readonly ready: ScreenReadiness;
   readonly onEntered: () => Promise<void>;
+  // The instruction is already the client's positional initial prompt.
+  // A ready screen confirms it. Nothing is written into the client.
+  readonly initialPrompt?: boolean;
 };
 
 export class LaunchInstruction {
@@ -96,17 +96,10 @@ export class LaunchInstruction {
     const pastedChip = showsPasteChip(screen.text());
     if (!this.entered && this.pasted) {
       // A paste chip is not the empty composer and has no synchronized frame.
-      // The same is true of the instruction left as composer text, including
-      // a wrapped tail on the arrow line while the empty prompt is still on
-      // screen. Submit either before the empty-composer wait would return.
-      // The wait settles on the client's answer to that submit, a later
-      // finished frame or ready screen, so the screen read after the launch
-      // is not the unsent draft.
-      const draft = showsUnsentInstruction(
-        screen.text(),
-        this.launch.instruction,
-      );
-      if (pastedChip || draft) {
+      // Submit it before the empty-composer wait would return. The wait
+      // settles on the client's answer to that submit, a later finished
+      // frame, or a ready screen.
+      if (pastedChip) {
         await this.submitPaste(screen);
         return;
       }
@@ -114,9 +107,9 @@ export class LaunchInstruction {
       // the empty composer, as when output written before the paste arrives
       // late.
       if (ready) return;
-      // Only a frame that itself finished showing neither the chip, the
-      // pasted text, nor the composer answers the paste. The screen now can
-      // be that paint still arriving after a frame that showed the composer.
+      // Only a frame that itself finished showing neither the chip nor the
+      // composer answers the paste. The screen now can be that paint still
+      // arriving after a frame that showed the composer.
       const frame = screen.completedFrameScreen();
       if (
         frame === undefined ||
@@ -135,11 +128,21 @@ export class LaunchInstruction {
     if (!screen.completedFrame() && !ready) return;
     screen.takeFrame();
     if (!this.entered && ready) {
+      if (this.launch.initialPrompt === true) {
+        this.entered = true;
+        try {
+          await this.launch.onEntered();
+        } catch {
+          // The prompt was already submitted. A failed save leaves the uncertain record.
+        }
+        this.announce();
+        return;
+      }
       const instruction = this.launch.instruction;
-      // Cursor keeps a long or multiline burst as an unsent paste chip, or as
-      // the text itself in the composer, and folds a return in that same
-      // burst into the paste. Submit with a later Enter once the chip or
-      // that text is on screen.
+      // A typed continuation that is long or multiline stays an unsent paste
+      // chip, and a return in that same burst folds into the paste. Submit
+      // with a later Enter once the chip is on screen. A new session's
+      // opening instruction is an initial prompt and never takes this path.
       if (instruction.includes("\n") || instruction.length > 800) {
         this.pasted = true;
         if (!this.client.writeInstruction(instruction)) {
@@ -147,10 +150,9 @@ export class LaunchInstruction {
           this.announce();
           return;
         }
-        // The wait settles once the client answered the submitted chip or
-        // composer text, or a later frame finished showing neither that
-        // draft nor the empty composer, so the launch never returns before
-        // that answer.
+        // The wait settles once the client answered the submitted chip, or a
+        // later frame finished showing neither that chip nor the empty
+        // composer, so the launch never returns before that answer.
         return;
       } else {
         this.entered = true;

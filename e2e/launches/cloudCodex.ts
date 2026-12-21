@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { installHostedStart } from "./cloudHostedStart.ts";
 import { installSubmissionCapture } from "./cloudSubmission.ts";
@@ -24,17 +24,32 @@ if (process.argv[2] !== "exec") return require("./codex.cjs");
 const fs = require("node:fs");
 const home = require("node:os").homedir();
 require("./capture-submission.cjs");
+const prompt = process.argv.at(-1);
 fs.appendFileSync(home + "/submitted", JSON.stringify({args:process.argv.slice(2), cwd:process.cwd(), pid:process.pid}) + "\\n");
 console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
 if (fs.existsSync(home + "/refuse")) {
   console.log(JSON.stringify({type:"error", message:"Cloud turn refused"}));
   process.exitCode = 1;
-} else if (process.argv[5].startsWith("$dough-execute-plan ") || fs.existsSync(home + "/prepare")) {
+} else if (fs.existsSync(home + "/hold-refusal")) {
+  const watcher = fs.watch(home, () => {
+    if (!fs.existsSync(home + "/release-refusal")) return;
+    watcher.close();
+    console.log(JSON.stringify({type:"turn.failed", error:{message:"The requested model is unavailable (modelNotFound)"}}));
+    process.exitCode = 1;
+  });
   console.log(JSON.stringify({type:"turn.started"}));
-  const receipt = require("./hosted-start.cjs").start(process.argv[5]);
+} else if (prompt.startsWith("$dough-execute-plan ") || fs.existsSync(home + "/prepare")) {
+  console.log(JSON.stringify({type:"turn.started"}));
+  function finish(result) {
+    fs.writeFileSync(home + "/receipt", result);
+    fs.renameSync(home + "/receipt", home + "/completed");
+  }
+  process.once("uncaughtExceptionMonitor", error => finish(JSON.stringify({
+    failure: error.message, status: error.status, stdout: error.stdout?.toString()
+  })));
+  const receipt = require("./hosted-start.cjs").start(prompt);
   console.log(JSON.stringify({type:"turn.completed"}));
-  fs.writeFileSync(home + "/receipt", receipt);
-  fs.renameSync(home + "/receipt", home + "/completed");
+  finish(receipt);
 } else {
   // Keep the CLI connected to a hosted turn until the dashboard closes.
   process.on("SIGTERM", () => {
@@ -61,16 +76,15 @@ export function prepareInCloud(home: string) {
   writeFileSync(path.join(home, "prepare"), "");
 }
 
-// The hosted start's receipt becomes readable only after the turn ends.
-export function completedStart(home: string) {
-  const file = path.join(home, "completed");
-  return existsSync(file)
-    ? (JSON.parse(readFileSync(file, "utf8")) as unknown)
-    : undefined;
-}
-
 export function refuseCloudTurn(home: string) {
   writeFileSync(path.join(home, "refuse"), "");
+}
+
+export function holdCloudTurnRefusal(home: string) {
+  writeFileSync(path.join(home, "hold-refusal"), "");
+  return () => {
+    writeFileSync(path.join(home, "release-refusal"), "");
+  };
 }
 
 export async function prepareCloudProject({

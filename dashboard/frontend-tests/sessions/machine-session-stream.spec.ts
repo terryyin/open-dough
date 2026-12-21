@@ -9,6 +9,7 @@ import {
   sessionsReading,
   workingSession,
 } from "./session-card-mount.ts";
+import { pageOpened } from "./page-opening-reads.ts";
 import { cardSession } from "./session-card-page.ts";
 
 test("a changed notice reconciles the shown card, coalescing a newer burst during the read", async () => {
@@ -31,6 +32,7 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
   const read = vi
     .fn<MachineReadSource["readSessionsSince"]>()
     .mockResolvedValueOnce(sessionsReading("initial", working))
+    .mockResolvedValueOnce(sessionsReading("initial", working))
     .mockReturnValueOnce(held)
     .mockResolvedValueOnce(sessionsReading("http-ahead", review))
     .mockResolvedValueOnce(sessionsReading("latest", waiting));
@@ -40,20 +42,21 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
   });
   const { entry, reads } = cardSession();
   await reads("Working");
+  await pageOpened(read);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
   if (callbacks === undefined) throw new Error("Missing stream callbacks");
 
   callbacks.onSessionsRevision?.("initial");
   callbacks.onSessionsRevision?.("first-change");
-  await expect.poll(() => read).toHaveBeenCalledTimes(2);
+  await expect.poll(() => read).toHaveBeenCalledTimes(1);
   expect(read.mock.lastCall?.[0]).toBe("initial");
 
   callbacks.onSessionsRevision?.("superseded");
   callbacks.onSessionsRevision?.("latest");
   answer(sessionsReading("first-change", waiting));
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
-  expect(read).toHaveBeenCalledTimes(3);
+  expect(read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBe("first-change");
 
   // HTTP saw an observation before its notice arrived. When the digest
@@ -61,7 +64,7 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
   callbacks.onSessionsRevision?.("http-ahead");
   // A developer's click on the entry separates the two notices.
   await entry.getByText("Ready for review").click();
-  expect(read).toHaveBeenCalledTimes(3);
+  expect(read).toHaveBeenCalledTimes(2);
   callbacks.onSessionsRevision?.("latest");
   await expect.element(entry.getByText("Needs input")).toBeVisible();
   expect(read.mock.lastCall?.[0]).toBe("http-ahead");
@@ -69,5 +72,5 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
   callbacks.onLost();
   callbacks.onSessionsRevision?.("ended");
   await expect.element(entry.getByText("Needs input")).toBeVisible();
-  expect(read).toHaveBeenCalledTimes(4);
+  expect(read).toHaveBeenCalledTimes(3);
 });

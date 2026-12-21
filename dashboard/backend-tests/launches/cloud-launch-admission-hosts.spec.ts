@@ -1,5 +1,5 @@
-// Which workflows each host's cloud takes, and that none takes a host's local
-// default effort. The story and settings rules are shared by every host
+// Which workflows and settings each host's cloud takes, and that none takes a
+// host's local default effort. The story rules are shared by every host
 // (./cloud-launch-admission.spec.ts).
 import { expect, test } from "vitest";
 import {
@@ -26,16 +26,28 @@ test.each(["refinement", "execution"] as const)(
 test("a cursor cloud refinement is refused", async () => {
   await expectRefusal(
     await cloudStart(undefined, "cursor"),
-    "Grok Build has no cloud",
+    "GraphBuild has no cloud",
     "refinement",
   );
 });
 
-test("Claude Code cloud refuses a chosen effort", async () => {
+test("Codex Cloud takes a chosen model and effort", async () => {
+  const machine = await cloudStart();
+  const chosen = { model: "gpt-5", effort: "high" };
+
+  await expectAdmission(machine, "execution", chosen);
+
+  expect(machine.run.mock.calls[0]?.[0].request).toMatchObject(chosen);
+});
+
+test.each([
+  ["a chosen model", { model: "opus" }],
+  ["a chosen effort", { effort: "medium" }],
+])("Claude Code cloud refuses %s", async (...[, chosen]) => {
   await expectRefusal(
     await cloudStart(undefined, "claude"),
     "Claude Code cloud requires tracked refinement with default settings",
     "refinement",
-    { effort: "medium" },
+    chosen,
   );
 });

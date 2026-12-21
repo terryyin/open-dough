@@ -32,8 +32,7 @@ import {
   trustSubmissionFolder,
   typedIntoClaude,
 } from "./cloudClaude.ts";
-import { completedStart } from "./cloudCodex.ts";
-import { hostedAgent } from "./cloudHostedStart.ts";
+import { hostedAgent, hostedStartReceipt } from "./cloudHostedStart.ts";
 import {
   captureSubmission,
   leaveUnpublishedWork,
@@ -156,8 +155,7 @@ test("Claude Code cloud refinement starts once from the published project and pr
     );
   });
   await test.step("And the hosted session announces the preparation on that revision", async () => {
-    await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
-    expect(completedStart(dashboard.home)).toMatchObject({
+    expect(await hostedStartReceipt(dashboard.home)).toMatchObject({
       ok: true,
       requestedRevision: pin,
       observedRevision: pin,
@@ -230,6 +228,6 @@ test("A folder Claude Code does not trust yet stops the start until I trust it",
   });
   await test.step("And the hosted turn finishes its start", async () => {
     // The hosted turn works in this machine's home until its start ends.
-    await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
+    await hostedStartReceipt(dashboard.home);
   });
 });

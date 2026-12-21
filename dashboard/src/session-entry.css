@@ -40,9 +40,23 @@
 }
 
 .session-entry-host,
-.session-entry-model {
+.session-entry-model,
+.session-entry-cloud-settings {
   color: var(--quiet);
   font-size: var(--text-xs);
+}
+
+.session-entry-cloud-settings {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.session-entry-cloud-settings :is(th, td) {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  vertical-align: top;
 }
 
 .session-entry-controls {

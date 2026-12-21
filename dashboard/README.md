@@ -13,6 +13,12 @@ Development edits and hot reload never refresh or restart production.
 Development and production keep separate project lists but share machine-local
 launch and session records.
 
+The Sessions overview lists open and Done sessions. It includes launch
+attempts that need attention. Opening a Done report fetches its text.
+Reopening **Follow up** checks the session again for a newer landing. These
+reads leave saved records and published Session history intact. Reload an
+older tab after a dashboard update if it can no longer open a report.
+
 macOS session alerts use Open Dough's notification sender. Set it up with
 `npm run setup-notifier:dashboard -- --test` and choose Allow when macOS asks.
 It needs a separately installed `terminal-notifier` 3.1 or newer

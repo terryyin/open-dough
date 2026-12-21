@@ -119,8 +119,6 @@ test("the published hosted start counts when this checkout has none", async () =
 });
 
 test.each([
-  { choice: "a model", extra: { model: "gpt-5" } },
-  { choice: "an effort", extra: { effort: "high" } },
   { choice: "workflow options", extra: { options: ["--trunk"] } },
   {
     choice: "a kept attachment",
@@ -129,7 +127,7 @@ test.each([
 ])("a cloud request naming $choice is refused", async ({ extra }) => {
   await expectRefusal(
     await cloudStart(),
-    "default settings and no attachments",
+    "no workflow options, and no attachments",
     "execution",
     extra,
   );

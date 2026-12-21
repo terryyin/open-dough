@@ -45,8 +45,7 @@ import {
   test,
   trustSubmissionFolder,
 } from "./cloudClaude.ts";
-import { completedStart } from "./cloudCodex.ts";
-import { hostedAgent } from "./cloudHostedStart.ts";
+import { hostedAgent, hostedStartReceipt } from "./cloudHostedStart.ts";
 import { mainOf } from "./cloudHostedDelivery.ts";
 import { landHostedPreparation } from "./cloudHostedPreparation.ts";
 import {
@@ -103,8 +102,7 @@ test("Return to the same claude.ai session and its landed plan after the Dashboa
   const announced =
     await test.step("And the hosted session announces the preparation", async () => {
       push.release();
-      await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
-      expect(completedStart(dashboard.home)).toMatchObject({
+      expect(await hostedStartReceipt(dashboard.home)).toMatchObject({
         ok: true,
         requestedRevision: pin,
         observedRevision: pin,

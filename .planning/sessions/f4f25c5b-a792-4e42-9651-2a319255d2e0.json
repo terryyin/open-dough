@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "f4f25c5b-a792-4e42-9651-2a319255d2e0",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T05:02:57.011Z",
+  "story": "SEED-490#retire-the-bulk-sessions-read",
+  "ranges": [
+    {
+      "base": "c75996dab06957fb5f967dfbacbeeaf4177c7510",
+      "candidate": "9a29d3d7b0cc541268a3b99b98b3dee07e988893"
+    },
+    {
+      "base": "9a29d3d7b0cc541268a3b99b98b3dee07e988893",
+      "candidate": "58319642836aaa13681e7d95d9c4c4b5b3c602f5"
+    },
+    {
+      "base": "58319642836aaa13681e7d95d9c4c4b5b3c602f5",
+      "candidate": "391a58893813b39bf880647fa2d026da3d31c043"
+    },
+    {
+      "base": "391a58893813b39bf880647fa2d026da3d31c043",
+      "candidate": "5ef44c628cd33af3c4867ab7d006062fbbc29563"
+    }
+  ]
+}

@@ -13,7 +13,9 @@ import { openProjectLaunch, startedSession } from "../startSessionPage.ts";
 import { cursorHeldLabels } from "../../src/cursorHeldLabel.ts";
 import { hostDescriptions } from "../../src/hostDescription.ts";
 import { agentLaunchEndpoint } from "../../src/launchRequest.ts";
+import { sessionHistoryQuery } from "../../src/sessionHistory.ts";
 import type { HostOperations } from "../../src/sessionCapabilities.ts";
+import { everyDoneSession } from "./everyDoneSession.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { sessionAction, sessionActions } from "./sessionEntryDisclosure.ts";
 import { startedSessionTerminal } from "./startedSessionTerminal.ts";
@@ -23,12 +25,12 @@ import { expectCurrentTakenTerminalOffered } from "../currentTakenTerminal.ts";
 export const instruction = "inspect this session";
 
 export const unknownWords =
-  "Activity unknown: Grok Build has no passive status for this session";
+  "Activity unknown: GraphBuild has no passive status for this session";
 
 export function expectCursorUnknownWording(): void {
   expect(hostDescriptions.cursor.unknownObservation).toEqual({
     label: "Activity unknown",
-    note: "Grok Build has no passive status for this session",
+    note: "GraphBuild has no passive status for this session",
   });
   expect(unknownWords).not.toContain("session list could not be read");
   expect(unknownWords).not.toContain("Continue this conversation in Codex");
@@ -56,12 +58,15 @@ export function readLog(file: string | undefined): string {
   }
 }
 
+// A read of the open sessions and every Done one.
+const everyDone = sessionHistoryQuery(everyDoneSession);
+
 export function projectedSessions(page: Page): Promise<SessionsAnswer> {
   return page.evaluate(async (endpoint) => {
     const response = await fetch(endpoint);
     if (!response.ok) throw new Error("Sessions could not be read.");
     return (await response.json()) as SessionsAnswer;
-  }, agentLaunchEndpoint);
+  }, `${agentLaunchEndpoint}?${everyDone.toString()}`);
 }
 
 export function cursorRecord(answer: SessionsAnswer, sessionId: string) {

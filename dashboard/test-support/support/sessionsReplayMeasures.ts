@@ -25,9 +25,10 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import {
   sessionsAudienceParameter,
-  sessionsHistoryAudience,
+  retainedSessionScope,
   sessionsRevisionHeader,
 } from "../../src/machineSessionsRevision.ts";
+import type { SessionReference } from "../../src/sessionReference.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { rawRequest } from "./rawHttp.ts";
 import { incidentEntries, type RecordedStall } from "./readDiagnostics.ts";
@@ -70,16 +71,25 @@ export type Asked = {
 const browserEncodings = "gzip, deflate, br, zstd";
 
 // The sessions answer to a viewer holding `held`, if any, timed from send
-// to the last byte received; the history's when `history`.
+// to the last byte received or a single retained detail.
 export async function askSessions(
   server: DashboardServer,
   held?: string,
-  history = false,
+  session?: SessionReference,
 ): Promise<Asked> {
+  const url = new URL("/__agent-launch", server.baseURL);
+  if (session) {
+    url.searchParams.set(
+      sessionsAudienceParameter,
+      retainedSessionScope.audience,
+    );
+    url.searchParams.set(retainedSessionScope.host, session.host);
+    url.searchParams.set(retainedSessionScope.session, session.sessionId);
+  }
   const from = Date.now();
   const started = performance.now();
   const response = await rawRequest({
-    url: `${server.baseURL}/__agent-launch${history ? `?${sessionsAudienceParameter}=${sessionsHistoryAudience}` : ""}`,
+    url: url.toString(),
     headers: {
       Origin: server.origin,
       "Accept-Encoding": browserEncodings,

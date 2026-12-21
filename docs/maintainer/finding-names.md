@@ -1,41 +1,43 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-12-14 (Asia/Singapore)
+## Combined maintenance — 2026-12-21 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard. Only Open Dough's and Pygardon's logs changed since the previous
-cycle. Terry Talks has process retrospectives enabled and has no canonical
-log. Mahjong has no `open-dough.json`, so its process retrospective is off and
-it is outside the source set. See the [watch assessment](near-term-watch-list.md).
+and Lizard. Open Dough's, Pygardon's and Lizard's logs changed since the
+previous cycle. Terry Talks has process retrospectives enabled and has no
+canonical log. Mahjong has no `.planning/open-dough.json`, so its process
+retrospective is off and it is outside the source set. See the
+[watch assessment](near-term-watch-list.md).
 
-The local phase moved Open Dough's DD-696 (a DD-216 occurrence) and DD-703
-to its ProjectFindings.md, and Pygardon's DD-606 Git-identity facet to its
-ProjectFindings.md. New shared identities: [ODF-625](findings/ODF-625.md)
-to [ODF-630](findings/ODF-630.md). Pygardon added an
-[ODF-338](findings/ODF-338.md) occurrence.
+The local phase moved Open Dough's DD-705 and nine Pygardon records to their
+projects' findings. New shared identities: [ODF-631](findings/ODF-631.md) to
+[ODF-640](findings/ODF-640.md).
 
-[ODF-600](findings/ODF-600.md) leads, as its only selection: four days after
-Pygardon installed `v0.3.122`, which carried the inheritance response, a
-records-only completion wait still timed out with the tip `undiscovered`. The
-eleven earlier executions make the mechanism well established; whether the
-response reaches adapter-backed CI is the unknown the story settles first.
-[ODF-628](findings/ODF-628.md) (two executions, no CI proof leads) was the
-strongest alternative, but its source fix only awaits a release.
-[ODF-627](findings/ODF-627.md) (two executions, one removal lost
-protection) is **Other**; it was queued on the decisions below. [ODF-629](findings/ODF-629.md),
-[ODF-630](findings/ODF-630.md) and the watch's plan 993 observation are
-single low-cost executions. Earlier priorities and dispositions are
-[recoverable in Git](https://github.com/terryyin/open-dough/blob/0317238821224a3940691e047aa0fe7e97fee480/docs/maintainer/finding-names.md).
+[ODF-633](findings/ODF-633.md) leads, as the only selection. The installed CI
+diagnostic cannot read job logs that contain terminal colours through GitHub CLI
+2.108.0. It is reproduced, it removes the evidence exactly when CI fails, and it
+reaches every installation as the CLI is updated.
 
-**Decisions** (Terry, 2026-12-14): [ODF-625](findings/ODF-625.md) — no
-shared response, tolerate unless it recurs; [ODF-626](findings/ODF-626.md) —
-the session reported its stop under another story's launch, so a Dashboard
-story is queued third; [ODF-627](findings/ODF-627.md) — queued second,
-response delivered 2026-12-15 with its field result pending;
-[ODF-628](findings/ODF-628.md) — clients are unaffected, so it waits for an
-ordinary release.
+[ODF-150](findings/ODF-150.md) was the strongest alternative and has the larger
+demonstrated cost: four executions with red CI in three days, all after the
+latest response. It is not queued, because three responses in a row have not
+held; see the decision below.
+[ODF-600](findings/ODF-600.md) had 25 further executions, all before Pygardon
+declared its exclusion, and then its first success.
 
-Codes are permanent. Highest allocated is ODF-630.
+**Decisions** (Terry, 2026-12-21): [ODF-150](findings/ODF-150.md#response-observation-2026-12-21)
+— hosted CI is the detector and no further response is queued;
+[ODF-480](findings/ODF-480.md) — queued second; [ODF-634](findings/ODF-634.md)
+with [ODF-479](findings/ODF-479.md) — queued third;
+[ODF-631](findings/ODF-631.md), [ODF-632](findings/ODF-632.md),
+[ODF-635](findings/ODF-635.md), [ODF-636](findings/ODF-636.md),
+[ODF-638](findings/ODF-638.md) and [ODF-640](findings/ODF-640.md) — no
+response, left as they are.
+
+Earlier priorities, dispositions and the decisions of 2026-12-14 are
+[recoverable in Git](https://github.com/terryyin/open-dough/blob/75a69db9c941ca4ca90f57c26b0edd88602e8331/docs/maintainer/finding-names.md).
+
+Codes are permanent. Highest allocated is ODF-640.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -497,3 +499,13 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-628 — [The installed CI proof lead reader rejects a summary the source reader accepts](findings/ODF-628.md) <a id="odf-628"></a>
 ## ODF-629 — [A long proof runs after its required power precondition fails](findings/ODF-629.md) <a id="odf-629"></a>
 ## ODF-630 — [CI setup uses a repository name typed by the coordinator instead of the authorized remote's](findings/ODF-630.md) <a id="odf-630"></a>
+## ODF-631 — [A plan schedules live provider trials before checking what the provider documents](findings/ODF-631.md) <a id="odf-631"></a>
+## ODF-632 — [A finished slice counts as overrun because its hand-back arrives late](findings/ODF-632.md) <a id="odf-632"></a>
+## ODF-633 — [The installed CI diagnostic cannot read job logs through a current GitHub CLI](findings/ODF-633.md) <a id="odf-633"></a>
+## ODF-634 — [Admission publishes a draft and leaves its copy in the preparation worktree](findings/ODF-634.md) <a id="odf-634"></a>
+## ODF-635 — [A person’s device check answers for a device it did not use](findings/ODF-635.md) <a id="odf-635"></a>
+## ODF-636 — [A coordinator corrects a service contract on a premise an existing case disproves](findings/ODF-636.md) <a id="odf-636"></a>
+## ODF-637 — [A test server offered to a person stops before they use it](findings/ODF-637.md) <a id="odf-637"></a>
+## ODF-638 — [A new test file is written over an existing suite](findings/ODF-638.md) <a id="odf-638"></a>
+## ODF-639 — [A matching rule is accepted on its examples although it fails on unchanged input](findings/ODF-639.md) <a id="odf-639"></a>
+## ODF-640 — [A plan leaves the owner of a rule open and the refactor pass stops for it](findings/ODF-640.md) <a id="odf-640"></a>

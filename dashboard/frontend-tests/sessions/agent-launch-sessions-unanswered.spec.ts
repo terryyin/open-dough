@@ -7,6 +7,7 @@ import {
   readyStory,
   revealPage,
 } from "./session-card-mount.ts";
+import { pageOpened } from "./page-opening-reads.ts";
 import { cardSession } from "./session-card-page.ts";
 
 test("a sessions read told to ask again keeps the listed sessions, and a hidden page stops waiting on its read", async () => {
@@ -27,6 +28,8 @@ test("a sessions read told to ask again keeps the listed sessions, and a hidden 
   const { entry } = cardSession();
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
 
+  await pageOpened(readSessionsSince);
+
   const nextPoll = async (expectedCount: number) =>
     expect
       .poll(async () => {
@@ -36,7 +39,7 @@ test("a sessions read told to ask again keeps the listed sessions, and a hidden 
       .toBe(expectedCount);
 
   answerWith(undefined);
-  for (const expectedCount of [2, 3]) {
+  for (const expectedCount of [1, 2]) {
     await nextPoll(expectedCount);
     expect(readSessionsSince.mock.lastCall?.[0]).toBe("listed");
     await expect.element(entry.getByText("Ready for review")).toBeVisible();
@@ -53,13 +56,13 @@ test("a sessions read told to ask again keeps the listed sessions, and a hidden 
       };
     }),
   );
-  await nextPoll(4);
+  await nextPoll(3);
   const signal = readSessionsSince.mock.lastCall?.[1];
   expect(signal?.aborted).toBe(false);
   revealPage();
   await expect.poll(() => signal?.aborted).toBe(true);
   settle();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  expect(readSessionsSince).toHaveBeenCalledTimes(4);
+  expect(readSessionsSince).toHaveBeenCalledTimes(3);
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
 });

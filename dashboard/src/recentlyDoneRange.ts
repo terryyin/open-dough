@@ -25,7 +25,7 @@
 // discard it. Ordinary semantic references do not.
 
 import { createContext, useContext, useState } from "react";
-import type { LaunchRecord } from "./agentLaunch.ts";
+import { launchSubject, type LaunchRecord } from "./agentLaunch.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { untilOwnMove } from "./storyCardFocus.ts";
 
@@ -38,6 +38,8 @@ type Destination = {
   readonly id: number;
   readonly sourceId: string;
   readonly entry: HeldEntry;
+  // The story that places the entry, whose sessions must be read first.
+  readonly story: string | undefined;
   readonly answer?: "reached" | "absent";
 };
 
@@ -83,10 +85,17 @@ export function useRecentlyDoneRange(shownSource: string | undefined) {
     setRange(latestOf(shownSource));
   }
   const { destination } = range;
-  const demandEntry = (sourceId: string, entry: HeldEntry): number => {
+  const demandEntry = (
+    sourceId: string,
+    entry: HeldEntry,
+    story: string | undefined,
+  ): number => {
     demands += 1;
     const id = demands;
-    setRange((last) => ({ ...last, destination: { id, sourceId, entry } }));
+    setRange((last) => ({
+      ...last,
+      destination: { id, sourceId, entry, story },
+    }));
     return id;
   };
   // Answers the destination `id` with `answer`, or extends the range through
@@ -164,13 +173,15 @@ export function useRecentlyDoneRange(shownSource: string | undefined) {
     // Asks the list for the entry of `record`'s session in its project;
     // answers the demand, by which its answer is found (`answerOf`).
     demand: (record: LaunchRecord): number => {
-      return demandEntry(record.request.source, {
-        session: sessionKey(record.session),
-      });
+      return demandEntry(
+        record.request.source,
+        { session: sessionKey(record.session) },
+        launchSubject(record.request).identity,
+      );
     },
     // A semantic story reference asks for the same list's story entry.
     demandStory: (sourceId: string, identity: string): number =>
-      demandEntry(sourceId, { story: identity }),
+      demandEntry(sourceId, { story: identity }, identity),
     // While the destination `id` is still to be answered, the developer's
     // own move gives it up, keeping the entries already shown, and calls
     // `gaveUp`; the returned stop ends the wait first.

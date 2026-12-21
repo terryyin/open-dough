@@ -5,6 +5,7 @@ import {
   cloudExecutionRefusal,
   cloudHostRefusal,
   cloudName,
+  cloudTakesSettings,
 } from "../src/cloudStory.ts";
 import type { WorkEntry } from "../src/publishedWork.ts";
 import { snapshotRepositoryPath } from "../src/sourceLink.ts";
@@ -101,16 +102,17 @@ export async function pinCloudRequest(
   const cloud = cloudName(request.host);
   const unsupported = cloudHostRefusal(request.host);
   if (unsupported !== undefined) return refused(unsupported);
+  const takesSettings = cloudTakesSettings(request.host);
   if (
+    (!takesSettings &&
+      (request.model !== undefined || request.effort !== undefined)) ||
     request.policy !== undefined ||
-    request.model !== undefined ||
-    request.effort !== undefined ||
     request.options?.length ||
     request.attachmentClaims?.length ||
     request.attachments !== undefined
   )
     return refused(
-      `${cloud} requires tracked ${request.workflow} with default settings and no attachments.`,
+      `${cloud} requires tracked ${request.workflow} with ${takesSettings ? "the standard session policy, no workflow options, and no attachments" : "default settings and no attachments"}.`,
     );
 
   const folder = machine.checkout(source);

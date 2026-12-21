@@ -12,13 +12,11 @@ import {
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { watchScopedReads } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
-  sessionsAttemptAudience,
-  sessionsAttemptParameter,
-  sessionsAudienceParameter,
-  sessionsHistoryAudience,
-} from "../../dashboard/src/machineSessionsRevision.ts";
-import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+  attempts,
+  attemptsAttending,
+} from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   expect,
   test,
@@ -32,25 +30,9 @@ import {
   openProjectLaunch,
   startSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
-import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-
-function retainedReads(page: Page) {
-  const history: string[] = [];
-  const attemptIds: (string | null)[] = [];
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.pathname !== agentLaunchEndpoint || request.method() !== "GET")
-      return;
-    const audience = url.searchParams.get(sessionsAudienceParameter);
-    if (audience === sessionsHistoryAudience) history.push(request.url());
-    if (audience === sessionsAttemptAudience)
-      attemptIds.push(url.searchParams.get(sessionsAttemptParameter));
-  });
-  return { history, attemptIds };
-}
 
 async function withSessionReadsHeld(page: Page, act: () => Promise<void>) {
   let release = () => {};
@@ -102,14 +84,6 @@ async function reconcileFromAnotherPage(
   }
 }
 
-async function overviewAttempts(dashboard: DashboardServer) {
-  const response = await rawRequest({
-    url: `${dashboard.baseURL}${agentLaunchEndpoint}`,
-    headers: { Origin: dashboard.origin },
-  });
-  return (JSON.parse(response.body) as { attempts: unknown[] }).attempts;
-}
-
 test("a launched ad hoc start leaves the overview and its page presents the session from its retained attempt", async ({
   page,
   dashboard,
@@ -117,15 +91,14 @@ test("a launched ad hoc start leaves the overview and its page presents the sess
 }) => {
   const observed = await test.step("Given Claude can start a session", () => {
     dashboard.claudeScenario("launched");
-    return retainedReads(page);
+    return watchScopedReads(page);
   });
 
   await test.step("When I open the Board", () =>
     openInstalledStoryBoard(page, origin));
 
-  await test.step("Then opening the dashboard reads no retained history or attempts", () => {
-    expect(observed.history).toEqual([]);
-    expect(observed.attemptIds).toEqual([]);
+  await test.step("Then opening the dashboard reads no scoped detail", () => {
+    expect(observed).toEqual([]);
   });
 
   await test.step("When I start a blank session and another page reconciles it before this page reads the outcome", () =>
@@ -153,14 +126,13 @@ test("a launched ad hoc start leaves the overview and its page presents the sess
 
   const known =
     await test.step("And the only launched attempt is absent from the overview", async () => {
-      expect(await overviewAttempts(dashboard)).toEqual([]);
+      expect(await attemptsAttending(dashboard)).toEqual([]);
       const kept = await attempts(dashboard);
       expect(kept.map(({ outcome }) => outcome?.kind)).toEqual(["launched"]);
       return kept[0]?.id;
     });
 
-  await test.step("And the page read its own accepted attempt once with no bulk history read", () => {
-    expect(observed.attemptIds).toEqual([known]);
-    expect(observed.history).toEqual([]);
+  await test.step("And the page read its own accepted attempt once and nothing else scoped", () => {
+    expect(observed).toEqual([{ attemptId: known }]);
   });
 });

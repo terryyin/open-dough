@@ -1,42 +1,16 @@
 // A bursty 64 KiB / 2,048-chunk write into one kept client's screen must not
 // stall TerminalAttachments.held() past the declared 500 ms budget while a
 // quiet sibling stays coherent and both clients remain kept (not stopped).
-import type { IPty } from "@lydell/node-pty";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { expect, test } from "vitest";
 import { KeptClientScreen } from "../../server/keptClientScreen.ts";
 import { TerminalAttachments } from "../../server/terminalAttachments.ts";
+import { syntheticPty } from "../support/syntheticPty.ts";
 
 const burstBytes = 64 * 1024;
 const burstChunks = 2048;
 const heldBudgetMs = 500;
 const marker = "QUEUE-MARKER";
-
-type SyntheticPty = {
-  readonly pty: IPty;
-  readonly emit: (chunk: string) => void;
-};
-
-function syntheticPty(): SyntheticPty {
-  let onData: ((chunk: string) => void) | undefined;
-  return {
-    pty: {
-      cols: 80,
-      rows: 24,
-      onData: (listener: (chunk: string) => void) => {
-        onData = listener;
-        return { dispose() {} };
-      },
-      onExit: () => ({ dispose() {} }),
-      resize: () => {},
-      kill: () => {},
-      write: () => {},
-    } as unknown as IPty,
-    emit: (chunk: string) => {
-      onData?.(chunk);
-    },
-  };
-}
 
 function emitBurst(emit: (chunk: string) => void): void {
   const chunk = "A".repeat(burstBytes / burstChunks);

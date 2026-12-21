@@ -5,9 +5,9 @@
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { executed } from "./recentlyDoneRecords.ts";
+import { sessionRecordFiles } from "./support/sessionRecordFiles.ts";
 import { commitOf, indices } from "./support/sessionsReplayValues.ts";
 import type { Page, Response } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
@@ -157,20 +157,12 @@ export function sessionPublication(count: number) {
   const session = () => makeMe.aSessionRecord.closedAt(opened.toISOString());
   const kept = session().forStory(story.identity).please();
   const added = session().forStory(story.identity).please();
-  const files = (records: (typeof kept)[]) =>
-    Object.fromEntries(
-      records.map((record) => [
-        sessionRecordPathBeside(backlogPath, record.sessionId),
-        JSON.stringify(record),
-      ]),
-    );
   const history = starting
     .withRevision("listed", {
       doneRecords: [story],
-      files: files([
+      files: sessionRecordFiles([
         kept,
-        // Distinct commit pairs keep the compressed listing larger than the
-        // refresh budget without requiring two expensive reads of a larger tree.
+        // Sessions of no shown story, each with its own commit pair.
         ...indices(count - 1).map((index) =>
           session()
             .closing({
@@ -181,7 +173,7 @@ export function sessionPublication(count: number) {
         ),
       ]),
     })
-    .withRevision("published", { files: files([added]) })
+    .withRevision("published", { files: sessionRecordFiles([added]) })
     .please();
   return {
     history,

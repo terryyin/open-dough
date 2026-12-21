@@ -5,9 +5,9 @@
 
 import { storySessionScopes, type SessionScope } from "./storySessions.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import type { ReviewedWorkSubject } from "./reviewedWorkSubject.ts";
 import { unpublishedAmongExplanation } from "./storyReviewContract.ts";
+import type { StorySessionsHistory } from "./storySessionsHistory.ts";
 import type { UnreadComparison } from "./StoryReviewFeedback.tsx";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { useStoryReviewSelection } from "./useStoryReviewSelection.ts";
@@ -22,6 +22,7 @@ const unpublished: UnreadComparison = {
 
 export function useStorySessionScope({
   records,
+  sessionsHistory,
   source,
   identity,
   round,
@@ -31,6 +32,7 @@ export function useStorySessionScope({
 }: {
   // This machine's retained launches, which name the story's sessions.
   readonly records?: readonly LaunchRecord[] | undefined;
+  readonly sessionsHistory: StorySessionsHistory;
   readonly source: string;
   readonly identity: string;
   readonly round: number;
@@ -49,9 +51,10 @@ export function useStorySessionScope({
   const session = chosen.length === 1 ? chosen[0] : undefined;
   const sessions = storySessionScopes(
     records,
-    useCurrentPublishedSessions(source),
+    sessionsHistory.published,
     source,
     identity,
+    sessionsHistory.unread,
   );
   // The chosen sessions' published UUIDs, oldest first, while each has one;
   // several are read together as one combined comparison.
@@ -78,8 +81,11 @@ export function useStorySessionScope({
     keyedBy: scopeKey,
   });
   const answer = selection.defaultReview;
+  const sessionsReading = sessionsHistory.story === "reading";
   return {
     sessions,
+    // Whether some of the story's sessions may be missing.
+    sessionsReading,
     chosen,
     session,
     // Chooses the sessions to review together, none for the whole story.
@@ -102,7 +108,10 @@ export function useStorySessionScope({
     // The chosen sessions' selection; the whole story has none.
     selection: chosen.length === 0 ? undefined : selection,
     unreadable:
-      chosen.length === 0 || published !== undefined
+      chosen.length === 0 ||
+      published !== undefined ||
+      // A chosen session not listed yet may still be read.
+      (sessionsReading && listed.length < chosen.length)
         ? undefined
         : unreadableChoice(chosen, listed),
     // One chosen session's recorded runs, from its default answer.

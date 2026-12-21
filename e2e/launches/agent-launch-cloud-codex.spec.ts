@@ -43,7 +43,7 @@ test.use({ preparationHost: "codex" });
 
 test.beforeEach(prepareCloudProject);
 
-test("Cloud refinement starts once on the published story with no local assignment", async ({
+test("Cloud refinement sends a chosen model and effort once on the published story", async ({
   dashboard,
   page,
   origin,
@@ -60,7 +60,8 @@ test("Cloud refinement starts once on the published story with no local assignme
     await expect(dialog.dialog).toContainText("Preparing");
     await expect(dialog.dialog).toContainText("origin");
   });
-  await test.step("When I enter my instruction", async () => {
+  await test.step("When I configure the opening input", async () => {
+    await (await dialog.chooseModel("native-sol")).chooseEffort("ultra");
     await dialog.fillDraft("Keep all directions.");
   });
   const attempt = await test.step("And I press Start", async () => {
@@ -93,9 +94,15 @@ test("Cloud refinement starts once on the published story with no local assignme
     expect(realpathSync(cwd)).not.toBe(realpathSync(origin.project));
   });
   const instruction =
-    await test.step("And the command carried one JSON-mode prompt", () => {
-      expect(args).toEqual(["exec", "--cloud", "--json", expect.any(String)]);
-      return args[3];
+    await test.step("And the command sends the pair before one prompt", () => {
+      const flags = ["--model", "native-sol", "--effort", "ultra"];
+      expect(args.slice(0, -1)).toEqual([
+        "exec",
+        "--cloud",
+        "--json",
+        ...flags,
+      ]);
+      return args.at(-1);
     });
   await test.step("And the instruction names the skill, story and published base", () => {
     expect(instruction).toContain(`$dough-story-refinement ${queuedIdentity}`);

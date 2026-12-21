@@ -92,12 +92,12 @@ function isArrowComposerLine(line: string): boolean {
 // Chrome that can sit under the current boxed composer: its model footer,
 // the mode hint, and a stop hint on its own line. Transcript after the box
 // means the box has scrolled away.
+function isArrowTrailingChrome(line: string): boolean {
+  return line.startsWith("Shift+Tab") || line === workingMarker;
+}
+
 function isArrowChrome(line: string): boolean {
-  return (
-    /^[╭╰].*[╮╯]$/u.test(line) ||
-    line.startsWith("Shift+Tab") ||
-    line === workingMarker
-  );
+  return /^[╭╰].*[╮╯]$/u.test(line) || isArrowTrailingChrome(line);
 }
 
 function currentArrowComposer(lines: readonly string[]): string | undefined {

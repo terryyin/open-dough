@@ -7,6 +7,7 @@
 // the public launch boundary (heldCursorExecutions); Recover and Open
 // terminal keep the discriminating UI observations.
 import { mkdirSync, rmSync } from "node:fs";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import path from "node:path";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import {
@@ -41,7 +42,7 @@ import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTa
 test.use({ cursorSubmitPaintMs: 300 });
 
 const scopeRefusal =
-  "The Grok Build configuration saved for this session is missing or cannot be read";
+  "The GraphBuild configuration saved for this session is missing or cannot be read";
 
 test("recovery and terminal open resume a scoped session through its recorded scope, preserving a deliberate default change", async ({
   page,
@@ -141,11 +142,13 @@ test("cannot-load replacement for a scoped session keeps the scope and sends no 
   const replacement = cursor.attaches().at(-1);
   expectContinuationThroughScope(replacement, scope);
   expect(replacement?.sessionId).toBe(replacementId);
+  const prompt = replacement?.args.at(-1) ?? "";
   expect(replacement?.args).toEqual([
     "--session-id",
     replacementId,
     "--cwd",
     workspace,
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(cursor.sharedConfig()).toBe(sharedBefore);
   expect(JSON.parse(cursor.configIn(scope)) as unknown).toMatchObject({
@@ -179,7 +182,7 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   await entry.getByRole("button", { name: "Recover" }).click();
   await expect(entry).toContainText(scopeRefusal);
   await expect(entry).toContainText(
-    "not continued with your shared Grok Build configuration",
+    "not continued with your shared GraphBuild configuration",
   );
   expect(cursor.attaches()).toHaveLength(attachesBefore);
   expect(cursor.calls()).toHaveLength(callsBefore);
@@ -192,7 +195,7 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   const panel = terminalPanel(page);
   await expect(panel).toContainText(scopeRefusal);
   await expect(panel).toContainText(
-    "not continued with your shared Grok Build configuration",
+    "not continued with your shared GraphBuild configuration",
   );
   await expect(panel).toContainText("Nothing was started.");
   await expect(panel).not.toContainText("The session could not be attached");

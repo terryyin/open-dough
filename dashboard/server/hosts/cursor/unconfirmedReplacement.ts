@@ -7,10 +7,15 @@
 import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/launchRecord.ts";
 import type { CursorSession } from "../../../src/hostSession.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { cursorAgent } from "./exec.ts";
-import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
+import {
+  cursorCreateFlags,
+  cursorInitialPromptArgs,
+  cursorResumeFlags,
+} from "./command.ts";
 import {
   aborted,
   missingLaunchPath,
@@ -41,8 +46,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     return {
       kind: "failed",
       reason: "refused",
-      explanation:
-        "Only a Grok Build session can be started again this way. Nothing was started.",
+      explanation: `Only a ${hostName("cursor")} session can be started again this way. Nothing was started.`,
     };
   }
   const held = await readCursorRunnerSessions();
@@ -102,12 +106,14 @@ export const recoverUnconfirmedCursor: NonNullable<
   await recording.session(session, {
     state: "uncertain",
     instruction,
-    explanation:
-      "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
+    explanation: `${hostName("cursor")} has not confirmed the first prompt. Continue the recorded session before starting again.`,
   });
   const kept = await keepCursorClient({
     command: cursorAgent,
-    args: [...cursorCreateFlags(workspace, session.sessionId)],
+    args: [
+      ...cursorCreateFlags(workspace, session.sessionId),
+      ...cursorInitialPromptArgs(instruction),
+    ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
     rows: cursorTerminalSize.rows,
@@ -115,6 +121,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     session,
     ...(scope.kind === "ready" ? { configScope: scope.scope } : {}),
     instruction,
+    initialPrompt: true,
   });
   if (kept.kind === "unreachable") return runnerUnreachable();
   if (kept.kind === "missing") return missingLaunchPath(workspace);
@@ -127,7 +134,7 @@ export const recoverUnconfirmedCursor: NonNullable<
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed.`,
+      explanation: `${hostName("cursor")} kept session ${session.sessionId}. The first prompt was not confirmed.`,
     };
   }
   await recording.session(session, entered);

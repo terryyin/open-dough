@@ -1,8 +1,5 @@
-// The overview lists retained Done sessions compactly beside the attempts that
-// still need attention; the history holds those sessions in full with the
-// settled attempts under its own revision, which the overview names and which
-// moves only when the history does (../../server/machineSessionsFragments.ts),
-// read through the shared reader contract (../../src/machineSessionsRevision.ts).
+// Listing revisions describe only visible facts. Retained detail and
+// resolved attempts must not be serialized during overview preparation.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type {
@@ -10,13 +7,11 @@ import type {
   LaunchRecord,
   LaunchWithState,
 } from "../../src/agentLaunch.ts";
-import {
-  machineSessionsReadSchema,
-  sessionsHistoryReadSchema,
-} from "../../src/machineSessionsRevision.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { SessionsAnswerFragments } from "../../server/machineSessionsFragments.ts";
 import {
   type AnsweredEntry,
+  readOverview,
   withoutRetainedDetail,
 } from "../../test-support/support/retainedDetail.ts";
 
@@ -61,71 +56,72 @@ const attempts: readonly AttemptObservation[] = [
   attempt(done, ids.unsettled).please(),
 ].map(asObserved);
 
-function read(
-  records: readonly LaunchWithState[],
-  fragments = new SessionsAnswerFragments(),
-) {
-  const { overview, history } = fragments.answers(
-    makeMe.aMachineAnswer
-      .observing(...records)
-      .answeringAttempts(...attempts)
-      .please(),
-  );
-  const overviewRead = machineSessionsReadSchema.parse(
-    JSON.parse(overview.serialized()),
-  );
-  const historyRead = sessionsHistoryReadSchema.parse(
-    JSON.parse(history.serialized()),
-  );
-  if ("unchanged" in overviewRead || "unchanged" in historyRead)
-    throw new Error("Expected full answers");
-  return { overview: overviewRead, history: historyRead };
-}
-
 const sessionIds = (records: readonly { session: { sessionId: string } }[]) =>
   records.map(({ session }) => session.sessionId);
 const attemptIds = (answered: readonly AttemptObservation[]) =>
   answered.map(({ id }) => id).toSorted();
 
-test("the overview lists the Done session compactly and the history holds it in full", () => {
-  const { overview, history } = read([done, open]);
+test("the overview lists the Done session compactly", () => {
+  const overview = readOverview([done, open], attempts);
   expect(sessionIds(overview.records)).toEqual(["done", "open"]);
-  expect(sessionIds(history.records)).toEqual(["done"]);
-  expect(history.records[0]).toEqual(done);
   expect(overview.records[0]).toEqual(
     withoutRetainedDetail(structuredClone(done) as unknown as AnsweredEntry),
   );
   expect(overview.records[1]).toEqual(open);
 });
 
-test("the overview carries only attempts still needing attention and the history the settled ones", () => {
-  const { overview, history } = read([done, open]);
+test("the overview carries only attempts still needing attention", () => {
+  const overview = readOverview([done, open], attempts);
   expect(attemptIds(overview.attempts)).toEqual(
     [ids.doneStart, ids.unsettled].toSorted(),
   );
-  expect(attemptIds(history.attempts)).toEqual([ids.openStart]);
 });
 
-test("the overview names the history's own revision", () => {
-  const { overview, history } = read([done, open]);
-  expect(overview.historyRevision).toBe(history.revision);
-  expect(history.revision).toMatch(/^[0-9a-f]{64}$/);
-  expect(overview.revision).not.toBe(history.revision);
+test("preparing an overview never serializes omitted detail or reconciled attempts", () => {
+  const answer = makeMe.aMachineAnswer
+    .observing(done, open)
+    .answeringAttempts(...attempts)
+    .please();
+  const omitted = [
+    answer.records[0]?.request.reporting,
+    answer.attempts.find(({ id }) => id === ids.openStart),
+  ];
+  for (const value of omitted) {
+    if (value === undefined) throw new Error("Missing retained evidence");
+    Object.defineProperty(value, "toJSON", {
+      value: () => {
+        throw new Error("Encoded retained evidence");
+      },
+      configurable: true,
+    });
+  }
+  const overview = new SessionsAnswerFragments().overview(answer);
+  expect(JSON.parse(overview.serialized(noHistory))).toMatchObject({
+    attempts: [{ id: ids.doneStart }, { id: ids.unsettled }],
+  });
 });
 
-test("an open session's change moves the overview revision only", () => {
+test("an open session's change moves the overview revision", () => {
   const fragments = new SessionsAnswerFragments();
-  const before = read([done, open], fragments);
-  const after = read([done, { ...open, sessionState: working }], fragments);
-  expect(after.overview.revision).not.toBe(before.overview.revision);
-  expect(after.history.revision).toBe(before.history.revision);
+  const before = readOverview([done, open], attempts, fragments);
+  const after = readOverview(
+    [done, { ...open, sessionState: working }],
+    attempts,
+    fragments,
+  );
+  expect(after.revision).not.toBe(before.revision);
 });
 
-test("a session marked Done moves the history revision the overview names", () => {
+test("a session marked Done changes its listing and overview revision", () => {
   const fragments = new SessionsAnswerFragments();
-  const before = read([done, open], fragments);
-  const after = read([done, { ...open, doneAt: now }], fragments);
-  expect(after.history.revision).not.toBe(before.history.revision);
-  expect(sessionIds(after.history.records)).toEqual(["done", "open"]);
-  expect(after.overview.historyRevision).toBe(after.history.revision);
+  const before = readOverview([done, open], attempts, fragments);
+  const after = readOverview(
+    [done, { ...open, doneAt: now }],
+    attempts,
+    fragments,
+  );
+  expect(after.revision).not.toBe(before.revision);
+  expect(after.records).toContainEqual(
+    expect.objectContaining({ session: open.session, doneAt: now }),
+  );
 });

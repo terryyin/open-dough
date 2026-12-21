@@ -1,9 +1,5 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import type {
-  BacklogOrderRequest,
-  BacklogOrderResult,
-} from "../../src/backlogOrder.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { activate } from "./recent-stories-frame.ts";
 import { boardWork } from "./board-work.ts";
@@ -15,34 +11,25 @@ import {
   other,
   refreshed,
   changedFacts,
+  laterBoard,
+  saving,
   cancel,
   save,
-  incoming,
   backlog,
   taken,
   reorderB,
   background,
   draftWithBFirst,
+  heldPublication,
   priorities,
 } from "./backlog-editing.ts";
 
-const published = boardWork([b, c, a], {
-  revision: "d".repeat(40),
-  backlogText: "B\nC\nA\n",
-});
+const published = laterBoard("d", [b, c, a]);
 const accepted = { status: "accepted", revision: published.revision } as const;
-const saving = page.getByText("Edited · Saving…", { exact: true });
 
 async function readyToSave() {
-  const requests: BacklogOrderRequest[] = [];
-  let answer!: (result: BacklogOrderResult) => void;
-  const pending = new Promise<BacklogOrderResult>((resolve) => {
-    answer = resolve;
-  });
-  const { supply, move } = await draftWithBFirst((request) => {
-    requests.push(request);
-    return pending;
-  });
+  const { requests, publish, answer } = heldPublication();
+  const { supply, move } = await draftWithBFirst(publish);
   move(2, 1);
   await priorities("B", "C", "A");
   await expect.element(save).toBeEnabled();
@@ -86,26 +73,24 @@ test("acceptance clears the bar and tint but holds the order across a late old s
   supply([published]);
   await expect.element(reorderB).toBeEnabled();
   await priorities("B", "C", "A");
-  supply([
-    boardWork([c, a, b], {
-      revision: "e".repeat(40),
-      backlogText: "C\nA\nB\n",
-    }),
-  ]);
+  supply([laterBoard("e", [c, a, b])]);
   await priorities("C", "A", "B");
 });
 
-test("an incoming refusal at Save leaves only Cancel available", async () => {
+test("a conflict names the dispute and keeps the priorities, Save and Cancel", async () => {
   const { answer, requests } = await readyToSave();
   await activateButton(save);
-  answer({ status: "incoming" });
-  await expect.element(incoming).toBeVisible();
-  await expect.element(save).toBeDisabled();
-  await expect.element(reorderB).toBeDisabled();
+  const message = "Your order and the one on origin disagree about “B”.";
+  answer({ status: "conflict", message, incoming: "e".repeat(40) });
+  await expect
+    .element(page.getByText(`Edited · ${message}`, { exact: true }))
+    .toBeVisible();
   await priorities("B", "C", "A");
-  await activateButton(cancel);
-  await priorities("A", "B", "C");
-  expect(requests).toHaveLength(1);
+  await expect.element(cancel).toBeEnabled();
+  await activateButton(save);
+  await expect.element(saving).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toEqual(requests[0]);
 });
 
 test("Save failure keeps the private priorities and reports the reason", async () => {

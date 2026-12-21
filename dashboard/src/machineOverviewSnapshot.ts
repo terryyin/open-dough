@@ -23,30 +23,42 @@ export type OverviewAnswerRead = (
 ) => Promise<unknown>;
 
 export function snapshotOverviewReader() {
-  let snapshot: Snapshot | undefined;
-  const accepted = (json: unknown): MachineSessionsRead | undefined => {
+  // Answers naming different histories differ under one revision, so a held
+  // answer is known by the URL it was asked at too.
+  let snapshot:
+    { readonly url: string; readonly overview: Snapshot } | undefined;
+  const accepted = (
+    url: string,
+    json: unknown,
+  ): MachineSessionsRead | undefined => {
     const answer = machineSessionsReadSchema.safeParse(json);
     if (!answer.success) return undefined;
     if (!("unchanged" in answer.data))
       snapshot =
-        answer.data.revision === undefined ? undefined : (json as Snapshot);
+        answer.data.revision === undefined
+          ? undefined
+          : { url, overview: json as Snapshot };
     return answer.data;
   };
   return async (
-    held: string | undefined,
+    held: { readonly revision: string | undefined; readonly url: string },
     read: OverviewAnswerRead,
   ): Promise<MachineSessionsRead | undefined> => {
-    const base = snapshot?.revision === held ? snapshot : undefined;
-    const json = await read(held, base !== undefined);
+    const { revision, url } = held;
+    const base =
+      snapshot?.url === url && snapshot.overview.revision === revision
+        ? snapshot.overview
+        : undefined;
+    const json = await read(revision, base !== undefined);
     const changes = machineSessionsChangesSchema.safeParse(json);
-    if (!changes.success) return accepted(json);
+    if (!changes.success) return accepted(url, json);
     const whole =
       base === undefined
         ? undefined
         : reconstructedOverview(base, changes.data);
-    const answer = whole === undefined ? undefined : accepted(whole);
+    const answer = whole === undefined ? undefined : accepted(url, whole);
     if (answer !== undefined) return answer;
     snapshot = undefined;
-    return accepted(await read(undefined, false));
+    return accepted(url, await read(undefined, false));
   };
 }

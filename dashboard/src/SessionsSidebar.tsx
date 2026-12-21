@@ -37,6 +37,7 @@ import { IconButton } from "./Icon.tsx";
 import { ProductMark } from "./ProductMark.tsx";
 import type { DashboardConnection } from "./dashboardConnection.ts";
 import type { OpenSessionsSidebarSessionEntry } from "./SessionsSidebarSessionEntry.tsx";
+import type { ReadSessions } from "./readSessions.ts";
 import type { RecentlyDoneRowSelection } from "./recentlyDoneSelection.ts";
 import {
   SessionsSidebarOptionalSections,
@@ -193,10 +194,11 @@ export function SessionsSidebar({
   records,
   alerts,
   ...rows
-}: Pick<SessionsSidebarState, "open" | "toggle" | "records" | "alerts"> & {
-  readonly onOpen: OpenSessionsSidebarSessionEntry;
-  readonly recentlyDone: RecentlyDoneRowSelection;
-}) {
+}: Pick<SessionsSidebarState, "open" | "toggle" | "records" | "alerts"> &
+  Pick<ReadSessions, "newestDone" | "history"> & {
+    readonly onOpen: OpenSessionsSidebarSessionEntry;
+    readonly recentlyDone: RecentlyDoneRowSelection;
+  }) {
   const sessions = openSessionsOf(records);
   const aside = useRef<HTMLElement>(null);
   const optional = useOptionalSidebarSectionState(aside, open);
@@ -222,6 +224,7 @@ export function SessionsSidebar({
         </div>
         <SessionsSidebarOpenList
           records={records}
+          doneKept={rows.newestDone?.kept ?? 0}
           alerts={alerts}
           open={open}
           onOpen={rows.onOpen}

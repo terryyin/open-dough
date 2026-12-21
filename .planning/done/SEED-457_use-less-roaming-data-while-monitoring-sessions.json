@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-457#use-less-roaming-data-while-monitoring-sessions",
+  "title": "Use less roaming data while monitoring sessions",
+  "completedAt": "2026-12-20T04:10:46.294Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "codex",
+  "model": "GPT-6",
+  "intentCoverage": {
+    "report": "**Caught.** SEED-457#use-less-roaming-data-while-monitoring-sessions at `888a9a7ed8a0b04629e8077dcd1aadfdfd5cfa52`, plan 1013 slice 1. A newer unfinished Done listing must withhold text from a previous receipt.\n\nIn `dashboard/src/sessionListing.ts:136`, I replaced `deferred.receipt === full.completion?.receipt` with `full.completion !== undefined`. A separate Node read using MakeMe session `amended`, SessionsAnswerFragments and the parsed overview showed `withRetainedDetail` attaching “Old report” from receipt 1111… to 2222… only under fault. Matching detail yielded “Please check.” throughout. The unchanged assertion `expect(withRetainedDetail(listed, previous).completion).toBeUndefined()` in `dashboard/backend-tests/sessions/agent-launch-sessions-listing.spec.ts:243` failed on that exact stale result.\n\nOn verified AC, all three runs used `caffeinate -s -i sh -c 'npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- agent-launch-sessions-listing'`. All five passed before and after the fault. Only the selected assertion failed under fault. The restored source hash, clean Git status and HEAD matched the initial scratch checkout. I removed that worktree.\n\n**Next proof action.** Retain this assertion. No additional proof is indicated for this merge path.\n**Prior disposition.** This confirms slice 1’s changed-receipt coverage. No new repair identified.\n\n- **Test runtime.** 4.565 s measured by Vitest across baseline, fault and restoration (2.820, 0.879 and 0.866 s).\n- **Human effort.** Unavailable. No human time was logged.\n- **Agent effort.** Unavailable. No independent agent effort meter was available.\n\n\n- **Invocation-to-report elapsed.** 78472 ms (measured), from 1797739672710 to 1797739751182 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition for 888a9a7ed8a0b04629e8077dcd1aadfdfd5cfa52 — Caught, no follow-up.\n"
+  }
+}

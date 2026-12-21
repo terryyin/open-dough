@@ -13,6 +13,7 @@ import { cursorHeldLabel } from "../../dashboard/src/cursorHeldLabel.ts";
 
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { launchHost } from "../../dashboard/server/launchHosts.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
@@ -100,8 +101,9 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
 
   const callsAfterView = agentCalls(cursor);
   const client = cursor.attaches()[0];
-  const prompt = cursor.input(client?.pid ?? 0).replace(/\r$/u, "");
+  const prompt = client?.args.at(-1) ?? "";
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
+  expect(cursor.input(client?.pid ?? 0)).toBe("");
   expectAdHocReportingInput(prompt, instruction, record?.request, dashboard);
   expect(callsAfterView).toEqual([]);
   expect(client?.sessionId).toBe(sessionId);
@@ -110,6 +112,7 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
     sessionId,
     "--cwd",
     origin.project,
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(dashboard.claudeCalls()).toEqual([]);
   expect(dashboard.codex.calls).toEqual([]);

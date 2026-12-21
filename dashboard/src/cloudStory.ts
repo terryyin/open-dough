@@ -7,17 +7,29 @@ import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { startEligibilityOf } from "./startEligibility.ts";
 
-// Each host's cloud, which runs both tracked workflows from here: its name and
-// the site its session opens on when that is not a terminal here.
+// Each host's cloud, which runs both tracked workflows from here: its name, the
+// site its session opens on when that is not a terminal here, and whether a
+// start may choose its model and effort.
 const clouds: Partial<
-  Record<HostIdentity, { readonly name: string; readonly site?: string }>
+  Record<
+    HostIdentity,
+    {
+      readonly name: string;
+      readonly site?: string;
+      readonly takesSettings?: true;
+    }
+  >
 > = {
   claude: { name: "Claude Code cloud", site: "claude.ai" },
-  codex: { name: "Codex Cloud" },
+  codex: { name: "Codex Cloud", takesSettings: true },
 };
 
 export function cloudName(host: HostIdentity): string {
   return clouds[host]?.name ?? `${hostDescription(host).name} cloud`;
+}
+
+export function cloudTakesSettings(host: HostIdentity): boolean {
+  return clouds[host]?.takesSettings === true;
 }
 
 // What a link to a hosted session of `host` says it does.
@@ -69,7 +81,12 @@ export function cloudWords(
   const name = cloudName(host);
   const site = clouds[host]?.site;
   return {
-    description: `${name} uses a hosted checkout and default settings.${site === undefined ? "" : ` The session opens on ${site}.`}`,
+    description: [
+      cloudTakesSettings(host)
+        ? `${name} uses a hosted checkout. Model and effort choices come from local ${hostDescription(host).name}.`
+        : `${name} uses a hosted checkout and default settings.`,
+      ...(site === undefined ? [] : [`The session opens on ${site}.`]),
+    ].join(" "),
     effects:
       workflow === "execution"
         ? `Start authorizes ${name} to create a hosted workspace, publish one Take to origin, and publish the work and its closure on a story branch. After the project’s normal checks pass, it merges that branch into ${target} automatically and deletes it. Cloud usage may incur charges.`

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-484#type-the-grok-build-instruction-into-the-arrow-composer",
+  "title": "Type the Grok Build instruction into the arrow composer",
+  "completedAt": "2026-12-20T10:01:33.684Z",
+  "developer": "Cursor Agent",
+  "agent": "Mihiro-chan",
+  "host": "cursor",
+  "model": "grok-4.7"
+}

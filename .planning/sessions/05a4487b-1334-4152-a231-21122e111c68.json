@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "05a4487b-1334-4152-a231-21122e111c68",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T04:16:34.795Z",
+  "story": "SEED-457#use-less-roaming-data-while-monitoring-sessions",
+  "ranges": [
+    {
+      "base": "6ff0d5c1d62c740769b90751363fbf7d47467bf4",
+      "candidate": "6c805566acc7719e9193c146c358e02bd7f1975a"
+    },
+    {
+      "base": "2ea9283d4a9fab6ef825817fd267cfa7194c45c1",
+      "candidate": "5b82985d9740045522fb648a044ed105552789e3"
+    },
+    {
+      "base": "5b82985d9740045522fb648a044ed105552789e3",
+      "candidate": "cee8d65fdf67816c544ecd71e9dfc3025c7e0c0c"
+    },
+    {
+      "base": "a4239fb0bc245a65e99450357bbbeba1d863e1fc",
+      "candidate": "f4b6b7b962beaff2277c7d10a6df3a88ec48a8a9"
+    },
+    {
+      "base": "99e394a7dc20b5ce2ceccd14572f2f2a7e5021fc",
+      "candidate": "888a9a7ed8a0b04629e8077dcd1aadfdfd5cfa52"
+    },
+    {
+      "base": "32c4f262ef614a2ec668dcb6ccf534e38d9c573e",
+      "candidate": "f728316c1693c41385229ae96a2700e1bd6501fc"
+    },
+    {
+      "base": "f728316c1693c41385229ae96a2700e1bd6501fc",
+      "candidate": "a9cbdc6ab8d4deaa47b29a49e16e2550b9de53ce"
+    }
+  ]
+}

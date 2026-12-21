@@ -5,6 +5,13 @@
 // answered. See ./autoRefreshJourney.ts and ./dashboardPage.ts.
 
 import type { Page } from "@playwright/test";
+import { agentLaunchEndpoint } from "../src/agentLaunch.ts";
+import {
+  retainedSessionScope,
+  sessionsAttemptAudience,
+  sessionsAttemptParameter,
+  sessionsAudienceParameter,
+} from "../src/machineSessionsRevision.ts";
 import { checkIntervalMs } from "../src/revisionCheckSchedule.ts";
 import {
   noteRequestsInOpenPage,
@@ -213,4 +220,29 @@ export async function whileNotingChecks<T>(
       .slice(alreadyAsked)
       .map((askedAt) => askedAt - startedAt),
   );
+}
+
+// Keep unrecognized scopes visible alongside session and attempt requests.
+export function watchScopedReads(page: Page) {
+  const requested: (
+    | { host: string | null; sessionId: string | null }
+    | { attemptId: string | null }
+    | { unexpected: string }
+  )[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (request.method() !== "GET" || url.pathname !== agentLaunchEndpoint)
+      return;
+    const query = url.searchParams;
+    const audience = query.get(sessionsAudienceParameter);
+    if (audience === retainedSessionScope.audience)
+      requested.push({
+        host: query.get(retainedSessionScope.host),
+        sessionId: query.get(retainedSessionScope.session),
+      });
+    else if (audience === sessionsAttemptAudience)
+      requested.push({ attemptId: query.get(sessionsAttemptParameter) });
+    else if (audience !== null) requested.push({ unexpected: request.url() });
+  });
+  return requested;
 }

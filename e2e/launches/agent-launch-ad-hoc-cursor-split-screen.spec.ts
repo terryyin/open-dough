@@ -1,11 +1,7 @@
-// A pasted Cursor instruction is accepted when the terminal delivers each
-// screen in two reads. The working frame's content arrives before its end,
-// so the instruction is pasted on that ready content. The frame's end then
-// arrives, then the paste chip's cleared screen, and only later the chip.
-// The cleared screen shows neither the chip nor the empty composer, and the
-// frame that ended before it showed the composer, so the launch keeps
-// waiting for the chip. The page shows the first input accepted from its
-// first answer, and the kept record is confirmed when the launch returns.
+// A new session's initial prompt is confirmed when a split screen finishes,
+// without typing it. The working frame's content arrives before its end.
+// The page shows the first input accepted from its first answer, and the
+// kept record is confirmed when the launch returns.
 
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
@@ -17,10 +13,11 @@ import {
   keptRecord,
   workingCursorTest,
 } from "../../dashboard/test-support/support/cursorStart.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 
 const test = workingCursorTest.extend({ cursorSplitPaintMs: 300 });
 
-test("a pasted Cursor instruction delivered in split screens is shown as accepted", async ({
+test("a split screen confirms the initial prompt without typing it", async ({
   page,
   dashboard,
   origin,
@@ -46,8 +43,9 @@ test("a pasted Cursor instruction delivered in split screens is shown as accepte
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
-  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
-  const prompt = cursor.input(client.pid).replace(/\r$/u, "");
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
+  expect(client.args.slice(-3)).toEqual(cursorInitialPromptArgs(prompt));
   expect(prompt.split("\n\n")[0]).toBe("why is the CI slow?");
   expect(kept).toEqual({ state: "confirmed", instruction: prompt });
 });

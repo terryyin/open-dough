@@ -8,6 +8,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import { sessionListing } from "../../src/sessionListing.ts";
+import { foundSession } from "./retained-session-card.ts";
 import { sessionKey } from "../../src/sessionReference.ts";
 import {
   catalogs,
@@ -114,7 +115,7 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
   ) =>
     Promise.resolve(
       sessionKey(asked) === sessionKey(own.session)
-        ? { kind: "found", record: retained, revision: "history-1" }
+        ? foundSession(retained)
         : { kind: "missing" },
     );
   await mountSessions(

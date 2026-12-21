@@ -4,9 +4,10 @@
 // revision check (`./revisionCheckSchedule.ts`), the typed revision-stream
 // subscription (`./revisionStreamSchedule.ts`), the detail groups that
 // enrich one membership snapshot (`./publishedWorkDetails.ts`): profiles,
-// profile-addition history, published sessions, and the Done catalog, and the
-// branch head, branch-file, and commit-time reads that place Taken progress
-// and clocks (`./progressSource.ts`, `./sliceClockStart.ts`). The
+// profile-addition history, and the Done catalog, the branch head,
+// branch-file, and commit-time reads that place Taken progress and clocks
+// (`./progressSource.ts`, `./sliceClockStart.ts`), and the published sessions
+// of the stories the page shows (`./shownPublishedSessions.ts`). The
 // authenticated implementation binds the local boundary.
 
 import {
@@ -23,9 +24,7 @@ import {
   readPublishedSnapshot,
   readRepositoryFileAt,
 } from "./authenticatedRead.ts";
-import { boundaryPublishedSessions } from "./publishedSessions.ts";
-import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
-import type { PublishedSource } from "./publishedSource.ts";
+import { listPublishedSessionsAt } from "./publishedSessions.ts";
 import {
   checkPublishedRevision,
   subscribePublishedRevision,
@@ -39,11 +38,7 @@ export type PublishedObservationReadSource = {
   readonly readProfiles: typeof readAgentProfilesAt;
   readonly readProfileAddition: typeof readProfileAdditionAt;
   readonly readDoneCatalog: typeof readDoneCatalogAt;
-  readonly listPublishedSessions: (
-    source: PublishedSource,
-    revision: string,
-    signal: AbortSignal,
-  ) => Promise<readonly PublishedSessionRecord[]>;
+  readonly listPublishedSessions: typeof listPublishedSessionsAt;
   readonly readBranchHead: typeof readBranchHeadAt;
   readonly readFileOnBranch: typeof readFileOnBranch;
   readonly readCommitTime: typeof readLastCommitTimeAt;
@@ -58,8 +53,7 @@ export const authenticatedPublishedObservationReads: PublishedObservationReadSou
     readProfiles: readAgentProfilesAt,
     readProfileAddition: readProfileAdditionAt,
     readDoneCatalog: readDoneCatalogAt,
-    listPublishedSessions: (source, revision, signal) =>
-      boundaryPublishedSessions(source)(revision, signal),
+    listPublishedSessions: listPublishedSessionsAt,
     readBranchHead: readBranchHeadAt,
     readFileOnBranch,
     readCommitTime: readLastCommitTimeAt,

@@ -1,15 +1,31 @@
 # Near-term watch list
 
 ```json dough-feedback-review
-{"schemaVersion":1,"reviewed":"2026-12-14","reviewAfter":"2026-12-21"}
+{"schemaVersion":1,"reviewed":"2026-12-21","reviewAfter":"2026-12-27"}
 ```
 
-Reviewed 2026-12-14 (Asia/Singapore): Open Dough and Pygardon supplied new
-entries; Doughnut's, Lizard's and Clipboard's logs are unchanged. Terry Talks
-enabled process retrospectives and has no canonical log; Mahjong's process
-retrospective is off. One execution, Open Dough plan 993 on 0.3.122, is a
-qualified recurrence under this watch (below). No verified use met the
-watch's start condition, so the watch remains unstarted.
+Reviewed 2026-12-21 (Asia/Singapore): Open Dough, Pygardon and Lizard supplied
+new entries; Doughnut's and Clipboard's logs are unchanged. Terry Talks
+enables process retrospectives and has no canonical log; Mahjong's process
+retrospective is off. The records-only completion watch starts with its first
+verified use. No verified use met the start condition of the scope watch,
+which remains unstarted.
+
+<a id="records-only-completion-through-a-ci-adapter"></a>
+
+## Records-only completion through a CI adapter
+
+- **Evidence.** [ODF-600](findings/ODF-600.md): Pygardon repeatedly waited ten
+  minutes, once an hour, for a verdict on a commit that its CI ignores.
+- **Response.** SEED-010#settle-records-only-completion-through-a-ci-adapter,
+  first shipped in `v0.3.123`. Pygardon declared its exclusion on 2026-12-18.
+- **Watch start.** 2026-12-20, the
+  [first successful use](findings/ODF-600.md#response-observation-2026-12-21).
+  Review after 2026-12-27.
+- **Observe.** Pygardon completion waits on a records-only tip: the receipt, its
+  duration and whether it names an inherited source. A timeout on a commit with
+  one parent on the same branch is recurrence. Record waits on merge commits and
+  results from another branch separately, since the response excludes them.
 
 <a id="scope-limits-and-required-restrictions"></a>
 

@@ -1,4 +1,4 @@
-// Running Grok Build sessions as a collapsible section of the Sessions sidebar,
+// Running GraphBuild sessions as a collapsible section of the Sessions sidebar,
 // below its session list. Collapsed, only its header shows, and the session
 // list fills the rest of the sidebar. Expanded, the session list and the
 // section's content share the room equally, each scrolling on its own;
@@ -8,6 +8,7 @@
 // ./cursor-sessions-sidebar-navigation.spec.ts's. The crowded lists' saved
 // sessions and runner answers are preconditions only.
 import type { Locator } from "@playwright/test";
+import { hostName } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   expectCollapsed,
   expectScrollsOnItsOwn,
@@ -75,7 +76,9 @@ test("collapsed below the session list, expanded into two lists sharing the room
     await page.keyboard.press("Enter");
     await expect(header).toHaveAttribute("aria-expanded", "true");
     await expect(heldRows).toHaveCount(crowd);
-    await expect(region).toContainText("The Grok Build runner is running.");
+    await expect(region).toContainText(
+      `The ${hostName("cursor")} runner is running.`,
+    );
     const [listed, shownHeader, content] = await Promise.all([
       box(list),
       box(header),
@@ -102,7 +105,7 @@ test("collapsed below the session list, expanded into two lists sharing the room
     await expect(entries).toHaveCount(crowd + 1);
   });
 
-  await test.step("scrolling the Running Grok Build sessions list reaches its last row and leaves the session list in place", async () => {
+  await test.step(`scrolling the Running ${hostName("cursor")} sessions list reaches its last row and leaves the session list in place`, async () => {
     const listBox = await box(list);
     const firstEntry = await box(entries.first());
     await expectScrollsOnItsOwn(body, heldRows.last(), [list]);
@@ -111,7 +114,7 @@ test("collapsed below the session list, expanded into two lists sharing the room
     expect(await box(entries.first())).toEqual(firstEntry);
   });
 
-  await test.step("scrolling the session list reaches its last entry and leaves the Running Grok Build sessions list in place", async () => {
+  await test.step(`scrolling the session list reaches its last entry and leaves the Running ${hostName("cursor")} sessions list in place`, async () => {
     const bodyBox = await box(body);
     const lastRow = await box(heldRows.last());
     await expectScrollsOnItsOwn(list, entries.last(), [body]);

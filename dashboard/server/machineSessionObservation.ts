@@ -1,7 +1,7 @@
 // One shared observation supplies sessions HTTP reads, stream revisions and
 // notifications. The machine's records, attempts and catalog facts are observed
-// once and projected for each audience. Fragments carry a digest, and the
-// current overview and legacy history are assembled only when requested.
+// once. Only overview listings and attempts needing attention contribute to
+// the revision. Scoped reads and notifications use the original evidence.
 // A newer catalog or machine document starts a new observation. Otherwise
 // viewers can share ongoing or recent work. Fresh reads wait for an observation
 // started after arrival. A timed-out waiter can retry while other viewers
@@ -63,35 +63,13 @@ type MachineSessionsRest = {
   readonly workspaces: readonly LocalWorkspace[];
 };
 
-// One audience's answer of an observation.
-type ObservedAnswer = {
-  // The whole answer led by its revision, put together on first need.
-  readonly serialized: () => string;
-  // The answer to a viewer already holding this revision, as sent.
-  readonly unchanged: string;
-  readonly revision: string;
-};
-
-// The regular answer, with the observation's records and its history.
-export type ObservedMachineSessions = ObservedAnswer &
+export type ObservedMachineSessions = AnswerFragments &
   Pick<
     MachineSessionsReading,
     "attempts" | "attemptsReadable" | "records" | "recordsReadable"
   > & {
-    readonly history: ObservedAnswer;
-    // The overview's fragments, and those of its preceding distinct revision.
-    readonly fragments: AnswerFragments;
     readonly preceding?: AnswerFragments | undefined;
   };
-
-const observedAnswer = ({
-  revision,
-  serialized,
-}: AnswerFragments): ObservedAnswer => ({
-  serialized,
-  unchanged: `{"revision":${JSON.stringify(revision)},"unchanged":true}`,
-  revision,
-});
 
 // What one observation reads: the records, then the answer after them.
 export type MachineSessionsReading = {
@@ -150,11 +128,7 @@ export async function readMachineSessions(
 export class MachineSessionObservation {
   private readonly shared: SharedObservation<ObservedMachineSessions>;
   private readonly revisions: MachineSessionRevisionDelivery;
-  // Each audience's latest full answer gzip-encoded, shared by its viewers.
-  private readonly encoded = {
-    overview: new SharedGzip(),
-    history: new SharedGzip(),
-  };
+  private readonly encoded = new SharedGzip();
 
   // Each observation reads through `read` under the current `inputs`.
   constructor(
@@ -175,20 +149,18 @@ export class MachineSessionObservation {
     this.shared = new SharedObservation<ObservedMachineSessions>(
       async () => {
         const { recordsReadable = true, ...reading } = await read();
-        const { overview, history } = fragments.answers(reading);
+        const overview = fragments.overview(reading);
         if (overview.revision !== current?.revision) {
           preceding = current;
           current = overview;
         }
         return {
-          fragments: overview,
+          ...overview,
           preceding,
-          ...observedAnswer(overview),
           records: reading.records,
           recordsReadable,
           attempts: reading.attempts,
           attemptsReadable: reading.attemptsReadable,
-          history: observedAnswer(history),
         };
       },
       () => limits.reuseMs,

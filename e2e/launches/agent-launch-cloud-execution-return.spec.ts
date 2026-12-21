@@ -2,6 +2,7 @@ import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import {
+  expectCloudOpeningSettings,
   expectPublishedRevision,
   parts,
   sessionEntryShowing,
@@ -21,7 +22,6 @@ import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   cloudSubmissions,
-  completedStart,
   prepareCloudProject,
   thread,
   unloadCloudThread,
@@ -33,7 +33,7 @@ import {
   ontoMain,
   refusePushes,
 } from "./cloudHostedDelivery.ts";
-import { hostedBranch } from "./cloudHostedStart.ts";
+import { hostedBranch, publishedTake } from "./cloudHostedStart.ts";
 
 test.use({ preparationHost: "codex" });
 
@@ -58,7 +58,7 @@ async function finishedOnItsBranch(
   });
   const taken =
     await test.step("And the hosted workflow takes it", async () => {
-      await expect.poll(() => completedStart(home)).toMatchObject({ ok: true });
+      await publishedTake(home, origin);
       return mainOf(origin);
     });
   const hosted = hostedDelivery(home, origin);
@@ -147,6 +147,11 @@ test("Reopen the cloud execution from Recently done after its story branch merge
       await expect(session).toContainText("Hosted session");
       return session;
     });
+  await test.step("And its omitted settings read as Default with an unknown opening turn", () =>
+    expectCloudOpeningSettings(entry, {
+      model: ["Default", "Unknown"],
+      effort: ["Default", "Unknown"],
+    }));
   await test.step("When I open its terminal", () =>
     openTerminalFromEntry(entry));
   await test.step("Then the original execution history opens", async () => {

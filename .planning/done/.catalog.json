@@ -2,6 +2,78 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-494_open-the-board-without-downloading-every-done-session.json",
+      "identity": "SEED-494#open-the-board-without-downloading-every-done-session",
+      "completedAt": "2026-12-21T00:16:28.371Z",
+      "blob": "3a1cb528d4113743f25de1d210f9c164f7682fc7"
+    },
+    {
+      "fileName": "SEED-495_ad-hoc-work.json",
+      "identity": "SEED-495#ad-hoc-work",
+      "completedAt": "2026-12-20T16:21:04.012Z",
+      "blob": "78a6c0ee53e1c469c75cd4573e21f0149b7c75e4"
+    },
+    {
+      "fileName": "SEED-386_save-a-reorder-over-compatible-backlog-changes.json",
+      "identity": "SEED-386#save-a-reorder-over-compatible-backlog-changes",
+      "completedAt": "2026-12-20T10:35:22.568Z",
+      "blob": "7b4ab4f5323067c0dfc6797871915832d2ae3397"
+    },
+    {
+      "fileName": "SEED-484_type-the-grok-build-instruction-into-the-arrow-composer.json",
+      "identity": "SEED-484#type-the-grok-build-instruction-into-the-arrow-composer",
+      "completedAt": "2026-12-20T10:01:33.684Z",
+      "blob": "a00e31e17e16f729addc8d704b360bd97e76302b"
+    },
+    {
+      "fileName": "SEED-491_measure-and-guard-dashboard-performance-on-slow-connections.json",
+      "identity": "SEED-491#measure-and-guard-dashboard-performance-on-slow-connections",
+      "completedAt": "2026-12-20T09:45:10.740Z",
+      "blob": "9dcea368a17bf793f5f0f4678be8bcf7fdf8dcea"
+    },
+    {
+      "fileName": "SEED-339_choose-model-and-reasoning-effort-for-cloud-sessions.json",
+      "identity": "SEED-339#choose-model-and-reasoning-effort-for-cloud-sessions",
+      "completedAt": "2026-12-20T09:12:52.363Z",
+      "blob": "795690821b8e94b79651e11dc855a513b9aeea40"
+    },
+    {
+      "fileName": "SEED-486_rename-cursor-to-graphbuild.json",
+      "identity": "SEED-486#rename-cursor-to-graphbuild",
+      "completedAt": "2026-12-20T08:29:23.583Z",
+      "blob": "a400a6541bf3ecd8faa2b88b1fd45e431af92b8b"
+    },
+    {
+      "fileName": "SEED-493_observe-the-cloud-take.json",
+      "identity": "SEED-493#observe-the-cloud-take",
+      "completedAt": "2026-12-20T07:30:21.511Z",
+      "blob": "74a7a0e5be565bb82f687bd04fcf218613d8717c"
+    },
+    {
+      "fileName": "SEED-492_ad-hoc-work.json",
+      "identity": "SEED-492#ad-hoc-work",
+      "completedAt": "2026-12-20T06:12:59.193Z",
+      "blob": "d5b45a5a0c5a71eec664b891fbdaa8073c1289e8"
+    },
+    {
+      "fileName": "SEED-490_retire-the-bulk-sessions-read.json",
+      "identity": "SEED-490#retire-the-bulk-sessions-read",
+      "completedAt": "2026-12-20T04:56:40.735Z",
+      "blob": "7f6410936c93e3adeebfaa80876d9f17839e9a51"
+    },
+    {
+      "fileName": "SEED-457_use-less-roaming-data-while-monitoring-sessions.json",
+      "identity": "SEED-457#use-less-roaming-data-while-monitoring-sessions",
+      "completedAt": "2026-12-20T04:10:46.294Z",
+      "blob": "185969ade97d44a5ba71dbfa07b3633d0b29767a"
+    },
+    {
+      "fileName": "SEED-489_ad-hoc-work.json",
+      "identity": "SEED-489#ad-hoc-work",
+      "completedAt": "2026-12-20T03:58:04.473Z",
+      "blob": "4683c3c0d8e801c6d86cfb6ecd75d3fb9506e113"
+    },
+    {
       "fileName": "SEED-457_open-and-refresh-the-board-over-a-slow-connection.json",
       "identity": "SEED-457#open-and-refresh-the-board-over-a-slow-connection",
       "completedAt": "2026-12-20T02:34:43.391Z",
@@ -2130,120 +2202,6 @@
       "identity": "SEED-413#observe-done-deliveries-over-typed-records",
       "completedAt": "2026-11-21T01:35:21.380Z",
       "blob": "f304c5dff72ab4398402dccf93cd4209c1a28318"
-    },
-    {
-      "fileName": "SEED-413_decide-landings-over-typed-attempts-and-records.json",
-      "identity": "SEED-413#decide-landings-over-typed-attempts-and-records",
-      "completedAt": "2026-11-20T18:30:16.325Z",
-      "blob": "37d0381a8b6847cb02b95e91df97940173c3f163"
-    },
-    {
-      "fileName": "SEED-413_mount-usage-token-index-reading.json",
-      "identity": "SEED-413#mount-usage-token-index-reading",
-      "completedAt": "2026-11-20T17:31:38.371Z",
-      "blob": "b866bb4e6757bf75b08d8950bb52d5f05b249d4e"
-    },
-    {
-      "fileName": "SEED-413_split-branch-entry-proposal-from-store.json",
-      "identity": "SEED-413#split-branch-entry-proposal-from-store",
-      "completedAt": "2026-11-20T17:07:18.934Z",
-      "blob": "c60cbacc685ccef9fdf91e3e7b0b72b714ec5e1e"
-    },
-    {
-      "fileName": "SEED-413_split-done-mark-decision-from-store.json",
-      "identity": "SEED-413#split-done-mark-decision-from-store",
-      "completedAt": "2026-11-20T16:57:48.628Z",
-      "blob": "085b137b91eded5448afd61620adb73202491b63"
-    },
-    {
-      "fileName": "SEED-413_mount-story-review-diff-reading.json",
-      "identity": "SEED-413#mount-story-review-diff-reading",
-      "completedAt": "2026-11-20T16:27:40.703Z",
-      "blob": "a937373761ab399173cbdde1c9e9b4b4316fdce9"
-    },
-    {
-      "fileName": "SEED-413_mount-optimization-candidates-frontend-proof.json",
-      "identity": "SEED-413#mount-optimization-candidates-frontend-proof",
-      "completedAt": "2026-11-20T13:07:10.165Z",
-      "blob": "a7bf9eafd3744322ee1eee0fee1fa2c01a9b1716"
-    },
-    {
-      "fileName": "SEED-413_mount-open-sessions-sidebar-frontend-proof.json",
-      "identity": "SEED-413#mount-open-sessions-sidebar-frontend-proof",
-      "completedAt": "2026-11-20T13:02:21.366Z",
-      "blob": "a0aa9239a5cf626b45744a46b1a834f9af66e896"
-    },
-    {
-      "fileName": "SEED-419_keep-done-session-placement-in-one-rule.json",
-      "identity": "SEED-419#keep-done-session-placement-in-one-rule",
-      "completedAt": "2026-11-20T12:48:48.317Z",
-      "blob": "0c033964ca81a37eb26ba4f966a38bf4105ab7aa"
-    },
-    {
-      "fileName": "SEED-413_arrange-done-ad-hoc-observation-and-publication.json",
-      "identity": "SEED-413#arrange-done-ad-hoc-observation-and-publication",
-      "completedAt": "2026-11-20T11:48:49.835Z",
-      "blob": "9d8a4ca30af55c4793a14fcff8110c43ffd291da"
-    },
-    {
-      "fileName": "SEED-413_ad-hoc-branch-result-handoff.json",
-      "identity": "SEED-413#ad-hoc-branch-result-handoff",
-      "completedAt": "2026-11-20T10:44:20.373Z",
-      "blob": "2ba277a1e36d66ef5b6e7d46d11fcf0557793544"
-    },
-    {
-      "fileName": "SEED-413_ad-hoc-done-lifecycle.json",
-      "identity": "SEED-413#ad-hoc-done-lifecycle",
-      "completedAt": "2026-11-20T10:31:25.612Z",
-      "blob": "7d7dfb88dc8e214a28ee487771d6c5e7514c6c40"
-    },
-    {
-      "fileName": "SEED-414_review-done-sessions-on-open-story-cards.json",
-      "identity": "SEED-414#review-done-sessions-on-open-story-cards",
-      "completedAt": "2026-11-20T10:28:14.846Z",
-      "blob": "ecca50a94466b9216888fccbe2c26677f36ec9e1"
-    },
-    {
-      "fileName": "SEED-413_optimization-candidates-revision-cases.json",
-      "identity": "SEED-413#optimization-candidates-revision-cases",
-      "completedAt": "2026-11-20T08:41:05.491Z",
-      "blob": "83328de98a00fa55a697b43d2dcd2c6924630918"
-    },
-    {
-      "fileName": "SEED-413_remove-ad-hoc-done-helper.json",
-      "identity": "SEED-413#remove-ad-hoc-done-helper",
-      "completedAt": "2026-11-20T07:27:54.874Z",
-      "blob": "884790bf9aa9d3a537bc7a2a85b741d8f9ce72ec"
-    },
-    {
-      "fileName": "SEED-413_show-latest-source-file-read-cases.json",
-      "identity": "SEED-413#show-latest-source-file-read-cases",
-      "completedAt": "2026-11-20T06:57:43.616Z",
-      "blob": "085c36896009a476b0ec4038c9a4519f27a65b15"
-    },
-    {
-      "fileName": "SEED-413_story-launch-session-review-cases.json",
-      "identity": "SEED-413#story-launch-session-review-cases",
-      "completedAt": "2026-11-20T06:19:55.892Z",
-      "blob": "b079fd8808d287fd894bf8ee9b62f5a6bda5687d"
-    },
-    {
-      "fileName": "SEED-413_narrow-ad-hoc-review-handler-contracts.json",
-      "identity": "SEED-413#narrow-ad-hoc-review-handler-contracts",
-      "completedAt": "2026-11-20T05:44:56.426Z",
-      "blob": "130de9bd682d18cbff5fb70ab04912b848d7ad05"
-    },
-    {
-      "fileName": "SEED-413_renovate-remaining-dashboard-backend-unit-tests.json",
-      "identity": "SEED-413#renovate-remaining-dashboard-backend-unit-tests",
-      "completedAt": "2026-11-20T05:40:42.192Z",
-      "blob": "87497f64509ac7ea0b303e0abcf488950a8cd0c8"
-    },
-    {
-      "fileName": "SEED-413_refuse-story-launch-session-file-reads.json",
-      "identity": "SEED-413#refuse-story-launch-session-file-reads",
-      "completedAt": "2026-11-20T04:51:13.508Z",
-      "blob": "348eba00e75c942803cade67b1ae9fa39d9b6746"
     }
   ],
   "unreadable": []

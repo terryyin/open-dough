@@ -7,6 +7,7 @@
 // offers Follow up for the whole file or a line
 // (`./StoryAnchoredFollowUp.tsx`).
 
+import { useState } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { DoneStory } from "./doneRecord.ts";
@@ -19,9 +20,9 @@ import {
 import type { FollowUpFile, FollowUpSource } from "./followUpRequest.ts";
 import { storyFollowUpSessions } from "./followUpSessions.ts";
 import { usePageSessions } from "./pageSessions.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import { offersFollowUp } from "./sessionAccess.ts";
 import { retainedSessionReference } from "./storySessions.ts";
+import { useStorySessionsHistory } from "./storySessionsHistory.ts";
 import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
 import type { WorkEntry } from "./publishedWork.ts";
 
@@ -41,7 +42,9 @@ type StoryLaunch = Launching & {
   readonly sessions: readonly LaunchWithState[];
 };
 
-// The Start session dialog for a done story, with an optional reviewed file.
+// The Start session dialog for a done story, with an optional reviewed file,
+// offered once the story's sessions are read. A session published since then
+// joins its candidates once its own launch is read.
 export function StoryFollowUpSession({
   story,
   revision,
@@ -63,10 +66,15 @@ export function StoryFollowUpSession({
   readonly inDashboardActions?: boolean;
 }) {
   const { presentTerminal } = usePageSessions();
-  const published = useCurrentPublishedSessions(sourceId);
+  const history = useStorySessionsHistory(sourceId, story.identity);
+  const [offered, setOffered] = useState(false);
+  if (!offered) {
+    if (history.story === "reading" || history.unread.size > 0) return null;
+    setOffered(true);
+  }
   const candidates = storyFollowUpSessions(
     launches.records,
-    published,
+    history.published.filter(({ sessionId }) => !history.unread.has(sessionId)),
     sourceId,
     story.identity,
   );

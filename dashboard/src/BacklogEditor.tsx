@@ -5,25 +5,24 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  boardCaughtUp,
+  canSubmit,
+  displayedEntries,
+  hasIncomingChange,
+  type Draft,
+} from "./backlogDraft.ts";
 import type { BacklogOrderResult } from "./backlogOrder.ts";
 import type { publishBacklogOrder } from "./backlogOrderClient.ts";
 import { checkBacklogOrder } from "./backlogOrderRecovery.ts";
 import { usePublishedSnapshotRead } from "./pageReads.tsx";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 
-type PendingPublication = { status: "saving" | "checking" };
-
-type Draft = {
-  readonly baseRevision: string;
-  readonly baseText: string;
-  readonly order: readonly string[];
-  readonly publication?: BacklogOrderResult | PendingPublication;
-};
-
 type BacklogEdit = {
   readonly entries: readonly WorkEntry[];
   readonly edited: boolean;
   readonly locked: boolean;
+  readonly incoming: boolean;
   readonly publication: Draft["publication"];
   readonly save: (() => void) | undefined;
   readonly check: (() => void) | undefined;
@@ -35,22 +34,6 @@ const Editing = createContext<BacklogEdit | undefined>(undefined);
 
 export function useBacklogEdit() {
   return useContext(Editing);
-}
-
-// Keep only the chosen order. A refresh still supplies every card and its
-// facts, including which stories are now Taken.
-function displayedEntries(work: PublishedWork, draft: Draft | undefined) {
-  if (!draft) return work.backlog;
-  const byIdentity = new Map(
-    work.backlog.map((entry) => [entry.identity, entry]),
-  );
-  const entries: WorkEntry[] = [];
-  for (const id of draft.order) {
-    const entry = byIdentity.get(id);
-    if (entry) entries.push(entry);
-    byIdentity.delete(id);
-  }
-  return [...entries, ...byIdentity.values()];
 }
 
 export function BacklogEditor({
@@ -68,7 +51,7 @@ export function BacklogEditor({
   const submitted = useRef(new WeakSet<Draft>());
   if (!work) return <Editing value={undefined}>{children}</Editing>;
 
-  const { source } = work;
+  const { source, backlogText: shown } = work;
   const project = source.id;
   const draft = drafts.get(project);
   const entries = displayedEntries(work, draft);
@@ -87,34 +70,34 @@ export function BacklogEditor({
   const accepted = publication?.status === "accepted";
   const saving = publication?.status === "saving";
   const edited = draft !== undefined && !accepted;
-  const locked = publication !== undefined && publication.status !== "failed";
-  if (draft && draft.baseText !== work.backlogText) {
-    // Until the POST or its fresh check settles, the change may be our own.
-    // After acceptance the first changed file replaces the held order.
-    if (accepted) keep(undefined);
-    else if (!locked) {
-      keep({ ...draft, publication: { status: "incoming" } });
-    }
-  }
+  const incoming = draft !== undefined && hasIncomingChange(draft, shown);
+  const submittable = draft !== undefined && canSubmit(draft);
+  // A draft orders the stories of its own base, so moves wait while the
+  // backlog differs from it.
+  const locked = draft !== undefined && (!submittable || incoming);
+  if (draft && accepted && boardCaughtUp(draft, shown)) keep(undefined);
 
-  function begin(current: Draft, publication: PendingPublication) {
-    if (submitted.current.has(current)) return undefined;
+  function begin(current: Draft, pending: Draft) {
+    if (submitted.current.has(current)) return false;
     submitted.current.add(current);
-    const pending = { ...current, publication };
     keep(pending, current);
-    return pending;
+    return true;
   }
 
   async function check(current: Draft) {
-    const pending = begin(current, { status: "checking" });
-    if (!pending) return;
+    const pending: Draft = { ...current, publication: { status: "checking" } };
+    if (!begin(current, pending)) return;
     const result = await checkBacklogOrder(readSnapshot, source, current);
     keep({ ...current, publication: result }, pending);
   }
 
   async function save(current: Draft) {
-    const pending = begin(current, { status: "saving" });
-    if (!pending) return;
+    const pending: Draft = {
+      ...current,
+      shownAtSave: shown,
+      publication: { status: "saving" },
+    };
+    if (!begin(current, pending)) return;
     let result: BacklogOrderResult;
     try {
       result = await publish({
@@ -127,7 +110,7 @@ export function BacklogEditor({
       return check(pending);
     }
     if (result.status === "uncertain") return check(pending);
-    keep({ ...current, publication: result }, pending);
+    keep({ ...pending, publication: result }, pending);
   }
 
   const edit: BacklogEdit = {
@@ -135,6 +118,7 @@ export function BacklogEditor({
     edited,
     publication,
     locked,
+    incoming,
     check:
       draft && publication?.status === "uncertain"
         ? () => {
@@ -142,7 +126,7 @@ export function BacklogEditor({
           }
         : undefined,
     save:
-      draft && !locked
+      draft && submittable
         ? () => {
             void save(draft);
           }
@@ -158,7 +142,7 @@ export function BacklogEditor({
           ? undefined
           : {
               baseRevision: draft?.baseRevision ?? work.revision,
-              baseText: draft?.baseText ?? work.backlogText,
+              baseText: draft?.baseText ?? shown,
               order,
             },
       );
@@ -184,7 +168,7 @@ export function BacklogEditActions() {
         Edited
         {saving && " · Saving…"}
         {publication?.status === "checking" && " · Checking origin…"}
-        {publication?.status === "incoming" && " · Incoming changes"}
+        {edit.incoming && " · Incoming changes"}
         {publication && "message" in publication && ` · ${publication.message}`}
       </span>
       {edit.check && (

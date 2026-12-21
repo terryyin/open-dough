@@ -15,10 +15,15 @@ import {
   publishedSessionRecordSchema,
   type PublishedSessionRecord,
 } from "../../src/publishedSessionRecord.ts";
+import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { unanswered } from "../../test-support/support/waitUntil.ts";
-import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
+import {
+  mountBoardFrame,
+  type BoardFrameMachine,
+} from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
 import {
   catalogs,
@@ -43,8 +48,9 @@ export const retainedRecord = publishedSessionRecordSchema.parse(
     .please(),
 );
 // An ad hoc follow-up this machine retained under `title`, reporting as the
-// published `record`. Its request asks `instruction`, the title unless
-// stated; a `composed` prompt is its confirmed first input.
+// published `record`, launched under the story unless stated. Its request asks
+// `instruction`, the title unless stated; a `composed` prompt is its confirmed
+// first input.
 export const adHocFollowUp = (
   title: string,
   record: { readonly sessionId: string },
@@ -52,13 +58,18 @@ export const adHocFollowUp = (
   {
     instruction = title,
     composed,
-  }: { readonly instruction?: string; readonly composed?: string } = {},
+    storyIdentity = source.identity,
+  }: {
+    readonly instruction?: string;
+    readonly composed?: string;
+    readonly storyIdentity?: string;
+  } = {},
 ) => {
   const launch = makeMe.aLaunchRecord
     .adHoc({
       instruction,
       title,
-      storyIdentity: source.identity,
+      storyIdentity,
       followUp: makeMe.aFollowUp.ofStory(source, "a".repeat(40)).please(),
     })
     .reportingThrough({
@@ -88,6 +99,7 @@ export async function mountDoneStory({
   others = [] as readonly (typeof source)[],
   ci = undefined as IntentCiReadSource | undefined,
   sessionsHeld = Promise.resolve(),
+  machineOf = (answer: MachineAnswer): BoardFrameMachine => ({ answer }),
 } = {}) {
   const reads: (string | undefined)[] = [];
   const sessions = [published, retainedRecord, ...records];
@@ -121,28 +133,23 @@ export async function mountDoneStory({
   if (sourceCatalog === undefined) throw new Error("No source catalog.");
   const work = boardWork([], {
     done: { ...sourceCatalog, revision: "a".repeat(40) },
-    publishedSessions: {
-      status: "listed",
-      revision: "a".repeat(40),
-      sessions,
-    },
   });
   const frame = await mountBoardFrame(
     work,
     { width: 1600, height: 900 },
     "stories",
-    {
-      answer: makeMe.aMachineAnswer
-        .observingDone(retained, ...launches)
-        .please(),
-    },
+    machineOf(
+      makeMe.aMachineAnswer.observingDone(retained, ...launches).please(),
+    ),
     {
       done: doneBodies,
       review,
       ...(ci === undefined ? {} : { ci }),
-      listPublishedSessions: (...[, revision]) => {
+      listPublishedSessions: async (...asked) => {
+        const [, revision] = asked;
         listed.push(revision);
-        return listings.get(revision) ?? Promise.resolve(sessions);
+        const answer = (await listings.get(revision)) ?? sessions;
+        return listingPublishedSessions(answer)(...asked);
       },
     },
   );

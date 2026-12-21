@@ -31,6 +31,8 @@ import {
   type FakeCodex,
   type FakeCodexObservation,
 } from "../../test-support/support/fakeCodex.ts";
+import { codexAttaches } from "../../test-support/support/codexTerminal.ts";
+import { processesEnded } from "../../test-support/support/processGroup.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 
@@ -60,6 +62,7 @@ beforeEach(async () => {
     native.release();
     await marks.close();
     terminals.close();
+    await processesEnded(codexAttaches(native).map(({ pid }) => pid));
     launches.close();
     await launches.drain();
     await native.close();
@@ -173,8 +176,6 @@ test("a native lifecycle callback retains done intent and a diagnostic before un
       });
       if (!updated) throw new Error("The launch record was deleted.");
     },
-    creating: () => Promise.reject(new Error("Expected an existing record.")),
-    refused: () => Promise.reject(new Error("Expected an existing record.")),
   });
   native.interruptError = { code: -32000, message: "Native stop refused." };
 

@@ -4,12 +4,12 @@ import {
   storyCommand,
   type RecordedLaunchRequest,
 } from "../../../src/agentLaunch.ts";
+import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { EstablishedHandoff } from "../../hostLaunch.ts";
 import { developerPart } from "../../../src/launchAttachments.ts";
 import { unattachedInput } from "../../unattachedInput.ts";
 
-export const cursorBlankModelExplanation =
-  "Grok Build applies a chosen model or reasoning effort with the first instruction. Add an instruction, or use your Grok Build setting. Nothing was launched.";
+export const cursorBlankModelExplanation = `${hostName("cursor")} applies a chosen model or reasoning effort with the first instruction. Add an instruction, or use your ${hostName("cursor")} setting. Nothing was launched.`;
 
 export function cursorPrompt(
   request: RecordedLaunchRequest,

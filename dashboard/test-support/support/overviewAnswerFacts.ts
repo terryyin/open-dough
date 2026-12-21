@@ -4,10 +4,16 @@
 // revision still stands (`../../src/machineSessionsRevision.ts`). Observers of
 // the page's reads ask it for the facts they wait on, whichever form came.
 
-import type { Response } from "@playwright/test";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
+import type { Page, Response } from "@playwright/test";
+import {
+  agentLaunchEndpoint,
+  type MachineAnswer,
+} from "../../src/agentLaunch.ts";
 import { machineSessionsChangesSchema } from "../../src/machineSessionsChanges.ts";
-import { machineSessionsReadSchema } from "../../src/machineSessionsRevision.ts";
+import {
+  machineSessionsReadSchema,
+  sessionsAudienceParameter,
+} from "../../src/machineSessionsRevision.ts";
 
 // The overview fields an answer carries, with the records it lists: every
 // record of a whole overview, or each record the changes add or change. An
@@ -32,4 +38,27 @@ export async function overviewResponseFacts(
   response: Response,
 ): Promise<OverviewAnswerFacts> {
   return overviewAnswerFacts(await response.json().catch(() => undefined));
+}
+
+export const isOverviewRead = (url: URL) =>
+  url.pathname === agentLaunchEndpoint &&
+  !url.searchParams.has(sessionsAudienceParameter);
+
+// Watches the page's overview reads; the answer names every session their
+// answers have listed so far.
+export function watchListedSessions(page: Page) {
+  const answers: Promise<OverviewAnswerFacts>[] = [];
+  page.on("response", (response) => {
+    if (
+      response.request().method() === "GET" &&
+      isOverviewRead(new URL(response.url()))
+    )
+      answers.push(overviewResponseFacts(response));
+  });
+  return async () => {
+    const listed = (await Promise.all(answers)).flatMap(
+      ({ records = [] }) => records,
+    );
+    return [...new Set(listed.map(({ session }) => session.sessionId))];
+  };
 }

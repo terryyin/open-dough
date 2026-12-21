@@ -4,6 +4,7 @@
 // existing-changes warnings.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { hostName } from "../../src/sessionCapabilities.ts";
 import type { StoryWorkflow } from "../storyActionNames.ts";
 import { tapWhereShown } from "../controlReachability.ts";
 import { pickImagesInDialog } from "./launchAttachmentFixtures.ts";
@@ -13,7 +14,7 @@ import { groupRadio, LaunchOptions } from "./launchOptions.ts";
 const hostNames = {
   claude: "Claude Code",
   codex: "Codex",
-  cursor: "Grok Build",
+  cursor: hostName("cursor"),
 } as const;
 export type LaunchHost = keyof typeof hostNames;
 

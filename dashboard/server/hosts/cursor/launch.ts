@@ -2,9 +2,9 @@
 // session id. An instruction then starts one kept terminal client in the
 // machine-local Cursor runner, `cursor-agent --session-id <id> --cwd <path>`
 // plus `--model` only when one was chosen and `--reasoning-effort` only when
-// one was chosen. This process does not spawn that
-// agent. The instruction is written into that client when its screen is ready
-// for one. The record stays uncertain until that write, and the client
+// one was chosen, then `--verbatim -- <prompt>`. This process does not spawn
+// that agent. The opening instruction is that positional initial prompt.
+// The record stays uncertain until the screen is ready for that session, and the client
 // exiting does not accept it. The launch returns once the client is running
 // and the first screen has been judged, or the launch wait aborts while keep
 // is still open — that abort answers uncertain/timed-out for unconfirmed
@@ -28,7 +28,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { CursorSession, FirstInput } from "../../../src/launchRecord.ts";
-import { shellCommand } from "../../../src/sessionCapabilities.ts";
+import { hostName, shellCommand } from "../../../src/sessionCapabilities.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
 import { cursorAgent } from "./exec.ts";
@@ -47,7 +47,11 @@ import {
   removeCursorSessionScope,
 } from "./sessionScope.ts";
 import { setRecordPendingInputExplanation } from "../../launchRecordStore.ts";
-import { cursorCreateFlags, cursorResumeFlags } from "./command.ts";
+import {
+  cursorCreateFlags,
+  cursorInitialPromptArgs,
+  cursorResumeFlags,
+} from "./command.ts";
 import { currentCursorRunnerPort } from "./runnerCurrent.ts";
 import { keepCursorClient } from "./runnerClient.ts";
 import { terminalHandoffRequested } from "../../terminalHandoff.ts";
@@ -73,8 +77,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "failed",
       reason: "unavailable",
-      explanation:
-        "Grok Build was not given a first prompt. Nothing was launched.",
+      explanation: `${hostName("cursor")} was not given a first prompt. Nothing was launched.`,
     };
   }
   if (
@@ -97,8 +100,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "failed",
       reason: "unavailable",
-      explanation:
-        "Grok Build's current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your Grok Build configuration, then start again. Nothing was launched.",
+      explanation: `${hostName("cursor")}'s current configuration could not be copied into a configuration for this session, so the chosen model was not started. Check your ${hostName("cursor")} configuration, then start again. Nothing was launched.`,
     };
   }
   const abandonScope = async (): Promise<void> => {
@@ -128,15 +130,14 @@ export const launchCursor: LaunchHost["launch"] = async (
     },
   };
   // Blank keeps the id and starts no client. A prompt stays uncertain until
-  // it is written into a screen that is ready for an instruction.
+  // the started session's screen is ready.
   const first: FirstInput =
     prompt === undefined
       ? { state: "not-requested", intent: "blank" }
       : {
           state: "uncertain",
           instruction: prompt,
-          explanation:
-            "Grok Build has not confirmed the first prompt. Continue the recorded session before starting again.",
+          explanation: `${hostName("cursor")} has not confirmed the first prompt. Continue the recorded session before starting again.`,
         };
   try {
     await record.session(session, first);
@@ -163,6 +164,7 @@ export const launchCursor: LaunchHost["launch"] = async (
       ...(chosenEffort === undefined
         ? []
         : ["--reasoning-effort", chosenEffort]),
+      ...cursorInitialPromptArgs(prompt),
     ],
     cwd: workspace,
     cols: cursorTerminalSize.cols,
@@ -171,6 +173,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     session,
     ...(configScope === undefined ? {} : { configScope }),
     instruction: prompt,
+    initialPrompt: true,
     ...(attachTerminal ? { handoff: true } : {}),
   });
   const outcome = await Promise.race([
@@ -199,7 +202,7 @@ export const launchCursor: LaunchHost["launch"] = async (
     return {
       kind: "uncertain",
       reason: "unconfirmed",
-      explanation: `Grok Build kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
+      explanation: `${hostName("cursor")} kept session ${session.sessionId}. The first prompt was not confirmed. Continue with \`${shellCommand(session.continuation.args)}\`.`,
     };
   }
   return { kind: "launched", session, sessionState: { kind: "unknown" } };

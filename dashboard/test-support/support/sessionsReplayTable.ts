@@ -37,10 +37,8 @@ export type ReplayReport = {
   readonly unchangedLoop: readonly LoopTime[];
   readonly unchangedBytes: number;
   readonly idleLoop: readonly LoopTime[];
-  readonly history: Asked;
-  readonly unchangedHistoryWallMs: readonly number[];
-  readonly unchangedHistoryLoop: readonly LoopTime[];
-  readonly unchangedHistoryBytes: number;
+  readonly detail: readonly Asked[];
+  readonly detailLoop: readonly LoopTime[];
   readonly change: Asked;
   readonly changeLoop: LoopTime;
   readonly changeRevisionChanged: boolean;
@@ -115,28 +113,22 @@ export function replayTable(report: ReplayReport): string {
       "—",
     ],
     [
-      "History ask, first full answer",
-      "63–95 ms, 9.88 MB identity (e69e74cf7)",
-      `${ms(report.history.wallMs)}, ${sent(report.history)}`,
-      "≥ 70% fewer",
+      "One retained session, wall (median, range)",
+      "—",
+      range(report.detail.map(({ wallMs }) => wallMs)),
+      "—",
     ],
     [
-      "Unchanged history ask, wall (median, range)",
-      "none",
-      range(report.unchangedHistoryWallMs),
-      "as unchanged poll",
+      "One retained session, event-loop time",
+      "—",
+      loop(report.detailLoop),
+      "—",
     ],
     [
-      "Unchanged history ask, event-loop time",
-      "none",
-      loop(report.unchangedHistoryLoop),
-      "as unchanged poll",
-    ],
-    [
-      "Unchanged history ask, answer size",
-      "none",
-      `${String(report.unchangedHistoryBytes)} B`,
-      "as unchanged poll",
+      "One retained session, answer size",
+      "—",
+      `${String(report.detail[0]?.bytes)} B`,
+      "—",
     ],
     [
       "Quiet 1 s without polls, event-loop time",

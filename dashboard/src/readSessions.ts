@@ -10,7 +10,9 @@ import type {
   MachineAnswer,
   RunningStart,
 } from "./agentLaunch.ts";
+import type { NewestDoneSessions } from "./newestDoneSessions.ts";
 import type { ReadRetainedSession } from "./retainedHistory.ts";
+import type { PageSessionHistory } from "./sessionHistoryNeeds.ts";
 
 // The machine's sessions and what their latest read said.
 export type ReadSessions = {
@@ -24,6 +26,13 @@ export type ReadSessions = {
   readonly readRetainedSession: ReadRetainedSession;
   // Records oldest first per project, with latest observations; unread until supplied.
   readonly records: readonly LaunchWithState[] | undefined;
+  // Which stories' Done sessions `records` has, and how a view asks for more.
+  readonly history: PageSessionHistory;
+  // How many Done sessions each project keeps, in `records` or not; a project
+  // keeping none, and every project before the first read, is absent.
+  readonly doneCounts: MachineAnswer["doneCounts"];
+  // The newest Done sessions read; undefined before the first read.
+  readonly newestDone: NewestDoneSessions | undefined;
   // Worktrees local Git found holding a story's claim at the latest read.
   readonly workspaces: MachineAnswer["workspaces"];
   // Whether a read asked after the latest change of the project list has

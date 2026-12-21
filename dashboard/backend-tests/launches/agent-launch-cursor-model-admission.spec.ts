@@ -16,6 +16,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { cursorHost } from "../../server/cursorHost.ts";
+import { cursorInitialPromptArgs } from "../../server/hosts/cursor/command.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { stopCursorRunner } from "../../server/hosts/cursor/runnerClient.ts";
 import { keptRecords } from "../../server/launchRecordStore.ts";
@@ -67,7 +68,7 @@ test("refuses an effort the CLI does not accept before creating a Cursor chat", 
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "Grok Build reasoning effort must be one of low, medium, high, xhigh.",
+      "GraphBuild reasoning effort must be one of low, medium, high, xhigh.",
   });
   expect(cursor.calls()).toEqual([]);
 });
@@ -78,7 +79,7 @@ test("a launch naming a model Cursor does not list is refused before create-chat
   await expect(admitLaunchSettings(request, cursorHost)).rejects.toMatchObject({
     status: 400,
     message:
-      "The selected Grok Build model is no longer available. Choose another model or use your Grok Build setting.",
+      "The selected GraphBuild model is no longer available. Choose another model or use your GraphBuild setting.",
   });
   expect(cursor.modelReads()).toHaveLength(1);
   expect(cursor.calls()).toEqual([]);
@@ -148,6 +149,7 @@ describe("launching on an admitted model", () => {
     if (client === undefined)
       throw new Error("Expected the prompted Cursor client.");
     expect(realpathSync(client.cwd)).toBe(realpathSync(origin.project));
+    const prompt = client.args.at(-1) ?? "";
     expect(client.args).toEqual([
       "--session-id",
       client.sessionId,
@@ -157,6 +159,7 @@ describe("launching on an admitted model", () => {
       "gpt-5.2",
       "--reasoning-effort",
       "low",
+      ...cursorInitialPromptArgs(prompt),
     ]);
     expect((await keptRecords(source.id))[0]?.request).toMatchObject({
       model: "gpt-5.2",
@@ -174,7 +177,7 @@ describe("launching on an admitted model", () => {
     if (result?.kind !== "failed")
       throw new Error("Expected a Cursor launch refusal.");
     expect(result.explanation).toContain(
-      "could not be copied into a configuration for this session",
+      "GraphBuild's current configuration could not be copied into a configuration for this session",
     );
     expect(cursor.calls()).toEqual([]);
     expect(cursor.attaches()).toEqual([]);

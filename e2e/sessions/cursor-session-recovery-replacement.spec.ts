@@ -2,6 +2,7 @@
 // chooses a new id, the continuation targets the replacement, and completion
 // binds only to that recorded session.
 import { cursorCannotLoadChat } from "../../dashboard/src/cursorCannotLoad.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
@@ -94,17 +95,19 @@ test("cannot-load resume replaces the chat on the same launch", async ({
   ]);
   const resumed = cursor.attaches().at(-1);
   expect(resumed?.sessionId).toBe(replacementId);
+  const prompt = resumed?.args.at(-1) ?? "";
   expect(resumed?.args).toEqual([
     "--session-id",
     replacementId,
     "--cwd",
     before.session.continuation.workspace,
+    ...cursorInitialPromptArgs(prompt),
   ]);
-  const typed = cursor.input(resumed?.pid ?? 0).replace(/\r$/u, "");
-  expect(typed).toContain(originalPrompt);
-  expect(typed).toContain("Continue the recorded Execution");
-  expect(typed).toContain(`Identity: ${queuedIdentity}.`);
-  expect(typed).not.toContain(cursorCannotLoadChat);
+  expect(cursor.input(resumed?.pid ?? 0)).toBe("");
+  expect(prompt).toContain(originalPrompt);
+  expect(prompt).toContain("Continue the recorded Execution");
+  expect(prompt).toContain(`Identity: ${queuedIdentity}.`);
+  expect(prompt).not.toContain(cursorCannotLoadChat);
   const reference = after.request.reporting?.reference;
   if (reference === undefined) throw new Error("Missing reporting reference.");
   const post = (session: string) =>

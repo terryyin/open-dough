@@ -96,6 +96,7 @@ export async function answerKeep(
                 : cursorKeptTerminal.ready,
             onEntered: () =>
               confirmInstruction(parsed.sourceId, session, instruction),
+            ...(parsed.initialPrompt === true ? { initialPrompt: true } : {}),
           });
     if (outcome.kind === "kept" || outcome.kind === "already-held") {
       rememberCursorRunnerLastHeld(sessionKey(session));

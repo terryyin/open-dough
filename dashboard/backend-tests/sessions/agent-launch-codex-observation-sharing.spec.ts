@@ -1,6 +1,7 @@
 // Viewers and alerts share the same typed machine-session reader and native calls.
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { noHistory } from "../../src/sessionHistory.ts";
 import type { SharedAnswer } from "../../server/agentLaunchResponse.ts";
 import { withStates } from "../../server/launchStates.ts";
 import { machineFolder } from "../../server/localFolder.ts";
@@ -35,6 +36,7 @@ const reuseMs = 1_000;
 const waitMs = 10_000;
 const overview = {
   audience: "overview",
+  history: noHistory,
   held: undefined,
   fresh: false,
 } as const;

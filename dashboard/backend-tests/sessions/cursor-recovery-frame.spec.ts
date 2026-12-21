@@ -83,25 +83,7 @@ test("an unframed idle composer receives one recovery continuation", async () =>
   }
 });
 
-test("a multiline continuation left in the composer is submitted once", async () => {
-  const { instruction, observed } = recoveryInstruction(continuation);
-  const draft =
-    "\u001b[?2026h\u001b[2J\u001b[H→ Continue from this worktree's committed and uncommitted state without opening another assignment.\r\n\u001b[?2026l";
-  try {
-    await instruction.write(
-      "\u001b[?2026h\u001b[2J\u001b[H→ Add a follow-up\r\n\u001b[?2026l",
-    );
-    expect(observed).toEqual({ typed: [continuation], confirmed: 0 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
-  } finally {
-    instruction.dispose();
-  }
-});
-
-test("a multiline continuation stays unsent when the next frame is not that draft", async () => {
+test("a multiline continuation stays unsent when the next frame is not the paste chip", async () => {
   const { instruction, observed } = recoveryInstruction(continuation);
   try {
     await instruction.write(
@@ -136,40 +118,6 @@ test("a status footer that repeats the worktree does not submit before the paste
     expect(observed).toEqual({ typed: [text], confirmed: 0 });
     await instruction.write(chip);
     expect(observed).toEqual({ typed: [text, "\r"], confirmed: 1 });
-  } finally {
-    instruction.dispose();
-  }
-});
-
-test("an unframed composer draft of a multiline continuation is submitted once", async () => {
-  const { instruction, observed } = recoveryInstruction(continuation);
-  const draft =
-    "\u001b[?25l\u001b[2J\u001b[H→ Continue from this worktree's committed and uncommitted state without opening another assignment.\r\n";
-  try {
-    await instruction.write("\u001b[?25l→ Plan, search, build anything\r\n");
-    expect(observed).toEqual({ typed: [continuation], confirmed: 0 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
-  } finally {
-    instruction.dispose();
-  }
-});
-
-test("a wrapped composer tail of a revived continuation is submitted once", async () => {
-  const { instruction, observed } = recoveryInstruction(continuation);
-  const draft =
-    "\u001b[?2026h\u001b[2J\u001b[H→ Plan, search, build anything\r\n→ without opening another assignment.\r\nReporting command: node dashboard-completion.mjs\r\n\u001b[?2026l";
-  try {
-    await instruction.write(
-      "\u001b[?2026h\u001b[2J\u001b[H→ Add a follow-up\r\n\u001b[?2026l",
-    );
-    expect(observed).toEqual({ typed: [continuation], confirmed: 0 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
-    await instruction.write(draft);
-    expect(observed).toEqual({ typed: [continuation, "\r"], confirmed: 1 });
   } finally {
     instruction.dispose();
   }

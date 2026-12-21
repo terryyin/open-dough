@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "39e8898d-8003-42be-8e6b-947e5d12928d",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T05:07:35.792Z",
+  "story": "SEED-486#rename-cursor-to-graphbuild",
+  "ranges": [
+    {
+      "base": "b19353f4a13e49495db73b62301c19619851002f",
+      "candidate": "94ab6fb68d317cf0fc068cb596d5850a35b64ab4"
+    }
+  ]
+}

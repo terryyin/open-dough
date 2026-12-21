@@ -7,12 +7,11 @@
 // once it reported, the story waits for published state, saying why while
 // the latest read fails, and a fully read snapshot containing its published
 // Take returns the story's actions, notes the attempt reconciled on this
-// machine, and leaves it to the sessions history.
+// machine, and leaves it available by attempt ID.
 
 import {
   attempts,
   attemptsAttending,
-  attemptsInHistory,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
@@ -147,7 +146,7 @@ test("a start whose server closed while its session launched reconciles once tha
     expect(
       (await attemptsAttending(restarted)).map(({ id }) => id),
     ).not.toContain(launching?.id);
-    expect((await attemptsInHistory(restarted)).map(({ id }) => id)).toEqual([
+    expect((await attempts(restarted)).map(({ id }) => id)).toEqual([
       launching?.id,
     ]);
     expect(reads.map((url) => new URL(url).search)).toContain(

@@ -12,6 +12,7 @@ import {
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { cursorModels } from "../../dashboard/test-support/support/fakeCursor.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
+import { cursorInitialPromptArgs } from "../../dashboard/server/hosts/cursor/command.ts";
 
 const effortLevels = ["low", "medium", "high", "xhigh"];
 
@@ -31,20 +32,20 @@ test("a listed Cursor model offers reasoning effort and Start sends the model an
   await page.goto("/");
   const launch = await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(launch.model.locator("option")).toHaveText([
-    "Default (your Grok Build setting)",
+    "Default (your GraphBuild setting)",
     "Auto",
     "GPT-5.2",
   ]);
   const effort = launch.effort;
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
-    "Use your Grok Build setting",
+    "Use your GraphBuild setting",
     ...effortLevels,
   ]);
   await launch.chooseModel("auto");
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
-    "Use your Grok Build setting",
+    "Use your GraphBuild setting",
     ...effortLevels,
   ]);
   await launch.fillDraft("why is the CI slow?");
@@ -60,6 +61,9 @@ test("a listed Cursor model offers reasoning effort and Start sends the model an
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
+  expect(prompt).toContain("why is the CI slow?");
   expect(client.args).toEqual([
     "--session-id",
     client.sessionId,
@@ -69,6 +73,7 @@ test("a listed Cursor model offers reasoning effort and Start sends the model an
     "gpt-5.2",
     "--reasoning-effort",
     "high",
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(keptRecord(dashboard.home).request).toMatchObject({
     model: "gpt-5.2",
@@ -102,6 +107,9 @@ test("Default with a chosen reasoning effort sends only --reasoning-effort", asy
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  const prompt = client.args.at(-1) ?? "";
+  expect(cursor.input(client.pid)).toBe("");
+  expect(prompt).toContain("why is the CI slow?");
   expect(client.args).toEqual([
     "--session-id",
     client.sessionId,
@@ -109,6 +117,7 @@ test("Default with a chosen reasoning effort sends only --reasoning-effort", asy
     origin.project,
     "--reasoning-effort",
     "high",
+    ...cursorInitialPromptArgs(prompt),
   ]);
   expect(keptRecord(dashboard.home).request).toMatchObject({
     effort: "high",

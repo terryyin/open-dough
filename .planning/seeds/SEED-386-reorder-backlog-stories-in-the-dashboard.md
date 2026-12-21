@@ -30,40 +30,13 @@ workflow, L crosses the Board and project workflows.
 
 ## Stories
 
-<a id="save-a-reorder-over-compatible-backlog-changes"></a>
-
-### Save a reorder over compatible backlog changes
-
-**Identity:** SEED-386#save-a-reorder-over-compatible-backlog-changes
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-386#save-a-reorder-over-compatible-backlog-changes","dependencies":[{"supplier":{"identity":"SEED-386#reorder-backlog-stories-in-the-dashboard","href":"seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard"},"implementation":"Replace the incoming-change Save restriction on the Board.","rationale":"Without a guarded draft and Save there is no user edit to reconcile. A separate editor would duplicate that workflow.","condition":"A developer can draft an order on the Board, save against unchanged origin and see an incoming change with Cancel available.","state":"satisfied","resolution":{"revision":"f11b9d1e0fbf8d328ae2ad54f1a27a1f09cb79ee","path":".planning/seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard","summary":"Plan 1012 slices 1–2 and 6–7 verified private Board priority changes, the incoming-change warning and Cancel in mounted Chromium. Slices 4–5 verified a single backlog commit on unchanged origin and refusal of stale saves against a disposable Git remote. Compatible reconciliation remains consumer work.\nCondition satisfied: A developer can draft an order on the Board, save against unchanged origin and see an incoming change with Cancel available.\nAccepted integration: 2b227046d157764f4958f2d7cac2a9fd03350ffc on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-Let the developer keep an edit when another change arrives. Retain the
-incoming-change warning and offer Save as well as Cancel. On Save, commit
-the draft against its original base in an owned workspace and rebase it onto
-fresh trunk through the backlog-aware Git adapter. Publish only a verified
-reconciliation. A local commit alone never clears the edit.
-
-If I move B above A while someone adds D and takes C, saving should retain
-B above A, D in the queue and C in Taken. Preserve independent priority
-changes too. If the orders cannot be reconciled safely, stop before pushing,
-explain the conflict and preserve the draft and both inputs. I can still
-cancel and start over. Compatible edits already save me repeating the work.
-
-**Effort hypothesis** — M, medium confidence assuming reuse of the existing
-reconciliation rules. Depends on the editable Board and explicit Save.
-
 <a id="resolve-a-backlog-reorder-conflict-in-a-session"></a>
 
 ### Resolve a backlog reorder conflict in a session
 
 **Identity:** SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
 ```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-386#resolve-a-backlog-reorder-conflict-in-a-session","dependencies":[{"supplier":{"identity":"SEED-386#save-a-reorder-over-compatible-backlog-changes","href":"seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes"},"implementation":"Hand an unresolved reorder to a dedicated Taken task.","rationale":"A warning alone cannot distinguish an incompatible reorder from a clean integration. Starting earlier would duplicate reconciliation or open unnecessary tasks.","condition":"Save reconciles compatible changes and leaves an actual order conflict unpublished with the base, draft and incoming version recoverable.","state":"waiting"}]}
+{"schemaVersion":1,"identity":"SEED-386#resolve-a-backlog-reorder-conflict-in-a-session","dependencies":[{"supplier":{"identity":"SEED-386#save-a-reorder-over-compatible-backlog-changes","href":"seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes"},"implementation":"Hand an unresolved reorder to a dedicated Taken task.","rationale":"A warning alone cannot distinguish an incompatible reorder from a clean integration. Starting earlier would duplicate reconciliation or open unnecessary tasks.","condition":"Save reconciles compatible changes and leaves an actual order conflict unpublished with the base, draft and incoming version recoverable.","state":"satisfied","resolution":{"revision":"e2a05f8b65becff680b010fde25ff44f7dc7e901","path":".planning/seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#save-a-reorder-over-compatible-backlog-changes","summary":"Plan 1020 slices 1 and 2 publish one commit over a compatible backlog change, observed on a disposable bare origin in product-backlog-publish.test.mjs. The same test shows that a conflicting draft leaves the origin tip unchanged and returns a conflict with the disputed stories and the compared trunk revision. Slices 3 and 4 keep the draft with its base text and revision on the Board after a conflict, also when the conflict is found by the check after a lost answer, as backlog-incoming.spec.ts and backlog-recovery.spec.ts show. Creating the task and session remains consumer work.\nCondition satisfied: Save reconciles compatible changes and leaves an actual order conflict unpublished with the base, draft and incoming version recoverable.\nAccepted integration: 44db3d3bb12869401b23c2176c95e16f200cb422 on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}

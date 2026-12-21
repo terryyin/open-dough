@@ -12,15 +12,14 @@ import {
 } from "react";
 import { useKeyedState } from "./keyedState.ts";
 import type { LaunchWithState } from "./launchRecord.ts";
+import type { RetainedSessionRead } from "./machineSessionsRevision.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
 import { withRetainedDetail } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
 
-type HeldSession = {
-  readonly revision: string;
-  readonly record: LaunchWithState;
-};
-
+// Report text is reused by receipt in withRetainedDetail. A follow-up
+// also needs detail such as landing evidence, which can change independently
+// of the report. Share pending reads and refresh on each new disclosure.
 type RetainedListing = Pick<
   LaunchWithState,
   "doneAt" | "session" | "completionListing"
@@ -37,10 +36,10 @@ export type ReadRetainedSession = (
 
 export function useRetainedSessions(
   known: readonly LaunchWithState[],
-  revision: string | undefined,
   readSession: MachineReadSource["readRetainedSession"],
 ) {
-  const { values: held, set } = useKeyedState<HeldSession>();
+  const { values: held, set } =
+    useKeyedState<Extract<RetainedSessionRead, { kind: "found" }>["record"]>();
   const reading = useRef(new Map<string, PendingRead>());
 
   useEffect(() => {
@@ -81,30 +80,24 @@ export function useRetainedSessions(
         pending.controller.abort();
         reading.current.delete(key);
       }
-      const matchesReceipt = ({ record }: HeldSession) =>
-        receipt === undefined || record.completion?.receipt === receipt;
-      const cached = held.get(key);
-      if (
-        revision !== undefined &&
-        cached?.revision === revision &&
-        matchesReceipt(cached)
-      )
-        return;
-
       const controller = new AbortController();
       const result = readSession(session, controller.signal).then((answer) => {
         if (controller.signal.aborted) return false;
         reading.current.delete(key);
         if (answer?.kind === "missing") set(key, undefined);
         if (answer?.kind !== "found") return false;
-        if (!matchesReceipt(answer)) return false;
-        set(key, answer);
+        if (
+          receipt !== undefined &&
+          answer.record.completion?.receipt !== receipt
+        )
+          return false;
+        set(key, answer.record);
         return true;
       });
       reading.current.set(key, { controller, receipt, result });
       return result;
     },
-    [held, revision, readSession, set],
+    [readSession, set],
   );
 
   const records = useMemo(
@@ -112,10 +105,7 @@ export function useRetainedSessions(
       held.size === 0
         ? known
         : known.map((record) =>
-            withRetainedDetail(
-              record,
-              held.get(sessionKey(record.session))?.record,
-            ),
+            withRetainedDetail(record, held.get(sessionKey(record.session))),
           ),
     [known, held],
   );

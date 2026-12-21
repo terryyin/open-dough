@@ -14,13 +14,16 @@ export function useLaunchSettings(
   sourceId: string,
   host: AgentLaunchRequest["host"],
   projectContext: boolean,
+  inCloud: boolean,
 ) {
-  const [model, setModel] = useState<LaunchModel>("");
-  const [effort, setEffort] = useState(() => initialEffort(host));
+  const [local, setLocal] = useState(() => defaultSettings(host));
+  const [cloud, setCloud] = useState(cloudDefaults);
   useEffect(() => {
-    setModel("");
-    setEffort(initialEffort(host));
+    setLocal(defaultSettings(host));
+    setCloud(cloudDefaults);
   }, [sourceId, host]);
+  const { model, effort } = inCloud ? cloud : local;
+  const setSettings = inCloud ? setCloud : setLocal;
   const catalog = useLaunchHostOptions(
     readOptions,
     sourceId,
@@ -34,21 +37,30 @@ export function useLaunchSettings(
     catalog.options,
   );
   // The host's own default effort is nobody's choice.
-  const customSettings =
-    model !== "" || (effort !== "" && effort !== initialEffort(host));
+  const defaults = defaultSettings(host);
+  const customLocally =
+    local.model !== "" ||
+    (local.effort !== "" && local.effort !== defaults.effort);
   return {
     model,
-    setModel,
+    setModel: (model: LaunchModel) => {
+      setSettings((previous) => ({ ...previous, model }));
+    },
     effort,
-    setEffort,
+    setEffort: (effort: string) => {
+      setSettings((previous) => ({ ...previous, effort }));
+    },
     catalog,
     settingsBlocked,
-    customSettings,
+    customLocally,
   };
 }
 
-function initialEffort(host: AgentLaunchRequest["host"]): string {
-  return hostDescription(host).defaultEffort ?? "";
+// A cloud runs on its own defaults until a setting is chosen for it.
+const cloudDefaults = { model: "", effort: "" };
+
+function defaultSettings(host: AgentLaunchRequest["host"]) {
+  return { model: "", effort: hostDescription(host).defaultEffort ?? "" };
 }
 
 // A chosen model the host's catalog does not offer, or an effort the chosen

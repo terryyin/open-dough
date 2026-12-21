@@ -23,20 +23,15 @@ import {
 } from "../../dashboard/test-support/support/queuedStories.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
-import {
-  cloudSubmissions,
-  completedStart,
-  prepareCloudProject,
-  thread,
-} from "./cloudCodex.ts";
-import { hostedBranch } from "./cloudHostedStart.ts";
+import { cloudSubmissions, prepareCloudProject, thread } from "./cloudCodex.ts";
+import { hostedBranch, publishedTake } from "./cloudHostedStart.ts";
 
 test.use({
   preparationHost: "codex",
   originRepository: repositoryDeciding("This plan uses Story Branch Mode."),
 });
 
-test("A completed cloud turn leaves the execution Taken with its terminal available after reload", async ({
+test("Cloud execution with effort alone leaves the execution Taken with its terminal available after reload", async ({
   dashboard,
   page,
   origin,
@@ -78,7 +73,8 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
       "After the project’s normal checks pass, it merges that branch into main automatically",
     );
   });
-  await test.step("When I submit my instruction", async () => {
+  await test.step("When I submit my instruction with an effort and the Cloud default model", async () => {
+    await dialog.chooseEffort("ultra");
     await dialog.fillDraft("Repair the base.");
     await dialog.start();
   });
@@ -98,10 +94,15 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
       publication: { kind: "none" },
     });
   });
-  const prompt =
-    await test.step("And Codex receives one instruction", async () => {
+  const submission =
+    await test.step("And Codex receives one opening input", async () => {
       await expect.poll(() => cloudSubmissions(dashboard.home)).toHaveLength(1);
-      return cloudSubmissions(dashboard.home)[0]?.args[3];
+      return cloudSubmissions(dashboard.home)[0];
+    });
+  const prompt =
+    await test.step("And the native command specifies only the chosen effort", () => {
+      expect(submission?.args.slice(3, -1)).toEqual(["--effort", "ultra"]);
+      return submission?.args.at(-1);
     });
   await test.step("And the execution selects the story and confirmed base", () => {
     expect(prompt).toContain(
@@ -115,11 +116,7 @@ test("A completed cloud turn leaves the execution Taken with its terminal availa
     expect(prompt).not.toMatch(/localhost|127\.0\.0\.1|Established start/);
   });
   await test.step("And the completed turn has a published Take receipt", async () => {
-    await expect.poll(() => completedStart(dashboard.home)).toBeDefined();
-    const head = (await origin.originGit("rev-parse", "main")).trim();
-    expect(completedStart(dashboard.home)).toMatchObject({
-      ok: true,
-      publishedSha: head,
+    expect(await publishedTake(dashboard.home, origin)).toMatchObject({
       requestedRevision: base,
       observedRevision: base,
     });

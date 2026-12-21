@@ -14,6 +14,9 @@ export type Listed = {
   readonly sessions: readonly LaunchWithState[];
   readonly followUps: readonly LaunchWithState[];
   readonly published: readonly PublishedSessionRecord[];
+  // Whether the story's Done sessions are still being read, so `sessions` and
+  // `followUps` hold only the known ones.
+  readonly awaitsSessions: boolean;
 };
 
 export function newestFirst(
@@ -21,6 +24,7 @@ export function newestFirst(
   retainedSessions: readonly LaunchWithState[],
   sourceId: string,
   published: readonly PublishedSessionRecord[] = [],
+  awaits: (identity: string) => boolean = () => false,
 ): readonly Listed[] {
   return records
     .toSorted(
@@ -36,6 +40,7 @@ export function newestFirst(
         ),
         sessions: held.filter((session) => !isFollowUpSession(session)),
         followUps: held.filter(isFollowUpSession),
+        awaitsSessions: awaits(record.identity),
       };
     });
 }
@@ -62,17 +67,23 @@ export function publishedRecordOf(
 }
 
 // An entry's published records by the retained session that reports to each,
-// and those no retained session reports to, listed on their own.
-export function pairedPublished({ sessions, followUps, published }: Listed) {
+// and those no retained session reports to, listed on their own once the
+// story's retained sessions are read.
+export function pairedPublished({
+  sessions,
+  followUps,
+  published,
+  awaitsSessions,
+}: Listed) {
   const retained = new Set(
     [...sessions, ...followUps].map(reportingReferenceOf),
   );
   return {
     publishedOf: (session: LaunchWithState) =>
       publishedRecordOf(session, published),
-    publishedOnly: published.filter(
-      (session) => !retained.has(session.sessionId),
-    ),
+    publishedOnly: awaitsSessions
+      ? []
+      : published.filter((session) => !retained.has(session.sessionId)),
   };
 }
 

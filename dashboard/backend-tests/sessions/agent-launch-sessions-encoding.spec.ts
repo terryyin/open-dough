@@ -9,65 +9,50 @@
 import { gunzipSync } from "node:zlib";
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  agentLaunchEndpoint,
-  type LaunchWithState,
-} from "../../src/agentLaunch.ts";
+import { agentLaunchEndpoint } from "../../src/agentLaunch.ts";
 import {
   sessionsFreshHeader,
   sessionsRevisionHeader,
 } from "../../src/machineSessionsRevision.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { launchResponse } from "../../server/agentLaunchResponse.ts";
 import { RefusedRequest, verifySameOrigin } from "../../server/localOrigin.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { sessionsRequest } from "../../server/sessionsAdmission.ts";
+import { observedSession } from "../../test-support/support/retainedDetail.ts";
 
 const now = "2026-11-25T09:00:00.000Z";
 const staying = new AbortController().signal;
-const audiences = ["overview", "history"] as const;
-type Audience = (typeof audiences)[number];
 
-function observed(sessionId: string): LaunchWithState {
-  const record = makeMe.aLaunchRecord
-    .executing({ identity: `SEED-052#${sessionId}`, title: sessionId })
-    .inClaudeSession({ sessionId })
-    .launchedAt(now)
-    .please();
-  return makeMe.anObservedLaunch
-    .of(record)
-    .withSessionState(makeMe.aSessionState.unknown().please())
-    .please();
-}
-
-// One retained done session and one open, so both audiences have entries.
 const observation = new MachineSessionObservation(
   () =>
     Promise.resolve(
       makeMe.aMachineAnswer
-        .observing({ ...observed("done"), doneAt: now }, observed("open"))
+        .observing(
+          { ...observedSession("done", now), doneAt: now },
+          observedSession("open", now),
+        )
         .please(),
     ),
   () => Promise.resolve([0]),
   { waitMs: 30_000, reuseMs: 1_000 },
 );
 
-const answered = (audience: Audience, held?: string) =>
-  observation.answerFor({ audience, held, fresh: false }, staying);
+const answered = (held?: string) =>
+  observation.answerFor(
+    { audience: "overview", history: noHistory, held, fresh: false },
+    staying,
+  );
 
-async function sent(
-  audience: Audience,
-  acceptEncoding: string | undefined,
-  held?: string,
-) {
+async function sent(acceptEncoding: string | undefined, held?: string) {
   return launchResponse(acceptEncoding, {
     status: 200,
-    ...(await answered(audience, held)),
+    ...(await answered(held)),
   });
 }
 
-const revisionOf = async (audience: Audience) =>
-  (JSON.parse((await answered(audience)).serialized) as { revision: string })
-    .revision;
+const revisionOf = async () =>
+  (JSON.parse((await answered()).serialized) as { revision: string }).revision;
 
 const url = (query = "") =>
   new URL(`http://127.0.0.1${agentLaunchEndpoint}${query}`);
@@ -90,80 +75,56 @@ const declining = [
   "gzip;q=2",
 ];
 
-test("a full overview answer is the plain JSON ending with its history revision", async () => {
-  const historyRevision = await revisionOf("history");
-  const { body } = await sent("overview", undefined);
-  expect(
-    body
-      .toString("utf8")
-      .endsWith(`,"historyRevision":${JSON.stringify(historyRevision)}}`),
-  ).toBe(true);
+test("the plain overview contains only its revision and visible fields", async () => {
+  const plain = (await sent(undefined)).body.toString("utf8");
+  const expected = makeMe.aMachineAnswer.please();
+  expect(Object.keys(JSON.parse(plain) as object).sort()).toEqual(
+    ["revision", ...Object.keys(expected)].sort(),
+  );
 });
 
-test("a full history answer is the plain JSON of its revision, records and attempts, in that order", async () => {
-  const revision = await revisionOf("history");
-  const plain = (await sent("history", undefined)).body.toString("utf8");
-  expect(
-    plain.startsWith(`{"revision":${JSON.stringify(revision)},"records":[`),
-  ).toBe(true);
-  expect(Object.keys(JSON.parse(plain) as object)).toEqual([
-    "revision",
-    "records",
-    "attempts",
-  ]);
-});
-
-test.each(audiences)(
-  "a full %s answer accepted as gzip decodes to the plain JSON, framed to vary and not be stored",
-  async (audience) => {
-    const plain = (await sent(audience, undefined)).body;
-    for (const field of accepting) {
-      const encoded = await sent(audience, field);
-      expect(encoded.headers, field).toEqual({
-        "Cache-Control": "no-store",
-        "Content-Type": "application/json",
-        "Content-Length": String(encoded.body.length),
-        Vary: "Accept-Encoding",
-        "Content-Encoding": "gzip",
-      });
-      expect(encoded.body.length, field).toBeLessThan(plain.length);
-      expect(gunzipSync(encoded.body).equals(plain), field).toBe(true);
-    }
-  },
-);
-
-test.each(audiences)(
-  "a full %s answer declined as gzip is the plain JSON, framed to vary and not be stored",
-  async (audience) => {
-    const { serialized } = await answered(audience);
-    for (const field of declining) {
-      const declined = await sent(audience, field);
-      expect(declined.headers, field).toEqual({
-        "Cache-Control": "no-store",
-        "Content-Type": "application/json",
-        "Content-Length": String(Buffer.byteLength(serialized)),
-        Vary: "Accept-Encoding",
-      });
-      expect(declined.body.toString("utf8"), field).toBe(serialized);
-    }
-  },
-);
-
-test.each(audiences)(
-  "an unchanged %s answer stays unencoded JSON for a caller accepting gzip",
-  async (audience) => {
-    const revision = await revisionOf(audience);
-    const unchanged = await sent(audience, "gzip, deflate, br", revision);
-    expect(unchanged.headers).toEqual({
+test("a full overview answer accepted as gzip decodes to the plain JSON, framed to vary and not be stored", async () => {
+  const plain = (await sent(undefined)).body;
+  for (const field of accepting) {
+    const encoded = await sent(field);
+    expect(encoded.headers, field).toEqual({
       "Cache-Control": "no-store",
       "Content-Type": "application/json",
-      "Content-Length": String(unchanged.body.length),
+      "Content-Length": String(encoded.body.length),
+      Vary: "Accept-Encoding",
+      "Content-Encoding": "gzip",
     });
-    expect(unchanged.body.toString("utf8")).toBe(
-      `{"revision":${JSON.stringify(revision)},"unchanged":true}`,
-    );
-  },
-);
+    expect(encoded.body.length, field).toBeLessThan(plain.length);
+    expect(gunzipSync(encoded.body).equals(plain), field).toBe(true);
+  }
+});
+
+test("a full overview answer declined as gzip is the plain JSON, framed to vary and not be stored", async () => {
+  const { serialized } = await answered();
+  for (const field of declining) {
+    const declined = await sent(field);
+    expect(declined.headers, field).toEqual({
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json",
+      "Content-Length": String(Buffer.byteLength(serialized)),
+      Vary: "Accept-Encoding",
+    });
+    expect(declined.body.toString("utf8"), field).toBe(serialized);
+  }
+});
+
+test("an unchanged overview answer stays unencoded JSON for a caller accepting gzip", async () => {
+  const revision = await revisionOf();
+  const unchanged = await sent("gzip, deflate, br", revision);
+  expect(unchanged.headers).toEqual({
+    "Cache-Control": "no-store",
+    "Content-Type": "application/json",
+    "Content-Length": String(unchanged.body.length),
+  });
+  expect(unchanged.body.toString("utf8")).toBe(
+    `{"revision":${JSON.stringify(revision)},"unchanged":true}`,
+  );
+});
 
 test("a read from another site is refused as unencoded JSON", async () => {
   let refusal: unknown;
@@ -190,6 +151,7 @@ test("a read from another site is refused as unencoded JSON", async () => {
 test.each([
   "audience=overview",
   "audience=History",
+  "audience=history",
   "audience=",
   "audience=history&audience=history",
 ])("refuses the audience in %s as a malformed request", (query) => {
@@ -200,13 +162,14 @@ test.each([
 
 test("a read naming the fresh header and a held revision is admitted as a fresh ask of that revision", () => {
   expect(
-    sessionsRequest(url("?audience=history"), {
+    sessionsRequest(url(), {
       [sessionsFreshHeader]: "1",
       [sessionsRevisionHeader]: "held-revision",
     }),
   ).toMatchObject({
     kind: "sessions",
-    audience: "history",
+    audience: "overview",
+    history: noHistory,
     held: "held-revision",
     fresh: true,
   });
@@ -216,6 +179,7 @@ test("a read without the fresh header is admitted as an ordinary ask", () => {
   expect(sessionsRequest(url(), {})).toMatchObject({
     kind: "sessions",
     audience: "overview",
+    history: noHistory,
     held: undefined,
     fresh: false,
   });

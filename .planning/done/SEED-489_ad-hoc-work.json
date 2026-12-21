@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-489#ad-hoc-work",
+  "title": "The grok build, previously known as cursor, is having the same problem again. When a session is started the initial prompt stuck at the input box of the session without entering. Fix this as a bug fixing and land",
+  "completedAt": "2026-12-20T03:58:04.473Z",
+  "developer": "Terry Yin",
+  "agent": "Sola-chan",
+  "host": "cursor"
+}

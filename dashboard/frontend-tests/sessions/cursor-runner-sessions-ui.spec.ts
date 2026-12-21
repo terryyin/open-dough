@@ -5,6 +5,7 @@ import {
   askGapMs,
   type RunningCursorSessions,
 } from "../../src/cursorRunnerSessions.ts";
+import { hostName } from "../../src/sessionCapabilities.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
 import { defaultTakenStory } from "../navigation/board-work.ts";
 import { mountSessionCards, revealPage } from "./session-card-mount.ts";
@@ -34,17 +35,19 @@ const heldSessions = makeMe.aRunningCursorSessions
 const unreachable = makeMe.aRunningCursorSessions.unreachable().please();
 const empty = makeMe.aRunningCursorSessions.please();
 
+const sectionLabel = `Running ${hostName("cursor")} sessions`;
 const running = sidebar.getByRole("region", {
-  name: "Running Grok Build sessions",
+  name: sectionLabel,
 });
 const toggle = running.getByRole("button", {
-  name: "Running Grok Build sessions",
+  name: sectionLabel,
   exact: true,
 });
 const listed = running.getByRole("list");
 const row = listed.getByRole("button", { name: /Open Dough.*working/i });
 const openEntry = sidebarSession(instruction);
-const runningWords = "The Grok Build runner is running.";
+const runningWords = `The ${hostName("cursor")} runner is running.`;
+const statedRunning = "The GraphBuild runner is running.";
 
 async function openRunningCursorSessions() {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
@@ -131,31 +134,31 @@ test("slow Cursor sessions answers still publish under at most one owned read, a
 test("while expanded, the list says it is reading, then follows each later read: unreachable, restored, and running with no held sessions", async () => {
   const cursor = await openRunningCursorSessions();
   await expect
-    .element(running.getByText("Reading the Grok Build runner…"))
+    .element(running.getByText("Reading the GraphBuild runner…"))
     .toBeVisible();
   await expect.element(listed).not.toBeInTheDocument();
 
   await cursor.answer(heldSessions);
-  await expect.element(running.getByText(runningWords)).toBeVisible();
+  await expect.element(running.getByText(statedRunning)).toBeVisible();
   await expect.element(row).toBeVisible();
   await vi.advanceTimersByTimeAsync(askGapMs);
 
   await cursor.answer(unreachable);
   await expect
-    .element(running.getByText("The Grok Build runner cannot be reached."))
+    .element(running.getByText("The GraphBuild runner cannot be reached."))
     .toBeVisible();
   await expect.element(listed).not.toBeInTheDocument();
   await expect.element(openEntry).toBeVisible();
   await vi.advanceTimersByTimeAsync(askGapMs);
 
   await cursor.answer(heldSessions);
-  await expect.element(running.getByText(runningWords)).toBeVisible();
+  await expect.element(running.getByText(statedRunning)).toBeVisible();
   await expect.element(row).toBeVisible();
   await vi.advanceTimersByTimeAsync(askGapMs);
 
   await cursor.answer(empty);
   await expect.element(listed).not.toBeInTheDocument();
-  await expect.element(running.getByText(runningWords)).toBeVisible();
+  await expect.element(running.getByText(statedRunning)).toBeVisible();
   await expect
     .element(running.getByText(/cannot be reached/))
     .not.toBeInTheDocument();

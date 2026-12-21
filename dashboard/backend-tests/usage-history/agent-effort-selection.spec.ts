@@ -224,12 +224,12 @@ for (const [refusal, args, message] of [
   [
     "a Cursor selection without --family",
     ["--host", "cursor", "--json"],
-    "Choose an explicit Cursor --family SESSION",
+    "Choose an explicit GraphBuild --family SESSION",
   ],
   [
     "a Cursor task selection",
     ["--host", "cursor", "--task", "SEED-0#absent", "--json"],
-    "Cursor requires explicit --family",
+    "GraphBuild requires explicit --family",
   ],
 ] as const)
   test(`${refusal} is refused with a named reason`, async ({ home }) => {

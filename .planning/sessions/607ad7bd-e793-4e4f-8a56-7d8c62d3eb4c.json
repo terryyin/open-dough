@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "607ad7bd-e793-4e4f-8a56-7d8c62d3eb4c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-20T10:14:12.401Z",
+  "story": "SEED-494#open-the-board-without-downloading-every-done-session",
+  "ranges": [
+    {
+      "base": "16feff8526ddcec4eb4fc8b61fffd129da8dd014",
+      "candidate": "340cb24f4f0edaf2c94b774b213cdb0285039883"
+    }
+  ]
+}
