@@ -136,3 +136,7 @@ Disposition: proved by slice 1: scratch `disabled: false` fails only "Review sco
 
 Refinement not needed: one bounded test-only slice with mapped proof and its
 decisive premises settled in mounted form. No concern remains.
+
+## Execution complete
+
+Product advice: no change; the delivered tests settle the omitted transitions, and no correction or follow-up is needed.
