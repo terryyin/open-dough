@@ -22,6 +22,10 @@ other dashboards and providers outside this story.
   Resume when a provider mechanism exposes an outstanding request
   through a current reading or durable correlated request and resolution.
   Keep the question, approval and offline acceptance examples.
+- Terry authorized probing native Execution approval independently
+  while Slice 1 stays blocked. The isolated Trunk Mode Take succeeded.
+  The hosted run used automatic review and exposed no native operator
+  approval for the marker. Both acceptance examples still require proof.
 - A request counts while it requires the developer and is still pending
   on that thread. Use a current authoritative reading or reconcile
   identified requests with their resolutions. A late resolution for A
@@ -167,7 +171,45 @@ It limited the trial to asking and acknowledging the decision.
 - The live stream has no replay guarantee, and the passive readings
   gave the same result during ordinary work and the unanswered
   question. Neither supports the offline acceptance case. Slice 1
-  remains blocked and the approval trial is still pending.
+  remains blocked.
+
+### Independent native Execution approval probe, 2026-12-21
+
+After Terry authorized the independent probe, recorded and published
+the Ready Trunk Mode fixture `SEED-2#native-approval-probe` in the
+[private trial project](https://github.com/terryyin/open-dough-cloud-input-probe-f1e3af93)
+at `7c5721f767503a50c8ec8364c73100cd935ad270`. From the fixture
+checkout on the signed-in Mac on AC, ran
+`codex exec --cloud --json "$(cat ../approval-prompt.txt)" </dev/null`
+with CLI 0.179.0 and the saved default Cloud environment. The input
+authorized one Take and requested a native human approval for a
+benign disposable marker, with work held for a refusal.
+
+- Confirmed thread `6b28adaa-e548-83ec-be9c-3e486d0c1093` and turn
+  `01a296e6-6fb2-770f-8abe-2b52a6998db6`. Origin accepted one Take at
+  `e3a4efaf2c60599978c7f0f04a55a0916d0b50fa`. A fetch independently
+  confirmed the fixture's Taken entry and that the Take was still the
+  remote tip. The hosted run reported that a read-only marker check
+  passed. It reported no built-in `request_permissions` tool and
+  `auto_review` for the shell escalation, with no approval for the
+  operator to decline. The marker write was not attempted.
+- A separate process ran
+  `native-reader/target/debug/open-dough-native-read-probe --approval`
+  79 times, starting at the launch acknowledgment and continuing to
+  the end of the turn. The reads returned only `idle` or `active`
+  with `activeFlags: []`. A fresh passive `--history --latest-turn`
+  read returned the same turn as `Completed` and the thread as `idle`.
+  Those readings establish ordinary activity and completion only.
+- Opening `codex resume --cloud --no-alt-screen <thread-id>` and
+  selecting `/permissions` showed **Cloud conversations use
+  server-selected permissions**. The
+  [Cloud adapter in CLI 0.179.0](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/app-server-client/src/cloud_backend/mod.rs#L963-L968)
+  directs approval responses to another client. Computer Use refused
+  access to the desktop app, leaving that surface unverified.
+- Slice 2 remains planned. A new probe requires a Cloud environment
+  that produces a genuine human approval and a client that can decline
+  it on the same thread. The Dashboard terminal acceptance and cold
+  pending-to-resolved reading are still open.
 
 ## Ordered slices
 
@@ -215,7 +257,8 @@ about permission does not exercise this path. For both probes retain
 candidate and CLI versions, settings, literal commands, redacted event or
 snapshot fields, correlation and actual results here. For either failure,
 including no passive read, no genuine approval or no cold reconciliation,
-stop dependent work and revise this plan. Take any reduction of the
+stop dependent work and revise this plan. Terry permitted the independent
+native probe above while Slice 1 was blocked. Take any reduction of the
 promised coverage to Terry. Never infer a wait from message text or CLI exit.
 
 ### 3. Show a pending question and clear it when work resumes
