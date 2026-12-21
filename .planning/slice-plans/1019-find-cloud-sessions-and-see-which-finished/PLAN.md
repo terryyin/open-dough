@@ -487,6 +487,16 @@ was stopped. The probe main remained at the Take and its README stayed intact.
 On restart the Board still showed Taken, the retained session showed
 `Failed`, and its row reopened that exact thread without sending a turn.
 
+## Execution complete
+
+Product advice: Keep the current direction. The saved session and exact hosted
+receipt give Sessions enough evidence to distinguish confirmed finishes from
+unknown outcomes. Published story state governs the Board. The native checks
+proved the successful Refinement, the integrated Execution and the terminal
+failure across restarts. The production reader uses the shared published Git
+refresh, and the writer, exact binding and browser journeys protect separate
+parts of the workflow. No product correction is proposed.
+
 ## Local gates
 
 Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
