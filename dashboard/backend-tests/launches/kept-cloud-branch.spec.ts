@@ -155,8 +155,10 @@ test("a hook that says nothing leaves Git's reason for the refusal", async () =>
 });
 
 test("the kept answer holds no control characters or credentials and is bounded", async () => {
+  // U+0086 is a control character every Git passes on: newer ones print an ASCII
+  // control character as text, such as ^G.
   const machine = await guardedMachine(
-    `printf '\\033[31mGH013:\\033[0m\\a see https://me:secret@example.test/rules with ghp_abc123\\n%01000d\\n' 0 >&2\nexit 1`,
+    `printf '\\033[31mGH013:\\033[0m\u0086 see https://me:secret@example.test/rules with ghp_abc123\\n%01000d\\n' 0 >&2\nexit 1`,
   );
   await machine.read();
   const said = "GH013: see https://example.test/rules with … ";
