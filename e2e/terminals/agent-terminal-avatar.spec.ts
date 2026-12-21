@@ -17,7 +17,6 @@ import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
-  sessionNamedBy,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -81,16 +80,15 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
   const launch = await openProjectLaunch(page, "Open Dough");
   await launch.showsName("Start a session in Open Dough in Claude Code");
   await launch.start();
-  await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
-  const sessionId = await sessionNamedBy(entry);
-  // The page notes the settled start reconciled, which rewrites its kept
-  // record; only then does the case replace that record with its own.
+  // Opening the terminal can page Taken out of view. Wait for the page's
+  // final write of the kept launch before the case replaces that record.
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.reconciledAt)
     .toBeDefined();
   const [adHoc] = keptLaunchStore(dashboard)["open-dough"] ?? [];
   if (!adHoc || !("session" in adHoc))
     throw new Error("Expected the kept ad hoc launch");
+  const { sessionId } = adHoc.session;
   const title = adHoc.request.title;
 
   const expectRows = async (storyTitle: string, sessionLabel: string) => {
