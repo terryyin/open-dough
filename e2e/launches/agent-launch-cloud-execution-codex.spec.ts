@@ -19,7 +19,6 @@ import {
 import {
   queuedIdentity,
   repositoryDeciding,
-  storyAPlanDeciding,
 } from "../../dashboard/test-support/support/queuedStories.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -176,32 +175,5 @@ test("Cloud execution with effort alone leaves the execution Taken with its term
       resume,
     ]);
     expect(cloudSubmissions(dashboard.home)).toHaveLength(1);
-  });
-});
-
-// The other refusals are in
-// ../../dashboard/backend-tests/launches/cloud-launch-admission.spec.ts.
-test("Start is refused once the published plan has switched to Trunk Mode", async ({
-  dashboard,
-  page,
-  origin,
-  codexProtocol,
-}) => {
-  await test.step("Given a Ready story with a Story Branch Mode plan", () =>
-    prepareCloudProject({ codexProtocol, page, origin }));
-  const card = storyCard(parts(page).backlog, "Story A");
-  const dialog =
-    await test.step("And I chose Codex Cloud to execute it", async () =>
-      (await pressStoryStart(card, "execution")).chooseCloud());
-  await test.step("And origin now records a Trunk Mode plan", () =>
-    origin.publishRevision({
-      message: "Decide Trunk Mode",
-      files: storyAPlanDeciding("This plan uses Trunk Mode."),
-    }));
-  await test.step("When I press Start", () => dialog.start());
-  await test.step("Then the card says why and nothing was submitted or taken", async () => {
-    await expect(card).toContainText("the story's plan decides Trunk Mode");
-    expect(cloudSubmissions(dashboard.home)).toHaveLength(0);
-    expect(await origin.takenProfiles()).toHaveLength(0);
   });
 });

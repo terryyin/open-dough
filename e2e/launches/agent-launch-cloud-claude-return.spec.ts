@@ -19,7 +19,10 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { planHref } from "../../dashboard/test-support/queuedPlanNavigation.ts";
 import { showRecentlyDone } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
-import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/sessionEntryParts.ts";
+import {
+  localDoneWording,
+  shownDoneSessionEntriesOf,
+} from "../../dashboard/test-support/sessionEntryParts.ts";
 import {
   openSessionsSidebar,
   sessionsSidebarParts,
@@ -56,8 +59,6 @@ import {
 
 const startExecution = (page: Page) =>
   selectedStoryAction(page, "Start execution");
-const localDoneWording =
-  "Done is a dashboard-local name only; marking it done did not stop the native session.";
 
 test.use({
   originRepository: queuedRepositoryWithRoughStory(roughStoryC).please(),

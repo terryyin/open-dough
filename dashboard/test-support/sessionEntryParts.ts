@@ -90,6 +90,10 @@ export const sessionUnreadReportOf = (entry: Locator) =>
 export const sessionProblemOf = (entry: Locator) =>
   entry.locator(".launch-problem");
 
+// What a Done entry says when its session was only marked done here.
+export const localDoneWording =
+  "Done is a dashboard-local name only; marking it done did not stop the native session.";
+
 // The native id of the session an entry shows, on a card or in Recently done.
 export async function sessionNamedBy(record: Locator): Promise<string> {
   const key = await record.evaluate((element) =>

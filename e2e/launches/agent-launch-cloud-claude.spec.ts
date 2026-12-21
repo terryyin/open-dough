@@ -1,9 +1,10 @@
 // Starting a queued story's refinement in Claude Code's cloud from the Board.
 // How each other ending of the client is read is in
-// ../../dashboard/backend-tests/launches/cloud-claude-submission.spec.ts.
+// ../../dashboard/backend-tests/launches/cloud-claude-submission.spec.ts, and a
+// folder it does not trust yet in
+// ../../dashboard/backend-tests/launches/cloud-claude-folder.spec.ts.
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { Locator, Page } from "@playwright/test";
 import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
@@ -19,10 +20,7 @@ import {
   hostedSession,
   hostedSessionUrl,
 } from "../../dashboard/test-support/support/claudeCloudClient.ts";
-import {
-  keptLaunchRecords,
-  launchStoreFile,
-} from "../../dashboard/test-support/support/launchStore.ts";
+import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   claudeCloudSubmissions,
@@ -165,66 +163,5 @@ test("Claude Code cloud refinement starts once from the published project and pr
   await test.step("When I reload, then Story A is Preparing", async () => {
     await page.reload();
     await expect(credit(card).activity).toHaveText("Preparing");
-  });
-});
-
-// How a refinement started in Claude Code cloud from `card` settled.
-async function startedInCloud(
-  page: Page,
-  dashboard: Parameters<typeof settledOutcome>[0],
-  card: Locator,
-) {
-  const dialog = await (
-    await pressStoryStart(card, "refinement")
-  ).chooseCloud("claude");
-  const accepted = nextAcceptedAttempt(page);
-  await dialog.start();
-  return settledOutcome(dashboard, (await accepted).id);
-}
-
-test("A folder Claude Code does not trust yet stops the start until I trust it", async ({
-  dashboard,
-  page,
-}) => {
-  const card =
-    await test.step("Given Story A is queued and I trust no folder yet", () =>
-      storyCard(parts(page).backlog, "Story A"));
-  await test.step("When I start its refinement in Claude Code cloud", async () => {
-    expect(await startedInCloud(page, dashboard, card)).toMatchObject({
-      kind: "failed",
-      reason: "folder-not-trusted",
-    });
-  });
-  await test.step("Then the card says nothing was submitted and what to run", async () => {
-    await expect(card).toContainText("nothing was submitted");
-    await expect(card).toContainText(/cd '.*\/checkout' && claude/);
-    await expect(card).toContainText("Yes, I trust this folder");
-  });
-  await test.step("And no session was kept and nothing was typed for me", () => {
-    expect(existsSync(launchStoreFile(dashboard))).toBe(false);
-    expect(typedIntoClaude(dashboard.home)).toBe("");
-  });
-  await test.step("And the folder is there to be trusted", () => {
-    const folder = claudeSubmissionFolder(dashboard.home);
-    expect(existsSync(path.join(folder, ".git"))).toBe(true);
-  });
-  await test.step("When I trust it and start again", async () => {
-    trustSubmissionFolder(dashboard.home);
-    expect(await startedInCloud(page, dashboard, card)).toMatchObject({
-      kind: "launched",
-    });
-  });
-  await test.step("Then the one hosted session appears", async () => {
-    await expect(storyCardSessions(card)).toContainText("Hosted session");
-    expect(keptLaunchRecords(dashboard)).toHaveLength(1);
-  });
-  await test.step("And the folder is gone", async () => {
-    await expect
-      .poll(() => existsSync(claudeSubmissionFolder(dashboard.home)))
-      .toBe(false);
-  });
-  await test.step("And the hosted turn finishes its start", async () => {
-    // The hosted turn works in this machine's home until its start ends.
-    await hostedStartReceipt(dashboard.home);
   });
 });

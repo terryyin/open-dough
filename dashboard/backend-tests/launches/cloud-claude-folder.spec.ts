@@ -34,6 +34,9 @@ async function leftUntrusted() {
   expect(await machine.start().settled).toMatchObject({
     kind: "failed",
     reason: "folder-not-trusted",
+    explanation: expect.stringContaining(
+      `nothing was submitted. Run \`cd '${machine.folder}' && claude\` once in a terminal, choose "Yes, I trust this folder"`,
+    ) as string,
   });
   await submissionCheckoutsRemoved();
 }
@@ -42,6 +45,7 @@ test("a folder left for trusting is replaced by the next launch", async () => {
   await leftUntrusted();
   expect(existsSync(path.join(machine.folder, ".git"))).toBe(true);
   expect(machine.typed()).toBe("");
+  expect(await machine.sessions()).toEqual([]);
   writeFileSync(path.join(machine.folder, "left.txt"), "by the trusted visit");
 
   machine.installClaude(

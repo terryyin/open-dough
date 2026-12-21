@@ -120,7 +120,7 @@ without the clearing and keep it.
 ### 4. Prove cloud refusals once, at the cheapest boundary
 
 Type: Structure
-Status: planned
+Status: done
 
 Proof: focused runs of the surviving specs. Internal change, an owned
 retrospective correction:
@@ -137,6 +137,11 @@ retrospective correction:
   `e2e/launches/agent-launch-cloud-claude-return.spec.ts` and
   `e2e/sessions/agent-session-cursor-done.spec.ts`, in
   `dashboard/test-support/sessionEntryParts.ts`.
+
+Accepted proof: the 75 backend `cloud-` cases and the 15 surviving browser
+cases. Scratch breaks of the words, the command and the kept session each fail
+the extended folder case. Refactor pass skipped: only the subject specs and one
+shared constant changed.
 
 ## Proof and delivery
 
