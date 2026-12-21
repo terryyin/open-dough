@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yua-chan",
-  "email": "yua-chan@example.org",
-  "identity": "SEED-010#leave-no-admitted-draft-behind",
-  "mode": "story-branch",
-  "branch": "claude/leave-no-draft-behind-in-the-checkout-that-admit",
-  "host": "claude"
-}

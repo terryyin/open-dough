@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_leave-no-admitted-draft-behind.json",
+      "identity": "SEED-010#leave-no-admitted-draft-behind",
+      "completedAt": "2026-12-21T11:17:01.122Z",
+      "blob": "e17a8ab0d3513e6d69e3561a9b80b495b3cc4144"
+    },
+    {
       "fileName": "SEED-339_delete-a-merged-claude-cloud-branch.json",
       "identity": "SEED-339#delete-a-merged-claude-cloud-branch",
       "completedAt": "2026-12-21T07:39:44.578Z",
@@ -2154,30 +2160,6 @@
       "identity": "SEED-413#speed-intent-proof-and-timing",
       "completedAt": "2026-11-21T13:47:09.994Z",
       "blob": "a8d920ef5e1edc134b018eeb5c5855aa86987353"
-    },
-    {
-      "fileName": "SEED-413_speed-intent-ci-comparison-proof.json",
-      "identity": "SEED-413#speed-intent-ci-comparison-proof",
-      "completedAt": "2026-11-21T10:49:05.914Z",
-      "blob": "6c1b8a8f47ccff425ae6f1bd1587e4ea4b75b01e"
-    },
-    {
-      "fileName": "SEED-418_name-unavailable-published-session-review.json",
-      "identity": "SEED-418#name-unavailable-published-session-review",
-      "completedAt": "2026-11-21T09:37:40.445Z",
-      "blob": "befef48469263345d074b938f71cb36e9a2448a4"
-    },
-    {
-      "fileName": "SEED-413_speed-intent-source-recovery-and-late-styling-cases.json",
-      "identity": "SEED-413#speed-intent-source-recovery-and-late-styling-cases",
-      "completedAt": "2026-11-21T09:10:58.611Z",
-      "blob": "20ae91405282e9c23e4424866187c124effdb57d"
-    },
-    {
-      "fileName": "SEED-413_fold-done-capture-launches-into-makeme.json",
-      "identity": "SEED-413#fold-done-capture-launches-into-makeme",
-      "completedAt": "2026-11-21T08:55:30.866Z",
-      "blob": "20d1c9a841539f644cdebedb5683387c05406d8d"
     }
   ],
   "unreadable": []
