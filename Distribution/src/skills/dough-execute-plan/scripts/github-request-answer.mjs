@@ -18,7 +18,8 @@ import { longestDirectedWaitSeconds } from "./github-request-rules.mjs";
 // as GitHub sent it; or, marked `backoff`, the process's own when GitHub
 // directed none. `held-back` was not asked of GitHub at all: a rate limit met
 // earlier still holds back every request for these whole seconds. Never
-// GitHub's status, so never an absence either.
+// GitHub's status, so never an absence either. `failed` is any other failure,
+// with the status `gh` exited with when it did.
 /**
  * @typedef {| { readonly kind: "not-logged-in" }
  *   | { readonly kind: "http"; readonly status: number }
@@ -34,7 +35,7 @@ import { longestDirectedWaitSeconds } from "./github-request-rules.mjs";
  *   | { readonly kind: "not-installed" }
  *   | { readonly kind: "output-bound" }
  *   | OwnerUnavailableFailure
- *   | { readonly kind: "failed" }} GhRequestFailure
+ *   | { readonly kind: "failed"; readonly exitStatus?: number }} GhRequestFailure
  */
 
 // How one `gh` call failed, as it printed: a rate limit names a wait only

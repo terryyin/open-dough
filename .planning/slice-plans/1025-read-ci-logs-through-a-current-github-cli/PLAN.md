@@ -64,7 +64,7 @@ Observed 2026-12-21 in this plan's worktree at `f0e09b0e2`, with
 Focused command, both slices:
 
 ```sh
-npm run --silent lint -- --authored && PATH=/opt/homebrew/bin:$PATH bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-github-diagnostic-logs.test.mjs Distribution/tests/skills/dough-execute-plan/ci-github-diagnostic.test.mjs Distribution/tests/skills/dough-execute-plan/github-request-answer.test.mjs Distribution/tests/skills/dough-execute-plan/github-requests.test.mjs Distribution/tests/skills/dough-execute-plan/ci-github-acquisition-owner.test.mjs
+npm run --silent lint -- --authored && PATH=/opt/homebrew/bin:$PATH bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/ci-github-diagnostic-logs.test.mjs Distribution/tests/skills/dough-execute-plan/ci-github-diagnostic-coloured-logs.test.mjs Distribution/tests/skills/dough-execute-plan/ci-github-diagnostic.test.mjs Distribution/tests/skills/dough-execute-plan/github-request-answer.test.mjs Distribution/tests/skills/dough-execute-plan/github-requests.test.mjs Distribution/tests/skills/dough-execute-plan/ci-github-acquisition-owner.test.mjs
 ```
 
 Real-CLI command, read-only and unpaid, run once per `GH_BIN`
@@ -124,17 +124,19 @@ one call with today's arguments.
 
 ### 2. An unhandled CLI failure says how the CLI and GitHub answered
 Type: Behavior
-Status: planned
+Status: done
 Proof: the focused command, with the extended "failed" cases.
 
 Behavior: `gh` exits non-zero for a reason no category covers → the diagnostic
 reports the job's log unavailable with the CLI's exit status, and GitHub's HTTP
 status when GitHub had answered, and with nothing the CLI printed.
 
-`ci-github-diagnostic-logs.test.mjs` is three lines below the file-size limit.
-This slice moves slice 1's three coloured and plain log cases to
-`ci-github-diagnostic-coloured-logs.test.mjs` and adds that file to the focused
-command.
+Accepted 2026-12-21: the focused command passes. `logUnavailable` ends "gh
+failed with exit status 1 after GitHub answered HTTP 200" with a 200 head and
+"gh failed with exit status 1" without one, and stdout omits the secret in
+both. Every report worded from a `GitHubAcquisitionFailed` gains the statuses,
+the CI observer's included. The coloured and plain log cases moved to
+`ci-github-diagnostic-coloured-logs.test.mjs`.
 
 ## Story obligations
 
@@ -142,6 +144,11 @@ command.
 Reported: slice 1 — "no test covers a login change or a requester leaving between the two runs."
 Story clause: "the agent repairing it reads the failing assertion through the installed CI diagnostic"
 Disposition: no user cost "the agent repairing it reads the failing assertion through the installed CI diagnostic": in `AdmittedCalls` the repeat asks the same `#refusalToRun` as the first run and then ends in the same unanswered path, so the requester has left or its login no longer stands and no result is owed to it.
+
+### G2. An older running owner's failure is proved on the error class only
+Reported: slice 2 — "This is asserted on the error class only, not against a real older owner."
+Story clause: "which CLI an already running request owner resolved, stay as they are"
+Disposition: no user cost "whichever supported GitHub CLI version the machine has": an owner started before this change sends `failed` without an exit status, and the report then says "gh failed", with the HTTP status when GitHub answered; the next owner sends it.
 
 ## Refinement and readiness
 

@@ -37,7 +37,17 @@ export class GitHubAcquisitionHeld extends Error {
   }
 }
 
-function failureText(failure) {
+// A failure no category covers: the status `gh` exited with and the HTTP
+// status GitHub had answered, each when known.
+function uncategorisedText({ exitStatus }, httpStatus) {
+  const exited =
+    exitStatus === undefined ? "" : ` with exit status ${exitStatus}`;
+  const answered =
+    httpStatus === undefined ? "" : ` after GitHub answered HTTP ${httpStatus}`;
+  return `gh failed${exited}${answered}`;
+}
+
+function failureText(failure, httpStatus) {
   if (failure.kind === "owner-unavailable")
     return ownerFailureText(failure.cause);
   if (failure.kind === "http") return `HTTP ${failure.status}`;
@@ -49,16 +59,19 @@ function failureText(failure) {
       "output-bound": "gh output exceeded the request's size limit",
       "timed-out": "gh did not answer within the request's time limit",
       "not-archive": "GitHub's answer is not an archive",
-    }[failure.kind] ?? "gh failed"
+    }[failure.kind] ?? uncategorisedText(failure, httpStatus)
   );
 }
 
 // A failed acquisition whose message contains only its route and safe cause;
 // `failure` keeps that cause, so a caller can tell GitHub having no such
-// thing (`{ kind: "http", status: 404 }`) from other failures.
+// thing (`{ kind: "http", status: 404 }`) from other failures. `httpStatus` is
+// the one GitHub answered with, if it did.
 export class GitHubAcquisitionFailed extends Error {
-  constructor(route, failure) {
-    super(`GitHub request ${route} failed: ${failureText(failure)}`);
+  constructor(route, failure, httpStatus = undefined) {
+    super(
+      `GitHub request ${route} failed: ${failureText(failure, httpStatus)}`,
+    );
     this.failure = failure;
   }
 }
@@ -74,11 +87,11 @@ async function answered(args, signal) {
       throw new GitHubAcquisitionFailed(args[1], error.reason);
     throw error;
   }
-  const { failure } = answer;
+  const { failure, status } = answer;
   if (failure === undefined) return answer;
   if (failure.kind === "rate-limited" || failure.kind === "held-back")
     throw new GitHubAcquisitionHeld(failure.waitSeconds);
-  throw new GitHubAcquisitionFailed(args[1], failure);
+  throw new GitHubAcquisitionFailed(args[1], failure, status);
 }
 
 // The body of one `gh api` answer, as `answered` asks it.

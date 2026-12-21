@@ -1,27 +1,22 @@
-// The diagnostic CLI's job logs against real subprocesses: a coloured log is
-// read whichever `gh` runs; missing logs retain safe causes and steps; held
-// logs carry numeric waits.
+// The diagnostic CLI's job logs against real subprocesses: missing logs
+// retain safe causes and steps; held logs carry numeric waits.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GitHubAcquisitionHeld } from "../../../src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import {
+  GitHubAcquisitionFailed,
+  GitHubAcquisitionHeld,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import { diagnoseFailedAttempt } from "../../../src/skills/dough-execute-plan/scripts/ci-github-diagnostic.mjs";
 import {
   apiCall,
   completedJob as job,
   instrumentedGithubFixture,
   observedCompletedJob,
-  startInstalledScript,
+  startFailureDiagnostic,
   until,
 } from "./ci-github-test-fixtures.mjs";
 
 const secret = "private-token-and-path-do-not-disclose";
-const run = (github) =>
-  startInstalledScript(github, "ci-github-diagnostic.mjs", [
-    "failure",
-    "owner/repo",
-    "42",
-    "2",
-  ]);
 const steps = [{ number: 2, name: "Run tests", conclusion: "failure" }];
 const excerpt = "##[error]expected true, got false";
 const refusedWith = (statusLine) => ({
@@ -30,19 +25,22 @@ const refusedWith = (statusLine) => ({
   body: secret,
   stderr: `gh: ${secret} (HTTP ${statusLine.slice(0, 3)})`,
 });
+// A `gh` that fails for no reason a category covers.
+const failedAfter = (head) => ({
+  head,
+  code: 1,
+  body: secret,
+  stderr: `${secret}: wait 999 seconds`,
+});
 
 for (const [cause, answer, message] of [
   ["expired 404", refusedWith("404 Not Found"), "HTTP 404"],
   ["expired 410", refusedWith("410 Gone"), "HTTP 410"],
+  ["failed", failedAfter(""), "gh failed with exit status 1"],
   [
-    "failed",
-    {
-      head: "",
-      code: 1,
-      body: secret,
-      stderr: `${secret}: wait 999 seconds`,
-    },
-    "gh failed",
+    "failed after its 200",
+    failedAfter("HTTP/2.0 200 OK"),
+    "gh failed with exit status 1 after GitHub answered HTTP 200",
   ],
   [
     "oversized",
@@ -59,7 +57,7 @@ for (const [cause, answer, message] of [
       log: excerpt,
       answers: { "jobs/1000/logs": answer },
     });
-    const diagnostic = run(github);
+    const diagnostic = startFailureDiagnostic(github);
     assert.equal(await diagnostic.exited, 0, diagnostic.stderr());
     const [missing, readable] = JSON.parse(diagnostic.stdout()).failedJobs;
     assert.equal(
@@ -86,49 +84,20 @@ for (const [cause, answer, message] of [
   });
 }
 
-const failingTest = "FAIL: e2e/login.spec.ts:7";
-const colouredLog = `\u001b[31m${failingTest}\u001b[0m`;
-const logCall = apiCall("jobs/1000/logs");
-const allowingLogCall = logCall.replace(
-  "--include",
-  "--include --allow-escape-sequences",
-);
-
-for (const [scenario, state, logCalls] of [
-  [
-    "coloured log is read through a gh that refuses escape sequences",
-    { log: colouredLog, refusesEscapeSequences: true },
-    [logCall, allowingLogCall],
-  ],
-  [
-    "coloured log is read in one call through a gh that prints them",
-    { log: colouredLog },
-    [logCall],
-  ],
-  [
-    "plain log is read in one call through a gh that refuses escape sequences",
-    { log: failingTest, refusesEscapeSequences: true },
-    [logCall],
-  ],
-]) {
-  test(`a ${scenario}`, async (t) => {
-    const github = instrumentedGithubFixture(t, { jobs: [job(0)], ...state });
-    const diagnostic = run(github);
-    assert.equal(await diagnostic.exited, 0, diagnostic.stderr());
-    const [read] = JSON.parse(diagnostic.stdout()).failedJobs;
-    assert.deepEqual(read.log.lines, [failingTest]);
-    assert.deepEqual(read.failures, [{ kind: "test", line: failingTest }]);
-    assert.deepEqual(
-      github.asked().filter((call) => call.endsWith("/logs")),
-      logCalls,
-    );
-  });
-}
+test("a failure without gh's exit status names only the HTTP status GitHub answered", () => {
+  const failure = (httpStatus) =>
+    new GitHubAcquisitionFailed("a/route", { kind: "failed" }, httpStatus);
+  assert.match(
+    failure(200).message,
+    /: gh failed after GitHub answered HTTP 200$/,
+  );
+  assert.match(failure(undefined).message, /: gh failed$/);
+});
 
 test("a held-only log exits 75 with its numeric wait and failed steps", async (t) => {
   const github = instrumentedGithubFixture(t, { jobs: [job(0)] });
   github.limit(1, "/logs", 60);
-  const diagnostic = run(github);
+  const diagnostic = startFailureDiagnostic(github);
   assert.equal(await diagnostic.exited, 75, diagnostic.stderr());
   const [held] = JSON.parse(diagnostic.stdout()).failedJobs;
   assert.equal(held.logWaitSeconds, 60);
@@ -162,7 +131,7 @@ test("mixed held, expired and readable logs exit 75 while preserving every job's
       "jobs/1001/logs": refusedWith("410 Gone"),
     },
   });
-  const diagnostic = run(github);
+  const diagnostic = startFailureDiagnostic(github);
   await until(
     () => github.asked().filter((call) => call.endsWith("/logs")).length === 3,
     "all mixed log requests reached GitHub before its hold",
@@ -205,7 +174,7 @@ for (const held of [false, true]) {
       },
     });
     if (held) github.limit(1, "/jobs?", 60);
-    const diagnostic = run(github);
+    const diagnostic = startFailureDiagnostic(github);
     assert.equal(await diagnostic.exited, held ? 75 : 1);
     assert.equal(diagnostic.stdout(), "");
     assert.match(diagnostic.stderr(), held ? /wait of 60 s/ : /HTTP 503/);

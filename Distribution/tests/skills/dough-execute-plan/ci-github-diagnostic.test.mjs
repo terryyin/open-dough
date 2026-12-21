@@ -18,6 +18,7 @@ import {
   apiCall,
   completedJobs,
   instrumentedGithubFixture,
+  startFailureDiagnostic,
   startInstalledScript,
   until,
 } from "./ci-github-test-fixtures.mjs";
@@ -119,12 +120,7 @@ test("the diagnostic entry reads every failed job's log with at most eight reque
     log: failedLog,
     holdLogs: true,
   });
-  const diagnostic = startInstalledScript(github, "ci-github-diagnostic.mjs", [
-    "failure",
-    "owner/repo",
-    "42",
-    "2",
-  ]);
+  const diagnostic = startFailureDiagnostic(github);
   const logsAsked = () =>
     github.asked().filter((asked) => asked.endsWith("/logs"));
 

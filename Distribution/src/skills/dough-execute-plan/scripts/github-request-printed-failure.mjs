@@ -25,7 +25,8 @@ export function withheldEscapeSequences(error, stderr) {
 // The failure's category when GitHub's answer directed no wait: `gh` exits 4
 // when it has no usable login, and says so by pointing at `gh auth login`; an
 // HTTP error ends its stderr with "(HTTP <status>)", and a rate limit or a
-// failed connection names itself.
+// failed connection names itself. Any other failure says only the status `gh`
+// exited with, when it exited by itself.
 // Timing out is never inferred from `gh`'s output: it is a requester's own
 // bound or the shared call's (`./github-requests.mjs`).
 /**
@@ -53,5 +54,7 @@ export function printedFailure(error, stderr) {
   if (/\berror connecting to\b/.test(stderr)) {
     return { kind: "unreachable" };
   }
-  return { kind: "failed" };
+  return Number.isInteger(error.code)
+    ? { kind: "failed", exitStatus: Number(error.code) }
+    : { kind: "failed" };
 }

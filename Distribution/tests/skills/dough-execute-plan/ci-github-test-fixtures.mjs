@@ -117,6 +117,15 @@ export function startInstalledScript(github, name, args) {
   return startScript(github, script(name), args, github.env);
 }
 
+// The installed diagnostic of the failed attempt 2 of run 42.
+export const startFailureDiagnostic = (github) =>
+  startInstalledScript(github, "ci-github-diagnostic.mjs", [
+    "failure",
+    "owner/repo",
+    "42",
+    "2",
+  ]);
+
 function startScript(github, entry, args, env) {
   const child = spawn(process.execPath, [entry, ...args], {
     env,
