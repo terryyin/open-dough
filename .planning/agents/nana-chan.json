@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Nana-chan",
-  "email": "nana-chan@example.org",
-  "identity": "SEED-339#settle-an-unconfirmed-cloud-start",
-  "mode": "story-branch",
-  "branch": "claude/start-a-story-again-after-its-cloud-start-stayed",
-  "host": "claude"
-}

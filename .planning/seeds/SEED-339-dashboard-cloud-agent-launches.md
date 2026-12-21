@@ -144,45 +144,6 @@ installed workflow exchange evidence.
 
 ## Stories
 
-<a id="settle-an-unconfirmed-cloud-start"></a>
-
-### Start a story again after its cloud start stayed unconfirmed
-
-**Identity:** SEED-339#settle-an-unconfirmed-cloud-start
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1023-settle-an-unconfirmed-cloud-start/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"732d492a01b8bb38ba6b993c91733ec526089a5cae721116e7055917ddef7bbe","plan":"0aaaea530f2f689e2f87fa4a5c2f1d74c7e34e3529d864322bfb00e84e8b0fef"}}
-```
-
-#### Goal
-
-A developer whose cloud start stayed unconfirmed can say that no session
-exists and start the story again, and Start says what each cloud will do.
-
-#### Scope
-
-A bounded correction from the review of
-SEED-339#run-tasks-with-claude-code-in-the-cloud. It covers Claude Code
-cloud and Codex Cloud starts:
-
-- Settle an unconfirmed or interrupted cloud start by the developer's own
-  confirmation, with advice that fits a hosted session.
-- Correct what Start says about branch deletion and refinement.
-- Let Open Dough's own tests run inside a hosted session.
-- Remove or move the browser cases that a cheaper test already proves.
-
-The Dashboard still never resubmits by itself and never claims that no
-session exists. Finding a lost session by itself, Mark as done for Codex
-Cloud and provider changes stay out.
-
-#### Key examples
-
-- Claude's client times out without naming a session. The developer finds
-  none on claude.ai, confirms **No session started**, and Start returns.
-- The developer is wrong and the first session has already claimed the
-  story. The second start claims nothing, because its revision has moved.
-- Start for Claude says that the merged branch stays on origin. Start for
-  Codex says that the branch is deleted.
-
 <a id="find-cloud-sessions-and-see-which-finished"></a>
 
 ### Find cloud sessions and see which finished
