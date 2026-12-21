@@ -153,6 +153,7 @@ const doneStoryCard = (
     said: undefined,
     sessions,
     followUps: [],
+    awaitsSessions: false,
     selected: false,
     onSelect: () => undefined,
     publishedOf: () => undefined,

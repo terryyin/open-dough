@@ -1,3 +1,16 @@
+## 0.3.125 - 2026-12-21
+
+- Hosted Refinement and Execute Plan bind the start to the published revision verified at launch. A stale or missing launch input stops before an assignment is made. Hosted execution keeps progress and closure on a story branch until its normal checks pass and the branch integrates.
+- The Board can save a backlog reorder alongside compatible incoming changes. A conflicting edit leaves the requested order available for review before retrying.
+- In the source repository, the Dashboard starts Claude Code cloud refinement and execution from published project content, lets developers resolve unconfirmed starts, and reopens saved Claude sessions on claude.ai. Codex Cloud execution uses story branches and supports model and effort selection. Remote deletion of merged Claude Code cloud branches remains a follow-up after the host refused deletion during native acceptance.
+- The Dashboard loads completed session history as views need it, and revalidates unchanged story notes without sending their bodies again. In the recorded production comparison, session reads dropped from about 443 kB to 28–40 kB per visit. The first usable card showed no clear speedup on the emulated slow link. [Measurement record](https://github.com/terryyin/open-dough/commit/24bd208a558445f480b680d723540b26c5126518).
+
+The released payload contains 382 files. It adds 10 paths and revises 33. The installer and registered hook commands are unchanged.
+
+Release-source and self-installation checks, authored lint, and 10 focused Distribution test files passed locally. [Hosted CI passed at `0db53176c`](https://github.com/terryyin/open-dough/actions/runs/50718905307). The source commits from there to the release baseline change planning and session records.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), the [native Codex Cloud and Claude Code results](https://github.com/terryyin/open-dough/blob/71b512f8c11422a9989cc936c6320fb84cca92a2/.planning/slice-plans/1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md#5-replace-codex-cloud-trunk-delivery-with-branch-integration) cover the guarded starts, stale and missing execution inputs, and branch delivery. The Claude Code evidence also covers hosted Refinement and reopening the saved sessions. No native acceptance exception was used.
+
 ## 0.3.124 - 2026-12-20
 
 - Execute Plan tells Cursor implementers to start from a complete Task brief without rereading the full skill. If the brief lacks a required detail such as the proof command, or the checkout differs, the implementer reports the gap before editing. Codex and Claude Code handoffs are unchanged.

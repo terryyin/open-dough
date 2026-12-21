@@ -3,11 +3,11 @@
 // (`./launchAttemptObservationTestData.mjs`), or a start whose acceptance
 // answer was lost. It is neither continuing nor offering a worktree update.
 
-import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
+import { LaunchRequestBuilder } from "./incomingLaunchRequestTestData.mjs";
 
 /** @typedef {import("../../../dashboard/src/startupRecoveries.ts").StartupRecoveryItem} StartupRecoveryItem */
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").AttemptObservation} AttemptObservation */
-/** @typedef {import("./launchRequestTestData.mjs").IncomingStoryFacts} IncomingStoryFacts */
+/** @typedef {import("./incomingLaunchRequestTestData.mjs").IncomingStoryFacts} IncomingStoryFacts */
 
 export class StartupRecoveryItemBuilder {
   /** @type {Pick<StartupRecoveryItem, "request" | "cause" | "attempt" | "problem"> | undefined} */

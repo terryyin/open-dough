@@ -45,10 +45,12 @@ function changes(
   };
 }
 
-// Mounts the page over the real HTTP overview reader, answering each GET with
-// the next of `answers`, once it shows the working session and holds the
-// revision stream.
-async function mountServedBy(answers: unknown[]) {
+// Mounts the page over the real HTTP overview reader, answering both of its
+// opening GETs with the working session and each later one with the next of
+// `answers`, once it shows that session and holds the revision stream.
+async function mountServedBy(later: unknown[]) {
+  const working = sessionsReading("initial", workingSession(execution));
+  const answers = [working, working, ...later];
   const delivery = controlledRevisionDelivery();
   const fetched = vi.fn<typeof fetch>(() =>
     Promise.resolve(Response.json(answers.shift())),
@@ -66,6 +68,9 @@ async function mountServedBy(answers: unknown[]) {
   const announce = (revision: string) => {
     callbacks.onSessionsRevision?.(revision);
   };
+  await expect
+    .poll(() => fetched.mock.calls[1]?.[1]?.signal?.aborted)
+    .toBe(true);
   const sent = (call: number) =>
     new Headers(fetched.mock.calls[call]?.[1]?.headers);
   return { entry, fetched, sent, announce };
@@ -73,21 +78,19 @@ async function mountServedBy(answers: unknown[]) {
 
 test("a warm page applies the overview's changes to its own last full answer", async () => {
   const { entry, sent, announce } = await mountServedBy([
-    sessionsReading("initial", workingSession(execution)),
     changes("initial", "second", inState("review")),
   ]);
 
   announce("second");
 
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
-  expect(sent(0).get(sessionsChangesHeader)).toBeNull();
-  expect(sent(1).get(sessionsRevisionHeader)).toBe("initial");
-  expect(sent(1).get(sessionsChangesHeader)).not.toBeNull();
+  expect(sent(1).get(sessionsChangesHeader)).toBeNull();
+  expect(sent(2).get(sessionsRevisionHeader)).toBe("initial");
+  expect(sent(2).get(sessionsChangesHeader)).not.toBeNull();
 });
 
 test("changes the page cannot apply are replaced by one full read it continues from", async () => {
   const { entry, fetched, sent, announce } = await mountServedBy([
-    sessionsReading("initial", workingSession(execution)),
     changes("not-held", "third", inState("waiting")),
     sessionsReading("third", inState("waiting")),
     changes("third", "fourth", inState("review")),
@@ -95,26 +98,25 @@ test("changes the page cannot apply are replaced by one full read it continues f
 
   announce("third");
   await expect.element(entry.getByText("Needs input")).toBeVisible();
-  expect(fetched).toHaveBeenCalledTimes(3);
-  expect(sent(2).get(sessionsRevisionHeader)).toBeNull();
-  expect(sent(2).get(sessionsChangesHeader)).toBeNull();
+  expect(fetched).toHaveBeenCalledTimes(4);
+  expect(sent(3).get(sessionsRevisionHeader)).toBeNull();
+  expect(sent(3).get(sessionsChangesHeader)).toBeNull();
 
   announce("fourth");
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
-  expect(fetched).toHaveBeenCalledTimes(4);
-  expect(sent(3).get(sessionsRevisionHeader)).toBe("third");
+  expect(fetched).toHaveBeenCalledTimes(5);
+  expect(sent(4).get(sessionsRevisionHeader)).toBe("third");
 });
 
 test("changes marking a session done take it out of the working listing", async () => {
   const marked = markedExecution();
   if (marked.kind !== "marked") throw new Error("Missing marked record");
   const { entry, fetched, announce } = await mountServedBy([
-    sessionsReading("initial", workingSession(execution)),
     changes("initial", "fifth", marked.record),
   ]);
 
   announce("fifth");
 
   await expect.element(entry).not.toBeInTheDocument();
-  expect(fetched).toHaveBeenCalledTimes(2);
+  expect(fetched).toHaveBeenCalledTimes(3);
 });

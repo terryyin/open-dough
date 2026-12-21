@@ -1,10 +1,16 @@
 import { expect, type Page } from "@playwright/test";
+import {
+  hostedOutcomeRef,
+  type HostedOutcomeReceipt,
+} from "../../Distribution/src/skills/dough-execute-plan/scripts/hosted-outcome-receipt.mjs";
+import type { KeptLaunch } from "../../dashboard/test-support/support/launchStore.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { installHostedStart } from "./cloudHostedStart.ts";
+import { installSubmissionCapture } from "./cloudSubmission.ts";
 import { appendedFileRecords } from "../../dashboard/test-support/support/appendedRecords.ts";
-import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import type { FakeCodex } from "../../dashboard/test-support/support/fakeCodex.ts";
 
 export const thread = "aaaa1111-2222-4777-8666-000000112233";
@@ -14,15 +20,24 @@ export const thread = "aaaa1111-2222-4777-8666-000000112233";
 function installCloudCommand(codexProtocol: FakeCodex, origin: string) {
   const executable = path.join(codexProtocol.binDir, "codex");
   renameSync(executable, `${executable}.cjs`);
+  installSubmissionCapture(codexProtocol.binDir);
+  installHostedStart(codexProtocol.binDir, origin);
   writeFileSync(
     executable,
     `#!/usr/bin/env node
 if (process.argv[2] !== "exec") return require("./codex.cjs");
 const fs = require("node:fs");
 const home = require("node:os").homedir();
+require("./capture-submission.cjs");
 const prompt = process.argv.at(-1);
 fs.appendFileSync(home + "/submitted", JSON.stringify({args:process.argv.slice(2), cwd:process.cwd(), pid:process.pid}) + "\\n");
 console.log(JSON.stringify({type:"thread.started", thread_id:"${thread}"}));
+function emitInitialQuestion() {
+  if (!fs.existsSync(home + "/initial-question")) return false;
+  const question = fs.readFileSync(home + "/initial-question", "utf8");
+  console.log(JSON.stringify({type:"item.completed", item:{type:"agent_message", text:question}}));
+  return true;
+}
 if (fs.existsSync(home + "/refuse")) {
   console.log(JSON.stringify({type:"error", message:"Cloud turn refused"}));
   process.exitCode = 1;
@@ -34,7 +49,7 @@ if (fs.existsSync(home + "/refuse")) {
     process.exitCode = 1;
   });
   console.log(JSON.stringify({type:"turn.started"}));
-} else if (prompt.startsWith("$dough-execute-plan ")) {
+} else if (prompt.startsWith("$dough-execute-plan ") || fs.existsSync(home + "/prepare")) {
   console.log(JSON.stringify({type:"turn.started"}));
   function finish(result) {
     fs.writeFileSync(home + "/receipt", result);
@@ -43,27 +58,13 @@ if (fs.existsSync(home + "/refuse")) {
   process.once("uncaughtExceptionMonitor", error => finish(JSON.stringify({
     failure: error.message, status: error.status, stdout: error.stdout?.toString()
   })));
-  // A separate clone runs the installed Take with the submitted identity.
-  const run = require("node:child_process").execFileSync;
-  const hosted = home + "/hosted";
-  const [, identity, mode] = prompt.split(/\\s+/);
-  const [, publisher] = prompt.match(/publisher ID ([a-z0-9.-]+)\\./);
-  run("git", ["clone", "-c", "user.name=Cloud Developer", "-c",
-    "user.email=cloud@example.test", ${JSON.stringify(origin)}, hosted]);
-  const receipt = run(process.execPath, [
-    ".agents/skills/dough-execute-plan/scripts/execution-start.mjs", "start",
-    "--integration", hosted, "--workspace", hosted + "/.worktrees/example",
-    "--branch", "exec/example", "--identity", identity, "--publisher-id", publisher,
-    "--mode", mode.slice(2), "--remote", "origin", "--target", "main",
-    "--push-authorized", "--workspace-authorized", "--host", "codex",
-  ], {cwd: hosted});
+  const receipt = require("./hosted-start.cjs").start(prompt);
+  emitInitialQuestion();
   console.log(JSON.stringify({type:"turn.completed"}));
   finish(receipt);
 } else {
   console.log(JSON.stringify({type:"turn.started"}));
-  if (fs.existsSync(home + "/initial-question")) {
-    const question = fs.readFileSync(home + "/initial-question", "utf8");
-    console.log(JSON.stringify({type:"item.completed", item:{type:"agent_message", text:question}}));
+  if (emitInitialQuestion()) {
     console.log(JSON.stringify({type:"turn.completed"}));
     return;
   }
@@ -85,25 +86,45 @@ export function cloudSubmissions(home: string) {
   return appendedFileRecords<Submission>(path.join(home, "submitted"));
 }
 
-// The installed start runs a real clone and push. Use the launch budget
-// for its atomic outcome, and surface child failures without retrying them.
-export async function expectPublishedTake(home: string, origin: StartOrigin) {
-  const file = path.join(home, "completed");
-  await expect
-    .poll(() => existsSync(file), {
-      timeout: launchWaitMs,
-      message:
-        "Expected the hosted Take to produce a receipt or a runner failure",
-    })
-    .toBe(true);
-  const outcome: unknown = JSON.parse(readFileSync(file, "utf8"));
-  if (outcome && typeof outcome === "object" && "failure" in outcome)
-    throw new Error(`Hosted Take failed: ${JSON.stringify(outcome)}`);
-  expect(outcome).toMatchObject({
-    ok: true,
-    publishedSha: (await origin.originGit("rev-parse", "main")).trim(),
+type OutcomeSubject = Pick<
+  HostedOutcomeReceipt,
+  "project" | "story" | "workflow"
+>;
+
+export function submittedHostedOutcome(
+  home: string,
+  records: readonly KeptLaunch[],
+  subject: OutcomeSubject,
+) {
+  const submissions = cloudSubmissions(home);
+  expect(submissions).toHaveLength(1);
+  const input = submissions[0]?.args.at(-1);
+  expect(input).toContain("--hosted-start");
+  expect(input).toContain(hostedOutcomeRef);
+  expect(input).toContain("dough-land/references/hosted-outcome.md");
+  const contextLine = input
+    ?.split("\n")
+    .find((line) => line.startsWith('{"project":'));
+  if (!contextLine) throw new Error("Missing hosted outcome context");
+  const context = JSON.parse(contextLine) as OutcomeSubject & {
+    launch: string;
+  };
+  expect(context).toEqual({
+    ...subject,
+    launch: expect.stringMatching(
+      /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,
+    ),
   });
-  return outcome;
+  expect(records).toMatchObject([
+    { session: { sessionId: thread, hostedOutcomeReference: context.launch } },
+  ]);
+  return context;
+}
+
+// Lets a refinement's hosted turn announce its preparation and end, instead of
+// staying connected.
+export function prepareInCloud(home: string) {
+  writeFileSync(path.join(home, "prepare"), "");
 }
 
 export function refuseCloudTurn(home: string) {

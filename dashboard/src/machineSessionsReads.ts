@@ -5,8 +5,9 @@
 
 import type { z } from "zod";
 import { sessionKey, type SessionReference } from "./sessionReference.ts";
-import { agentLaunchEndpoint, type MachineAnswer } from "./agentLaunch.ts";
+import { agentLaunchEndpoint } from "./agentLaunch.ts";
 import { snapshotOverviewReader } from "./machineOverviewSnapshot.ts";
+import { sessionHistoryQuery, type SessionHistory } from "./sessionHistory.ts";
 import {
   retainedSessionReadSchema,
   retainedSessionScope,
@@ -26,35 +27,29 @@ export type MachineSessionsReadOptions = {
   // The read must be answered by an observation begun after it arrived
   // (`./machineSessionsRevision.ts` `sessionsFreshHeader`).
   readonly fresh?: boolean;
+  // The Done history the answer carries beside the open sessions.
+  readonly history: SessionHistory;
 };
-
-// The machine's sessions: the launch records this machine keeps for every
-// project, each naming its project, oldest first within it, with its
-// session's current state, and whether the server can alert, or undefined
-// when no trustworthy answer came.
-export async function readMachineSessions(
-  signal?: AbortSignal,
-): Promise<MachineAnswer | undefined> {
-  const answer = await readMachineSessionsSince(undefined, signal);
-  return answer === undefined || "unchanged" in answer ? undefined : answer;
-}
 
 const overviewSnapshot = snapshotOverviewReader();
 
-// The machine's sessions as `readMachineSessions` reads them, with the
-// revision a full answer reports, or only that `held`, the revision of the
-// asker's latest full answer, still stands. A held revision the reader's
-// own last full answer names is sent as a base for the overview's changes.
-// `options.fresh` names the ask for an observation begun after it arrived;
-// ordinary polls omit it.
+// The machine's sessions: the launch records this machine keeps for every
+// project, each naming its project, oldest first within it, with its
+// session's current state, and whether the server can alert. A full answer
+// reports its revision; an unchanged one says only that `held`, the revision
+// of the asker's latest full answer, still stands. Undefined when no
+// trustworthy answer came. A held revision the reader's own last full answer
+// names is sent as a base for the overview's changes.
 export async function readMachineSessionsSince(
   held: string | undefined,
-  signal?: AbortSignal,
-  options?: MachineSessionsReadOptions,
+  signal: AbortSignal | undefined,
+  { fresh = false, history }: MachineSessionsReadOptions,
 ): Promise<MachineSessionsRead | undefined> {
-  const fresh = options?.fresh === true;
-  return overviewSnapshot(held, (revision, capable) =>
-    readJson(agentLaunchEndpoint, signal, { held: revision, fresh, capable }),
+  const query = sessionHistoryQuery(history).toString();
+  const url =
+    query === "" ? agentLaunchEndpoint : `${agentLaunchEndpoint}?${query}`;
+  return overviewSnapshot({ revision: held, url }, (revision, capable) =>
+    readJson(url, signal, { held: revision, fresh, capable }),
   );
 }
 

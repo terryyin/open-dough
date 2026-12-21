@@ -14,6 +14,7 @@ import {
   unreadableEvidence,
   unreadableLaunchRecords,
   unrecordedAcceptance,
+  type AttemptRefusal,
   type Unaccepted,
 } from "./launchAttemptConflicts.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
@@ -37,7 +38,7 @@ export function continuationRecord(
   id: string,
   attempts: readonly LaunchAttemptRecord[],
   records: ReadonlyMap<string, readonly LaunchRecord[]> | undefined,
-): Continuation | Unaccepted {
+): Continuation | AttemptRefusal {
   const found = attempts.find(
     (entry) => entry.id === id && entry.request.source === sourceId,
   );
@@ -100,7 +101,7 @@ export async function continueAttempt(
   const running = notContinued(observed);
   if (observed.running && running !== undefined) return running;
   if (verifying.has(id)) return recheckRunning;
-  let selected: Continuation | Unaccepted = {
+  let selected: Continuation | AttemptRefusal = {
     attempt: found,
     ownLaunch: false,
   };

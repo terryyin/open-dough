@@ -17,6 +17,7 @@ import { longestDirectedWaitSeconds } from "./github-request-rules.mjs";
 /** @import { Socket } from "node:net" */
 /** @import { GhAnswer, GhPrintedFailure } from "./github-request-answer.mjs" */
 /** @import { OwnerReply } from "./github-request-owner-link.mjs" */
+/** @import { GhExit } from "./github-request-printed-failure.mjs" */
 /** @typedef {{ readonly kind: "clear" } | { readonly kind: "held-back"; readonly waitSeconds: number } | { readonly kind: "unsupported" } | { readonly kind: "unavailable"; readonly failure: import("./github-request-answer.mjs").GhRequestFailure }} CoreCooldown */
 
 // What an owner and its consumers must agree on to be spoken to at all.
@@ -109,7 +110,7 @@ const labelledArchive = (headers) =>
   archiveTypes.test(headers.get("content-type") ?? "");
 
 /**
- * @param {{ readonly code?: string | number | null | undefined } | null} error
+ * @param {GhExit} error
  * @param {Buffer} stdout
  * @param {Buffer} stderr
  * @param {string} askedAt

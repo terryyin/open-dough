@@ -15,7 +15,7 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
 ## Current decisions
 
 - This plan uses Story Branch Mode. For hosted Execution, follow the
-  [cloud branch policy](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
+  [cloud branch policy](https://github.com/terryyin/open-dough/blob/1d2f96367d34dc2658925ff75d7c22602d0eee40/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
   The current Board only launches trunk executions. The reader and Sessions
   work can proceed independently. Before the native Execution check in 8,
   verify that the candidate Board supports branch launches. If it still
@@ -409,13 +409,20 @@ saved thread from that row without starting another turn. This verifies the
 native failure return. It used the original failure receipt and one local
 restoration of the binding that the pre-repair Dashboard lost.
 
-The successful signed-in check remains pending. Pair the Dashboard and
-project installation with the published hosted-start contract from
-[the supplier plan](../1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md),
-reconcile the shared launch and session code, then obtain authorization for a
-new native launch. Verify the published plan, release and success receipt
-with the Dashboard stopped, then reopen the original thread from the
-restarted Dashboard.
+The [supplier completion](https://github.com/terryyin/open-dough/commit/692352cefef8a514dfab324a8e5a451e35cdcaf7)
+published the guarded hosted-start contract before the candidate reconciled
+with `08c68ede8`. Terry approved one successful Refinement and two Story Branch
+Execution probes on the disposable project. The scheduled watch located the
+published dependency and paused before any launch because it lacked the
+connected machine. The resumed session has the machine and signed-in CLI.
+The reconciled candidate passed 62 focused frontend cases, 36 backend cases,
+five installed workflow cases and four Cloud browser cases. The latter cover
+the guarded pin and exact launch receipt authority in the same opening call.
+The disposable project passed its configured check at `e33eb9a8`, and the
+candidate Board offered the queued Refinement and both Ready Story Branch
+Execution stories before any native submission.
+Verify the published plan, release and success receipt with the Dashboard
+stopped, then reopen the original thread from the restarted Dashboard.
 
 ### 8. Confirm how hosted Execution ended
 
@@ -451,12 +458,12 @@ still passed. Four Distribution test files, six E2E cases, authored lint and
 typechecks passed. The launch handoff now reuses the same capability check and
 receipt shape for Refinement and Execution.
 
-The candidate Board and server still require Trunk Mode for a hosted Execution.
-Defer the signed-in Story Branch success and failure cases until the
-[supplier plan](../1010-run-tasks-with-claude-code-in-the-cloud/PLAN.md)
-publishes the Story Branch admission path. The controlled Trunk fixture
-verifies the handoff only. The isolated Story Branch runs verify the installed
-closure.
+The [published supplier change](https://github.com/terryyin/open-dough/commit/692352cefef8a514dfab324a8e5a451e35cdcaf7)
+admits Codex Cloud Execution in Story Branch Mode. The new candidate pairs
+that start's published pin and guarded launch instruction with the exact
+outcome binding. Use separate Ready stories for the authorized native success
+and terminal failure so their published Done and Taken states can be observed
+independently after the Dashboard disconnects.
 
 ## Local gates
 

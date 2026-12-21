@@ -23,9 +23,10 @@
   color: var(--text);
   background: var(--raised-surface);
   cursor: pointer;
+  text-decoration: none;
 }
 
-.frame-button:hover:not(:disabled) {
+.frame-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--hover);
 }
 
@@ -41,12 +42,13 @@
   box-shadow: var(--shadow-1);
 }
 
-.frame-button-primary:hover:not(:disabled) {
+.frame-button-primary:hover:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
 }
 
-.frame-button:disabled {
+.frame-button:disabled,
+a.frame-button[aria-disabled="true"] {
   border-color: var(--line);
   color: var(--quiet);
   background: var(--surface);

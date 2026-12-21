@@ -66,10 +66,11 @@ target too. Its receipt has `created: false`. For the default checkout select
 
 For separate queued work, contextual admission or preparation, follow the
 invoked workflow's start. An isolated session supplies its workspace and
-branch as the owned checkout. The integration checkout, also where an
-admission draft is written, stays the project's default checkout. A tracked
-start from a `default-checkout` session uses it as integration and selects a
-separate owned workspace as usual.
+branch as the owned checkout. It writes an admission draft there and supplies
+that workspace [in both roles](admit-accepted-work.md#prepare-the-story). Its
+other starts use the project's default checkout as integration. A tracked start
+from a `default-checkout` session uses that checkout as integration, also when
+it holds an admission draft, and selects a separate owned workspace as usual.
 
 Continue a `published` or `prepared` receipt that reuses the owned workspace.
 A refusal for `pending-edit` or `unpublished-commits` leaves the conversation's

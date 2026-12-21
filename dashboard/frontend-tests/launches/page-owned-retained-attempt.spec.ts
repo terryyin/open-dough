@@ -1,89 +1,8 @@
-import { createElement, useLayoutEffect } from "react";
 import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import type {
-  AttemptObservation,
-  MachineAnswer,
-} from "../../src/agentLaunch.ts";
-import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { RetainedAttemptRead } from "../../src/machineSessionsRevision.ts";
-import type { OpenTerminal } from "../../src/pageSessions.ts";
-import { StartSession } from "../../src/StartSession.tsx";
-import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
-import {
-  adHocLaunches,
-  launchDialog,
-  startSession,
-} from "./ad-hoc-launch-page.ts";
-import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
-
-const project = makeMe.aPublishedSource.openDough.please();
-
-async function start(
-  running: AttemptObservation,
-  readRetainedAttempt: MachineReadSource["readRetainedAttempt"],
-  initial: MachineAnswer,
-) {
-  const source = {
-    accept: vi.fn<LaunchAttemptSource["accept"]>().mockResolvedValue({
-      kind: "accepted",
-      attempt: running,
-    }),
-    waitForChange: () => Promise.resolve(undefined),
-  };
-  const presentTerminal = vi.fn<OpenTerminal>();
-  const offers = adHocLaunches();
-  function Launcher({
-    machine,
-    answeredAsk,
-    onCommitted,
-  }: {
-    machine: MachineAnswer;
-    answeredAsk: number;
-    onCommitted?: () => void;
-  }) {
-    useLayoutEffect(() => {
-      onCommitted?.();
-    }, [onCommitted]);
-    const attempts = useMountedLaunchAttempts(machine, source, answeredAsk, {
-      readRetainedAttempt,
-    });
-    return createElement(StartSession, {
-      project: project.label,
-      sourceId: project.id,
-      launches: { ...offers, ...attempts },
-      presentTerminal,
-    });
-  }
-  const { rerender } = await mountComponent(
-    createElement(Launcher, { machine: initial, answeredAsk: 1 }),
-  );
-  const launcher = startSession(project.label);
-  const form = launchDialog("Start a session in Open Dough in Claude Code");
-  await launcher.click();
-  await form.start.click();
-  await expect.element(form.dialog).not.toBeInTheDocument();
-  await expect.element(launcher).toBeDisabled();
-  expect(source.accept).toHaveBeenCalledTimes(1);
-  return {
-    launcher,
-    presentTerminal,
-    answer(
-      machine: MachineAnswer,
-      answeredAsk: number,
-      onCommitted?: () => void,
-    ) {
-      rerender(
-        createElement(Launcher, {
-          machine,
-          answeredAsk,
-          ...(onCommitted === undefined ? {} : { onCommitted }),
-        }),
-      );
-    },
-  };
-}
+import { startFollowedLaunch } from "./followed-launch-page.ts";
 
 const accepted = () => makeMe.anAcceptedAttempt.adHoc();
 const running = makeMe.anAttemptObservation
@@ -133,7 +52,7 @@ test("only a later omission reads the accepted ID and retries at the next answer
     .mockReturnValueOnce(ready.promise);
   const initial = makeMe.aMachineAnswer.please();
   const omitted = makeMe.aMachineAnswer.observingOpen(record).please();
-  const shown = await start(running, read, initial);
+  const shown = await startFollowedLaunch(running, read, initial);
   expect(read).not.toHaveBeenCalled();
   expect(shown.presentTerminal).not.toHaveBeenCalled();
 
@@ -173,7 +92,7 @@ test("a newer overview's launch problem supersedes a held retained reply", async
     .fn<MachineReadSource["readRetainedAttempt"]>()
     .mockReturnValue(held.promise);
   const omitted = makeMe.aMachineAnswer.observingOpen(record).please();
-  const shown = await start(running, read, omitted);
+  const shown = await startFollowedLaunch(running, read, omitted);
   shown.answer(omitted, 2);
   await expect
     .poll(() => read.mock.calls.map(([id]) => id))
@@ -204,7 +123,7 @@ test("a retained attempt's recorded failure is shown beside its Start action", a
     .fn<MachineReadSource["readRetainedAttempt"]>()
     .mockResolvedValue({ kind: "found", attempt: failed });
   const omitted = makeMe.aMachineAnswer.please();
-  const shown = await start(running, read, omitted);
+  const shown = await startFollowedLaunch(running, read, omitted);
   shown.answer(omitted, 2);
 
   await expect
@@ -221,7 +140,7 @@ test("a newer overview does not repeat a retained read whose launched answer is 
     .fn<MachineReadSource["readRetainedAttempt"]>()
     .mockReturnValue(ready.promise);
   const omitted = makeMe.aMachineAnswer.observingOpen(record).please();
-  const shown = await start(running, read, omitted);
+  const shown = await startFollowedLaunch(running, read, omitted);
 
   shown.answer(omitted, 2);
   await expect.poll(() => read).toHaveBeenCalledTimes(1);

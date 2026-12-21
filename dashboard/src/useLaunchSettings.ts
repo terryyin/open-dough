@@ -17,10 +17,10 @@ export function useLaunchSettings(
   inCloud: boolean,
 ) {
   const [local, setLocal] = useState(() => defaultSettings(host));
-  const [cloud, setCloud] = useState(() => defaultSettings("codex"));
+  const [cloud, setCloud] = useState(cloudDefaults);
   useEffect(() => {
     setLocal(defaultSettings(host));
-    setCloud(defaultSettings("codex"));
+    setCloud(cloudDefaults);
   }, [sourceId, host]);
   const { model, effort } = inCloud ? cloud : local;
   const setSettings = inCloud ? setCloud : setLocal;
@@ -36,6 +36,11 @@ export function useLaunchSettings(
     effort,
     catalog.options,
   );
+  // The host's own default effort is nobody's choice.
+  const defaults = defaultSettings(host);
+  const customLocally =
+    local.model !== "" ||
+    (local.effort !== "" && local.effort !== defaults.effort);
   return {
     model,
     setModel: (model: LaunchModel) => {
@@ -47,8 +52,12 @@ export function useLaunchSettings(
     },
     catalog,
     settingsBlocked,
+    customLocally,
   };
 }
+
+// A cloud runs on its own defaults until a setting is chosen for it.
+const cloudDefaults = { model: "", effort: "" };
 
 function defaultSettings(host: AgentLaunchRequest["host"]) {
   return { model: "", effort: hostDescription(host).defaultEffort ?? "" };

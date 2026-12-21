@@ -3,7 +3,9 @@ export const instrumentedGithub = `#!${process.execPath}
 const fs = require('node:fs');
 const path = require('node:path');
 const root = process.env.CI_GH_FIXTURE;
-const args = process.argv.slice(2);
+const given = process.argv.slice(2);
+const allowingFlag = '--allow-escape-sequences';
+const args = given.filter((arg) => arg !== allowingFlag);
 const stored = path.join(process.env.GH_CONFIG_DIR ?? root, 'hosts.yml');
 const [token, user] = /secret-(\\w+)/.exec(
   process.env.GH_TOKEN || (fs.existsSync(stored) ? fs.readFileSync(stored, 'utf8') : ''),
@@ -18,7 +20,7 @@ const route = args.at(-1) ?? '';
 const record = (phase) =>
   fs.appendFileSync(
     path.join(root, 'calls.jsonl'),
-    JSON.stringify({ args, method, route, phase, at: Date.now(), pid: process.pid, user }) + '\\n',
+    JSON.stringify({ args: given, method, route, phase, at: Date.now(), pid: process.pid, user }) + '\\n',
   );
 const onEnd = path.join(root, 'on-end');
 if (fs.existsSync(onEnd))
@@ -30,14 +32,27 @@ const waitForRelease = async (release, hold) => {
   while ((hold === undefined || fs.existsSync(path.join(root, hold))) && !fs.existsSync(path.join(root, release)))
     await new Promise((resolve) => setTimeout(resolve, 20));
 };
-const finish = (head, body, exitCode = 0, stderr = '') => {
+const print = (stdout, exitCode, stderr) => {
   record('answered');
   process.stderr.write(stderr);
-  process.stdout.write(head + '\\r\\n\\r\\n' + body, () => process.exit(exitCode));
+  process.stdout.write(stdout, () => process.exit(exitCode));
+};
+let refusesEscapeSequences = false;
+const finish = (head, body, exitCode = 0, stderr = '') => {
+  const refused = refusesEscapeSequences && !given.includes(allowingFlag) && body.includes('\\x1b');
+  if (refused)
+    return print(head + '\\r\\n\\r\\n', 1,
+      'the response contains terminal escape sequences; pass ' + allowingFlag + ' to output it anyway');
+  print(head + '\\r\\n\\r\\n' + body, exitCode, stderr);
 };
 (async () => {
   record('asked');
   const state = JSON.parse(fs.readFileSync(path.join(root, 'github.json'), 'utf8'));
+  refusesEscapeSequences = state.refusesEscapeSequences === true;
+  if (given.includes(allowingFlag) && !refusesEscapeSequences)
+    return print('', 1, 'unknown flag: ' + allowingFlag);
+  if (given.includes(allowingFlag) && given[2] !== allowingFlag)
+    return finish('', '', 2, 'unexpected gh call');
   if (args[0] !== 'api' || args[1] !== '--include' ||
       !((method === 'GET' && args.length === 3) ||
         (method === 'POST' && args.length === 5 && methodAt === 2)))

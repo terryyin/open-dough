@@ -73,6 +73,35 @@ test("refuses a Claude session without its native alias", () => {
   refused(withoutAlias);
 });
 
+const hosted = makeMe.aHostSession
+  .claudeCloud("session_01WcuQCCCP82EvFCJZHhyfVK")
+  .named("Hosted conversation")
+  .please();
+
+test("accepts a hosted Claude session with its address and no local alias", () => {
+  for (const session of parsedSessions({ ...hosted, shortId: "a1b2" })) {
+    expect(session).toEqual(hosted);
+  }
+});
+
+test.each([
+  ["without its address", { url: undefined }],
+  ["at another site", { url: `https://example.com/code/${hosted.sessionId}` }],
+  ["at another session's address", { url: `${hosted.url}x` }],
+  ["claiming a local alias instead", { url: undefined, shortId: "a1b2" }],
+])("refuses a hosted Claude session %s", (...[, change]) => {
+  refused({ ...hosted, ...change });
+});
+
+test("accepts an older hosted session's record that names no launch", () => {
+  const kept = makeMe.aLaunchRecord
+    .executing(story)
+    .inClaudeSession({ cloud: hosted.sessionId })
+    .please();
+  expect(kept).not.toHaveProperty("hostedLaunch");
+  expect(launchRecordSchema.parse(kept)).toEqual(kept);
+});
+
 test("accepts a Codex continuation with its endpoint and workspace", () => {
   for (const session of parsedSessions(savedCodex)) {
     expect(session).toEqual(savedCodex);

@@ -6,9 +6,9 @@ import { brandAssetPlugin } from "./server/brandAssetPlugin.ts";
 import { dashboardBrowserArgs } from "./test-support/support/browserArgs.ts";
 import { frontendGroup } from "./test-support/support/browserTestGroups.mjs";
 import { groupSpecFiles } from "./test-support/support/testFiles.mjs";
-import { useDisposableTestHome } from "./test-support/support/runnerConfig.mjs";
+import { useDisposableTestMachine } from "./test-support/support/disposableTestMachine.mjs";
 
-useDisposableTestHome();
+useDisposableTestMachine();
 
 const defaultViewport = { width: 390, height: 844 };
 

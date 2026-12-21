@@ -53,7 +53,9 @@ function requireAdmissibleStory(state, source, href, identity) {
       `${state.key} has no recorded preparation facts; record them first`,
     );
   if (readStoryPurpose(source, href).status !== "recorded")
-    throw refused(`${state.key} has no recorded Goal`);
+    throw refused(
+      `${state.key} has no recorded Goal; write it as \`**Goal:** <text>\` in the story's section`,
+    );
   return state;
 }
 

@@ -20,6 +20,8 @@ import {
 } from "../../server/projectConfiguration.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { machineSessionsReadSchema } from "../../src/machineSessionsRevision.ts";
+import { recentlyDoneSessionsInitialLimit } from "../../src/agentLaunch.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { publishBranch } from "../../test-support/committedOriginRepo.ts";
 import { codexEndpoint } from "../../test-support/support/fakeCodex.ts";
 import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
@@ -101,7 +103,12 @@ function machine() {
   return {
     async overview() {
       const answer = await observation.answerFor(
-        { audience: "overview", held: undefined, fresh: true },
+        {
+          audience: "overview",
+          history: { ...noHistory, latest: recentlyDoneSessionsInitialLimit },
+          held: undefined,
+          fresh: true,
+        },
         viewer.signal,
       );
       const value: unknown = JSON.parse(answer.serialized);
@@ -209,19 +216,12 @@ test("one verified outcome ref settles only exact confirmed launches and revisio
   const settled = await viewer.overview();
   expect(settled.revision).not.toBe(initial.revision);
   expect(notices.at(-1)).toBe(settled.revision);
-  const outcomes = settled.records.flatMap(
-    ({ session, hostedOutcome, doneAt }) =>
-      hostedOutcome
-        ? [
-            [
-              session.sessionId,
-              hostedOutcome.outcome,
-              hostedOutcome.observedAt,
-              doneAt,
-            ],
-          ]
-        : [],
-  );
+  const outcomes = settled.records.flatMap((record) => {
+    const { session, hostedOutcome, doneAt } = record;
+    if (hostedOutcome === undefined) return [];
+    const { outcome, observedAt } = hostedOutcome;
+    return [[session.sessionId, outcome, observedAt, doneAt]];
+  });
   expect(outcomes).toEqual([
     ["older-success", "succeeded", finishedAt, undefined],
     ["newer-failure", "failed", finishedAt, undefined],

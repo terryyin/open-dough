@@ -19,12 +19,19 @@ import {
   type LaunchRecord,
   type RecordedLaunchRequest,
 } from "../src/agentLaunch.ts";
+import { recoveryChoices } from "../src/cloudStory.ts";
 import { sameLaunch } from "../src/launchRequest.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 import { alreadyStarting } from "./startLaunch.ts";
 
 // What was answered before anything was accepted or started.
 export type Unaccepted = Exclude<Acceptance, { kind: "accepted" }>;
+
+// Why a kept attempt is left as it is.
+export type AttemptRefusal = Extract<
+  Unaccepted,
+  { readonly kind: "failed" | "uncertain" }
+>;
 
 const sameStory = (
   one: AgentLaunchRequest | RecordedLaunchRequest,
@@ -38,14 +45,14 @@ const sameStory = (
   );
 };
 
-export const unreadableEvidence: Unaccepted = {
+export const unreadableEvidence: AttemptRefusal = {
   kind: "failed",
   reason: "unrecorded",
   explanation:
     "This machine's launch evidence (~/.open-dough/dashboard/launch-attempts.json) could not be read, so an earlier start may still need reconciliation. Repair or move that file aside before starting; nothing was started.",
 };
 
-export const unreadableLaunchRecords: Unaccepted = {
+export const unreadableLaunchRecords: AttemptRefusal = {
   kind: "failed",
   reason: "unrecorded",
   explanation: unreadableLaunchRecordsExplanation,
@@ -58,14 +65,14 @@ export const unrecordedAcceptance: Unaccepted = {
     "This machine's launch evidence could not be written, so the launch was not accepted. Nothing was started or launched.",
 };
 
-export const unknownAttempt: Unaccepted = {
+export const unknownAttempt: AttemptRefusal = {
   kind: "failed",
   reason: "refused",
   explanation:
     "This machine keeps no such launch attempt for this project, so nothing was continued.",
 };
 
-const runningAttempt: Unaccepted = {
+const runningAttempt: AttemptRefusal = {
   kind: "uncertain",
   reason: "unconfirmed",
   explanation:
@@ -80,14 +87,14 @@ export const startStillRunning = (whose: "story" | "session"): Unaccepted => ({
   explanation: `This ${whose}'s earlier start is still running on this machine, so it was not continued. Recheck once it ends; nothing new was started.`,
 });
 
-export const recheckRunning: Unaccepted = {
+export const recheckRunning: AttemptRefusal = {
   kind: "uncertain",
   reason: "unconfirmed",
   explanation:
     "This start is being rechecked on this machine, so it was not continued. Wait for that recheck's result; nothing new was started.",
 };
 
-const settledAttempt: Unaccepted = {
+const settledAttempt: AttemptRefusal = {
   kind: "failed",
   reason: "refused",
   explanation:
@@ -104,7 +111,7 @@ export const sessionOpen: Unaccepted = {
 // no reconciliation.
 export function notContinued(
   attempt: AttemptObservation,
-): Unaccepted | undefined {
+): AttemptRefusal | undefined {
   if (attempt.running) return runningAttempt;
   return needsReconciliation(attempt) ? undefined : settledAttempt;
 }
@@ -146,7 +153,7 @@ export function alreadySubmitted(
 // the attempt never settled, or settled while its session or publication may
 // or may not exist.
 const unresolvedStart = (attempt: AttemptObservation) =>
-  `An earlier start of this story on this machine ${attempt.outcome === undefined ? "was interrupted and needs" : "needs"} reconciliation, so a second start was not made. Recheck or continue it from Startup recovery. Nothing was launched.`;
+  `An earlier start of this story on this machine ${attempt.outcome === undefined ? "was interrupted and needs" : "needs"} reconciliation, so a second start was not made. ${recoveryChoices(attempt.request)} from Startup recovery. Nothing was launched.`;
 
 // The session the continued attempt already launched, when its outcome names
 // one, or any open record of that attempt's exact launch (`sameLaunch`): a

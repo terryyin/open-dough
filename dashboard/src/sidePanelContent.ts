@@ -5,7 +5,7 @@ import {
   type LaunchRecord,
   type LaunchWithState,
 } from "./agentLaunch.ts";
-import type { SessionAccess } from "./sessionAccess.ts";
+import type { SidePanelAccess } from "./sessionAccess.ts";
 import { sessionKey } from "./sessionReference.ts";
 import type { SessionRequest } from "./pageSessions.ts";
 import type { SelectedStory } from "./pageStorySelection.tsx";
@@ -13,7 +13,7 @@ import type { SelectedStory } from "./pageStorySelection.tsx";
 // What the panel shows, and whether it takes the page column's room too.
 // Maximization belongs to the shown content, so new content starts split.
 export type SidePanel = {
-  readonly kind: SessionAccess;
+  readonly kind: SidePanelAccess;
   readonly request: SessionRequest;
   readonly maximized?: boolean;
 };

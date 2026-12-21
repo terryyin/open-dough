@@ -1,10 +1,9 @@
 // Published detail asks only the reachable in-repository records at the
-// pinned revision, plus typed profiles, sessions and Done replies.
+// pinned revision, plus typed profiles and Done replies.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { ObservationOutcomes } from "../../src/observationOutcomes.ts";
 import { readPublishedWork } from "../../src/publishedWorkRead.ts";
-import { ReadProblem } from "../../src/readProblem.ts";
 import {
   additionCommit,
   expectedDetailPaths,
@@ -12,11 +11,10 @@ import {
   ownerIdentity,
   profilePath,
   revision,
-  sessionRecord,
 } from "./published-detail-path-mix-supply.ts";
 
 test("published detail reads only reachable records and typed detail groups at the pin", async () => {
-  const { reads, detailPaths, additionPaths } = observationSupplying({});
+  const { reads, detailPaths, additionPaths } = observationSupplying();
   const work = await readPublishedWork(
     makeMe.aPublishedSource.openDough.please(),
     new AbortController().signal,
@@ -118,47 +116,10 @@ test("published detail reads only reachable records and typed detail groups at t
     "akiho-chan.json",
   );
   expect(additionPaths).toEqual([profilePath]);
-  expect(work.publishedSessions).toEqual({
-    status: "listed",
-    revision,
-    sessions: [sessionRecord],
-  });
   expect(work.done).toEqual({
     status: "catalogued",
     revision,
     records: [],
     unreadable: [],
   });
-});
-
-test("a failed published-sessions group stays a gap while profiles and Done answer", async () => {
-  const { reads } = observationSupplying({
-    sessions: () =>
-      Promise.reject(
-        new ReadProblem("The boundary refused the sessions listing."),
-      ),
-  });
-  const work = await readPublishedWork(
-    makeMe.aPublishedSource.openDough.please(),
-    new AbortController().signal,
-    new ObservationOutcomes(),
-    undefined,
-    undefined,
-    undefined,
-    reads,
-  );
-
-  expect(work.publishedSessions?.status).toBe("unavailable");
-  expect(
-    work.publishedSessions?.status === "unavailable" &&
-      work.publishedSessions.problem,
-  ).toContain("Published sessions could not be read.");
-  expect(work.done).toEqual({
-    status: "catalogued",
-    revision,
-    records: [],
-    unreadable: [],
-  });
-  const owned = work.taken.find((entry) => entry.identity === ownerIdentity);
-  expect(owned?.owner?.status).toBe("recorded");
 });

@@ -4,7 +4,13 @@
 // agent, and credits the committing developer. Publication of that SHA is a
 // separate step.
 import { dirname, join } from "node:path";
-import { mkdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { agentIdentity } from "../../dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { renderAgentProfile } from "../../dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { applyToBacklog } from "../../dough-product-backlog/scripts/product-backlog-store.mjs";
@@ -12,7 +18,12 @@ import {
   admitEntry,
   takeEntry,
 } from "../../dough-product-backlog/scripts/product-backlog-take.mjs";
-import { git, revParse } from "./publication-git.mjs";
+import { hostedLaunchLine } from "./hosted-start.mjs";
+import { git, pendingPaths, revParse } from "./publication-git.mjs";
+import {
+  commitOnly,
+  indexPaths,
+} from "./workspace-publication-claim-commit.mjs";
 import {
   claimCommitMessage,
   pathOf,
@@ -31,26 +42,102 @@ function agentProfileOf(request, file) {
   return { identity, profile: join(dirname(file), identity.path) };
 }
 
-// Adds the agent's profile beside the backlog. Trunk Mode names remote trunk
-// as its branch context; Story Branch Mode names the owned branch.
-async function stageAgentProfile(request, { identity, profile }) {
-  const { workspace, agent } = request;
-  mkdirSync(dirname(join(workspace, profile)), { recursive: true });
-  writeFileSync(
-    join(workspace, profile),
-    renderAgentProfile({
-      name: agent.name,
-      identity: request.identity,
-      mode: request.mode,
-      branch: request.mode === "trunk" ? remoteRef(request) : request.branch,
-      host: agent.host,
-      model: agent.model,
-    }),
-  );
-  await configureAgentAuthorship(workspace, identity);
-  await git(workspace, "add", "--", profile);
+// The agent's profile beside the backlog. Trunk Mode names remote trunk as its
+// branch context; Story Branch Mode names the owned branch.
+function agentProfileText(request) {
+  const { agent } = request;
+  return renderAgentProfile({
+    name: agent.name,
+    identity: request.identity,
+    mode: request.mode,
+    branch: request.mode === "trunk" ? remoteRef(request) : request.branch,
+    host: agent.host,
+    model: agent.model,
+  });
 }
 
+// Writes the claim's files in the workspace, and can put back what each one
+// replaced when no claim is committed.
+function claimFiles(workspace) {
+  const replaced = new Map();
+  const replacing = (path) => {
+    const file = join(workspace, path);
+    if (!replaced.has(file))
+      replaced.set(file, existsSync(file) ? readFileSync(file) : undefined);
+    return file;
+  };
+  return {
+    replacing,
+    write(path, content) {
+      const file = replacing(path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    },
+    putBack() {
+      for (const [file, bytes] of replaced)
+        if (bytes === undefined) rmSync(file, { force: true });
+        else writeFileSync(file, bytes);
+    },
+  };
+}
+
+// Writes the claim's content in the workspace: an admission's files, the Taken
+// entry and the agent's profile. A pending draft's working copy stays as it is.
+// Returns the files a claim commit holds, or nothing when the backlog already
+// lists the claim.
+async function writeClaim(request, files, agentProfile) {
+  const { workspace, identity, admission } = request;
+  const file = pathOf(request);
+  const admitted = admission?.files ?? [];
+  const pending = await pendingPaths(workspace);
+  // Admitted content lands before the entry, whose home and plan must resolve.
+  for (const { path, content } of admitted)
+    if (!pending.includes(path)) files.write(path, content);
+  let outcome;
+  await applyToBacklog(files.replacing(file), (source) => {
+    const entryRequest = {
+      identity,
+      ...(request.plan === undefined ? {} : { plan: request.plan }),
+      backlogDirectory: dirname(join(workspace, file)),
+    };
+    // A queued story admitted with its one-shot edits moves its entry.
+    outcome =
+      admission && !admission.queued
+        ? admitEntry(source, {
+            ...entryRequest,
+            title: admission.title,
+            href: admission.href,
+          })
+        : takeEntry(source, entryRequest);
+    return outcome.source;
+  });
+  if (outcome.result === "unchanged") return undefined;
+  if (!agentProfile) return [...admitted, { path: file }];
+  const { profile } = agentProfile;
+  files.write(profile, agentProfileText(request));
+  return [...admitted, { path: profile }, { path: file }];
+}
+
+// Refuses, before anything changes, a workspace admitting its own drafts while
+// it holds an edit to a path the claim writes besides those drafts: committing
+// that path would publish the edit or lose it.
+export async function refuseHeldClaimPaths(request) {
+  if (!request.draftsInWorkspace) return undefined;
+  const { workspace, branch, agent } = request;
+  const file = pathOf(request);
+  const written = [file, agent && agentProfileOf(request, file).profile];
+  const held = (await pendingPaths(workspace)).filter((path) =>
+    written.includes(path),
+  );
+  if (held.length === 0) return undefined;
+  const error = `the claim writes ${held.join(" and ")}, which ${workspace} holds a pending edit to`;
+  return stopped("setup-failed", { recovery: { workspace, branch, error } });
+}
+
+// Commits the claim's own paths in a workspace holding no change, or one
+// admitting its own drafts (`draftsInWorkspace`), whose drafts and other edits
+// stay as they are while the drafts' reconciled content is committed. Without a
+// commit, the workspace's files are as they were.
 export async function commitWorkspaceClaim(request) {
   const { workspace, identity, publisherId, startingRevision } = request;
   const file = pathOf(request);
@@ -64,10 +151,10 @@ export async function commitWorkspaceClaim(request) {
   ) {
     return { ok: true, candidateSha: head, committed: false };
   }
-  if (
-    head !== startingRevision ||
-    (await git(workspace, "status", "--porcelain")).stdout !== ""
-  ) {
+  const edited =
+    !request.draftsInWorkspace &&
+    (await git(workspace, "status", "--porcelain")).stdout !== "";
+  if (head !== startingRevision || edited) {
     return stopped("setup-failed", {
       recovery: {
         workspace,
@@ -78,12 +165,12 @@ export async function commitWorkspaceClaim(request) {
   }
   // The agent was chosen on this starting revision, so its profile is free.
   const agentProfile = request.agent && agentProfileOf(request, file);
-  const { admission } = request;
   let claimMessage = claimCommitMessage(
     identity,
     publisherId,
-    Boolean(admission),
+    Boolean(request.admission),
   );
+  if (request.hosted) claimMessage += hostedLaunchLine(request.hosted.input);
   // An agent's Take credits the developer committing it, or changes nothing.
   if (agentProfile) {
     try {
@@ -101,45 +188,30 @@ export async function commitWorkspaceClaim(request) {
       });
     }
   }
-  // Admitted content lands before the entry, whose home and plan must resolve.
-  for (const { path, content } of admission?.files ?? []) {
-    mkdirSync(dirname(join(workspace, path)), { recursive: true });
-    writeFileSync(join(workspace, path), content);
-    await git(workspace, "add", "--", path);
+  const files = claimFiles(workspace);
+  let committed = false;
+  try {
+    const claimed = await writeClaim(request, files, agentProfile);
+    if (!claimed)
+      return stopped("unchanged", { workspace, branch: request.branch });
+    const authorArgs = [];
+    if (agentProfile) {
+      await configureAgentAuthorship(workspace, agentProfile.identity);
+      // The agent authors the Take commit even where workspace authorship
+      // could not be configured.
+      const { agent, email } = agentProfile.identity;
+      authorArgs.push(`--author=${agent} <${email}>`);
+    }
+    await commitOnly(workspace, claimed, [...authorArgs, "-m", claimMessage]);
+    committed = true;
+    await indexPaths(
+      workspace,
+      "HEAD",
+      claimed.map(({ path }) => path),
+    );
+  } finally {
+    if (!committed) files.putBack();
   }
-  let outcome;
-  await applyToBacklog(join(workspace, file), (source) => {
-    const entryRequest = {
-      identity,
-      ...(request.plan === undefined ? {} : { plan: request.plan }),
-      backlogDirectory: dirname(join(workspace, file)),
-    };
-    // A queued story admitted with its one-shot edits moves its entry.
-    outcome =
-      admission && !admission.queued
-        ? admitEntry(source, {
-            ...entryRequest,
-            title: admission.title,
-            href: admission.href,
-          })
-        : takeEntry(source, entryRequest);
-    return outcome.source;
-  });
-  if (outcome.result === "unchanged") {
-    return stopped("unchanged", { workspace, branch: request.branch });
-  }
-  if (agentProfile) await stageAgentProfile(request, agentProfile);
-  await git(workspace, "add", "--", file);
-  // The agent authors the Take commit even where workspace authorship could
-  // not be configured.
-  const { agent, email } = agentProfile?.identity ?? {};
-  await git(
-    workspace,
-    "commit",
-    ...(agentProfile ? [`--author=${agent} <${email}>`] : []),
-    "-m",
-    claimMessage,
-  );
   return {
     ok: true,
     candidateSha: await revParse(workspace, "HEAD"),

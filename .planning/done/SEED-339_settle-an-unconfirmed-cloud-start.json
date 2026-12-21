@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-339#settle-an-unconfirmed-cloud-start",
+  "title": "Start a story again after its cloud start stayed unconfirmed",
+  "completedAt": "2026-12-21T03:06:45.788Z",
+  "developer": "Terry Yin",
+  "agent": "Nana-chan",
+  "host": "claude"
+}

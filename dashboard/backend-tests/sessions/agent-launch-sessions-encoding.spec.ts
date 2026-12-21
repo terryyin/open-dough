@@ -14,6 +14,7 @@ import {
   sessionsFreshHeader,
   sessionsRevisionHeader,
 } from "../../src/machineSessionsRevision.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { launchResponse } from "../../server/agentLaunchResponse.ts";
 import { RefusedRequest, verifySameOrigin } from "../../server/localOrigin.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
@@ -38,7 +39,10 @@ const observation = new MachineSessionObservation(
 );
 
 const answered = (held?: string) =>
-  observation.answerFor({ audience: "overview", held, fresh: false }, staying);
+  observation.answerFor(
+    { audience: "overview", history: noHistory, held, fresh: false },
+    staying,
+  );
 
 async function sent(acceptEncoding: string | undefined, held?: string) {
   return launchResponse(acceptEncoding, {
@@ -165,6 +169,7 @@ test("a read naming the fresh header and a held revision is admitted as a fresh 
   ).toMatchObject({
     kind: "sessions",
     audience: "overview",
+    history: noHistory,
     held: "held-revision",
     fresh: true,
   });
@@ -174,6 +179,7 @@ test("a read without the fresh header is admitted as an ordinary ask", () => {
   expect(sessionsRequest(url(), {})).toMatchObject({
     kind: "sessions",
     audience: "overview",
+    history: noHistory,
     held: undefined,
     fresh: false,
   });

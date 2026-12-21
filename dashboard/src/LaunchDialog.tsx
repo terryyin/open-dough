@@ -7,6 +7,7 @@ import { useLaunchConfirmation } from "./useLaunchConfirmation.tsx";
 import { LaunchDialogFooter } from "./LaunchDialogFooter.tsx";
 import { LaunchDisclosure } from "./LaunchDisclosure.tsx";
 import { useLaunchInstruction } from "./LaunchInstruction.tsx";
+import { cloudTakesSettings } from "./cloudStory.ts";
 import { useLaunchSettings } from "./useLaunchSettings.ts";
 import { LaunchHostModel, CloudChoice } from "./LaunchHostModel.tsx";
 import { LaunchOptions, useOptionSelection } from "./LaunchOptions.tsx";
@@ -70,10 +71,19 @@ export function LaunchDialog({
   );
   const { selected, flags } = selection;
   const inCloud = cloud?.selected === true;
-  const { model, setModel, effort, setEffort, catalog, settingsBlocked } =
-    useLaunchSettings(readOptions, sourceId, host, projectContext, inCloud);
+  const launchSettings = useLaunchSettings(
+    readOptions,
+    sourceId,
+    host,
+    projectContext,
+    inCloud,
+  );
+  const { model, setModel, effort, setEffort } = launchSettings;
+  const { catalog, settingsBlocked, customLocally } = launchSettings;
   const attachments = useLaunchAttachments();
+  const cloudSettings = cloudTakesSettings(host);
   const cloudRestricted =
+    (!cloudSettings && customLocally) ||
     flags.length > 0 ||
     attachments.files.length > 0 ||
     session.chosen.policy !== undefined;
@@ -159,7 +169,13 @@ export function LaunchDialog({
               }}
             />
             {dictation.controls}
-            {cloud && <CloudChoice {...cloud} restricted={cloudRestricted} />}
+            {cloud && (
+              <CloudChoice
+                {...cloud}
+                host={host}
+                restricted={cloudRestricted}
+              />
+            )}
             {!inCloud && (
               <LaunchAttachments
                 id={id}
@@ -170,17 +186,19 @@ export function LaunchDialog({
                 disabled={dictation.busy}
               />
             )}
-            <LaunchHostModel
-              id={id}
-              host={host}
-              onHost={onHost}
-              model={model}
-              onModel={setModel}
-              effort={effort}
-              onEffort={setEffort}
-              catalog={catalog}
-              inCloud={inCloud}
-            />
+            {(!inCloud || cloudSettings) && (
+              <LaunchHostModel
+                id={id}
+                host={host}
+                onHost={onHost}
+                model={model}
+                onModel={setModel}
+                effort={effort}
+                onEffort={setEffort}
+                catalog={catalog}
+                inCloud={inCloud}
+              />
+            )}
             {!inCloud && (
               <>
                 {session.group(id)}

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The environment every check runs in: the Bash floor, the developer-tool Git
-# started directly on macOS, CI's Git state, and CI's uncolored output.
+# started directly on macOS, CI's Git state, CI's uncolored output, and no
+# cloud host.
 # Sourced by scripts/test.sh before any check starts; sets test_bash.
 
 # shellcheck disable=SC1091
@@ -52,3 +53,10 @@ export GIT_CONFIG_COUNT=3 \
 # Output is uncolored, as in CI, whatever color the caller's shell forces, so
 # a check comparing tool output sees the same bytes locally and in CI.
 unset FORCE_COLOR NO_COLOR
+
+# No check runs as cloud-hosted work, even inside a hosted session: the start
+# commands (Distribution/src/skills/dough-execute-plan/scripts/hosted-start.mjs)
+# read these signals and refuse an ordinary start there. A check of hosted work
+# sets its own. The dashboard and E2E runners clear the same signals
+# (dashboard/test-support/support/disposableTestMachine.mjs).
+unset CLAUDE_CODE_REMOTE CODEX_CAAS_SESSION_ID CODEX_ENVIRONMENT_ID

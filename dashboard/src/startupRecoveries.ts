@@ -1,5 +1,6 @@
 // Startups needing the developer outside the story frame (`./StartupRecovery.tsx`):
-// recheck, Continue, and Update worktree and retry for incomplete installs.
+// recheck, Continue, No session started for a cloud start, and Update worktree
+// and retry for incomplete installs.
 
 import type { HostOperations } from "./sessionCapabilities.ts";
 import { useCallback, useEffect } from "react";
@@ -11,15 +12,15 @@ import {
   type AgentLaunchRequest,
   type AttemptObservation,
 } from "./agentLaunch.ts";
-import {
-  requestAttemptContinuation,
-  requestLaunchVerification,
-  requestUpdateWorktreeAndRetry,
-  type AcceptanceAnswer,
-  type LaunchProblem,
-} from "./agentLaunchClient.ts";
+import type { LaunchProblem } from "./agentLaunchClient.ts";
 import { useKeyedState } from "./keyedState.ts";
 import type { Unacknowledged } from "./pageAttempt.ts";
+import {
+  continueProblem,
+  noSessionProblem,
+  recheckProblem,
+  updateWorktreeProblem,
+} from "./recoveryProblems.ts";
 import type { ShownSnapshot } from "./startupReconciliation.ts";
 import {
   attemptCause,
@@ -45,6 +46,8 @@ export type AttemptEvidence = "unread" | "unanswered" | "unreadable" | "read";
 export type RecoveryActions = {
   readonly continueStartup: (attempt: AttemptObservation) => void;
   readonly updateWorktreeAndRetry: (attempt: AttemptObservation) => void;
+  // The developer found no session of an unconfirmed cloud start.
+  readonly confirmNoSession: (attempt: AttemptObservation) => void;
   readonly recheckStartups: (attempt?: AttemptObservation) => void;
 };
 
@@ -55,12 +58,6 @@ export type StartupRecoveries = RecoveryActions & {
 
 type Continuation =
   { readonly kind: "continuing"; readonly after: number } | LaunchProblem;
-
-const existingChanges: LaunchProblem = {
-  kind: "failed",
-  explanation:
-    "The execution checkout holds changes this start did not confirm, so it was not continued. Review them in the execution checkout, then continue again.",
-};
 
 export function useStartupRecovery({
   known,
@@ -103,36 +100,22 @@ export function useStartupRecovery({
         settle(id, undefined);
   }, [continuations, answeredAsk, settle]);
 
+  // Asks for `attempt` once; an answer that is no problem keeps it underway
+  // until a later read shows what became of it.
   const beginRecovery = useCallback(
     (
       attempt: AttemptObservation,
-      ask: (attempt: AttemptObservation) => Promise<AcceptanceAnswer>,
+      ask: (attempt: AttemptObservation) => Promise<LaunchProblem | undefined>,
     ) => {
       settle(attempt.id, {
         kind: "continuing",
         after: Number.POSITIVE_INFINITY,
       });
-      void ask(attempt).then((answer) => {
-        if (answer.kind !== "accepted")
-          settle(
-            attempt.id,
-            answer.kind === "existing-changes"
-              ? existingChanges
-              : answer.kind === "base-ci"
-                ? {
-                    kind: "failed",
-                    explanation:
-                      "The origin target's CI is not a pass, so this start was not continued from Startup recovery. Start a new execution when you are ready to confirm the base.",
-                  }
-                : {
-                    kind:
-                      answer.kind === "stop-unconfirmed"
-                        ? "failed"
-                        : answer.kind,
-                    explanation: answer.explanation,
-                  },
-          );
-        else settle(attempt.id, { kind: "continuing", after: asksSoFar() });
+      void ask(attempt).then((problem) => {
+        settle(
+          attempt.id,
+          problem ?? { kind: "continuing", after: asksSoFar() },
+        );
         reread();
       });
     },
@@ -214,10 +197,13 @@ export function useStartupRecovery({
     recoveriesOf,
     attemptEvidence,
     continueStartup: (attempt) => {
-      beginRecovery(attempt, requestAttemptContinuation);
+      beginRecovery(attempt, continueProblem);
     },
     updateWorktreeAndRetry: (attempt) => {
-      beginRecovery(attempt, requestUpdateWorktreeAndRetry);
+      beginRecovery(attempt, updateWorktreeProblem);
+    },
+    confirmNoSession: (attempt) => {
+      beginRecovery(attempt, noSessionProblem);
     },
     recheckStartups: (attempt) => {
       clearContinuations();
@@ -226,9 +212,8 @@ export function useStartupRecovery({
         readAfresh();
         return;
       }
-      void requestLaunchVerification(attempt).then((answer) => {
-        if (answer.kind === "unresolved")
-          settle(attempt.id, { ...answer, kind: "uncertain" });
+      void recheckProblem(attempt).then((problem) => {
+        if (problem !== undefined) settle(attempt.id, problem);
         reread();
         readAfresh();
       });

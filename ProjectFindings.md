@@ -293,6 +293,15 @@ dashboard shards cancelled at the 6-minute job cap during slow artifact uploads.
   - Observed effect: classification reruns and a delivery that rested on targeted proof plus CI. No whole evaluation run at that load was clean.
   - Inference: this is the evaluation family's facet of the same load class. The supplier-watch `wait_for` bounds of 10 s are a test defect under the failure policy, and no story owns them.
 
+- Execution: SEED-339#delete-a-merged-claude-cloud-branch (plan 1024; first implementation `bc9f81d85f911de2585cb40c8cdbf53077946c88`)
+  - Timestamp: 2026-12-21T14:50:51+08:00 (the wide run's start)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown (checkout-bound installed guidance at Take `9c48877f4`)
+  - Evidence: a wide backend run (`launches/`, `review/` and `observation/`, 1,289 cases) at a load the agent put at about 10–14 timed out three untouched cases at Vitest's 5 s default: `review/story-review-offline-sync.spec.ts:22` and `:54`, and `review/story-review-completed.spec.ts:71` (story-branch). The two files alone passed 19/19 with and without the change, `:71` in 1.3–1.7 s. All of `review/` passed 395/395 at load 4–6, and hosted CI passed on `b8f8d9aa6`.
+  - Observed effect: two attribution reruns and one acceptance rerun, about two minutes of proof.
+  - Inference: the backend 5 s facet, as in DD-617, but in one run without a second suite from the same agent.
+
 **Response:** The per-job deadline and bounded process cleanup landed in
 [SEED-289#name-a-test-job-past-its-deadline](.planning/done/SEED-289_name-a-test-job-past-its-deadline.json).
 [SEED-287 completed](.planning/done/SEED-287_fit-dashboard-journeys-in-default-timeout.json). The observations above still include settings cases outside its scope and loaded runs without a comparable post-response result.
@@ -656,3 +665,18 @@ Concrete defect — [AGENTS.md](AGENTS.md#test-automation) puts `npm run --silen
 
 ### Occurrences
 - Execution: SEED-475#ad-hoc-work (plan 995, first implementation `a12606e30`); 2026-12-09, before `bd3d01a39` was committed at 03:20Z, Claude Code 2.1.340, claude-fable-5-2, release 0.3.122. Slice 3’s focused proof passed on `scripts/test-environment.bash` and three new shell checks. Delivery’s `npm run --silent format` then refused on SC2312: one command substitution inside `[[ ]]` and two passed as direct arguments. Effect: one refused delivery, then a second run of the 13-file focused proof and of the PATH-equivalence script after the substitutions were assigned to variables. No story queued.
+
+<a id="dd-705"></a>
+
+## DD-705 — Observe the native terminal draft before submitting a probe reply
+Other — A rapid automated text and Enter sequence left the reply in the Codex Cloud composer. Watching the draft and submitting separately gave an observable exchange.
+### Occurrences
+- Execution: SEED-339#run-open-dough-tasks-in-the-cloud (plan 1007, first implementation `e35acefb4`)
+  - Timestamp: 2026-12-15T13:15:53.297Z
+  - Tool: Codex
+  - Model: GPT-6
+  - Open Dough release: 0.3.122 (installed at Take `fd848e01b`)
+  - Evidence: plan 1007 at `991d096af`, native acceptance in slices 3 and 4, CLI 0.177.4. Timestamp marks the separate Enter trial.
+  - Observed effect: checking the reopened thread first ruled out an already submitted reply. The agent echoed ELM528 in Refinement and OAK374 in Execution after separate submission.
+
+**Responsibility (2026-12-21):** moved from DearDough.md during project findings maintenance: the rapid text and Enter sequence came from this repository's own probe of the Codex Cloud terminal, not from shared guidance. One execution, one extra look at the thread; no story queued. Source recovery: `75a69db9c941ca4ca90f57c26b0edd88602e8331:DearDough.md`.

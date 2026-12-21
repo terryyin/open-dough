@@ -15,6 +15,7 @@ import {
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import type { Page } from "@playwright/test";
 import { workingByCardBorder } from "../../dashboard/test-support/dashboardPage.ts";
+import { localDoneWording } from "../../dashboard/test-support/sessionEntryParts.ts";
 import {
   expectNormalizedReading,
   instruction,
@@ -33,8 +34,6 @@ import {
   markLocallyDone,
   markLocallyDoneFromSidePanel,
 } from "../../dashboard/test-support/support/cursorLocalDone.ts";
-const localDoneWording =
-  "Done is a dashboard-local name only; marking it done did not stop the native session.";
 
 const closeOpenTerminal = (page: Page) => closeTerminal(terminalPanel(page));
 

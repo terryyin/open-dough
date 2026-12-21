@@ -138,7 +138,7 @@ test.describe("Done history renames a retired-workspace Claude session", () => {
       expect(stored(dashboard.home)[0]).not.toHaveProperty("doneProblem");
       expect(dashboard.claudeAttaches()).toEqual([
         expect.objectContaining({
-          id: record.session.host === "claude" ? record.session.shortId : "",
+          id: "shortId" in record.session ? record.session.shortId : "",
           lines: [`/rename ${doneName}`],
         }),
       ]);

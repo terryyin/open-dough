@@ -34,6 +34,9 @@ export {
 // A listed run's own route answers that run; `attemptJobs["RUN/ATTEMPT"]`
 // names one attempt's jobs, else every attempt has `jobs`. Workflow run
 // listings answer `runs`; `unlistedRuns` answer only their own route.
+// When the state says `refusesEscapeSequences`, it refuses a body holding
+// terminal escape sequences unless given `--allow-escape-sequences`, as gh
+// 2.108.0 does; otherwise it does not know that flag, as gh 2.76.2 does not.
 
 // A fixture directory holding that `gh` and what its GitHub holds. `env` puts
 // it first on PATH for a child process; `enter` does so for this process.
@@ -113,6 +116,15 @@ const script = (name) =>
 export function startInstalledScript(github, name, args) {
   return startScript(github, script(name), args, github.env);
 }
+
+// The installed diagnostic of the failed attempt 2 of run 42.
+export const startFailureDiagnostic = (github) =>
+  startInstalledScript(github, "ci-github-diagnostic.mjs", [
+    "failure",
+    "owner/repo",
+    "42",
+    "2",
+  ]);
 
 function startScript(github, entry, args, env) {
   const child = spawn(process.execPath, [entry, ...args], {

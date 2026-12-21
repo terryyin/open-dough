@@ -131,7 +131,13 @@ test("failures without GitHub's direction fall into fixed categories", () => {
   );
   assert.deepEqual(failureOf("", "/Users/someone/private: unexpected"), {
     kind: "failed",
+    exitStatus: 1,
   });
+});
+
+test("a gh that did not exit by itself fails without an exit status", () => {
+  for (const code of [null, undefined, "EACCES"])
+    assert.deepEqual(failureOf("", "", exited(code)), { kind: "failed" });
 });
 
 test("a subprocess output bound names its cause and discards partial output", () => {

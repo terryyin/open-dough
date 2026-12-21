@@ -35,6 +35,8 @@ export function intentReviewScope(
   };
   return {
     scope,
+    // The closed dropdown's whole text.
+    scopeText: () => textOf(scope.query()).trim(),
     scopeList,
     scopeOption,
     openScope,

@@ -1,9 +1,9 @@
 import { defineConfig } from "vitest/config";
 import { backendGroup } from "./test-support/support/browserTestGroups.mjs";
 import { groupSpecFiles } from "./test-support/support/testFiles.mjs";
-import { useDisposableTestHome } from "./test-support/support/runnerConfig.mjs";
+import { useDisposableTestMachine } from "./test-support/support/disposableTestMachine.mjs";
 
-useDisposableTestHome();
+useDisposableTestMachine();
 
 // Dashboard Backend Test: every backend spec, on Vitest in Node
 // (../scripts/test-backend.mjs).

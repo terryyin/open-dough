@@ -78,7 +78,7 @@ test("recurring observation reads open Codex conversations and resumes reading t
     const [saved] = rows;
     if (saved === undefined) throw new Error("Missing retained row");
     const operations = hostOperations();
-    expect(sessionAccess(saved, operations)).toBe("terminal");
+    expect(sessionAccess(saved, operations)).toEqual({ kind: "terminal" });
     expect(offersFollowUp([saved], operations)).toBe(false);
     expect(recordDeletable(saved)).toBe(false);
 

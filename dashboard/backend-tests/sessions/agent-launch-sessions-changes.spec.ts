@@ -5,10 +5,7 @@
 // Any other base, or a viewer not reading changes, is answered as before.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  agentLaunchEndpoint,
-  type LaunchWithState,
-} from "../../src/agentLaunch.ts";
+import type { LaunchWithState } from "../../src/agentLaunch.ts";
 import {
   machineSessionsChangesSchema,
   reconstructedOverview,
@@ -18,12 +15,10 @@ import {
   sessionsChangesHeader,
   sessionsRevisionHeader,
 } from "../../src/machineSessionsRevision.ts";
-import { launchResponse } from "../../server/agentLaunchResponse.ts";
-import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
-import { sessionsRequest } from "../../server/sessionsAdmission.ts";
+import { everyDoneSession as history } from "../../test-support/support/everyDoneSession.ts";
+import { observedMachine } from "../../test-support/support/observedMachine.ts";
 
 const now = "2026-11-25T09:00:00.000Z";
-const staying = new AbortController().signal;
 
 function observed(sessionId: string, done = true): LaunchWithState {
   const record = makeMe.aLaunchRecord
@@ -36,38 +31,6 @@ function observed(sessionId: string, done = true): LaunchWithState {
     .withSessionState(makeMe.aSessionState.unknown().please())
     .please();
   return done ? { ...entry, doneAt: now } : entry;
-}
-
-// One server's shared observation of `records`, whose observed inputs move
-// with each update, read through the admitted sessions request and written
-// gzip-accepting as the HTTP answer.
-function machine(initial: readonly LaunchWithState[]) {
-  let records = initial;
-  let inputs = 0;
-  const observation = new MachineSessionObservation(
-    () => Promise.resolve(makeMe.aMachineAnswer.observing(...records).please()),
-    () => Promise.resolve([inputs]),
-    { waitMs: 30_000, reuseMs: 1_000 },
-  );
-  return {
-    update(updated: readonly LaunchWithState[]) {
-      records = updated;
-      inputs += 1;
-    },
-    async read(headers: Record<string, string> = {}) {
-      const ask = sessionsRequest(
-        new URL(`http://127.0.0.1${agentLaunchEndpoint}`),
-        headers,
-      );
-      const answer = await observation.answerFor(ask, staying);
-      const { body } = await launchResponse("gzip", {
-        status: 200,
-        ...answer,
-      });
-      const json: unknown = JSON.parse(answer.serialized);
-      return { json, bytes: body.length };
-    },
-  };
 }
 
 const retained = [...Array(200).keys()].map((index) =>
@@ -85,9 +48,11 @@ type Overview = Parameters<typeof reconstructedOverview>[0] & {
 };
 
 async function heldBase(
-  sessions: ReturnType<typeof machine>,
+  sessions: ReturnType<typeof observedMachine>,
 ): Promise<Overview> {
-  const read = machineSessionsReadSchema.parse((await sessions.read()).json);
+  const read = machineSessionsReadSchema.parse(
+    (await sessions.read({ history })).json,
+  );
   if ("unchanged" in read || read.revision === undefined)
     throw new Error("Expected a full answer");
   return { ...read, revision: read.revision };
@@ -114,11 +79,14 @@ test.each([
 ])(
   "with $change, the changes reconstruct the same revision's full overview in fewer bytes",
   async ({ changed }) => {
-    const sessions = machine(base);
+    const sessions = observedMachine(base);
     const held = await heldBase(sessions);
     sessions.update(changed);
-    const compact = await sessions.read(capable(held.revision));
-    const full = await sessions.read();
+    const compact = await sessions.read({
+      history,
+      headers: capable(held.revision),
+    });
+    const full = await sessions.read({ history });
     const changes = machineSessionsChangesSchema.parse(compact.json);
     expect(
       machineSessionsReadSchema.parse(reconstructedOverview(held, changes)),
@@ -128,12 +96,15 @@ test.each([
 );
 
 test("a repeated confirmation keeps the preceding distinct revision as a usable base", async () => {
-  const sessions = machine(base);
+  const sessions = observedMachine(base);
   const held = await heldBase(sessions);
   sessions.update([...base, observed("new")]);
-  await sessions.read();
+  await sessions.read({ history });
   sessions.update([...base, observed("new")]);
-  const { json } = await sessions.read(capable(held.revision));
+  const { json } = await sessions.read({
+    history,
+    headers: capable(held.revision),
+  });
   expect(machineSessionsChangesSchema.safeParse(json).success).toBe(true);
 });
 
@@ -148,16 +119,22 @@ test.each([
     headers: (held: string) => ({ [sessionsRevisionHeader]: held }),
   },
 ])("$holding is answered in full", async ({ headers }) => {
-  const sessions = machine(base);
+  const sessions = observedMachine(base);
   const held = await heldBase(sessions);
   sessions.update([observed("new", false), ...base]);
-  const { json } = await sessions.read(headers(held.revision));
-  expect(json).toEqual((await sessions.read()).json);
+  const { json } = await sessions.read({
+    history,
+    headers: headers(held.revision),
+  });
+  expect(json).toEqual((await sessions.read({ history })).json);
 });
 
 test("a capable viewer holding the current revision is answered unchanged", async () => {
-  const sessions = machine(base);
+  const sessions = observedMachine(base);
   const held = await heldBase(sessions);
-  const { json } = await sessions.read(capable(held.revision));
+  const { json } = await sessions.read({
+    history,
+    headers: capable(held.revision),
+  });
   expect(json).toEqual({ revision: held.revision, unchanged: true });
 });

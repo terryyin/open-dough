@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "758a0660-4c53-4cf4-a3ea-dc2b947834e3",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-20T10:43:22.239Z",
+  "story": "SEED-386#save-a-reorder-over-compatible-backlog-changes",
+  "ranges": [
+    {
+      "base": "a819f09035e394b748a0444ee697af2d2f29010f",
+      "candidate": "eaf4485061b1e527d507e3892d9c7adac0fc9032"
+    },
+    {
+      "base": "eaf4485061b1e527d507e3892d9c7adac0fc9032",
+      "candidate": "8cb90e7c1ef09a9faa75ddaa6edc8165e4cac112"
+    },
+    {
+      "base": "8cb90e7c1ef09a9faa75ddaa6edc8165e4cac112",
+      "candidate": "a05f6816509ebaa2cb3133a00e04105c525dcbac"
+    },
+    {
+      "base": "a05f6816509ebaa2cb3133a00e04105c525dcbac",
+      "candidate": "1d042932b9e5d96d92fe15d20ee0a7cbacf92b37"
+    },
+    {
+      "base": "1d042932b9e5d96d92fe15d20ee0a7cbacf92b37",
+      "candidate": "e2a05f8b65becff680b010fde25ff44f7dc7e901"
+    },
+    {
+      "base": "e2a05f8b65becff680b010fde25ff44f7dc7e901",
+      "candidate": "ab7a02ea8acc139dea41a02ee988cd11f4c97cf6"
+    },
+    {
+      "base": "44db3d3bb12869401b23c2176c95e16f200cb422",
+      "candidate": "189c175bb0170c422028c6f4c0955d855ffffdf8"
+    }
+  ]
+}

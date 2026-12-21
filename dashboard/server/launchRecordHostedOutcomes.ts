@@ -5,7 +5,7 @@ import path from "node:path";
 import { z } from "zod";
 import type { CreationRecord } from "../src/launchCreation.ts";
 import type { LaunchRecord } from "../src/launchRecord.ts";
-import { isCloudSession } from "../src/hostSession.ts";
+import { isCodexCloudSession } from "../src/hostSession.ts";
 import { hostedOutcomeSchema } from "../src/hostedOutcome.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
@@ -58,7 +58,8 @@ function evidenceOf(records: LaunchEntries): Evidence {
   const evidence: Evidence = {};
   for (const [project, entries] of Object.entries(records)) {
     for (const record of entries) {
-      if (!("session" in record) || !isCloudSession(record.session)) continue;
+      if (!("session" in record) || !isCodexCloudSession(record.session))
+        continue;
       const key = launchKey(project, record);
       const reference = record.session.hostedOutcomeReference;
       if (key !== undefined && reference !== undefined)
@@ -79,7 +80,7 @@ function restore(records: LaunchEntries, evidence: Evidence): LaunchEntries {
     Object.entries(records).map(([project, entries]) => [
       project,
       entries.map((record) => {
-        if (!("session" in record) || !isCloudSession(record.session))
+        if (!("session" in record) || !isCodexCloudSession(record.session))
           return record;
         const key = launchKey(project, record);
         const saved = key === undefined ? undefined : evidence[key];

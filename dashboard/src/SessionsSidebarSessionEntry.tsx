@@ -1,11 +1,9 @@
-// A Sessions row opens its saved launch. Recently done rows select the story
-// and offer a separate Open control when the launch is accessible.
-import { sessionReviewed, useStoryReviewStates } from "./storyReviewStates.ts";
-import { publishedRecordOf, reviewableSession } from "./recentlyDoneListing.ts";
-import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
+// A Sessions row shows its saved launch. Recently done rows select the story
+// and offer a separate control for the terminal, report or host's web page.
+import { useRowNeedsReview } from "./sessionsSidebarRowReview.ts";
 import { useId } from "react";
 import { ChevronRight, MessageSquareText } from "lucide-react";
-import { Icon, IconButton } from "./Icon.tsx";
+import { Icon } from "./Icon.tsx";
 import { launchSubject, type LaunchWithState } from "./agentLaunch.ts";
 import { isCloudSession } from "./hostSession.ts";
 import {
@@ -13,7 +11,7 @@ import {
   hostedOutcomeOf,
   sessionFinishedAt,
 } from "./hostedOutcome.ts";
-import { sessionAccessControl } from "./LaunchSession.tsx";
+import { SessionsSidebarSessionAccess } from "./SessionsSidebarSessionAccess.tsx";
 import { projectLabel, useProjects } from "./projectList.tsx";
 import { sessionAccess, workspaceLimitation } from "./sessionAccess.ts";
 import { sessionHostName } from "./sessionCapabilities.ts";
@@ -73,22 +71,11 @@ export function SessionsSidebarSessionEntry({
 }) {
   const projects = useProjects();
   const { source } = record.request;
-  const { reviewed } = useStoryReviewStates(
-    source,
+  const needsReview = useRowNeedsReview(
+    record,
+    completedStory,
     selection !== undefined && reviewObserved,
   );
-  // The same session as its story card counts: its published record, while
-  // its project's work is read, gives its completion.
-  const published = useCurrentPublishedSessions(source);
-  const reviewable = reviewableSession(
-    record,
-    publishedRecordOf(record, published),
-  );
-  const needsReview =
-    completedStory !== undefined &&
-    reviewed !== undefined &&
-    reviewable !== undefined &&
-    !sessionReviewed(reviewed.get(completedStory), reviewable);
   const { title, identity, name, modelWords } = launchSubject(record.request);
   const { entryClass, label, tone, unreadReportWords } = shownSession(record);
   const { note } = sessionShown(record);
@@ -103,8 +90,9 @@ export function SessionsSidebarSessionEntry({
   const current = inSidePanel?.key === key;
   const choice = selection?.choice?.key === key ? selection.choice : undefined;
   const chosenWords = choiceWords(choice);
+  const offered = sessionAccess(record, hostOperations);
   const access =
-    selection === undefined ? undefined : sessionAccess(record, hostOperations);
+    selection === undefined && offered?.kind !== "web" ? undefined : offered;
   const limitation = workspaceLimitation(record);
   const titleId = useId();
   const contextId = useId();
@@ -201,17 +189,13 @@ export function SessionsSidebarSessionEntry({
         {elapsedWords(now - ageAt.getTime())}
       </time>
       {access !== undefined && (
-        <IconButton
-          {...sessionAccessControl[access]}
-          align="end"
-          className="sessions-sidebar-session-entry-access"
-          groupClassName="sessions-sidebar-session-entry-access-group"
-          aria-describedby={
+        <SessionsSidebarSessionAccess
+          record={record}
+          access={access}
+          describedBy={
             cloudContext === undefined ? titleId : `${titleId} ${contextId}`
           }
-          onClick={(event) => {
-            onOpen({ record, control: event.currentTarget, access });
-          }}
+          onOpen={onOpen}
         />
       )}
       <span className="visually-hidden">{label}</span>

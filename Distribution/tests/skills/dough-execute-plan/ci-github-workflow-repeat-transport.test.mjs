@@ -140,6 +140,21 @@ test("the controlled request bound leaves a submitted action uncertain and never
   assert.equal(posts(github).length, 1);
 });
 
+test("an action whose answer gh withholds for its escape sequences is not sent again", async (t) => {
+  const github = provider(t);
+  github.set({
+    refusesEscapeSequences: true,
+    answers: {
+      "POST runs/71/rerun": {
+        head: "HTTP/2.0 201 Created",
+        body: "\u001b[32m{}\u001b[0m",
+      },
+    },
+  });
+  await new GitHubRequests(options).repeatWorkflow("owner/repo", 71, signal());
+  assert.equal(posts(github).length, 1);
+});
+
 test("a local endpoint privacy refusal is a bounded pre-send refusal, not uncertain submission", async (t) => {
   const github = provider(t);
   const root = github.env.DOUGH_GITHUB_REQUEST_OWNER_ROOT;

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "a68e2322-538c-46e6-866d-0e5d9224dd15",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T07:47:44.683Z",
+  "story": "SEED-339#delete-a-merged-claude-cloud-branch",
+  "ranges": [
+    {
+      "base": "9c48877f4e39bc9ba56d94a54038020079009a8f",
+      "candidate": "bc9f81d85f911de2585cb40c8cdbf53077946c88"
+    },
+    {
+      "base": "bc9f81d85f911de2585cb40c8cdbf53077946c88",
+      "candidate": "b8f8d9aa648ab43912004e56b6fe5b18d854ad31"
+    },
+    {
+      "base": "b8f8d9aa648ab43912004e56b6fe5b18d854ad31",
+      "candidate": "2add6c5e754766273a158d247bbbde44ad64cfdb"
+    },
+    {
+      "base": "2add6c5e754766273a158d247bbbde44ad64cfdb",
+      "candidate": "6985a144b8fe47be53f374655068f306b1034804"
+    },
+    {
+      "base": "6985a144b8fe47be53f374655068f306b1034804",
+      "candidate": "77ba8a80dd61722156b48f2f3e8c3d9bae5b26c9"
+    },
+    {
+      "base": "77ba8a80dd61722156b48f2f3e8c3d9bae5b26c9",
+      "candidate": "7174e84295e7f1af699244294fdd02af447862b3"
+    }
+  ]
+}

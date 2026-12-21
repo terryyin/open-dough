@@ -19,6 +19,7 @@ import {
 } from "./recently-done-card-membership-mount-page.ts";
 import {
   doneCard,
+  heldFollowUp,
   heldSessions,
   standaloneEntry,
   standaloneName,
@@ -132,9 +133,7 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
   // The open Sessions sidebar leaves Recently done beyond the Board's room.
   await page.getByRole("button", { name: /^Sessions/ }).click();
   const card = doneCard(source.title);
-  const nested = card.getByRole("article", {
-    name: standaloneName(followTitle),
-  });
+  const nested = heldFollowUp(source.title, followTitle);
   await expect.element(nested).toBeVisible();
   await card
     .getByRole("heading", { name: source.title, exact: true })

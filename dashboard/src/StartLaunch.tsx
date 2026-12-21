@@ -16,14 +16,13 @@
 // follows from them. A kept start shows the policy it was started with.
 
 import { hostName } from "./sessionCapabilities.ts";
-import { skillInvocation } from "./hostDescription.ts";
 import type { AgentLaunchRequest } from "./agentLaunch.ts";
 import { useCallback, useRef, useState } from "react";
 import {
   defaultSessionPolicy,
-  launchArguments,
   launchWorkflows,
   policyOf,
+  storyCommand,
   type KeptStart,
   type LaunchChoices,
   type SessionPolicy,
@@ -33,7 +32,7 @@ import type { SessionPolicyOffer } from "./launchOffers.ts";
 import { StartDetails, StartEffects } from "./StartEffects.tsx";
 import type { LaunchAttempt } from "./launchAttempts.ts";
 import type { WorkEntry } from "./publishedWork.ts";
-import { cloudEffects, cloudFlags } from "./cloudStory.ts";
+import { cloudHostRefusal, cloudWords } from "./cloudStory.ts";
 import {
   notOfferedLine,
   optionsLine,
@@ -54,6 +53,7 @@ import "./agent-launch.css";
 export function StartLaunch({
   work,
   sourceId,
+  target,
   workflow,
   establishesStart: establishesForHost,
   options: optionsForHost,
@@ -69,6 +69,8 @@ export function StartLaunch({
   readonly onHostChanged?: () => void;
   readonly work: Pick<WorkEntry, "identity" | "title" | "cloudExecution">;
   readonly sourceId: string;
+  // The branch of origin the project integrates into.
+  readonly target: string;
   readonly workflow: LaunchWorkflow;
   // Whether the project's installed skill establishes a start for this
   // workflow's Start; without it the words are those of a plain session start.
@@ -117,8 +119,9 @@ export function StartLaunch({
       ? establishesForHost(host)
       : establishesForHost;
   const [cloud, setCloud] = useState(false);
+  const hosted = cloudWords(host, workflow, target);
   const offersCloud =
-    host === "codex" &&
+    cloudHostRefusal(host) === undefined &&
     (workflow === "refinement" || work.cloudExecution === true) &&
     establishesStart &&
     resumes === undefined &&
@@ -189,10 +192,10 @@ export function StartLaunch({
           }
           description={
             cloud
-              ? "Codex Cloud uses a hosted checkout. Model and effort choices come from local Codex."
+              ? hosted.description
               : `${hostName(host)} starts a background session on this machine to ${verb} this story.`
           }
-          effects={cloud ? cloudEffects(workflow) : <StartEffects {...words} />}
+          effects={cloud ? hosted.effects : <StartEffects {...words} />}
           details={cloud ? undefined : <StartDetails {...words} />}
           note={
             note !== undefined
@@ -200,11 +203,12 @@ export function StartLaunch({
               : undefined
           }
           fieldLabel="Instruction (optional)"
-          command={[
-            skillInvocation(host, skill),
-            ...launchArguments({ identity: work.identity, policy }),
-            ...(cloud ? cloudFlags(workflow) : []),
-          ].join(" ")}
+          command={storyCommand(host, {
+            identity: work.identity,
+            workflow,
+            location: cloud ? "cloud" : undefined,
+            policy,
+          })}
           session={storySession({
             policy,
             onPolicy: setPolicy,

@@ -1,13 +1,17 @@
 // Reuse a listing while its stored record and observed state match.
-// Hash the ordered listing digests and visible fields only. Assemble
-// the full overview lazily for viewers without a usable base.
+// Hash the ordered listing digests and visible fields only, so one revision
+// covers every listing whatever history a viewer names. Each viewer's answer
+// holds the open sessions and the Done ones its history names.
 
 import { createHash } from "node:crypto";
-import type {
-  AttemptObservation,
-  LaunchWithState,
+import {
+  doneSessionsOf,
+  isOpen,
+  type AttemptObservation,
+  type LaunchWithState,
 } from "../src/agentLaunch.ts";
 import { attemptsNeedingAttention } from "../src/launchAttemptSelection.ts";
+import { historyKeysOf, type SessionHistory } from "../src/sessionHistory.ts";
 import { sessionListing } from "../src/sessionListing.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 
@@ -37,6 +41,8 @@ type HeldEntry = {
   readonly entry: LaunchWithState;
   readonly facts: string;
   readonly listing: Serialized & { readonly key: string };
+  // The history keys naming a Done session; undefined for an open one.
+  readonly doneKeys: readonly string[] | undefined;
 };
 
 // Whether two entries hold the same kept record's values, key for key in the
@@ -55,6 +61,20 @@ function sameKept(a: LaunchWithState, b: LaunchWithState): boolean {
   });
 }
 
+// How many Done sessions each project keeps, whatever history is named. A
+// project keeping none is absent.
+function doneCountsOf(
+  records: readonly LaunchWithState[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const record of records) {
+    if (isOpen(record)) continue;
+    const { source } = record.request;
+    counts[source] = (counts[source] ?? 0) + 1;
+  }
+  return counts;
+}
+
 // An answer's records by session key and listing, and its other fields.
 export type AnswerParts = {
   readonly entries: readonly { readonly key: string; readonly json: string }[];
@@ -63,9 +83,11 @@ export type AnswerParts = {
 
 export type AnswerFragments = {
   readonly revision: string;
-  readonly parts: AnswerParts;
-  // The whole answer, led by its revision, put together on first need.
-  readonly serialized: () => string;
+  // What a viewer naming `history` is shown: every open session and the named
+  // Done ones.
+  readonly partsFor: (history: SessionHistory) => AnswerParts;
+  // That viewer's whole answer, led by the revision.
+  readonly serialized: (history: SessionHistory) => string;
 };
 
 export class SessionsAnswerFragments {
@@ -80,7 +102,7 @@ export class SessionsAnswerFragments {
   }): AnswerFragments {
     const previous = this.entries;
     const entries = new Map<string, HeldEntry>();
-    const listings = records.map((entry) => {
+    const held = records.map((entry) => {
       const key = sessionKey(entry.session);
       const facts = factsOf(entry);
       const before = previous.get(key);
@@ -93,28 +115,45 @@ export class SessionsAnswerFragments {
               entry,
               facts,
               listing: { key, ...serialized(sessionListing(entry)) },
+              doneKeys: isOpen(entry) ? undefined : historyKeysOf(entry),
             };
       entries.set(key, kept);
-      return kept.listing;
+      return kept;
     });
     this.entries = entries;
     const attending = attemptsNeedingAttention(rest.attempts);
     const fields = {
       ...rest,
       attempts: rest.attempts.filter((attempt) => attending.has(attempt)),
+      doneCounts: doneCountsOf(records),
     };
     const tail = JSON.stringify(fields);
     const revision = digestOf(
-      listings.map(({ digest }) => digest).join("") + tail,
+      held.map(({ listing }) => listing.digest).join("") + tail,
     );
-    let whole: string | undefined;
+    // The Done sessions' keys, newest completion first, ordered on first need.
+    let newest: readonly string[] | undefined;
+    const partsFor = (history: SessionHistory): AnswerParts => {
+      if (history.latest > 0)
+        newest ??= (doneSessionsOf(records) ?? []).map(({ session }) =>
+          sessionKey(session),
+        );
+      const latest = new Set(newest?.slice(0, history.latest));
+      const shown = held.filter(
+        ({ doneKeys, listing }) =>
+          doneKeys === undefined ||
+          latest.has(listing.key) ||
+          doneKeys.some((key) => history.keys.has(key)),
+      );
+      return { entries: shown.map(({ listing }) => listing), fields };
+    };
     return {
       revision,
-      parts: { entries: listings, fields },
-      serialized: () => {
-        whole ??= `{"revision":${JSON.stringify(revision)},"records":[${listings.map(({ json }) => json).join(",")}],${tail.slice(1)}`;
-        return whole;
-      },
+      partsFor,
+      serialized: (history) =>
+        `{"revision":${JSON.stringify(revision)},"records":[${partsFor(history)
+          .entries.map(({ json }) => json)
+          .join(",")}],${tail.slice(1)}`,
     };
   }
 }

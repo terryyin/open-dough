@@ -1,7 +1,8 @@
 // The page and boundary of the traffic journeys (./board-traffic.spec.ts,
-// ./session-traffic.spec.ts): a published start origin whose Dashboard the
-// page opens through the counting port (./browserTraffic.ts), following its
-// updates over a live event stream at the stream journeys' server pace.
+// ./done-history-traffic.spec.ts, ./session-traffic.spec.ts): a published
+// start origin whose Dashboard the page opens through the counting port
+// (./browserTraffic.ts), following its updates over a live event stream at the
+// stream journeys' server pace.
 
 import { streamServerEnv } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import { test as base } from "../../dashboard/test-support/support/unreadReportPage.ts";

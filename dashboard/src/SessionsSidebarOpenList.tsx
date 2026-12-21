@@ -14,12 +14,15 @@ import {
 
 export function SessionsSidebarOpenList({
   records,
+  doneKept,
   alerts,
   open,
   cloudOnly = false,
   onOpen,
 }: {
   readonly records: readonly LaunchWithState[] | undefined;
+  // How many Done sessions the machine keeps, in `records` or not.
+  readonly doneKept: number;
   readonly alerts: Alerts | undefined;
   readonly open: boolean;
   readonly cloudOnly?: boolean;
@@ -28,7 +31,7 @@ export function SessionsSidebarOpenList({
   const sessions = openSessionsOf(records);
   const none = cloudOnly
     ? "No open cloud sessions."
-    : records !== undefined && records.length > 0
+    : records !== undefined && (records.length > 0 || doneKept > 0)
       ? "No sessions launched from this dashboard are open."
       : undefined;
   return (

@@ -62,6 +62,7 @@ export async function replaceKeptSession(
       ...(record.branchEntry !== undefined || record.branchResult !== undefined
         ? { branchEvidenceOwner: branchPinOwner(record) }
         : {}),
+      hostedLaunch: record.hostedLaunch ?? next.hostedLaunch,
       landing: record.landing ?? next.landing,
       landingReporting: record.landingReporting ?? next.landingReporting,
       dispositionChangedAt: record.dispositionChangedAt,
@@ -106,6 +107,7 @@ export async function updateRecord(
         doneAt: entry.doneAt,
         doneProblem: entry.doneProblem,
         ...keptBranchEvidence(entry),
+        hostedLaunch: entry.hostedLaunch ?? record.hostedLaunch,
         stopUnconfirmed: entry.stopUnconfirmed,
         reportRead: entry.reportRead,
       };

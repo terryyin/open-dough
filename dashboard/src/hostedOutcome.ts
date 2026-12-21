@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isCloudSession } from "./hostSession.ts";
+import { isCodexCloudSession } from "./hostSession.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
 
 export const hostedOutcomeSchema = z.object({
@@ -15,7 +15,7 @@ export const hostedOutcomeLabel = {
 export function hostedOutcomeOf(
   record: Pick<LaunchRecord, "session" | "hostedOutcome">,
 ) {
-  return isCloudSession(record.session) ? record.hostedOutcome : undefined;
+  return isCodexCloudSession(record.session) ? record.hostedOutcome : undefined;
 }
 
 // A finish retains its launch even when the developer has not marked it done.

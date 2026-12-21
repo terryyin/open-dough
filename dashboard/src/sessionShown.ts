@@ -143,7 +143,7 @@ export function unfinishedIntention(
     if (
       operations !== undefined &&
       session.session !== undefined &&
-      marksLocalDone(operations, session.session.host)
+      marksLocalDone(operations, session.session)
     )
       return "This session is still working. Marking it done only acknowledges it in this dashboard; it does not stop the session.";
     return "This session is still working. Marking it done asks it to stop.";

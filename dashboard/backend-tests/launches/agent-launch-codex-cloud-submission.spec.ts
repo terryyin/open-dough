@@ -4,15 +4,15 @@ import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { storyA } from "../../../Distribution/tests/support/queued-repository.mjs";
+import type { CloudSubmission } from "../../server/cloudSubmission.ts";
 import { codexHost } from "../../server/codexHost.ts";
 import { launchCloud } from "../../server/hosts/codex/cloud.ts";
 import type { LaunchRecording } from "../../server/launchRecording.ts";
 import { admitLaunchSettings } from "../../server/launchSettingsAdmission.ts";
-import { localFolder } from "../../server/localFolder.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const thread = "aaaa1111-2222-4777-8666-000000112233";
-const revision = "a".repeat(40);
+const handoff = "Work from the published revision.";
 const prefix = ["exec", "--cloud", "--json"];
 let folder: string;
 
@@ -37,6 +37,16 @@ ${body}
     { mode: 0o755 },
   );
 }
+
+const submission = (): CloudSubmission => ({
+  instruction: handoff,
+  checkout: {
+    path: folder,
+    heldUntil: () => {},
+    keep: () => {},
+    release: () => Promise.resolve(),
+  },
+});
 
 function submissions(): unknown[] {
   return readFileSync(path.join(folder, "calls"), "utf8")
@@ -68,8 +78,8 @@ function submit(model?: string, effort?: string) {
   };
   const outcome = launchCloud(
     source,
-    { ...requestWithSettings(model, effort), cloudRevision: revision },
-    localFolder(folder),
+    requestWithSettings(model, effort),
+    submission(),
     new AbortController().signal,
     recording,
   );
@@ -100,7 +110,7 @@ test.each([
     });
     const input = recording.session.mock.calls[0]?.[1].instruction;
     expect(input).toContain(`$dough-story-refinement ${storyA.identity}`);
-    expect(input).toContain(`origin/main is ${revision}`);
+    expect(input).toContain(handoff);
     expect(submissions(), variant).toEqual([[...prefix, ...flags, input]]);
   },
 );

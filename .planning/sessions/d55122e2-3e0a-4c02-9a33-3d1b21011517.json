@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d55122e2-3e0a-4c02-9a33-3d1b21011517",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-21T04:46:43.356Z",
+  "story": "SEED-339#delete-a-merged-claude-cloud-branch",
+  "ranges": [
+    {
+      "base": "4666fe055e2c20807e535a6c84a5e6973d2ee21b",
+      "candidate": "5d9c483acc9d24a1499cd4e47c7dd77479bfbcdb"
+    }
+  ]
+}

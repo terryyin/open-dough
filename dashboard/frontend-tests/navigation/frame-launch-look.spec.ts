@@ -46,6 +46,7 @@ test("Start refinement's fields, disclosures, and footer read clearly, with Star
     createElement(StartLaunch, {
       work,
       sourceId: "open-dough",
+      target: "main",
       workflow: "refinement",
       establishesStart: false,
       options: {

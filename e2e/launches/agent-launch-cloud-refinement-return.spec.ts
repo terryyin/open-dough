@@ -33,14 +33,18 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
+import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import {
   cloudSubmissions,
   cloudTurnAsks,
   prepareCloudProject,
+  prepareInCloud,
+  submittedHostedOutcome,
   thread,
   unloadCloudThread,
 } from "./cloudCodex.ts";
+import { hostedAgent, hostedStartReceipt } from "./cloudHostedStart.ts";
 
 test.use({
   preparationHost: "codex",
@@ -53,13 +57,17 @@ test("Return to a refined Backlog story and its cloud opening settings after a D
   origin,
   codexProtocol,
 }) => {
-  const { native, published } =
-    await test.step("Given Story C is queued without a plan", () => {
+  const { native, published, pin } =
+    await test.step("Given Story C is queued without a plan", async () => {
       cloudTurnAsks(dashboard.home, "Which example should the refinement use?");
-      return prepareCloudProject({ codexProtocol, page, origin });
+      return {
+        ...(await prepareCloudProject({ codexProtocol, page, origin })),
+        pin: origin.revision("queued"),
+      };
     });
   const { card, dialog } =
     await test.step("When I open Cloud Refinement for Story C", async () => {
+      prepareInCloud(dashboard.home);
       const card = storyCard(parts(page).backlog, roughStoryC.title);
       const dialog = await (
         await pressStoryStart(card, "refinement")
@@ -79,46 +87,21 @@ test("Return to a refined Backlog story and its cloud opening settings after a D
     await expect(storyCardSessions(card)).toContainText("Codex Cloud");
   });
   const context =
-    await test.step("And the hosted workflow receives the receipt authority for that exact launch", () => {
-      const input = cloudSubmissions(dashboard.home)[0]?.args.at(-1);
-      expect(input).toContain(hostedOutcomeRef);
-      const line = input
-        ?.split("\n")
-        .find((part) => part.startsWith('{"project":'));
-      if (!line) throw new Error("Missing hosted outcome context");
-      const context = JSON.parse(line) as {
-        project: string;
-        story: string;
-        workflow: "refinement";
-        launch: string;
-      };
-      expect(context).toEqual({
+    await test.step("And the confirmed thread holds the outcome binding sent with its guarded start", () =>
+      submittedHostedOutcome(dashboard.home, keptLaunchRecords(dashboard), {
         project: published.repository,
         story: roughStoryC.identity,
         workflow: "refinement",
-        launch: expect.stringMatching(/^[a-f0-9-]{36}$/),
+      }));
+  const agent =
+    await test.step("When the hosted workflow announces the preparation on the revision I started from", async () => {
+      expect(await hostedStartReceipt(dashboard.home)).toMatchObject({
+        ok: true,
+        requestedRevision: pin,
+        observedRevision: pin,
       });
-      expect(keptLaunchRecords(dashboard)).toMatchObject([
-        {
-          session: {
-            sessionId: thread,
-            hostedOutcomeReference: context.launch,
-          },
-        },
-      ]);
-      return context;
-    });
-  const assignment =
-    await test.step("When origin announces the preparation", async () => {
-      const profile = makeMe.anAgentProfile
-        .preparing({
-          name: "Yui",
-          identity: roughStoryC.identity,
-          host: "codex",
-        })
-        .please();
-      await origin.publishRevision({ agentProfiles: [profile] });
-      return profile;
+      expect((await origin.originGit("rev-parse", "main^")).trim()).toBe(pin);
+      return hostedAgent(origin);
     });
   await test.step("And I reload before the preparation lands", async () => {
     await page.reload();
@@ -131,6 +114,7 @@ test("Return to a refined Backlog story and its cloud opening settings after a D
     });
   });
   await test.step("And the question and unrelated publication leave the hosted outcome unknown", async () => {
+    git(origin.project, "pull", "--quiet", "--ff-only", "origin", "main");
     await origin.publishRevision({
       message: "Record an unrelated project note",
       files: { "project-note.md": "Another project activity.\n" },
@@ -150,7 +134,7 @@ test("Return to a refined Backlog story and its cloud opening settings after a D
       return origin.publishRevision({
         files,
         storyStates,
-        remove: [`.planning/${agentIdentity(assignment.name).path}`],
+        remove: [`.planning/${agentIdentity(agent).path}`],
       });
     });
   await test.step("And the finished workflow publishes its own terminal receipt", async () => {
