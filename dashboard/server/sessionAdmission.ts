@@ -1,6 +1,6 @@
 // Catalog and kept host-qualified identity are shared across local session requests.
 // Passive report admission does not require a project or continuation directory.
-import { isCloudSession } from "../src/hostSession.ts";
+import { isClaudeCloudSession, isCloudSession } from "../src/hostSession.ts";
 import type { LaunchRecord } from "../src/agentLaunch.ts";
 import {
   reportUnread,
@@ -141,9 +141,12 @@ export async function doneRequest(
 }
 
 // A done mark on a recorded session, which its host can stop, which has
-// reported, or whose host's Done is a local acknowledgement only.
+// reported, or whose Done is a local acknowledgement only: its host's, or
+// one hosted on claude.ai. A Codex Cloud thread is not marked.
 export async function admittedDone(body: unknown, launches: AgentLaunches) {
   const { source, record, folder } = await namedSession(body, launches, "done");
+  if (isClaudeCloudSession(record.session))
+    return { kind: "done" as const, source, record, folder };
   if (isCloudSession(record.session))
     throw new RefusedRequest(
       400,

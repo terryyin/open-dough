@@ -1,18 +1,27 @@
 // A Claude session hosted on claude.ai is left out of everything this machine
 // does to local ones: no listing is asked about it, and no terminal, stop,
-// done mark or recheck reaches Claude Code for it. How a story shows it is in
+// done mark or recheck reaches Claude Code for it. Its done mark is kept here
+// alone; a Codex Cloud thread's is still refused. How a story shows it is in
 // ../../../e2e/launches/agent-launch-cloud-claude.spec.ts.
 import { mkdtempSync, rmSync } from "node:fs";
 import { Readable } from "node:stream";
 import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import {
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+  type Mock,
+} from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { launchHost } from "../../server/launchHosts.ts";
 import { bindRecord } from "../../server/launchRecordBinding.ts";
+import { keptRecords } from "../../server/launchRecordStore.ts";
 import { withStates } from "../../server/launchStates.ts";
 import { verifyLaunch } from "../../server/launchVerification.ts";
 import { machineFolder } from "../../server/localFolder.ts";
@@ -41,6 +50,7 @@ const hosted = makeMe.aLaunchRecord
 let launches: AgentLaunches;
 let marks: NativeDoneMarks;
 let claude: FakeClaudeControls;
+let terminals: { readonly withAttachment: Mock; readonly endAttachments: Mock };
 beforeEach(async () => {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-hosted-claude-"));
   const fixture = installFakeClaude(
@@ -52,8 +62,9 @@ beforeEach(async () => {
     vi.stubEnv(key, value);
   const unmount = mountProjectConfiguration("production");
   claude = fixture.controls;
+  terminals = { withAttachment: vi.fn(), endAttachments: vi.fn() };
   marks = new NativeDoneMarks({
-    terminals: { withAttachment: vi.fn(), endAttachments: vi.fn() },
+    terminals,
     hostFor: launchHost,
     reportingFolder: machineFolder,
   });
@@ -91,10 +102,44 @@ test.each<[string, () => Promise<unknown>]>([
     },
   ],
   ["a stop", () => stopRequest(posted(named), launches)],
-  ["a done mark", () => admittedDone(named, launches)],
 ])("%s for it is refused before Claude Code runs", async (...[, ask]) => {
   await expect(ask()).rejects.toMatchObject({ status: 400 });
   expect(claude.claudeCalls()).toEqual([]);
+});
+
+test("a done mark for it is kept here alone, with nothing native run", async () => {
+  const { record, folder } = await admittedDone(named, launches);
+  const marked = await marks.markDone(source, record, folder, launches);
+
+  const { doneAt, dispositionChangedAt, ...unchanged } = marked;
+  expect(unchanged).toEqual(hosted);
+  expect([typeof doneAt, typeof dispositionChangedAt]).toEqual([
+    "string",
+    "string",
+  ]);
+  expect(await keptRecords(source.id)).toEqual([marked]);
+  expect(claude.claudeCalls()).toEqual([]);
+  expect(terminals.withAttachment).not.toHaveBeenCalled();
+  expect(terminals.endAttachments).not.toHaveBeenCalled();
+});
+
+test("a done mark for a Codex Cloud thread is still refused, leaving it unmarked", async () => {
+  const thread = makeMe.aLaunchRecord
+    .refining({ ...story, source: source.id })
+    .inCodexSession({ cloud: "codex-cloud-thread" })
+    .please();
+  await bindRecord(source.id, thread);
+
+  await expect(
+    admittedDone(
+      { source: source.id, host: "codex", session: "codex-cloud-thread" },
+      launches,
+    ),
+  ).rejects.toMatchObject({
+    status: 400,
+    message: "This dashboard cannot stop a hosted session.",
+  });
+  expect(await keptRecords(source.id)).toEqual([hosted, thread]);
 });
 
 test("rechecking an uncertain cloud start never takes the local listing for an answer", async () => {

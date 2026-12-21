@@ -5,6 +5,7 @@ import {
   type CompletionReport,
 } from "../src/completionReport.ts";
 import type { HostIdentity } from "../src/hostDescription.ts";
+import { isClaudeCloudSession } from "../src/hostSession.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 import {
@@ -148,10 +149,11 @@ async function markSessionDone(
 ): Promise<LaunchRecord> {
   const host = hostFor(record.session.host);
   const stop = host?.doneStop?.bind(host);
-  // A local-Done host's mark, like a reported mark on a host without a
-  // Done stop, is acknowledged locally only.
+  // A local-Done host's mark, a mark on a session hosted on claude.ai, and a
+  // reported mark on a host without a Done stop are acknowledged locally only.
   if (
     host?.localDone === true ||
+    isClaudeCloudSession(record.session) ||
     (record.completion !== undefined && stop === undefined)
   )
     return acknowledgeDoneLocally(source.id, record);

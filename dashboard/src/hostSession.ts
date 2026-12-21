@@ -90,9 +90,17 @@ export function isCloudSession(
   return session.host !== "cursor" && session.location === "cloud";
 }
 
+// A session hosted on claude.ai: no client here lists or controls it, so its
+// Mark as done is a dashboard-local mark only.
+export function isClaudeCloudSession(
+  session: HostSession,
+): session is ClaudeCloudSession {
+  return session.host === "claude" && isCloudSession(session);
+}
+
 // Whether its host's client can show this session in a terminal on this
 // machine, where the host has one. A hosted Claude session opens only on
 // claude.ai.
 export function opensInTerminal(session: HostSession): boolean {
-  return !(session.host === "claude" && isCloudSession(session));
+  return !isClaudeCloudSession(session);
 }

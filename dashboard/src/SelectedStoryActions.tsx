@@ -94,7 +94,8 @@ export function SelectedStoryActions({
     const doneSessions =
       selectedDone === undefined
         ? []
-        : // A hosted session is never marked done, and still reopens.
+        : // A hosted session counts whether or not it was marked done
+          // here, and still reopens.
           selectedDone.sessions.filter(
             (record) => !isOpen(record) || isCloudSession(record.session),
           );

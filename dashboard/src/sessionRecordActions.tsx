@@ -118,7 +118,7 @@ export function offersStopSession(
 ): boolean {
   return (
     (record.doneAt === undefined ||
-      marksLocalDone(operations, record.session.host)) &&
+      marksLocalDone(operations, record.session)) &&
     offersSeparateStop(operations, record.session.host)
   );
 }

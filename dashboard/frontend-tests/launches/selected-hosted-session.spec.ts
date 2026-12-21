@@ -67,24 +67,42 @@ async function expectOpensHostedSession(link: Locator) {
   await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
 }
 
-test("a Backlog story refined on claude.ai offers its address in place of its Starts, with only its record to delete here", async () => {
+const cardSessions = () =>
+  storyCard(entry.title).getByRole("list", { name: "Sessions" });
+
+async function sessionActionNames() {
+  const session = cardSessions();
+  await session.getByRole("button", { name: "More session actions" }).click();
+  return session
+    .getByRole("button")
+    .all()
+    .map((button) => button.element().textContent);
+}
+
+test("a Backlog story refined on claude.ai offers its address in place of its Starts, marked done or deleted only here", async () => {
   await mountSelected([inCloud(5)], { queued: [entry] });
   await expectOpensHostedSession(openOnWeb);
   await expect
     .element(selectedStoryStart("refinement"))
     .not.toBeInTheDocument();
-  const session = storyCard(entry.title).getByRole("list", {
-    name: "Sessions",
-  });
-  await expect.element(session.getByText(/Hosted session/)).toBeVisible();
-  await session.getByRole("button", { name: "More session actions" }).click();
-  expect(
-    session
-      .getByRole("button")
-      .all()
-      .map((button) => button.element().textContent),
-  ).toEqual(["", "Delete record…"]);
+  await expect
+    .element(cardSessions().getByText(/Hosted session/))
+    .toBeVisible();
+  expect(await sessionActionNames()).toEqual([
+    "",
+    "Mark as done",
+    "Delete record…",
+  ]);
   await expect.element(openTerminal).not.toBeInTheDocument();
+});
+
+test("a Codex Cloud thread on a Backlog story is still not marked done here", async () => {
+  await mountSelected(
+    [refining(5).inCodexSession({ cloud: "thread" }).please()],
+    { queued: [entry] },
+  );
+  await expect.element(cardSessions()).toBeVisible();
+  expect(await sessionActionNames()).not.toContain("Mark as done");
 });
 
 test("a Taken story's newer hosted session takes the place of one here", async () => {

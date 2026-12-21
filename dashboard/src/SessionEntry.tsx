@@ -108,7 +108,7 @@ export function SessionEntry({
   const report = completionOf(record);
   const { entryClass, stateWords } = shownSession(record, ongoing);
   const { shownSession: shown, hostOperations } = usePageSessions();
-  const localDone = marksLocalDone(hostOperations, record.session.host);
+  const localDone = marksLocalDone(hostOperations, record.session);
   const key = sessionKey(record.session);
   const current = shown?.key === key;
   const inFinalReport = current && shown.kind === "final-report";

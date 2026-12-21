@@ -303,7 +303,8 @@ Use shared admission, submission checkout, guarded preparation and launch
 recording. Implement Claude CLI handling in `dashboard/server/hosts/claude/cloud.ts`
 from slice 1's observations. Record confirmed hosted identity and a
 validated claude.ai session URL. Exclude hosted sessions from local
-listing, attach, rename, stop, removal and done marking. Leave the
+listing, attach, rename, stop and removal. Their done mark is local only
+(slice 8 repair). Leave the
 local effort default intact. Do not add model or permission flags without
 native evidence.
 
@@ -412,6 +413,19 @@ without input returned `hosted-start-refused` ("missing; this claude cloud
 session can start work only from its launch's hosted start input"). All
 three exited 1. `git ls-remote origin` was identical before and after, and
 no worktree remained.
+
+Native, 2026-12-21, built Board on `6fa55c367`: after the Claude cloud
+refinement landed, the card read "Ready for execution" but offered no Start.
+The finished hosted session stayed an ongoing card entry, and nothing could
+end it except deleting the record. Nothing was submitted. Repair: a hosted
+Claude session offers a dashboard-local Mark as done, as a `localDone` host's
+mark does. The server writes only the mark, with no native operation or
+claude.ai request. Once marked, the session leaves the card and the Starts
+return. Its link stays in the card's Done history and in the Sessions
+sidebar's recently done sessions. Codex Cloud keeps refusing a done mark, so
+a story refined there keeps its hosted session on the card until the record
+is deleted. That needs its own decision: stop or archive the thread, or mark
+it here only.
 
 ## Promise ownership
 
