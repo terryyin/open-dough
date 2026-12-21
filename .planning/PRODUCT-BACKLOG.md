@@ -38,7 +38,9 @@ intent introduced or affected by a newly developed story.
 - [Admit a story whose Goal is written in a form its seeds already use](seeds/SEED-010-learn-from-execution-retrospectives.md#admit-the-goal-forms-seeds-use) — SEED-010#admit-the-goal-forms-seeds-use
 - [Leave no draft behind in the checkout that admitted it](seeds/SEED-010-learn-from-execution-retrospectives.md#leave-no-admitted-draft-behind) — SEED-010#leave-no-admitted-draft-behind
 - [Prove Review scope while a story's sessions are still read](seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#prove-review-scope-while-sessions-are-read) — SEED-494#prove-review-scope-while-sessions-are-read
+- [Read published sessions in one Git batch](seeds/SEED-496-batch-published-session-reads.md#batch-published-session-reads) — SEED-496#batch-published-session-reads
 - [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar
+- [Offer to refresh an outdated Dashboard tab](seeds/SEED-497-offer-to-refresh-an-outdated-dashboard.md#offer-to-refresh-an-outdated-dashboard) — SEED-497#offer-to-refresh-an-outdated-dashboard
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
