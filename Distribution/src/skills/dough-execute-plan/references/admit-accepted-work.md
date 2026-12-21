@@ -35,8 +35,11 @@ to the backlog directory. Choose the source of the story:
   and write its Identity, Goal, scope, and known expectations. Use
   [record-state](../../dough-product-backlog/references/record-preparation.md)
   for the actual approach: `unselected`, explicitly authorized `planless`,
-  or `planned` with its plan. Pass the checkout holding the draft as
-  `--integration`. Without it, startup reads the published story.
+  or `planned` with its plan. Placed in a linked worktree, draft there and pass
+  it as both `--integration` and `--workspace`, with its branch as `--branch`:
+  the claim is published from it and execution continues in it. From any other
+  checkout, pass the one holding the draft as `--integration` and a separate
+  `--workspace`. Without `--integration`, startup reads the published story.
 - **Draft owned by a launch.** Run `execution-start.mjs draft` with
   `--repository`, `--remote`, `--target`, and a one-line `--title` and
   `--goal`. Retain the returned identity, link, title, and `ownedDraft` with
@@ -51,8 +54,28 @@ to the backlog directory. Choose the source of the story:
 Admission publishes the story section (or whole new seed), its declared plan,
 the Taken entry, and agent assignment together. It reports carried paths as
 `admitted`. After confirmation, startup withdraws the published draft from
-its originating checkout where unchanged, preserving sibling edits, subsequent
-edits and staged content. Refresh is reported separately.
+its originating checkout, whatever branch it is on, where unchanged,
+preserving sibling edits, subsequent edits and staged content. Refresh is
+reported separately as `maintenance`.
+
+A `withdrawn` path needs no cleanup. A `kept` path still holds a draft, while
+execution uses the version at `publishedSha`. Compare the two, carry a wanted
+later edit into the execution workspace, and remove your own redundant copy.
+Report a draft you do not own and leave it in place.
+
+A worktree admitted in both roles stands at `publishedSha` with its drafts
+committed. Its other edits, including a sibling story drafted in the same seed,
+stay pending as they were. A start that stops there leaves every edit in place.
+Whether its `recovery` has a `candidateSha` decides what to do:
+
+- **Without one,** no claim was committed. Settle what the stop names: the
+  worktree's own unpublished commit, or a pending edit that the claim or newer
+  trunk would overwrite. If trunk changed a drafted file, supply a separate
+  `--workspace`, where the draft is reconciled.
+- **With one,** the claim is committed in the worktree but unpublished. Keep
+  that commit. If `error` names a pending edit, move it aside or restore that
+  file to its committed text. Resume with the recovery's `startingRevision` and
+  `candidateSha`, then reapply the edit.
 
 Follow the shared [start result and recovery](execution-location.md#read-and-recover-the-start-result)
 with the original admission flags. An existing claim you own continues.

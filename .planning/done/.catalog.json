@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_leave-no-admitted-draft-behind.json",
+      "identity": "SEED-010#leave-no-admitted-draft-behind",
+      "completedAt": "2026-12-21T11:17:01.122Z",
+      "blob": "e17a8ab0d3513e6d69e3561a9b80b495b3cc4144"
+    },
+    {
       "fileName": "SEED-494_prove-review-scope-while-sessions-are-read.json",
       "identity": "SEED-494#prove-review-scope-while-sessions-are-read",
       "completedAt": "2026-12-21T10:02:38.597Z",
@@ -2160,12 +2166,6 @@
       "identity": "SEED-413#speed-intent-proof-and-timing",
       "completedAt": "2026-11-21T13:47:09.994Z",
       "blob": "a8d920ef5e1edc134b018eeb5c5855aa86987353"
-    },
-    {
-      "fileName": "SEED-413_speed-intent-ci-comparison-proof.json",
-      "identity": "SEED-413#speed-intent-ci-comparison-proof",
-      "completedAt": "2026-11-21T10:49:05.914Z",
-      "blob": "6c1b8a8f47ccff425ae6f1bd1587e4ea4b75b01e"
     }
   ],
   "unreadable": []

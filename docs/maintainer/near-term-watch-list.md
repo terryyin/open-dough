@@ -60,3 +60,20 @@ which remains unstarted.
   [ODF-625](findings/ODF-625.md). Limit: the source records no Open Dough
   release for that slice, and whether the developer wanted the duplication
   removed is unknown.
+
+<a id="admission-leaves-no-draft"></a>
+
+## Admission leaves no draft in the checkout that admitted it
+
+- **Evidence.** [ODF-634](findings/ODF-634.md): admission published drafts from
+  a preparation worktree, stopped with `unexpected-branch`, and left the
+  coordinator to compare and remove them. [ODF-479](findings/ODF-479.md):
+  admission refused one worktree as both draft holder and owned workspace.
+- **Response.**
+  [SEED-010#leave-no-admitted-draft-behind](https://github.com/terryyin/open-dough/blob/fb3b44e3632bf2ae5ddbd08aa1b29ca8d248d9ff/.planning/seeds/SEED-010-learn-from-execution-retrospectives.md#leave-no-admitted-draft-behind),
+  `f3a07a120` to `0e16e6996`. Unreleased after 0.3.125.
+- **Watch start.** Pending the first release that contains the response.
+- **Observe.** The next three admissions from a worktree that is not on the
+  target branch: no coordinator removes drafts by hand, no result carries
+  `unexpected-branch`, and no start is refused for naming one worktree in both
+  roles. Record the result and that release at ODF-634 and ODF-479.

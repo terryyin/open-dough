@@ -29,15 +29,17 @@ export async function finishAcceptedStart(
   publication,
   beforeMaintenance,
 ) {
-  const afterMaintenance = await acceptedMaintenance(
+  const { publishedSha } = publication;
+  const local = await acceptedMaintenance(
     request,
-    publication.publishedSha,
+    publishedSha,
+    beforeMaintenance,
   );
   return {
     ok: true,
     status: publication.status,
     ...selectedModeReceipt(request),
-    publishedSha: publication.publishedSha,
+    publishedSha,
     // Resume flags take both SHAs, even when they match.
     startingRevision: selected.startingRevision,
     candidateSha: publication.candidateSha,
@@ -49,12 +51,12 @@ export async function finishAcceptedStart(
     ...(request.plan || !source.planTarget ? {} : { plan: source.planTarget }),
     ...reviewChangeReceipt(source),
     // The drafted canonical files this admission published from the
-    // originating checkout; accepted maintenance withdraws unchanged drafts.
+    // originating checkout; the local report says what became of them there.
     ...(source.admission
       ? { admitted: source.admission.files.map(({ path }) => path) }
       : {}),
     created: publication.created ?? selected.created,
-    ...reportedMaintenance(afterMaintenance, beforeMaintenance),
+    ...local,
   };
 }
 

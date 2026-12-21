@@ -25,7 +25,7 @@ recapping routine results. The maintenance outcomes are:
 - **already current** — the checkout is clean and its `HEAD` is that fetched revision.
 - **deferred** — a pending human edit, staged or unstaged change, unpublished commit, or ongoing operation. Name the preserved `HEAD`, index, and working tree. A supplied checkout that could not be read or refreshed, such as a missing path or a failing Git command there, is **deferred** (`refresh-failed`) with the error.
 - **stopped** — the checked-out branch is not the integration branch, or local history has diverged from fetched trunk. Preserve that state and name it.
-- **not applicable** — no default checkout was supplied; there is nothing to refresh or preserve locally.
+- **not applicable** — no default checkout was supplied; there is nothing to refresh or preserve locally. For an [execution start](execution-location.md#read-and-recover-the-start-result), a linked worktree off the integration branch is not a default checkout.
 
 Owned-workspace publication records an inspection result and does not
 fast-forward. Inspection reports **already current** only when the checkout

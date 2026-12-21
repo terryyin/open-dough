@@ -8,9 +8,11 @@ import {
   agentUnavailable,
   nextAgentName,
 } from "./agent-assignments.mjs";
-import { git, revParse } from "./publication-git.mjs";
-import { commitWorkspaceClaim } from "./workspace-publication-claim.mjs";
-import { isAncestor, stopped } from "./workspace-publication-ownership.mjs";
+import {
+  isolatedClaim,
+  rebuildClaim,
+} from "./workspace-publication-claim-rebuild.mjs";
+import { stopped } from "./workspace-publication-ownership.mjs";
 import {
   configureAgentAuthorship,
   workspaceAuthorship,
@@ -39,10 +41,11 @@ export async function claimMode(workspace, claimSha, identity, backlogPath) {
 // the rotation's next name instead of replaying it. An admission, given its
 // `admission()` reconciled onto that trunk, is always rebuilt so its content
 // lands per section rather than by line replay; a resumed one keeps the agent
-// its candidate named. Otherwise leave the replay alone. `onAgent` learns the
-// name that was actually committed.
+// its candidate named. A worktree admitting its own drafts is rebuilt beside
+// its other edits or stopped, never replayed. Otherwise leave the replay alone.
+// `onAgent` learns the name that was actually committed.
 export function reselectClaimAgent(claimRequest, chosen, onAgent, admission) {
-  const { workspace, backlogPath, identity } = claimRequest;
+  const { workspace, backlogPath, identity, draftsInWorkspace } = claimRequest;
   return async ({ onto, candidateSha }) => {
     const agent =
       chosen ??
@@ -56,23 +59,25 @@ export function reselectClaimAgent(claimRequest, chosen, onAgent, admission) {
     if (error) return stopped("agent-setting-invalid", { error });
     const collides = held.includes(agent.name);
     if (!collides && !admission) return undefined;
-    const isolated =
-      (await revParse(workspace, "HEAD")) === candidateSha &&
-      (await isAncestor(workspace, `${candidateSha}^`, onto)) &&
-      (await git(workspace, "status", "--porcelain")).stdout === "";
-    if (!isolated) return undefined;
+    if (
+      !draftsInWorkspace &&
+      !(await isolatedClaim(workspace, candidateSha, onto))
+    )
+      return undefined;
     if (collides && !name)
       return agentUnavailable(workspace, onto, backlogPath);
-    await git(workspace, "reset", "--hard", onto);
     const next = collides ? { ...agent, name } : agent;
-    const recreated = await commitWorkspaceClaim({
-      ...claimRequest,
-      startingRevision: onto,
-      agent: next,
-      ...(admission ? { admission: admission() } : {}),
-    });
-    if (recreated.ok) onAgent(next);
-    return recreated;
+    const rebuilt = await rebuildClaim(
+      {
+        ...claimRequest,
+        startingRevision: onto,
+        agent: next,
+        ...(admission ? { admission: admission() } : {}),
+      },
+      candidateSha,
+    );
+    if (rebuilt.ok) onAgent(next);
+    return rebuilt;
   };
 }
 

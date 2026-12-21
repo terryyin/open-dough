@@ -166,11 +166,14 @@ async function attemptRefresh({
 // reuse an existing workspace: a checkout on `expectedBranch` (when one is
 // required) with no ongoing Git operation, no edits, and no commits of its
 // own that is strictly behind `fetchedRef` is fast-forwarded to it. Anything
-// else is left unchanged and reported with the reason it stopped.
+// else is left unchanged and reported with the reason it stopped. With
+// `keepEdits`, edits are allowed and stay as they are, staged or not; Git
+// refuses a fast-forward that would overwrite one.
 export async function fastForwardToFetchedTrunk(
   checkout,
   fetchedRef,
   expectedBranch,
+  keepEdits = false,
 ) {
   const { current, remoteSha, branch } = await fetchedState(
     checkout,
@@ -188,16 +191,18 @@ export async function fastForwardToFetchedTrunk(
   if (!behind && !ahead) {
     return decision("stopped", "diverged", current, remoteSha);
   }
-  if (current.status !== "") {
+  if (current.status !== "" && !keepEdits) {
     return decision("deferred", "pending-edit", current, remoteSha);
   }
   if (current.head === remoteSha) {
     return decision("already current", null, current, remoteSha);
   }
   if (behind) {
-    await git(checkout, "merge", "--ff-only", fetchedRef);
+    // An autostash could leave an edit stashed instead of refusing.
+    const refuse = ["-c", "merge.autostash=false"];
+    await git(checkout, ...refuse, "merge", "--ff-only", fetchedRef);
     const advanced = await inspectCheckout(checkout);
-    if (advanced.head !== remoteSha || advanced.status !== "") {
+    if (advanced.head !== remoteSha || (advanced.status !== "" && !keepEdits)) {
       throw new Error(
         "fast-forward did not leave a clean checkout at fetched trunk",
       );

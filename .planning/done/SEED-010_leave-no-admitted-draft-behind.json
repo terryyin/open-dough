@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#leave-no-admitted-draft-behind",
+  "title": "Leave no draft behind in the checkout that admitted it",
+  "completedAt": "2026-12-21T11:17:01.122Z",
+  "developer": "Terry Yin",
+  "agent": "Yua-chan",
+  "host": "claude"
+}

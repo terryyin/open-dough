@@ -15,7 +15,7 @@ import {
 import {
   confirmClaim,
   recovery,
-  retainedCandidate,
+  resumeCandidate,
   stoppedClaim,
 } from "./execution-start-recovery.mjs";
 import { finishCarry, parkCarriedEdits } from "./execution-start-carry.mjs";
@@ -31,7 +31,10 @@ import {
   claimReceiptAgent,
   reselectClaimAgent,
 } from "./execution-start-agent.mjs";
-import { commitWorkspaceClaim } from "./workspace-publication-claim.mjs";
+import {
+  commitWorkspaceClaim,
+  refuseHeldClaimPaths,
+} from "./workspace-publication-claim.mjs";
 import { selectOwnedWorkspace } from "./workspace-publication-select.mjs";
 import {
   claimMembership,
@@ -76,11 +79,15 @@ async function claimStart(opened) {
   const beforeMaintenance = await maintenance(request);
   // Stops report only this compact local outcome; acceptance reports both.
   const stopMaintenance = reportedMaintenance(beforeMaintenance);
+  const held =
+    !request.retained && (await refuseHeldClaimPaths({ ...request, agent }));
+  if (held) return { ...held, fetched, ...stopMaintenance };
   // A carried park, validated owned draft or hosted start pins the workspace
-  // selection.
+  // selection; so does a worktree whose held claim paths were just checked.
   const parked = request.carry && (await parkCarriedEdits(request, fetched));
   if (parked && !parked.ok) return { ...parked, ...stopMaintenance };
-  const pinned = parked || request.ownedDraft || request.hosted;
+  const pinned =
+    parked || request.ownedDraft || request.hosted || request.draftsInWorkspace;
   const base = pinned ? fetched : undefined;
   const selected = await selectOwnedWorkspace({ ...request, origin, base });
   if (!selected.ok) return { ...selected, fetched, ...stopMaintenance };
@@ -147,7 +154,7 @@ async function claimStart(opened) {
   let committed;
   try {
     committed = request.retained
-      ? await retainedCandidate(request, selected)
+      ? await resumeCandidate(request, selected)
       : await commitWorkspaceClaim({ ...claimRequest, agent });
   } catch (error) {
     return stopped("claim-failed", {
