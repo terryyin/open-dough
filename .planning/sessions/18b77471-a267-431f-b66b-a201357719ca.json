@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "18b77471-a267-431f-b66b-a201357719ca",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-21T08:08:04.530Z",
+  "story": "SEED-010#leave-no-admitted-draft-behind",
+  "ranges": [
+    {
+      "base": "9024620fd02d1c5e0c45ec4494fffdfb8f29d1b5",
+      "candidate": "9b38ab322c44a6942652d05257dee80b8e412c35"
+    }
+  ]
+}
