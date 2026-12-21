@@ -123,7 +123,7 @@ branch condition fails the first.
 ### 2. Report each draft as withdrawn or kept
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an admission published a seed section and plan from a supplied
 checkout, and the plan was edited after the claim candidate was composed →
@@ -140,7 +140,7 @@ its present `refresh-failed` report. Describe both fields in
 Proof: unit cases in `execution-start-maintenance.test.mjs` assert the
 returned outcome for the existing withdrawn, edited, re-moded and staged
 rows; one start CLI case asserts both fields on the receipt.
-`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/execution-start-maintenance.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-drafts.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-admission.test.mjs`
+`npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/execution-start-maintenance.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-drafts.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-admission.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-local-copies.test.mjs`
 
 ### 3. Admit from the worktree that holds the draft
 
@@ -235,6 +235,11 @@ Reported: slice 1 — "queued Take, `--owned-draft`, `--carry` and one-shot star
 Story clause: "queued Take, launch-owned drafts (`--owned-draft`), `--carry` and one-shot starts are unchanged"
 Disposition: no user cost "is left with no cleanup": such a checkout was never refreshed, before or after; only the report's reason changes from a stop needing no action to `not applicable`. No script, dashboard code or guidance branches on a start's `unexpected-branch`.
 
+### G2. A carried admission also names withdrawn and kept
+Reported: slice 2 — "`--carry` with `--integration` now reports both fields, following the plan rule, although the seed lists `--carry` as unchanged."
+Story clause: "queued Take, launch-owned drafts (`--owned-draft`), `--carry` and one-shot starts are unchanged"
+Disposition: no user cost "is left with no cleanup": the withdrawal a carried admission does in its supplied checkout is the same as before; the two added lists only name its outcome, and no caller compares the whole result.
+
 ## Learnings
 
 - Slice 1: whether a start refreshes a supplied checkout is decided once, in
@@ -242,3 +247,6 @@ Disposition: no user cost "is left with no cleanup": such a checkout was never r
   `workspace-publication-select.mjs` stands at 242 lines, so slice 3's
   same-worktree selection needs a home elsewhere, such as the claim module, or
   a cohesive split first.
+- Slice 2: draft withdrawal and its outcome live in
+  `execution-admission-withdrawal.mjs`; `acceptedMaintenance()` returns the
+  start's whole local report (`withdrawn`, `kept`, `maintenance`).

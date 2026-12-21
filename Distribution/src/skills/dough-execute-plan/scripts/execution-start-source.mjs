@@ -173,7 +173,7 @@ export async function existingClaim(request, ref, source = {}) {
     ...selectedModeReceipt(request),
     ...(request.plan || !source.planTarget ? {} : { plan: source.planTarget }),
     ...reviewChangeReceipt(source),
-    ...reportedMaintenance(await acceptedMaintenance(request, provenance.sha)),
+    ...(await acceptedMaintenance(request, provenance.sha)),
   };
 }
 

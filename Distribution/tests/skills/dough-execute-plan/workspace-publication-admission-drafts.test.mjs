@@ -1,6 +1,7 @@
 // Accepted admission, driven through the real startup CLI, withdraws its
 // drafts from the checkout that held them, whatever branch that is on, and
-// reports a refresh only for a default checkout. A repeated admission leaves a
+// reports a refresh only for a default checkout. Its result names each
+// published draft as withdrawn or kept there. A repeated admission leaves a
 // staged draft in place and withdraws it once the stage is released. Which
 // drafts withdrawal restores or keeps is proved in
 // execution-start-maintenance.test.mjs.
@@ -19,6 +20,11 @@ import {
   withFacts,
   writeDraft,
 } from "./workspace-publication-admission-fixtures.mjs";
+import {
+  holdFirstPush,
+  resumeArgs,
+  startProcess,
+} from "./workspace-publication-startup-test-fixtures.mjs";
 
 function newDraft(trunk) {
   const identity = "SEED-N#slow";
@@ -53,6 +59,8 @@ test("admission from a linked worktree on its own branch leaves no draft there a
   });
   assert.equal(receipt.status, "published", JSON.stringify(receipt));
   assert.deepEqual(receipt.admitted, [story.seedPath, story.planPath]);
+  assert.deepEqual(receipt.withdrawn, [story.seedPath, story.planPath]);
+  assert.deepEqual(receipt.kept, []);
   assert.equal(await pendingChanges(drafting), "");
   assert.deepEqual(receipt.maintenance, { result: "not applicable" });
   assert.equal("earlierMaintenance" in receipt, false);
@@ -72,6 +80,41 @@ test("admission from the main checkout on a feature branch leaves no draft there
   });
 });
 
+test("a plan edited while its admission is being published is reported kept beside the withdrawn seed until a resumed start withdraws it", async (t) => {
+  const trunk = await materializeRepository(queuedReadyRepository().please());
+  t.after(trunk.cleanup);
+  const story = draftLateStory(trunk);
+  // The claim candidate is composed by the time its push is held.
+  const push = await holdFirstPush(trunk);
+  const start = startProcess(trunk, "a", story.identity, story.args);
+  await push.awaitArrival(start);
+  const edited = `${story.plan}\nOne more step.\n`;
+  writeDraft(trunk, story.planPath, edited);
+  push.release();
+  const { receipt } = await start.result;
+  assert.equal(receipt.status, "published", JSON.stringify(receipt));
+  assert.deepEqual(receipt.admitted, [story.seedPath, story.planPath]);
+  assert.deepEqual(receipt.withdrawn, [story.seedPath]);
+  assert.deepEqual(receipt.kept, [story.planPath]);
+  assert.equal(
+    (await git(trunk.integration, "status", "--porcelain", "-uall")).stdout,
+    `?? ${story.planPath}\n`,
+  );
+  assert.equal(
+    readFileSync(join(trunk.integration, story.planPath), "utf8"),
+    edited,
+  );
+  writeDraft(trunk, story.planPath, story.plan);
+  const resumed = await startProcess(trunk, "a", story.identity, [
+    ...story.args,
+    ...resumeArgs(receipt),
+  ]).result;
+  assert.equal(resumed.receipt.status, "resumed", JSON.stringify(resumed));
+  assert.deepEqual(resumed.receipt.withdrawn, [story.seedPath, story.planPath]);
+  assert.deepEqual(resumed.receipt.kept, []);
+  assert.equal(await pendingChanges(trunk.integration), "");
+});
+
 test("a repeated accepted admission withdraws its draft after staged content is released", async (t) => {
   const trunk = await materializeRepository(queuedReadyRepository().please());
   t.after(trunk.cleanup);
@@ -80,6 +123,8 @@ test("a repeated accepted admission withdraws its draft after staged content is 
   const index = (await git(trunk.integration, "ls-files", "--stage")).stdout;
   const first = await startCliResult(trunk, "trunk", draft.args);
   assert.equal(first.receipt.status, "published", JSON.stringify(first));
+  assert.deepEqual(first.receipt.withdrawn, []);
+  assert.deepEqual(first.receipt.kept, [draft.path]);
   assert.equal(
     (await git(trunk.integration, "ls-files", "--stage")).stdout,
     index,
@@ -93,6 +138,8 @@ test("a repeated accepted admission withdraws its draft after staged content is 
   const repeated = await startCliResult(trunk, "trunk", draft.args);
   assert.equal(repeated.receipt.status, "existing", JSON.stringify(repeated));
   assert.equal(repeated.receipt.publishedSha, first.receipt.publishedSha);
+  assert.deepEqual(repeated.receipt.withdrawn, [draft.path]);
+  assert.deepEqual(repeated.receipt.kept, []);
   assert.equal(await pendingChanges(trunk.integration), "");
   assert.equal(
     readFileSync(join(trunk.integration, draft.path), "utf8"),

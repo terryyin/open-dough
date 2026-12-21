@@ -55,6 +55,11 @@ its originating checkout, whatever branch it is on, where unchanged,
 preserving sibling edits, subsequent edits and staged content. Refresh is
 reported separately as `maintenance`.
 
+A `withdrawn` path needs no cleanup. A `kept` path still holds a draft, while
+execution uses the version at `publishedSha`. Compare the two, carry a wanted
+later edit into the execution workspace, and remove your own redundant copy.
+Report a draft you do not own and leave it in place.
+
 Follow the shared [start result and recovery](execution-location.md#read-and-recover-the-start-result)
 with the original admission flags. An existing claim you own continues.
 A source refusal identifies the missing or conflicting story input. A done
