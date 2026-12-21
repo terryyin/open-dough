@@ -239,6 +239,10 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2
 
 Observed 2026-12-21. A Ready story-branch story offers **Run in Grok Build cloud** for execution, and the dialog says one Take, the closure wrap-up, and no pull request. A Ready Trunk Mode story offers no such checkbox. One Take is on the provider branch before closure, and Done is absent there until the dashboard restarts onto the finished agent. The installed integrate then the closure publish from that workspace. Trunk holds both, CI coverage this machine never armed is unavailable and is not success, and the story is in Recently done with **Open cloud agent** still opening the saved agent. A second look does not integrate again. The execution spec passed, 2 tests. The cloud admission and cloud-choice specs passed.
 
+## Execution complete
+
+Product advice: no change. The Board path matches the story: a queued refinement and a Ready story-branch execution start on a Grok Build cloud agent, Trunk Mode stays refused, and a finished run is filed through the installed integrate, then the installed closure for execution. The story's deferred cloud behavior stays deferred.
+
 ## Promise ownership
 
 | Story promise | Slice |
