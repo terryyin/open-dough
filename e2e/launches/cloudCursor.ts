@@ -24,6 +24,8 @@ export type CursorCloud = {
   dropNext(): void;
   // The confirmed agent, and a later GET of that id, name this branch.
   finishOn(branch: string): void;
+  // A later GET names this branch. The create stays unfinished until then.
+  finishAfter(branch: string): void;
   close(): Promise<void>;
 };
 
@@ -33,6 +35,11 @@ export function posts(cloud: CursorCloud) {
 
 export function gets(cloud: CursorCloud) {
   return cloud.requests().filter((request) => request.method === "GET");
+}
+
+export function statusReads(cloud: CursorCloud, id: string): boolean {
+  const agent = `/v1/agents/${encodeURIComponent(id)}`;
+  return gets(cloud).every((request) => request.path === agent);
 }
 
 function read(req: IncomingMessage): Promise<string> {
@@ -134,6 +141,9 @@ export function startCursorCloud(): Promise<CursorCloud> {
           mode = "drop";
         },
         finishOn: (branch) => {
+          finishedBranch = branch;
+        },
+        finishAfter: (branch) => {
           finishedBranch = branch;
         },
         close: () =>

@@ -14,14 +14,16 @@ import {
 } from "../../grokBuildCredential.ts";
 import { launchSessionName, type HostLaunch } from "../../hostLaunch.ts";
 import type { LaunchRecording } from "../../launchRecording.ts";
+import {
+  agentFrom,
+  agentRecord,
+  errorMessage,
+  providerBranch,
+  type Agent,
+} from "./cloudDocument.ts";
 
 const cloudApi = "https://api.cursor.com";
 
-type Agent = {
-  readonly id: string;
-  readonly url: string;
-  readonly branch?: string;
-};
 type Refused = Exclude<HostLaunch, { kind: "launched" }>;
 
 function agentsUrl(): URL {
@@ -67,49 +69,6 @@ function createBody(
   };
 }
 
-function agentUrl(id: string): string {
-  return `https://cursor.com/agents/${id}`;
-}
-
-// The provider branch on the confirmed agent, when it has named one. A
-// pull-request address is left unread: this launch does not merge one.
-function providerBranch(agent: Record<string, unknown>): string | undefined {
-  const git = agent["git"];
-  if (git === null || typeof git !== "object") return undefined;
-  const branches = (git as { branches?: unknown }).branches;
-  if (!Array.isArray(branches)) return undefined;
-  for (const item of branches) {
-    if (item === null || typeof item !== "object") continue;
-    const branch = (item as { branch?: unknown }).branch;
-    if (typeof branch === "string" && branch.length > 0) return branch;
-  }
-  return undefined;
-}
-
-function agentFrom(value: unknown, id: string): Agent | undefined {
-  if (value === null || typeof value !== "object") return undefined;
-  const record = value as Record<string, unknown>;
-  const agent = "agent" in record ? record["agent"] : record;
-  if (agent === null || typeof agent !== "object") return undefined;
-  const found = agent as Record<string, unknown>;
-  if (found["id"] !== id) return undefined;
-  const url = found["url"];
-  if (url !== undefined && url !== agentUrl(id)) return undefined;
-  const branch = providerBranch(found);
-  return {
-    id,
-    url: agentUrl(id),
-    ...(branch === undefined ? {} : { branch }),
-  };
-}
-
-function errorMessage(value: unknown): string | undefined {
-  if (value === null || typeof value !== "object" || !("error" in value))
-    return undefined;
-  const error = (value as { error?: { message?: unknown } }).error;
-  return typeof error?.message === "string" ? error.message : undefined;
-}
-
 async function call(
   key: string,
   url: URL,
@@ -153,6 +112,42 @@ async function recover(
     agentsUrl().origin,
   );
   return confirmed(await call(key, url, signal), id);
+}
+
+// One GET of an agent this create already chose. It sends no prompt.
+export async function readCursorCloudAgent(
+  id: string,
+  signal: AbortSignal,
+): Promise<{ readonly status: string; readonly branch?: string } | undefined> {
+  let key: string | undefined;
+  try {
+    key = readGrokBuildAPIKey();
+  } catch (error) {
+    if (error instanceof GrokBuildCredentialProblem) return undefined;
+    throw error;
+  }
+  if (key === undefined) return undefined;
+  let origin: string;
+  try {
+    origin = agentsUrl().origin;
+  } catch {
+    return undefined;
+  }
+  const response = await call(
+    key,
+    new URL(`/v1/agents/${encodeURIComponent(id)}`, origin),
+    signal,
+  );
+  if (response === undefined || !response.ok) return undefined;
+  try {
+    const document = agentRecord(await response.json());
+    const status = document?.["status"];
+    if (document === undefined || typeof status !== "string") return undefined;
+    const branch = providerBranch(document);
+    return { status, ...(branch === undefined ? {} : { branch }) };
+  } catch {
+    return undefined;
+  }
 }
 
 export async function launchCursorCloud(

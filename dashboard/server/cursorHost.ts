@@ -7,6 +7,7 @@ import { launchCursor } from "./hosts/cursor/launch.ts";
 import { recoverUnconfirmedCursor } from "./hosts/cursor/unconfirmedReplacement.ts";
 import { removeCursorSessionScope } from "./hosts/cursor/sessionScope.ts";
 import { cursorOptions } from "./hosts/cursor/options.ts";
+import { landFinishedRefinements } from "./hosts/cursor/cloudLand.ts";
 import { observeCursorSessions } from "./hosts/cursor/sessions.ts";
 import { attachCursor } from "./hosts/cursor/terminal.ts";
 import { stopCursor } from "./hosts/cursor/stop.ts";
@@ -20,7 +21,10 @@ export const cursorHost: LaunchHost = {
   launch: launchCursor,
   recover: recoverUnconfirmedCursor,
   options: cursorOptions,
-  sessions: (records) => observeCursorSessions(records),
+  sessions: (records) => {
+    landFinishedRefinements(records);
+    return observeCursorSessions(records);
+  },
   attach: attachCursor,
   stop: (...[session, , signal]) => stopCursor(session, signal),
   localDone: true,

@@ -190,7 +190,7 @@ Observed 2026-12-21. Selected story actions, the Sessions sidebar, and a Recentl
 ### 5. Land a finished refinement through the installed publication
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a finished refinement run whose branch is on origin causes the
 dashboard to create an owned workspace at that branch and run the installed
@@ -209,6 +209,8 @@ expect the integrate then.
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-cursor.spec.ts
 ```
+
+Observed 2026-12-21. A finished refinement whose branch is on the fixture origin lands once through the installed integrate. The published tip is that branch, trunk stays at the base until the dashboard restarts onto the finished agent, and a second look does not integrate again. After trunk accepts, Preparing is clear and the plan is on the Board. The page offers no pull-request merge. The cursor cloud spec passed, 5 tests.
 
 ### 6. Start story-branch execution and wrap it up the same way
 
@@ -363,6 +365,21 @@ created. No other slice-specific concern was identified.
   `LaunchSessionNotice`. Formatting wrapped the reopen spec to 258 lines.
   The create-request filters moved into `cloudCursor.ts`, and the spec
   is 247 lines. No product edit. No edited code file exceeds 250 lines.
+- Slice 4 is published at `6e3f4e273c13bef08a816ee395468e7eaa434e6c`.
+- Slice 5 overran once at 15.8 active minutes (`storyOverruns` 7) after
+  writing the land and before any proof. HEAD stayed
+  `6e3f4e273c13bef08a816ee395468e7eaa434e6c`. The uncommitted diff keeps
+  one installed integrate of a finished refinement, from an owned
+  workspace at the provider branch, with no pull-request merge and no
+  Done record. A second look does not integrate again.
+- Story boundary, after that overrun: the story stays. Delivered value
+  is slices 1–4, published. Remaining scope is this land's proof, then
+  the execution wrap-up. Splitting the integrate from the shutdown
+  observation would not be visible. Keep the diff. The restart runs
+  slice 5's proof command. Another overrun of slice 5 stops for the
+  developer. The restart proof passed, 5 tests. The agent document
+  parse stays in `cloudDocument.ts` and the land in `cloudLand.ts`.
+  No edited code file exceeds 250 lines.
 
 ## Execution
 

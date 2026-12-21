@@ -3,6 +3,7 @@ import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemp
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import { planHref } from "../../dashboard/test-support/queuedPlanNavigation.ts";
 import {
   pressStoryStart,
   selectStory,
@@ -17,20 +18,24 @@ import {
   expect,
   test as preparation,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import {
-  sharedDashboardBuild,
-  startDashboardServer,
-} from "../../dashboard/test-support/support/dashboardServer.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   checkoutState,
   gets,
   leaveLocalWork,
+  statusReads,
   posts,
   saveKey,
   startCursorCloud,
   type CursorCloud,
 } from "./cloudCursor.ts";
+import {
+  expectNoTerminalStopOrMerge,
+  finishedRefinementLand,
+  publishProviderBranch,
+  restartCursorDashboard,
+  startCursorRefinement,
+} from "./cloudCursorLand.ts";
 
 const test = preparation.extend<{ cursorCloud: CursorCloud }>({
   // eslint-disable-next-line no-empty-pattern
@@ -108,7 +113,7 @@ test("Cloud refinement creates one hosted agent for the pinned revision", async 
   expect(instruction).not.toContain(dashboard.home);
   expect(instruction).not.toMatch(/localhost|127\.0\.0\.1/);
   expect(JSON.stringify(body)).not.toMatch(/localhost|127\.0\.0\.1/);
-  expect(gets(cursorCloud)).toHaveLength(0);
+  expect(statusReads(cursorCloud, body.agentId)).toBe(true);
   expect(keptLaunchRecords(dashboard)).toEqual([
     expect.objectContaining({
       session: expect.objectContaining({
@@ -134,16 +139,8 @@ test("A refused create shows the reason and saves no session", async ({
 }) => {
   cursorCloud.refuseNext();
   const before = checkoutState(origin.project);
-  const card = storyCard(parts(page).backlog, "Story A");
-  const dialog = await (
-    await pressStoryStart(card, "refinement")
-  ).chooseCloud("cursor");
-  const accepting = nextAcceptedAttempt(page);
-  await dialog.start();
-  const accepted = await accepting;
-  expect(await settledOutcome(dashboard, accepted.id)).toMatchObject({
-    kind: "failed",
-  });
+  const { card, outcome } = await startCursorRefinement(page, dashboard);
+  expect(outcome).toMatchObject({ kind: "failed" });
   await expect(card).toContainText("Repository not connected");
   expect(existsSync(launchStoreFile(dashboard))).toBe(false);
   expect(posts(cursorCloud)).toHaveLength(1);
@@ -157,14 +154,7 @@ test("A lost create response retries that id and sends no second prompt", async 
   page,
 }) => {
   cursorCloud.dropNext();
-  const card = storyCard(parts(page).backlog, "Story A");
-  const dialog = await (
-    await pressStoryStart(card, "refinement")
-  ).chooseCloud("cursor");
-  const accepting = nextAcceptedAttempt(page);
-  await dialog.start();
-  const accepted = await accepting;
-  const outcome = await settledOutcome(dashboard, accepted.id);
+  const { outcome } = await startCursorRefinement(page, dashboard);
   const created = posts(cursorCloud);
   expect(created).toHaveLength(1);
   const body = created[0]?.body as {
@@ -175,11 +165,8 @@ test("A lost create response retries that id and sends no second prompt", async 
     kind: "launched",
     session: { host: "cursor", sessionId: body.agentId },
   });
-  expect(gets(cursorCloud)).toEqual([
-    expect.objectContaining({
-      path: `/v1/agents/${encodeURIComponent(body.agentId)}`,
-    }),
-  ]);
+  expect(gets(cursorCloud).length).toBeGreaterThan(0);
+  expect(statusReads(cursorCloud, body.agentId)).toBe(true);
   expect(keptLaunchRecords(dashboard)).toEqual([
     expect.objectContaining({
       session: expect.objectContaining({ sessionId: body.agentId }),
@@ -196,14 +183,7 @@ test("A finished cloud agent reopens on its provider branch and trunk stays", as
 }) => {
   cursorCloud.finishOn("cursor/provider-branch");
   const before = checkoutState(origin.project);
-  const card = storyCard(parts(page).backlog, "Story A");
-  const dialog = await (
-    await pressStoryStart(card, "refinement")
-  ).chooseCloud("cursor");
-  const accepting = nextAcceptedAttempt(page);
-  await dialog.start();
-  const accepted = await accepting;
-  const outcome = await settledOutcome(dashboard, accepted.id);
+  const { card, outcome } = await startCursorRefinement(page, dashboard);
   expect(outcome).toMatchObject({ kind: "launched" });
   const id = (posts(cursorCloud)[0]?.body as { agentId: string }).agentId;
   const address = `https://cursor.com/agents/${id}`;
@@ -211,30 +191,18 @@ test("A finished cloud agent reopens on its provider branch and trunk stays", as
   await expect(link).toHaveAttribute("href", address);
   await expect(card).toContainText("cursor/provider-branch");
   await expect(card).toBeVisible();
-  const absent = (
-    role: "button" | "link",
-    name: string | RegExp,
-    exact = false,
-  ) => page.getByRole(role, exact ? { name, exact: true } : { name });
-  await expect(absent("button", "Open terminal")).toHaveCount(0);
-  await expect(absent("button", "Stop", true)).toHaveCount(0);
-  await expect(absent("link", /pull request|merge/i)).toHaveCount(0);
-  await expect(absent("button", /pull request|merge/i)).toHaveCount(0);
+  await expectNoTerminalStopOrMerge(page);
   expect(checkoutState(origin.project)).toEqual(before);
   expect((await origin.originGit("rev-parse", "main")).trim()).toBe(
     origin.revision("base"),
   );
   await page.goto("about:blank");
   await dashboard.close();
-  const restarted = await startDashboardServer({
-    mode: "preview",
-    prebuilt: sharedDashboardBuild,
-    machine: origin.machine,
-    github: dashboard.github,
-    projectFolders: ["open-dough"],
-    port: Number(new URL(dashboard.baseURL).port),
-    extraEnv: { DOUGH_CURSOR_CLOUD_API: cursorCloud.origin },
-  });
+  const restarted = await restartCursorDashboard(
+    dashboard,
+    origin,
+    cursorCloud,
+  );
   try {
     await page.goto("/");
     await selectStory(card);
@@ -244,4 +212,35 @@ test("A finished cloud agent reopens on its provider branch and trunk stays", as
   } finally {
     await restarted.close();
   }
+});
+
+test("A finished refinement lands once through the installed publication", async ({
+  cursorCloud,
+  dashboard,
+  origin,
+  page,
+}) => {
+  const branch = "cursor/finished-refinement";
+  const tip = publishProviderBranch(origin.project, branch);
+  const seen = await finishedRefinementLand(
+    page,
+    dashboard,
+    origin,
+    cursorCloud,
+    branch,
+  );
+  expect(seen.whileRunning).toBe(origin.revision("base"));
+  expect(seen.whileDown).toBe(origin.revision("base"));
+  expect(seen.publishedTip).toBe(tip);
+  expect(seen.targetRef).toBe("refs/heads/main");
+  expect(seen.planHref).toBe(
+    planHref("terryyin/open-dough", seen.acceptedSha, "slice-plans/A/PLAN.md"),
+  );
+  expect(seen.preparing).toBe(0);
+  expect(seen.badges).toEqual(
+    expect.arrayContaining(["Slice planned", "Ready for execution"]),
+  );
+  expect(seen.mergedPullRequest).toBe(false);
+  expect(seen.lands).toHaveLength(1);
+  expect(seen.landsAfterAnotherLook).toHaveLength(1);
 });
