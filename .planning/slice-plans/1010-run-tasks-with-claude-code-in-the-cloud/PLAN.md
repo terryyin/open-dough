@@ -202,8 +202,9 @@ backend specs passed their 5 s limit, among them
 `isolated-start-before-establishment.spec.ts` and
 `intent-ci-status-story-branch.spec.ts`. At load 8 to 10 the previous commit
 and this slice each passed all 165 cases twice, in equal time. The previous
-commit was not run at the higher load. Compare durations with CI before
-completion.
+commit was not run at the higher load. Settled in CI: this branch at
+`5abaa48ef` passed 2467 backend cases in 250 s, main at `87d4564ed` passed
+2435 in 331 s, and both named specs passed in each.
 
 ### 4. Submit only the published project
 
@@ -375,9 +376,9 @@ revisions equal. After a rebuild and restart, the card read "Slice planned |
 Ready for execution" with Preparing cleared. Selected story actions linked
 to exactly `https://claude.ai/code/session_01WcuQCBVSmEDCQ8m28JF4P2`,
 `_blank`, `noopener noreferrer`, and the intercepted new tab opened that
-address. Open: the card keeps "Hosted session" after the refinement ended,
-since nothing reports its end. The hosted outcome ref belongs to another
-story. Commits credit `Claude <noreply@anthropic.com>`.
+address. The card kept "Hosted session" after the refinement ended, since
+nothing reports its end; slice 8's repair lets the developer mark it done.
+Commits credit `Claude <noreply@anthropic.com>`.
 
 ### 8. Return to a Claude Execution merged into main
 
@@ -426,6 +427,28 @@ sidebar's recently done sessions. Codex Cloud keeps refusing a done mark, so
 a story refined there keeps its hosted session on the card until the record
 is deleted. That needs its own decision: stop or archive the thread, or mark
 it here only.
+
+Native, 2026-12-21, built Board on `5abaa48ef`: Mark as done on the
+finished refinement session asked for confirmation, then cleared it from the
+card. The Starts returned and nothing was sent to claude.ai. The Board then
+submitted Execution once, `session_01WcuQCDXv9ZCy37vwPEkhJu`, pin `8f95604`,
+and was stopped from Taken until after the merge.
+
+| UTC | origin |
+| --- | --- |
+| 00:26:04 | Take `706a2c1`, parent `8f95604`, publisher `claude-cloud.f441ec7e`, then `claude/seed-006-find-atlases-5jc5af` at it |
+| 00:27:07 to 00:28:10 | `f4cffc9`, `79a310b` and closure `61d4290` on that branch only, `main` still `706a2c1` |
+| by 00:28:48 | `main` fast-forwarded to `61d4290` after the branch check passed |
+| 00:28:58 | session record `67c8c5e` |
+
+Taken showed the branch progress as "not in trunk" with a link to this
+session. After a restart, Recently done showed the story done at 08:27:55
+local time, linking to the same Execution session and to the marked
+refinement session. The hosted deletion of the branch was refused with HTTP
+403, as slice 1 observed for Claude. The session reported it as outstanding
+and did not repeat the merge. The coordinator deleted the merged branch. The
+Start dialog's "deletes it" is therefore not true for Claude. Nine hosted
+sessions are spent, the approved number.
 
 ## Promise ownership
 
@@ -481,3 +504,21 @@ draft lands and a Taken branch closes. Each provider retains its own
 submission and reopening behavior. The hosted feasibility questions in
 slice 1 gate dependent changes. The preceding CLI help and Git fixtures
 cannot answer them. No other unresolved slice-specific concern remains.
+
+## Execution complete
+
+Product advice:
+
+- Queue the review's correction first,
+  [Start a story again after its cloud start stayed unconfirmed](../../seeds/SEED-339-dashboard-cloud-agent-launches.md#settle-an-unconfirmed-cloud-start).
+- Refresh SEED-339#run-tasks-on-cursor-cloud-agents (plan 1014) before it is
+  taken. It is recorded ready, but still says that cloud execution is Codex
+  only and Trunk Mode only, and names the removed `cloudExecutionEligible`.
+  Its Dashboard-owned landing also differs from this story's branch policy,
+  where the hosted workflow integrates. That choice is the developer's.
+- Decide how a finished Codex Cloud refinement leaves its card. It cannot be
+  marked done, so it hides the story's Starts until its record is deleted.
+  The advice is a mark kept here only, as for Claude, sharing one rule for
+  browser and server.
+- Hosts differ in what a hosted session may do on origin, and none reports
+  its end. Treat both as facts to settle per host before adding a provider.
