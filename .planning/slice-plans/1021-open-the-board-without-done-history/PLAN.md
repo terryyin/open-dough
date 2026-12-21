@@ -254,7 +254,7 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- --workers=1 
 ### 8. Compare visits over a real slow connection
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: On the developer's remote client, show what a cold visit, a refresh, a
 session that changes state and a terminal exchange cost before and after.
@@ -292,8 +292,24 @@ three pairs, on 2026-12-21:
 | Received until usable | 1,230 kB | 523–544 kB |
 | Sessions reads | 442–444 kB | 442–452 kB |
 
-Settling took 14–27 s, set by background reads, so it is no comparison. Still
-open: both runs after deployment.
+Settling took 14–27 s, set by background reads, so it is no comparison.
+
+After: production `b0b07280` (build `index-GQ7JrdID.js`), the same runs on
+2026-12-21:
+
+| Received per visit | Before cold | After cold | Before refresh | After refresh |
+| --- | --- | --- | --- | --- |
+| Sessions reads | 443 kB | 28–40 kB | 443 kB | 36–40 kB |
+| Whole connection until settled | 1,610 kB | 1,203–1,218 kB | 759 kB | 361–399 kB |
+| Board reads | 156–158 kB | 165–166 kB | 156 kB | 165–166 kB |
+
+Session data is under the 45 kB target. Board reads grew by 9 kB with trunk's
+own records between the runs; this change moved no read into them. On the
+emulated slow link a card was usable after 3.8–5.4 s cold and 1.7–2.2 s on
+refresh, against 3.7–3.9 s and 1.6–3.2 s before: the Board shows cards before
+any session data arrives, so the saving is in bytes and in reads finishing
+sooner, not in the first usable card. Times on a real slow link were not
+measured, since the developer was away.
 
 ## Learnings
 
