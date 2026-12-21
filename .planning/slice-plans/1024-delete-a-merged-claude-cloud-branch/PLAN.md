@@ -94,7 +94,7 @@ Observed 2026-12-21, macOS, Node 24.21.0, preparation worktree at `7ae8e028d`.
 ### 1. Keep which hosted launch a cloud session came from
 
 Type: Structure
-Status: planned
+Status: done
 
 Change: a cloud start's launch record keeps the accepted attempt's id, the one
 its instruction carries, through `launchRun.ts` and `nativeSessionRun.ts`.
@@ -107,6 +107,11 @@ instruction, and a record without one still parses.
 ```sh
 npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/cloud-claude-submission.spec.ts dashboard/backend-tests/launches/launch-record-store.spec.ts dashboard/backend-tests/launches/launch-record-session-rules.spec.ts
 ```
+
+Learning: the record's `hostedLaunch` (`dashboard/src/hostedLaunch.ts`) keeps
+the id. `updateRecord`, `replaceKeptSession` and `bindRecord` replace a stored
+record with the native writer's copy and carry over only named fields, so
+slice 2 must carry the branch state there too.
 
 ### 2. Delete the merged branch once its story is closed
 

@@ -29,7 +29,7 @@ import {
 } from "./launchReportingPreparation.ts";
 import { takeTerminalHandoff, withTerminalHandoff } from "./terminalHandoff.ts";
 import { launchWait } from "./launchWait.ts";
-import { cloudSubmission, type CloudSubmission } from "./cloudSubmission.ts";
+import { cloudSubmission, type HostedSubmission } from "./cloudSubmission.ts";
 import { storyOf } from "../src/launchWorkflow.ts";
 import {
   nativeSessionRun,
@@ -121,7 +121,7 @@ async function startedRun(
         )
       : ({ kind: "none" } as const);
   let endWait: (() => void) | undefined;
-  let submission: CloudSubmission | undefined;
+  let submission: HostedSubmission | undefined;
   try {
     const publication =
       pending !== undefined && attempt.publication.kind === "published"

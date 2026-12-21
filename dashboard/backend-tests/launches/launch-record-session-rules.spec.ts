@@ -93,6 +93,15 @@ test.each([
   refused({ ...hosted, ...change });
 });
 
+test("accepts an older hosted session's record that names no launch", () => {
+  const kept = makeMe.aLaunchRecord
+    .executing(story)
+    .inClaudeSession({ cloud: hosted.sessionId })
+    .please();
+  expect(kept).not.toHaveProperty("hostedLaunch");
+  expect(launchRecordSchema.parse(kept)).toEqual(kept);
+});
+
 test("accepts a Codex continuation with its endpoint and workspace", () => {
   for (const session of parsedSessions(savedCodex)) {
     expect(session).toEqual(savedCodex);

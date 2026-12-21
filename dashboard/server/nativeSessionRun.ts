@@ -12,13 +12,13 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { defaultLaunchStartFacts } from "./defaultLaunchStart.ts";
 import type { ReportedDone } from "./doneMarks.ts";
 import type { LaunchHost } from "./launchHosts.ts";
-import { launchRecord } from "./launchRecord.ts";
+import { launchRecord, type LaunchStartFacts } from "./launchRecord.ts";
 import { launchRecording } from "./launchRecording.ts";
 import { keepRecord } from "./launchRecordStore.ts";
 import { establishedLaunch, type Started } from "./launchStart.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
-import type { CloudSubmission } from "./cloudSubmission.ts";
+import type { HostedSubmission } from "./cloudSubmission.ts";
 
 // The native dispatch a session opens or recovers through: the delivered host
 // registry (`./launchHosts.ts`) in production.
@@ -44,14 +44,15 @@ export async function nativeSessionRun(
   controller: AbortController,
   { doneMarks, native, machine = machineLaunch }: NativeSessionServices,
   pending?: LaunchRecord,
-  submission?: CloudSubmission,
+  submission?: HostedSubmission,
 ): Promise<LaunchResult> {
   const host = native(recording.host);
   if (host === undefined) {
     throw new Error("An admitted launch has no available host.");
   }
-  const facts =
+  const facts: LaunchStartFacts =
     pending ??
+    submission ??
     establishedLaunch(start)?.handoff.established ??
     (await defaultLaunchStartFacts(recording, folder));
   const evidence = launchRecording(

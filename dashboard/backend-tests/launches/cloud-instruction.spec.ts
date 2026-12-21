@@ -1,24 +1,13 @@
 // The argument a cloud session starts from, as a shell hands it to the
 // installed start command, for any story and target those commands accept.
-import { execFileSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { parseHostedStart } from "../../../Distribution/src/skills/dough-execute-plan/scripts/hosted-start-input.mjs";
 import { cloudInstruction } from "../../server/cloudInstruction.ts";
+import { hostedStartIn } from "../support/hostedStartIn.ts";
 
 const revision = "0123456789abcdef0123456789abcdef01234567";
 const launch = "5f0c1f9e-6a55-4f0e-9c5f-0a4b1c2d3e4f";
 const source = makeMe.aPublishedSource.openDough.please();
-
-const hostedStartIn = (instruction: string) =>
-  execFileSync(
-    "sh",
-    [
-      "-c",
-      `printf %s ${/--hosted-start ('[^']*')/.exec(instruction)?.[1] ?? ""}`,
-    ],
-    { encoding: "utf8" },
-  );
 
 test.each([
   ["execution", "SEED-1#plain", "main"],
@@ -34,7 +23,7 @@ test.each([
       launch,
     );
 
-    expect(parseHostedStart(hostedStartIn(instruction))).toEqual({
+    expect(hostedStartIn(instruction)).toEqual({
       problems: [],
       input: {
         version: 1,

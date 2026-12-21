@@ -30,7 +30,8 @@ export function launchStartContext(
 
 // What a launch's start established, under the key its record keeps it by:
 // a story's start or preparation, or an unattached session; or where a
-// default launch, which establishes none, started.
+// default launch, which establishes none, started; and the hosted launch a
+// cloud session came from.
 export type LaunchStartFacts = Pick<
   LaunchRecord,
   | "start"
@@ -38,6 +39,7 @@ export type LaunchStartFacts = Pick<
   | "establishedSession"
   | "defaultStart"
   | "branchReviewRepository"
+  | "hostedLaunch"
 >;
 
 // The story what a launch's start established names: a story's start or
@@ -74,6 +76,9 @@ export function launchRecord(
     ...(facts.branchReviewRepository === undefined
       ? {}
       : { branchReviewRepository: facts.branchReviewRepository }),
+    ...(facts.hostedLaunch === undefined
+      ? {}
+      : { hostedLaunch: facts.hostedLaunch }),
     launchedAt,
   };
 }
