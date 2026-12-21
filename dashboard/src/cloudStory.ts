@@ -3,25 +3,36 @@
 // branch: its plan decides Story Branch Mode or no mode at all.
 import { planModeDecisions } from "../../Distribution/src/skills/dough-execute-plan/scripts/plan-execution-mode.mjs";
 import { hostDescription, type HostIdentity } from "./hostDescription.ts";
+import { isCloudRequest, type AgentLaunchRequest } from "./launchRequest.ts";
 import type { LaunchWorkflow } from "./launchWorkflow.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { startEligibilityOf } from "./startEligibility.ts";
 
 // Each host's cloud, which runs both tracked workflows from here: its name, the
-// site its session opens on when that is not a terminal here, and whether a
-// start may choose its model and effort.
+// site its session opens on when that is not a terminal here, where the
+// developer finds its sessions, and whether a start may choose its model and
+// effort.
 const clouds: Partial<
   Record<
     HostIdentity,
     {
       readonly name: string;
       readonly site?: string;
+      readonly sessions: string;
       readonly takesSettings?: true;
     }
   >
 > = {
-  claude: { name: "Claude Code cloud", site: "claude.ai" },
-  codex: { name: "Codex Cloud", takesSettings: true },
+  claude: {
+    name: "Claude Code cloud",
+    site: "claude.ai",
+    sessions: "https://claude.ai/code",
+  },
+  codex: {
+    name: "Codex Cloud",
+    sessions: "Codex Cloud's own history",
+    takesSettings: true,
+  },
 };
 
 export function cloudName(host: HostIdentity): string {
@@ -30,6 +41,24 @@ export function cloudName(host: HostIdentity): string {
 
 export function cloudTakesSettings(host: HostIdentity): boolean {
   return clouds[host]?.takesSettings === true;
+}
+
+// Where the developer finds the hosted sessions of `host`, which nothing here
+// can list.
+export function cloudSessionsHint(host: HostIdentity, what = "it"): string {
+  return `Check ${clouds[host]?.sessions ?? cloudName(host)} for ${what}.`;
+}
+
+// What Startup recovery says before **No session started** is confirmed.
+export function noSessionAdvice(host: HostIdentity): string {
+  return `This dashboard cannot look up ${cloudName(host)} sessions. ${cloudSessionsHint(host, "this one")} Confirm only if you find none: then you can start the story again, and if this start did open a session, a second one costs usage too.`;
+}
+
+// What Startup recovery offers for a start that needs reconciliation.
+export function recoveryChoices(request: AgentLaunchRequest): string {
+  return isCloudRequest(request)
+    ? "Recheck it, or confirm that no session started,"
+    : "Recheck or continue it";
 }
 
 // What a link to a hosted session of `host` says it does.

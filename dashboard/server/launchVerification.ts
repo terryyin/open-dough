@@ -35,6 +35,10 @@ import { keepRecord } from "./launchRecordStore.ts";
 import { launchRecord, launchStartContext } from "./launchRecord.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
+import type { LaunchVerifier } from "./launchAttemptVerification.ts";
+
+// How long a launch verification waits for its host's session listing.
+const verifyWaitMs = 10_000;
 
 // What a verification settles, or why the attempt stays unresolved.
 export type Verified =
@@ -158,4 +162,20 @@ export async function verifyLaunch(
     );
   }
   return outcome;
+}
+
+// Verifies `source`'s attempts, each within the bounded wait.
+export function launchVerifier(
+  source: PublishedSource,
+  doneMarks: NativeDoneMarks,
+  machine: LaunchMachine,
+): LaunchVerifier {
+  return (attempt) =>
+    verifyLaunch(
+      source,
+      attempt,
+      AbortSignal.timeout(verifyWaitMs),
+      doneMarks,
+      machine,
+    );
 }

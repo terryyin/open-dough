@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { LaunchWithState } from "../src/agentLaunch.ts";
 import { admitted, type Admitted } from "./agentLaunchAdmission.ts";
 import { AgentLaunches } from "./agentLaunches.ts";
+import { attemptAnswer } from "./launchAttemptAnswer.ts";
 import { type AgentLaunchAnswer } from "./agentLaunchResponse.ts";
 import {
   landingEndpoint,
@@ -185,28 +186,11 @@ export async function answer(
           ),
         };
       case "continue":
-        return {
-          status: 200,
-          body: await launches.continueAttempt(request.source, request.attempt),
-        };
       case "update-worktree":
-        return {
-          status: 200,
-          body: await launches.updateWorktreeAndRetry(
-            request.source,
-            request.attempt,
-          ),
-        };
       case "reconciled":
-        return {
-          status: 200,
-          body: await launches.reconcile(request.source, request.attempt),
-        };
       case "verify":
-        return {
-          status: 200,
-          body: await launches.verify(request.source, request.attempt),
-        };
+      case "no-session":
+        return { status: 200, body: await attemptAnswer(request, launches) };
       case "done":
         return {
           status: 200,

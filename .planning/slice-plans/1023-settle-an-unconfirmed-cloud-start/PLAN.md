@@ -59,7 +59,7 @@ Each was rechecked at `5abaa48ef`.
 ### 1. Start again after confirming that no cloud session started
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a cloud start is unconfirmed, or was cut off by a stopped Dashboard
 → the developer confirms **No session started** in Startup recovery → the
@@ -74,6 +74,12 @@ confirmation and the accepted next start with one submission each, for an
 `uncertain` and an unfinished attempt. A frontend spec shows the advice and
 the action for Claude and Codex, and Continue for a local start. Extend one
 existing cloud journey only if neither can observe the returned Start.
+
+Accepted proof: `backend-tests/launches/cloud-start-no-session.spec.ts`
+(refusal, confirmation, one submission each, a recorded session kept, four
+refusals) and `frontend-tests/launches/cloud-startup-recovery.spec.ts` (advice,
+action, returned Starts). Recheck stays for a cloud start because it can settle
+a session this machine recorded. No browser journey was needed.
 
 ### 2. Read what each cloud will do before Start
 

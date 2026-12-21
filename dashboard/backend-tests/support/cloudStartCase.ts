@@ -78,7 +78,7 @@ export async function cloudStart(
       () => Promise.reject(new Error("Nothing is retained here.")),
       refresh,
     );
-  return { ...machine, run, start };
+  return { ...machine, owner, run, start };
 }
 
 type CloudStart = Awaited<ReturnType<typeof cloudStart>>;

@@ -13,8 +13,6 @@ import type {
   Acceptance,
   ChangedAnswer,
   LaunchWithState,
-  ReconciledAnswer,
-  VerifiedAnswer,
 } from "../src/agentLaunch.ts";
 import type { DeleteRecordAnswer } from "../src/deleteRecord.ts";
 import type { RunningCursorSessions } from "../src/cursorRunnerSessions.ts";
@@ -31,6 +29,7 @@ import type { LaunchHostOptions } from "../src/launchHostOptions.ts";
 import type { submitCompletion } from "./completionReporting.ts";
 import type { submitSessionBranchEntry } from "./sessionBranchEntry.ts";
 
+import type { attemptAnswer } from "./launchAttemptAnswer.ts";
 import type { LandingReceipt } from "../src/launchLanding.ts";
 
 export type AgentLaunchAnswer =
@@ -55,8 +54,10 @@ export type AgentLaunchAnswer =
   | { readonly status: number; readonly body: AutomaticStartMessagesAnswer }
   | { readonly status: number; readonly body: Acceptance }
   | { readonly status: number; readonly body: ChangedAnswer }
-  | { readonly status: number; readonly body: ReconciledAnswer }
-  | { readonly status: number; readonly body: VerifiedAnswer }
+  | {
+      readonly status: number;
+      readonly body: Awaited<ReturnType<typeof attemptAnswer>>;
+    }
   // An answer serialized once and shared (`./machineSessionObservation.ts`),
   // with its shared gzip encoding when it has one.
   | ({ readonly status: number } & SharedAnswer)

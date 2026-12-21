@@ -70,6 +70,7 @@ const sessionsOf = (
     attemptEvidence: "read",
     continueStartup: startupAction,
     updateWorktreeAndRetry: startupAction,
+    confirmNoSession: startupAction,
     recheckStartups: startupAction,
     attemptOf: () => undefined,
     storyStartupOf: () => undefined,

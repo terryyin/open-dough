@@ -23,6 +23,7 @@ import {
   agentContinueEndpoint,
   agentLaunchEndpoint,
   agentLaunchRequestSchema,
+  agentNoSessionEndpoint,
   agentReconciledEndpoint,
   agentUpdateWorktreeEndpoint,
   agentVerifyEndpoint,
@@ -39,6 +40,7 @@ import { agentStopEndpoint } from "../src/sessionStop.ts";
 import type { CompletionReport } from "../src/completionReport.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
+import type { AdmittedAttempt } from "./launchAttemptAnswer.ts";
 import { withSelectedOptions } from "./launchOptions.ts";
 import { withSessionPolicy } from "./launchSessionPolicy.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
@@ -77,12 +79,7 @@ export type Admitted =
       readonly source: PublishedSource;
       readonly request: AgentLaunchRequest;
     }
-  | {
-      // Continue, reconcile, verify, or update-worktree-and-retry one attempt.
-      readonly kind: "continue" | "reconciled" | "verify" | "update-worktree";
-      readonly source: PublishedSource;
-      readonly attempt: string;
-    }
+  | AdmittedAttempt
   | {
       readonly kind: "done";
       readonly source: PublishedSource;
@@ -117,8 +114,8 @@ export type Admitted =
 // A request about one of the project's kept attempts.
 async function attemptRequest(
   req: IncomingMessage,
-  kind: "continue" | "reconciled" | "verify" | "update-worktree",
-): Promise<Admitted> {
+  kind: AdmittedAttempt["kind"],
+): Promise<AdmittedAttempt> {
   const parsed = attemptRequestSchema.safeParse(await jsonBody(req));
   if (!parsed.success) {
     throw new RefusedRequest(400, `The ${kind} request is malformed.`);
@@ -193,6 +190,7 @@ const postRequests = new Map<
   [agentContinueEndpoint, (req) => attemptRequest(req, "continue")],
   [agentReconciledEndpoint, (req) => attemptRequest(req, "reconciled")],
   [agentVerifyEndpoint, (req) => attemptRequest(req, "verify")],
+  [agentNoSessionEndpoint, (req) => attemptRequest(req, "no-session")],
   [
     agentUpdateWorktreeEndpoint,
     (req) => attemptRequest(req, "update-worktree"),
