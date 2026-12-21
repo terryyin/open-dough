@@ -1,12 +1,14 @@
-// Reads the recorded Goal from a story's canonical home. Missing Goal is
-// Not recorded — never inferred from free-form Status prose. Shares the home
-// region with story-state without filesystem access.
+// Reads the recorded Goal from a story's canonical home: a `**Goal:**` or
+// `**Goal.**` field, on its own or as a list item, or the paragraph under a `Goal`
+// heading of level 4 to 6. Missing Goal is Not recorded — never inferred from
+// free-form Status prose. Shares the home region with story-state without
+// filesystem access.
 
 import { readHome } from "./product-backlog-home-reader.mjs";
 
-const goalLine = /^\*\*Goal:\*\* *(?<goal>.*?)\s*$/;
-const nextField = /^\*\*[^*]+:\*\*/;
-const stopLine = /^(?:### |## |<a id=|```)/;
+const goalLine = /^(?:(?:[-*] +)?\*\*Goal[:.]\*\*(?<goal>.*)|#{4,6} +Goal\s*)$/;
+const nextField = /^(?:[-*] +)?\*\*[^*]+[:.]\*\*/;
+const stopLine = /^(?:#{2,6} |<a id=|```)/;
 
 export function readStoryPurpose(source, href) {
   const home = readHome(source, href);
@@ -18,7 +20,7 @@ export function readStoryPurpose(source, href) {
       continue;
     }
     const parts = [];
-    const first = match.groups.goal.trim();
+    const first = (match.groups.goal ?? "").trim();
     if (first !== "") {
       parts.push(first);
     }
@@ -33,7 +35,7 @@ export function readStoryPurpose(source, href) {
       if (nextField.test(line) || stopLine.test(line)) {
         break;
       }
-      parts.push(line.trimEnd());
+      parts.push(line.trim());
     }
     const purpose = parts.join("\n").trim();
     if (purpose === "") {

@@ -35,7 +35,7 @@ seeds; a seed-level `## Goal`; the installed copies under `.agents/` and
 ### 1. The Goal is read in the forms seeds use
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a story section records its Goal as `**Goal.** Text`, as a list item
 `- **Goal.** Text` with an indented continuation, or under a `#### Goal`
@@ -62,6 +62,11 @@ holds a `#### Goal`, also run:
 ```sh
 npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- e2e/sessions/session-attribution.spec.ts e2e/stories/backlog-preparing.spec.ts
 ```
+
+Evidence: both commands passed, with the callers' refinement, admission and
+source suites. With the old `goalLine` only the admitted draft and the six
+new-form rows failed. Over this repository's seeds, 21 of 62 readings changed,
+all from not recorded to recorded.
 
 ### 2. The refusal names the form to write
 
