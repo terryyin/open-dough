@@ -82,6 +82,9 @@ import { dashboardBackupSettingMakeMeProperties } from "./dashboardBackupSetting
  *     readonly anOpenAIConfigurationStatus: import("./factBuilder.mjs").FactBuilder<
  *       import("../../../dashboard/src/openAIConfiguration.ts").OpenAIConfigurationStatus
  *     >;
+ *     readonly aGrokBuildConfigurationStatus: import("./factBuilder.mjs").FactBuilder<
+ *       import("../../../dashboard/src/grokBuildConfiguration.ts").GrokBuildConfigurationStatus
+ *     >;
  *     readonly aHostStatus: import("./factBuilder.mjs").FactBuilder<
  *       import("../../../dashboard/src/hostStatus.ts").HostStatus
  *     >;
@@ -232,6 +235,12 @@ export const makeMe = Object.defineProperties(/** @type {PageMakeMe} */ ({}), {
     },
   },
   anOpenAIConfigurationStatus: {
+    enumerable: true,
+    get() {
+      return { with: copyFacts };
+    },
+  },
+  aGrokBuildConfigurationStatus: {
     enumerable: true,
     get() {
       return { with: copyFacts };

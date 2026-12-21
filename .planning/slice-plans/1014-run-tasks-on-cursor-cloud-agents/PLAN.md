@@ -33,7 +33,18 @@ Trunk Mode is refused for this host.
   `autoCreatePR` false, `workOnCurrentBranch` false, and `startingRef` set to
   the pinned revision. The hosted instruction says Story Branch Mode, names
   that revision, tells the session to publish onto the branch the platform
-  pushes, and tells it to stop before land or wrap-up.
+  pushes, and tells it to stop before land or wrap-up. A `409` with
+  `agent_id_conflict` is that stored id's one agent and sends no second
+  prompt. The conflict body does not include the agent; GET
+  `/v1/agents/{id}` recovers it.
+- Read the Grok Build user API key with `readGrokBuildAPIKey()` from
+  `~/.open-dough/dashboard/credentials/grok.json`. The browser receives only
+  `{configured: boolean}`. The key stays out of git, prompts, and logs.
+- Before slice 2, merge the trunk that already holds the Claude cloud launch
+  path and the unconfirmed-cloud-start settlement into this story branch.
+  Slice 1 does not use that path. Later slices extend the landed launch
+  code. Recheck the 250-line counts after that merge; the counts below are
+  from the Take.
 - `launchRequest.ts` is 250 lines. Do not edit it: `location: "cloud"` already
   applies to any story host. Keep new wording in `cloudStory.ts`. `StartLaunch.tsx`
   is 244 lines and `SessionEntry.tsx` is 246; a Grok label or offer that would
@@ -65,14 +76,14 @@ unless a row says otherwise.
 | Cloud execution is offered only for Codex and only in Trunk Mode (slices 3 and 6) | `StartLaunch.tsx` offers cloud when `host === "codex"` and the workflow is refinement or `cloudExecution`. `cloudExecutionEligible` requires `planExecutionMode(plan) === "trunk"`. `pinCloudRequest` refuses `host !== "codex"` | Those gates change in slices 3 and 6 |
 | A cloud session is Codex-only (slice 2) | `isCloudSession` is `host === "codex" && location === "cloud"`. The cursor session schema requires `continuation` and has no `location` | Slice 2 |
 | `agent cloud send` publishes local changes (slice 3) | `agent cloud send --help`: "Local changes are pushed on a temporary cursor/cloud-agent-* branch." | The create uses the HTTP API |
-| A create with pull requests off pushes a `cursor/…` branch, opens no pull request, and leaves trunk unchanged (slices 3–6) | Not observed. The API and TypeScript SDK document those defaults. On 2026-11-28 this repo's pull requests 2 and 3, from cloud-agent branches, were merged by Terry. `agent cloud get bc-8ce5d166-fae3-48a3-9fbc-e920f91270ad` recorded no branch and no pull request | Slice 1 |
+| A create with pull requests off pushes a `cursor/…` branch, opens no pull request, and leaves trunk unchanged (slices 3–6) | Observed 2026-12-21 on `terryyin/open-dough-cloud-probe`: agent `bc-6934edc8-e7ce-46c4-90ab-33200a4f0225`, branch `cursor/cloud-create-probe-file-f331`, no `prUrl`, trunk SHA unchanged. Re-POST returned `409 agent_id_conflict` and left the one run. GET recovers the agent | Slices 3–6 send that body and recover a lost response with the stored id |
 
 ## Ordered slices
 
 ### 1. Confirm a cloud create leaves a branch and leaves trunk alone
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: in a disposable repository Terry names and authorizes, create one
 agent with the API defaults this plan will send: a new `bc-<uuid>`,
@@ -88,6 +99,17 @@ the API response's id, branch, `prUrl` and the fetched trunk SHA.
 
 Proof: those recorded values. Stop and revisit the story if the create
 opens a pull request, pushes trunk, or returns no reusable id.
+
+Observed 2026-12-21 on `terryyin/open-dough-cloud-probe`, starting ref
+`67c8c5e0414e52b7e6c80f83488e9db3c4460afb`. Create `201` returned agent
+`bc-6934edc8-e7ce-46c4-90ab-33200a4f0225`, run
+`run-455d4592-c7a9-4c85-a505-3ab0ed5ec9fe`, `autoCreatePR` false, and
+`workOnCurrentBranch` false. The finished run reported branch
+`cursor/cloud-create-probe-file-f331` at
+`7ee87f2a5b4fd8d0dbbb4315e043455022730d45`, with no `prUrl`. Trunk stayed
+`67c8c5e0414e52b7e6c80f83488e9db3c4460afb`. Re-POST of the same id returned
+`409 agent_id_conflict` and left that one run in place. The conflict body
+does not include the agent; GET does.
 
 ### 2. Recognise a hosted Grok session without touching local Cursor sessions
 
@@ -241,7 +263,35 @@ proof loop. Slices 5 and 6 share one starter, the installed integrate from
 an owned workspace at the published branch; execution adds the closure
 wrap-up already sequences after that integrate.
 
-Slice 1 bounds the unobserved create. A pull request, a trunk push, or a
-missing id there changes the plan before slices 3–6. Slice 6 stops if the
+Slice 1 recorded the create. A pull request, a trunk push, or a
+missing id would have changed the plan before slices 3–6; none happened.
+Slice 6 stops if the
 installed closure cannot publish Done from the workspace the dashboard
 created. No other slice-specific concern was identified.
+
+## Learnings
+
+- A lost create response is recovered by GET of the id stored before the
+  call. The `409` body is not the agent document. Slice 3 must not send a
+  second prompt.
+- The API-key form rules live in `dashboard/src/api-key-settings.css`.
+  `project-configuration.css` keeps the system-settings page. Both stay at
+  or under 250 lines.
+- Landings after this Take, including
+  SEED-339#run-tasks-with-claude-code-in-the-cloud and
+  SEED-339#settle-an-unconfirmed-cloud-start, changed the cloud launch path
+  and did not change slice 1's settings files. Merge that trunk before
+  slice 2.
+
+## Execution
+
+- Identity: SEED-339#run-tasks-on-cursor-cloud-agents
+- Mode: story-branch. The plan refuses Trunk Mode for the Grok Build cloud host; this execution stays story-branch.
+- Publisher: dashboard-territory.local-open-dough. Agent: Maki-chan.
+- Owned workspace: `/Users/terryyin/git/open-dough/.worktrees/run-open-dough-tasks-on-cursor-cloud-agents`, branch `cursor/run-open-dough-tasks-on-cursor-cloud-agents`, created for this identity.
+- Integration checkout: `/Users/terryyin/git/open-dough`.
+- Remote: `origin`. Trunk target: `refs/heads/main`. Story-branch target: `refs/heads/cursor/run-open-dough-tasks-on-cursor-cloud-agents`.
+- Published claim and candidate: `0b5c311aead4662b13119414f46578f26497d8de` on the story branch. Starting revision: `d95a4e0ca55b61366b006bd2f69f4a8fa15f79d5`. On 2026-12-21 the live trunk tip was `6e2b82f801d160739231e7f8308b70f1c237ae61`; the claim is not that tip. The claim changes only `.planning/**`, which `ci.yml` excludes, and GitHub started no run for it. Do not register that SHA for a completion wait.
+- Replanning: existing planning authority. No `--replan` or `--no-replan`.
+- Checkout setup: locked `npm ci` through `node scripts/setup-native.mjs npm`, then `npm run --silent typecheck:dashboard`, both succeeded here.
+- Grok Build cloud credentials are the machine file `~/.open-dough/dashboard/credentials/grok.json`, mode `0600`. System settings reads and writes that file and returns only whether a key is configured. The key is not in git.

@@ -28,9 +28,15 @@ import {
   settingsWork,
 } from "./system-settings-frame.ts";
 import { clippedSettingContent } from "./system-settings-reading.ts";
+import { machineLocalSettingWrites } from "./system-settings-reads.ts";
 
 const general = page.getByRole("main").filter({ has: settingsHeading });
-const groupNames = ["Projects", "OpenAI", "Terminal theme"] as const;
+const groupNames = [
+  "Projects",
+  "OpenAI",
+  "Grok Build",
+  "Terminal theme",
+] as const;
 const texts = "h2, h3, p, dt, dd, label, [role='alert']";
 const choice = settingsRegion("Terminal theme").getByRole("combobox", {
   name: "Terminal theme",
@@ -40,6 +46,9 @@ async function expectReadySettings() {
   await expect.element(settingsHeading).toHaveFocus();
   await expect
     .element(settingsRegion("OpenAI").getByRole("status"))
+    .toHaveTextContent("API key: Not configured");
+  await expect
+    .element(settingsRegion("Grok Build").getByRole("status"))
     .toHaveTextContent("API key: Not configured");
   await expect.element(choice).toBeEnabled();
 }
@@ -234,13 +243,6 @@ test("phone touch reads machine-local facts and returns from the last group afte
     .toBeVisible();
   await expect.element(settingsButton).toHaveFocus();
   expect(new URLSearchParams(location.search).get("project")).toBe("doughnut");
-  for (const write of [
-    sources.projects.add,
-    sources.projects.remove,
-    sources.projects.setHidden,
-    sources.openAI.save,
-    sources.openAI.remove,
-    sources.terminalTheme.save,
-  ])
+  for (const write of machineLocalSettingWrites(sources))
     expect(write).not.toHaveBeenCalled();
 });

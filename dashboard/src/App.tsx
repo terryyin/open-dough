@@ -24,6 +24,10 @@ import {
   type TerminalThemeSource,
 } from "./terminalThemeSource.ts";
 import {
+  pageGrokBuildConfigurationSource,
+  type GrokBuildConfigurationSource,
+} from "./grokBuildConfigurationSource.ts";
+import {
   pageOpenAIConfigurationSource,
   type OpenAIConfigurationSource,
 } from "./openAIConfigurationSource.ts";
@@ -31,6 +35,7 @@ import {
 export type DashboardSettingsSources = {
   readonly projects: ProjectSettingsSource;
   readonly openAI: OpenAIConfigurationSource;
+  readonly grokBuild: GrokBuildConfigurationSource;
   readonly terminalTheme: TerminalThemeSource;
   readonly backup: DashboardBackupSource;
 };
@@ -44,6 +49,7 @@ export function App() {
       settingsSources={{
         projects: pageProjectSettingsSource,
         openAI: pageOpenAIConfigurationSource,
+        grokBuild: pageGrokBuildConfigurationSource,
         terminalTheme: pageTerminalThemeSource,
         backup: pageDashboardBackupSource,
       }}
@@ -184,6 +190,7 @@ export function DashboardApplication({
                   <SystemSettings
                     projectSettings={settingsSources.projects}
                     openAISettings={settingsSources.openAI}
+                    grokBuildSettings={settingsSources.grokBuild}
                     backupSettings={settingsSources.backup}
                     overview={overview}
                     selectedId={selected ?? dashboard.current?.source?.id}
