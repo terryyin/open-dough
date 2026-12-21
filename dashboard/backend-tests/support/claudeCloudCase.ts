@@ -57,3 +57,8 @@ export const printing = (text: string, code = 0) =>
 // Prints `text`, then never ends by itself; the launch wait does.
 export const printingUntilTheWaitEnds = (text: string) =>
   `show(${JSON.stringify(text)}); fs.writeFileSync(process.env.DOUGH_TEST_LAUNCH_WAIT_END_FILE, ""); stay();`;
+
+// Prints `text` only once it is told to stop, as output still on its way when
+// the launch wait ends.
+export const printingAfterTheWaitEnds = (text: string) =>
+  `process.on("SIGHUP", () => { ${printing(text)} }); fs.writeFileSync(process.env.DOUGH_TEST_LAUNCH_WAIT_END_FILE, ""); stay();`;

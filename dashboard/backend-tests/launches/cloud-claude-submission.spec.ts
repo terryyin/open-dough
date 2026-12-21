@@ -11,6 +11,7 @@ import {
 import {
   claudeCloudCase,
   printing,
+  printingAfterTheWaitEnds,
   printingUntilTheWaitEnds,
 } from "../support/claudeCloudCase.ts";
 
@@ -38,6 +39,7 @@ process.exit(0);`,
   ],
   ["and then failed", printing(created, 1)],
   ["and then never left", printingUntilTheWaitEnds(created)],
+  ["and read after the wait ended", printingAfterTheWaitEnds(created)],
 ])("a created session printed %s is kept once", async (...[, act]) => {
   vi.stubEnv("GIT_INDEX_FILE", machine.inMachine("another-index"));
   machine.installClaude(act);

@@ -75,10 +75,10 @@ function submitted(
       client.kill(forced);
     });
     let output = "";
+    // The client may have printed its session as the wait ended, so the answer
+    // waits until it has closed and all it printed is read.
     const ended = () => {
       submitting.stop();
-      const created = createdSession(shownLines(output), false);
-      resolve(created?.address ?? uncertain(signal));
     };
     signal.addEventListener("abort", ended, { once: true });
     client.onData((chunk) => {
@@ -91,7 +91,7 @@ function submitted(
     client.onExit(({ exitCode }) => {
       signal.removeEventListener("abort", ended);
       const lines = shownLines(output);
-      const created = createdSession(lines, true);
+      const created = createdSession(lines, !submitting.stopping);
       if (created !== undefined || exitCode === 0 || submitting.stopping)
         resolve(created?.address ?? uncertain(signal));
       else
