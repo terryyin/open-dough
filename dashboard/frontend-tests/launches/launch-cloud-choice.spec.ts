@@ -76,7 +76,7 @@ test.each([
   [
     "execution",
     "claude",
-    /After the project’s normal checks pass, it merges that branch into main automatically\. The merged branch stays on origin for you to delete\./,
+    /After the project’s normal checks pass, it merges that branch into main automatically\. This dashboard then deletes the merged branch from origin\./,
   ],
   [
     "execution",

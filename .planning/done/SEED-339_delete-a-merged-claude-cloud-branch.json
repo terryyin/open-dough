@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-339#delete-a-merged-claude-cloud-branch",
+  "title": "Delete the merged branch a Claude Code cloud execution leaves behind",
+  "completedAt": "2026-12-21T07:39:44.578Z",
+  "developer": "Terry Yin",
+  "agent": "Rina-chan",
+  "host": "claude"
+}

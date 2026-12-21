@@ -3,6 +3,7 @@
 // folder it runs in is in ./cloud-claude-folder.spec.ts.
 import { existsSync } from "node:fs";
 import { beforeEach, expect, test, vi } from "vitest";
+import { keptRecords } from "../../server/launchRecordStore.ts";
 import {
   createdSessionOutput,
   hostedSession,
@@ -14,6 +15,8 @@ import {
   printingAfterTheWaitEnds,
   printingUntilTheWaitEnds,
 } from "../support/claudeCloudCase.ts";
+import { source } from "../support/cloudSubmissionCase.ts";
+import { hostedStartIn } from "../support/hostedStartIn.ts";
 
 let machine: Awaited<ReturnType<typeof claudeCloudCase>>;
 beforeEach(async () => {
@@ -63,6 +66,18 @@ process.exit(0);`,
   ]);
   await expect.poll(() => existsSync(machine.folder)).toBe(false);
   expect(machine.typed()).toBe("");
+});
+
+test("a created session's record names the launch its instruction carries", async () => {
+  machine.installClaude(printing(created));
+
+  await machine.start().settled;
+
+  const { input } = hostedStartIn(machine.submissions()[0]?.args[1] ?? "");
+  expect(input?.launch).toEqual(expect.any(String));
+  expect(await keptRecords(source.id)).toMatchObject([
+    { hostedLaunch: { id: input?.launch } },
+  ]);
 });
 
 test("a refusal before any session explains itself and saves nothing", async () => {

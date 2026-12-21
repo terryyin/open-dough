@@ -11,7 +11,7 @@ import { startEligibilityOf } from "./startEligibility.ts";
 // Each host's cloud, which runs both tracked workflows from here: its name, the
 // site its session opens on when that is not a terminal here, where the
 // developer finds its sessions, what becomes of a story branch on origin once
-// merged, and whether a start may choose its model and effort.
+// merged and who deletes it, and whether a start may choose its model and effort.
 const clouds: Partial<
   Record<
     HostIdentity,
@@ -19,7 +19,7 @@ const clouds: Partial<
       readonly name: string;
       readonly site?: string;
       readonly sessions: string;
-      readonly mergedBranch: "deleted" | "stays";
+      readonly mergedBranch: "deleted" | "dashboard-deletes";
       readonly takesSettings?: true;
     }
   >
@@ -29,7 +29,7 @@ const clouds: Partial<
     site: "claude.ai",
     sessions: "https://claude.ai/code",
     // Its cloud refuses to delete a branch on origin.
-    mergedBranch: "stays",
+    mergedBranch: "dashboard-deletes",
   },
   codex: {
     name: "Codex Cloud",
@@ -45,6 +45,12 @@ export function cloudName(host: HostIdentity): string {
 
 export function cloudTakesSettings(host: HostIdentity): boolean {
   return clouds[host]?.takesSettings === true;
+}
+
+// Whether this dashboard deletes the merged story branch `host`'s cloud leaves
+// on origin (`../server/mergedCloudBranches.ts`).
+export function dashboardDeletesMergedBranch(host: HostIdentity): boolean {
+  return clouds[host]?.mergedBranch === "dashboard-deletes";
 }
 
 // Where the developer finds the hosted sessions of `host`, which nothing here
@@ -116,7 +122,7 @@ export function cloudWords(
   const afterMerge =
     clouds[host]?.mergedBranch === "deleted"
       ? " and deletes it."
-      : ". The merged branch stays on origin for you to delete.";
+      : ". This dashboard then deletes the merged branch from origin.";
   return {
     description: [
       cloudTakesSettings(host)

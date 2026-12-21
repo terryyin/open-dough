@@ -104,7 +104,7 @@ stays in Git.
   submission folder. It prints the session's claude.ai address.
 - Nothing tells this computer that a hosted session has ended.
 - Origin refuses a hosted session's deletion of a remote branch with
-  HTTP 403, so a merged story branch stays.
+  HTTP 403, so the Board that launched the story deletes the merged branch.
 
 ### Grok Build cloud, 2026-12-20
 
@@ -414,103 +414,6 @@ Proposed and binds nothing.
 path exists. The land and wrap-up trigger does not, and whether a
 create with pull requests left off still opens one is unchecked until
 the plan's first slice.
-
-<a id="delete-a-merged-claude-cloud-branch"></a>
-
-### Delete the merged branch a Claude Code cloud execution leaves behind
-
-**Identity:** SEED-339#delete-a-merged-claude-cloud-branch
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1024-delete-a-merged-claude-cloud-branch/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ba1c3ba190c9d3c80355c8fd4d309dc0f186f4e117f25a98c7c99d178adfcc48","plan":"4fafa3356a3b6cd886c855c24cc3d9deeb6aef891c7792008a38a9b8de3c8d1c"}}
-```
-
-#### Goal
-
-A developer who runs a story in Claude Code cloud finds it Done with nothing
-left to clean up on origin. Today Claude's cloud
-[cannot delete its story branch](#claude-code-cloud-2026-12-21), so the
-developer has to find each branch, check that it is merged and delete it by
-hand.
-
-#### Scope
-
-- **Delete once finished.** The Board deletes the story branch of a Claude
-  Code cloud execution launched from this machine, with this computer's Git
-  access, once two facts hold on freshly fetched trunk: the story's closure is
-  published and trunk contains the branch tip. Both are needed. The branch
-  starts at its Take, which trunk already holds, so containment alone would
-  delete it before the work begins.
-- **The launch's own branch.** The Take that carries this launch names the
-  branch. Another branch or another run of the same story is left alone.
-- **The checked tip only.** A commit pushed after the check keeps the branch.
-  Losing published work is the one failure this must not cause.
-- **When the Board can.** Deletion happens as the Board next reads that
-  project, including the first read after the Dashboard was off or offline.
-  Marking the session done earlier or later changes nothing.
-- **Say why a branch stays.** After closure, a branch that holds work trunk
-  lacks, or one that origin refuses to delete, is named on its session entry
-  with the reason. The reason goes away once the branch is gone. A branch
-  removed by hand is a finished one. A successful deletion needs no message.
-- **Start tells the truth.** Start says that this dashboard deletes the merged
-  branch.
-
-Deferred:
-
-- **Marking the session finished.** Decided here: the developer keeps **Mark
-  as done**. After closure is on trunk the hosted session still watches CI,
-  publishes its record and can stop with a problem, so closure does not show
-  that it has finished. [Find cloud sessions and see which finished](#find-cloud-sessions-and-see-which-finished)
-  owns evidence of a finish.
-- Branches of sessions started elsewhere, or whose launch record was deleted,
-  and branches of stories that went back to the queue.
-- Codex Cloud, which deletes its own branch, and Grok Build cloud.
-
-#### Key examples
-
-- **Away at the finish.** The hosted session merges its branch and publishes
-  the closure while the Dashboard is off. On return the story is Recently done
-  and the branch is gone from origin. Trunk is unchanged and the session still
-  opens.
-- **Just taken.** The branch stands at the Take, which trunk contains. The
-  story is Taken, so the branch stays and no reason is shown.
-- **Closure not merged yet.** The closure is on the story branch only. The
-  branch stays.
-- **Late commit.** The closure is on trunk, and the branch then gained a commit
-  that trunk lacks. The branch stays and the session entry names it and says
-  so. Once trunk contains that commit, the branch is deleted and the reason
-  goes away.
-- **Refused.** Origin refuses the deletion. The entry gives origin's reason,
-  trunk is unchanged and a later read tries again.
-- **Two runs.** An earlier run of the story left a branch with work trunk
-  lacks. A later run closes the story. The later run's branch is deleted. The
-  earlier one stays, with its reason on the earlier run's session entry.
-
-#### UI
-
-The reason is one line on the session entry, on the Story card and in Recently
-done: "Branch `claude/…` stays on origin: it holds commits main lacks." or
-"Branch `claude/…` could not be deleted from origin:" with origin's answer. It
-is a fact to act on in Git and adds no button.
-
-#### Architecture
-
-Git on origin decides. The launch record keeps which launch it was and why its
-branch stays, under
-[ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
-That decision keeps records and integration in the workflow. Deleting a branch
-that trunk already contains changes neither, so the dashboard still does not
-integrate anything. The deletion works like hotel checkout: the key is returned
-(closure), the room is checked for belongings (the tip), and only then is it
-released. Unlike a guest, a session can come back after checkout and push
-again, so the deletion holds only for the tip that was checked.
-
-**Alternatives considered** — A **Delete branch** button would still leave each
-branch to the developer. GitHub's automatic deletion follows merged pull
-requests, and this work has none. A workflow in each project would work with
-the computer off but asks every project for setup and write access.
-
-**Effort hypothesis** — S, high confidence. A finished run already publishes
-every fact the decision needs.
 
 <a id="extend-claude-code-cloud-launches"></a>
 
