@@ -44,7 +44,6 @@ const clouds: Partial<
     name: "Grok Build cloud",
     sessions: "https://cursor.com/agents",
     mergedBranch: "stays",
-    execution: false,
   },
 };
 
@@ -163,10 +162,15 @@ export function cloudWords(
   target: string,
 ) {
   const name = cloudName(host);
-  if (host === "cursor")
+  if (host === "cursor" && workflow !== "execution")
     return {
       description: `${name} uses a hosted checkout. Trunk Mode is not available.`,
       effects: `Start authorizes ${name} to publish one story branch. The dashboard lands that branch when the run finishes. Stop before land or wrap-up. Cloud usage may incur charges.`,
+    };
+  if (host === "cursor")
+    return {
+      description: `${name} uses a hosted checkout. Trunk Mode is not available.`,
+      effects: `Start authorizes ${name} to publish one Take on a story branch. The dashboard integrates that branch when the run finishes, then the closure wrap-up publishes from that workspace. No pull request. Cloud usage may incur charges.`,
     };
   const site = clouds[host]?.site;
   const afterMerge =

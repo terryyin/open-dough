@@ -33,10 +33,14 @@ export function cloudInstruction(
   if (host === "cursor")
     return [
       `Run the installed tracked workflow in this hosted ${cloudName(host)} session, unattended. Nobody will answer questions: decide routine choices yourself, and stop with a report if truly blocked.`,
-      `Before any mutation, verify that the GitHub origin is ${source.repository}, that freshly fetched ${target} is exactly ${revision}, and that ${identity} is queued there. Stop on any mismatch.`,
-      `No assignment exists yet. Pass this argument unchanged to the installed preparation start command, and never start without it: ${hostedStart}`,
-      `Use Story Branch Mode, never Trunk Mode. Publish onto the branch this platform pushes, starting from ${revision}. Stop before land or wrap-up. No pull request, no force push.`,
-      `Report the published branch, or any blocker. Do not land it and do not wrap it up.`,
+      `Before any mutation, verify that the GitHub origin is ${source.repository}, that freshly fetched ${target} is exactly ${revision}, and that ${identity} is ${execution ? "queued and Ready" : "queued"} there. Stop on any mismatch.`,
+      `No assignment exists yet. Pass this argument unchanged to the installed ${execution ? "execution" : "preparation"} start command, and never start without it: ${hostedStart}`,
+      execution
+        ? `Use Story Branch Mode, never Trunk Mode. Publish one Take onto the branch this platform pushes, starting from ${revision}. Stop before wrap-up. No pull request, no force push.`
+        : `Use Story Branch Mode, never Trunk Mode. Publish onto the branch this platform pushes, starting from ${revision}. Stop before land or wrap-up. No pull request, no force push.`,
+      execution
+        ? `Report the published branch and its Take, or any blocker. Do not wrap it up.`
+        : `Report the published branch, or any blocker. Do not land it and do not wrap it up.`,
     ].join("\n");
   return [
     `Run the installed tracked workflow in this hosted ${hostDescription(host).name} cloud session, unattended. Nobody will answer questions: decide routine choices yourself, and stop with a report if truly blocked.`,

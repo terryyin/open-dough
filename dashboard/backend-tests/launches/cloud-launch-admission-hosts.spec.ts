@@ -33,12 +33,15 @@ test("a cursor cloud refinement is admitted", async () => {
   });
 });
 
-test("a cursor cloud execution is refused", async () => {
-  await expectRefusal(
-    await cloudStart(undefined, "cursor"),
-    "Grok Build cloud does not start execution",
-    "execution",
-  );
+test("a cursor cloud execution is admitted", async () => {
+  const machine = await cloudStart(undefined, "cursor");
+
+  await expectAdmission(machine, "execution");
+
+  expect(machine.run.mock.calls[0]?.[0].request).toMatchObject({
+    host: "cursor",
+    workflow: "execution",
+  });
 });
 
 test("Codex Cloud takes a chosen model and effort", async () => {

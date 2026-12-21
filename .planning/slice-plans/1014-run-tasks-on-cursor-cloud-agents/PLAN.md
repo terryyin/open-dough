@@ -215,7 +215,7 @@ Observed 2026-12-21. A finished refinement whose branch is on the fixture origin
 ### 6. Start story-branch execution and wrap it up the same way
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a Ready story-branch story offers the same cloud choice for
 Execution. A Ready Trunk Mode story does not. One Take appears on the
@@ -236,6 +236,8 @@ Mode story offers no cloud choice.
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-execution-cursor.spec.ts
 ```
+
+Observed 2026-12-21. A Ready story-branch story offers **Run in Grok Build cloud** for execution, and the dialog says one Take, the closure wrap-up, and no pull request. A Ready Trunk Mode story offers no such checkbox. One Take is on the provider branch before closure, and Done is absent there until the dashboard restarts onto the finished agent. The installed integrate then the closure publish from that workspace. Trunk holds both, CI coverage this machine never armed is unavailable and is not success, and the story is in Recently done with **Open cloud agent** still opening the saved agent. A second look does not integrate again. The execution spec passed, 2 tests. The cloud admission and cloud-choice specs passed.
 
 ## Promise ownership
 
@@ -380,6 +382,19 @@ created. No other slice-specific concern was identified.
   developer. The restart proof passed, 5 tests. The agent document
   parse stays in `cloudDocument.ts` and the land in `cloudLand.ts`.
   No edited code file exceeds 250 lines.
+- Slice 5 is published at `3f208b81e237a81946055463a25afe01007746de`.
+- Slice 6 overran once at 16 active minutes (`storyOverruns` 8) after
+  writing the execution offer and the closure. HEAD stayed
+  `3f208b81e237a81946055463a25afe01007746de`. The proof ran and failed:
+  the dialog correctly says “No pull request”, and the test rejected
+  those words; the Trunk Mode card was read before its Ready badge was
+  shown. Story boundary: the story stays. Delivered value is slices
+  1–5. Remaining scope is this execution wrap-up. Keep the diff. The
+  restart corrects those two observations and reruns slice 6's proof.
+  Another overrun of slice 6 stops for the developer. That proof passed,
+  2 tests. The cloud admission and cloud-choice specs passed. The
+  closure stays in `cloudClosure.ts`. No edited code file exceeds 250
+  lines.
 
 ## Execution
 

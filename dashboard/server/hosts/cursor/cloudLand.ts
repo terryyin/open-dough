@@ -1,8 +1,7 @@
-// When a hosted refinement is finished and its branch is on origin, create an
-// owned workspace there and run the installed integrate onto trunk once.
-// A second observation does nothing. The workspace is retired after trunk
-// accepts. This does not merge a pull request or write a Done record.
-import { execFile } from "node:child_process";
+// When a hosted run is finished and its branch is on origin, create an owned
+// workspace there and run the installed integrate onto trunk once. Execution
+// then publishes its closure from that same workspace. A second observation
+// does nothing. This does not merge a pull request or write Done itself.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { configureAgentAuthorship } from "../../../../Distribution/src/skills/dough-execute-plan/scripts/workspace-agent-authorship.mjs";
@@ -14,6 +13,11 @@ import { localFolder } from "../../localFolder.ts";
 import { machineDocumentAt } from "../../machineHome.ts";
 import { configuredProject } from "../../projectConfiguration.ts";
 import { readCursorCloudAgent } from "./cloud.ts";
+import {
+  publishCursorCloudClosure,
+  runNode,
+  type CursorCloudClosure,
+} from "./cloudClosure.ts";
 
 const receiptName = "cursor-cloud-lands.json";
 const targetRef = "refs/heads/main";
@@ -25,6 +29,7 @@ export type CursorCloudLand = {
   readonly branch: string;
   readonly targetRef: typeof targetRef;
   readonly acceptedSha: string;
+  readonly closure?: CursorCloudClosure;
 };
 
 type Receipt = {
@@ -81,7 +86,8 @@ function recorded(id: string): boolean {
 }
 
 async function landOne(record: LaunchRecord): Promise<void> {
-  if (record.request.workflow !== "refinement") return;
+  const workflow = record.request.workflow;
+  if (workflow !== "refinement" && workflow !== "execution") return;
   if (!isCursorCloudSession(record.session)) return;
   const id = record.session.sessionId;
   if (running.has(id)) return;
@@ -100,8 +106,15 @@ async function landOne(record: LaunchRecord): Promise<void> {
     const checkout = localFolder(project.localPath).path;
     const tip = await providerTip(checkout, branch);
     if (tip === undefined) return;
-    const accepted = await integrateOwned(checkout, id, branch, tip);
-    if (accepted === undefined) return;
+    const integrated = await integrateOwned(
+      checkout,
+      id,
+      branch,
+      tip,
+      workflow,
+      record.request.identity,
+    );
+    if (integrated === undefined) return;
     const current = readReceipt();
     writeReceipt({
       looks: current.looks + 1,
@@ -112,7 +125,10 @@ async function landOne(record: LaunchRecord): Promise<void> {
           publishedTip: tip,
           branch,
           targetRef,
-          acceptedSha: accepted,
+          acceptedSha: integrated.acceptedSha,
+          ...(integrated.closure === undefined
+            ? {}
+            : { closure: integrated.closure }),
         },
       ],
     });
@@ -151,7 +167,12 @@ async function integrateOwned(
   id: string,
   branch: string,
   tip: string,
-): Promise<string | undefined> {
+  workflow: "refinement" | "execution",
+  identity: string,
+): Promise<
+  | { readonly acceptedSha: string; readonly closure?: CursorCloudClosure }
+  | undefined
+> {
   const git = { cwd: checkout, maxBuffer: defaultGitOutputLimit };
   const workspace = path.join(
     checkout,
@@ -197,9 +218,23 @@ async function integrateOwned(
       return undefined;
     }
     const parsed = JSON.parse(ran.stdout) as { acceptedSha?: unknown };
-    return typeof parsed.acceptedSha === "string"
-      ? parsed.acceptedSha
-      : undefined;
+    if (typeof parsed.acceptedSha !== "string") return undefined;
+    if (workflow !== "execution") return { acceptedSha: parsed.acceptedSha };
+    const closed = await publishCursorCloudClosure(
+      checkout,
+      workspace,
+      identity,
+      branch,
+      targetRef,
+    );
+    if ("error" in closed) {
+      writeReceipt({ ...readReceipt(), lastError: closed.error });
+      return undefined;
+    }
+    return {
+      acceptedSha: closed.closure.publishedSha,
+      closure: closed.closure,
+    };
   } catch (error) {
     writeReceipt({
       ...readReceipt(),
@@ -211,26 +246,4 @@ async function integrateOwned(
       () => undefined,
     );
   }
-}
-
-function runNode(
-  args: readonly string[],
-  cwd: string,
-): Promise<{
-  readonly code: number;
-  readonly stdout: string;
-  readonly stderr: string;
-}> {
-  return new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      [...args],
-      { cwd, encoding: "utf8", maxBuffer: defaultGitOutputLimit },
-      (error, stdout, stderr) => {
-        const code =
-          error && typeof error.code === "number" ? error.code : error ? 1 : 0;
-        resolve({ code, stdout, stderr });
-      },
-    );
-  });
 }
