@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "b0953048-ce6c-4e01-8407-33c86be35298",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T03:14:02.546Z",
+  "story": "SEED-339#settle-an-unconfirmed-cloud-start",
+  "ranges": [
+    {
+      "base": "e27da1669fe456a0addcceb5dffd2c844056ffb4",
+      "candidate": "905cb035390f8354e4c449be0a754d1a1414e54b"
+    },
+    {
+      "base": "905cb035390f8354e4c449be0a754d1a1414e54b",
+      "candidate": "600f833a81e44e1aea9dc7fc10e2148fdd85d74e"
+    },
+    {
+      "base": "600f833a81e44e1aea9dc7fc10e2148fdd85d74e",
+      "candidate": "2e8f8c47021cb63755c6e1076250d3f208f585c3"
+    },
+    {
+      "base": "2e8f8c47021cb63755c6e1076250d3f208f585c3",
+      "candidate": "549949891d153a917154993d4d308b7eb0700a4d"
+    },
+    {
+      "base": "549949891d153a917154993d4d308b7eb0700a4d",
+      "candidate": "7a9ffcc909805ca44ec2521871a77b6e1592ad31"
+    },
+    {
+      "base": "7a9ffcc909805ca44ec2521871a77b6e1592ad31",
+      "candidate": "0db53176c52ac0a04993dac2ab01d24dec85edab"
+    }
+  ]
+}
