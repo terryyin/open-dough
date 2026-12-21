@@ -145,7 +145,7 @@ rows; one start CLI case asserts both fields on the receipt.
 ### 3. Admit from the worktree that holds the draft
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: worktree `W` on branch `b` at or behind fetched trunk holds only an
 uncommitted recorded seed (and plan) → `start --admit --integration W
@@ -153,12 +153,16 @@ uncommitted recorded seed (and plan) → `start --admit --integration W
 `publishedSha` with empty `git status`, and `git worktree list` shows no new
 worktree. The same start again answers `existing`. A start without `--admit`
 naming one path in both roles is refused with the message that says to omit
-`--integration`.
+`--integration`; so is one with `--owned-draft` or `--carry`. A sibling
+section drafted in the same seed file stays there as a pending edit.
+Until slice 4, any other pending path keeps the present refusal.
 
 Work: accept the shared path for a drafted admission in
 `execution-start-request.mjs`; let workspace reuse continue on fetched trunk
 with the admitted drafts pending; let the claim commit accept those pending
-paths and write the reconciled content over them. Skip withdrawal and refresh
+paths, write the reconciled content over them, and after the commit put the
+drafted text back where it differs, so sibling drafts and later edits in an
+admitted file survive. Skip withdrawal and refresh
 for a checkout that is the workspace: its result reports the published paths
 as `withdrawn` and `maintenance` `not applicable`. Rewrite "Prepare the
 story" in `admit-accepted-work.md` so an agent placed in a worktree passes it
@@ -181,11 +185,14 @@ start → `published`; the claim commit changes only the claim's paths, and the
 three edits are in `W` exactly as before, the staged one still staged, with
 trunk unmoved or advanced before the start. When
 fetched trunk changed a file `W` edited, the start stops `setup-failed` naming
-the reason, with `W` and trunk unchanged.
+the reason, with `W` and trunk unchanged. An interrupted start resumed with its
+starting revision and candidate SHA is accepted with those edits pending.
 
 Work: commit the claim by its own paths so a pre-existing index entry is
 neither committed nor unstaged; carry Git's fast-forward refusal into the
-existing `setup-failed` report.
+existing `setup-failed` report; let `retainedCandidate`
+(`execution-start-recovery.mjs`), which requires a clean workspace, accept a
+same-worktree admission's other edits.
 
 Proof: cases added to `workspace-publication-admission-same-worktree.test.mjs`
 comparing `git status --porcelain` and file contents before and after, and
@@ -207,7 +214,9 @@ unstaged.
 Work: for a same-worktree admission, rebuild the claim on the newer trunk
 with `reset --keep` whatever the worktree's status, and stop with the
 existing recovery when `reset --keep` refuses because trunk changed an edited
-file. Say in `admit-accepted-work.md` that staging can be lost in this case.
+file. A sibling draft in the admitted seed differs from the claim commit too,
+so `reset --keep` alone would refuse it: rebuild around it when trunk left that
+file alone, and keep it intact in every stop. Say in `admit-accepted-work.md` that staging can be lost in this case.
 
 Proof: cases added to `workspace-publication-admission-same-worktree.test.mjs`
 with a `pre-push` hook publishing a rival commit once; requiring a clean
@@ -240,6 +249,21 @@ Reported: slice 2 — "`--carry` with `--integration` now reports both fields, f
 Story clause: "queued Take, launch-owned drafts (`--owned-draft`), `--carry` and one-shot starts are unchanged"
 Disposition: no user cost "is left with no cleanup": the withdrawal a carried admission does in its supplied checkout is the same as before; the two added lists only name its outcome, and no caller compares the whole result.
 
+### G3. Resume with a pending sibling draft is refused
+Reported: slice 3 — "resuming an interrupted start is refused until slice 4"
+Story clause: "Its other uncommitted edits remain, uncommitted"
+Disposition: receiving slice 4
+
+### G4. A trunk move during the push is unproved or stops
+Reported: slice 3 — "a trunk move during the push stops until slice 5. Neither is tested. Also untested: a draft-only trunk move during the push"
+Story clause: "when trunk moves during the claim push a staged file may come back unstaged"
+Disposition: receiving slice 5
+
+### G5. A sibling drafted after the new story stops the admission
+Reported: slice 3 — "if trunk lacks that sibling, the start stops with `source-conflict`"
+Story clause: "sibling sections, and a checkout whose `HEAD` is not an ancestor of the claim are left alone"
+Disposition: no user cost "is left with no cleanup": every admission has this section-placement limit today, from any checkout. It refuses before writing anything, names the reason and leaves the drafts in place, so nothing is left behind; placing the sibling before the story admits it.
+
 ## Learnings
 
 - Slice 1: whether a start refreshes a supplied checkout is decided once, in
@@ -250,3 +274,12 @@ Disposition: no user cost "is left with no cleanup": the withdrawal a carried ad
 - Slice 2: draft withdrawal and its outcome live in
   `execution-admission-withdrawal.mjs`; `acceptedMaintenance()` returns the
   start's whole local report (`withdrawn`, `kept`, `maintenance`).
+- Before slice 3: the plan's premises and slices named only edits outside the
+  admitted files. Writing the reconciled seed over the draft would lose a
+  sibling section drafted in the same seed, which the story's "other
+  uncommitted edits remain" covers; slices 3 to 5 now carry it.
+- Slice 3: `commitOnly()` (`workspace-publication-claim-commit.mjs`) composes
+  every claim in a copy of the index and commits exactly its paths; a pending
+  draft's working file is never rewritten. `request.draftsInWorkspace` is the
+  one fact that says a start has one worktree in both roles, and `draftPaths`
+  names what may be pending there.

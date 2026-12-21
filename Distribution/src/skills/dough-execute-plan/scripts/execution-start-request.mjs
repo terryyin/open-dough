@@ -1,6 +1,6 @@
 // Validates and normalizes a queued-start, admission or one-shot request
 // before any Git work.
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   agentModes,
@@ -16,19 +16,35 @@ import { parseOwnedDraft } from "./execution-owned-admission.mjs";
 import { stopped } from "./workspace-publication-ownership.mjs";
 import { defaultCheckoutRequest } from "./workspace-publication-select.mjs";
 
-// The owned-workspace request, or `{ error }` saying why not: separate from
-// any supplied integration checkout, and existing already when nothing else
-// supplies the repository.
+// Whether two paths name one checkout, however each is spelled.
+function sameCheckout(first, second) {
+  const [a, b] = [first, second].map((path) =>
+    existsSync(path) ? realpathSync.native(path) : path,
+  );
+  return a === b;
+}
+
+// The owned-workspace request, or `{ error }` saying why not. The workspace is
+// separate from any supplied integration checkout, except that an admission
+// may draft in the worktree it starts in: `draftsInWorkspace` says so, once,
+// for the rest of the start. It exists already when nothing else supplies the
+// repository.
 function ownedWorkspaceRequest(requestInput) {
   const workspace = resolve(requestInput.workspace);
-  const integration = requestInput.integration
+  const supplied = requestInput.integration
     ? resolve(requestInput.integration)
     : undefined;
+  const shared = Boolean(supplied) && sameCheckout(supplied, workspace);
+  const integration = shared ? workspace : supplied;
   const context = requestInput.repository
     ? resolve(requestInput.repository)
     : undefined;
-  if (integration === workspace)
-    return { error: "queued work requires a separate owned workspace" };
+  const { admit, ownedDraft, carry } = requestInput;
+  if (shared && (admit !== true || ownedDraft !== undefined || carry === true))
+    return {
+      error:
+        "--integration names the owned workspace itself; omit --integration, since an existing owned worktree already supplies the repository",
+    };
   if (!integration && !context && !existsSync(workspace))
     return {
       error:
@@ -38,6 +54,7 @@ function ownedWorkspaceRequest(requestInput) {
     request: {
       ...requestInput,
       integration,
+      draftsInWorkspace: shared,
       workspace,
       repository: integration ?? context ?? workspace,
     },

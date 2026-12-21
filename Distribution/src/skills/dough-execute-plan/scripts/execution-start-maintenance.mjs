@@ -5,8 +5,10 @@ import { remoteOf } from "./workspace-publication-ownership.mjs";
 
 // The supplied checkout is a default checkout when it is the repository's main
 // worktree or is on the target branch. An unreadable one counts as a default
-// checkout, so its refresh reports the failure.
-async function isDefaultCheckout({ integration, target }) {
+// checkout, so its refresh reports the failure. The owned workspace holding the
+// admission's drafts never is one, even on the target branch.
+async function isDefaultCheckout({ integration, target, draftsInWorkspace }) {
+  if (draftsInWorkspace) return false;
   try {
     if (await isMainWorktree(integration)) return true;
     const branch = await git(integration, "branch", "--show-current");

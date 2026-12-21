@@ -82,7 +82,15 @@ async function claimStart(opened) {
   if (parked && !parked.ok) return { ...parked, ...stopMaintenance };
   const pinned = parked || request.ownedDraft || request.hosted;
   const base = pinned ? fetched : undefined;
-  const selected = await selectOwnedWorkspace({ ...request, origin, base });
+  // The files the owned workspace may still draft while it is claimed.
+  const { homePath, planPath } = selectedSource;
+  const draftPaths = request.draftsInWorkspace ? [homePath, planPath] : [];
+  const selected = await selectOwnedWorkspace({
+    ...request,
+    origin,
+    base,
+    draftPaths,
+  });
   if (!selected.ok) return { ...selected, fetched, ...stopMaintenance };
   // Trunk can move between the source fetch and the workspace's base; the
   // claim names the rotation's next agent on the trunk it is built on.
@@ -97,6 +105,7 @@ async function claimStart(opened) {
     ...request,
     ...selected,
     origin,
+    draftPaths,
     plan: selectedSource.planTarget,
     admission: selectedSource.admission,
     backlogPath,

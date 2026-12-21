@@ -35,8 +35,11 @@ to the backlog directory. Choose the source of the story:
   and write its Identity, Goal, scope, and known expectations. Use
   [record-state](../../dough-product-backlog/references/record-preparation.md)
   for the actual approach: `unselected`, explicitly authorized `planless`,
-  or `planned` with its plan. Pass the checkout holding the draft as
-  `--integration`. Without it, startup reads the published story.
+  or `planned` with its plan. Placed in a linked worktree, draft there and pass
+  it as both `--integration` and `--workspace`, with its branch as `--branch`:
+  the claim is published from it and execution continues in it. From any other
+  checkout, pass the one holding the draft as `--integration` and a separate
+  `--workspace`. Without `--integration`, startup reads the published story.
 - **Draft owned by a launch.** Run `execution-start.mjs draft` with
   `--repository`, `--remote`, `--target`, and a one-line `--title` and
   `--goal`. Retain the returned identity, link, title, and `ownedDraft` with
@@ -54,6 +57,13 @@ the Taken entry, and agent assignment together. It reports carried paths as
 its originating checkout, whatever branch it is on, where unchanged,
 preserving sibling edits, subsequent edits and staged content. Refresh is
 reported separately as `maintenance`.
+
+A worktree admitted in both roles stands at `publishedSha` with its drafts
+committed. A sibling story drafted in the same seed stays there as a pending
+edit. When the worktree cannot continue on fetched trunk, the start stops with
+its drafts in place. Settle any other pending edit or unpublished commit it
+reports. If trunk changed a drafted file, supply a separate `--workspace`,
+where the draft is reconciled.
 
 A `withdrawn` path needs no cleanup. A `kept` path still holds a draft, while
 execution uses the version at `publishedSha`. Compare the two, carry a wanted

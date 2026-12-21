@@ -6,10 +6,10 @@
 // deleted. The ref is the durable record between those steps: an interrupted
 // start resumes with it, and a restore that conflicts with the claim keeps it
 // for a human decision. The shared stash is never used.
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { exec, git, revParse } from "./publication-git.mjs";
+import { git, revParse } from "./publication-git.mjs";
+import { withTemporaryIndex } from "./temporary-index.mjs";
 import { isAncestor, stopped } from "./workspace-publication-ownership.mjs";
 
 export const carriedRef = (branch) => `refs/dough/carried/${branch}`;
@@ -27,24 +27,9 @@ async function refSha(workspace, ref) {
 const pending = async (workspace) =>
   (await git(workspace, "status", "--porcelain")).stdout !== "";
 
-// Runs `use(run, directory)` with Git bound to a temporary index, so the
-// workspace's own index stays as it is.
-async function withTemporaryIndex(workspace, use) {
-  const directory = mkdtempSync(join(tmpdir(), "dough-carry-"));
-  const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
-  try {
-    return await use(
-      (...args) => exec("git", args, { cwd: workspace, env }),
-      directory,
-    );
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-}
-
 // The tree the workspace's files would commit to over HEAD.
 const worktreeTree = (workspace) =>
-  withTemporaryIndex(workspace, async (run) => {
+  withTemporaryIndex(workspace, async ({ run }) => {
     await run("read-tree", "HEAD");
     await run("add", "-A");
     return (await run("write-tree")).stdout.trim();
@@ -53,7 +38,7 @@ const worktreeTree = (workspace) =>
 // The parked edits applied over HEAD: `{tree}`, or `{paths}` where they no
 // longer apply. Plain patch application keeps this to long-available Git.
 const restoredTree = (workspace, parked) =>
-  withTemporaryIndex(workspace, async (run, directory) => {
+  withTemporaryIndex(workspace, async ({ run, directory }) => {
     const patch = join(directory, "carried.patch");
     await run("diff", "--binary", `--output=${patch}`, `${parked}^`, parked);
     await run("read-tree", "HEAD");

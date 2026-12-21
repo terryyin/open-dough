@@ -31,6 +31,8 @@ base it supplies:
   for the workspace you supplied. Without an integration checkout, supply an
   existing owned worktree, or the repository context a new one is created
   from, as [Take or admit work](../SKILL.md#take-or-admit-work) describes.
+  An admission may start in the
+  [worktree that holds its draft](admit-accepted-work.md#prepare-the-story).
   A conflicting or ambiguous claim stops implementation; identical **Taken**
   text alone proves no ownership.
 - [One-shot work](one-shot.md) supplies the same path with `--one-shot` and
@@ -181,7 +183,8 @@ copy is left pending) or `kept` (one still is); [act on a kept
 draft](admit-accepted-work.md#act-on-the-result). If withdrawal fails,
 `maintenance` reports `refresh-failed` in place of both lists. A start
 refreshes that checkout when it is the repository's main worktree or is on the
-target branch; for any other linked worktree `maintenance` is `not applicable`.
+target branch; for any other linked worktree, and for one that is also the
+`--workspace`, `maintenance` is `not applicable`.
 No `maintenance`
 [result](maintain-default-checkout.md#independent-maintenance-outcome)
 or `earlierMaintenance` issue undoes accepted publication. A refusal or
