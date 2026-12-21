@@ -74,9 +74,29 @@ export function recoveryChoices(request: AgentLaunchRequest): string {
     : "Recheck or continue it";
 }
 
-// What a link to a hosted session of `host` says it does.
+// What a link to a hosted session of `host` says it does. A Grok Build
+// cloud agent has no site of its own; its link names the agent.
 export function openHostedSessionWords(host: HostIdentity): string {
+  if (host === "cursor") return "Open cloud agent";
   return `Open on ${clouds[host]?.site ?? cloudName(host)}`;
+}
+
+// What an unknown hosted session says about where to read it. Codex cloud
+// still uses the terminal here. Claude names its site. A Grok agent does not.
+export function hostedUnknownNote(host: HostIdentity): string {
+  if (host === "cursor") return "Read and reply in the cloud agent";
+  const site = clouds[host]?.site;
+  return site === undefined
+    ? "Use the terminal to read and reply"
+    : `Read and reply on ${site}`;
+}
+
+// Why a terminal is refused for a session that opens only on the web.
+export function hostedOnlyRefusal(host: HostIdentity): string {
+  const site = clouds[host]?.site;
+  return site === undefined
+    ? "This session opens only at its saved cloud agent."
+    : `This session opens only on ${site}.`;
 }
 
 // Why `host` cannot run work in its cloud, or nothing when it can. The

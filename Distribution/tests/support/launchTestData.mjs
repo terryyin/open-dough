@@ -2,8 +2,8 @@
 import {
   anyClaudeSession,
   anyCodexSession,
+  anyCursorSession,
   claudeSession,
-  cursorSession,
 } from "./hostSessionTestData.mjs";
 import { testDataTimestamp } from "./testDataDefaults.mjs";
 import { LaunchReportingBuilder } from "./launchReportingTestData.mjs";
@@ -145,13 +145,11 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
   }
 
   /**
-   * A Cursor chat and where it continues: the saved workspace, with the
-   * resume arguments and configuration scope as `./hostSessionTestData.mjs`
-   * states them.
-   * @param {Omit<import("./hostSessionTestData.mjs").CursorFacts, "sessionId"> & {sessionId?: string}} session
+   * A local Cursor chat, or `{ cloud, branch? }` for a hosted agent.
+   * @param {Parameters<typeof anyCursorSession>[0]} session
    */
-  inCursorSession({ sessionId = globalThis.crypto.randomUUID(), ...session }) {
-    this.#session = cursorSession({ sessionId, ...session });
+  inCursorSession(session) {
+    this.#session = anyCursorSession(session);
     return this;
   }
 

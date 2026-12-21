@@ -17,7 +17,11 @@ import type { LaunchRecording } from "../../launchRecording.ts";
 
 const cloudApi = "https://api.cursor.com";
 
-type Agent = { readonly id: string; readonly url: string };
+type Agent = {
+  readonly id: string;
+  readonly url: string;
+  readonly branch?: string;
+};
 type Refused = Exclude<HostLaunch, { kind: "launched" }>;
 
 function agentsUrl(): URL {
@@ -67,6 +71,21 @@ function agentUrl(id: string): string {
   return `https://cursor.com/agents/${id}`;
 }
 
+// The provider branch on the confirmed agent, when it has named one. A
+// pull-request address is left unread: this launch does not merge one.
+function providerBranch(agent: Record<string, unknown>): string | undefined {
+  const git = agent["git"];
+  if (git === null || typeof git !== "object") return undefined;
+  const branches = (git as { branches?: unknown }).branches;
+  if (!Array.isArray(branches)) return undefined;
+  for (const item of branches) {
+    if (item === null || typeof item !== "object") continue;
+    const branch = (item as { branch?: unknown }).branch;
+    if (typeof branch === "string" && branch.length > 0) return branch;
+  }
+  return undefined;
+}
+
 function agentFrom(value: unknown, id: string): Agent | undefined {
   if (value === null || typeof value !== "object") return undefined;
   const record = value as Record<string, unknown>;
@@ -76,7 +95,12 @@ function agentFrom(value: unknown, id: string): Agent | undefined {
   if (found["id"] !== id) return undefined;
   const url = found["url"];
   if (url !== undefined && url !== agentUrl(id)) return undefined;
-  return { id, url: agentUrl(id) };
+  const branch = providerBranch(found);
+  return {
+    id,
+    url: agentUrl(id),
+    ...(branch === undefined ? {} : { branch }),
+  };
 }
 
 function errorMessage(value: unknown): string | undefined {
@@ -200,6 +224,7 @@ export async function launchCursorCloud(
     sessionId: id,
     name: launchSessionName(source, request),
     url: agent.url,
+    ...(agent.branch === undefined ? {} : { branch: agent.branch }),
   };
   try {
     await record.session(session, { state: "confirmed", instruction: text });

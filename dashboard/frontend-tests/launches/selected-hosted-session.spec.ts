@@ -201,3 +201,42 @@ test("a completed story whose Codex Cloud session still opens here offers no Fol
     .toBeVisible();
   await expectDoneStoryOffersNoFollowUp();
 });
+
+const cursorId = "bc-6934edc8-e7ce-46c4-90ab-33200a4f0225";
+const cursorAddress = `https://cursor.com/agents/${cursorId}`;
+const cursorSession = { cloud: cursorId, branch: "cursor/provider" };
+
+async function expectCloudAgent(link: Locator) {
+  await expect.element(link).toHaveAttribute("href", cursorAddress);
+  await expect.element(link).toHaveAttribute("target", "_blank");
+}
+
+test("a cursor cloud agent opens at its address, shows its branch, and offers no terminal or stop", async () => {
+  await mountSelected([refining(5).inCursorSession(cursorSession).please()], {
+    queued: [entry],
+  });
+  await expectCloudAgent(selectedStoryLink("Open cloud agent"));
+  await expect.element(openTerminal).not.toBeInTheDocument();
+  await expect.element(selectedStoryAction("Stop")).not.toBeInTheDocument();
+  const sessions = cardSessions();
+  await expect
+    .element(sessions.getByText("cursor/provider", { exact: true }))
+    .toBeVisible();
+  await expect
+    .element(sessions.getByText("main", { exact: true }))
+    .not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await expectCloudAgent(
+    page
+      .getByRole("complementary", { name: "Sessions sidebar" })
+      .getByRole("link", { name: "Open cloud agent" }),
+  );
+  await mountDone(executed().inCursorSession(cursorSession).please());
+  const card = doneCard(done.title);
+  await expectCloudAgent(card.getByRole("link", { name: "Open cloud agent" }));
+  for (const name of ["Open terminal", "Stop"]) {
+    await expect
+      .element(card.getByRole("button", { name }))
+      .not.toBeInTheDocument();
+  }
+});

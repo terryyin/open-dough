@@ -7,6 +7,7 @@
 
 import { expect, test } from "vitest";
 import { cursorHeldLabel } from "../../src/cursorHeldLabel.ts";
+import { runningCursorSessionsSchema } from "../../src/cursorRunnerSessions.ts";
 import {
   attentionCount,
   workingCount,
@@ -60,4 +61,27 @@ test("an unread report on a working session still counts, and one is singular", 
   expect(workingCount([workingUnread])).toBe(1);
   expect(workingWords(1)).toBe("1 session working");
   expect(attentionCount([workingUnread])).toBe(0);
+});
+
+const story = { identity: "SEED-1014#cursor-cloud", title: "Hosted agent" };
+const cursorAgentId = "bc-6934edc8-e7ce-46c4-90ab-33200a4f0225";
+
+test("a hosted cursor session is not a running cursor row even with a held working label", () => {
+  const cloud = makeMe.aLaunchRecord
+    .refining(story)
+    .inCursorSession({ cloud: cursorAgentId })
+    .please();
+  const local = makeMe.aLaunchRecord
+    .refining(story)
+    .inCursorSession({
+      sessionId: "dddddddd-0000-4000-8000-0000000000d2",
+      continuation: { workspace: "/project" },
+    })
+    .please();
+  const row = (record: typeof cloud) => ({
+    runner: "running" as const,
+    sessions: [{ record, label: cursorHeldLabel.working }],
+  });
+  expect(runningCursorSessionsSchema.safeParse(row(cloud)).success).toBe(false);
+  expect(runningCursorSessionsSchema.safeParse(row(local)).success).toBe(true);
 });

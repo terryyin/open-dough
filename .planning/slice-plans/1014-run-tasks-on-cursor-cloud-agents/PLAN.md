@@ -166,7 +166,7 @@ Observed 2026-12-21. `agent-launch-cloud-cursor.spec.ts` passed, 3 tests, on a C
 ### 4. Reopen the run and keep its branch distinct from trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the story offers **Open cloud agent** where a local session
 offers its terminal: the Selected story actions, the Sessions sidebar and
@@ -184,6 +184,8 @@ listing, the hosted label check must fail.
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-cursor.spec.ts e2e/sessions
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- --workers=1 frontend-tests/launches frontend-tests/sessions
 ```
+
+Observed 2026-12-21. Selected story actions, the Sessions sidebar, and a Recently done card offer **Open cloud agent** at `https://cursor.com/agents/${id}`. A finished controlled create stores `cursor/provider-branch`, leaves origin `main` at the base, and keeps the story on the Backlog. After a dashboard restart the same link and branch are shown. The page offers no terminal, Stop, or pull-request merge. `runningCursorSessionsSchema` rejects the hosted session even with a held working label. The cursor cloud spec and `e2e/sessions` passed, 164 tests. Frontend launches and sessions passed, 351 tests.
 
 ### 5. Land a finished refinement through the installed publication
 
@@ -331,6 +333,36 @@ created. No other slice-specific concern was identified.
 - The developer asked to try the slice again. Cursor establishes a start
   from `.agents/skills`, which the Codex installation layout provides and
   the Claude layout does not. The e2e must use that layout.
+- Slice 4 overran once at 18.2 active minutes (`storyOverruns` 5) after
+  writing the reopen behavior and before any proof. The checkout stayed
+  `b3f816c2ec2ee2adbc7c54da72fafb889ef7529a`. The uncommitted diff keeps
+  **Open cloud agent**, withholds the terminal and Stop for a cursor cloud
+  session, stores `git.branches[].branch` from the confirmed agent, and
+  rejects that session in `runningCursorSessionsSchema`.
+- Story boundary, after that overrun: the story stays. Delivered value is
+  slices 1–3, published: the machine key, the native create proof, the
+  hosted session, and **Run in Grok Build cloud** for refinement. Remaining
+  scope is the reopen proof, then the land and the execution wrap-up. The
+  overrun is one reopen outcome with its proof unstarted, so a
+  label-versus-branch split would not be visible to the developer. Keep
+  the diff. The restart adds the tests and runs slice 4's two proof
+  commands. It does not add a later branch poll or the installed
+  integrate. Another overrun of slice 4 stops for the developer.
+- Slice 4's restart reached 17.3 active minutes (`storyOverruns` 6) and
+  stops for the developer. Frontend launches and sessions passed, 351
+  tests. The e2e failed before restart: it looked for **Open cloud
+  agent** inside the Story A card, and the link is in Selected story
+  actions. The hosted-listing test was written and not run. The
+  uncommitted diff stays. The clock is paused.
+- The developer asked to try slice 4 again. The e2e looked for **Open cloud
+  agent** in Selected story actions, not inside the story card. That
+  journey passed, including the restart, with origin `main` unchanged.
+  The hosted listing check passed. Post-change refactor found no second
+  representation: the label, the terminal refusal, and the provider
+  branch stay in `cloudStory.ts`, `hostSession.ts`, and
+  `LaunchSessionNotice`. Formatting wrapped the reopen spec to 258 lines.
+  The create-request filters moved into `cloudCursor.ts`, and the spec
+  is 247 lines. No product edit. No edited code file exceeds 250 lines.
 
 ## Execution
 

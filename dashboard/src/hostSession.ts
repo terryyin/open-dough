@@ -66,6 +66,8 @@ const cursorCloudSessionSchema = z
     sessionId: z.string().regex(cursorCloudAgentId),
     name: z.string(),
     url: z.url(),
+    // The provider branch from the confirmed agent document, once it has one.
+    branch: z.string().min(1).optional(),
   })
   .refine(({ sessionId, url }) => url === `${cursorAgentPage}/${sessionId}`);
 
@@ -126,9 +128,17 @@ export function isCursorRunnerSession(
   return session.host === "cursor" && !isCloudSession(session);
 }
 
+// A Grok Build agent hosted in the cloud. Nothing here resumes or stops it.
+export function isCursorCloudSession(
+  session: HostSession,
+): session is CursorCloudSession {
+  return session.host === "cursor" && isCloudSession(session);
+}
+
 // Whether its host's client can show this session in a terminal on this
 // machine, where the host has one. A hosted Claude session opens only on
-// claude.ai.
+// claude.ai. A hosted Grok session opens only at its saved agent address.
+// A Codex cloud thread still opens in a terminal here.
 export function opensInTerminal(session: HostSession): boolean {
-  return !isClaudeCloudSession(session);
+  return !isClaudeCloudSession(session) && !isCursorCloudSession(session);
 }

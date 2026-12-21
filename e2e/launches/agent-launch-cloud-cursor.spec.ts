@@ -1,12 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
+import { existsSync } from "node:fs";
 import { nextAcceptedAttempt } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
+import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   pressStoryStart,
+  selectStory,
+  selectedStoryLink,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -17,8 +17,20 @@ import {
   expect,
   test as preparation,
 } from "../../dashboard/test-support/support/preparationPage.ts";
+import {
+  sharedDashboardBuild,
+  startDashboardServer,
+} from "../../dashboard/test-support/support/dashboardServer.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import { startCursorCloud, type CursorCloud } from "./cloudCursor.ts";
+import {
+  checkoutState,
+  gets,
+  leaveLocalWork,
+  posts,
+  saveKey,
+  startCursorCloud,
+  type CursorCloud,
+} from "./cloudCursor.ts";
 
 const test = preparation.extend<{ cursorCloud: CursorCloud }>({
   // eslint-disable-next-line no-empty-pattern
@@ -33,54 +45,6 @@ const test = preparation.extend<{ cursorCloud: CursorCloud }>({
 });
 
 test.use({ preparationHost: "codex" });
-
-const gitEnv = {
-  ...process.env,
-  GIT_AUTHOR_NAME: "Test",
-  GIT_AUTHOR_EMAIL: "test@example.com",
-  GIT_COMMITTER_NAME: "Test",
-  GIT_COMMITTER_EMAIL: "test@example.com",
-};
-
-function git(project: string, ...args: string[]) {
-  return execFileSync("git", args, {
-    cwd: project,
-    env: gitEnv,
-    stdio: ["ignore", "pipe", "pipe"],
-  })
-    .toString()
-    .trim();
-}
-
-function leaveLocalWork(project: string) {
-  git(project, "checkout", "-q", "-b", "local-unpushed");
-  writeFileSync(path.join(project, "pushed-later.txt"), "committed\n");
-  git(project, "add", "pushed-later.txt");
-  git(project, "commit", "-q", "-m", "local only");
-  writeFileSync(path.join(project, "uncommitted.txt"), "dirty\n");
-}
-
-function checkoutState(project: string) {
-  return {
-    branch: git(project, "rev-parse", "--abbrev-ref", "HEAD"),
-    head: git(project, "rev-parse", "HEAD"),
-    status: git(project, "status", "--porcelain"),
-  };
-}
-
-function saveKey(home: string) {
-  const directory = path.join(home, ".open-dough", "dashboard", "credentials");
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  writeFileSync(
-    path.join(directory, "grok.json"),
-    `${JSON.stringify({ apiKey: "grok_test_not_a_secret" })}\n`,
-    { mode: 0o600 },
-  );
-}
-
-function posts(cloud: CursorCloud) {
-  return cloud.requests().filter((request) => request.method === "POST");
-}
 
 test.beforeEach(async ({ page, origin, dashboard }) => {
   await publishCommittedOrigin(page, {
@@ -144,9 +108,7 @@ test("Cloud refinement creates one hosted agent for the pinned revision", async 
   expect(instruction).not.toContain(dashboard.home);
   expect(instruction).not.toMatch(/localhost|127\.0\.0\.1/);
   expect(JSON.stringify(body)).not.toMatch(/localhost|127\.0\.0\.1/);
-  expect(
-    cursorCloud.requests().filter((request) => request.method === "GET"),
-  ).toHaveLength(0);
+  expect(gets(cursorCloud)).toHaveLength(0);
   expect(keptLaunchRecords(dashboard)).toEqual([
     expect.objectContaining({
       session: expect.objectContaining({
@@ -185,9 +147,7 @@ test("A refused create shows the reason and saves no session", async ({
   await expect(card).toContainText("Repository not connected");
   expect(existsSync(launchStoreFile(dashboard))).toBe(false);
   expect(posts(cursorCloud)).toHaveLength(1);
-  expect(
-    cursorCloud.requests().filter((request) => request.method === "GET"),
-  ).toHaveLength(0);
+  expect(gets(cursorCloud)).toHaveLength(0);
   expect(checkoutState(origin.project)).toEqual(before);
 });
 
@@ -215,9 +175,7 @@ test("A lost create response retries that id and sends no second prompt", async 
     kind: "launched",
     session: { host: "cursor", sessionId: body.agentId },
   });
-  expect(
-    cursorCloud.requests().filter((request) => request.method === "GET"),
-  ).toEqual([
+  expect(gets(cursorCloud)).toEqual([
     expect.objectContaining({
       path: `/v1/agents/${encodeURIComponent(body.agentId)}`,
     }),
@@ -228,4 +186,62 @@ test("A lost create response retries that id and sends no second prompt", async 
       firstInput: { state: "confirmed", instruction: body.prompt.text },
     }),
   ]);
+});
+
+test("A finished cloud agent reopens on its provider branch and trunk stays", async ({
+  cursorCloud,
+  dashboard,
+  origin,
+  page,
+}) => {
+  cursorCloud.finishOn("cursor/provider-branch");
+  const before = checkoutState(origin.project);
+  const card = storyCard(parts(page).backlog, "Story A");
+  const dialog = await (
+    await pressStoryStart(card, "refinement")
+  ).chooseCloud("cursor");
+  const accepting = nextAcceptedAttempt(page);
+  await dialog.start();
+  const accepted = await accepting;
+  const outcome = await settledOutcome(dashboard, accepted.id);
+  expect(outcome).toMatchObject({ kind: "launched" });
+  const id = (posts(cursorCloud)[0]?.body as { agentId: string }).agentId;
+  const address = `https://cursor.com/agents/${id}`;
+  const link = selectedStoryLink(page, "Open cloud agent");
+  await expect(link).toHaveAttribute("href", address);
+  await expect(card).toContainText("cursor/provider-branch");
+  await expect(card).toBeVisible();
+  const absent = (
+    role: "button" | "link",
+    name: string | RegExp,
+    exact = false,
+  ) => page.getByRole(role, exact ? { name, exact: true } : { name });
+  await expect(absent("button", "Open terminal")).toHaveCount(0);
+  await expect(absent("button", "Stop", true)).toHaveCount(0);
+  await expect(absent("link", /pull request|merge/i)).toHaveCount(0);
+  await expect(absent("button", /pull request|merge/i)).toHaveCount(0);
+  expect(checkoutState(origin.project)).toEqual(before);
+  expect((await origin.originGit("rev-parse", "main")).trim()).toBe(
+    origin.revision("base"),
+  );
+  await page.goto("about:blank");
+  await dashboard.close();
+  const restarted = await startDashboardServer({
+    mode: "preview",
+    prebuilt: sharedDashboardBuild,
+    machine: origin.machine,
+    github: dashboard.github,
+    projectFolders: ["open-dough"],
+    port: Number(new URL(dashboard.baseURL).port),
+    extraEnv: { DOUGH_CURSOR_CLOUD_API: cursorCloud.origin },
+  });
+  try {
+    await page.goto("/");
+    await selectStory(card);
+    await expect(link).toHaveAttribute("href", address);
+    await expect(card).toContainText("cursor/provider-branch");
+    await expect(card).toBeVisible();
+  } finally {
+    await restarted.close();
+  }
 });
