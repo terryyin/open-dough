@@ -415,6 +415,32 @@ path exists. The land and wrap-up trigger does not, and whether a
 create with pull requests left off still opens one is unchecked until
 the plan's first slice.
 
+<a id="delete-a-merged-claude-cloud-branch"></a>
+
+### Delete the merged branch a Claude Code cloud execution leaves behind
+
+**Identity:** SEED-339#delete-a-merged-claude-cloud-branch
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+A developer who runs a story in Claude Code cloud gets the finished work on
+trunk and the story in Done, but its story branch stays on origin. Claude's
+cloud [cannot delete it](#claude-code-cloud-2026-12-21), so the developer has to
+find each branch, check that it is merged and delete it by hand.
+
+The Board deletes that branch with this computer's Git access once the story's
+closure is published and freshly fetched trunk contains the branch tip. A
+branch that holds work trunk lacks stays, and the developer can see why. Start
+then says what happens to the branch.
+
+For refinement: decide whether the same published closure also marks the
+launched session as finished, which the developer now does with **Mark as
+done**. [Find cloud sessions and see which finished](#find-cloud-sessions-and-see-which-finished)
+covers only Codex Cloud.
+
+**Effort hypothesis** — S.
+
 <a id="extend-claude-code-cloud-launches"></a>
 
 ### Choose settings, see input requests and start ad hoc work in Claude Code cloud

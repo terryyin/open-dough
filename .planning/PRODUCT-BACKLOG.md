@@ -34,6 +34,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Delete the merged branch a Claude Code cloud execution leaves behind](seeds/SEED-339-dashboard-cloud-agent-launches.md#delete-a-merged-claude-cloud-branch) — SEED-339#delete-a-merged-claude-cloud-branch
 - [Read failed CI logs through a current GitHub CLI](seeds/SEED-010-learn-from-execution-retrospectives.md#read-ci-logs-through-a-current-github-cli) — SEED-010#read-ci-logs-through-a-current-github-cli
 - [Admit a story whose Goal is written in a form its seeds already use](seeds/SEED-010-learn-from-execution-retrospectives.md#admit-the-goal-forms-seeds-use) — SEED-010#admit-the-goal-forms-seeds-use
 - [Leave no draft behind in the checkout that admitted it](seeds/SEED-010-learn-from-execution-retrospectives.md#leave-no-admitted-draft-behind) — SEED-010#leave-no-admitted-draft-behind
