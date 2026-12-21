@@ -23,11 +23,21 @@ test.each(["refinement", "execution"] as const)(
   },
 );
 
-test("a cursor cloud refinement is refused", async () => {
+test("a cursor cloud refinement is admitted", async () => {
+  const machine = await cloudStart(undefined, "cursor");
+
+  await expectAdmission(machine, "refinement");
+
+  expect(machine.run.mock.calls[0]?.[0].request).toMatchObject({
+    host: "cursor",
+  });
+});
+
+test("a cursor cloud execution is refused", async () => {
   await expectRefusal(
     await cloudStart(undefined, "cursor"),
-    "GraphBuild has no cloud",
-    "refinement",
+    "Grok Build cloud does not start execution",
+    "execution",
   );
 });
 

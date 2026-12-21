@@ -3,7 +3,7 @@
 // authorizes. Nothing here names this machine, whose dashboard the hosted
 // session cannot reach.
 import { hostedStartArgument } from "../../Distribution/src/skills/dough-execute-plan/scripts/hosted-start-input.mjs";
-import { cloudFlags } from "../src/cloudStory.ts";
+import { cloudFlags, cloudName } from "../src/cloudStory.ts";
 import { hostDescription } from "../src/hostDescription.ts";
 import type { StoryLaunchRequest } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -30,6 +30,14 @@ export function cloudInstruction(
     launch,
   });
   const execution = workflow === "execution";
+  if (host === "cursor")
+    return [
+      `Run the installed tracked workflow in this hosted ${cloudName(host)} session, unattended. Nobody will answer questions: decide routine choices yourself, and stop with a report if truly blocked.`,
+      `Before any mutation, verify that the GitHub origin is ${source.repository}, that freshly fetched ${target} is exactly ${revision}, and that ${identity} is queued there. Stop on any mismatch.`,
+      `No assignment exists yet. Pass this argument unchanged to the installed preparation start command, and never start without it: ${hostedStart}`,
+      `Use Story Branch Mode, never Trunk Mode. Publish onto the branch this platform pushes, starting from ${revision}. Stop before land or wrap-up. No pull request, no force push.`,
+      `Report the published branch, or any blocker. Do not land it and do not wrap it up.`,
+    ].join("\n");
   return [
     `Run the installed tracked workflow in this hosted ${hostDescription(host).name} cloud session, unattended. Nobody will answer questions: decide routine choices yourself, and stop with a report if truly blocked.`,
     `Before any mutation, verify that the GitHub origin is ${source.repository}, that freshly fetched ${target} is exactly ${revision}, and that ${identity} is ${execution ? "queued and Ready" : "queued"} there. Stop on any mismatch.`,

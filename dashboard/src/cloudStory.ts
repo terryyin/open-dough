@@ -21,6 +21,9 @@ const clouds: Partial<
       readonly sessions: string;
       readonly mergedBranch: "deleted" | "stays";
       readonly takesSettings?: true;
+      // Absent means this host's cloud can start execution. False keeps
+      // that offer off until the journey exists.
+      readonly execution?: false;
     }
   >
 > = {
@@ -36,6 +39,12 @@ const clouds: Partial<
     sessions: "Codex Cloud's own history",
     mergedBranch: "deleted",
     takesSettings: true,
+  },
+  cursor: {
+    name: "Grok Build cloud",
+    sessions: "https://cursor.com/agents",
+    mergedBranch: "stays",
+    execution: false,
   },
 };
 
@@ -78,6 +87,28 @@ export function cloudHostRefusal(host: HostIdentity): string | undefined {
     : undefined;
 }
 
+// Whether Start shows this host's cloud checkbox for `workflow`.
+export function cloudChoiceOffered(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+  executionAllowed: boolean,
+): boolean {
+  const cloud = clouds[host];
+  if (cloud === undefined) return false;
+  if (workflow === "refinement") return true;
+  return executionAllowed && cloud.execution !== false;
+}
+
+// Why execution is withheld for a host whose cloud starts refinement only.
+export function cloudExecutionOfferRefusal(
+  host: HostIdentity,
+  workflow: LaunchWorkflow,
+): string | undefined {
+  if (workflow !== "execution" || clouds[host]?.execution !== false)
+    return undefined;
+  return `${cloudName(host)} does not start execution. Nothing was submitted.`;
+}
+
 // Why a story cannot be executed in the cloud, or nothing when it can. The
 // plan's mode comes first: revising a plan can also outdate its assessment.
 export function cloudExecutionRefusal(
@@ -112,6 +143,11 @@ export function cloudWords(
   target: string,
 ) {
   const name = cloudName(host);
+  if (host === "cursor")
+    return {
+      description: `${name} uses a hosted checkout. Trunk Mode is not available.`,
+      effects: `Start authorizes ${name} to publish one story branch. The dashboard lands that branch when the run finishes. Stop before land or wrap-up. Cloud usage may incur charges.`,
+    };
   const site = clouds[host]?.site;
   const afterMerge =
     clouds[host]?.mergedBranch === "deleted"

@@ -40,6 +40,11 @@ Trunk Mode is refused for this host.
 - Read the Grok Build user API key with `readGrokBuildAPIKey()` from
   `~/.open-dough/dashboard/credentials/grok.json`. The browser receives only
   `{configured: boolean}`. The key stays out of git, prompts, and logs.
+- The Board offers **Run in Grok Build cloud** for refinement. Execution
+  stays refused until slice 6. The dialog says the session publishes one
+  story branch, the dashboard lands it when the run finishes, and the
+  session stops before land or wrap-up. It does not say the hosted session
+  merges into trunk.
 - Trunk through the Claude cloud launch path and the
   unconfirmed-cloud-start settlement is merged at
   `8a2b17800229d556234818ef5bfe84bef9227ce1`. Later slices extend that
@@ -134,7 +139,7 @@ Observed 2026-12-21. `launch-record-session-rules.spec.ts` parses a cursor cloud
 ### 3. Start cloud refinement from a queued story
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: with Grok Build chosen, a developer selects **Run in Grok Build
 cloud** and starts a queued story. The dashboard stores the `bc-<uuid>`
@@ -155,6 +160,8 @@ repeated id.
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-cursor.spec.ts
 ```
+
+Observed 2026-12-21. `agent-launch-cloud-cursor.spec.ts` passed, 3 tests, on a Codex installation layout so Cursor's `.agents` skills establish the start. The controlled create sent one POST with `autoCreatePR` false, `workOnCurrentBranch` false, and `startingRef` set to the pinned revision. The instruction named Story Branch Mode and that revision, and contained no local path or loopback address. A refusal saved no session. A dropped response was recovered by GET of the same id and sent no second POST. The project checkout stayed on its unpushed branch with its uncommitted edit, and the published trunk SHA stayed at the base.
 
 ### 4. Reopen the run and keep its branch distinct from trunk
 
@@ -301,6 +308,29 @@ created. No other slice-specific concern was identified.
   250 lines or fewer, and runs the Codex cloud journeys. It does not
   search for further readers. Another overrun of this slice stops for
   the developer.
+- Slice 3 overran once at 18.1 active minutes (`storyOverruns` 3) while
+  reading, with no edit. The checkout stayed
+  `aca9c59ecfeba6db08173a71cb0eb5143c9fae1d`.
+- Story boundary, after that overrun: the story stays. Delivered value is
+  slices 1 and 2, published: the machine key, the native create proof, and
+  a hosted cursor session that is not resumed locally. Remaining scope is
+  the Board start, reopen, land, and execution wrap-up. Slice 3 wrote
+  nothing, so the overrun is not two user outcomes. A session-or-launch
+  split would not be visible to the developer. The sizing reason for
+  continuing is to implement the create and the **Run in Grok Build cloud**
+  offer from the files already identified, with no further discovery pass.
+  Another overrun of slice 3 stops for the developer.
+- Slice 3's restart reached 35.1 active minutes (`storyOverruns` 4) and
+  stops for the developer. The uncommitted create, refinement offer, and
+  tests stay in the worktree. Admission of a cursor cloud refinement and
+  refusal of cursor cloud execution passed, and the existing cloud-choice
+  dialog spec passed. The new e2e timed out: the dialog was **Start
+  refinement in GraphBuild**, and **Run in Grok Build cloud** was not in
+  it. `offersCloud` also requires `establishesStart`. That check was not
+  finished.
+- The developer asked to try the slice again. Cursor establishes a start
+  from `.agents/skills`, which the Codex installation layout provides and
+  the Claude layout does not. The e2e must use that layout.
 
 ## Execution
 

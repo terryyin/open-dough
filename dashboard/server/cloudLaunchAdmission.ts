@@ -2,6 +2,7 @@
 // No kept local workspace, reporting client, or machine path can move with it.
 import { interpretPublishedBacklog } from "../src/publishedBacklog.ts";
 import {
+  cloudExecutionOfferRefusal,
   cloudExecutionRefusal,
   cloudHostRefusal,
   cloudName,
@@ -100,7 +101,9 @@ export async function pinCloudRequest(
   machine: LaunchMachine,
 ) {
   const cloud = cloudName(request.host);
-  const unsupported = cloudHostRefusal(request.host);
+  const unsupported =
+    cloudHostRefusal(request.host) ??
+    cloudExecutionOfferRefusal(request.host, request.workflow);
   if (unsupported !== undefined) return refused(unsupported);
   const takesSettings = cloudTakesSettings(request.host);
   if (
