@@ -311,6 +311,19 @@ any session data arrives, so the saving is in bytes and in reads finishing
 sooner, not in the first usable card. Times on a real slow link were not
 measured, since the developer was away.
 
+## Execution complete
+
+Product advice: keep the change as delivered; session data per visit fell from
+443 kB to 28–40 kB and `done-history-traffic.spec.ts` guards it. Do not chase a
+faster first card on this evidence: it was never limited by session data, and
+the second opening overview read delays only the Done counts. Revisit only if a
+real slow-link run shows that delay matters. Refusing reads from tabs opened
+before an update shows the Dashboard has no "newer build, reload" signal; a
+future wire-format change will strand open phone tabs the same way, which may
+deserve its own backlog candidate. Three comments still describe the overview
+as complete (`agentLaunch.ts` 100–103 and 184–186, `machineSessionsReads.ts`
+36–38), and `doneStoryFollowUp.ts` 71 computes Done sessions nobody reads.
+
 ## Learnings
 
 - Slice 1: `dashboard/src/sessionHistory.ts` owns the keys, query form and
