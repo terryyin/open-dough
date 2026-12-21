@@ -58,7 +58,7 @@ export function GrokBuildSettings({
         <h2 id="settings-grok-build-heading">Grok Build</h2>
       </div>
       <p role="status" className="grok-build-status">
-        API key:{" "}
+        Grok Build key:{" "}
         {status === undefined
           ? "Status unavailable"
           : status.configured
@@ -95,7 +95,7 @@ export function GrokBuildSettings({
             className="frame-button frame-button-primary"
             disabled={busy}
           >
-            Save API key
+            Save Grok Build key
           </button>
           {(status?.configured || problem) && (
             <button
@@ -106,7 +106,7 @@ export function GrokBuildSettings({
                 void update(true);
               }}
             >
-              Remove API key
+              Remove Grok Build key
             </button>
           )}
         </div>

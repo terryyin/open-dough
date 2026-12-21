@@ -49,7 +49,7 @@ async function expectReadySettings() {
     .toHaveTextContent("API key: Not configured");
   await expect
     .element(settingsRegion("Grok Build").getByRole("status"))
-    .toHaveTextContent("API key: Not configured");
+    .toMatchTextContent("Not configured");
   await expect.element(choice).toBeEnabled();
 }
 

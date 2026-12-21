@@ -35,16 +35,16 @@ test("Grok Build settings show whether a key is saved and send a new key without
   );
   const section = page.getByRole("region", { name: "Grok Build", exact: true });
   await expect
-    .element(section.getByRole("status").filter({ hasText: "API key:" }))
-    .toHaveTextContent("API key: Not configured");
+    .element(section.getByRole("status").filter({ hasText: "Grok Build key:" }))
+    .toHaveTextContent("Grok Build key: Not configured");
 
   await userEvent.fill(section.getByLabelText("Grok Build API key"), key);
   await userEvent.click(
-    section.getByRole("button", { name: "Save API key", exact: true }),
+    section.getByRole("button", { name: "Save Grok Build key", exact: true }),
   );
   await expect
-    .element(section.getByRole("status").filter({ hasText: "API key:" }))
-    .toHaveTextContent("API key: Configured");
+    .element(section.getByRole("status").filter({ hasText: "Grok Build key:" }))
+    .toHaveTextContent("Grok Build key: Configured");
   expect(save).toHaveBeenCalledWith(key);
   expect(document.body.textContent).not.toContain(key);
   await expect
