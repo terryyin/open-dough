@@ -8,10 +8,10 @@
 
 A bounded test-strengthening correction from a Dough Intent Coverage report on
 revision `e1ef40833285e095f2f5d6286cd2e70498e33efb`, the execution of
-[Open the Board without downloading every Done session](../../seeds/SEED-494-open-the-board-without-downloading-every-done-session.md#open-the-board-without-downloading-every-done-session)
-under plan `.planning/slice-plans/1021-open-the-board-without-done-history/PLAN.md`
-at `e1ef40833`. That plan folder is removed at the story's wrap-up; read it
-from the commit before that cleanup.
+SEED-494#open-the-board-without-downloading-every-done-session. Its story and
+plan are recoverable from the before-cleanup commit `0d5feed21`:
+`.planning/seeds/SEED-494-open-the-board-without-downloading-every-done-session.md`
+and `.planning/slice-plans/1021-open-the-board-without-done-history/PLAN.md`.
 
 ## Current findings
 
