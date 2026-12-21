@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "sessionId": "5cd8d56f-933c-4c20-9574-790d3357e5a2",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T23:43:04.958Z",
+  "story": "SEED-339#find-cloud-sessions-and-see-which-finished",
+  "ranges": [
+    {
+      "base": "6d9c606893fe5345dbf8ae706596fe0a5bc1e0c0",
+      "candidate": "8b83754efb466e6283f3a7a164ff95eefd779af2"
+    },
+    {
+      "base": "8b83754efb466e6283f3a7a164ff95eefd779af2",
+      "candidate": "e8a5f7c21362c75a01bd414734ad24a62422ca5a"
+    },
+    {
+      "base": "e8a5f7c21362c75a01bd414734ad24a62422ca5a",
+      "candidate": "692dcf31fa67cf0bf5f876aca705873c0217a172"
+    },
+    {
+      "base": "692dcf31fa67cf0bf5f876aca705873c0217a172",
+      "candidate": "372931a3724c1a9e79aeb2005876a1eb769fc49b"
+    },
+    {
+      "base": "372931a3724c1a9e79aeb2005876a1eb769fc49b",
+      "candidate": "94f5cd5426b281d322cf362f55243102950fe4ea"
+    },
+    {
+      "base": "94f5cd5426b281d322cf362f55243102950fe4ea",
+      "candidate": "d6bd57f43c61c7b6a36a8d93c80947a56936feae"
+    },
+    {
+      "base": "d6bd57f43c61c7b6a36a8d93c80947a56936feae",
+      "candidate": "32472aeefef6121170b799e97c079a7c5ae4613e"
+    },
+    {
+      "base": "32472aeefef6121170b799e97c079a7c5ae4613e",
+      "candidate": "f5e6edb3af5bbeef5ee8a6961f8fd49f54315e3a"
+    },
+    {
+      "base": "f5e6edb3af5bbeef5ee8a6961f8fd49f54315e3a",
+      "candidate": "3b21850a676b067e1a3e2ec38d67e163bcc0f101"
+    },
+    {
+      "base": "3b21850a676b067e1a3e2ec38d67e163bcc0f101",
+      "candidate": "9e5f06c0b4260c97d17ef8c947acfa03ed444c26"
+    },
+    {
+      "base": "9e5f06c0b4260c97d17ef8c947acfa03ed444c26",
+      "candidate": "ac5d1cb9ae6e22accd0a3c60addc5152fb55387a"
+    },
+    {
+      "base": "ac5d1cb9ae6e22accd0a3c60addc5152fb55387a",
+      "candidate": "f223c7ac638ac9cc18114436e927fa5d1b62be4d"
+    },
+    {
+      "base": "f223c7ac638ac9cc18114436e927fa5d1b62be4d",
+      "candidate": "ab841efa7ea87630ef401962946c1f8b64c7b827"
+    },
+    {
+      "base": "ab841efa7ea87630ef401962946c1f8b64c7b827",
+      "candidate": "4de7ee147680f894a15b09688767916871a591e8"
+    },
+    {
+      "base": "4de7ee147680f894a15b09688767916871a591e8",
+      "candidate": "db20ed401e226c36fa17838a828c0f25f066398b"
+    },
+    {
+      "base": "db20ed401e226c36fa17838a828c0f25f066398b",
+      "candidate": "4ca2bd1ff46497a7651007be919165164b3afc81"
+    },
+    {
+      "base": "4ca2bd1ff46497a7651007be919165164b3afc81",
+      "candidate": "5246032ae18af9a94282e98b5bf1ced363d6eb1d"
+    },
+    {
+      "base": "5246032ae18af9a94282e98b5bf1ced363d6eb1d",
+      "candidate": "22807a0c7623b7d3006263a2c70fec290ecbddea"
+    }
+  ]
+}
