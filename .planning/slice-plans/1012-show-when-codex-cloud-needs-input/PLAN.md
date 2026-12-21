@@ -206,6 +206,19 @@ benign disposable marker, with work held for a refusal.
   [Cloud adapter in CLI 0.179.0](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/app-server-client/src/cloud_backend/mod.rs#L963-L968)
   directs approval responses to another client. Computer Use refused
   access to the desktop app, leaving that surface unverified.
+- Reopened the same thread in the CLI and used `/status` to inspect
+  **Configuration**. It showed **Server: Cloud** and **Permissions:
+  Custom (read-only with network access, Approve for me)**. The
+  [Cloud activation request](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cloud-client/src/activation_wire.rs#L21-L39)
+  selects the thread and returns the resolved reviewer in its response.
+- The CLI plugin catalog showed GitHub. Following the
+  [Cloud plugin capability check](https://learn.chatgpt.com/docs/plugins#check-a-plugin-in-an-existing-codex-cloud-chat),
+  resumed the same thread with one read-only turn asking whether its
+  tool declarations included a GitHub write action in the private
+  fixture or a way to select a human reviewer for this thread. The
+  hosted response reported neither and confirmed shell `auto_review`.
+  The capability check completed, and an independent `git ls-remote`
+  confirmed `origin/main` still pointed to the single Take.
 - Slice 2 remains planned. A new probe requires a Cloud environment
   that produces a genuine human approval and a client that can decline
   it on the same thread. The Dashboard terminal acceptance and cold
