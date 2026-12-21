@@ -143,6 +143,12 @@ cases. Scratch breaks of the words, the command and the kept session each fail
 the extended folder case. Refactor pass skipped: only the subject specs and one
 shared constant changed.
 
+## Execution complete
+
+Product advice: no change. All four findings are settled. A sibling story that
+adds a cloud host must state its `sessions` and `mergedBranch` in the `clouds`
+table.
+
 ## Proof and delivery
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
