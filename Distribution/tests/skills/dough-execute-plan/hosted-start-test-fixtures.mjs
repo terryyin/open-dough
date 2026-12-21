@@ -7,17 +7,9 @@ import { configureDeveloper } from "./workspace-publication-startup-test-fixture
 const gitHubUrl = "https://x-access-token:s3cret@github.com/Example/Probe.git";
 export const launch = "launch-7f3a";
 
-// This process's environment with no host signal but `signals`.
-export function environment(signals = {}) {
-  const env = { ...process.env };
-  for (const signal of [
-    "CLAUDE_CODE_REMOTE",
-    "CODEX_CAAS_SESSION_ID",
-    "CODEX_ENVIRONMENT_ID",
-  ])
-    delete env[signal];
-  return { ...env, ...signals };
-}
+// This process's environment, in which the runner leaves no host signal
+// (scripts/test-environment.bash), with `signals`.
+export const environment = (signals = {}) => ({ ...process.env, ...signals });
 export const hostedClaude = environment({ CLAUDE_CODE_REMOTE: "true" });
 
 // The launch's input for `identity` and `workflow` at `revision`, as flags.

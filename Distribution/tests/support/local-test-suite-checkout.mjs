@@ -53,6 +53,7 @@ export function suiteRunnerLayer() {
       "dashboard/test-support/support/suiteDeadline.mjs",
       "dashboard/test-support/support/browserArgs.ts",
       "dashboard/test-support/support/browserTestGroups.mjs",
+      "dashboard/test-support/support/disposableTestMachine.mjs",
       "dashboard/test-support/support/fullSuiteSelection.mjs",
       "dashboard/test-support/support/groupSelection.mjs",
       "dashboard/test-support/support/groupOutputs.mjs",

@@ -102,7 +102,7 @@ requires each host's `mergedBranch`.
 ### 3. Run Open Dough's tests inside a hosted session
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a hosted session's environment → the ordinary test commands → the
 same verdict as on a developer's machine. The hosted specs still set their
@@ -111,6 +111,11 @@ own signals.
 Proof: the second premise's command exits 0 with each of the three signals
 set, as do one Dashboard backend launch spec and one e2e launch spec that
 start work. Remove the clearing and see the first fail.
+
+Accepted proof: before the change the shell, backend and e2e specs failed with
+`hosted-start-refused` under `CLAUDE_CODE_REMOTE`; after it all three pass with
+each signal. `test-runner-ci-environment.sh` and `dashboard-cloud-host.sh` fail
+without the clearing and keep it.
 
 ### 4. Prove cloud refusals once, at the cheapest boundary
 
