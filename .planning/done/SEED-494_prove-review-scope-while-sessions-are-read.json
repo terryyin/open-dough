@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-494#prove-review-scope-while-sessions-are-read",
+  "title": "Prove Review scope while a story's sessions are still read",
+  "completedAt": "2026-12-21T10:02:38.597Z",
+  "developer": "Terry Yin",
+  "agent": "Ai-chan",
+  "host": "claude"
+}

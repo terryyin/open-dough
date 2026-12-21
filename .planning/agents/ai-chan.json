@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Ai-chan",
-  "email": "ai-chan@example.org",
-  "identity": "SEED-494#prove-review-scope-while-sessions-are-read",
-  "mode": "story-branch",
-  "branch": "claude/prove-review-scope-while-a-story-s-sessions-are",
-  "host": "claude"
-}
