@@ -9,6 +9,7 @@
 // wait, Recover answers failed for unconfirmed delivery and does not
 // kill the client.
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { showsCursorCannotLoad } from "../../../src/cursorCannotLoad.ts";
 import { hostName } from "../../../src/sessionCapabilities.ts";
 import type { RecoverSessionAnswer } from "../../../src/sessionRecovery.ts";
@@ -74,7 +75,7 @@ async function afterKeep(
   }
   const screen = kept.screen ?? "";
   if (showsCursorWorkspaceTrust(screen)) {
-    if (record.session.host === "cursor") {
+    if (isCursorRunnerSession(record.session)) {
       await hangupCursorClient(record.session);
     }
     return {
@@ -95,7 +96,7 @@ export async function recoverCursorSession(
   record: LaunchRecord,
   launches: AgentLaunches,
 ): Promise<RecoverSessionAnswer> {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     return {
       kind: "failed",
       explanation: `Only a ${hostName("cursor")} session can be recovered this way.`,

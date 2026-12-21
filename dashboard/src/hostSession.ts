@@ -53,10 +53,28 @@ const codexSessionSchema = z.object({
     .optional(),
 });
 
+// A cursor session hosted in the cloud. Nothing on this machine continues it;
+// its address is the only way back to it. Tried before the local cursor
+// session, which shares host "cursor".
+const cursorCloudAgentId =
+  /^bc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const cursorAgentPage = "https://cursor.com/agents";
+const cursorCloudSessionSchema = z
+  .object({
+    host: z.literal("cursor"),
+    location: z.literal("cloud"),
+    sessionId: z.string().regex(cursorCloudAgentId),
+    name: z.string(),
+    url: z.url(),
+  })
+  .refine(({ sessionId, url }) => url === `${cursorAgentPage}/${sessionId}`);
+
 // The printed create-chat id, plus the workspace and resume command that
 // continue it. No alias and no endpoint.
 const cursorSessionSchema = z.object({
   host: z.literal("cursor"),
+  // A hosted session has its own shape above.
+  location: z.undefined().optional(),
   sessionId: z.uuid(),
   name: z.string(),
   continuation: z.object({
@@ -71,6 +89,7 @@ const cursorSessionSchema = z.object({
 
 export const hostSessionSchema = z.union([
   claudeCloudSessionSchema,
+  cursorCloudSessionSchema,
   z.discriminatedUnion("host", [
     claudeSessionSchema,
     codexSessionSchema,
@@ -81,13 +100,14 @@ export const hostSessionSchema = z.union([
 export type ClaudeSession = z.infer<typeof claudeSessionSchema>;
 export type ClaudeCloudSession = z.infer<typeof claudeCloudSessionSchema>;
 export type CodexSession = z.infer<typeof codexSessionSchema>;
+export type CursorCloudSession = z.infer<typeof cursorCloudSessionSchema>;
 export type CursorSession = z.infer<typeof cursorSessionSchema>;
 export type HostSession = z.infer<typeof hostSessionSchema>;
 
 export function isCloudSession(
   session: HostSession,
 ): session is HostSession & { readonly location: "cloud" } {
-  return session.host !== "cursor" && session.location === "cloud";
+  return session.location === "cloud";
 }
 
 // A session hosted on claude.ai: no client here lists or controls it, so its
@@ -96,6 +116,14 @@ export function isClaudeCloudSession(
   session: HostSession,
 ): session is ClaudeCloudSession {
   return session.host === "claude" && isCloudSession(session);
+}
+
+// A local Cursor session the runner resumes. A hosted agent has no
+// continuation on this machine.
+export function isCursorRunnerSession(
+  session: HostSession,
+): session is CursorSession {
+  return session.host === "cursor" && !isCloudSession(session);
 }
 
 // Whether its host's client can show this session in a terminal on this

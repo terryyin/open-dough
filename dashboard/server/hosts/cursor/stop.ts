@@ -3,6 +3,7 @@
 // nothing. Anything else — still held, runner not answering, hangup not
 // delivered — throws a HostOperationFailure naming the remaining state.
 import type { HostSession } from "../../../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { cursorRunnerSentence } from "../../../src/cursorRunnerSessions.ts";
 import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
@@ -24,7 +25,7 @@ export async function stopCursor(
   session: HostSession,
   signal: AbortSignal,
 ): Promise<void> {
-  if (session.host !== "cursor") {
+  if (!isCursorRunnerSession(session)) {
     throw new HostOperationFailure("This is not a Cursor session.");
   }
   const delivered = await hangupCursorClient(session, undefined, signal);

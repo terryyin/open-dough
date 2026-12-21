@@ -119,7 +119,9 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   for (const flag of omitted) {
     expect(client.args).not.toContain(flag);
     expect(
-      record?.session.host === "cursor" ? record.session.continuation.args : [],
+      record?.session.host === "cursor" && record.session.location !== "cloud"
+        ? record.session.continuation.args
+        : [],
     ).not.toContain(flag);
   }
   expect(record?.request).not.toHaveProperty("model");

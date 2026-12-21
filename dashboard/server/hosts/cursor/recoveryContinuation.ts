@@ -3,9 +3,10 @@
 // the agent to continue from the worktree's state without opening another
 // assignment. The original first prompt is never pasted again.
 import { launchKindName, type LaunchRecord } from "../../../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 
 export function cursorRecoveryContinuation(record: LaunchRecord): string {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     throw new Error("Only a Cursor session has a recovery continuation.");
   }
   const workflow = launchKindName(record.request.workflow);

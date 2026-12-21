@@ -7,6 +7,7 @@
 // finished, marked done, or absent from last-held are not started.
 import { homedir } from "node:os";
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import { sessionUnfinished } from "../../../src/sessionRecovery.ts";
 import { keptRecordsByProject } from "../../launchRecordStore.ts";
@@ -29,7 +30,7 @@ async function reviveOne(
   record: LaunchRecord,
   home: string,
 ): Promise<void> {
-  if (record.session.host !== "cursor") return;
+  if (!isCursorRunnerSession(record.session)) return;
   const workspace = record.session.continuation.workspace;
   const state = directoryState(workspace);
   if (state.kind !== "available") return;
@@ -60,7 +61,7 @@ async function afterKeep(
   record: LaunchRecord,
   home: string,
 ): Promise<void> {
-  if (record.session.host !== "cursor") return;
+  if (!isCursorRunnerSession(record.session)) return;
   if (
     kept.kind === "unreachable" ||
     kept.kind === "missing" ||
@@ -92,7 +93,7 @@ async function lastHeldUnfinishedCandidates(
   const candidates: { sourceId: string; record: LaunchRecord }[] = [];
   for (const [sourceId, records] of byProject) {
     for (const record of records) {
-      if (record.session.host !== "cursor") continue;
+      if (!isCursorRunnerSession(record.session)) continue;
       const key = sessionKey(record.session);
       if (!lastHeld.has(key) || heldKeys.has(key)) continue;
       if (!sessionUnfinished(record)) continue;

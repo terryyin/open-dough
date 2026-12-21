@@ -3,6 +3,7 @@
 // launch wait and type a continuation only when first input is confirmed;
 // callers choose ensure-port keep versus accepting-port keep.
 import type { LaunchRecord } from "../../../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { launchWait } from "../../launchWait.ts";
 import { cursorAgent } from "./exec.ts";
 import { cursorResumeFlags } from "./command.ts";
@@ -32,7 +33,7 @@ function resumeCursorArgs(record: LaunchRecord): {
   readonly args: readonly string[];
   readonly cwd: string;
 } {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     throw new Error("Only a Cursor session can be resumed.");
   }
   const { continuation } = record.session;
@@ -51,7 +52,7 @@ export function cursorResumeKeepRequest(
   sourceId: string,
   options: { readonly configScope?: string } = {},
 ): CursorKeepRequest {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     throw new Error("Only a Cursor session can be resumed.");
   }
   const { command, args, cwd } = resumeCursorArgs(record);

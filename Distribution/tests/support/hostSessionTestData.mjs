@@ -10,6 +10,7 @@
 /** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeCloudSession} ClaudeCloudSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CodexSession} CodexSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CursorSession} CursorSession */
+/** @typedef {import("../../../dashboard/src/hostSession.ts").CursorCloudSession} CursorCloudSession */
 /**
  * A Codex session with its saved continuation; only a predecessor record
  * lacks one.
@@ -170,8 +171,23 @@ export function cursorSession({
 }
 
 /**
+ * A Cursor agent hosted in the cloud, at its address on cursor.com.
+ * @param {string} sessionId its `bc-…` id
+ * @returns {(name: string) => CursorCloudSession}
+ */
+export function cursorCloudSession(sessionId) {
+  return (name) => ({
+    host: "cursor",
+    location: "cloud",
+    sessionId,
+    name,
+    url: `https://cursor.com/agents/${sessionId}`,
+  });
+}
+
+/**
  * A host session on its own, named by its ID unless stated.
- * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession} Session
+ * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession | CursorCloudSession} Session
  */
 class HostSessionBuilder {
   /** @type {(name: string) => Session} */
@@ -218,4 +234,7 @@ export const hostSessionChoices = {
   /** @param {CursorFacts} facts */
   cursor: (facts) =>
     new HostSessionBuilder(cursorSession(facts), facts.sessionId),
+  /** @param {string} sessionId a hosted agent's `bc-…` id */
+  cursorCloud: (sessionId) =>
+    new HostSessionBuilder(cursorCloudSession(sessionId), sessionId),
 };

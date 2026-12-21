@@ -6,7 +6,10 @@
 // the same prompt. It does not resume the exited session id.
 import { randomUUID } from "node:crypto";
 import type { LaunchRecord } from "../../../src/launchRecord.ts";
-import type { CursorSession } from "../../../src/hostSession.ts";
+import {
+  isCursorRunnerSession,
+  type CursorSession,
+} from "../../../src/hostSession.ts";
 import { hostName } from "../../../src/sessionCapabilities.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
@@ -42,7 +45,7 @@ function savedInstruction(record: LaunchRecord): string | undefined {
 export const recoverUnconfirmedCursor: NonNullable<
   LaunchHost["recover"]
 > = async (record, signal, recording) => {
-  if (record.session.host !== "cursor") {
+  if (!isCursorRunnerSession(record.session)) {
     return {
       kind: "failed",
       reason: "refused",

@@ -1,6 +1,7 @@
 // Public Cursor boundary. Native commands and prompt spelling stay private.
 import path from "node:path";
 import type { LaunchRecord } from "../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../src/hostSession.ts";
 import type { LaunchHost } from "./launchHosts.ts";
 import { launchCursor } from "./hosts/cursor/launch.ts";
 import { recoverUnconfirmedCursor } from "./hosts/cursor/unconfirmedReplacement.ts";
@@ -27,7 +28,7 @@ export const cursorHost: LaunchHost = {
   // Scope removal unlinks its `chats` symlink instead of following it, so
   // the shared configuration and saved conversation stay untouched.
   recordRemoved: async (record: LaunchRecord) => {
-    if (record.session.host !== "cursor") return;
+    if (!isCursorRunnerSession(record.session)) return;
     const scope = record.session.continuation.configScope;
     if (scope !== undefined) await removeCursorSessionScope(scope);
   },

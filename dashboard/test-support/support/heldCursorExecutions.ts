@@ -51,11 +51,17 @@ export async function openHeldCursorExecutions(
     expect(launched.status).toBe(200);
     const body = JSON.parse(launched.body) as {
       kind: string;
-      record?: { session?: { host?: string; sessionId?: string } };
+      record?: {
+        session?: { host?: string; sessionId?: string; location?: string };
+      };
     };
     expect(body).toMatchObject({ kind: "launched" });
     const sessionId = body.record?.session?.sessionId;
-    if (body.record?.session?.host !== "cursor" || sessionId === undefined) {
+    if (
+      body.record?.session?.host !== "cursor" ||
+      body.record.session.location === "cloud" ||
+      sessionId === undefined
+    ) {
       throw new Error("Missing a held Cursor execution.");
     }
     expect(sessionIds).not.toContain(sessionId);
@@ -69,7 +75,11 @@ export async function openHeldCursorExecutions(
     const client = cursor
       .attaches()
       .find((each) => each.sessionId === sessionId);
-    if (record?.session.host !== "cursor" || client === undefined)
+    if (
+      record?.session.host !== "cursor" ||
+      record.session.location === "cloud" ||
+      client === undefined
+    )
       throw new Error("Missing a held Cursor execution.");
     expect(record.request).toMatchObject({
       identity: story.identity,

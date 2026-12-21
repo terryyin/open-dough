@@ -113,7 +113,7 @@ replacementTest(
     }
     const scope = recordedScope(scoped);
     const workspace =
-      scoped.session.host === "cursor"
+      scoped.session.host === "cursor" && scoped.session.location !== "cloud"
         ? scoped.session.continuation.workspace
         : "";
     const stalePid = readCursorRunnerAddress(dashboard.home)?.pid;
@@ -156,13 +156,12 @@ replacementTest(
     await launch.fillDraft("trigger replacement of the stale runner");
     await launch.start();
     await expect
-      .poll(() => keptRecords(dashboard.home).length, {
-        timeout: launchWaitMs,
-      })
+      .poll(() => keptRecords(dashboard.home).length, { timeout: launchWaitMs })
       .toBe(3);
     const thirdSessionId = keptRecords(dashboard.home).find(
       (record) =>
         record.session.host === "cursor" &&
+        record.session.location !== "cloud" &&
         record.session.sessionId !== scopedId &&
         record.session.sessionId !== otherId,
     )?.session.sessionId;

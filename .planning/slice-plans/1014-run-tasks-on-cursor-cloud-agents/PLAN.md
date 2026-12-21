@@ -40,15 +40,13 @@ Trunk Mode is refused for this host.
 - Read the Grok Build user API key with `readGrokBuildAPIKey()` from
   `~/.open-dough/dashboard/credentials/grok.json`. The browser receives only
   `{configured: boolean}`. The key stays out of git, prompts, and logs.
-- Before slice 2, merge the trunk that already holds the Claude cloud launch
-  path and the unconfirmed-cloud-start settlement into this story branch.
-  Slice 1 does not use that path. Later slices extend the landed launch
-  code. Recheck the 250-line counts after that merge; the counts below are
-  from the Take.
-- `launchRequest.ts` is 250 lines. Do not edit it: `location: "cloud"` already
-  applies to any story host. Keep new wording in `cloudStory.ts`. `StartLaunch.tsx`
-  is 244 lines and `SessionEntry.tsx` is 246; a Grok label or offer that would
-  push either past 250 moves into `cloudStory.ts` in the same slice.
+- Trunk through the Claude cloud launch path and the
+  unconfirmed-cloud-start settlement is merged at
+  `8a2b17800229d556234818ef5bfe84bef9227ce1`. Later slices extend that
+  launch code. After the merge, `launchRequest.ts` is 232 lines,
+  `StartLaunch.tsx` is 248, and `SessionEntry.tsx` is 250. Do not edit
+  `launchRequest.ts`. A Grok label or offer that would push `StartLaunch.tsx`
+  or `SessionEntry.tsx` past 250 moves into `cloudStory.ts` in the same slice.
 - When a run is finished, create an owned workspace fetched at the published
   branch and start the installed integrate from there. Refinement stops at
   that accepted land and retires the workspace. Execution continues with the
@@ -74,7 +72,7 @@ unless a row says otherwise.
 | Premise and consumer | Observation | Remainder |
 | --- | --- | --- |
 | Cloud execution is offered only for Codex and only in Trunk Mode (slices 3 and 6) | `StartLaunch.tsx` offers cloud when `host === "codex"` and the workflow is refinement or `cloudExecution`. `cloudExecutionEligible` requires `planExecutionMode(plan) === "trunk"`. `pinCloudRequest` refuses `host !== "codex"` | Those gates change in slices 3 and 6 |
-| A cloud session is Codex-only (slice 2) | `isCloudSession` is `host === "codex" && location === "cloud"`. The cursor session schema requires `continuation` and has no `location` | Slice 2 |
+| A cloud session is Codex-only (slice 2) | At the merged HEAD, `isCloudSession` is `host !== "cursor" && location === "cloud"`. The cursor session schema requires `continuation` and has no `location`. The plan's earlier `host === "codex"` row did not match that code | Slice 2 adds a cursor cloud member and treats `location === "cloud"` as hosted |
 | `agent cloud send` publishes local changes (slice 3) | `agent cloud send --help`: "Local changes are pushed on a temporary cursor/cloud-agent-* branch." | The create uses the HTTP API |
 | A create with pull requests off pushes a `cursor/…` branch, opens no pull request, and leaves trunk unchanged (slices 3–6) | Observed 2026-12-21 on `terryyin/open-dough-cloud-probe`: agent `bc-6934edc8-e7ce-46c4-90ab-33200a4f0225`, branch `cursor/cloud-create-probe-file-f331`, no `prUrl`, trunk SHA unchanged. Re-POST returned `409 agent_id_conflict` and left the one run. GET recovers the agent | Slices 3–6 send that body and recover a lost response with the stored id |
 
@@ -114,12 +112,15 @@ does not include the agent; GET does.
 ### 2. Recognise a hosted Grok session without touching local Cursor sessions
 
 Type: Structure
-Status: planned
+Status: done
 
 Change: let a cursor session be stored with `location: "cloud"`, its agent
 id and URL, and no continuation. `isCloudSession` treats that form, and the
 existing Codex cloud form, as hosted. Local cursor sessions still require
-continuation. Enables slice 3. Codex cloud behavior stays as it is.
+continuation. A second `host: "cursor"` member means every continuation read
+on `host === "cursor"` also excludes `location === "cloud"`, so a hosted
+session is not resumed on this machine. Enables slice 3. Codex cloud behavior
+stays as it is.
 
 Proof: the Codex cloud launch specs stay green, and a local cursor session
 still fails to parse if its continuation is removed.
@@ -127,6 +128,8 @@ still fails to parse if its continuation is removed.
 ```sh
 npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && caffeinate -s -i npm run --silent test:e2e -- --workers=1 e2e/launches/agent-launch-cloud-codex.spec.ts e2e/launches/agent-launch-cloud-execution-codex.spec.ts e2e/launches/agent-launch-cloud-refinement-return.spec.ts e2e/launches/agent-launch-cloud-execution-return.spec.ts
 ```
+
+Observed 2026-12-21. `launch-record-session-rules.spec.ts` parses a cursor cloud session with `bc-6934edc8-e7ce-46c4-90ab-33200a4f0225` and `https://cursor.com/agents/bc-6934edc8-e7ce-46c4-90ab-33200a4f0225`, with no continuation. `isCloudSession` is true for that session and for a Codex cloud session, and false for a local cursor session. Removing continuation makes the local session fail to parse. The four Codex cloud launch specs passed, 7 tests. `isCursorRunnerSession` in `hostSession.ts` is the local-cursor continuation check.
 
 ### 3. Start cloud refinement from a queued story
 
@@ -280,8 +283,24 @@ created. No other slice-specific concern was identified.
 - Landings after this Take, including
   SEED-339#run-tasks-with-claude-code-in-the-cloud and
   SEED-339#settle-an-unconfirmed-cloud-start, changed the cloud launch path
-  and did not change slice 1's settings files. Merge that trunk before
-  slice 2.
+  and did not change slice 1's settings files. That trunk is merged at
+  `8a2b17800229d556234818ef5bfe84bef9227ce1`.
+- Slice 2 overran twice. The first attempt used 18 active minutes
+  (`storyOverruns` 1) discovering that a second `host: "cursor"` member
+  makes continuation reads a type error. The restart used another 18
+  (`storyOverruns` 2) narrowing those reads and did not reach proof.
+- Story boundary, after that second overrun: the story stays. Delivered
+  value is slice 1, published: the machine key and the native create proof.
+  Remaining scope is the hosted session record, then the Board start,
+  reopen, land, and execution wrap-up. A separate story for the session
+  schema would not be visible to the developer. The sizing reason for
+  continuing is that the overrun is hidden preparation inside slice 2,
+  and authored lint, including the hook typecheck, now passes on the
+  parked diff. Keep that diff. The restart adds the session-rules proof,
+  brings `runnerMain.ts` and `cursor-runner-replacement.spec.ts` back to
+  250 lines or fewer, and runs the Codex cloud journeys. It does not
+  search for further readers. Another overrun of this slice stops for
+  the developer.
 
 ## Execution
 

@@ -143,7 +143,7 @@ export function keepCrowd(dashboard: DashboardServer) {
 // Each row is its own resumable Cursor conversation in the held session's
 // workspace, and its saved command resumes that row's UUID.
 export async function answerCrowd(page: Page, held: LaunchRecord) {
-  if (held.session.host !== "cursor") {
+  if (held.session.host !== "cursor" || held.session.location === "cloud") {
     throw new Error("The crowd is answered beside a held Cursor session.");
   }
   const { workspace } = held.session.continuation;

@@ -68,7 +68,8 @@ test("Recover on the idle composer with confirmed first input resumes the same c
   await expect(stopped.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect.poll(() => cursor.attaches().length).toBe(before + 1);
   const resumed = cursor.attaches().at(-1);
-  if (record?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (record?.session.host !== "cursor" || record.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   const sessionId = record.session.sessionId;
   expect(resumed?.sessionId).toBe(sessionId);
   expectContinuationWithoutScope(record, cursor, resumed);

@@ -12,6 +12,7 @@ import {
   type LaunchWithState,
 } from "./agentLaunch.ts";
 import { cursorRunnerSentence } from "./cursorRunnerSessions.ts";
+import { isCursorRunnerSession } from "./hostSession.ts";
 import { sessionHostSchema } from "./sessionReference.ts";
 
 export const agentRecoverEndpoint = `${agentLaunchEndpoint}/recover`;
@@ -60,7 +61,7 @@ const recoverLabels = new Set([
 // Whether this entry offers Recover: an unfinished Cursor session whose
 // observation is one of the three not-held labels.
 export function sessionRecoverable(record: LaunchWithState): boolean {
-  if (record.session.host !== "cursor") return false;
+  if (!isCursorRunnerSession(record.session)) return false;
   if (!sessionUnfinished(record)) return false;
   if (record.sessionState.kind !== "unknown") return false;
   return (

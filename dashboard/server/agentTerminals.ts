@@ -13,6 +13,7 @@ import type { HttpServer } from "vite";
 import { WebSocketServer } from "ws";
 import { agentTerminalEndpoint } from "../src/agentTerminal.ts";
 import type { HostSession } from "../src/agentLaunch.ts";
+import { isCursorRunnerSession } from "../src/hostSession.ts";
 import { TerminalAttachments } from "./terminalAttachments.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
 import { bridgeCursorTerminal } from "./hosts/cursor/terminalBridge.ts";
@@ -116,7 +117,7 @@ export class AgentTerminals {
       return;
     }
     this.sockets.handleUpgrade(req, socket, head, (ws) => {
-      if (session.session.host === "cursor") {
+      if (isCursorRunnerSession(session.session)) {
         void bridgeCursorTerminal(ws, session);
         return;
       }

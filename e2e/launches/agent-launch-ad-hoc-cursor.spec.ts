@@ -68,7 +68,10 @@ for (const text of ["", "why is the CI slow?"]) {
 
     const recent = await startedSession(page);
     const record = keptRecord(dashboard.home);
-    if (record.session.host !== "cursor") {
+    if (
+      record.session.host !== "cursor" ||
+      record.session.location === "cloud"
+    ) {
       throw new Error("The recorded session is not Cursor.");
     }
     const sessionId = record.session.sessionId;
