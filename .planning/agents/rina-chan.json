@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Rina-chan",
-  "email": "rina-chan@example.org",
-  "identity": "SEED-339#delete-a-merged-claude-cloud-branch",
-  "mode": "story-branch",
-  "branch": "claude/delete-the-merged-branch-a-claude-code-cloud-exe",
-  "host": "claude"
-}
