@@ -224,6 +224,12 @@ benign disposable marker, with work held for a refusal.
   it on the same thread. The Dashboard terminal acceptance and cold
   pending-to-resolved reading are still open.
 
+The [redacted report to OpenAI](https://github.com/openai/codex/issues/69767)
+asks for a supported way to recover outstanding Cloud requests after
+reconnect and for a documented test of an operator-declinable Cloud
+approval. Use any provider guidance from that issue to select the next
+probe for slices 1–2.
+
 ## Ordered slices
 
 ### 1. Distinguish a blocked workflow question from an ordinary message
