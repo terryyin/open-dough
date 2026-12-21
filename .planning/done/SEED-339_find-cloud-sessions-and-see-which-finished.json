@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-339#find-cloud-sessions-and-see-which-finished",
+  "title": "Find cloud sessions and see which finished",
+  "completedAt": "2026-12-21T23:13:17.320Z",
+  "developer": "Terry Yin",
+  "agent": "Rio-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol",
+  "intentCoverage": {
+    "report": "## Caught\n\nFor `SEED-339#find-cloud-sessions-and-see-which-finished` at `4ca2bd1ff46497a7651007be919165164b3afc81`, the maintained Refinement browser test caught an incorrect outcome label after Dashboard restart. The controlled Story C fixture published a successful receipt for its saved launch, disconnected the local daemon, and restarted the Dashboard before reading the Recently done list.\n\nThe single scratch fault changed `hostedOutcomeLabel.succeeded` from `Succeeded` to `Failed` in `dashboard/src/hostedOutcome.ts`. The faulted accessibility snapshot independently showed the Story C row under Recently done as `Codex Cloud · Open Dough · Refinement · Failed`. The maintained `expect(finished.entry).toBeVisible()` assertion in `e2e/launches/agent-launch-cloud-refinement-return.spec.ts:199` failed while looking for that Story C row with `Succeeded`. The baseline and restored runs each passed the full test, including reopening the original thread without resubmitting. The restored checkout matched its clean baseline before and after the restored run, and the isolated worktree was retired.\n\nEach run used `npm run format` followed by `npm run --silent lint -- --authored && npm run --silent test:e2e -- --workers=1 --reporter=line e2e/launches/agent-launch-cloud-refinement-return.spec.ts` under `caffeinate -s -i`. Baseline, fault, restoration and rendered evidence are in `/private/tmp/dough-intent-cloud-outcomes-proof.5Lc4VS/`.\n\n## Next proof action\n\nRetain the existing Refinement return assertion. This check requires no stronger proof for the outcome-label fault.\n\n## Cost\n\n- **Test runtime** — Measured Playwright runner times were 10.1 s for the baseline and 6.9 s after restoration. The faulted test trace spans 11.3 s from its start marker to its final event. The runner did not print a total for the faulted run.\n- **Human effort** — Unavailable. No separate human effort measurement was collected.\n- **Agent effort** — Unavailable. Active agent time was not measured separately from test waits.\n\n\n- **Invocation-to-report elapsed.** 154382 ms (measured), from 1797894516849 to 1797894671231 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\n## Wrap-up disposition\n\nChecked revision: 4ca2bd1ff46497a7651007be919165164b3afc81. Verdict: Caught. No follow-up.\n"
+  }
+}
