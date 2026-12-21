@@ -91,7 +91,7 @@ machine on AC power.
 
 **Identity:** SEED-010#read-ci-logs-through-a-current-github-cli
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1025-read-ci-logs-through-a-current-github-cli/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"5bd37865807db94e4a5229763f6dc7a024674b0f7e901f01e426b684b9ba9db9","plan":"ecf63bba2c89a2e66d3ee14a4625e2a4dcebe4bf622ae4ef9c46c8446c2b4b20"}}
 ```
 
 **Goal:** When a GitHub Actions job fails, the agent repairing it reads the
@@ -106,22 +106,50 @@ sequences unless `--allow-escape-sequences` is passed, and version 2.76.2
 rejects that flag. Everyone who updates the CLI meets this on a failing job with
 coloured output.
 
-**Scope.** The diagnostic’s job-log read works with both kinds of CLI and gives
-the agent text without escape sequences. When the CLI refuses for another
-reason, the report carries that reason in place of “gh failed”. Reads other than
-job logs keep their present requests.
+**Scope.** The installed CI diagnostic’s job-log read returns the log whether
+the CLI refuses terminal escape sequences by default (2.108.0) or does not know
+`--allow-escape-sequences` (2.76.2). The agent reads the excerpt and failure
+inventory without escape sequences, as the diagnostic already prints them.
+
+When the CLI still exits with a failure the diagnostic does not handle, the
+report says what can be said safely in place of “gh failed”: a named cause for a
+refusal it recognises, otherwise the CLI’s exit status and GitHub’s HTTP status
+when GitHub had answered. The report keeps withholding what the CLI printed,
+because that text can carry tokens and private paths; the diagnostic’s tests
+guard this today.
+
+Reads other than job logs keep their present requests. A machine’s choice of
+CLI, and which CLI an already running request owner resolved, stay as they are.
+Which failure lines the diagnostic recognises in a log it has read stays as it
+is: Vitest’s lines are [ODF-570](../../docs/maintainer/findings/ODF-570.md),
+open and unqueued.
 
 **Key examples.**
 
-- CLI 2.108.0, job 156024717075 of this repository: the diagnostic shows the
-  failed assertion.
-- CLI 2.76.2, the same job: the same result.
-- A log without escape sequences: one request, as today.
+- CLI 2.108.0, run 50565268200 attempt 1 of this repository, whose four failed
+  jobs have coloured logs: every job’s entry carries its excerpt, none reports
+  its log unavailable, and job 156024717224 lists
+  `FAIL: e2e/sessions/agent-launch-session-state-pace.spec.ts:117`.
+- CLI 2.76.2, the same attempt: the same result.
+- A log without escape sequences, either CLI: one request, as today.
+- The CLI exits 1 for a reason the diagnostic does not recognise, after GitHub
+  answered 200: the job’s entry reports the log as unavailable with that exit
+  status and HTTP status, and nothing the CLI printed.
+
+Observed 2026-12-21 with `gh api --include` on job 156024717075: 2.108.0
+printed GitHub’s 200 head, then exited 1 with “the response contains terminal
+escape sequences; pass --allow-escape-sequences to output it anyway”, and
+returned the whole log with the flag. 2.76.2 returned the whole log without the
+flag and exited 1 with “unknown flag” when given it. Through the diagnostic,
+2.108.0 gave all four jobs “gh failed”. 2.76.2 read all four, and for
+`dashboard-frontend` job 156024717075 it listed no failure and its excerpt
+began below the assertion at `machine-session-stream-fallback.spec.ts` line 56,
+which is the ODF-570 gap.
 
 **Evaluation.** In the next three failed CI runs repaired on a machine with CLI
-2.108.0 or later, the first diagnostic call shows the failing assertion and no
-execution fetches a log by hand. Record the result and the first release that
-contains the response at ODF-633.
+2.108.0 or later, the first diagnostic call reads every failed job’s log, and no
+execution fetches a log by hand because the CLI refused it. Record the result
+and the first release that contains the response at ODF-633.
 
 <a id="admit-the-goal-forms-seeds-use"></a>
 
