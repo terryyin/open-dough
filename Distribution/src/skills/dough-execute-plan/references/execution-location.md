@@ -175,8 +175,10 @@ default checkout's `maintenance` (`result`, plus `reason` when not refreshed).
 Retain them; the first increment's managed delivery uses `publishedSha` as its
 previously published base. `existing` (work already Taken under your claim)
 returns that claim's `publishedSha` without publishing another claim. Accepted
-admission maintenance may withdraw unchanged published drafts and refresh the
-default checkout. No `maintenance`
+admission withdraws unchanged published drafts from the `--integration`
+checkout on any branch. A start refreshes that checkout when it is the
+repository's main worktree or is on the target branch; for any other linked
+worktree `maintenance` is `not applicable`. No `maintenance`
 [result](maintain-default-checkout.md#independent-maintenance-outcome)
 or `earlierMaintenance` issue undoes accepted publication. A refusal or
 unconfirmed result (`ok: false`, non-zero exit) stops before implementation;

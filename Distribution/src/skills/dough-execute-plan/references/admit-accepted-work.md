@@ -51,8 +51,9 @@ to the backlog directory. Choose the source of the story:
 Admission publishes the story section (or whole new seed), its declared plan,
 the Taken entry, and agent assignment together. It reports carried paths as
 `admitted`. After confirmation, startup withdraws the published draft from
-its originating checkout where unchanged, preserving sibling edits, subsequent
-edits and staged content. Refresh is reported separately.
+its originating checkout, whatever branch it is on, where unchanged,
+preserving sibling edits, subsequent edits and staged content. Refresh is
+reported separately as `maintenance`.
 
 Follow the shared [start result and recovery](execution-location.md#read-and-recover-the-start-result)
 with the original admission flags. An existing claim you own continues.

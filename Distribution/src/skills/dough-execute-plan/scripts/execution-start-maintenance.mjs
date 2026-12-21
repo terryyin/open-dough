@@ -5,15 +5,30 @@ import {
   splitSource,
 } from "../../dough-product-backlog/scripts/product-backlog-source.mjs";
 import { sectionOf, selectedPreparation, show } from "./execution-source.mjs";
-import { git } from "./publication-git.mjs";
+import { git, isMainWorktree } from "./publication-git.mjs";
 import {
   ongoingOperation,
   refreshDefaultCheckout,
 } from "./maintain-default-checkout.mjs";
 import { remoteOf } from "./workspace-publication-ownership.mjs";
 
+// The supplied checkout is a default checkout when it is the repository's main
+// worktree or is on the target branch. An unreadable one counts as a default
+// checkout, so its refresh reports the failure.
+async function isDefaultCheckout({ integration, target }) {
+  try {
+    if (await isMainWorktree(integration)) return true;
+    const branch = await git(integration, "branch", "--show-current");
+    return branch.stdout.trim() === target;
+  } catch {
+    return true;
+  }
+}
+
 // Startup reports a local refresh failure separately from remote acceptance.
-export function maintenance(request) {
+export async function maintenance(request) {
+  if (request.integration && !(await isDefaultCheckout(request)))
+    return { result: "not applicable" };
   return refreshDefaultCheckout({
     checkout: request.integration,
     remote: remoteOf(request),
@@ -73,12 +88,8 @@ function fileText(path) {
   }
 }
 
-async function draftCheckoutHead(checkout, target) {
+async function draftCheckoutHead(checkout) {
   if (await ongoingOperation(checkout)) return undefined;
-  const branch = (
-    await git(checkout, "branch", "--show-current")
-  ).stdout.trim();
-  if (branch !== target) return undefined;
   return (await git(checkout, "rev-parse", "HEAD")).stdout.trim();
 }
 
@@ -143,7 +154,7 @@ function withdrawnStory(current, published, original, href) {
 // at `sha` replaced, leaving every draft edited, re-moded or staged since.
 export async function withdrawPublishedDrafts(request, sha) {
   const checkout = request.integration;
-  const head = await draftCheckoutHead(checkout, request.target);
+  const head = await draftCheckoutHead(checkout);
   if (!head) return;
   // A checkout that moved independently is not this admission's draft basis.
   try {
@@ -182,7 +193,7 @@ export async function withdrawPublishedDrafts(request, sha) {
           : undefined;
     if (replacement === undefined || replacement === current) continue;
     // Recheck after the asynchronous reads; a changed draft stays untouched.
-    if ((await draftCheckoutHead(checkout, request.target)) !== head) return;
+    if ((await draftCheckoutHead(checkout)) !== head) return;
     if (await hasStagedChanges(checkout, path)) continue;
     if (fileText(absolute) !== current) continue;
     if (fileMode(absolute) !== publishedMode) continue;

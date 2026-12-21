@@ -1,5 +1,5 @@
 // Git repository operations shared by the installed publication commands.
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { git } from "./publication-git-process.mjs";
 import {
   originTrackingRef,
@@ -85,6 +85,14 @@ export async function lsRemoteSha(remote, ref, cwd) {
 export async function managementContext(worktree) {
   const args = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
   return (await git(worktree, ...args)).stdout.trim();
+}
+
+// A repository's main worktree shares its Git directory with the common
+// directory. Linked worktrees (including those of bare repositories) do not.
+export async function isMainWorktree(checkout) {
+  const directory = await revParse(checkout, "--absolute-git-dir");
+  const common = await managementContext(checkout);
+  return realpathSync(directory) === realpathSync(common);
 }
 
 // The retained management context when supplied, otherwise the one recorded

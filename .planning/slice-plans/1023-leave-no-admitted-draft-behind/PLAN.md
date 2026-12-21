@@ -98,7 +98,7 @@ or the claim module, not there.
 ### 1. Withdraw matching drafts from a worktree on any branch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a linked worktree on its own branch holds an uncommitted recorded
 seed (and plan) → `start --admit --integration <that worktree>` with a
@@ -227,3 +227,18 @@ every admission and startup test, so before landing run the whole
 Slice-plan refinement was not needed: five slices, each one outcome with its
 own proof loop, and the same-worktree examples exercise one rule (commit the
 claim's paths, leave the rest). No slice-specific concern remains.
+
+## Story obligations
+
+### G1. Other start kinds report the draft worktree the same way
+Reported: slice 1 — "queued Take, `--owned-draft`, `--carry` and one-shot starts also report `not applicable` when `--integration` is a linked worktree off target."
+Story clause: "queued Take, launch-owned drafts (`--owned-draft`), `--carry` and one-shot starts are unchanged"
+Disposition: no user cost "is left with no cleanup": such a checkout was never refreshed, before or after; only the report's reason changes from a stop needing no action to `not applicable`. No script, dashboard code or guidance branches on a start's `unexpected-branch`.
+
+## Learnings
+
+- Slice 1: whether a start refreshes a supplied checkout is decided once, in
+  `maintenance()` of `execution-start-maintenance.mjs`.
+  `workspace-publication-select.mjs` stands at 242 lines, so slice 3's
+  same-worktree selection needs a home elsewhere, such as the claim module, or
+  a cohesive split first.

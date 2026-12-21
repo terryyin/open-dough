@@ -6,7 +6,7 @@ import {
   fastForwardToFetchedTrunk,
   ongoingOperation,
 } from "./maintain-default-checkout.mjs";
-import { git, revParse } from "./publication-git.mjs";
+import { git, isMainWorktree, revParse } from "./publication-git.mjs";
 import {
   createdForRef,
   fetchTrunk,
@@ -17,16 +17,12 @@ import {
 
 const continuable = new Set(["advanced", "already current"]);
 
-// A repository's main worktree shares its Git directory with the common
-// directory. Linked worktrees (including those of bare repositories) do not.
 // Inspect before any fetch, refresh, or carried-edit park. Non-checkout paths
 // keep the caller's existing selection diagnostics.
 export async function mainWorktreeError(workspace) {
   if (!existsSync(workspace)) return undefined;
   try {
-    const directory = await revParse(workspace, "--absolute-git-dir");
-    const common = await revParse(workspace, "--git-common-dir");
-    if (realpathSync(directory) === realpathSync(resolve(workspace, common)))
+    if (await isMainWorktree(workspace))
       return "the repository's main worktree cannot be used as a separate owned workspace; select a linked worktree instead";
   } catch {
     // Selection still owns errors for paths that are not usable checkouts.
