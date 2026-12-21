@@ -16,11 +16,9 @@ Other hosts, other dashboards, input alerts and launch options are deferred.
 
 - This plan uses Story Branch Mode. For hosted Execution, follow the
   [cloud branch policy](https://github.com/terryyin/open-dough/blob/1d2f96367d34dc2658925ff75d7c22602d0eee40/.planning/seeds/SEED-339-dashboard-cloud-agent-launches.md#run-tasks-with-claude-code-in-the-cloud).
-  The current Board only launches trunk executions. The reader and Sessions
-  work can proceed independently. Before the native Execution check in 8,
-  verify that the candidate Board supports branch launches. If it still
-  requires trunk, defer that check until the branch launch path is available.
-  Never authorize a hosted trunk run to complete the check.
+  The candidate Board now starts hosted Execution in Story Branch Mode
+  through the published hosted-start guard. Verify the actual guard and
+  published Ready stories before the native Execution check in 8.
 - `isCloudSession` already reads the saved location in the
   [host session](../../../dashboard/src/hostSession.ts). Reuse the
   [session row](../../../dashboard/src/SessionsSidebarSessionEntry.tsx), its
@@ -362,7 +360,7 @@ retention. The coordinator found no further refactor candidate.
 ### 7. Confirm when hosted Refinement lands its preparation
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A hosted Refinement lands the plan, publishes its release of Preparing
 and settles its final workflow result. The launching Dashboard recovers the
@@ -421,8 +419,14 @@ the guarded pin and exact launch receipt authority in the same opening call.
 The disposable project passed its configured check at `e33eb9a8`, and the
 candidate Board offered the queued Refinement and both Ready Story Branch
 Execution stories before any native submission.
-Verify the published plan, release and success receipt with the Dashboard
-stopped, then reopen the original thread from the restarted Dashboard.
+Native `SEED-007#hang-coats` confirmed thread
+`6b29a94f-64d4-83ec-9861-49822000c0a8` with binding
+`26ab0f46-1922-43d1-ae03-ea97c14a8c58`. While the candidate Dashboard was
+stopped, the probe published Preparing at `138445b`, the accepted plan and
+release at `60d0180`, the session record at `28343cb`, and its exact success
+receipt at `77b400d`. On restart the Board showed the story in Backlog with
+the plan, Recently done displayed `Succeeded`, and opening that row attached
+the original thread without sending another turn or restoring the binding.
 
 ### 8. Confirm how hosted Execution ended
 
