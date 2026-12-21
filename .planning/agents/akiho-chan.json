@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Akiho-chan",
-  "email": "akiho-chan@example.org",
-  "identity": "SEED-010#admit-the-goal-forms-seeds-use",
-  "mode": "story-branch",
-  "branch": "claude/admit-a-story-whose-goal-is-written-in-a-form-it",
-  "host": "claude"
-}

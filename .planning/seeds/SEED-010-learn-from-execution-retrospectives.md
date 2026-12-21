@@ -151,51 +151,6 @@ which is the ODF-570 gap.
 execution fetches a log by hand because the CLI refused it. Record the result
 and the first release that contains the response at ODF-633.
 
-<a id="admit-the-goal-forms-seeds-use"></a>
-
-### Admit a story whose Goal is written in a form its seeds already use
-
-**Identity:** SEED-010#admit-the-goal-forms-seeds-use
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1023-admit-the-goal-forms-seeds-use/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0cde84a99292d51d65b89de255ba24c64d93f650963bcb627b0e838f80a9536b","plan":"338954ca86e55e771646bb4c7418fdab7a40a97011d4824be6c24ac348883ca6"}}
-```
-
-**Goal:** An agent that drafts a story in the form of its project's existing
-seeds gets it admitted, or is told the exact form admission needs.
-
-**Evidence.** [ODF-480](../../docs/maintainer/findings/ODF-480.md). Admission
-reads the Goal only from a line that starts with `**Goal:**`. Pygardon's seeds
-write `**Goal.**`, and an Open Dough seed used a `#### Goal` heading. Two
-executions in two projects were refused with “no recorded Goal”, edited the
-field and renewed the readiness assessment. Decision (Terry, 2026-12-21): queue
-a response.
-
-**Scope.** The shared reader of a story's Goal, which admission and the
-Dashboard both use, reads the four forms found in Open Dough, Pygardon and
-Doughnut seeds on 2026-12-21: `**Goal:**`, `**Goal.**`, either of them as a
-list item, and a `Goal` heading inside the story's section with the text in
-the paragraph below it. The Dashboard then shows the Goal of a story written
-in any of them. When a story has no Goal in a form the reader knows, the
-refusal names the form to write, `**Goal:** <text>`. Planning and refinement
-guidance keeps writing `**Goal:**`, and existing seeds stay as written. A
-seed-level `## Goal` outside the story's section is no story's Goal.
-
-**Key examples.**
-
-- `**Goal.** Show retry intervals.` followed by a blank line and
-  `**Scope.** …`: admitted, and the Goal is “Show retry intervals.”
-- A `#### Goal` heading, a blank line, then a two-line paragraph: admitted
-  with that paragraph as the Goal.
-- `- **Goal.** The owner learns …` with an indented second line: admitted with
-  both lines as the Goal.
-- `**Goal:** Text`: read as today.
-- A story with `**Purpose:** Text` and no Goal: refused with “has no recorded
-  Goal; write it as `**Goal:** <text>` in the story's section”.
-
-**Evaluation.** Over the next month, no execution in Open Dough or a client
-records an admission refused for the form of its Goal. Record the result and the
-first release that contains the response at ODF-480.
-
 <a id="leave-no-admitted-draft-behind"></a>
 
 ### Leave no draft behind in the checkout that admitted it
