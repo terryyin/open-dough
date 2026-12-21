@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yui-chan",
+  "email": "yui-chan@example.org",
+  "identity": "SEED-010#read-ci-logs-through-a-current-github-cli",
+  "mode": "story-branch",
+  "branch": "claude/read-failed-ci-logs-through-a-current-github-cli",
+  "host": "claude"
+}
