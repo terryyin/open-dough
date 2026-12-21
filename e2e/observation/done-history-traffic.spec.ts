@@ -10,6 +10,7 @@ import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts"
 import {
   openUntilRead,
   reloadUntilRead,
+  untilPageReadsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { publishedSessionOnDoneStory } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
@@ -116,14 +117,18 @@ test("opening and reloading a Board beside a long Done history brings only the h
           "Done sessions the card counts",
         ).toBeVisible();
       });
-      await test.step("And the Done story shows its published session", () =>
-        expect(
+      await test.step("And the Done story shows its published session", async () => {
+        // The server's first answer reads every published record from Git, so
+        // only the rendering after it is held to the expectation's timeout.
+        await untilPageReadsAnswered(page);
+        await expect(
           publishedSessionOnDoneStory(
             parts(page).recentlyDone,
             finishedStory.title,
             shownRecord.sessionId,
           ),
-        ).toBeVisible());
+        ).toBeVisible();
+      });
       await test.step("And the Board is connected to its updates", () =>
         new ConnectionMark(page).shows("connected"));
       await test.step("And the visit stays within its transfer limits", async () => {
