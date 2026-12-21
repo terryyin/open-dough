@@ -6,14 +6,12 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { git, lsRemoteSha, revParse } from "./publication-test-fixtures.mjs";
+import { git, revParse } from "./publication-test-fixtures.mjs";
+import { pushFromElsewhere } from "./workspace-publication-admission-fixtures.mjs";
 import {
-  changedPaths,
-  pushFromElsewhere,
-} from "./workspace-publication-admission-fixtures.mjs";
-import {
+  assertEditsKept,
   draftSibling,
-  output,
+  editBeside,
   pendingChanges,
   placedAgent,
   refusedUnchanged,
@@ -26,34 +24,6 @@ import {
 } from "./workspace-publication-startup-test-fixtures.mjs";
 
 const backlog = ".planning/PRODUCT-BACKLOG.md";
-const otherEdits = "A  staged.txt\n M trunk.txt\n?? untracked.txt\n";
-
-// Edits beside the draft: one untracked, one unstaged and one staged.
-async function editBeside(placed) {
-  writeFileSync(join(placed, "untracked.txt"), "Untracked.\n");
-  writeFileSync(join(placed, "trunk.txt"), "Unstaged edit.\n");
-  writeFileSync(join(placed, "staged.txt"), "Staged.\n");
-  await git(placed, "add", "staged.txt");
-}
-
-// The published claim holds only its own paths, the worktree stands at it on
-// its branch, and the edits beside the draft are as `editBeside` left them.
-async function assertEditsKept({ trunk, placed, story }, sha, seedEdit = "") {
-  assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), sha);
-  assert.equal(await revParse(placed, "HEAD"), sha);
-  assert.deepEqual(await changedPaths(trunk, sha), [
-    "A\t.planning/agents/yui-chan.json",
-    `A\t${story.planPath}`,
-    `M\t${backlog}`,
-    `M\t${story.seedPath}`,
-  ]);
-  assert.equal(await pendingChanges(placed), seedEdit + otherEdits);
-  assert.equal(await output(placed, "show", ":staged.txt"), "Staged.\n");
-  const text = (path) => readFileSync(join(placed, path), "utf8");
-  assert.equal(text("staged.txt"), "Staged.\n");
-  assert.equal(text("trunk.txt"), "Unstaged edit.\n");
-  assert.equal(text("untracked.txt"), "Untracked.\n");
-}
 
 const advanceElsewhere = (trunk) =>
   pushFromElsewhere(trunk, "elsewhere.txt", () => "Published elsewhere.\n");
@@ -141,10 +111,23 @@ for (const { interruption, interrupt, resumedAs } of [
     assert.equal(resumed.status, resumedAs, JSON.stringify(resumed));
     assert.equal(resumed.publishedSha, recovery.candidateSha);
     assert.deepEqual(resumed.withdrawn, [story.seedPath, story.planPath]);
-    await assertEditsKept(
-      agent,
-      resumed.publishedSha,
-      ` M ${story.seedPath}\n`,
-    );
+    await assertEditsKept(agent, resumed.publishedSha, {
+      draftEdits: ` M ${story.seedPath}\n`,
+    });
     assert.equal(readFileSync(file, "utf8"), drafted);
   });
+
+test("a start killed between its claim commit and the index update resumes with only its other edits pending", async (t) => {
+  const agent = await placedAgent(t);
+  const { trunk, placed, story, start } = agent;
+  await editBeside(placed);
+  await interruptFirstPush(trunk);
+  const { recovery } = await start();
+  // The index such a kill leaves: the claim's paths as before its commit.
+  const claimed = [backlog, profilePath("Yui"), story.seedPath, story.planPath];
+  await git(placed, "reset", "-q", "HEAD^", "--", ...claimed);
+  const resumed = await start({ extra: resumeArgs(recovery) });
+  assert.equal(resumed.status, "published", JSON.stringify(resumed));
+  assert.equal(resumed.publishedSha, recovery.candidateSha);
+  await assertEditsKept(agent, resumed.publishedSha);
+});

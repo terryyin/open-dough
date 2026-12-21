@@ -8,12 +8,14 @@ import { join } from "node:path";
 import { queuedReadyRepository } from "../../support/queued-repository.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { snapshot } from "./default-checkout-test-fixtures.mjs";
-import { git } from "./publication-test-fixtures.mjs";
+import { git, lsRemoteSha, revParse } from "./publication-test-fixtures.mjs";
 import { startCliResult } from "./workspace-publication-fixtures.mjs";
 import {
+  changedPaths,
   draftLateStory,
   storySection,
 } from "./workspace-publication-admission-fixtures.mjs";
+import { profilePath } from "./workspace-publication-startup-test-fixtures.mjs";
 
 export const output = async (checkout, ...args) =>
   (await git(checkout, ...args)).stdout;
@@ -67,9 +69,42 @@ export function draftSibling({ placed, story }) {
   return { file, drafted };
 }
 
+const otherEdits = "A  staged.txt\n M trunk.txt\n?? untracked.txt\n";
+
+// Edits beside the draft: one untracked, one unstaged and one staged.
+export async function editBeside(placed) {
+  writeFileSync(join(placed, "untracked.txt"), "Untracked.\n");
+  writeFileSync(join(placed, "trunk.txt"), "Unstaged edit.\n");
+  writeFileSync(join(placed, "staged.txt"), "Staged.\n");
+  await git(placed, "add", "staged.txt");
+}
+
+// The published claim holds only its own paths, the worktree stands at it on
+// its branch, and the edits beside the draft are as `editBeside` left them.
+export async function assertEditsKept(
+  { trunk, placed, story },
+  sha,
+  { draftEdits = "", agent = "Yui" } = {},
+) {
+  assert.equal(await lsRemoteSha(trunk.origin, "refs/heads/main"), sha);
+  assert.equal(await revParse(placed, "HEAD"), sha);
+  assert.deepEqual(await changedPaths(trunk, sha), [
+    `A\t${profilePath(agent)}`,
+    `A\t${story.planPath}`,
+    "M\t.planning/PRODUCT-BACKLOG.md",
+    `M\t${story.seedPath}`,
+  ]);
+  assert.equal(await pendingChanges(placed), draftEdits + otherEdits);
+  assert.equal(await output(placed, "show", ":staged.txt"), "Staged.\n");
+  const text = (path) => readFileSync(join(placed, path), "utf8");
+  assert.equal(text("staged.txt"), "Staged.\n");
+  assert.equal(text("trunk.txt"), "Unstaged edit.\n");
+  assert.equal(text("untracked.txt"), "Untracked.\n");
+}
+
 // What a refused start must leave: the repository's state and the text of every
 // untracked file in the worktree.
-async function heldState({ trunk, placed }) {
+export async function heldState({ trunk, placed }) {
   const listed = await output(placed, "ls-files", "--others", "-z");
   const untracked = listed.split("\0").filter(Boolean);
   return {

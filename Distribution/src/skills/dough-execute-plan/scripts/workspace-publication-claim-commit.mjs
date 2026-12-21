@@ -39,3 +39,25 @@ export const commitOnly = (workspace, files, commitArgs) =>
     }
     await run("commit", ...commitArgs);
   });
+
+// The paths the claim commit `sha` changed.
+export async function claimPaths(workspace, sha) {
+  const { stdout } = await git(
+    workspace,
+    "diff-tree",
+    "-r",
+    "--no-commit-id",
+    "--no-renames",
+    "--name-only",
+    "-z",
+    sha,
+  );
+  return stdout.split("\0").filter(Boolean);
+}
+
+// The workspace's own index holds `paths` as `revision` has them; whatever else
+// is staged stays staged. Given no path, Git would reset the whole index.
+export async function indexPaths(workspace, revision, paths) {
+  if (paths.length > 0)
+    await git(workspace, "reset", "-q", revision, "--", ...paths);
+}

@@ -41,11 +41,17 @@ starts; the release and client rollout that ship the response.
   interrupted start therefore still finds its draft in the working tree or in
   its candidate. Do not route this through `refs/dough/carried/`.
 - When trunk moves during the claim push, a same-worktree admission rebuilds
-  its claim on the newer trunk with `git reset --keep` in place of the
-  `reset --hard` a clean workspace gets, and never falls through to the
-  rebase replay, which refuses tracked edits. Every edit's content survives;
-  a staged file comes back unstaged in that one case, and the guidance says
-  so.
+  its claim on the newer trunk with its edits in place and never falls through
+  to the rebase replay, which refuses tracked edits. It moves the branch with
+  `git checkout -B <branch> <newer trunk>`, which keeps staged and unstaged
+  edits and refuses to overwrite one, after taking a draft file that still
+  differs from the claim commit out of the claim in the index alone
+  (`git reset -q <claim>^ -- <file>`). Observed 2026-12-21 with Git 2.50 in a
+  scratch repository: a sibling edit in the seed, a staged, an unstaged and an
+  untracked file all survived as they were; with the seed or the edited file
+  changed on trunk the checkout refused, and `git reset -q -- <file>` returned
+  the index to the claim. This replaces `reset --keep`, which would unstage the
+  staged file and refuse the sibling edit.
 - The `integration === workspace` refusal stays for a start without `--admit`
   and for `--owned-draft`; its message then says to omit `--integration`,
   since an existing owned worktree already supplies the repository.
@@ -203,25 +209,25 @@ the whole index fails the staged case.
 ### 5. Publish through a trunk move with edits pending
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: `W` holds the draft and a staged file, an unstaged tracked edit or
 an untracked file, and trunk gains a commit between the claim commit and its
 push → the same start → `published` on top of that commit, `W` at
-`publishedSha`, and each file's content as before; the staged file may be
-unstaged.
+`publishedSha`, and each edit, a sibling draft in the admitted seed included,
+as before. With only the draft pending it publishes too, also when the rival
+commit changed another section of the same seed.
 
-Work: for a same-worktree admission, rebuild the claim on the newer trunk
-with `reset --keep` whatever the worktree's status, and stop with the
-existing recovery when `reset --keep` refuses because trunk changed an edited
-file. A sibling draft in the admitted seed differs from the claim commit too,
-so `reset --keep` alone would refuse it: rebuild around it when trunk left that
-file alone, and keep it intact in every stop. The rebuild can choose another agent name:
-check that name's profile path and the backlog for a held edit again before
-moving. A resumed start also brings the index back to the claim on the claim's
-own paths (obligation G7). Say in `admit-accepted-work.md` that staging can be lost in this case.
+Work: for a same-worktree admission, rebuild the claim on the newer trunk as
+the Current decision says, whatever the worktree's status. When Git refuses
+because trunk changed an edited file, stop with the existing recovery naming
+it, every edit intact and the claim commit still `HEAD`, so a resume continues
+once that edit is settled. The rebuild can choose another agent name: check
+that name's profile path and the backlog for a held edit again before moving.
+A resumed start also brings the index back to the claim on the claim's own
+paths (obligation G7).
 
-Proof: cases added to `workspace-publication-admission-same-worktree.test.mjs`
+Proof: cases beside `workspace-publication-admission-same-worktree-edits.test.mjs`
 with a `pre-push` hook publishing a rival commit once; requiring a clean
 status for the rebuild fails the staged and unstaged cases.
 `npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-same-worktree.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-agent-race.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-race.test.mjs Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-admission-recovery.test.mjs`
@@ -260,7 +266,7 @@ Disposition: proved by slice 4: `workspace-publication-admission-same-worktree-e
 ### G4. A trunk move during the push is unproved or stops
 Reported: slice 3 — "a trunk move during the push stops until slice 5. Neither is tested. Also untested: a draft-only trunk move during the push"
 Story clause: "when trunk moves during the claim push a staged file may come back unstaged"
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `workspace-publication-admission-same-worktree-race.test.mjs`, the draft-only cases "… leaves the draft published and nothing pending" and "a trunk change during the push keeps every pending edit, a sibling draft included"; staging is kept too.
 
 ### G5. A sibling drafted after the new story stops the admission
 Reported: slice 3 — "if trunk lacks that sibling, the start stops with `source-conflict`"
@@ -275,7 +281,12 @@ Disposition: no user cost "is left with no cleanup": the sibling's text stays in
 ### G7. A kill right after the claim commit leaves its paths staged at their old text
 Reported: slice 4 — "If the process is killed between the claim commit and the index update right after it, the claim's paths stay staged at their old text. A same-worktree resume now accepts that state"
 Story clause: "The worktree then stands at the accepted claim with the admitted seed and plan committed in it."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `workspace-publication-admission-same-worktree-edits.test.mjs`, "a start killed between its claim commit and the index update resumes with only its other edits pending".
+
+### G8. A new draft edited again during the push stops a start whose trunk also moved
+Reported: slice 5 — "If an admitted file that trunk lacks (a new plan or seed) is edited again after the claim commit, a trunk move stops the start instead of publishing."
+Story clause: "Its other uncommitted edits remain, uncommitted"
+Disposition: no user cost "is left with no cleanup": it needs an edit to the admitted file and a rival commit in the seconds between the claim commit and its push. The edit stays as written, the stop names the file and carries the claim, and the resume publishes; the race test covers that stop and resume.
 
 ## Learnings
 
@@ -300,3 +311,6 @@ Disposition: receiving slice 5
   in `workspace-publication-claim.mjs` refuses an edit to the backlog or the
   new agent profile before anything moves. A resume that still has to push
   answers `published`; one whose push was accepted answers `resumed`.
+- Slice 5: `workspace-publication-claim-rebuild.mjs` rebuilds the claim beside
+  pending edits; every stop there leaves the worktree at its claim commit with
+  a `recovery` that resumes. Separate-workspace starts still reset and replay.

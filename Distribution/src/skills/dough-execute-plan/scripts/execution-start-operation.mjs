@@ -15,7 +15,7 @@ import {
 import {
   confirmClaim,
   recovery,
-  retainedCandidate,
+  resumeCandidate,
   stoppedClaim,
 } from "./execution-start-recovery.mjs";
 import { finishCarry, parkCarriedEdits } from "./execution-start-carry.mjs";
@@ -79,7 +79,8 @@ async function claimStart(opened) {
   const beforeMaintenance = await maintenance(request);
   // Stops report only this compact local outcome; acceptance reports both.
   const stopMaintenance = reportedMaintenance(beforeMaintenance);
-  const held = await refuseHeldClaimPaths({ ...request, agent });
+  const held =
+    !request.retained && (await refuseHeldClaimPaths({ ...request, agent }));
   if (held) return { ...held, fetched, ...stopMaintenance };
   // A carried park, validated owned draft or hosted start pins the workspace
   // selection; so does a worktree whose held claim paths were just checked.
@@ -153,7 +154,7 @@ async function claimStart(opened) {
   let committed;
   try {
     committed = request.retained
-      ? await retainedCandidate(request, selected)
+      ? await resumeCandidate(request, selected)
       : await commitWorkspaceClaim({ ...claimRequest, agent });
   } catch (error) {
     return stopped("claim-failed", {

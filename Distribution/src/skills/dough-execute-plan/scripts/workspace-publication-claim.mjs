@@ -20,7 +20,10 @@ import {
 } from "../../dough-product-backlog/scripts/product-backlog-take.mjs";
 import { hostedLaunchLine } from "./hosted-start.mjs";
 import { git, pendingPaths, revParse } from "./publication-git.mjs";
-import { commitOnly } from "./workspace-publication-claim-commit.mjs";
+import {
+  commitOnly,
+  indexPaths,
+} from "./workspace-publication-claim-commit.mjs";
 import {
   claimCommitMessage,
   pathOf,
@@ -119,7 +122,7 @@ async function writeClaim(request, files, agentProfile) {
 // it holds an edit to a path the claim writes besides those drafts: committing
 // that path would publish the edit or lose it.
 export async function refuseHeldClaimPaths(request) {
-  if (!request.draftsInWorkspace || request.retained) return undefined;
+  if (!request.draftsInWorkspace) return undefined;
   const { workspace, branch, agent } = request;
   const file = pathOf(request);
   const written = [file, agent && agentProfileOf(request, file).profile];
@@ -201,9 +204,11 @@ export async function commitWorkspaceClaim(request) {
     }
     await commitOnly(workspace, claimed, [...authorArgs, "-m", claimMessage]);
     committed = true;
-    // The workspace's own index follows the claim on the claim's paths only.
-    const paths = claimed.map(({ path }) => path);
-    await git(workspace, "reset", "-q", "--", ...paths);
+    await indexPaths(
+      workspace,
+      "HEAD",
+      claimed.map(({ path }) => path),
+    );
   } finally {
     if (!committed) files.putBack();
   }

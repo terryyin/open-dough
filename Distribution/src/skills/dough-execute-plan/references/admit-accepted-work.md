@@ -58,18 +58,24 @@ its originating checkout, whatever branch it is on, where unchanged,
 preserving sibling edits, subsequent edits and staged content. Refresh is
 reported separately as `maintenance`.
 
-A worktree admitted in both roles stands at `publishedSha` with its drafts
-committed. Its other edits, including a sibling story drafted in the same seed,
-stay pending as they were. When the worktree cannot continue on fetched trunk,
-the start stops with every edit in place. Settle the unpublished commit or the
-pending edit it names: one the claim or newer trunk would overwrite. If trunk
-changed a drafted file, supply a separate `--workspace`, where the draft is
-reconciled.
-
 A `withdrawn` path needs no cleanup. A `kept` path still holds a draft, while
 execution uses the version at `publishedSha`. Compare the two, carry a wanted
 later edit into the execution workspace, and remove your own redundant copy.
 Report a draft you do not own and leave it in place.
+
+A worktree admitted in both roles stands at `publishedSha` with its drafts
+committed. Its other edits, including a sibling story drafted in the same seed,
+stay pending as they were. A start that stops there leaves every edit in place.
+Whether its `recovery` has a `candidateSha` decides what to do:
+
+- **Without one,** no claim was committed. Settle what the stop names: the
+  worktree's own unpublished commit, or a pending edit that the claim or newer
+  trunk would overwrite. If trunk changed a drafted file, supply a separate
+  `--workspace`, where the draft is reconciled.
+- **With one,** the claim is committed in the worktree but unpublished. Keep
+  that commit. If `error` names a pending edit, move it aside or restore that
+  file to its committed text. Resume with the recovery's `startingRevision` and
+  `candidateSha`, then reapply the edit.
 
 Follow the shared [start result and recovery](execution-location.md#read-and-recover-the-start-result)
 with the original admission flags. An existing claim you own continues.
