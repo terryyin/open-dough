@@ -149,7 +149,7 @@ writers carry the whole `hostedLaunch`, so slice 3's fields need no edit there.
 ### 3. Say why a branch stays after closure
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: after closure, a branch that holds commits trunk lacks, or whose
 deletion origin refuses, stays. Its session entry shows "Branch `<name>` stays
@@ -165,7 +165,7 @@ A second pass at the same trunk revision asks origin nothing. A mounted
 launch.
 
 ```sh
-npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts dashboard/backend-tests/launches/merged-cloud-branch-pass.spec.ts
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/merged-cloud-branch.spec.ts dashboard/backend-tests/launches/merged-cloud-branch-pass.spec.ts dashboard/backend-tests/launches/kept-cloud-branch.spec.ts
 npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/sessions/kept-cloud-branch.spec.ts dashboard/frontend-tests/sessions/compact-session-entry.spec.ts
 ```
 
@@ -180,4 +180,4 @@ branch has no explanation, which is today's behavior.
 ### G1. A kept branch is unexplained and judged after every check
 Reported: slice 2 — "Until slice 3: a kept or refused branch is judged again after every verified check."
 Story clause: "is named on its session entry with the reason"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `dashboard/backend-tests/launches/kept-cloud-branch.spec.ts` (reason kept, rests five minutes) and `dashboard/frontend-tests/sessions/kept-cloud-branch.spec.ts` (both placements)

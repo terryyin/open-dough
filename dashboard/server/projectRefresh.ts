@@ -26,6 +26,8 @@ type Completions = Pick<CompletionLookups, "waitFor">;
 
 export type ProjectRefreshOptions = SharedVerifiedOriginTrunkOptions & {
   readonly completions?: Completions;
+  // The time a kept cloud branch rests by (`./judgedCloudBranches.ts`).
+  readonly now?: () => number;
 };
 
 export class ProjectRefresh {
@@ -37,6 +39,7 @@ export class ProjectRefresh {
 
   constructor({
     completions = new CompletionLookups(),
+    now,
     ...checks
   }: ProjectRefreshOptions = {}) {
     this.trunks = new SharedVerifiedOriginTrunk({
@@ -48,6 +51,7 @@ export class ProjectRefresh {
     this.mergedCloudBranches = new MergedCloudBranches(
       this.trunks,
       this.pinned,
+      now,
     );
     this.completions = completions;
   }

@@ -11,6 +11,7 @@ import {
 } from "./sessionAccess.ts";
 import { openHostedSessionWords } from "./cloudStory.ts";
 import { type LaunchWithState } from "./agentLaunch.ts";
+import type { BranchStays } from "./hostedLaunch.ts";
 import { isCloudSession } from "./hostSession.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
@@ -125,6 +126,24 @@ export function LaunchSession({
   );
 }
 
+// Why a closed story's branch is still on origin: a fact to act on in Git.
+function BranchStaysNotice({ stays }: { readonly stays: BranchStays }) {
+  const name = <code>{stays.branch}</code>;
+  return (
+    <p className="launch-problem">
+      {stays.kind === "unmerged" ? (
+        <>
+          Branch {name} stays on origin: it holds commits {stays.trunk} lacks.
+        </>
+      ) : (
+        <>
+          Branch {name} could not be deleted from origin: {stays.answer}
+        </>
+      )}
+    </p>
+  );
+}
+
 // Uncertainty and access/recovery limitations remain in the scan view; closing
 // details must never hide an instruction the developer needs to act on.
 export function LaunchSessionNotice({
@@ -164,6 +183,9 @@ export function LaunchSessionNotice({
         continuation.notice !== undefined && (
           <p className="quiet">{continuation.notice}</p>
         )}
+      {record.hostedLaunch?.stays !== undefined && (
+        <BranchStaysNotice stays={record.hostedLaunch.stays} />
+      )}
       {limitation !== undefined && <p className="quiet">{limitation}</p>}
     </>
   );

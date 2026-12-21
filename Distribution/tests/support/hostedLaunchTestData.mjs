@@ -6,15 +6,17 @@
 import { LaunchReportingBuilder } from "./launchReportingTestData.mjs";
 
 /** @typedef {import("../../../dashboard/src/launchRecord.ts").LaunchRecord} LaunchRecord */
+/** @typedef {Omit<import("../../../dashboard/src/hostedLaunch.ts").HostedLaunch, "id">} BranchState */
 
 export class HostedLaunchBuilder extends LaunchReportingBuilder {
-  /** @type {{ launch: string, revision: string } | undefined} */
+  /** @type {{ launch: string, revision: string } & BranchState | undefined} */
   #hosted;
 
   /**
    * The story launch ran in its host's cloud: the accepted attempt's id its
-   * published Take names, and the trunk revision it was started from.
-   * @param {{ launch: string, revision: string }} hosted
+   * published Take names, the trunk revision it was started from, and what
+   * became of its branch on origin once its story closed.
+   * @param {{ launch: string, revision: string } & BranchState} hosted
    */
   asHostedLaunch(hosted) {
     this.#hosted = hosted;
@@ -31,13 +33,10 @@ export class HostedLaunchBuilder extends LaunchReportingBuilder {
     if (!hosted) return { request };
     if (request.workflow === "ad-hoc")
       throw new Error("only a story launch runs in its host's cloud");
+    const { launch, revision, ...branchState } = hosted;
     return {
-      request: {
-        ...request,
-        location: "cloud",
-        cloudRevision: hosted.revision,
-      },
-      hostedLaunch: { id: hosted.launch },
+      request: { ...request, location: "cloud", cloudRevision: revision },
+      hostedLaunch: { id: launch, ...branchState },
     };
   }
 }

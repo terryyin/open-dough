@@ -1,5 +1,6 @@
 // Which merged branch a Claude Code cloud execution left on origin goes, and
-// which stays (../../server/cloudBranchDeletion.ts).
+// which stays (../../server/cloudBranchDeletion.ts). One that stays after the
+// closure is followed in ./kept-cloud-branch.spec.ts.
 import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { keptRecords } from "../../server/launchRecordStore.ts";
@@ -50,16 +51,19 @@ test.each([
   [
     "Take only, whose tip trunk already contains",
     run.withBranch("main", "take").withBranch(branch, "take").please(),
+    undefined,
   ],
   [
     "closure on the story branch alone",
     run.withBranch("main", "take").withBranch(branch, "closure").please(),
+    undefined,
   ],
   [
     "a tip trunk lacks after the closure",
     run.withBranch("main", "closure").withBranch(branch, "late").please(),
+    { kind: "unmerged", branch, trunk: "main" },
   ],
-])("the branch stays: %s", async (...[, description]) => {
+])("the branch stays: %s", async (...[, description, stays]) => {
   const machine = await machineWith(description, ({ base }) => [
     cloudLaunch(base).please(),
   ]);
@@ -72,7 +76,9 @@ test.each([
   expect(machine.head(branch)).toBe(tip);
   expect(machine.head("main")).toBe(trunk);
   expect(pushed()).toBe(0);
-  await expect(machine.settled()).resolves.toEqual([undefined]);
+  await expect(machine.hosted()).resolves.toEqual([
+    { id: launch, ...(stays === undefined ? {} : { stays }) },
+  ]);
 });
 
 const queued = makeMe.aRepository.withRevision("base", {
@@ -153,7 +159,14 @@ test("of two runs of the story, only the branch trunk contains goes", async () =
   expect(machine.head(branch)).toBe("");
   expect(machine.head(earlierBranch)).toBe(machine.revisions.unmerged);
   expect(machine.head("main")).toBe(machine.revisions.closure);
-  await expect(machine.settled()).resolves.toEqual([undefined, true]);
+  // The reason is on the earlier run's record only.
+  await expect(machine.hosted()).resolves.toEqual([
+    {
+      id: earlierLaunch,
+      stays: { kind: "unmerged", branch: earlierBranch, trunk: "main" },
+    },
+    { id: launch, settled: true },
+  ]);
 });
 
 test("a branch that moves between the check and the push keeps its new commit", async () => {

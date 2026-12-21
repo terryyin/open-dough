@@ -6,6 +6,7 @@
 // never delays that check's answer.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { deleteMergedCloudBranches } from "./cloudBranchDeletion.ts";
+import { JudgedCloudBranches } from "./judgedCloudBranches.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
 import type { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
 
@@ -15,11 +16,15 @@ type Pass = { verified: string; ended: Promise<void> };
 export class MergedCloudBranches {
   private readonly passes = new Map<string, Pass>();
   private readonly closing = new AbortController();
+  private readonly judged: JudgedCloudBranches;
 
   constructor(
     private readonly trunks: Pick<SharedVerifiedOriginTrunk, "demand">,
     private readonly pinned: PinnedTexts,
-  ) {}
+    now: () => number = Date.now,
+  ) {
+    this.judged = new JudgedCloudBranches(now);
+  }
 
   // Starts the project's pass over trunk at `revision`. While one runs it only
   // notes the revision, so the pass's own check starts no second pass; a
@@ -64,6 +69,7 @@ export class MergedCloudBranches {
           source,
           trunks: this.trunks,
           pinned: this.pinned,
+          judged: this.judged,
           closing: this.closing.signal,
           report,
         },

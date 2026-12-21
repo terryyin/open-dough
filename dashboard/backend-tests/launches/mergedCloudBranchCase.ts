@@ -80,7 +80,12 @@ export async function machineWith<Name extends string>(
 ) {
   const { repository, source, signal } = await opened(description);
   const { origin, revisions } = repository;
-  const refresh = new ProjectRefresh({ reuseMs: () => 0 });
+  // The time a kept branch rests by; a case moves it.
+  const clock = { now: 0 };
+  const refresh = new ProjectRefresh({
+    reuseMs: () => 0,
+    now: () => clock.now,
+  });
   onTestFinished(() => refresh.close());
   const keep = () =>
     replaceRecords(() => ({ [source.id]: [...records(revisions)] }));
@@ -108,12 +113,16 @@ export async function machineWith<Name extends string>(
     git(review, "config", `remote.origin.${service.replace("-", "")}`, wrapper);
     return () => readFileSync(log, "utf8").split("\n").length - 1;
   };
+  // Each launch as its record keeps it.
+  const hosted = async () =>
+    (await keptRecords(source.id)).map(({ hostedLaunch }) => hostedLaunch);
   return {
     origin,
     fixture: repository.fixture,
     revisions,
     source,
     refresh,
+    clock,
     keep,
     check,
     serving,
@@ -130,12 +139,18 @@ export async function machineWith<Name extends string>(
         "--format=%(objectname)",
         `refs/heads/${name}`,
       ),
-    settled: async () =>
-      (await keptRecords(source.id)).map(
-        ({ hostedLaunch }) => hostedLaunch?.settled,
-      ),
+    settled: async () => (await hosted()).map((kept) => kept?.settled),
+    hosted,
   };
 }
+
+// A machine whose finished execution pushed once more after its closure
+// reached trunk.
+export const lateMachine = () =>
+  machineWith(
+    run.withBranch("main", "closure").withBranch(branch, "late").please(),
+    ({ base }) => [cloudLaunch(base).please()],
+  );
 
 // A machine that launched the finished execution.
 export const finishedMachine = () =>

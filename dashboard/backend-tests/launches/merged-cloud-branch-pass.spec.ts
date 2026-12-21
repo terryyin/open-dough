@@ -47,6 +47,10 @@ test("an unreadable history deletes nothing, is reported, and does not fail the 
   expect(warned).toHaveBeenCalledTimes(1);
   await expect(machine.settled()).resolves.toEqual([undefined, true]);
   expect(machine.head(branch)).toBe("");
+
+  // It rests like a kept branch, so the next check does not report it again.
+  await machine.read();
+  expect(warned).toHaveBeenCalledTimes(1);
 });
 
 test("an unreachable origin records nothing, and the next check deletes the branch", async () => {
