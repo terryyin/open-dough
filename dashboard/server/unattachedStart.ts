@@ -19,7 +19,7 @@ import {
   type WorkspaceChoice,
 } from "./launchWorkspace.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import { git, takenSlugs } from "./startGit.ts";
+import { takenSlugs } from "./startGit.ts";
 import { keptSessionStart } from "./sessionStartStore.ts";
 import { refusal } from "./startResult.ts";
 import {
@@ -32,6 +32,7 @@ import type { StartCall } from "./startCommand.ts";
 import { isolatedBranchReviewRepository } from "./sessionBranchCapture.ts";
 import { directoryState } from "./sessionWorkspace.ts";
 import { executionCheckoutStart } from "./defaultLaunchStart.ts";
+import { sessionAfterAdmission } from "./admittedSessionCheckout.ts";
 import {
   refuseBlankCursor,
   refuseDefaultCodexSettings,
@@ -150,6 +151,7 @@ export async function unattachedStarted(
           identity: claim.draft.identity,
           revision: claim.publishedSha,
         };
+  let session = result;
   if (admitting) {
     if (publication.kind !== "published")
       return stopped(
@@ -167,34 +169,30 @@ export async function unattachedStarted(
           explanation: `The workspace ${result.workspace} was not found on this machine. Nothing was launched.`,
         },
       };
-    const revision = await git({ path: result.workspace }, [
-      "rev-parse",
-      "HEAD",
-      "--abbrev-ref",
-      "HEAD",
-    ]);
-    const expectedRevision =
-      result.role === "isolated"
-        ? publication.revision
-        : result.startingRevision;
-    if (revision.trim() !== `${expectedRevision ?? ""}\n${result.branch}`)
+    const current = await sessionAfterAdmission(
+      result,
+      publication.revision,
+      request.existingChanges,
+    );
+    if (current === undefined)
       return stopped(
         "The session checkout changed during admission. Restore its branch and starting revision to continue.",
         "failed",
         publication,
       );
+    session = current;
   }
   try {
-    const repository = await isolatedBranchReviewRepository(result);
+    const repository = await isolatedBranchReviewRepository(session);
     return {
       kind: "session",
       handoff: {
         established: {
-          ...(establishes ? { establishedSession: result } : {}),
-          ...(result.role === "default-checkout" &&
-          result.startingRevision !== undefined
+          ...(establishes ? { establishedSession: session } : {}),
+          ...(session.role === "default-checkout" &&
+          session.startingRevision !== undefined
             ? {
-                defaultStart: await executionCheckoutStart(result.workspace),
+                defaultStart: await executionCheckoutStart(session.workspace),
               }
             : {}),
           ...(repository === undefined
@@ -202,14 +200,16 @@ export async function unattachedStarted(
             : { branchReviewRepository: repository }),
         },
         ...(establishes
-          ? { formatted: await formattedSession(project, result, request.host) }
+          ? {
+              formatted: await formattedSession(project, session, request.host),
+            }
           : {}),
       },
       workspace: chosen.workspace,
       publication,
       ...(checkout && claim?.publishedSha
         ? {
-            nativeCheckout: result,
+            nativeCheckout: session,
             admission: { ...checkout, publishedSha: claim.publishedSha },
           }
         : {}),
