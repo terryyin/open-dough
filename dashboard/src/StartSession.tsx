@@ -3,11 +3,8 @@
 // source and choose its attachments, and keeps the submitted source while
 // startup or recovery is shown beside the launcher.
 
-import {
-  admitsAdHocStory,
-  type AgentLaunchRequest,
-  type LaunchChoices,
-} from "./agentLaunch.ts";
+import { admitsAdHocStory, type LaunchChoices } from "./agentLaunch.ts";
+import { defaultLaunchHost } from "./launchChoices.ts";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { MachineSessions } from "./agentLaunches.ts";
 import {
@@ -60,7 +57,7 @@ export function StartSession({
   readonly showTrigger?: boolean;
   readonly onClosed?: () => void;
 }) {
-  const [host, setHost] = useState<AgentLaunchRequest["host"]>("claude");
+  const [host, setHost] = useState(defaultLaunchHost);
   const [submitted, setSubmitted] = useState<{
     subject: FollowUpSource | undefined;
     source: FollowUpSource | undefined;

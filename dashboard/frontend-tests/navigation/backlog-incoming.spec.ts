@@ -16,6 +16,7 @@ import {
   work,
   narrow,
   changedFacts,
+  conflict,
   incoming,
   saving,
   cancel,
@@ -33,12 +34,6 @@ import {
 const e = story("E", 5);
 const dAddedCTaken = laterBoard("c", [a, b, d], [c]);
 const accepted = { status: "accepted", revision: "d".repeat(40) } as const;
-const conflict = {
-  status: "conflict",
-  message:
-    "Your order and the one on origin disagree about “Save a reorder over compatible backlog changes”, “Resolve a backlog reorder conflict in a session” and 3 more.",
-  incoming: "c".repeat(40),
-} as const;
 const incomingConflict = page.getByText(
   `Edited · Incoming changes · ${conflict.message}`,
   { exact: true },

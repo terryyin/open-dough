@@ -4,6 +4,7 @@ import { createElement, Fragment, useState, type ReactNode } from "react";
 import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
+import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import { Board } from "../../src/Board.tsx";
 import { SelectedStoryActions } from "../../src/SelectedStoryActions.tsx";
 import "../../src/dashboard-actions.css";
@@ -30,6 +31,7 @@ import { listingPublishedSessions } from "../../test-support/component-mount/lis
 import { machineSessionsRefusing } from "../../test-support/component-mount/machineSessionsAnswering.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
+import { boardLaunching } from "./board-launching.ts";
 import { emulateMedia } from "../review/browser-session.ts";
 
 const refusal = "This Board reading does not operate a session.";
@@ -107,6 +109,7 @@ function ReadingBoard({
             { key: "board", perspective: "board" },
             createElement(BacklogEditor, {
               work,
+              launches: sessions,
               publish,
               children: createElement(
                 Fragment,
@@ -150,6 +153,7 @@ export async function mountBoard(
     reviews,
     publish = unexpected,
     readSnapshot = unexpected,
+    accept,
     beforeBoard,
     sessionsSidebar = "closed",
     done,
@@ -157,6 +161,8 @@ export async function mountBoard(
     reviews?: ReviewSource;
     publish?: typeof publishBacklogOrder;
     readSnapshot?: PublishedObservationReadSource["readSnapshot"];
+    // The local service's answer to a launch; the page's launches ask it.
+    accept?: LaunchAttemptSource["accept"];
     beforeBoard?: (work: PublishedWork) => ReactNode;
     sessionsSidebar?: "closed" | "kept";
     done?: DoneRecordReadSource;
@@ -173,17 +179,20 @@ export async function mountBoard(
   let sessions = { ...noSessions, ...observed };
   let work = projects;
   const reading = (next: readonly PublishedWork[], key = 0) => {
-    const board = createElement(ReadingBoard, {
-      key,
-      projects: next,
-      beforeBoard,
-      publish,
-      sessions,
-    });
-    const launched = createElement(LaunchesOnPage, {
-      value: sessions,
-      children: createElement(StoryLaunchHandoffOnPage, { children: board }),
-    });
+    const launched = boardLaunching(accept, sessions, (launches) =>
+      createElement(LaunchesOnPage, {
+        value: launches,
+        children: createElement(StoryLaunchHandoffOnPage, {
+          children: createElement(ReadingBoard, {
+            key,
+            projects: next,
+            beforeBoard,
+            publish,
+            sessions: launches,
+          }),
+        }),
+      }),
+    );
     const reads = pageReadsSupplying({
       observation: {
         ...pageReadsSupplying({}).observation,

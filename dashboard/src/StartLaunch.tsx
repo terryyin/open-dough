@@ -17,6 +17,7 @@
 
 import { hostName } from "./sessionCapabilities.ts";
 import type { AgentLaunchRequest } from "./agentLaunch.ts";
+import { defaultLaunchHost } from "./launchChoices.ts";
 import { useCallback, useRef, useState } from "react";
 import {
   defaultSessionPolicy,
@@ -105,8 +106,7 @@ export function StartLaunch({
   // Answers whether the launch was accepted.
   readonly onStart: (choices: LaunchChoices) => Promise<StartAnswer>;
 }) {
-  const [selectedHost, setHost] =
-    useState<AgentLaunchRequest["host"]>("claude");
+  const [selectedHost, setHost] = useState(defaultLaunchHost);
   const host = resumes?.host ?? selectedHost;
   const options =
     typeof optionsForHost === "function"

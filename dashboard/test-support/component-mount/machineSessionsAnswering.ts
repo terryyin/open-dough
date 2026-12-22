@@ -78,6 +78,8 @@ const sessionsOf = (
     start: sessionAction,
     startAdHoc: sessionAction,
     adHocAttemptOf: () => undefined,
+    startReorderConflict: sessionAction,
+    reorderConflictAttemptOf: () => undefined,
     markDone: sessionAction,
     markRead: sessionAction,
     deleteRecord: sessionAction,

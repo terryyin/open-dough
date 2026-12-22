@@ -2,7 +2,7 @@
 // request's settings (`./launchRequest.ts`): the developer's choices among
 // the request's options, as typed, before the request trims and omits them.
 import type { BaseCiConfirmation } from "./baseCiConfirmation.ts";
-import type { LaunchModel } from "./hostDescription.ts";
+import { hostDescription, type LaunchModel } from "./hostDescription.ts";
 import type {
   AgentLaunchRequest,
   SessionPolicy,
@@ -34,6 +34,21 @@ export type LaunchChoices = {
   // placed in the JSON launch request.
   readonly images?: readonly File[];
 };
+
+// The host every start opens on until another is chosen.
+export const defaultLaunchHost: AgentLaunchRequest["host"] = "claude";
+
+// The model and effort a dialog opens on for `host`; empty means Default.
+export function defaultSettings(host: AgentLaunchRequest["host"]) {
+  return { model: "", effort: hostDescription(host).defaultEffort ?? "" };
+}
+
+// What Start session hands over when its dialog is left as it opened.
+export function uneditedChoices(): LaunchChoices {
+  const host = defaultLaunchHost;
+  const { effort } = defaultSettings(host);
+  return { host, instruction: "", ...(effort === "" ? {} : { effort }) };
+}
 
 // The choices every request carries alike: the chosen host, trimmed text
 // omitted when empty, and the model, options and confirmation only when

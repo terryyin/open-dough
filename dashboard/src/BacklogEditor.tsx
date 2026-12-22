@@ -12,6 +12,11 @@ import {
   hasIncomingChange,
   type Draft,
 } from "./backlogDraft.ts";
+import {
+  conflictResolution,
+  type ConflictResolution,
+  type ReorderConflictLaunches,
+} from "./backlogConflictResolution.ts";
 import type { BacklogOrderResult } from "./backlogOrder.ts";
 import type { publishBacklogOrder } from "./backlogOrderClient.ts";
 import { checkBacklogOrder } from "./backlogOrderRecovery.ts";
@@ -26,6 +31,8 @@ type BacklogEdit = {
   readonly publication: Draft["publication"];
   readonly save: (() => void) | undefined;
   readonly check: (() => void) | undefined;
+  // Offered only after a conflict.
+  readonly resolution: ConflictResolution | undefined;
   readonly move: (from: number, to: number) => void;
   readonly cancel: (() => void) | undefined;
 };
@@ -38,10 +45,12 @@ export function useBacklogEdit() {
 
 export function BacklogEditor({
   work,
+  launches,
   publish,
   children,
 }: {
   readonly work: PublishedWork | undefined;
+  readonly launches: ReorderConflictLaunches;
   readonly publish: typeof publishBacklogOrder;
   readonly children: ReactNode;
 }) {
@@ -71,7 +80,14 @@ export function BacklogEditor({
   const saving = publication?.status === "saving";
   const edited = draft !== undefined && !accepted;
   const incoming = draft !== undefined && hasIncomingChange(draft, shown);
-  const submittable = draft !== undefined && canSubmit(draft);
+  const resolution = conflictResolution(
+    launches,
+    project,
+    draft,
+    submitted.current,
+  );
+  const starting = resolution?.starting === true;
+  const submittable = draft !== undefined && canSubmit(draft) && !starting;
   // A draft orders the stories of its own base, so moves wait while the
   // backlog differs from it.
   const locked = draft !== undefined && (!submittable || incoming);
@@ -119,6 +135,7 @@ export function BacklogEditor({
     publication,
     locked,
     incoming,
+    resolution,
     check:
       draft && publication?.status === "uncertain"
         ? () => {
@@ -148,7 +165,7 @@ export function BacklogEditor({
       );
     },
     cancel:
-      edited && !saving
+      edited && !saving && !starting
         ? () => {
             keep(undefined);
           }
@@ -157,23 +174,38 @@ export function BacklogEditor({
   return <Editing value={edit}>{children}</Editing>;
 }
 
+// A step in progress is the line's only news; otherwise it tells what the
+// origin changed and what the last Save or check answered.
+function statusLine({ publication, resolution, incoming }: BacklogEdit) {
+  if (resolution?.starting) return "Edited · Starting session…";
+  if (publication?.status === "saving") return "Edited · Saving…";
+  if (publication?.status === "checking") return "Edited · Checking origin…";
+  return [
+    "Edited",
+    ...(incoming ? ["Incoming changes"] : []),
+    ...(publication && "message" in publication ? [publication.message] : []),
+  ].join(" · ");
+}
+
 export function BacklogEditActions() {
   const edit = useBacklogEdit();
   if (!edit?.edited) return null;
-  const publication = edit.publication;
-  const saving = publication?.status === "saving";
   return (
     <div className="backlog-edit-actions">
-      <span role="status">
-        Edited
-        {saving && " · Saving…"}
-        {publication?.status === "checking" && " · Checking origin…"}
-        {edit.incoming && " · Incoming changes"}
-        {publication && "message" in publication && ` · ${publication.message}`}
-      </span>
+      <span role="status">{statusLine(edit)}</span>
       {edit.check && (
         <button type="button" className="frame-button" onClick={edit.check}>
           Check origin
+        </button>
+      )}
+      {edit.resolution && (
+        <button
+          type="button"
+          className="frame-button"
+          disabled={!edit.resolution.start}
+          onClick={edit.resolution.start}
+        >
+          Resolve in a session
         </button>
       )}
       <button

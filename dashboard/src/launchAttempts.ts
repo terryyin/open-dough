@@ -32,10 +32,12 @@ import {
   adHocKey,
   askedRequests,
   attemptKey,
+  reorderConflictKey,
   shownAttempt,
   type LaunchAttempt,
   type OnLaunched,
 } from "./pageAttempt.ts";
+import type { ReorderConflict } from "./reorderConflictRequest.ts";
 import { useLaunchStarts, type LaunchWorkItem } from "./launchStarts.ts";
 import type { PageSessionHistory } from "./sessionHistoryNeeds.ts";
 import {
@@ -97,6 +99,17 @@ export type LaunchAttempts = StartupRecoveries & {
     sourceId: string,
     followUp?: FollowUpSource,
   ) => LaunchAttempt | undefined;
+  // Hands a backlog reorder conflict to a session with the choices Start
+  // session offers unedited, and answers as `start` does.
+  startReorderConflict: (
+    sourceId: string,
+    conflict: ReorderConflict,
+  ) => Promise<StartAnswer>;
+  // That conflict's launch from this page, as `adHocAttemptOf` answers.
+  reorderConflictAttemptOf: (
+    sourceId: string,
+    conflict: ReorderConflict,
+  ) => LaunchAttempt | undefined;
 };
 
 // Keeps each launch this page asked for under its key and follows accepted
@@ -149,7 +162,7 @@ export function useLaunchAttempts({
     reread,
   });
 
-  const { start, startAdHoc } = useLaunchStarts(launch);
+  const { start, startAdHoc, startReorderConflict } = useLaunchStarts(launch);
 
   // Every attempt the machine's sessions carry as still needing attention,
   // and those this page had accepted that they do not carry, as last observed.
@@ -211,6 +224,12 @@ export function useLaunchAttempts({
     startAdHoc,
     adHocAttemptOf: (sourceId, followUp) =>
       shownAttempt(attempts.get(adHocKey(sourceId, followUp)), latest),
+    startReorderConflict,
+    reorderConflictAttemptOf: (sourceId, conflict) =>
+      shownAttempt(
+        attempts.get(reorderConflictKey(sourceId, conflict)),
+        latest,
+      ),
     ...recoveries,
   };
 }

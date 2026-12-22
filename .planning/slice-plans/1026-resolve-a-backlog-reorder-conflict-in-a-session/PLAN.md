@@ -175,7 +175,7 @@ because the answer given was the order trunk already had (obligation G4).
 ### 4. The Board offers Resolve in a session after a conflict only
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a draft whose Save, or whose check after a lost answer, reported a
 conflict → the Board shows **Resolve in a session** beside Save and Cancel →
@@ -252,6 +252,11 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
   asking. In slice 3, watch round 2 for a session that takes origin's order as
   already satisfying the draft, and round 1 for one that calls Y disputed. A
   change to the input also changes the literal text in its spec.
+- Slice 4: the page keeps the conflict's launch under its own key
+  (`reorderConflictKey`), and `reorderConflictAttemptOf` answers it as starting
+  or as a problem with its explanation, which is slice 6's reason. A settled
+  page attempt drops its publication (`askedLaunches.ts`), so slices 5 and 6
+  read the publication before that or keep it.
 
 ## Story obligations
 
@@ -274,6 +279,16 @@ Disposition: no user cost "A session combines both orders and publishes the resu
 Reported: slice 3 — "Not observed: a session publishing an answer that differs from trunk's order"
 Story clause: "The task stays Taken until that answer is published."
 Disposition: receiving slice 6
+
+### G5. An answered hand-over gives the draft back without a reason
+Reported: slice 4 — "Failed, refused or uncertain: the draft and controls come back without the reason. An uncertain answer re-enables the action at once"
+Story clause: "If no task could be created, the Board shows the reason and keeps the draft"
+Disposition: receiving slice 6
+
+### G6. A launched hand-over gives the draft back
+Reported: slice 4 — "Launched and listed: the draft, conflict message and controls come back, until slice 5 ends the edit."
+Story clause: "Once the task is Taken the edit ends and the Board shows the newest Backlog."
+Disposition: receiving slice 5
 
 ## Promise map
 

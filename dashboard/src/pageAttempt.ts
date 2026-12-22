@@ -1,8 +1,8 @@
 // What this page keeps of a launch it asked for (`./launchAttempts.ts`),
-// under the work item's workflow or the project's ad hoc key, and what the
-// asking action shows of it: still starting, or a settled problem (an
-// unacknowledged one included). A launched outcome shows nothing here; its
-// record is presented instead.
+// under the work item's workflow, the project's ad hoc key or a reorder
+// conflict's, and what the asking action shows of it: still starting, or a
+// settled problem (an unacknowledged one included). A launched outcome shows
+// nothing here; its record is presented instead.
 
 import type {
   AgentLaunchRequest,
@@ -13,6 +13,7 @@ import type {
 } from "./agentLaunch.ts";
 import type { AcceptanceAnswer, LaunchProblem } from "./agentLaunchClient.ts";
 import { followUpSourceKey, type FollowUpSource } from "./followUpRequest.ts";
+import type { ReorderConflict } from "./reorderConflictRequest.ts";
 
 // A launch the developer asked for from this page that has no record:
 // still starting (asked and unanswered, or accepted and unsettled), or
@@ -57,6 +58,18 @@ export const adHocKey = (sourceId: string, followUp?: FollowUpSource) =>
   attemptKey(
     sourceId,
     followUp === undefined ? "" : followUpSourceKey(followUp),
+    "ad-hoc",
+  );
+
+// A backlog reorder conflict's attempt is that conflict's alone, so it never
+// shows as the project row's Start session or an entry's Follow up.
+export const reorderConflictKey = (
+  sourceId: string,
+  { baseRevision, identities, incoming }: ReorderConflict,
+) =>
+  attemptKey(
+    sourceId,
+    JSON.stringify(["reorder-conflict", baseRevision, incoming, identities]),
     "ad-hoc",
   );
 

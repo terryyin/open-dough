@@ -3,6 +3,7 @@
 // changes reset both; catalog replies constrain choices without replacing them.
 import { useEffect, useState } from "react";
 import type { AgentLaunchRequest, LaunchModel } from "./agentLaunch.ts";
+import { defaultSettings } from "./launchChoices.ts";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
 import type { ReadLaunchHostOptions } from "./launchHostOptionsClient.ts";
 import { useLaunchHostOptions } from "./useLaunchHostOptions.ts";
@@ -58,10 +59,6 @@ export function useLaunchSettings(
 
 // A cloud runs on its own defaults until a setting is chosen for it.
 const cloudDefaults = { model: "", effort: "" };
-
-function defaultSettings(host: AgentLaunchRequest["host"]) {
-  return { model: "", effort: hostDescription(host).defaultEffort ?? "" };
-}
 
 // A chosen model the host's catalog does not offer, or an effort the chosen
 // model does not take for a host that offers effort here, cannot be started.

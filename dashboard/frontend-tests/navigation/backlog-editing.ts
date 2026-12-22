@@ -9,6 +9,7 @@ import { createElement, useLayoutEffect } from "react";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import { useBacklogEdit } from "../../src/BacklogEditor.tsx";
+import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import { ProjectActions } from "../../src/ProjectActions.tsx";
 import { mountBoard } from "./board-mount.ts";
@@ -68,6 +69,10 @@ export const incoming = page.getByText("Edited · Incoming changes", {
 });
 export const saving = page.getByText("Edited · Saving…", { exact: true });
 export const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+export const resolve = page.getByRole("button", {
+  name: "Resolve in a session",
+  exact: true,
+});
 export const edited = page.getByText("Edited", { exact: true });
 export const backlog = board.column("Backlog");
 export const wide = { width: 1440, height: 900 };
@@ -79,9 +84,18 @@ export const background = (column: typeof backlog) =>
 export const taken = board.column("Taken");
 export const reorderB = backlog.getByRole("button", { name: "Reorder B" });
 
+// A long answer, so the line it is read on wraps on small screens.
+export const conflict = {
+  status: "conflict",
+  message:
+    "Your order and the one on origin disagree about “Save a reorder over compatible backlog changes”, “Resolve a backlog reorder conflict in a session” and 3 more.",
+  incoming: "c".repeat(40),
+} as const;
+
 export async function editingBoard(
   publish?: typeof publishBacklogOrder,
   readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+  accept?: LaunchAttemptSource["accept"],
 ) {
   // Supply completed positions at the very same boundary as the sortable list.
   let complete: (from: number, to: number) => void;
@@ -104,6 +118,7 @@ export async function editingBoard(
     {
       ...(publish && { publish }),
       ...(readSnapshot && { readSnapshot }),
+      ...(accept && { accept }),
       beforeBoard: (current) => createElement(Actions, { current }),
     },
   );
@@ -131,10 +146,9 @@ export async function priorities(...order: string[]) {
 }
 
 export async function draftWithBFirst(
-  publish?: typeof publishBacklogOrder,
-  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
+  ...services: Parameters<typeof editingBoard>
 ) {
-  const actions = await editingBoard(publish, readSnapshot);
+  const actions = await editingBoard(...services);
   actions.move(1, 0);
   await priorities("B", "A", "C");
   await expect.element(edited).toBeVisible();

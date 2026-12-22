@@ -1,6 +1,7 @@
 // What this page's launch actions ask for (`./launchAttempts.ts`): a story's
 // workflow, kept under its work item's key, or an ad hoc session, kept under
-// the project's key or, for a follow-up, its source's (`./pageAttempt.ts`).
+// the project's key or, for a follow-up or a backlog reorder conflict, its
+// own (`./pageAttempt.ts`).
 // Asking itself, and following the answer, is `./askedLaunches.ts`.
 
 import { useCallback } from "react";
@@ -13,7 +14,14 @@ import {
   type StoryLaunchRequest,
 } from "./agentLaunch.ts";
 import type { FollowUpSource } from "./followUpRequest.ts";
-import { adHocKey, attemptKey, type OnLaunched } from "./pageAttempt.ts";
+import { uneditedChoices } from "./launchChoices.ts";
+import {
+  adHocKey,
+  attemptKey,
+  reorderConflictKey,
+  type OnLaunched,
+} from "./pageAttempt.ts";
+import type { ReorderConflict } from "./reorderConflictRequest.ts";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 
 // The work item a launch is for, as its request names it.
@@ -89,5 +97,25 @@ export function useLaunchStarts(launch: Launch) {
     [launch],
   );
 
-  return { start, startAdHoc };
+  // A backlog reorder conflict, with the choices Start session offers
+  // unedited. The server composes its input and policy from the conflict, so
+  // it presents no terminal and asks for none.
+  const startReorderConflict = useCallback(
+    (sourceId: string, reorderConflict: ReorderConflict) =>
+      launch(
+        reorderConflictKey(sourceId, reorderConflict),
+        {
+          source: sourceId,
+          workflow: "ad-hoc",
+          ...requestedSettings(uneditedChoices()),
+          reorderConflict,
+        },
+        () => undefined,
+        false,
+        undefined,
+      ),
+    [launch],
+  );
+
+  return { start, startAdHoc, startReorderConflict };
 }

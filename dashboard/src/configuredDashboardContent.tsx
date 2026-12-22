@@ -76,7 +76,11 @@ export function ConfiguredDashboardContent(props: ContentProps) {
     ready: arrived,
   });
   return (
-    <BacklogEditor work={props.work} publish={publishBacklogOrder}>
+    <BacklogEditor
+      work={props.work}
+      launches={props.launches}
+      publish={publishBacklogOrder}
+    >
       <ConfiguredDashboardBody
         {...props}
         projection={arrived ? projection : undefined}
