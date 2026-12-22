@@ -31,8 +31,9 @@ export const newerVersionNotice = {
 export const loaded = "a1".repeat(20);
 export const later = "b2".repeat(20);
 
-// What the case serves at a check: an identity, a failure, or no answer.
-type Served = string | Error | undefined;
+// What the case serves at a check: an identity now or later, a failure, or no
+// answer.
+type Served = string | Promise<string> | Error | undefined;
 
 // A page loaded from the deployment `identity`, with the page's clock held by the case.
 export function servedDeployment(identity: string | undefined) {
@@ -63,6 +64,12 @@ export function servedDeployment(identity: string | undefined) {
       served = answer;
     },
     pass: (milliseconds: number) => vi.advanceTimersByTimeAsync(milliseconds),
+    // The page has asked `count` times without any of its pace passing.
+    async hasAskedAtOnce(count: number) {
+      await letPageSettle();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(checks).toBe(count);
+    },
     // Time passes until the page has asked once more, which it does only once
     // an earlier check has settled without a newer version.
     async untilNextCheck() {

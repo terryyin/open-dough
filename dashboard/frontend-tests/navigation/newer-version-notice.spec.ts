@@ -6,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { NewerVersionNotice } from "../../src/NewerVersionNotice.tsx";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
+import { revealPage } from "../sessions/session-card-mount.ts";
 import {
   later,
   letPageSettle,
@@ -111,5 +112,54 @@ test("a page without an identity never asks and shows no notice", async () => {
   await served.pass(2 * checkIntervalMs);
 
   expect(served.checks()).toBe(0);
+  await notice.isAbsent();
+});
+
+// Hides the page once it listens for that, lets it act on it, and returns what
+// shows the page again.
+async function hidePage() {
+  await letPageSettle();
+  const returnToPage = revealPage();
+  await letPageSettle();
+  return returnToPage;
+}
+
+test("a page hidden across a deployment makes no check until it is seen again, then shows the notice at once", async () => {
+  const served = await mountNotice();
+  const returnToPage = await hidePage();
+  served.serves(later);
+  await served.pass(3 * checkIntervalMs);
+  expect(served.checks()).toBe(0);
+
+  returnToPage();
+  await served.hasAskedAtOnce(1);
+  await notice.showsOnce();
+});
+
+test("a page seen again on the served deployment checks once, then keeps the pace", async () => {
+  const served = await mountNotice();
+  const returnToPage = await hidePage();
+  returnToPage();
+  await served.hasAskedAtOnce(1);
+
+  await letPageSettle();
+  await served.pass(checkIntervalMs - 1);
+  expect(served.checks()).toBe(1);
+  await served.untilNextCheck();
+});
+
+test("a check outstanding when the page is hidden shows no notice when it is answered", async () => {
+  const served = await mountNotice();
+  let answer: (identity: string) => void = () => undefined;
+  served.serves(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  await served.untilNextCheck();
+  await hidePage();
+
+  answer(later);
+  await letPageSettle();
   await notice.isAbsent();
 });

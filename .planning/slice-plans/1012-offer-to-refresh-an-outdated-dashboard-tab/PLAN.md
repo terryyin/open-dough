@@ -146,7 +146,7 @@ is now 8,950 bytes and names that read.
 ### 3. A hidden page waits and a page seen again checks at once
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a page hidden across a deployment makes no check → the developer
 returns to it → it checks at once and the notice appears without a reload.
@@ -154,6 +154,8 @@ returns to it → it checks at once and the notice appears without a reload.
 Proof: mounted cases in the same spec drive `visibilitychange` on the
 document: no read while hidden across more than one pace, one read at once
 on return, then the notice.
+
+Delivered: cases only; slice 2's use of the visibility hook already held them.
 
 ### 4. Refresh on a tab left open across a real deployment opens the new version
 
@@ -178,6 +180,11 @@ the whole spec file, awake on AC power under `caffeinate -s -i`.
 Reported: slice 2 — "Hiding the last visible project, showing the first one, or adding the first project should therefore remount it. The notice would then be gone until the next check, up to 15 s."
 Story clause: "Later deployments keep the same single notice."
 Disposition: no user cost "learns when a newer build is available and can choose when to refresh": these changes are made in System settings, which covers the notice; Board, Intent and roster changes keep the one mounted notice, and after a page-kind change the next check shows it again within the ordinary pace.
+
+### G2. A page hidden in its first frame misses the event
+Reported: slice 3 — "In production: a page hidden in that moment after first render would miss the event. It would keep checking while hidden and not check at once on return."
+Story clause: "While the page is visible, and promptly when a hidden desktop tab or a suspended phone tab is seen again."
+Disposition: no user cost "learns when a newer build is available and can choose when to refresh": the window is about one frame after the first render, before the shared visibility hook listens; such a page keeps the ordinary pace, so it still shows the notice, and the next hide or return is heard.
 
 ## Verification and delivery
 
