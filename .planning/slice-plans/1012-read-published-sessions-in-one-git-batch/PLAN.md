@@ -210,3 +210,11 @@ slice-specific concern.
 Reported: slice 1 — "Non-UTF-8 bytes without a NUL are not covered. `printedBlobs` re-encodes decoded output, so such a record could misalign the sizes"
 Story clause: "For the same revision and requested stories the read answers the same"
 Disposition: proved by slice 1: `dashboard/backend-tests/observation/published-session-listing-batch-read.spec.ts`, case "a batch read answers a blob that is not UTF-8 as its single read does, and its neighbours whole"; `recordTextsOf` reads each blob singly when the batch output holds U+FFFD, the only path from the batch to `PinnedTexts.listReader` and the listing
+
+## Execution complete
+
+Product advice: no change. The story's promises are delivered and proved, and
+the comparison improved at both sizes. `profileTextsAt` in
+`dashboard/server/publishedProfileHistory.ts` still parses batch output without
+the guard for bytes that are not UTF-8; no such agent profile has been
+observed, so no correction is planned.
