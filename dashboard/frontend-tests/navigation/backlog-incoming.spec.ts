@@ -41,7 +41,7 @@ const incomingConflict = page.getByText(
 
 async function draftOver(board: ReturnType<typeof laterBoard>) {
   const { requests, publish, answer } = heldPublication();
-  const { supply } = await draftWithBFirst(publish);
+  const { supply } = await draftWithBFirst({ publish });
   supply([board]);
   await expect.element(incoming).toBeVisible();
   return { requests, answer, supply };

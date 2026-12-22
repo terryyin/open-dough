@@ -43,6 +43,15 @@ export type PageAttempt =
       readonly onLaunched: OnLaunched;
       readonly acceptedAfter: number;
     }
+  // Settled, as `attempt` says; its publication outlives its launch, as the
+  // asking action may still have to read what became of its task.
+  | {
+      readonly kind: "settled";
+      readonly attempt: AttemptObservation & {
+        readonly outcome: AttemptOutcome;
+      };
+      readonly acceptedAfter: number;
+    }
   | LaunchProblem;
 
 export const attemptKey = (
@@ -92,20 +101,36 @@ export function problemOf(
   return outcome;
 }
 
+// The latest observation of an attempt this page had accepted.
+export type LatestObservation = (
+  attempt: AttemptObservation,
+  acceptedAfter: number,
+) => AttemptObservation;
+
+// The attempt this page had accepted, as last observed: undefined until its
+// launch is accepted, and when it was refused or its answer lost.
+export const acceptedAttempt = (
+  page: PageAttempt | undefined,
+  latest: LatestObservation,
+): AttemptObservation | undefined =>
+  page?.kind === "accepted" || page?.kind === "settled"
+    ? latest(page.attempt, page.acceptedAfter)
+    : undefined;
+
 // What the asking action shows of `page`, an accepted one as its latest
-// observation (`latest`) says.
+// observation (`latest`) says and a settled one as it settled.
 export function shownAttempt(
   page: PageAttempt | undefined,
-  latest: (
-    attempt: AttemptObservation,
-    acceptedAfter: number,
-  ) => AttemptObservation,
+  latest: LatestObservation,
 ): LaunchAttempt | undefined {
   if (page === undefined) return undefined;
   if (page.kind === "submitting") return { kind: "starting" };
   if (page.kind === "unacknowledged") return page.problem;
-  if (page.kind !== "accepted") return page;
-  const { outcome } = latest(page.attempt, page.acceptedAfter);
+  if (page.kind !== "accepted" && page.kind !== "settled") return page;
+  const { outcome } =
+    page.kind === "settled"
+      ? page.attempt
+      : latest(page.attempt, page.acceptedAfter);
   if (outcome === undefined) return { kind: "starting" };
   return outcome.kind === "launched" ? undefined : problemOf(outcome);
 }

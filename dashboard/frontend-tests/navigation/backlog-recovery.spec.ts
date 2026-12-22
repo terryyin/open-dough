@@ -44,7 +44,7 @@ function services() {
 test("after a definite failure Save retries the original intent without an origin check", async () => {
   const { publish, read } = services();
   publish.mockResolvedValueOnce(failed).mockResolvedValueOnce(accepted);
-  await draftWithBFirst(publish, read);
+  await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect
     .element(page.getByText("Edited · Check the branch."))
@@ -61,7 +61,7 @@ test("after a definite failure Save retries the original intent without an origi
 test("Cancel after a failed Save restores the Board without retrying", async () => {
   const { publish } = services();
   publish.mockResolvedValue(failed);
-  await draftWithBFirst(publish);
+  await draftWithBFirst({ publish });
   await activateButton(save);
   await expect
     .element(page.getByText("Edited · Check the branch."))
@@ -75,7 +75,7 @@ test("a lost response checks fresh origin and holds the published order over the
   const { publish, read } = services();
   publish.mockRejectedValueOnce(new TypeError("Network disconnected"));
   read.mockResolvedValue(intended);
-  await draftWithBFirst(publish, read);
+  await draftWithBFirst({ publish, readSnapshot: read });
   expect(read).not.toHaveBeenCalled();
   await activateButton(save);
   await expect.element(save).not.toBeInTheDocument();
@@ -98,7 +98,7 @@ test("an observation of our own push during confirmation never becomes a conflic
       answer = resolve;
     }),
   );
-  const { supply } = await draftWithBFirst(publish, read);
+  const { supply } = await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect.element(checking).toBeVisible();
   supply([laterBoard("b", [b, a, c])]);
@@ -124,7 +124,7 @@ test.each([
   async ({ text }) => {
     const { publish, read } = services();
     read.mockResolvedValue({ ...intended, backlog: text });
-    await draftWithBFirst(publish, read);
+    await draftWithBFirst({ publish, readSnapshot: read });
     await activateButton(save);
     await expect.element(cancel).not.toBeInTheDocument();
     await priorities("B", "A", "C");
@@ -144,7 +144,7 @@ test.each([
     const { publish, read } = services();
     publish.mockResolvedValueOnce(uncertain).mockResolvedValueOnce(accepted);
     read.mockResolvedValue({ ...unchanged, backlog: text });
-    await draftWithBFirst(publish, read);
+    await draftWithBFirst({ publish, readSnapshot: read });
     await activateButton(save);
     await expect.element(page.getByText(/Save to retry/)).toBeVisible();
     await expect.element(save).toBeEnabled();
@@ -159,7 +159,7 @@ test.each([
 test("fresh origin with C above B shows the conflict and keeps Save and Cancel", async () => {
   const { publish, read } = services();
   read.mockResolvedValue({ ...unchanged, backlog: queueText(a, c, b) });
-  await draftWithBFirst(publish, read);
+  await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect
     .element(page.getByText(/disagree about “A”, “B” and 1 more/))
@@ -175,7 +175,7 @@ test("a failed check keeps the private order and checks again without resending"
   read
     .mockRejectedValueOnce(new Error("Offline"))
     .mockResolvedValueOnce(intended);
-  await draftWithBFirst(publish, read);
+  await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect.element(page.getByText(/Save unconfirmed/)).toBeVisible();
   await expect.element(save).toBeDisabled();
@@ -197,7 +197,7 @@ test("an unconfirmed Save over a changed Board offers only Check origin and Canc
   read
     .mockRejectedValueOnce(new Error("Offline"))
     .mockResolvedValueOnce(intended);
-  const { supply } = await draftWithBFirst(publish, read);
+  const { supply } = await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect.element(check).toBeVisible();
   supply([laterBoard("b", [b, a, c])]);
@@ -215,7 +215,7 @@ test("an unconfirmed Save over a changed Board offers only Check origin and Canc
 test("an unrecorded check cannot authorize a retry from the former confirmation", async () => {
   const { publish, read } = services();
   read.mockResolvedValue({ ...unchanged, unrecorded: true });
-  await draftWithBFirst(publish, read);
+  await draftWithBFirst({ publish, readSnapshot: read });
   await activateButton(save);
   await expect.element(check).toBeEnabled();
   await expect.element(save).toBeDisabled();

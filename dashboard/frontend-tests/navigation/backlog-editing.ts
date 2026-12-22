@@ -9,9 +9,9 @@ import { createElement, useLayoutEffect } from "react";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import { useBacklogEdit } from "../../src/BacklogEditor.tsx";
-import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import { ProjectActions } from "../../src/ProjectActions.tsx";
+import type { BoardLaunching } from "./board-launching.ts";
 import { mountBoard } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
@@ -92,11 +92,15 @@ export const conflict = {
   incoming: "c".repeat(40),
 } as const;
 
-export async function editingBoard(
-  publish?: typeof publishBacklogOrder,
-  readSnapshot?: PublishedObservationReadSource["readSnapshot"],
-  accept?: LaunchAttemptSource["accept"],
-) {
+export async function editingBoard({
+  publish,
+  readSnapshot,
+  launching,
+}: {
+  publish?: typeof publishBacklogOrder;
+  readSnapshot?: PublishedObservationReadSource["readSnapshot"];
+  launching?: BoardLaunching;
+} = {}) {
   // Supply completed positions at the very same boundary as the sortable list.
   let complete: (from: number, to: number) => void;
   function Actions({ current }: { current: PublishedWork }) {
@@ -111,20 +115,21 @@ export async function editingBoard(
       hidden: false,
     });
   }
-  const { supply } = await mountBoard(
+  const { supply, answerMachine } = await mountBoard(
     [work, other],
     wide,
     {},
     {
       ...(publish && { publish }),
       ...(readSnapshot && { readSnapshot }),
-      ...(accept && { accept }),
+      launching,
       beforeBoard: (current) => createElement(Actions, { current }),
     },
   );
   await priorities("A", "B", "C");
   return {
     supply,
+    answerMachine,
     move: (from: number, to: number) => {
       complete(from, to);
     },

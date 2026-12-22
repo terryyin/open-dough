@@ -1,9 +1,6 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import type { PublishedSnapshot } from "../../src/authenticatedRead.ts";
-import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
-import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
-import { unanswered } from "../../test-support/support/waitUntil.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
 import { readsWhole, zoomedViewport } from "./board-accessibility.ts";
 import {
@@ -16,7 +13,6 @@ import {
   conflict,
   draftWithBFirst,
   edited,
-  heldPublication,
   incoming,
   laterBoard,
   narrow,
@@ -25,35 +21,17 @@ import {
   reorderB,
   resolve,
   save,
-  saving,
 } from "./backlog-editing.ts";
+import {
+  conflictedDraft,
+  starting,
+  submittedDraft,
+} from "./backlog-handing-over.ts";
 
 const originOrder = laterBoard("c", [a, c, b]);
 const uncertain = { status: "uncertain", message: "Unconfirmed." } as const;
 const failed = { status: "failed", message: "Check the branch." } as const;
-const starting = page.getByText("Edited · Starting session…", { exact: true });
 const checking = page.getByText("Edited · Checking origin…", { exact: true });
-
-async function submittedDraft() {
-  const { publish, answer } = heldPublication();
-  const accept = vi
-    .fn<LaunchAttemptSource["accept"]>()
-    .mockImplementation(unanswered);
-  const read = vi.fn<PublishedObservationReadSource["readSnapshot"]>();
-  const { supply, move } = await draftWithBFirst(publish, read, accept);
-  await expect.element(resolve).not.toBeInTheDocument();
-  await activateButton(save);
-  await expect.element(saving).toBeVisible();
-  await expect.element(resolve).not.toBeInTheDocument();
-  return { accept, answer, read, supply, move };
-}
-
-async function conflictedDraft() {
-  const draft = await submittedDraft();
-  draft.answer(conflict);
-  await expect.element(resolve).toBeEnabled();
-  return draft;
-}
 
 test("a conflicted Save offers the session beside Save and Cancel, also over incoming changes", async () => {
   const { supply } = await conflictedDraft();

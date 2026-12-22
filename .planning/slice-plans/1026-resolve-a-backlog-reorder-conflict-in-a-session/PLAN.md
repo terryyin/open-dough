@@ -199,7 +199,7 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ### 5. The edit ends when the task is published
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the action was activated and the launch accepted → the attempt's
 publication becomes `published` → the draft is dropped, the Board shows the
@@ -223,7 +223,8 @@ Behavior: the action was activated → the launch is refused, or settles with
 publication `none` → the status line shows the reason, and the draft, Save,
 Cancel and the action are available again. With publication `unknown`, or with
 no trusted answer, the line says that a task may have been created and names no
-task; the draft stays and the action waits until the attempt settles.
+task; the draft stays and the action waits until the attempt settles. An attempt
+found after a lost answer ends the edit once its task is published.
 
 Also due here, for obligation G4: one dispute answered with an order that differs
 from trunk's, observed with a real session on the developer's go-ahead, or the
@@ -233,7 +234,7 @@ Proof: `backlog-resolve.spec.ts` gains the refused answer, the settled attempt
 without a publication, and the unknown one.
 
 ```sh
-npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-resolve-published.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
 ```
 
 ## Learnings
@@ -252,11 +253,17 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
   asking. In slice 3, watch round 2 for a session that takes origin's order as
   already satisfying the draft, and round 1 for one that calls Y disputed. A
   change to the input also changes the literal text in its spec.
-- Slice 4: the page keeps the conflict's launch under its own key
-  (`reorderConflictKey`), and `reorderConflictAttemptOf` answers it as starting
-  or as a problem with its explanation, which is slice 6's reason. A settled
-  page attempt drops its publication (`askedLaunches.ts`), so slices 5 and 6
-  read the publication before that or keep it.
+- Slice 5: a settled launch keeps its whole attempt in the page's launch state.
+  `reorderConflictPublicationOf` answers `none`, `unknown` or `published`, and
+  nothing when the launch was refused or its answer was lost;
+  `reorderConflictAttemptOf` gives the explanation slice 6 shows. A lost
+  answer's attempt can be matched in the machine's list with
+  `sameReorderConflict`.
+- Slice 5: the page reads published work afresh when it first sees the task
+  published. The existing reconciliation reads only once the launch settles.
+- Slice 5's cases are in
+  `dashboard/frontend-tests/navigation/backlog-resolve-published.spec.ts`; run
+  it with slice 6's proof.
 
 ## Story obligations
 
@@ -288,7 +295,12 @@ Disposition: receiving slice 6
 ### G6. A launched hand-over gives the draft back
 Reported: slice 4 — "Launched and listed: the draft, conflict message and controls come back, until slice 5 ends the edit."
 Story clause: "Once the task is Taken the edit ends and the Board shows the newest Backlog."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `dashboard/frontend-tests/navigation/backlog-resolve-published.spec.ts`, "the edit ends once the task is published" with and without a session
+
+### G7. A lost answer keeps the draft although the task was published
+Reported: slice 5 — "After a lost accepting answer, the page does not follow the attempt, so the draft stays even if the task was published"
+Story clause: "Once the task is Taken the edit ends and the Board shows the newest Backlog."
+Disposition: receiving slice 6
 
 ## Promise map
 

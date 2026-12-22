@@ -1,9 +1,10 @@
 // The launches this page asked for (`./launchAttempts.ts`), each kept under
-// its key (`./pageAttempt.ts`) from asking until its answer settles: the
+// its key (`./pageAttempt.ts`) and followed until its answer settles: the
 // local service's acceptance answer, then the accepted attempt followed
 // through the machine's attempts and sessions. A launched outcome is
 // presented by the action that asked for it (`onLaunched`) once its record is
-// listed; a failed or uncertain one stays beside that action. A lost answer
+// listed; a failed or uncertain one stays beside that action. A settled
+// attempt keeps its key until that action asks again. A lost answer
 // is only a problem once a read asked after it answered, which shows any
 // attempt the service accepted. An accepted attempt that such a read no
 // longer carries can be read by its retained attempt ID.
@@ -22,7 +23,6 @@ import type { MachineReadSource } from "./machineReadSource.ts";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 import {
   answeredAttempt,
-  problemOf,
   type OnLaunched,
   type PageAttempt,
 } from "./pageAttempt.ts";
@@ -94,17 +94,23 @@ export function useAskedLaunches({
       if (page.kind === "unacknowledged" && page.lostAfter < answeredAsk)
         setPage(key, page.problem);
       if (page.kind !== "accepted") continue;
-      const { outcome } = latest(page.attempt, page.acceptedAfter);
+      const attempt = latest(page.attempt, page.acceptedAfter);
+      const { outcome } = attempt;
       if (outcome === undefined) continue;
+      const settled: PageAttempt = {
+        kind: "settled",
+        attempt: { ...attempt, outcome },
+        acceptedAfter: page.acceptedAfter,
+      };
       if (outcome.kind !== "launched") {
-        setPage(key, problemOf(outcome));
+        setPage(key, settled);
         continue;
       }
       const record = records.find(
         (listed) => sessionKey(listed.session) === sessionKey(outcome.session),
       );
       if (record === undefined) continue;
-      setPage(key, undefined);
+      setPage(key, settled);
       page.onLaunched(record);
     }
   }, [pages, latest, records, setPage, answeredAsk]);

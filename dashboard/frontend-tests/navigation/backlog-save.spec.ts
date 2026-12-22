@@ -29,7 +29,7 @@ const accepted = { status: "accepted", revision: published.revision } as const;
 
 async function readyToSave() {
   const { requests, publish, answer } = heldPublication();
-  const { supply, move } = await draftWithBFirst(publish);
+  const { supply, move } = await draftWithBFirst({ publish });
   move(2, 1);
   await priorities("B", "C", "A");
   await expect.element(save).toBeEnabled();

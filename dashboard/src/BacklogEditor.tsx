@@ -92,6 +92,7 @@ export function BacklogEditor({
   // backlog differs from it.
   const locked = draft !== undefined && (!submittable || incoming);
   if (draft && accepted && boardCaughtUp(draft, shown)) keep(undefined);
+  if (resolution?.taken) keep(undefined);
 
   function begin(current: Draft, pending: Draft) {
     if (submitted.current.has(current)) return false;

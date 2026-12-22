@@ -32,11 +32,14 @@ import {
   adHocKey,
   askedRequests,
   attemptKey,
-  reorderConflictKey,
   shownAttempt,
   type LaunchAttempt,
   type OnLaunched,
 } from "./pageAttempt.ts";
+import {
+  useReorderConflictAttempts,
+  type ReorderConflictAttempts,
+} from "./reorderConflictLaunches.ts";
 import type { ReorderConflict } from "./reorderConflictRequest.ts";
 import { useLaunchStarts, type LaunchWorkItem } from "./launchStarts.ts";
 import type { PageSessionHistory } from "./sessionHistoryNeeds.ts";
@@ -105,11 +108,8 @@ export type LaunchAttempts = StartupRecoveries & {
     sourceId: string,
     conflict: ReorderConflict,
   ) => Promise<StartAnswer>;
-  // That conflict's launch from this page, as `adHocAttemptOf` answers.
-  reorderConflictAttemptOf: (
-    sourceId: string,
-    conflict: ReorderConflict,
-  ) => LaunchAttempt | undefined;
+  reorderConflictAttemptOf: ReorderConflictAttempts["reorderConflictAttemptOf"];
+  reorderConflictPublicationOf: ReorderConflictAttempts["reorderConflictPublicationOf"];
 };
 
 // Keeps each launch this page asked for under its key and follows accepted
@@ -181,6 +181,12 @@ export function useLaunchAttempts({
     ...published,
   });
 
+  const reorderConflicts = useReorderConflictAttempts(
+    attempts,
+    latest,
+    published,
+  );
+
   useAttemptChangeWaits(
     known.filter((attempt) => attempt.running && attempt.outcome === undefined),
     reads,
@@ -225,11 +231,7 @@ export function useLaunchAttempts({
     adHocAttemptOf: (sourceId, followUp) =>
       shownAttempt(attempts.get(adHocKey(sourceId, followUp)), latest),
     startReorderConflict,
-    reorderConflictAttemptOf: (sourceId, conflict) =>
-      shownAttempt(
-        attempts.get(reorderConflictKey(sourceId, conflict)),
-        latest,
-      ),
+    ...reorderConflicts,
     ...recoveries,
   };
 }
