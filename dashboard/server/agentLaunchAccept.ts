@@ -1,7 +1,8 @@
-// Pre-admission answers for a launch request: matching live work, recoverable
-// ad hoc continuation, follow-up context resolution, and writer/pre-acceptance
-// checks. A new attempt that chose no effort takes its host's default effort.
-// Deferred starts and refused context reads abandon attachment claims.
+// Pre-admission answers for a launch request: a reorder conflict already asked,
+// matching live work, recoverable ad hoc continuation, follow-up context
+// resolution, and writer/pre-acceptance checks. A new attempt that chose no
+// effort takes its host's default effort. Deferred starts and refused context
+// reads abandon attachment claims.
 
 import {
   laterAttempt,
@@ -23,6 +24,7 @@ import {
   answerWithoutAttachmentClaims,
   withClaimAttachmentDigests,
 } from "./launchAttachmentClaims.ts";
+import { reorderConflictAlreadyAsked } from "./launchAttemptConflicts.ts";
 import type { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import {
   machineLaunch,
@@ -34,6 +36,10 @@ import {
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { pinCloudRequest } from "./cloudLaunchAdmission.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import {
+  hasConflictTask,
+  reorderConflictAttempt,
+} from "./reorderConflictAttempt.ts";
 import type { StartProgress } from "./startProgress.ts";
 
 // Continues the kept attempt `id` through the same pre-launch checks and run.
@@ -56,6 +62,24 @@ export function continueKeptAttempt(
   );
 }
 
+// The answer to a reorder conflict this machine was already asked to resolve:
+// the attempt that has its task, or that attempt's continuation.
+async function askedConflictAnswer(
+  owner: LaunchAttemptOwner,
+  request: AgentLaunchRequest,
+  continueRequest: (id: string) => Promise<Acceptance>,
+  machine: LaunchMachine,
+): Promise<Acceptance | undefined> {
+  if (request.workflow !== "ad-hoc" || request.reorderConflict === undefined)
+    return undefined;
+  const { attempts } = await owner.attempts(machine);
+  const attempt = reorderConflictAttempt(request, attempts);
+  if (attempt === undefined) return undefined;
+  return hasConflictTask(attempt)
+    ? { kind: "accepted", attempt }
+    : continueRequest(attempt.id);
+}
+
 export async function acceptLaunchRequest(
   owner: LaunchAttemptOwner,
   source: PublishedSource,
@@ -72,6 +96,10 @@ export async function acceptLaunchRequest(
   // sameLaunch matches a wire Start to a retained attempt by content.
   const identified = withClaimAttachmentDigests(request);
   const claims = identified.attachmentClaims;
+  const asked = () =>
+    askedConflictAnswer(owner, identified, continueRequest, machine);
+  const answered = await asked();
+  if (answered !== undefined) return answered;
   // A matching live launch is answered before its evidence can be mistaken
   // for a retry. Settled recoverable session starts reuse locked continuation.
   const submitted = owner.submitted(identified);
@@ -117,7 +145,16 @@ export async function acceptLaunchRequest(
       return answerWithoutAttachmentClaims(claims, () => pinned);
     return owner.accept(pinned, run, undefined, machine);
   }
-  return owner.accept(resolved, run, reportingOrigin, machine);
+  const acceptance = await owner.accept(
+    resolved,
+    run,
+    reportingOrigin,
+    machine,
+  );
+  // The same conflict asked at the same time was accepted first.
+  return acceptance === reorderConflictAlreadyAsked
+    ? ((await asked()) ?? acceptance)
+    : acceptance;
 }
 
 // A new local attempt that chose no effort runs at its host's default, if any.

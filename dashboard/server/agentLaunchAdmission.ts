@@ -37,6 +37,10 @@ import { agentDoneEndpoint } from "../src/doneMark.ts";
 import { agentReadEndpoint } from "../src/readMark.ts";
 import { agentRecoverEndpoint } from "../src/sessionRecovery.ts";
 import { agentStopEndpoint } from "../src/sessionStop.ts";
+import {
+  redirectsReorderConflict,
+  withReorderConflictPolicy,
+} from "../src/reorderConflictRequest.ts";
 import type { CompletionReport } from "../src/completionReport.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
@@ -134,20 +138,21 @@ export function admittedLaunchRequest(value: unknown): AgentLaunchRequest {
   }
   const request = parsed.data;
   refuseForgedCloudRequest(request, value);
+  if (request.workflow !== "ad-hoc") return request;
   // Maintenance marks, resolved follow-up context and attached note versions
-  // are server-owned.
+  // are server-owned; a reorder conflict directs its session alone.
   if (
-    request.workflow === "ad-hoc" &&
-    (request.maintenance !== undefined ||
-      request.followUp?.context !== undefined ||
-      request.followUp?.storyIdentity !== undefined ||
-      (request.followUp !== undefined &&
-        "notes" in request.followUp &&
-        request.followUp.notes !== undefined))
+    request.maintenance !== undefined ||
+    redirectsReorderConflict(request) ||
+    request.followUp?.context !== undefined ||
+    request.followUp?.storyIdentity !== undefined ||
+    (request.followUp !== undefined &&
+      "notes" in request.followUp &&
+      request.followUp.notes !== undefined)
   ) {
     throw new RefusedRequest(400, "The launch request is malformed.");
   }
-  return request;
+  return withReorderConflictPolicy(request);
 }
 
 export async function acceptLaunchRequest(value: unknown): Promise<Admitted> {

@@ -1,7 +1,7 @@
 // What the launch attempt owner (`./launchAttemptOwner.ts`) answers instead
 // of accepting or continuing a launch, with nothing started: the launch
-// would duplicate an unsettled attempt of the same launch or its story's
-// unresolved attempt, the story already has an open session on this machine,
+// would duplicate an unsettled attempt of the same launch, its story's
+// unresolved attempt or its backlog reorder conflict's attempt, the story already has an open session on this machine,
 // this machine's kept attempts or launch records cannot be read, or the
 // attempt to continue is not one this machine keeps as needing
 // reconciliation.
@@ -22,6 +22,7 @@ import {
 import { recoveryChoices } from "../src/cloudStory.ts";
 import { sameLaunch } from "../src/launchRequest.ts";
 import { sessionKey } from "../src/sessionReference.ts";
+import { reorderConflictAttempt } from "./reorderConflictAttempt.ts";
 import { alreadyStarting } from "./startLaunch.ts";
 
 // What was answered before anything was accepted or started.
@@ -101,6 +102,13 @@ const settledAttempt: AttemptRefusal = {
     "This start no longer needs reconciliation, so nothing was continued.",
 };
 
+export const reorderConflictAlreadyAsked: Unaccepted = {
+  kind: "uncertain",
+  reason: "unconfirmed",
+  explanation:
+    "This backlog reorder conflict already has a start on this machine. Wait for its result; no second task was created.",
+};
+
 export const sessionOpen: Unaccepted = {
   kind: "failed",
   reason: "session-open",
@@ -174,7 +182,8 @@ const ownOpenSession = (
   );
 };
 
-// What the request would duplicate: the same launch on any host that this
+// What the request would duplicate: the attempt that holds its backlog reorder
+// conflict (`./reorderConflictAttempt.ts`), the same launch on any host that this
 // server runs (`running`), the unresolved attempt of its story among the
 // attempts this machine knows (`known`, `unresolvedAttempt`) -- one this
 // server runs, or one only its own continuation resumes -- or an open
@@ -189,6 +198,11 @@ export function conflicting(
   records: ReadonlyMap<string, readonly LaunchRecord[]> | undefined,
   continued?: string,
 ): Unaccepted | undefined {
+  const asked = reorderConflictAttempt(
+    request,
+    known.filter(({ id }) => id !== continued),
+  );
+  if (asked !== undefined) return reorderConflictAlreadyAsked;
   const submitted = alreadySubmitted(request, running, known);
   if (submitted !== undefined) return submitted;
   const unresolved = unresolvedAttempt(

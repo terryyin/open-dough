@@ -100,6 +100,24 @@ export class LaunchRequestBuilder {
   }
 
   /**
+   * The ad hoc start hands over this backlog reorder conflict: by default two
+   * queued stories drafted the other way round.
+   * @param {Partial<import("../../../dashboard/src/reorderConflictRequest.ts").ReorderConflict>} [facts]
+   */
+  resolvingReorderConflict({
+    baseRevision = "a1".repeat(20),
+    identities = ["SEED-002#second", "SEED-001#first"],
+    incoming = "b2".repeat(20),
+  } = {}) {
+    const request = this.#chosen();
+    this.#request = /** @type {AgentLaunchRequest} */ ({
+      ...request,
+      reorderConflict: { baseRevision, identities: [...identities], incoming },
+    });
+    return this;
+  }
+
+  /**
    * The flags selected from the skill's options.
    * @param {NonNullable<AgentLaunchRequest["options"]>} options
    */

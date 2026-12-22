@@ -73,19 +73,22 @@ Observed in this workspace at `253d128b7`, Node 24.21.0, on 2026-12-22.
 ### 1. A reorder conflict request admits its own task
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the local service receives an ad hoc request whose `reorderConflict`
 names a base revision, a drafted order and an incoming revision → it accepts
 the request → the admitted task is named "Resolve backlog reorder conflict",
 its goal states the base revision, the incoming revision and the drafted
 order on one line, and its session is established in an isolated workspace
-with automatic landing. The same conflict asked again while the first is live
-answers the same attempt. A request that adds an instruction, images, a
+with automatic landing. The same conflict asked again, for any host, answers
+the attempt that is running or has published its task; it continues one whose
+publication is unknown, and starts anew only when nothing was published. A request that adds an instruction, images, a
 follow-up or another policy to the marker is refused as malformed.
 
 The marker's schema, label, goal and identity live in
 `dashboard/src/reorderConflictRequest.ts`. `sameLaunch` compares the marker.
+`dashboard/server/reorderConflictAttempt.ts` finds the attempt a repeat answers,
+before acceptance and again under the attempt lock.
 
 Proof: a new `dashboard/backend-tests/launches/reorder-conflict-admission.spec.ts`,
 beside `ad-hoc-start-labels.spec.ts` and through the same
@@ -221,6 +224,32 @@ without a publication, and the unknown one.
 ```sh
 npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
 ```
+
+## Learnings
+
+- Slice 1: the page sends `reorderConflict: { baseRevision, identities,
+  incoming }` and leaves out `policy` and `instruction`; an empty instruction is
+  refused. A repeat answers `accepted` with an attempt that may already be
+  settled, so slices 4 to 6 read publication and outcome from the answer. A
+  repeat after an unknown publication can answer a refusal without an attempt.
+- Slice 1's repeats are proved in
+  `dashboard/backend-tests/launches/reorder-conflict-repeat.spec.ts`; run it
+  with slice 2's proof when the request changes.
+- Slice 2: `sendsFirstInput` in `dashboard/src/unattachedSession.ts` must
+  recognize the marker. It also decides reporting instructions and the ready
+  handoff.
+
+## Story obligations
+
+### G1. A marked session opens without input (reported by slice 1)
+Reported: slice 1 — "a marked launch sends no first input yet, so its session would open blank on its Taken task"
+Story clause: "starts a session on it"
+Disposition: interim until slices 2
+
+### G2. A repeat is recognized while this machine keeps the attempt
+Reported: slice 1 — "The guarantee lasts only while this machine keeps the attempt."
+Story clause: "A second tap or a repeated request starts no second task."
+Disposition: no user cost "A developer whose Save met a real order conflict hands it over with one tap": attempts are kept 30 days, and the draft that repeats a request lives only in the open page, which posts to this one machine's service
 
 ## Promise map
 

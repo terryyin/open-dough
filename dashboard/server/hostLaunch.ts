@@ -12,6 +12,10 @@ import {
   type SessionState,
 } from "../src/agentLaunch.ts";
 import { feedbackMaintenanceLabel } from "../src/feedbackMaintenanceSetting.ts";
+import {
+  reorderConflictGoal,
+  reorderConflictLabel,
+} from "../src/reorderConflictRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import type { Established } from "./startLaunch.ts";
@@ -85,24 +89,27 @@ function launchTime(at: Date): string {
   return `${String(at.getDate())} ${months[at.getMonth()] ?? ""}, ${clock}`;
 }
 
+// What an ad hoc session is named from.
+type AdHocSubject = Pick<
+  UnattachedRequest,
+  "instruction" | "maintenance" | "reorderConflict"
+>;
+
 // The text an ad hoc session is labeled with: "Feedback maintenance" for the
-// one the feedback maintenance check started; else the developer's, with
+// one the feedback maintenance check started; the conflict's own label for one
+// that resolves a backlog reorder conflict; else the developer's, with
 // whitespace runs collapsed; none when it is blank or holds a control
 // character, so the label is a time.
-export function adHocLabelText(
-  request: Pick<UnattachedRequest, "instruction" | "maintenance">,
-): string | undefined {
+export function adHocLabelText(request: AdHocSubject): string | undefined {
   if (request.maintenance !== undefined) return feedbackMaintenanceLabel;
+  if (request.reorderConflict !== undefined) return reorderConflictLabel;
   const text = (request.instruction ?? "").replace(/\s+/g, " ").trim();
   return text === "" || /\p{Cc}/u.test(text) ? undefined : text;
 }
 
 // An ad hoc session's label: its text, cut at `labelLimit` characters with
 // an ellipsis; the time the launch began when it has none.
-function adHocLabel(
-  request: Pick<UnattachedRequest, "instruction" | "maintenance">,
-  began: Date,
-): string {
+function adHocLabel(request: AdHocSubject, began: Date): string {
   const text = adHocLabelText(request);
   if (text === undefined) return launchTime(began);
   const characters = Array.from(
@@ -119,20 +126,17 @@ function adHocLabel(
 // 40-character cut would publish a name such as "produc…". Brackets cannot
 // sit in a backlog link, so that text is named for the launch time instead.
 // With no usable text, the name and the expectation are that same time title.
-export function admittedStoryTitle(
-  request: Pick<UnattachedRequest, "instruction" | "maintenance">,
-  began: Date,
-): string {
+// A reorder conflict states its own expectation.
+export function admittedStoryTitle(request: AdHocSubject, began: Date): string {
   const text = adHocLabelText(request);
   return text === undefined || /[[\]]/.test(text)
     ? `Ad hoc work — ${launchTime(began)}`
     : text;
 }
 
-export function admittedStoryGoal(
-  request: Pick<UnattachedRequest, "instruction" | "maintenance">,
-  began: Date,
-): string {
+export function admittedStoryGoal(request: AdHocSubject, began: Date): string {
+  if (request.reorderConflict !== undefined)
+    return reorderConflictGoal(request.reorderConflict);
   const text = adHocLabelText(request);
   return text === undefined ? admittedStoryTitle(request, began) : text;
 }
