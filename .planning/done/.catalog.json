@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-488_fit-the-board-above-the-phone-browser-toolbar.json",
+      "identity": "SEED-488#fit-the-board-above-the-phone-browser-toolbar",
+      "completedAt": "2026-12-22T06:57:06.712Z",
+      "blob": "c03a77a4e1c8428d523c53ab2a2709808651e183"
+    },
+    {
       "fileName": "SEED-339_run-tasks-on-cursor-cloud-agents.json",
       "identity": "SEED-339#run-tasks-on-cursor-cloud-agents",
       "completedAt": "2026-12-21T23:25:21.644Z",
@@ -2088,54 +2094,6 @@
       "identity": "SEED-418#disclose-shared-checkout-overlap",
       "completedAt": "2026-11-22T07:18:35.397Z",
       "blob": "e952d16dde0a31953442ab9b2096f1c423e5ee0d"
-    },
-    {
-      "fileName": "SEED-418_expire-published-session-records.json",
-      "identity": "SEED-418#expire-published-session-records",
-      "completedAt": "2026-11-22T06:19:28.119Z",
-      "blob": "2fa0fb15d7f105b0ef691ff39d7d87c727905a6c"
-    },
-    {
-      "fileName": "SEED-420_test-compare-on-mounted-intent.json",
-      "identity": "SEED-420#test-compare-on-mounted-intent",
-      "completedAt": "2026-11-22T02:34:58.950Z",
-      "blob": "2860640a067d7b0e433a3586fc56be4c43874b73"
-    },
-    {
-      "fileName": "SEED-418_attribute-every-workflow-session-record.json",
-      "identity": "SEED-418#attribute-every-workflow-session-record",
-      "completedAt": "2026-11-22T01:58:08.871Z",
-      "blob": "ae54f94540e8a02612ef74901e36b1a78e05a163"
-    },
-    {
-      "fileName": "SEED-413_separate-launch-start-e2e-journeys.json",
-      "identity": "SEED-413#separate-launch-start-e2e-journeys",
-      "completedAt": "2026-11-22T01:56:12.217Z",
-      "blob": "2d308c9e6d468daf1b69a389bc1cd2c14cefb389"
-    },
-    {
-      "fileName": "SEED-401_pilot-repeat-retrospective-findings.json",
-      "identity": "SEED-401#pilot-repeat-retrospective-findings",
-      "completedAt": "2026-11-22T00:39:53.240Z",
-      "blob": "2b5013e24e3f4891fbe40da883557f17c138e4c4"
-    },
-    {
-      "fileName": "SEED-413_speed-dashboard-launch-proof.json",
-      "identity": "SEED-413#speed-dashboard-launch-proof",
-      "completedAt": "2026-11-22T00:22:32.649Z",
-      "blob": "44865e1745d5457cf5a9f1652e91fcc3a02244b4"
-    },
-    {
-      "fileName": "SEED-401_assess-new-retrospective-findings-pilot.json",
-      "identity": "SEED-401#assess-new-retrospective-findings-pilot",
-      "completedAt": "2026-11-22T00:21:17.398Z",
-      "blob": "19f4bdf62ce3b12ee55b1eeb2dcf22343c66bcd1"
-    },
-    {
-      "fileName": "SEED-413_speed-intent-timing-history-proof.json",
-      "identity": "SEED-413#speed-intent-timing-history-proof",
-      "completedAt": "2026-11-22T00:16:46.023Z",
-      "blob": "2fc1458a070845cc2aefe502847644c128b0e526"
     }
   ],
   "unreadable": []

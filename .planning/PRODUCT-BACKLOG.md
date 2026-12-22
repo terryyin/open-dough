@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Read published sessions in one Git batch](seeds/SEED-496-batch-published-session-reads.md#batch-published-session-reads) — SEED-496#batch-published-session-reads ([plan](slice-plans/1012-read-published-sessions-in-one-git-batch/PLAN.md))
-- [Fit the Board above the phone browser's toolbar](seeds/SEED-488-fit-the-board-above-the-phone-browser-toolbar.md#fit-the-board-above-the-phone-browser-toolbar) — SEED-488#fit-the-board-above-the-phone-browser-toolbar ([plan](slice-plans/1013-fit-the-board-above-the-phone-browser-toolbar/PLAN.md))
 
 ## Backlog list
 
