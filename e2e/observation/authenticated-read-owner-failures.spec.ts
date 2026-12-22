@@ -111,7 +111,8 @@ for (const [fault, ownerCause, message] of [
     else
       await refusingOwner(
         {
-          env: { ...process.env, ...fakeGhEnv(gh), GH_TOKEN: ownerSecret },
+          // No token: a token login has a private owner, which this cannot stand in for.
+          env: { ...process.env, ...fakeGhEnv(gh) },
           teardown: {
             defer: (cleanup: () => Promise<void>) => cleanups.push(cleanup),
           },
@@ -125,7 +126,6 @@ for (const [fault, ownerCause, message] of [
       ghTransport: "cli",
       prebuilt: sharedDashboardBuild,
       requestOwnerRoot,
-      extraEnv: { GH_TOKEN: ownerSecret },
     });
     server.github.serve(defaultRepository, published);
     routeServedHomesToPublication(server.github, defaultRepository);

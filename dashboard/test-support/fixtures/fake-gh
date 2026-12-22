@@ -3,12 +3,13 @@
 # That fake's asGhReply owns GitHub semantics; this client only transports
 # argv and prints its framed stdout/stderr bytes and status.
 
-# Auth is local and precedes ordinary PID/signal setup. Only the optional
-# held-auth observer needs Node. It watches the hold file itself (kqueue or
-# inotify, armed by the first poll) and marks arrival only after that poll:
+# A login lookup (auth or config) is local and precedes ordinary PID/signal
+# setup. Only the optional held-auth observer needs Node. It watches the hold
+# file itself (kqueue or inotify, armed by the first poll) and marks arrival
+# only after that poll:
 # a directory watch on macOS starts its FSEvents stream later, and missed a
 # release made right after arrival.
-if [ "${1-}" = auth ]; then
+if [ "${1-}" = auth ] || [ "${1-}" = config ]; then
   if [ -n "${FAKE_GH_AUTH_HOLD-}" ]; then
     exec node - "${FAKE_GH_AUTH_HOLD}" << 'NODE'
 const fs = require("node:fs");

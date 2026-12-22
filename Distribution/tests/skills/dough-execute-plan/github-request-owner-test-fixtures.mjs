@@ -104,11 +104,14 @@ export async function endRequestOwners(root) {
 }
 
 // The environment that points a process at the request owner endpoint under
-// `root`, whose owner ends 100 ms after its last consumer leaves.
+// `root`, whose owner ends 100 ms after its last consumer leaves. Its `gh`
+// profile has no stored login. Every process at this endpoint uses that
+// profile, whatever its HOME, so they all share one owner.
 export function requestOwnerEnvironmentAt(root) {
   return {
     DOUGH_GITHUB_REQUEST_OWNER_ROOT: root,
     DOUGH_GITHUB_REQUEST_OWNER_IDLE_MS: "100",
+    GH_CONFIG_DIR: join(root, "gh-profile"),
   };
 }
 
