@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "2205810c-5fa1-4224-b01c-2a901d8e220c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-22T04:05:53.989Z",
+  "story": "SEED-497#offer-to-refresh-an-outdated-dashboard",
+  "ranges": [
+    {
+      "base": "bbb6fd33495c3720cbfbb0eb2f878f7cad673ded",
+      "candidate": "82648f75ef8d2eb570b9f14e627c3edc55270090"
+    }
+  ]
+}
