@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "19468e00-59ef-429f-86cd-659725865459",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-22T06:52:13.987Z",
+  "story": "SEED-386#resolve-a-backlog-reorder-conflict-in-a-session",
+  "ranges": [
+    {
+      "base": "3d2236f8abe4dc6cf62bb6c65fe539195ca941cd",
+      "candidate": "b057cb39ee2afb1fa0f9a173c77d9f2d2cfcd349"
+    }
+  ]
+}
