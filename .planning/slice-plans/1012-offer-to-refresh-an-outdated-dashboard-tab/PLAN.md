@@ -160,7 +160,7 @@ Delivered: cases only; slice 2's use of the visibility hook already held them.
 ### 4. Refresh on a tab left open across a real deployment opens the new version
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a page loaded from deployment B stays open → the watcher activates
 C → the notice appears within the check pace with the page still titled
@@ -173,6 +173,10 @@ phase, which waits for the notice by a retrying expectation bounded by the
 pace, then chooses **Refresh**. The file is at 248 of 250 lines: keep the
 journey in the page object so the case gains no more than its import. Run
 the whole spec file, awake on AC power under `caffeinate -s -i`.
+
+Delivered: [newerVersionPage.ts](../../../dashboard/test-support/newerVersionPage.ts)
+carries the journey; the whole chain passed. The spec is now at its 250-line
+limit.
 
 ## Story obligations
 

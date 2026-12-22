@@ -36,6 +36,7 @@ import {
   prefixesOf,
 } from "./productionUpdateJourney.ts";
 import { launchRequest } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { pageLeftOpen } from "../../dashboard/test-support/newerVersionPage.ts";
 import { waitForWatcherOutput } from "../../dashboard/test-support/support/watcherEvents.ts";
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import { ciWorkflowPath } from "../../dashboard/server/productionQualification.mjs";
@@ -151,8 +152,9 @@ test("the next commit, released from its build, replaces the held commit at the 
   // cleanly, and the replacement left the Cursor runner in place.
   expect(processRecord(fixture.root, switchedServer)).toEqual(cleanClose);
   expect(readCursorRunnerAddress(fixture.home)).toEqual(runner);
-  await page.reload();
-  await expect(page).toHaveTitle("MAIN C");
+  const outdated = await pageLeftOpen(page).isOfferedRefreshAt("MAIN B");
+  const refreshed = await outdated.refresh();
+  await refreshed.isCurrentAt("MAIN C");
   expect(await builtCommitPrefixes(fixture.home)).toEqual(
     prefixesOf(state.built),
   );
