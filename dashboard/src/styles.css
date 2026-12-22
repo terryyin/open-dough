@@ -30,6 +30,9 @@
   --segmented-frame: 8px;
   /* The one row of controls a top bar holds (see the top bars below). */
   --top-bar-row: var(--control-size);
+  /* The page frame's columns share one height: what is visible while a phone's
+     browser shows its toolbars. 100dvh can stay too tall after they move. */
+  --page-frame-height: 100svh;
   --icon-size: 1.25rem;
   /* A labelled button's leading icon: a little smaller, so the button keeps
      its height. */

@@ -55,6 +55,7 @@ test("the Board alone scrolls with an open Side panel at 1400×420", async () =>
     initial.actions.y + initial.actions.height,
     0,
   );
+  expect(initial.region.y + initial.region.height).toBeCloseTo(innerHeight, 0);
   expect(document.documentElement.scrollHeight).toBe(innerHeight);
   expect(getComputedStyle(region).overflowY).toBe("auto");
   const cardTop = card.getBoundingClientRect().top;

@@ -1,7 +1,7 @@
 // Fits the Side panel terminal to the browser visual viewport so a soft
 // keyboard open/close or orientation change keeps the screen, toolbar, and
 // composer in the visible area without detaching. Coarse-pointer only; fine
-// pointer keeps the ordinary 100dvh panel height (ADR 0008 presentation).
+// pointer keeps the page frame's height (ADR 0008 presentation).
 
 import { useLayoutEffect, type RefObject } from "react";
 

@@ -35,7 +35,7 @@
    (`@container board`, ./board.css). */
 .page-column {
   min-width: 0;
-  height: 100dvh;
+  height: var(--page-frame-height);
   display: flex;
   flex-direction: column;
   container: page / inline-size;
@@ -69,7 +69,7 @@
 }
 
 .side-panel {
-  --side-panel-height: 100dvh;
+  --side-panel-height: var(--page-frame-height);
 
   position: sticky;
   top: 0;
@@ -136,8 +136,6 @@
 }
 
 .page-covering.page-maximized > .side-panel {
-  --side-panel-height: 100dvh;
-
   grid-column: -2;
   position: sticky;
 }

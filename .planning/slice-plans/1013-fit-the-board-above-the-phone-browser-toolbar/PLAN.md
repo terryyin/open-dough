@@ -51,23 +51,23 @@ gives them one value. Local proof covers the unchanged desktop layout only.
 ### 1. The page frame takes the height visible with the toolbars shown
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the Board, a side panel or the Sessions sidebar is open → the page is
 laid out → each ends at the bottom of the height visible while the browser
 shows its toolbars, which in a desktop window is the window's bottom.
 
-Change `100dvh` to `100svh` in the three declarations of
-`dashboard/src/side-panel.css` and the one in
-`dashboard/src/sessions-sidebar.css`. State the reason once, at `.page-column`:
-`100dvh` can stay too tall on a phone after its toolbars move. Correct the
-`100dvh` in the opening comment of
-`dashboard/src/useTerminalVisualViewportFit.ts`.
+`--page-frame-height` in `dashboard/src/styles.css` is `100svh` and states the
+reason once; the page column, the side panel and the Sessions sidebar read it.
 
 Proof: in `dashboard/frontend-tests/navigation/board-scroll-side-panel.spec.ts`,
 the 1400×420 case also expects the Board region's bottom at `innerHeight`. That
 assertion fails when `.page-column` is `92svh`. The other specs keep their
 expectations.
+
+Accepted 2026-12-22: the command below passed, 9 specs and 20 tests, on the
+refactored change; with `.page-column` at `92svh` the new assertion failed (386
+against 420).
 
 ```sh
 npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/board-scroll-side-panel.spec.ts frontend-tests/navigation/board-scroll.spec.ts frontend-tests/navigation/side-panel-width-covering.spec.ts frontend-tests/navigation/frame-board-look.spec.ts frontend-tests/navigation/frame-sessions-look.spec.ts frontend-tests/sessions/recently-done-sessions-sidebar-room-mount.spec.ts frontend-tests/sessions/recently-done-sessions-sidebar-three-lists-mount.spec.ts frontend-tests/sessions/final-report-touch.spec.ts frontend-tests/terminals/agent-terminal-touch-select-fit.spec.ts

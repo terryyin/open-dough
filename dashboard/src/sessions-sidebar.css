@@ -35,7 +35,7 @@
     auto minmax(var(--sessions-sidebar-list-floor), 1fr)
     auto var(--recently-done-track)
     auto var(--running-cursor-track);
-  height: 100dvh;
+  height: var(--page-frame-height);
   overflow-y: auto;
   padding: 0 var(--space-3) var(--space-3);
   border-right: 1px solid var(--line);
