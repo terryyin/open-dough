@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-497_offer-to-refresh-an-outdated-dashboard.json",
+      "identity": "SEED-497#offer-to-refresh-an-outdated-dashboard",
+      "completedAt": "2026-12-22T09:26:15.917Z",
+      "blob": "c725055cb40b1a662170b679947a79ec798f2553"
+    },
+    {
       "fileName": "SEED-488_fit-the-board-above-the-phone-browser-toolbar.json",
       "identity": "SEED-488#fit-the-board-above-the-phone-browser-toolbar",
       "completedAt": "2026-12-22T06:57:06.712Z",
@@ -2070,36 +2076,6 @@
       "identity": "SEED-422#build-claude-reply-fixtures-with-makeme",
       "completedAt": "2026-11-22T10:14:24.898Z",
       "blob": "41f452bdd25691326778cb67ef1749748c241ef2"
-    },
-    {
-      "fileName": "SEED-422_correct-stale-token-totals.json",
-      "identity": "SEED-422#correct-stale-token-totals",
-      "completedAt": "2026-11-22T08:33:32.780Z",
-      "blob": "d7f77550ad50ce04bc6a2e403cb6b970ac29603c"
-    },
-    {
-      "fileName": "SEED-413_speed-intent-ci-status-frame-and-timing-history.json",
-      "identity": "SEED-413#speed-intent-ci-status-frame-and-timing-history",
-      "completedAt": "2026-11-22T08:03:28.169Z",
-      "blob": "6688f84a6d534b37e076f28c66992fdfb13438d3"
-    },
-    {
-      "fileName": "SEED-413_repair-refinement-touch-tap-hang.json",
-      "identity": "SEED-413#repair-refinement-touch-tap-hang",
-      "completedAt": "2026-11-22T07:51:13.777Z",
-      "blob": "5eea1cf4f0ddfc042942ca08f8f686035736dc8d"
-    },
-    {
-      "fileName": "SEED-413_make-launch-proof-orthogonal.json",
-      "identity": "SEED-413#make-launch-proof-orthogonal",
-      "completedAt": "2026-11-22T07:46:56.083Z",
-      "blob": "9edba5c412321d118404e091bd42e2cca13d71aa"
-    },
-    {
-      "fileName": "SEED-418_disclose-shared-checkout-overlap.json",
-      "identity": "SEED-418#disclose-shared-checkout-overlap",
-      "completedAt": "2026-11-22T07:18:35.397Z",
-      "blob": "e952d16dde0a31953442ab9b2096f1c423e5ee0d"
     }
   ],
   "unreadable": []
