@@ -98,20 +98,22 @@ test("a blank Start hands Automatically land to its native conversation alone", 
   expect(handoff(native.threadId)).toBe("");
 });
 
-for (const [landing, instruction] of [
-  ["auto-land", "Summarize the project"],
-  ["review", undefined],
+const onCodex = () => makeMe.aLaunchRequest.adHoc({ host: "codex" });
+for (const [start, request] of [
+  [
+    "a non-blank auto-land",
+    onCodex()
+      .withInstruction("Summarize the project")
+      .withPolicy({ workspace: "isolated", landing: "auto-land" }),
+  ],
+  [
+    "a blank review",
+    onCodex().withPolicy({ workspace: "isolated", landing: "review" }),
+  ],
+  ["a reorder conflict", onCodex().resolvingReorderConflict()],
 ] as const) {
-  test(`a ${instruction ? "non-blank" : "blank"} ${landing} Start keeps no ready handoff`, async () => {
-    await launch(dashboard, {
-      ...makeMe.aLaunchRequest
-        .adHoc({
-          host: "codex",
-          ...(instruction === undefined ? {} : { instruction }),
-        })
-        .please(),
-      policy: { workspace: "isolated", landing },
-    });
+  test(`${start} Start keeps no ready handoff`, async () => {
+    await launch(dashboard, request.please());
     const { session, establishedSession } = bound() ?? {};
     if (!session || !establishedSession) throw new Error("No settled Start");
     expect(

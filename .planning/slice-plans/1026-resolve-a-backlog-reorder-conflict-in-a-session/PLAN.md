@@ -103,7 +103,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 2. The session is told the conflict and the rule
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a reorder conflict request is accepted → the session starts → its
 first input, composed by the server from the marker alone, states:
@@ -235,21 +235,29 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 - Slice 1's repeats are proved in
   `dashboard/backend-tests/launches/reorder-conflict-repeat.spec.ts`; run it
   with slice 2's proof when the request changes.
-- Slice 2: `sendsFirstInput` in `dashboard/src/unattachedSession.ts` must
-  recognize the marker. It also decides reporting instructions and the ready
-  handoff.
+- Slice 2: the input is `dashboard/server/reorderConflictInstruction.ts`. It
+  defines a move as one story and the stories it passed, because comparing
+  pairs would let "C first" on origin answer the draft's "C above B" without
+  asking. In slice 3, watch round 2 for a session that takes origin's order as
+  already satisfying the draft, and round 1 for one that calls Y disputed. A
+  change to the input also changes the literal text in its spec.
 
 ## Story obligations
 
 ### G1. A marked session opens without input (reported by slice 1)
 Reported: slice 1 — "a marked launch sends no first input yet, so its session would open blank on its Taken task"
 Story clause: "starts a session on it"
-Disposition: interim until slices 2
+Disposition: proved by slice 2: `dashboard/backend-tests/launches/reorder-conflict-first-input.spec.ts` sends the conflict and its rule on each host, and `agent-launch-start-session-handoff-codex.spec.ts` keeps no blank-session handoff for it
 
 ### G2. A repeat is recognized while this machine keeps the attempt
 Reported: slice 1 — "The guarantee lasts only while this machine keeps the attempt."
 Story clause: "A second tap or a repeated request starts no second task."
 Disposition: no user cost "A developer whose Save met a real order conflict hands it over with one tap": attempts are kept 30 days, and the draft that repeats a request lives only in the open page, which posts to this one machine's service
+
+### G3. Follow up on a finished conflict session names no request text
+Reported: slice 2 — "Follow up on a finished conflict session would record \"No request text was given.\", because the marker has no instruction"
+Story clause: "**Goal.** A developer whose Save met a real order conflict hands it over with one tap"
+Disposition: no user cost "A session combines both orders and publishes the result": the follow-up still carries the session's title, story and final report, and the task's goal states the conflict
 
 ## Promise map
 
