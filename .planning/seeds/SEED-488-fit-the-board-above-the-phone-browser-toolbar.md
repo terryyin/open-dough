@@ -15,59 +15,70 @@ scope: one story
 
 **Identity:** SEED-488#fit-the-board-above-the-phone-browser-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1013-fit-the-board-above-the-phone-browser-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6784eb5d9f0bf69671e49292b7e34551ebc2fd5b19993e5cf531e9895616f558","plan":"2b7351d512adc9d5bc54ba7dd67400b469e49e9bb34860db7fe7e277b9309a65"}}
 ```
 
 #### Goal
 
-A developer reading the Board on a phone sees all of it: the Board ends where
-the browser's bottom toolbar begins, and its last card can be read and tapped.
+A developer reading the Board on a phone can always reach all of it: the Board
+never extends behind the browser's bottom toolbar, so its last card can be read
+and tapped without reloading the page.
 
-#### Reported behavior
+#### Scope
 
-On the developer's phone the bottom of the Board is cut off, as if the browser's
-toolbar were at the top of the page and needed no room at the bottom. When it
-starts (on load, after the keyboard, or as the toolbar moves) is not known.
+- The Board, and what shares its page frame (Review changes, a final report,
+  and the Sessions sidebar beside the page), take the height that is visible
+  while the browser shows its toolbars, whatever the browser's toolbars and
+  keyboard did before.
+- Accepted trade-off, chosen by the developer on 2026-12-22: while the browser
+  hides its toolbar, a plain strip up to the toolbar's height may show below
+  the Board until the toolbar returns. Never being cut off matters more than
+  following the toolbar.
 
-#### What the investigation found
+Scope limits: the session terminal keeps its own fit to the visible area
+(`dashboard/src/useTerminalVisualViewportFit.ts`), and dialogs, menus and
+messages keep their maximum heights. Neither was reported cut off.
 
-At revision `5bd1e9c5c`:
+#### What is known
 
-- The Board's only bottom boundary is `.page-column { height: 100dvh }` in
-  `dashboard/src/side-panel.css`. The document itself never scrolls, only
-  `.board-scroll` inside that column, so anything below the visible edge cannot
-  be scrolled into view by moving the page.
-- Nothing reserves room for browser controls: `dashboard/index.html` does not
-  set `viewport-fit`, and no style uses `safe-area-inset-bottom`.
-- Only the session terminal follows the browser's live visible area
-  (`dashboard/src/useTerminalVisualViewportFit.ts`). The Board and Review
-  changes share the `100dvh` column and have no such fit.
-- In emulated iPhone WebKit and Android Chromium, the Board ended exactly at
-  the window's bottom on every check, and Review changes did in WebKit.
-  Emulation draws no browser toolbar, so it cannot show this defect.
+The Board's height is `100dvh` in `dashboard/src/side-panel.css`, and only the
+list inside it scrolls, so a part behind the toolbar cannot be reached.
 
-The likely cause is that the phone's `100dvh` includes room its toolbar covers.
-This is not confirmed on a phone. Open reports describe iOS Safari 26
-disagreeing with itself here, such as
-[WebKit 306465](https://bugs.webkit.org/show_bug.cgi?id=306465) and
-[this Apple forum thread](https://developer.apple.com/forums/thread/803987),
-so do not choose a measurement from documentation alone.
+Observed on 2026-12-22 on the developer's iPhone, in Chrome 159 on iOS 27.2.1,
+with a test page holding the same `100dvh` column and scrolling list:
 
-#### Start with
+- The Board in an open tab was cut off at the bottom. The dashboard in a new
+  tab fitted, and the test page loaded into the cut-off tab fitted. So a page
+  gets stuck too tall, and loading a page clears it.
+- While the keyboard was open and the toolbars moved, `100dvh` grew from 671 to
+  as much as 734 pixels. `100svh` stayed at 671, the visible height, in all 322
+  readings; `100lvh` was 761.
+- `env(safe-area-inset-bottom)` stayed 0, so it cannot reserve the room.
+- At rest `visualViewport.height` was also 671.
 
-Read `innerHeight`, `visualViewport.height`, `visualViewport.offsetTop`, the
-`100dvh` height, `safe-area-inset-bottom` and `scrollY` on the developer's phone
-while the Board is cut off. They decide whether the column should follow the
-visible area, as the terminal does, or reserve a safe area, or recover from a
-page left moved by the keyboard.
+Not observed: the measurements while the Board is stuck. That it keeps a grown
+`100dvh` is the likely cause, not a confirmed one. In
+[a report of the same symptom](https://github.com/isledecomp/isle-portable/pull/888)
+in Chrome on an iPhone, `innerHeight` and `visualViewport.height` were both too
+tall while `100svh` was right, so following the visible area as the terminal
+does is not a safe remedy.
 
-#### Acceptance examples
+Emulated browsers draw no toolbar and give all these heights one value, so only
+a phone can show the defect or its repair.
 
-- With the browser's toolbar at the bottom of the phone screen, scrolling the
-  Board to its end shows the last card whole above the toolbar.
-- When the toolbar shrinks, hides or returns, the Board's bottom follows it,
-  with no cut-off content and no empty strip.
-- After the on-screen keyboard opens and closes, the project selector is at the
-  top again and the Board still ends above the toolbar.
-- Review changes, which shares the same column, also ends above the toolbar.
-- On a desktop window the Board's height is unchanged.
+#### Key examples
+
+- The Board is open on a phone with the browser's toolbar showing → the
+  developer scrolls the Board to its end → the last card is whole above the
+  toolbar.
+- The Board is open → the developer types in the Start session dialog, moves
+  the page while the keyboard is open, and closes both → the project selector
+  is at the top and the Board still ends above the toolbar.
+- The Board is open → the developer changes to another app and comes back, or
+  turns the phone and turns it back → the Board still ends above the toolbar.
+- Review changes is open over the Board on a phone → the developer scrolls to
+  its end → its last line is whole above the toolbar.
+- The browser hides its toolbar for a moment → nothing of the Board is cut off;
+  a plain strip may show below it until the toolbar returns.
+- A desktop window → the Board, the side panel and the Sessions sidebar end at
+  the window's bottom, as before.
