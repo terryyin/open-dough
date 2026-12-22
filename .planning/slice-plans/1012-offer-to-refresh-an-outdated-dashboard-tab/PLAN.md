@@ -92,7 +92,7 @@ asserts on every own-origin request. Its consumers run in that slice.
 ### 1. A production build names its deployment
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: a build-only Vite plugin in `dashboard/server/`, added to
 [vite.config.mts](../../../dashboard/vite.config.mts), reads the checkout's
@@ -107,6 +107,12 @@ for a build, and neither for the development server. Then
 `dashboard/dist/deployment.json` with `git rev-parse HEAD`. Run the
 inventories that list `dashboard/server` files, per the added-file row of
 [own executable proof](../../../.claude/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect).
+
+Delivered: [deploymentIdentityPlugin.ts](../../../dashboard/server/deploymentIdentityPlugin.ts)
+puts the commit in the page head as `<meta name="dough-deployment-identity">`
+and in `deployment.json` as `{"identity": "<sha>"}`. A page without the meta
+has no identity. A build that cannot read its commit fails. Slice 2's reader
+shares the meta name and document shape with the plugin through one module.
 
 ### 2. An outdated page offers Refresh beneath the banner
 
