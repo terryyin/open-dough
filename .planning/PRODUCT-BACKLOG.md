@@ -30,6 +30,7 @@ intent introduced or affected by a newly developed story.
 
 - [Offer to refresh an outdated Dashboard tab](seeds/SEED-497-offer-to-refresh-an-outdated-dashboard.md#offer-to-refresh-an-outdated-dashboard) — SEED-497#offer-to-refresh-an-outdated-dashboard ([plan](slice-plans/1012-offer-to-refresh-an-outdated-dashboard-tab/PLAN.md))
 - [Resolve a backlog reorder conflict in a session](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session) — SEED-386#resolve-a-backlog-reorder-conflict-in-a-session ([plan](slice-plans/1026-resolve-a-backlog-reorder-conflict-in-a-session/PLAN.md))
+- [Resolve backlog reorder conflict](seeds/SEED-499-ad-hoc-work.md#ad-hoc-work) — SEED-499#ad-hoc-work
 
 ## Backlog list
 
