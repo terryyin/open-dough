@@ -72,7 +72,7 @@ Baseline for the comparison, same harness and machine: 673 records, cold read
 ### 1. The listing reads its records in one Git batch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a verified revision lists session records and none is kept for it →
 the Board asks for a story's published sessions → the read answers that
@@ -87,7 +87,7 @@ unavailable.
 Proof:
 
 - New cases in
-  `dashboard/backend-tests/observation/published-session-listing-reuse.spec.ts`
+  `dashboard/backend-tests/observation/published-session-listing-batch-read.spec.ts`
   through `boundaryFor`: Git starts, traced with `GIT_TRACE2_EVENT` and
   `gitTrace2Starts`, are equal for the two listing sizes and include one
   `cat-file --batch`; the repeated read adds none; the non-text record
@@ -101,7 +101,7 @@ Proof:
 - The published profile history specs stay green over the moved parser.
 
 ```sh
-npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- backend-tests/observation/published-session-listing-reuse.spec.ts backend-tests/review/published-session-listing.spec.ts backend-tests/review/published-session-listing-request.spec.ts backend-tests/intent/published-profile-history.spec.ts backend-tests/intent/published-story-history.spec.ts backend-tests/intent/published-story-history-semantics.spec.ts
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- backend-tests/observation/published-session-listing-reuse.spec.ts backend-tests/observation/published-session-listing-batch-read.spec.ts backend-tests/review/published-session-listing.spec.ts backend-tests/review/published-session-listing-request.spec.ts backend-tests/intent/published-profile-history.spec.ts backend-tests/intent/published-story-history.spec.ts backend-tests/intent/published-story-history-semantics.spec.ts
 ```
 
 ### 2. Kept records are not read again, and a cancelled read keeps nothing
@@ -174,8 +174,24 @@ authored or changed test. Failures follow the
 - Record text stays kept per revision and path, one entry a record, as today;
   the batch changes how missing entries are filled, not what is kept.
 
+## Learnings
+
+- `runGit` decodes Git output as UTF-8, so `git cat-file --batch` sizes locate
+  blobs only while the output holds no U+FFFD. `recordTextsOf` then reads each
+  asked blob singly; `profileTextsAt` in `publishedProfileHistory.ts` keeps the
+  unguarded parse it had before this story.
+- `boundaryFor` mounts once per test, and the `GIT_TRACE2_EVENT` file exists
+  only after Git first starts.
+
 ## Plan review
 
 Refinement was not needed: three slices, each with one proof loop, over one
 rule (fill what the memo lacks from one batch). This review found no remaining
 slice-specific concern.
+
+## Story obligations
+
+### G1. A record with bytes that are not UTF-8 is cut short and hides later records
+Reported: slice 1 — "Non-UTF-8 bytes without a NUL are not covered. `printedBlobs` re-encodes decoded output, so such a record could misalign the sizes"
+Story clause: "For the same revision and requested stories the read answers the same"
+Disposition: proved by slice 1: `dashboard/backend-tests/observation/published-session-listing-batch-read.spec.ts`, case "a batch read answers a blob that is not UTF-8 as its single read does, and its neighbours whole"; `recordTextsOf` reads each blob singly when the batch output holds U+FFFD, the only path from the batch to `PinnedTexts.listReader` and the listing

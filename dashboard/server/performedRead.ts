@@ -155,7 +155,7 @@ export async function perform(
                 source,
                 read,
                 pinned.lister(source, read.revision, signal),
-                pinned.blobReader(source, read.revision, signal),
+                pinned.listReader(source, read.revision, signal),
               );
             case "published-session-history":
               return await performPublishedSessionHistoryRead(

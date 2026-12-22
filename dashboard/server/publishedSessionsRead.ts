@@ -4,9 +4,8 @@
 // its backlog about the stories the read names (`history`,
 // `../src/sessionHistory.ts`). They are listed through `listedSessionRecords`
 // (`./recordsBesideBacklog.ts`) and read through the same pinned GitHub path
-// as listed records and the done catalog (`./pinnedTexts.ts`), a few at a time
-// through `mapPool` at the listed-records concurrency
-// (`./listedRecordsRead.ts`). Each record is validated against the one
+// as listed records and the done catalog (`./pinnedTexts.ts`), all the listed
+// files in one read. Each record is validated against the one
 // record contract (`../src/publishedSessionRecord.ts`) and must sit at the
 // path the producer names for its UUID; any other file there is skipped. The
 // named stories' records are chosen from the same pinned texts every other
@@ -20,9 +19,7 @@ import {
 } from "../src/authenticatedReadRules.ts";
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { mapPool } from "../src/boundedPool.ts";
 import { sessionHistoryFrom, storyHistoryKey } from "../src/sessionHistory.ts";
-import { listedReadConcurrency } from "./listedRecordsRead.ts";
 import { parsePinnedListing } from "./listedReadParameters.ts";
 import type { ListedPath } from "./pinnedTexts.ts";
 import { publishedRecordFromText } from "./publishedSessionRecordText.ts";
@@ -78,15 +75,13 @@ export async function performPublishedSessionsRead(
   source: Pick<PublishedSource, "id" | "backlogPath">,
   { revision, stories }: PublishedSessionsRead,
   listPinned: PinnedLister,
-  readBlob: (file: ListedPath) => Promise<string>,
+  readListed: (
+    files: readonly ListedPath[],
+  ) => Promise<readonly { file: ListedPath; text: string }[]>,
 ): Promise<Outcome> {
   const listed = await listedSessionRecords(source, listPinned);
-  const records = await mapPool(listed, listedReadConcurrency, async (file) =>
-    publishedRecordFromText(
-      source.backlogPath,
-      file.path,
-      await readBlob(file),
-    ),
+  const records = (await readListed(listed)).map(({ file, text }) =>
+    publishedRecordFromText(source.backlogPath, file.path, text),
   );
   const asked = ({ story }: PublishedSessionRecord) =>
     story !== undefined && stories.has(storyHistoryKey(source.id, story));
