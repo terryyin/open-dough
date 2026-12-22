@@ -132,7 +132,7 @@ PATH=/opt/homebrew/bin:$PATH caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u 
 ### 3. The cold read is compared at both sizes
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the batch read is in place → the retained measurement harness reads
 673 and 3,000 records cold on the same machine → elapsed time is lower than
@@ -152,6 +152,17 @@ env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --sil
 
 A result that does not improve at either size stops the story for review
 before wrap-up.
+
+Result at `86687252`, same harness and machine, load average 5.3:
+
+| Records | Cold read before | Cold read after | Git starts before | Git starts after |
+| --- | --- | --- | --- | --- |
+| 673 | 1,928 ms | 108 ms | 1,347 | 2 |
+| 3,000 | 9,228 ms | 432 ms | 6,001 | 2 |
+
+The two starts are one `ls-tree` and one `cat-file --batch` at both sizes. The
+second read, naming the other story, took 11 ms and 94 ms and started none.
+The baseline was not measured again: the load was below the baseline's 6.4.
 
 Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md) to every
 authored or changed test. Failures follow the
