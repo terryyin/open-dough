@@ -48,7 +48,7 @@ test.each(members)(
       (async () => {
         await call();
       })(),
-    ).rejects.toThrow(/^Unexpected .+ (read|attach)$/);
+    ).rejects.toThrow(/^Unexpected .+ (read|attach|reload)$/);
     expect(fetched).not.toHaveBeenCalled();
   },
 );
