@@ -1,0 +1,259 @@
+# Resolve a backlog reorder conflict in a session
+
+**Identity:** SEED-386#resolve-a-backlog-reorder-conflict-in-a-session
+
+**Source:** [Resolve a backlog reorder conflict in a session](../../seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#resolve-a-backlog-reorder-conflict-in-a-session)
+
+## Goal and scope
+
+A developer whose Save met a real order conflict hands it over with one tap. A
+session combines both orders, publishes the result and completes its own task,
+and asks only when the two sides placed the same story differently.
+
+Included: the **Resolve in a session** action on the Board after a conflict,
+the dedicated Taken task and its session, the rule the session follows, and
+what the Board keeps when no task could be created.
+
+Excluded, as the story's scope limits: starting a session without the tap,
+choosing tool, model or effort for this start, the action after a reload has
+dropped the draft, a notification when the session asks, and this session for
+conflicts in agents' own merges and rebases. Also excluded here: a cloud start,
+and new shipped skill guidance. The session's rule travels in its first input,
+so a project on an older installation resolves the same way.
+
+Failures and flaky tests follow the shared
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Architecture
+
+- **Reuse (PFE).** Nothing new publishes, claims or completes:
+  - The ad hoc launch already admits a Taken task before its session starts
+    (`dashboard/server/adHocStoryAdmission.ts`) and keeps the attempt with its
+    request and a `publication` receipt that pages read
+    (`dashboard/src/launchOutcome.ts`).
+  - A request marker that the server turns into the session's input exists
+    twice: `maintenance`, which names the task, and `followUp`, whose context
+    is resolved at acceptance (`dashboard/server/agentLaunchAccept.ts`). The
+    conflict is a third marker of the same kind.
+  - A matching live launch is answered as the same attempt
+    (`owner.submitted`, `sameLaunch`), which is what keeps a repeated request
+    from starting a second task.
+  - The session reorders with the installed `dough-product-backlog` skill and
+    completes its task through `dough-story-wrap-up`, as any admitted ad hoc
+    session does. Landing rebases through the backlog Git adapters, so a
+    trunk that moved meanwhile is reconciled as every backlog change is.
+- **New.** One module for the marker, `dashboard/src/reorderConflictRequest.ts`:
+  its schema (base revision, drafted order, incoming revision), the task's
+  name and goal, the first input, and its launch identity. One Board module
+  for the action's state beside `dashboard/src/BacklogEditor.tsx`.
+- [ADR 0008, Observe workflow outcomes without owning them](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them):
+  the dashboard starts the workflow and observes its published result. It
+  neither resolves the order nor completes the task itself.
+- No North Star topic bears on this work.
+- File size. None of the files to edit is over 250 lines today.
+  `dashboard/src/launchRequest.ts` (232), `dashboard/server/agentLaunchAdmission.ts`
+  (244) and `dashboard/src/BacklogEditor.tsx` (197) are near it, which is why
+  the marker's rules and the action's state get their own modules.
+
+## Decisive premises
+
+Observed in this workspace at `253d128b7`, Node 24.21.0, on 2026-12-22.
+
+| Premise | Consuming operation and result |
+| --- | --- |
+| The story's examples are real conflicts today. | `reconcileReorder` over base A, B, C: draft B, A, C against origin A, C, B throws `ReorderConflict`; draft A, C, B against origin C, A, B throws it naming C; draft C, A, B against origin A, B throws it naming C. |
+| Two sides that moved different stories to the top are not a conflict. | The same call: draft C, A, B against origin B, A, C returns C, B, A. Of the 25 pairs of reorders of three stories, 6 conflict: both sides placed one story differently, or two neighbouring swaps overlap. |
+| An ad hoc launch publishes its Taken task before the session starts, named from the request. | `npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts dashboard/backend-tests/launches/admitted-session-start.spec.ts`: 16 tests passed, among them the title for an instruction and for `maintenance`, and "dispatches nothing while its admission is held and then opens on the published Taken story". |
+| A page can tell a published task from none. | The page reads `attemptObservationSchema`, which extends `launchAttemptSchema`; its required `publication` is `none`, `unknown`, or `published` with the identity. A schema read settles it because the page parses every attempt through this schema. |
+| A session told the conflict and the rule publishes the order and completes its task without being asked. | **Open.** Only a paid session can show it. Slice 3 observes it before any Board work depends on it. |
+| A session asks, and waits, when one story was placed differently. | **Open**, observed in slice 3's second round. |
+
+## Ordered slices
+
+### 1. A reorder conflict request admits its own task
+
+Type: Behavior
+Status: planned
+
+Behavior: the local service receives an ad hoc request whose `reorderConflict`
+names a base revision, a drafted order and an incoming revision → it accepts
+the request → the admitted task is named "Resolve backlog reorder conflict",
+its goal states the base revision, the incoming revision and the drafted
+order on one line, and its session is established in an isolated workspace
+with automatic landing. The same conflict asked again while the first is live
+answers the same attempt. A request that adds an instruction, images, a
+follow-up or another policy to the marker is refused as malformed.
+
+The marker's schema, label, goal and identity live in
+`dashboard/src/reorderConflictRequest.ts`. `sameLaunch` compares the marker.
+
+Proof: a new `dashboard/backend-tests/launches/reorder-conflict-admission.spec.ts`,
+beside `ad-hoc-start-labels.spec.ts` and through the same
+`admittedLaunchRequest`, `admittedStoryTitle`, `admittedStoryGoal` and
+`recordedRequest`. Typed inputs: `makeMe.aLaunchRequest.adHoc` with the marker;
+add a builder step for it instead of spelling the object in each case.
+
+```sh
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/reorder-conflict-admission.spec.ts dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts dashboard/backend-tests/launches/feedback-maintenance-admission.spec.ts
+```
+
+### 2. The session is told the conflict and the rule
+
+Type: Behavior
+Status: planned
+
+Behavior: a reorder conflict request is accepted → the session starts → its
+first input, composed by the server from the marker alone, states:
+
+- the base revision, the incoming revision and the drafted order;
+- that it may publish on its own only an order that keeps every priority move
+  of the draft and of origin and keeps each unfinished prerequisite before its
+  dependent;
+- that when both sides placed the same story differently it names the disputed
+  stories, proposes an order and waits for the answer;
+- that it reorders with the installed product backlog skill against fetched
+  trunk, publishes nothing when no move is left to make, and then completes
+  this task through story wrap-up without asking for confirmation.
+
+The input is the same text for the same marker, so it stays part of the
+launch's identity.
+
+Proof: a new `dashboard/backend-tests/launches/reorder-conflict-first-input.spec.ts`
+asserting the composed input for one marker, and that an accepted request
+carries it, following `agent-launch-follow-up-established-input.spec.ts`.
+
+```sh
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/reorder-conflict-first-input.spec.ts dashboard/backend-tests/launches/agent-launch-follow-up-established-input.spec.ts
+```
+
+### 3. A real session resolves a conflict alone and asks when it must
+
+Type: Behavior
+Status: planned
+
+This is the probe of the two open premises. It starts paid sessions and
+publishes real priority changes to this project's backlog, so it runs only on
+the developer's go-ahead, given once for both rounds. Before asking, confirm
+that a `Production dashboard <sha>` line in
+`~/.open-dough/dashboard/production-watcher.log` names a revision containing
+slices 1 and 2.
+
+Behavior: production serves slices 1 and 2 → a reorder conflict request is
+posted to its launch endpoint → the session resolves it as the story says.
+
+Take three neighbouring queued stories X, Y, Z that the developer names as safe
+to reorder, at trunk revision R.
+
+1. **Publishes alone.** The developer saves "Z above Y" on the Board. Post a
+   request with base R, the drafted order "Y above X" and the new trunk
+   revision. Pass: a task named "Resolve backlog reorder conflict" appears in
+   Taken, the session asks nothing, trunk gains the order Z, Y, X, and the task
+   leaves Taken.
+2. **Asks.** At the new trunk revision R2, the developer saves "Z first" on the
+   Board. Post a request with base R2, a drafted order that moves Z one place
+   only, and the new trunk revision. Pass: the task stays in Taken and the
+   session names Z, proposes an order and waits. The developer answers in the
+   session; the answer is published and the task leaves Taken.
+
+Record for each round the revisions, the session and what was observed. The
+developer restores the three stories' order afterwards if wanted.
+
+If a round fails, stop. Record what the session did, change slice 2's input for
+that cause, and repeat the round after production serves the change. Slices 4
+to 6 wait for both rounds.
+
+### 4. The Board offers Resolve in a session after a conflict only
+
+Type: Behavior
+Status: planned
+
+Behavior: a draft whose Save, or whose check after a lost answer, reported a
+conflict → the Board shows **Resolve in a session** beside Save and Cancel →
+activating it asks the launch once, with the draft's base revision, its order
+and the conflict's incoming revision, and shows "Starting session…" with the
+three controls disabled. A draft that is failed, unconfirmed, saving, or only
+has incoming changes shows no such action. Two activations send one request.
+
+The action's state lives in its own module beside `BacklogEditor.tsx`; the
+editor passes it the draft and the page's launch.
+
+Proof: a new `dashboard/frontend-tests/navigation/backlog-resolve.spec.ts`,
+mounted like `backlog-incoming.spec.ts` with the fixtures of
+`backlog-editing.ts`. `backlog-incoming.spec.ts` and `backlog-recovery.spec.ts`
+read the whole status line and the controls after a conflict, so they run too.
+
+```sh
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts frontend-tests/navigation/backlog-recovery.spec.ts frontend-tests/navigation/backlog-save.spec.ts frontend-tests/navigation/backlog-order.spec.ts
+```
+
+### 5. The edit ends when the task is published
+
+Type: Behavior
+Status: planned
+
+Behavior: the action was activated and the launch accepted → the attempt's
+publication becomes `published` → the draft is dropped, the Board shows the
+newest Backlog with the task in Taken, and the edit controls are gone. This
+holds whether or not the session then started: a task whose session did not
+start stays in Taken with the launch's own recovery.
+
+Proof: `backlog-resolve.spec.ts` gains the published attempt with a session,
+and the published attempt whose launch failed.
+
+```sh
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/launches/taken-no-session-here.spec.ts
+```
+
+### 6. A start that creates no task keeps the draft
+
+Type: Behavior
+Status: planned
+
+Behavior: the action was activated → the launch is refused, or settles with
+publication `none` → the status line shows the reason, and the draft, Save,
+Cancel and the action are available again. With publication `unknown`, or with
+no trusted answer, the line says that a task may have been created and names no
+task; the draft stays and the action waits until the attempt settles.
+
+Proof: `backlog-resolve.spec.ts` gains the refused answer, the settled attempt
+without a publication, and the unknown one.
+
+```sh
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
+```
+
+## Promise map
+
+| Story promise | Slice |
+| --- | --- |
+| Action after a real conflict only, also one found by the check | 4 |
+| One task in Taken, named, carrying base, drafted order and incoming revision | 1 |
+| Session started with the unedited choices; disputed stories stay queued | 1, 3 |
+| The edit ends once the task is Taken | 5 |
+| No second task for a second tap or repeated request | 1, 4 |
+| No task: reason shown, draft and controls kept, no task claimed | 6 |
+| Publishes alone only a both-fit order, against fetched trunk, then completes | 2, 3 round 1 |
+| Asks and waits when one story was placed differently | 2, 3 round 2 |
+| Task stays Taken with its context when the session cannot start or finish | 1, 5 |
+
+Not observed by this plan: the examples "D is added before the session
+publishes" and "C was removed". Both rest on the session following slice 2's
+input and on the backlog adapters' existing reconciliation.
+
+## Current decisions
+
+- This plan uses Trunk Mode (`--trunk`). Slice 3 needs slices 1 and 2 served by
+  production, which serves trunk. Until slice 4 lands, nothing on the Board
+  sends the marker.
+- The developer chose a one-tap action over an automatic start, and a session
+  that publishes alone only when both sides' moves fit.
+- The rule travels in the first input, not in shipped skill guidance.
+
+## Preparation review
+
+Slice-plan refinement was not needed: six slices, each with one outcome and
+one proof loop, and the Board slices extend one spec over one state module.
+The two open premises are bounded by slice 3, which runs before the slices
+that depend on them. Remaining concern, slice 3: its cost and its changes to
+this project's real backlog order need the developer's go-ahead at that slice.
+No other concern was identified.
