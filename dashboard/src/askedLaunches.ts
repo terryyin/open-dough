@@ -6,7 +6,8 @@
 // listed; a failed or uncertain one stays beside that action. A settled
 // attempt keeps its key until that action asks again. A lost answer
 // is only a problem once a read asked after it answered, which shows any
-// attempt the service accepted. An accepted attempt that such a read no
+// attempt the service accepted; a reorder conflict's is then followed
+// (`./reorderConflictLaunches.ts`). An accepted attempt that such a read no
 // longer carries can be read by its retained attempt ID.
 
 import { useCallback, useEffect } from "react";
@@ -26,6 +27,7 @@ import {
   type OnLaunched,
   type PageAttempt,
 } from "./pageAttempt.ts";
+import { afterLostAnswer } from "./reorderConflictLaunches.ts";
 import { historyKeysNaming } from "./sessionHistory.ts";
 import {
   useHistoryNeed,
@@ -91,8 +93,8 @@ export function useAskedLaunches({
 
   useEffect(() => {
     for (const [key, page] of pages) {
-      if (page.kind === "unacknowledged" && page.lostAfter < answeredAsk)
-        setPage(key, page.problem);
+      const found = afterLostAnswer(page, observed, answeredAsk);
+      if (found !== page) setPage(key, found);
       if (page.kind !== "accepted") continue;
       const attempt = latest(page.attempt, page.acceptedAfter);
       const { outcome } = attempt;
@@ -113,7 +115,7 @@ export function useAskedLaunches({
       setPage(key, settled);
       page.onLaunched(record);
     }
-  }, [pages, latest, records, setPage, answeredAsk]);
+  }, [pages, latest, observed, records, setPage, answeredAsk]);
 
   // Asks the local service to accept `request`, kept under `key`. Image files
   // from the dialog are claimed first so the JSON accept names only claim ids.

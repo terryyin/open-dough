@@ -2,20 +2,17 @@ import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import type { PublishedSnapshot } from "../../src/authenticatedRead.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
-import { readsWhole, zoomedViewport } from "./board-accessibility.ts";
 import {
   a,
   b,
   c,
   work,
-  backlog,
   cancel,
   conflict,
   draftWithBFirst,
   edited,
   incoming,
   laterBoard,
-  narrow,
   priorities,
   queueText,
   reorderB,
@@ -24,6 +21,7 @@ import {
 } from "./backlog-editing.ts";
 import {
   conflictedDraft,
+  readWholeAboveStories,
   starting,
   submittedDraft,
 } from "./backlog-handing-over.ts";
@@ -125,21 +123,6 @@ test("activating it twice asks for one session with the conflict and holds the e
     false,
   );
 });
-
-async function readWholeAboveStories(status: typeof starting) {
-  for (const size of [narrow, zoomedViewport]) {
-    await page.viewport(size.width, size.height);
-    expect(readsWhole(status.element())).toBe(true);
-    for (const part of [status, resolve, save, cancel]) {
-      const box = part.element().getBoundingClientRect();
-      expect(box.left).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(size.width);
-      expect(box.bottom).toBeLessThanOrEqual(
-        backlog.element().getBoundingClientRect().top,
-      );
-    }
-  }
-}
 
 test("the offered session reads whole above stories on small screens", async () => {
   await conflictedDraft();

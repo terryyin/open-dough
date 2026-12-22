@@ -6,6 +6,7 @@ import { createElement, type ReactNode } from "react";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
+import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import { shownSnapshotOf } from "../../src/startupReconciliation.ts";
 import { unanswered } from "../../test-support/support/waitUntil.ts";
@@ -18,6 +19,8 @@ export type BoardLaunching = {
   readonly accept: LaunchAttemptSource["accept"];
   // Without it the published snapshot stays under a read.
   readonly readAfresh?: () => void;
+  // Without it no attempt can be read by its ID.
+  readonly readRetainedAttempt?: MachineReadSource["readRetainedAttempt"];
 };
 
 // The machine's latest answer, and how many reads of it were answered.
@@ -35,7 +38,7 @@ type LaunchingBoardProps = {
 };
 
 function LaunchingBoard({
-  launching: { accept, readAfresh },
+  launching: { accept, readAfresh, readRetainedAttempt },
   reading: { machine, answeredAsk },
   work,
   sessions,
@@ -45,15 +48,16 @@ function LaunchingBoard({
     machine,
     { accept, waitForChange: unanswered },
     answeredAsk,
-    readAfresh === undefined
-      ? {}
-      : {
-          published: {
-            shown: work && shownSnapshotOf(work, true),
-            reading: false,
-            readAfresh,
-          },
+    {
+      ...(readRetainedAttempt && { readRetainedAttempt }),
+      ...(readAfresh && {
+        published: {
+          shown: work && shownSnapshotOf(work, true),
+          reading: false,
+          readAfresh,
         },
+      }),
+    },
   );
   return render({ ...sessions, ...attempts });
 }

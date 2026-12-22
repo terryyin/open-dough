@@ -3,6 +3,7 @@ import { useKeyedState } from "./keyedState.ts";
 import type { AttemptObservation } from "./launchOutcome.ts";
 import type { readRetainedAttempt } from "./machineSessionsReads.ts";
 import type { PageAttempt } from "./pageAttempt.ts";
+import { awaitsConflictTask } from "./reorderConflictAttempts.ts";
 
 type AttemptRead = {
   readonly afterAsk: number;
@@ -10,8 +11,14 @@ type AttemptRead = {
   state: "pending" | "retryable" | "settled";
 };
 
-// Read only a page-owned accepted attempt a subsequent overview omits.
-// Missing and unreadable results can retry after another answered overview.
+// A reorder conflict's attempt is followed also after it settled, until whether
+// it has a task is known.
+const toFollow = (attempt: AttemptObservation) =>
+  attempt.outcome === undefined || awaitsConflictTask(attempt);
+
+// Read only a page-owned accepted attempt a subsequent overview omits, while it
+// is still to follow. Missing and unreadable results can retry after another
+// answered overview.
 export function useFollowedAttempts(
   pages: ReadonlyMap<string, PageAttempt>,
   observed: readonly AttemptObservation[],
@@ -33,9 +40,9 @@ export function useFollowedAttempts(
     const wanted = new Set<string>();
     for (const page of pages.values()) {
       if (
-        page.kind === "accepted" &&
+        (page.kind === "accepted" || page.kind === "settled") &&
         page.acceptedAfter < answeredAsk &&
-        page.attempt.outcome === undefined &&
+        toFollow(page.attempt) &&
         !observed.some(({ id }) => id === page.attempt.id)
       )
         wanted.add(page.attempt.id);
@@ -69,7 +76,7 @@ export function useFollowedAttempts(
         // The outcome is settled before the React state that presents it.
         // Another answered overview can run its effect with the former state.
         read.state =
-          answer?.kind === "found" && answer.attempt.outcome !== undefined
+          answer?.kind === "found" && !toFollow(answer.attempt)
             ? "settled"
             : "retryable";
         if (answer?.kind === "found") set(id, answer.attempt);

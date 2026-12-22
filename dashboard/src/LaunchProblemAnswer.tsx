@@ -17,6 +17,19 @@ export function LaunchExplanation({ text }: { readonly text: string }) {
   return <>{parts}</>;
 }
 
+export function LaunchProblemText({
+  problem,
+}: {
+  readonly problem: LaunchProblem;
+}) {
+  return (
+    <>
+      {problem.kind === "failed" ? "Launch failed: " : "Launch uncertain: "}
+      <LaunchExplanation text={problem.explanation} />
+    </>
+  );
+}
+
 export function LaunchProblemAnswer({
   id,
   problem,
@@ -35,8 +48,7 @@ export function LaunchProblemAnswer({
           : `launch-answer launch-problem ${className}`
       }
     >
-      {problem.kind === "failed" ? "Launch failed: " : "Launch uncertain: "}
-      <LaunchExplanation text={problem.explanation} />
+      <LaunchProblemText problem={problem} />
     </p>
   );
 }

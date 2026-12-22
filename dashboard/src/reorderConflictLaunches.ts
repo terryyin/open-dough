@@ -1,83 +1,79 @@
-// What this page knows of the backlog reorder conflicts it handed to a session
-// (`./launchAttempts.ts`), and the fresh read of published work each one's
-// task gets once this page sees it published. The edit the session takes over
-// ends then (`./backlogConflictResolution.ts`), so the Board needs the newest
-// Backlog before the launch settles, when reconciliation
-// (`./startupReconciliation.ts`) would ask for it. Each task asks once, unless
-// what is shown already lists it.
+// What became of a backlog reorder conflict this page handed to a session
+// (`./launchAttempts.ts`), and how the launch behind a lost answer is found
+// again.
 
-import { useEffect, useRef } from "react";
-import { attemptStory } from "./launchAttemptSelection.ts";
-import type {
-  AttemptObservation,
-  PublicationReceipt,
-} from "./launchOutcome.ts";
+import type { LaunchProblem } from "./agentLaunchClient.ts";
+import type { AttemptObservation } from "./launchOutcome.ts";
 import {
-  acceptedAttempt,
-  reorderConflictKey,
-  shownAttempt,
+  problemOf,
   type LatestObservation,
-  type LaunchAttempt,
   type PageAttempt,
 } from "./pageAttempt.ts";
-import type { ReorderConflict } from "./reorderConflictRequest.ts";
-import type { PublishedShown, ShownSnapshot } from "./startupReconciliation.ts";
+import {
+  latestConflictAttempt,
+  reorderConflictOf,
+} from "./reorderConflictAttempts.ts";
 
-export type ReorderConflictAttempts = {
-  // The conflict's launch from this page in flight, or its last failed or
-  // uncertain answer.
-  reorderConflictAttemptOf: (
-    sourceId: string,
-    conflict: ReorderConflict,
-  ) => LaunchAttempt | undefined;
-  // Whether that launch published its task, once accepted and also after it
-  // settled.
-  reorderConflictPublicationOf: (
-    sourceId: string,
-    conflict: ReorderConflict,
-  ) => PublicationReceipt | undefined;
+export type ReorderConflictHandOver =
+  | { readonly kind: "starting" }
+  // Its task is published, whether or not its session started.
+  | { readonly kind: "taken" }
+  // Its answer was lost, or it stopped without telling whether it published
+  // its task, so a task may exist.
+  | { readonly kind: "unsettled" }
+  // It created no task.
+  | LaunchProblem;
+
+const notListed: LaunchProblem = {
+  kind: "failed",
+  explanation:
+    "The answer to this start was lost, and this machine shows no such start. Try again.",
 };
 
-// Whether `shown` is the revision that published the attempt's task, or lists
-// the task.
-function shows(shown: ShownSnapshot, attempt: AttemptObservation) {
-  const { publication } = attempt;
-  const task = attemptStory(attempt);
-  return (
-    (publication.kind === "published" &&
-      publication.revision === shown.revision) ||
-    (task !== undefined && shown.identities.includes(task))
-  );
+// `page` once a read asked after its lost answer answered: a conflict's
+// attempt that `observed` lists, on whatever host, is followed as an accepted
+// one; any other lost answer is a problem.
+export function afterLostAnswer(
+  page: PageAttempt,
+  observed: readonly AttemptObservation[],
+  answeredAsk: number,
+): PageAttempt {
+  if (page.kind !== "unacknowledged" && page.kind !== "unlisted") return page;
+  if (page.kind === "unacknowledged" && page.lostAfter >= answeredAsk)
+    return page;
+  const { request, problem } = page;
+  if (reorderConflictOf(request) === undefined) return problem;
+  const attempt = latestConflictAttempt(request, observed);
+  if (attempt !== undefined)
+    return {
+      kind: "accepted",
+      attempt,
+      onLaunched: () => undefined,
+      acceptedAfter: answeredAsk - 1,
+    };
+  return page.kind === "unlisted"
+    ? page
+    : { kind: "unlisted", request, problem };
 }
 
-export function useReorderConflictAttempts(
-  pages: ReadonlyMap<string, PageAttempt>,
+// Read from the latest observation also after the launch settled, because its
+// continuation can still publish the task or settle for another reason.
+export function handOverOf(
+  page: PageAttempt | undefined,
   latest: LatestObservation,
-  { shown, reading, readAfresh }: PublishedShown,
-): ReorderConflictAttempts {
-  const answered = useRef(new Set<string>());
-  useEffect(() => {
-    if (shown === undefined || reading) return;
-    const published = [...pages.values()]
-      .flatMap((page) => acceptedAttempt(page, latest) ?? [])
-      .filter(
-        ({ id, request, publication }) =>
-          request.workflow === "ad-hoc" &&
-          request.reorderConflict !== undefined &&
-          request.source === shown.sourceId &&
-          publication.kind === "published" &&
-          !answered.current.has(id),
-      );
-    for (const { id } of published) answered.current.add(id);
-    if (published.some((attempt) => !shows(shown, attempt))) readAfresh();
-  });
-
-  const pageOf = (sourceId: string, conflict: ReorderConflict) =>
-    pages.get(reorderConflictKey(sourceId, conflict));
-  return {
-    reorderConflictAttemptOf: (sourceId, conflict) =>
-      shownAttempt(pageOf(sourceId, conflict), latest),
-    reorderConflictPublicationOf: (sourceId, conflict) =>
-      acceptedAttempt(pageOf(sourceId, conflict), latest)?.publication,
-  };
+): ReorderConflictHandOver | undefined {
+  if (page === undefined) return undefined;
+  if (page.kind === "submitting") return { kind: "starting" };
+  if (page.kind === "unacknowledged") return { kind: "unsettled" };
+  if (page.kind === "unlisted") return notListed;
+  if (page.kind !== "accepted" && page.kind !== "settled") return page;
+  const { publication, outcome, running } = latest(
+    page.attempt,
+    page.acceptedAfter,
+  );
+  if (publication.kind === "published") return { kind: "taken" };
+  if (outcome === undefined)
+    return { kind: running ? "starting" : "unsettled" };
+  if (publication.kind === "unknown") return { kind: "unsettled" };
+  return outcome.kind === "launched" ? undefined : problemOf(outcome);
 }

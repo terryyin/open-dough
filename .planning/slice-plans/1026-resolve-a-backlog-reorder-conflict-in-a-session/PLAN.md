@@ -217,7 +217,7 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ### 6. A start that creates no task keeps the draft
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the action was activated → the launch is refused, or settles with
 publication `none` → the status line shows the reason, and the draft, Save,
@@ -226,16 +226,29 @@ no trusted answer, the line says that a task may have been created and names no
 task; the draft stays and the action waits until the attempt settles. An attempt
 found after a lost answer ends the edit once its task is published.
 
-Also due here, for obligation G4: one dispute answered with an order that differs
-from trunk's, observed with a real session on the developer's go-ahead, or the
-developer's decision to accept the story without it.
+Save waits with the action while a task may exist, because it could compete with
+the session or hand a newer conflict to a second one. Cancel stays available.
 
-Proof: `backlog-resolve.spec.ts` gains the refused answer, the settled attempt
-without a publication, and the unknown one.
+Proof: `backlog-resolve-no-task.spec.ts` covers the refused answer, the settled
+attempt without a publication, the unknown one and the lost answer.
 
 ```sh
-npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-resolve-published.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
+npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/navigation/backlog-resolve.spec.ts frontend-tests/navigation/backlog-resolve-published.spec.ts frontend-tests/navigation/backlog-resolve-no-task.spec.ts frontend-tests/navigation/backlog-incoming.spec.ts
 ```
+
+### 7. An answer that changes the order is published
+
+Type: Behavior
+Status: planned
+
+Behavior: a real dispute handed over from the Board's own action → the developer
+answers with an order that differs from trunk's → the session publishes that
+order, completes its task, and the task stayed Taken until then.
+
+Proof: one paid session against production serving slice 6, only on the
+developer's go-ahead, with the backlog order restored afterwards. The developer
+may instead accept the story without this observation. It changes no code unless
+the session departs from its input.
 
 ## Learnings
 
@@ -285,12 +298,12 @@ Disposition: no user cost "A session combines both orders and publishes the resu
 ### G4. An answer that changes the order was not observed
 Reported: slice 3 — "Not observed: a session publishing an answer that differs from trunk's order"
 Story clause: "The task stays Taken until that answer is published."
-Disposition: receiving slice 6
+Disposition: receiving slice 7
 
 ### G5. An answered hand-over gives the draft back without a reason
 Reported: slice 4 — "Failed, refused or uncertain: the draft and controls come back without the reason. An uncertain answer re-enables the action at once"
 Story clause: "If no task could be created, the Board shows the reason and keeps the draft"
-Disposition: receiving slice 6
+Disposition: proved by slice 6: `dashboard/frontend-tests/navigation/backlog-resolve-no-task.spec.ts`, the refused, settled, unknown and lost answers
 
 ### G6. A launched hand-over gives the draft back
 Reported: slice 4 — "Launched and listed: the draft, conflict message and controls come back, until slice 5 ends the edit."
@@ -300,7 +313,17 @@ Disposition: proved by slice 5: `dashboard/frontend-tests/navigation/backlog-res
 ### G7. A lost answer keeps the draft although the task was published
 Reported: slice 5 — "After a lost accepting answer, the page does not follow the attempt, so the draft stays even if the task was published"
 Story clause: "Once the task is Taken the edit ends and the Board shows the newest Backlog."
-Disposition: receiving slice 6
+Disposition: proved by slice 6: `dashboard/frontend-tests/navigation/backlog-resolve-no-task.spec.ts`, "a lost answer's attempt" cases on both hosts
+
+### G8. A held conflict can lose its place in Startup recovery
+Reported: slice 6 — "Startup recovery shows only the project's latest ad hoc attempt. If another ad hoc session starts later, a held conflict's Continue is no longer listed there"
+Story clause: "If no task could be created, the Board shows the reason and keeps the draft"
+Disposition: no user cost "If no task could be created, the Board shows the reason and keeps the draft": here a task may exist, so the draft is still kept and Cancel ends the edit; the order can be made again on the newest Backlog
+
+### G9. A lost launch that settled can be missing from the machine's list
+Reported: slice 6 — "If a lost launch published and settled, and another ad hoc session started before the next read, the page says no such start is shown."
+Story clause: "A second tap or a repeated request starts no second task."
+Disposition: proved by slice 6: the second tap gets the existing attempt (`dashboard/backend-tests/launches/reorder-conflict-repeat.spec.ts`), and an accepting answer already published ends the edit (`dashboard/frontend-tests/navigation/backlog-resolve-published.spec.ts`)
 
 ## Promise map
 
@@ -313,7 +336,7 @@ Disposition: receiving slice 6
 | No second task for a second tap or repeated request | 1, 4 |
 | No task: reason shown, draft and controls kept, no task claimed | 6 |
 | Publishes alone only a both-fit order, against fetched trunk, then completes | 2, 3 round 1 |
-| Asks and waits when one story was placed differently | 2, 3 round 2 |
+| Asks and waits when one story was placed differently | 2, 3 round 2, 7 |
 | Task stays Taken with its context when the session cannot start or finish | 1, 5 |
 
 Not observed by this plan: the examples "D is added before the session

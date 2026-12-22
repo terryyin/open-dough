@@ -10,7 +10,6 @@ import {
   c,
   work,
   cancel,
-  conflict,
   other,
   taken,
   edited,
@@ -19,16 +18,22 @@ import {
   priorities,
   reorderB,
   resolve,
-  save,
 } from "./backlog-editing.ts";
 import { storyCard } from "./board-reading-page.ts";
 import { story } from "./board-work.ts";
-import { conflictedDraft, starting } from "./backlog-handing-over.ts";
+import {
+  answering,
+  conflictedDraft,
+  editEnded,
+  ended,
+  handedOver,
+  running,
+  settledAt,
+  task,
+  withTask,
+} from "./backlog-handing-over.ts";
 
-const task = story("Resolve backlog reorder conflict", 900);
-const taskRevision = "e".repeat(40);
 const boardWithTask = laterBoard("e", [a, c, b], [task]);
-const settledAt = "2026-01-01T00:01:00.000Z";
 const session = { host: "claude", sessionId: "resolver" } as const;
 const notStarted = {
   kind: "failed",
@@ -36,57 +41,10 @@ const notStarted = {
   explanation: "The native launcher refused this start.",
 } as const;
 
-const asked = () =>
-  makeMe.anAcceptedAttempt.requesting(
-    makeMe.aLaunchRequest
-      .adHoc()
-      .resolvingReorderConflict({
-        baseRevision: work.revision,
-        identities: [b.identity, a.identity, c.identity],
-        incoming: conflict.incoming,
-      })
-      .please(),
-  );
-const withTask = () => asked().published(taskRevision, task.identity);
-const running = (attempt: ReturnType<typeof asked>) =>
-  makeMe.anAttemptObservation
-    .of(attempt.please())
-    .owned(true)
-    .running(true)
-    .please();
-const ended = (attempt: ReturnType<typeof asked>) =>
-  makeMe.anAttemptObservation
-    .of(attempt.settledAt(settledAt).please())
-    .owned(false)
-    .running(false)
-    .please();
-const answering = (attempt: ReturnType<typeof running>) =>
-  makeMe.aMachineAnswer.answeringAttempts(attempt);
 const listed = makeMe.aLaunchRecord
   .adHoc({ title: task.title })
   .inClaudeSession({ sessionId: session.sessionId })
   .please();
-
-// The conflict's launch is accepted and has published nothing yet.
-async function handedOver(readAfresh?: () => void) {
-  const draft = await conflictedDraft(readAfresh);
-  draft.accept.mockResolvedValue({
-    kind: "accepted",
-    attempt: running(asked()),
-  });
-  await activateButton(resolve);
-  await expect.element(starting).toBeVisible();
-  draft.answerMachine(answering(running(asked())).please());
-  await expect.element(starting).toBeVisible();
-  return draft;
-}
-
-async function editEnded() {
-  await expect.element(save).not.toBeInTheDocument();
-  await expect.element(cancel).not.toBeInTheDocument();
-  await expect.element(resolve).not.toBeInTheDocument();
-  await expect.element(page.getByText(/^Edited/)).not.toBeInTheDocument();
-}
 
 for (const [when, answer] of [
   ["while its session is still starting", answering(running(withTask()))],
@@ -140,7 +98,7 @@ test("a task whose session did not start stays in Taken without a session", asyn
 
 test("the published task asks once for the newest Backlog, before the session has started", async () => {
   const readAfresh = vi.fn();
-  const { answerMachine, supply } = await handedOver(readAfresh);
+  const { answerMachine, supply } = await handedOver({ readAfresh });
   expect(readAfresh).not.toHaveBeenCalled();
   answerMachine(answering(running(withTask())).please());
   await expect.poll(() => readAfresh).toHaveBeenCalledTimes(1);
@@ -152,7 +110,7 @@ test("the published task asks once for the newest Backlog, before the session ha
 
 test("a repeat of a task the page had not read asks for the newest Backlog", async () => {
   const readAfresh = vi.fn();
-  const { accept } = await conflictedDraft(readAfresh);
+  const { accept } = await conflictedDraft({ readAfresh });
   accept.mockResolvedValue({
     kind: "accepted",
     attempt: ended(withTask().launched(session).reconciledAt(settledAt)),

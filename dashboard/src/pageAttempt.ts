@@ -35,6 +35,13 @@ export type PageAttempt =
       readonly problem: LaunchProblem;
       readonly lostAfter: number;
     }
+  // A reorder conflict's lost answer that a later read did not show accepted.
+  // A read that shows it after all is followed (`./reorderConflictLaunches.ts`).
+  | {
+      readonly kind: "unlisted";
+      readonly request: AgentLaunchRequest;
+      readonly problem: LaunchProblem;
+    }
   // Accepted once the first `acceptedAfter` reads were asked: a read asked
   // after them that no longer carries it shows it no longer needs attention.
   | {
@@ -125,7 +132,8 @@ export function shownAttempt(
 ): LaunchAttempt | undefined {
   if (page === undefined) return undefined;
   if (page.kind === "submitting") return { kind: "starting" };
-  if (page.kind === "unacknowledged") return page.problem;
+  if (page.kind === "unacknowledged" || page.kind === "unlisted")
+    return page.problem;
   if (page.kind !== "accepted" && page.kind !== "settled") return page;
   const { outcome } =
     page.kind === "settled"

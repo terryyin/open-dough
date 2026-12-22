@@ -20,6 +20,7 @@ import {
 import type { BacklogOrderResult } from "./backlogOrder.ts";
 import type { publishBacklogOrder } from "./backlogOrderClient.ts";
 import { checkBacklogOrder } from "./backlogOrderRecovery.ts";
+import { LaunchProblemText } from "./LaunchProblemAnswer.tsx";
 import { usePublishedSnapshotRead } from "./pageReads.tsx";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 
@@ -86,13 +87,14 @@ export function BacklogEditor({
     draft,
     submitted.current,
   );
-  const starting = resolution?.starting === true;
-  const submittable = draft !== undefined && canSubmit(draft) && !starting;
+  const handOver = resolution?.handOver?.kind;
+  const held = resolution !== undefined && resolution.start === undefined;
+  const submittable = draft !== undefined && canSubmit(draft) && !held;
   // A draft orders the stories of its own base, so moves wait while the
   // backlog differs from it.
   const locked = draft !== undefined && (!submittable || incoming);
   if (draft && accepted && boardCaughtUp(draft, shown)) keep(undefined);
-  if (resolution?.taken) keep(undefined);
+  if (handOver === "taken") keep(undefined);
 
   function begin(current: Draft, pending: Draft) {
     if (submitted.current.has(current)) return false;
@@ -166,7 +168,7 @@ export function BacklogEditor({
       );
     },
     cancel:
-      edited && !saving && !starting
+      edited && !saving && handOver !== "starting"
         ? () => {
             keep(undefined);
           }
@@ -176,16 +178,26 @@ export function BacklogEditor({
 }
 
 // A step in progress is the line's only news; otherwise it tells what the
-// origin changed and what the last Save or check answered.
-function statusLine({ publication, resolution, incoming }: BacklogEdit) {
-  if (resolution?.starting) return "Edited · Starting session…";
+// origin changed, what the last Save or check answered, and why the last
+// hand-over created no task.
+function EditStatus({ publication, resolution, incoming }: BacklogEdit) {
+  const handOver = resolution?.handOver;
+  if (handOver?.kind === "starting") return "Edited · Starting session…";
+  if (handOver?.kind === "unsettled")
+    return "Edited · A task may or may not have been created. See Startup recovery.";
   if (publication?.status === "saving") return "Edited · Saving…";
   if (publication?.status === "checking") return "Edited · Checking origin…";
-  return [
+  const told = [
     "Edited",
     ...(incoming ? ["Incoming changes"] : []),
     ...(publication && "message" in publication ? [publication.message] : []),
   ].join(" · ");
+  if (handOver === undefined || handOver.kind === "taken") return told;
+  return (
+    <>
+      {told} · <LaunchProblemText problem={handOver} />
+    </>
+  );
 }
 
 export function BacklogEditActions() {
@@ -193,7 +205,9 @@ export function BacklogEditActions() {
   if (!edit?.edited) return null;
   return (
     <div className="backlog-edit-actions">
-      <span role="status">{statusLine(edit)}</span>
+      <span role="status">
+        <EditStatus {...edit} />
+      </span>
       {edit.check && (
         <button type="button" className="frame-button" onClick={edit.check}>
           Check origin

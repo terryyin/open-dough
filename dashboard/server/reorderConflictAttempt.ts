@@ -4,12 +4,11 @@
 // checks again under the attempt lock.
 
 import {
-  laterAttempt,
   needsReconciliation,
   type AgentLaunchRequest,
   type AttemptObservation,
 } from "../src/agentLaunch.ts";
-import { sameReorderConflict } from "../src/reorderConflictRequest.ts";
+import { latestConflictAttempt } from "../src/reorderConflictAttempts.ts";
 
 // Whether the attempt has the conflict's task, or is still making it, so a
 // repeat is answered with the attempt as it is.
@@ -22,17 +21,7 @@ export function reorderConflictAttempt(
   request: AgentLaunchRequest,
   attempts: readonly AttemptObservation[],
 ): AttemptObservation | undefined {
-  if (request.workflow !== "ad-hoc" || request.reorderConflict === undefined)
-    return undefined;
-  const { source, reorderConflict } = request;
-  const latest = attempts
-    .filter(
-      ({ request: other }) =>
-        other.workflow === "ad-hoc" &&
-        other.source === source &&
-        sameReorderConflict(other.reorderConflict, reorderConflict),
-    )
-    .reduce<AttemptObservation | undefined>(laterAttempt, undefined);
+  const latest = latestConflictAttempt(request, attempts);
   return latest !== undefined &&
     (hasConflictTask(latest) || needsReconciliation(latest))
     ? latest
