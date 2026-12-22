@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Read published sessions in one Git batch](seeds/SEED-496-batch-published-session-reads.md#batch-published-session-reads) — SEED-496#batch-published-session-reads ([plan](slice-plans/1012-read-published-sessions-in-one-git-batch/PLAN.md))
-
 ## Backlog list
 
 - [Offer to refresh an outdated Dashboard tab](seeds/SEED-497-offer-to-refresh-an-outdated-dashboard.md#offer-to-refresh-an-outdated-dashboard) — SEED-497#offer-to-refresh-an-outdated-dashboard

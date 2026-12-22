@@ -48,6 +48,25 @@ export async function trackedFiles(
   });
 }
 
+// cat-file --batch prints a header, that many UTF-8 bytes, then a newline.
+export function printedBlobs(printed: string): ReadonlyMap<string, string> {
+  const bytes = Buffer.from(printed, "utf8");
+  const blobs = new Map<string, string>();
+  let at = 0;
+  while (at < bytes.length) {
+    const headerEnd = bytes.indexOf("\n", at);
+    if (headerEnd === -1) break;
+    const [object = "", type, size] = bytes
+      .toString("utf8", at, headerEnd)
+      .split(" ");
+    if (type !== "blob") break;
+    const end = headerEnd + 1 + Number(size);
+    blobs.set(object, bytes.toString("utf8", headerEnd + 1, end));
+    at = end + 1;
+  }
+  return blobs;
+}
+
 export type SideRead =
   | { readonly kind: "absent" }
   | { readonly kind: "text"; readonly text: string }

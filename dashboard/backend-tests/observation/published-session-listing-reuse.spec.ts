@@ -3,25 +3,14 @@
 import { expect, onTestFinished, test } from "vitest";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
-import {
-  sessionHistoryQuery,
-  storyHistoryKey,
-} from "../../src/sessionHistory.ts";
 import { publishMain } from "../../test-support/committedOriginRepo.ts";
 import { boundaryFor, contentToken } from "../support/heldBoardReads.ts";
-
-const source = makeMe.aPublishedSource.openDough.please();
-
-type SessionRecord = ReturnType<typeof makeMe.aSessionRecord.please>;
-
-const path = (record: SessionRecord) =>
-  sessionRecordPathBeside(source.backlogPath, record.sessionId);
-
-const filesOf = (...records: readonly SessionRecord[]) =>
-  Object.fromEntries(
-    records.map((record) => [path(record), JSON.stringify(record)]),
-  );
+import {
+  advancingListings,
+  filesOf,
+  naming,
+  recordPath,
+} from "../support/publishedSessionListings.ts";
 
 test("session edits omit removed records, replace changed data, and refuse foreign or unavailable baselines", async () => {
   const one = makeMe.aSessionRecord
@@ -45,7 +34,7 @@ test("session edits omit removed records, replace changed data, and refuse forei
     makeMe.aRepository
       .withRevision("first", { files: filesOf(one, two, three) })
       .withRevision("next", {
-        remove: [path(one)],
+        remove: [recordPath(one)],
         files: filesOf(edited),
       })
       .withBranch("main", "first")
@@ -84,12 +73,6 @@ test("session edits omit removed records, replace changed data, and refuse forei
     });
 });
 
-// The query naming `stories` of a project.
-function naming(stories: readonly string[], project = source.id) {
-  const keys = new Set(stories.map((story) => storyHistoryKey(project, story)));
-  return sessionHistoryQuery({ keys, latest: 0 }).toString();
-}
-
 // Two published stories, then another session of the shown one.
 async function listingsOfNamedStories() {
   const published = (first: string, story: string) =>
@@ -100,32 +83,20 @@ async function listingsOfNamedStories() {
   const kept = published("1", "SEED-1#shown");
   const elsewhere = published("2", "SEED-2#elsewhere");
   const added = published("3", "SEED-1#shown");
-  const { origin, revisions, cleanup } = await materializeRepository(
-    makeMe.aRepository
-      .withRevision("first", { files: filesOf(kept, elsewhere) })
-      .withRevision("next", { files: filesOf(added) })
-      .withBranch("main", "first")
-      .please(),
+  const { revisions, advance, listing } = await advancingListings(
+    filesOf(kept, elsewhere),
+    filesOf(added),
   );
-  onTestFinished(cleanup);
-  const { read, verify } = await boundaryFor(origin);
-  await verify(revisions.first);
   return {
     records: { kept, elsewhere, added },
     revisions,
-    advance: async () => {
-      publishMain(origin, revisions.next);
-      await verify(revisions.next);
-    },
+    advance,
     listing: async (
       revision: string,
       stories: readonly string[],
       base?: string,
     ) => {
-      const response = await read(
-        `&revision=${revision}&sessions=published&${naming(stories)}`,
-        base,
-      );
+      const response = await listing(revision, stories, base);
       return {
         token: contentToken(response),
         body: JSON.parse(response.body) as unknown,

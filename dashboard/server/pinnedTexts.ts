@@ -12,8 +12,10 @@ import { HeardRevisions } from "./heardRevisions.ts";
 import { recalledAsJson, type RevisionMemo } from "./revisionMemo.ts";
 import {
   hasLocalRecordRevision,
+  PinnedRecordFailure,
   recordDirectoryAt,
   recordTextAt,
+  recordTextsOf,
 } from "./localPinnedRecords.ts";
 
 // A file a pinned directory listing names, by its repository path, with the
@@ -113,6 +115,37 @@ export class PinnedTexts {
   blobReader(source: PublishedSource, revision: string, signal: AbortSignal) {
     const read = this.reader(source, revision, signal);
     return ({ path }: ListedPath): Promise<string> => read(path);
+  }
+
+  // Listed files with their local texts, in the order asked: those kept at
+  // their paths, and the rest from one read by blob ID, each then kept at its
+  // path.
+  listReader(source: PublishedSource, revision: string, signal: AbortSignal) {
+    return async (
+      files: readonly ListedPath[],
+    ): Promise<{ file: ListedPath; text: string }[]> => {
+      const key = ({ path }: ListedPath) =>
+        entryKey(source, revision, localRecordEntry(path));
+      const heard = this.heard.has(source, revision);
+      const held = files.map((file) => ({
+        file,
+        text: this.memo.held(key(file), heard),
+      }));
+      const read = await recordTextsOf(
+        source,
+        held.flatMap(({ file, text }) =>
+          text === undefined ? [file.sha] : [],
+        ),
+        signal,
+      );
+      return held.map(({ file, text }) => {
+        if (text !== undefined) return { file, text };
+        const fresh = read.get(file.sha);
+        if (fresh === undefined) throw new PinnedRecordFailure("unavailable");
+        this.memo.kept(key(file), fresh);
+        return { file, text: fresh };
+      });
+    };
   }
 
   // Keep local attribution separate from entries retained by earlier readers.

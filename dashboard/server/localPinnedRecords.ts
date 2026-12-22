@@ -2,7 +2,11 @@ import { stat } from "node:fs/promises";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { usableCommitterDate } from "./committerDate.ts";
 import { runGit } from "./gitRunner.ts";
-import { regularFilesInTreeDirectory, textAtTree } from "./gitTreeFiles.ts";
+import {
+  printedBlobs,
+  regularFilesInTreeDirectory,
+  textAtTree,
+} from "./gitTreeFiles.ts";
 import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 
 export class PinnedRecordFailure extends Error {
@@ -83,6 +87,42 @@ export async function recordTextAt(
   signal.throwIfAborted();
   if (read.kind !== "text") throw new PinnedRecordFailure(read.kind);
   return read.text;
+}
+
+// The text of each listed blob by its ID, from one Git process. Output that
+// holds U+FFFD may have replaced bytes that are not UTF-8, so its sizes no
+// longer bound each text; every blob is then read on its own.
+export async function recordTextsOf(
+  source: PublishedSource,
+  objects: readonly string[],
+  signal: AbortSignal,
+): Promise<ReadonlyMap<string, string>> {
+  if (objects.length === 0) return new Map();
+  const call = localRecordGitCall(source, signal);
+  let blobs: ReadonlyMap<string, string>;
+  try {
+    const { stdout } = await runGit(["cat-file", "--batch"], {
+      ...call,
+      input: objects.map((object) => `${object}\n`).join(""),
+    });
+    if (stdout.includes("\uFFFD")) {
+      const single = new Map<string, string>();
+      for (const object of new Set(objects))
+        single.set(
+          object,
+          (await runGit(["cat-file", "blob", object], call)).stdout,
+        );
+      blobs = single;
+    } else blobs = printedBlobs(stdout);
+  } catch {
+    signal.throwIfAborted();
+    throw new PinnedRecordFailure("unavailable");
+  }
+  signal.throwIfAborted();
+  for (const object of objects)
+    if (blobs.get(object)?.includes("\0") !== false)
+      throw new PinnedRecordFailure("unavailable");
+  return blobs;
 }
 
 export async function recordDirectoryAt(

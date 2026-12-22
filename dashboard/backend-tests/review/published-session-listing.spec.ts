@@ -56,11 +56,15 @@ const readListing = (files: Readonly<Record<string, string>>, asked = read) =>
         })),
       );
     },
-    ({ path }) => {
-      const text = files[path];
-      if (text === undefined) throw new Error(`Unexpected blob read: ${path}`);
-      return Promise.resolve(text);
-    },
+    (listed) =>
+      Promise.resolve(
+        listed.map((file) => {
+          const text = files[file.path];
+          if (text === undefined)
+            throw new Error(`Unexpected blob read: ${file.path}`);
+          return { file, text };
+        }),
+      ),
   );
 
 test("lists two valid published records in path order at the requested revision", async () => {
@@ -103,7 +107,7 @@ test("opens a published session from the verified pin without upstream calls", a
         stories: new Set([storyHistoryKey(project.id, shownStory)]),
       },
       pinned.lister(project, revision, signal),
-      pinned.blobReader(project, revision, signal),
+      pinned.listReader(project, revision, signal),
     ),
   ).resolves.toEqual({
     kind: "answered",
