@@ -39,7 +39,7 @@ production at `9c599f122`. Local runs: this workspace at `4db5d9074`, Node
 | --- | --- |
 | The defect is on the phone in current production. | The developer scrolled the open Board to its end: cut off. The dashboard in a new tab fitted. |
 | `100svh` is the visible height and does not move with the keyboard and toolbars. | A test page with the same column: 671 in all 322 readings, the ruler readable to 660 of 671 at rest, while `100dvh` ranged from 671 to 734. |
-| `100svh` stays right while the Board is stuck. | **Open.** The stuck Board could not be measured, and it cannot be produced on demand. The change is the smallest probe of it, and slice 2 observes it. |
+| `100svh` stays right while the Board is stuck. | Not observed directly: the stuck Board cannot be produced on demand. Slice 2's rounds, which move the keyboard and toolbars and turn the phone, all passed. |
 | No existing check depends on `100dvh`. | The four declarations changed to `100svh`: the nine specs of slice 1's command passed, 20 tests. |
 | A too-short page column fails a check. | False today: at `92svh` only `final-report-touch.spec.ts` failed. With the Board region's bottom compared to `innerHeight` in `board-scroll-side-panel.spec.ts`, `92svh` failed (386 against 420) and `100svh` passed. |
 
@@ -76,7 +76,7 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ### 2. The Board stays above the toolbar on the developer's phone
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: production serves slice 1 and the phone has loaded it → the developer
 works through the rounds below → the Board and Review changes end above the
@@ -105,6 +105,9 @@ add no script-based fit under this plan.
 
 If every round passes, record that these rounds passed, not that the stuck
 state was reproduced.
+
+Accepted 2026-12-22: production served `1e9d9f452`, and the developer reported
+that all four rounds passed on the phone. The stuck state was not reproduced.
 
 ## Current decisions
 
