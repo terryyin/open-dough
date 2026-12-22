@@ -14,8 +14,10 @@ import {
   sessionsAttemptParameter,
   type RetainedAttemptRead,
 } from "../src/machineSessionsRevision.ts";
+import { sessionHistoryQuery } from "../src/sessionHistory.ts";
 import { keptAttempts } from "./acceptedAttempts.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
+import { everyDoneSession } from "./support/everyDoneSession.ts";
 import { rawRequest } from "./support/rawHttp.ts";
 
 type BoundaryAddress = Pick<DashboardServer, "baseURL" | "origin">;
@@ -52,12 +54,15 @@ export async function feedbackMaintenanceAnswered(
   return (await sessionsAnswer<MachineAnswer>(server)).feedbackMaintenance;
 }
 
-// The machine's sessions as the boundary answers them: every project's kept
-// records, each naming its project.
+// The machine's sessions as the boundary answers a read naming every Done one:
+// every project's kept records, each naming its project.
 export async function machineSessions(
   server: BoundaryAddress,
 ): Promise<unknown[]> {
-  return (await sessionsAnswer<{ records: unknown[] }>(server)).records;
+  const query = sessionHistoryQuery(everyDoneSession);
+  return (
+    await sessionsAnswer<{ records: unknown[] }>(server, `?${query.toString()}`)
+  ).records;
 }
 
 // The projects whose installed skill establishes a start, as the boundary

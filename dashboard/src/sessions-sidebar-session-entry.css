@@ -146,6 +146,14 @@
   white-space: nowrap;
 }
 
+.sessions-sidebar-session-entry-cloud {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  font-size: var(--text-xs);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
 /* Desktop keeps its compact row and tooltip. Touch discovery is separate
    from the row control, so reading context cannot accidentally select or
    open the session. */

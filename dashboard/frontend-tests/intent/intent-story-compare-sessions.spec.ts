@@ -120,17 +120,16 @@ test("sessions chosen together show their combined comparison until one is left"
   const { opened, together } = openWithSessions();
   await opened;
   const story = intentStoryCompare();
-  const scopeName = () => story.scope.element().textContent.trim();
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain(`${execution.sessionId}.txt`);
   await story.chooseScope(`Ad hoc ${followUpName}`);
-  await expect.poll(scopeName).toBe("Multiple selected");
+  await expect.poll(story.scopeText).toBe("Multiple selected");
   await expect.poll(story.treeText).toContain("combined.txt");
   expect(together).toEqual([`${execution.sessionId},${followUp.sessionId}`]);
   await story.refresh();
   await expect.poll(() => together.length).toBe(2);
   await expect.poll(story.treeText).toContain("combined.txt");
-  await expect.poll(scopeName).toBe("Multiple selected");
+  await expect.poll(story.scopeText).toBe("Multiple selected");
   expect(await story.scopeNames()).not.toContain("Published range 1 of 2");
   const selected = story.scopeList.getByRole("option", { selected: true });
   expect(
@@ -139,7 +138,7 @@ test("sessions chosen together show their combined comparison until one is left"
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain(`${followUp.sessionId}.txt`);
   expect(await story.scopeNames()).toContain("Published range 1 of 2");
-  await expect.poll(scopeName).toBe(followUpName);
+  await expect.poll(story.scopeText).toBe(followUpName);
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain("combined.txt");
   await story.chooseScope("Whole story");

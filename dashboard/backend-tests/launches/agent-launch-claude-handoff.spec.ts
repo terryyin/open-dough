@@ -126,7 +126,7 @@ test.each([
     expect(answer?.kind).toBe("launched");
     const records = await keptRecords(source.id);
     const [record] = records;
-    if (record?.session.host !== "claude")
+    if (record === undefined || !("shortId" in record.session))
       throw new Error("Expected a kept Claude session.");
     expect(records).toHaveLength(1);
     expect(answer).toMatchObject({

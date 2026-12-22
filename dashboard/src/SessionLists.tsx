@@ -1,6 +1,7 @@
 // Reading and listing this machine's sessions.
 import type { ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
+import { readingSessions } from "./readingSessions.ts";
 
 // A list of the machine's sessions: until they are first read it says it is
 // reading them rather than claiming none, and with none it says none are
@@ -17,7 +18,7 @@ export function SessionList({
   readonly children: (sessions: readonly LaunchWithState[]) => ReactNode;
 }) {
   if (sessions === undefined) {
-    return <p className="quiet">Reading sessions…</p>;
+    return <p className="quiet">{readingSessions}</p>;
   }
   if (sessions.length === 0) {
     return <p className="quiet">{none}</p>;

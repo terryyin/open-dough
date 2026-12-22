@@ -1,11 +1,12 @@
 // @ts-check
 import {
+  anyClaudeSession,
+  anyCodexSession,
+  anyCursorSession,
   claudeSession,
-  codexSession,
-  cursorSession,
 } from "./hostSessionTestData.mjs";
 import { testDataTimestamp } from "./testDataDefaults.mjs";
-import { LaunchReportingBuilder } from "./launchReportingTestData.mjs";
+import { HostedLaunchBuilder } from "./hostedLaunchTestData.mjs";
 import { requestFacts } from "./launchRequestTestData.mjs";
 import {
   establishedSessionFacts,
@@ -22,8 +23,8 @@ import {
 /** @typedef {import("./launchRequestTestData.mjs").AdHocFacts} AdHocFacts */
 
 // A kept launch's request, native session and workspace. The default Claude
-// session takes its name from the title. Reporting and outcomes are inherited.
-export class LaunchRecordBuilder extends LaunchReportingBuilder {
+// session takes its name from the title. Its cloud, reporting and outcomes are inherited.
+export class LaunchRecordBuilder extends HostedLaunchBuilder {
   /** @type {import("./launchRequestTestData.mjs").Requested | undefined} */
   #requested;
   /** @type {import("./launchWorkspaceTestData.mjs").StoryBranch | import("./launchWorkspaceTestData.mjs").OneShotBranch | undefined} */
@@ -125,10 +126,10 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
   /**
    * A `claude` session, by its ID and short ID, which is otherwise the ID's
    * first eight characters.
-   * @param {import("./hostSessionTestData.mjs").ClaudeFacts} session
+   * @param {import("./hostSessionTestData.mjs").ClaudeFacts | { cloud: string }} session `cloud` is the ID of one hosted on claude.ai
    */
   inClaudeSession(session) {
-    this.#session = claudeSession(session);
+    this.#session = anyClaudeSession(session);
     return this;
   }
 
@@ -136,21 +137,19 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
    * A Codex thread and where it continues: the saved workspace and the
    * app-server endpoint, with the resume arguments and a notice as
    * `./hostSessionTestData.mjs` states them; a predecessor thread kept none.
-   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts} [session]
+   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").CodexThreadFacts | { cloud: string }} [session] `cloud` is the ID of one hosted in Codex Cloud
    */
   inCodexSession(session = { sessionId: "codex-session" }) {
-    this.#session = codexSession(session);
+    this.#session = anyCodexSession(session);
     return this;
   }
 
   /**
-   * A Cursor chat and where it continues: the saved workspace, with the
-   * resume arguments and configuration scope as `./hostSessionTestData.mjs`
-   * states them.
-   * @param {Omit<import("./hostSessionTestData.mjs").CursorFacts, "sessionId"> & {sessionId?: string}} session
+   * A local Cursor chat, or `{ cloud, branch? }` for a hosted agent.
+   * @param {Parameters<typeof anyCursorSession>[0]} session
    */
-  inCursorSession({ sessionId = globalThis.crypto.randomUUID(), ...session }) {
-    this.#session = cursorSession({ sessionId, ...session });
+  inCursorSession(session) {
+    this.#session = anyCursorSession(session);
     return this;
   }
 
@@ -237,7 +236,7 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
       policy: requestedPolicy(adHocWorkspace ?? storyBranch),
     });
     return {
-      ...requestField,
+      ...this.hostedFacts(requestField),
       session,
       ...(requested.workflow === "ad-hoc"
         ? establishedSessionFacts(adHocWorkspace)

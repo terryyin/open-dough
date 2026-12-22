@@ -20,7 +20,7 @@ import { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import { changedAttempt } from "./launchAttemptChanges.ts";
 import {
   keptCreations,
-  readableRecordsByProject,
+  readableRecordsByProject as readableRecords,
 } from "./launchRecordStore.ts";
 import {
   lookupRecordedSession,
@@ -31,8 +31,7 @@ import { SavedSessionServices } from "./savedSessionServices.ts";
 import { StartProgress } from "./startProgress.ts";
 import { attemptRun, type AttemptRunServices } from "./launchRun.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
-import type { LaunchVerifier } from "./launchAttemptVerification.ts";
-import { verifyLaunch } from "./launchVerification.ts";
+import { launchVerifier } from "./launchVerification.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
 import type { StoryStartInputs } from "./startWorkflows.ts";
 import {
@@ -52,19 +51,16 @@ import {
 import { observedMachineRecords } from "./machineSessionObservation.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
 
-// How long a launch verification waits for its host's session listing.
-const verifyWaitMs = 10_000;
-
 export class AgentLaunches {
   private readonly owner = new LaunchAttemptOwner();
   private readonly admission = new LaunchAdmission();
+  private readonly progress = new StartProgress();
+  private readonly savedSessionServices = new SavedSessionServices();
 
   async drain(): Promise<void> {
     await this.admission.drain();
     await this.owner.drain();
   }
-  private readonly progress = new StartProgress();
-  private readonly savedSessionServices = new SavedSessionServices();
 
   // A session bound after its quiet report has its native Done started there.
   constructor(
@@ -78,7 +74,7 @@ export class AgentLaunches {
 
   async machineObservation() {
     await this.savedSessionServices.refresh();
-    return observedMachineRecords(await readableRecordsByProject());
+    return observedMachineRecords(await readableRecords(), this.refresh);
   }
 
   async creations() {
@@ -225,19 +221,21 @@ export class AgentLaunches {
     return this.owner.reconcile(source.id, id, this.machine);
   }
 
+  // Settles the unconfirmed cloud start the developer says started nothing.
+  confirmNoSession(source: PublishedSource, id: string) {
+    return this.owner.confirmNoSession(source.id, id, this.machine);
+  }
+
   // Settles the project's story attempt `id` whose launch is uncertain from
   // its host's own session listing, read once and bounded, or answers why it
   // stays unresolved.
   verify(source: PublishedSource, id: string) {
-    const verify: LaunchVerifier = (attempt) =>
-      verifyLaunch(
-        source,
-        attempt,
-        AbortSignal.timeout(verifyWaitMs),
-        this.doneMarks,
-        this.machine,
-      );
-    return this.owner.verify(source.id, id, verify, this.machine);
+    return this.owner.verify(
+      source.id,
+      id,
+      launchVerifier(source, this.doneMarks, this.machine),
+      this.machine,
+    );
   }
 
   // Detaches native clients and ends launch waits when the server closes.

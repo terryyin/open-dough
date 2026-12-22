@@ -3,6 +3,7 @@
 // remain in their host specs.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { isCloudSession } from "../../src/hostSession.ts";
 import {
   hostSessionSchema,
   launchRecordSchema,
@@ -73,6 +74,35 @@ test("refuses a Claude session without its native alias", () => {
   refused(withoutAlias);
 });
 
+const hosted = makeMe.aHostSession
+  .claudeCloud("session_01WcuQCCCP82EvFCJZHhyfVK")
+  .named("Hosted conversation")
+  .please();
+
+test("accepts a hosted Claude session with its address and no local alias", () => {
+  for (const session of parsedSessions({ ...hosted, shortId: "a1b2" })) {
+    expect(session).toEqual(hosted);
+  }
+});
+
+test.each([
+  ["without its address", { url: undefined }],
+  ["at another site", { url: `https://example.com/code/${hosted.sessionId}` }],
+  ["at another session's address", { url: `${hosted.url}x` }],
+  ["claiming a local alias instead", { url: undefined, shortId: "a1b2" }],
+])("refuses a hosted Claude session %s", (...[, change]) => {
+  refused({ ...hosted, ...change });
+});
+
+test("accepts an older hosted session's record that names no launch", () => {
+  const kept = makeMe.aLaunchRecord
+    .executing(story)
+    .inClaudeSession({ cloud: hosted.sessionId })
+    .please();
+  expect(kept).not.toHaveProperty("hostedLaunch");
+  expect(launchRecordSchema.parse(kept)).toEqual(kept);
+});
+
 test("accepts a Codex continuation with its endpoint and workspace", () => {
   for (const session of parsedSessions(savedCodex)) {
     expect(session).toEqual(savedCodex);
@@ -126,4 +156,67 @@ test("a parsed Codex session carries no Claude alias", () => {
     expect(session).toEqual(codex);
     expect(session).not.toHaveProperty("shortId");
   }
+});
+
+const cursorAgentId = "bc-6934edc8-e7ce-46c4-90ab-33200a4f0225";
+const hostedCursor = makeMe.aHostSession
+  .cursorCloud(cursorAgentId)
+  .named("Hosted Cursor conversation")
+  .please();
+const localCursor = makeMe.aHostSession
+  .cursor({
+    sessionId: "dddddddd-0000-4000-8000-0000000000d2",
+    continuation: { workspace: "/project" },
+  })
+  .named("Cursor conversation")
+  .please();
+const codexCloud = makeMe.aLaunchRecord
+  .executing(story)
+  .inCodexSession({ cloud: "codex-cloud-thread" })
+  .please().session;
+const keptCursor = () =>
+  makeMe.aLaunchRecord
+    .executing(story)
+    .inCursorSession({
+      sessionId: localCursor.sessionId,
+      continuation: { workspace: "/project" },
+    })
+    .please();
+
+test("accepts a hosted Cursor session with its address and no continuation", () => {
+  const parsed = hostSessionSchema.parse(hostedCursor);
+  expect(parsed).toEqual({
+    host: "cursor",
+    location: "cloud",
+    sessionId: "bc-6934edc8-e7ce-46c4-90ab-33200a4f0225",
+    name: "Hosted Cursor conversation",
+    url: "https://cursor.com/agents/bc-6934edc8-e7ce-46c4-90ab-33200a4f0225",
+  });
+  expect(parsed).not.toHaveProperty("continuation");
+  expect(
+    launchRecordSchema.parse({ ...keptCursor(), session: parsed }).session,
+  ).toEqual(parsed);
+});
+
+test("treats a hosted Cursor session and a Codex cloud session as cloud sessions", () => {
+  expect(isCloudSession(hostSessionSchema.parse(hostedCursor))).toBe(true);
+  expect(isCloudSession(hostSessionSchema.parse(codexCloud))).toBe(true);
+});
+
+test("refuses a local Cursor session without its continuation", () => {
+  const withoutContinuation: Partial<typeof localCursor> & {
+    host: "cursor";
+  } = { ...localCursor };
+  delete withoutContinuation.continuation;
+  expect(hostSessionSchema.safeParse(withoutContinuation).success).toBe(false);
+  expect(
+    launchRecordSchema.safeParse({
+      ...keptCursor(),
+      session: withoutContinuation,
+    }).success,
+  ).toBe(false);
+});
+
+test("a local Cursor session is not a cloud session", () => {
+  expect(isCloudSession(hostSessionSchema.parse(localCursor))).toBe(false);
 });

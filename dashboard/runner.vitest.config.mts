@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
-import { useDisposableTestHome } from "./test-support/support/runnerConfig.mjs";
+import { useDisposableTestMachine } from "./test-support/support/disposableTestMachine.mjs";
 
-useDisposableTestHome();
+useDisposableTestMachine();
 process.env["NODE_DISABLE_COMPILE_CACHE"] = "1";
 
 // A Node observer runs Playwright as a child and checks its lifecycle and records.

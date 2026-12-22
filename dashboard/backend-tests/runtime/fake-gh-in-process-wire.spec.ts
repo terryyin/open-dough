@@ -126,7 +126,7 @@ test("missing, remote, closed and interrupted endpoints settle locally with the 
   for (const { error, stdout, stderr } of settled) {
     expect(
       readAnswer(error, stdout.toString(), stderr.toString(), "asked").failure,
-    ).toEqual({
+    ).toMatchObject({
       kind: "failed",
     });
   }

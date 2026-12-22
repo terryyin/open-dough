@@ -1,16 +1,25 @@
 // Intent's review scope: Whole story, sessions, landed runs and published ranges.
 // Each entry keeps its own identity, even when runs and sessions share a key.
+// While the story's sessions are being read, an entry that cannot be chosen
+// says so after the ones already listed, and names a chosen session not listed
+// yet.
 import { CompactSelect, type CompactSelectOption } from "./CompactSelect.tsx";
 import {
   publishedRangeKeys,
   publishedRangeWords,
 } from "./publishedSessionRanges.ts";
+import { readingSessions } from "./readingSessions.ts";
 import type { SessionScope } from "./storySessions.ts";
 import "./intent-scope-select.css";
 
 const wholeStory = {
   id: "whole-story",
   label: "Whole story",
+};
+const readingOption = {
+  id: "reading-sessions",
+  label: readingSessions,
+  disabled: true,
 };
 const includeMergedOption = {
   id: "include-merged",
@@ -28,6 +37,7 @@ function adHocLabel(title: string) {
 
 export function IntentScopeSelect({
   sessions,
+  sessionsReading,
   runs,
   ranges,
   chosenRun,
@@ -38,6 +48,7 @@ export function IntentScopeSelect({
   mergedChanges,
 }: {
   readonly sessions: readonly SessionScope[];
+  readonly sessionsReading: boolean;
   readonly runs: readonly { readonly key: string; readonly label: string }[];
   readonly ranges: number;
   readonly chosenRun: string | undefined;
@@ -72,6 +83,7 @@ export function IntentScopeSelect({
     wholeStory,
     ...runOptions,
     ...sessionOptions,
+    ...(sessionsReading ? [readingOption] : []),
     ...rangeOptions,
     ...(mergedChanges === undefined
       ? []
@@ -80,10 +92,15 @@ export function IntentScopeSelect({
   const comparisons = [...runOptions, ...rangeOptions];
   const comparison = comparisons.find(({ key }) => key === chosenRun);
   const chosenSessions = comparison === undefined ? chosen : [];
-  const named =
-    comparison === undefined
-      ? sessionOptions.filter(({ key }) => chosenSessions.includes(key))
-      : [comparison];
+  const listed = sessionOptions.filter(({ key }) =>
+    chosenSessions.includes(key),
+  );
+  const named: readonly CompactSelectOption[] =
+    comparison !== undefined
+      ? [comparison]
+      : sessionsReading && listed.length < chosenSessions.length
+        ? [...listed, readingOption]
+        : listed;
   return (
     <CompactSelect
       name="Review scope"

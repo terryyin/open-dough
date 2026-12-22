@@ -17,6 +17,7 @@
 import { homedir } from "node:os";
 import type { LaunchRecord, SessionState } from "../../../src/agentLaunch.ts";
 import { cursorHeldLabel } from "../../../src/cursorHeldLabel.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import {
   agentNotRunningLabel,
   sessionUnfinished,
@@ -40,8 +41,8 @@ export async function observeCursorSessions(
   readHeld = heldCursorSessionEvidence,
 ): Promise<readonly SessionObservation[]> {
   const home = homedir();
-  const cursorRecords = records.filter(
-    (record) => record.session.host === "cursor",
+  const cursorRecords = records.filter((record) =>
+    isCursorRunnerSession(record.session),
   );
   const held = await readHeld(home);
   if (held.runner !== "running") {
@@ -80,10 +81,9 @@ export function observeHeldCursorSession(
     if (record.firstInput?.state !== "confirmed") {
       return available(record, "awaiting-instruction");
     }
-    const workspace =
-      record.session.host === "cursor"
-        ? record.session.continuation.workspace
-        : undefined;
+    const workspace = isCursorRunnerSession(record.session)
+      ? record.session.continuation.workspace
+      : undefined;
     if (workspace !== undefined) {
       const sessionId = record.session.sessionId;
       if (hasUnfinishedBelongingSubagent(home, workspace, sessionId)) {

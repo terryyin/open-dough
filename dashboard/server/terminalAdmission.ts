@@ -1,5 +1,6 @@
 // Native terminal admission remains independent of passive report access.
-import { isCloudSession } from "../src/hostSession.ts";
+import { hostedOnlyRefusal } from "../src/cloudStory.ts";
+import { isCloudSession, opensInTerminal } from "../src/hostSession.ts";
 import type { IncomingMessage } from "node:http";
 import { attachOpens, recordedWorkspace } from "../src/agentLaunch.ts";
 import { sessionHostSchema } from "../src/sessionReference.ts";
@@ -42,6 +43,8 @@ export async function attachableSession(
       "This host cannot open an embedded terminal.",
     );
   }
+  if (!opensInTerminal(record.session))
+    throw new RefusedRequest(400, hostedOnlyRefusal(record.session.host));
   // A local observation cannot confirm the absence of a hosted thread.
   if (
     !isCloudSession(record.session) &&

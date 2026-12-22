@@ -15,11 +15,13 @@ import { storyStartGate } from "./storyStartGate.ts";
 
 export function SelectedKeptStart({
   sourceId,
+  target,
   entry,
   kept,
   launches,
 }: {
   readonly sourceId: string;
+  readonly target: string;
   readonly entry: WorkEntry;
   readonly kept: KeptStart;
   readonly launches: Pick<
@@ -37,6 +39,7 @@ export function SelectedKeptStart({
   return (
     <StartLaunch
       sourceId={sourceId}
+      target={target}
       work={entry}
       workflow="execution"
       establishesStart

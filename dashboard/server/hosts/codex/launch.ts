@@ -27,9 +27,10 @@ export const launchCodex: LaunchHost["launch"] = async (
   signal,
   established,
   record,
+  submission,
 ): Promise<HostLaunch> => {
   if (isCloudRequest(request))
-    return launchCloud(source, request, folder, signal, record);
+    return launchCloud(source, request, submission, signal, record);
   let rpc: CodexRpc | undefined;
   let session: CodexSession | undefined;
   let evidence: FirstInput = { state: "awaiting" };

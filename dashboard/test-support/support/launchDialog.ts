@@ -139,10 +139,16 @@ export class LaunchDialog {
     return this;
   }
 
-  async chooseCloud() {
-    await this.chooseHost("codex");
+  async chooseCloud(host: "claude" | "codex" | "cursor" = "codex") {
+    await this.chooseHost(host);
+    const cloud =
+      host === "cursor"
+        ? "Grok Build cloud"
+        : host === "codex"
+          ? "Codex Cloud"
+          : "Claude Code cloud";
     await this.dialog
-      .getByRole("checkbox", { name: "Run in Codex Cloud" })
+      .getByRole("checkbox", { name: `Run in ${cloud}` })
       .check();
     return this;
   }

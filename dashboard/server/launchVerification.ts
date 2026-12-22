@@ -20,6 +20,8 @@ import {
   type LaunchRecord,
   type StoryLaunchRequest,
 } from "../src/agentLaunch.ts";
+import { cloudName } from "../src/cloudStory.ts";
+import { isCloudRequest } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { ownLaunchRecord } from "./ownLaunchRecord.ts";
 import { sessionKey } from "../src/sessionReference.ts";
@@ -33,6 +35,10 @@ import { keepRecord } from "./launchRecordStore.ts";
 import { launchRecord, launchStartContext } from "./launchRecord.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
+import type { LaunchVerifier } from "./launchAttemptVerification.ts";
+
+// How long a launch verification waits for its host's session listing.
+const verifyWaitMs = 10_000;
 
 // What a verification settles, or why the attempt stays unresolved.
 export type Verified =
@@ -82,6 +88,12 @@ export async function verifyLaunch(
       kind: "launched",
       session: { host: own.session.host, sessionId: own.session.sessionId },
     };
+  // A host's local listing never names its hosted sessions, so their absence
+  // from it says nothing.
+  if (isCloudRequest(request))
+    return unresolved(
+      `This dashboard cannot look up ${cloudName(request.host)} sessions, so whether this launch started one is still not known. Check there before starting again.`,
+    );
   const check = host.description.uncertaintyHint ?? "";
   const project = machine.checkout(source);
   const kept = await machine.keptStart(
@@ -150,4 +162,20 @@ export async function verifyLaunch(
     );
   }
   return outcome;
+}
+
+// Verifies `source`'s attempts, each within the bounded wait.
+export function launchVerifier(
+  source: PublishedSource,
+  doneMarks: NativeDoneMarks,
+  machine: LaunchMachine,
+): LaunchVerifier {
+  return (attempt) =>
+    verifyLaunch(
+      source,
+      attempt,
+      AbortSignal.timeout(verifyWaitMs),
+      doneMarks,
+      machine,
+    );
 }

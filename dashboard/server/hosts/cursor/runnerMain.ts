@@ -8,6 +8,7 @@ import { WebSocketServer } from "ws";
 import type { TerminalSession } from "../../agentTerminals.ts";
 import { TerminalAttachments } from "../../terminalAttachments.ts";
 import { cursorHeldLabel } from "../../../src/cursorHeldLabel.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { execCursor } from "./exec.ts";
 import { cursorSessionLabel } from "./idleScreen.ts";
 import { answerHangup, answerKeep } from "./runnerKeep.ts";
@@ -129,7 +130,7 @@ async function answer(
       buildId,
       spawnHelper,
       sessions: held.flatMap((client) => {
-        if (client.session.host !== "cursor") return [];
+        if (!isCursorRunnerSession(client.session)) return [];
         const label = cursorSessionLabel(client.screen);
         return [
           {
@@ -207,7 +208,7 @@ server.on("upgrade", (req, socket, head) => {
     const parsed = cursorRunnerAttachSession.parse(
       JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")),
     );
-    if (parsed.session.host !== "cursor") throw new Error("Not Cursor.");
+    if (!isCursorRunnerSession(parsed.session)) throw new Error("Not Cursor.");
     session = parsed;
   } catch {
     socket.destroy();

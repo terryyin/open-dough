@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8727f426-e779-4c17-ae36-4094409315d9",
+  "workflow": "ad-hoc",
+  "closedAt": "2026-12-21T04:37:15.669Z",
+  "story": "SEED-339#run-tasks-with-claude-code-in-the-cloud",
+  "ranges": [
+    {
+      "base": "8e56ed41bd217d96f9f63789f71da9d50e1ff5f9",
+      "candidate": "da76e38a625dde8cf726a34fb6af5b60056b45c7"
+    }
+  ]
+}

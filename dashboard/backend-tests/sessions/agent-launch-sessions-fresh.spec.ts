@@ -8,6 +8,7 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { offeredShape } from "../../src/commandOptions.ts";
 import { machineSessionsReadSchema } from "../../src/machineSessionsRevision.ts";
+import { noHistory } from "../../src/sessionHistory.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 
 const staying = new AbortController().signal;
@@ -45,7 +46,7 @@ test("a fresh ask observes changed Codex options while an ordinary held ask is a
       JSON.parse(
         (
           await observation.answerFor(
-            { audience: "overview", held, fresh },
+            { audience: "overview", history: noHistory, held, fresh },
             staying,
           )
         ).serialized,

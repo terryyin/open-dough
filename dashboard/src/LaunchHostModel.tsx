@@ -3,6 +3,7 @@
 // the host's own setting. A host with a model catalog offers its transient
 // native choices.
 
+import { cloudName, cloudTakesSettings } from "./cloudStory.ts";
 import type { CloudSelection } from "./LaunchDialogProps.ts";
 import { LaunchReasoningEffort } from "./LaunchReasoningEffort.tsx";
 import type { LaunchHostOptions } from "./launchHostOptions.ts";
@@ -162,10 +163,14 @@ export function LaunchHostModel({
 }
 
 export function CloudChoice({
+  host,
   selected,
   select,
   restricted,
-}: CloudSelection & { readonly restricted: boolean }) {
+}: CloudSelection & {
+  readonly host: AgentLaunchRequest["host"];
+  readonly restricted: boolean;
+}) {
   return (
     <label>
       <input
@@ -176,11 +181,13 @@ export function CloudChoice({
           select(event.target.checked);
         }}
       />{" "}
-      Run in Codex Cloud
+      Run in {cloudName(host)}
       {restricted && (
         <span className="quiet">
           {" "}
-          (requires standard session and workflow options, with no images)
+          {cloudTakesSettings(host)
+            ? "(requires standard session and workflow options, with no images)"
+            : "(requires default settings and no images)"}
         </span>
       )}
     </label>

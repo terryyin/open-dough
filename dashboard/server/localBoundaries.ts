@@ -1,5 +1,5 @@
 // This dashboard's local boundaries, in the order a server mounts them: the
-// project configuration, OpenAI configuration, terminal theme, feedback
+// project configuration, OpenAI configuration, Grok Build configuration, terminal theme, feedback
 // maintenance, automatic start, backlog order, host status and usage JSON endpoints, instruction transcription,
 // launch-image claims, the authenticated read boundary, the launch boundary
 // with its terminal upgrades, the project refresh those two share, closed
@@ -30,6 +30,7 @@ import type { LocalBoundary } from "./localBoundary.ts";
 import type { MachineSessionObservation } from "./machineSessionObservation.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
 import { ReviewStateChanges } from "./reviewStateChanges.ts";
+import { installGrokBuildConfigurationMiddleware } from "./grokBuildConfigurationBoundary.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
@@ -53,6 +54,10 @@ export function localBoundaries(): readonly LocalBoundary[] {
     {
       name: "dough-openai-configuration",
       install: installOpenAIConfigurationMiddleware,
+    },
+    {
+      name: "dough-grok-build-configuration",
+      install: installGrokBuildConfigurationMiddleware,
     },
     { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
     {

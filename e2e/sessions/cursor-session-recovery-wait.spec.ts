@@ -57,7 +57,10 @@ test.describe("Recover keep-wait expiry", () => {
     await expectReadingWithoutScreenLabel(entry, agentNotRunningLabel);
     await expect(entry.getByRole("button", { name: "Recover" })).toHaveCount(1);
     const [record] = keptRecords(dashboard.home);
-    if (record?.session.host !== "cursor") {
+    if (
+      record?.session.host !== "cursor" ||
+      record.session.location === "cloud"
+    ) {
       throw new Error("Expected a Cursor session.");
     }
     const before = cursor.attaches().length;

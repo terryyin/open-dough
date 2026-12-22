@@ -22,11 +22,12 @@ export function StoryCardDoneSessions({
   sessions,
   ...card
 }: CardFacts & {
-  // This story's own Done sessions, oldest first.
-  readonly sessions: readonly LaunchWithState[];
+  // This story's own Done sessions, oldest first; undefined, and without a
+  // count, while they are being read.
+  readonly sessions: readonly LaunchWithState[] | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  if (sessions.length === 0) return null;
+  if (sessions === undefined || sessions.length === 0) return null;
   return (
     <details
       className={`frame-disclosure ${storyCardDoneClass}`}

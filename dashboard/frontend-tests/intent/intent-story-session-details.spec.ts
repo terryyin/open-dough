@@ -9,10 +9,7 @@ import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults
 import { publishedSessionRecordSchema } from "../../src/publishedSessionRecord.ts";
 import { returnToBoard } from "../review/back-to-board-page.ts";
 import { source } from "../sessions/recently-done-card-membership-mount-page.ts";
-import {
-  doneCard,
-  standaloneName,
-} from "../sessions/recently-done-column-page.ts";
+import { heldFollowUp } from "../sessions/recently-done-column-page.ts";
 import {
   expectSessionDetailsFirst,
   selectedSession,
@@ -23,6 +20,7 @@ import {
   adHocOption,
   expectIntentAt,
   mountDoneStory,
+  openInIntent,
   publishedEntry,
   publishedName,
   reviewSessionChanges,
@@ -95,11 +93,7 @@ test("each closed follow-up on a Done card opens its own session in Intent", asy
     records: [tidyRecord],
     launches: [tidy, local],
   });
-  const card = doneCard(source.title);
-  const publishedFollowUp = card.getByRole("article", {
-    name: standaloneName(tidy.request.title),
-    exact: true,
-  });
+  const publishedFollowUp = heldFollowUp(source.title, tidy.request.title);
   await expect
     .element(publishedFollowUp.getByText("Follow-up", { exact: true }))
     .toBeVisible();
@@ -110,16 +104,11 @@ test("each closed follow-up on a Done card opens its own session in Intent", asy
   expect(reads).toContain(tidyRecord.sessionId);
 
   await returnToBoard("pointer");
-  const localFollowUp = card.getByRole("article", {
-    name: standaloneName(localTitle),
-    exact: true,
-  });
+  const localFollowUp = heldFollowUp(source.title, localTitle);
   await expect
     .element(localFollowUp.getByText("Follow-up", { exact: true }))
     .toBeVisible();
-  await localFollowUp
-    .getByRole("button", { name: "Open in Intent", exact: true })
-    .click();
+  await openInIntent(localFollowUp).click();
 
   await expectIntentAt(localTitle);
   await expect.poll(selectedSessionText).toContain(localRequest);

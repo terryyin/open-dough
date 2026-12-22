@@ -1,12 +1,15 @@
-// The published-session listing admits only pinned revisions and lists the
-// valid session close records at their own paths beside the backlog.
+// The published-session listing lists the valid session close records at their
+// own paths beside the backlog for the stories the read names.
 
 import { randomUUID } from "node:crypto";
 import { expect, test, vi } from "vitest";
 import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { performPublishedSessionsRead } from "../../server/publishedSessionsRead.ts";
-import { parseRequestedRead } from "../../server/requestedRead.ts";
+import {
+  performPublishedSessionsRead,
+  type PublishedSessionsRead,
+} from "../../server/publishedSessionsRead.ts";
+import { storyHistoryKey } from "../../src/sessionHistory.ts";
 import { runGh } from "../../server/ghRead.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { opened } from "./verifiedOriginTrunkCase.ts";
@@ -23,7 +26,6 @@ const source = makeMe.aPublishedSource
   })
   .please();
 const revision = "a1".repeat(20);
-const read = { kind: "published-sessions-at", revision } as const;
 const sessionsDirectory = "planning/team/sessions";
 
 const atItsPath = (record: { sessionId: string }) => ({
@@ -31,10 +33,20 @@ const atItsPath = (record: { sessionId: string }) => ({
     JSON.stringify(record),
 });
 
-const readListing = (files: Readonly<Record<string, string>>) =>
+const storyKeys = (...identities: readonly string[]) =>
+  new Set(identities.map((identity) => storyHistoryKey(source.id, identity)));
+
+const shownStory = "SEED-1#shown";
+const read: PublishedSessionsRead = {
+  kind: "published-sessions-at",
+  revision,
+  stories: storyKeys(shownStory),
+};
+
+const readListing = (files: Readonly<Record<string, string>>, asked = read) =>
   performPublishedSessionsRead(
     source,
-    read,
+    asked,
     (directory) => {
       expect(directory).toBe(sessionsDirectory);
       return Promise.resolve(
@@ -52,8 +64,8 @@ const readListing = (files: Readonly<Record<string, string>>) =>
   );
 
 test("lists two valid published records in path order at the requested revision", async () => {
-  const one = makeMe.aSessionRecord.please();
-  const other = makeMe.aSessionRecord.please();
+  const one = makeMe.aSessionRecord.forStory(shownStory).please();
+  const other = makeMe.aSessionRecord.forStory(shownStory).please();
   const [first, last] =
     one.sessionId < other.sessionId ? [one, other] : [other, one];
 
@@ -67,7 +79,7 @@ test("lists two valid published records in path order at the requested revision"
 
 test("opens a published session from the verified pin without upstream calls", async () => {
   const project = makeMe.aPublishedSource.openDough.please();
-  const session = makeMe.aSessionRecord.please();
+  const session = makeMe.aSessionRecord.forStory(shownStory).please();
   const file = sessionRecordPathBeside(project.backlogPath, session.sessionId);
   const open = await opened(
     makeMe.aRepository
@@ -85,7 +97,11 @@ test("opens a published session from the verified pin without upstream calls", a
   await expect(
     performPublishedSessionsRead(
       project,
-      { kind: "published-sessions-at", revision },
+      {
+        kind: "published-sessions-at",
+        revision,
+        stories: new Set([storyHistoryKey(project.id, shownStory)]),
+      },
       pinned.lister(project, revision, signal),
       pinned.blobReader(project, revision, signal),
     ),
@@ -98,8 +114,8 @@ test("opens a published session from the verified pin without upstream calls", a
 });
 
 test("skips malformed records and valid records at another UUID's path", async () => {
-  const valid = makeMe.aSessionRecord.please();
-  const misplaced = makeMe.aSessionRecord.please();
+  const valid = makeMe.aSessionRecord.forStory(shownStory).please();
+  const misplaced = makeMe.aSessionRecord.forStory(shownStory).please();
 
   expect(
     await readListing({
@@ -118,8 +134,68 @@ test("skips malformed records and valid records at another UUID's path", async (
   });
 });
 
+test("a read naming stories lists exactly their valid records in path order", async () => {
+  const at = (first: string) =>
+    `${first.repeat(8)}-cafe-4000-8000-112233445566`;
+  const refined = makeMe.aSessionRecord
+    .identifiedBy(at("1"))
+    .forRefinementOf("SEED-1#shown")
+    .please();
+  const unshown = makeMe.aSessionRecord
+    .identifiedBy(at("2"))
+    .forExecutionOf("SEED-2#unshown")
+    .please();
+  const alsoShown = makeMe.aSessionRecord
+    .identifiedBy(at("3"))
+    .forExecutionOf("SEED-3#also-shown")
+    .please();
+  const executed = makeMe.aSessionRecord
+    .identifiedBy(at("4"))
+    .forExecutionOf("SEED-1#shown")
+    .please();
+  const storyless = makeMe.aSessionRecord.identifiedBy(at("5")).please();
+  const misplaced = makeMe.aSessionRecord.forStory("SEED-1#shown").please();
+
+  expect(
+    await readListing(
+      {
+        ...atItsPath(storyless),
+        ...atItsPath(executed),
+        ...atItsPath(alsoShown),
+        ...atItsPath(unshown),
+        ...atItsPath(refined),
+        [sessionRecordPathBeside(source.backlogPath, randomUUID())]:
+          JSON.stringify(misplaced),
+      },
+      {
+        ...read,
+        stories: storyKeys(
+          "SEED-3#also-shown",
+          "SEED-1#shown",
+          "SEED-4#without-records",
+        ),
+      },
+    ),
+  ).toEqual({
+    kind: "answered",
+    answer: { revision, sessions: [refined, alsoShown, executed] },
+  });
+});
+
+test("a read naming only a story without records answers no sessions", async () => {
+  const other = makeMe.aSessionRecord.forStory("SEED-1#other").please();
+
+  expect(
+    await readListing(atItsPath(other), {
+      ...read,
+      stories: storyKeys("SEED-4#without-records"),
+    }),
+  ).toEqual({ kind: "answered", answer: { revision, sessions: [] } });
+});
+
 test("lists a session record of several ordered ranges", async () => {
   const twoRanges = makeMe.aSessionRecord
+    .forStory(shownStory)
     .andClosing({ base: "c".repeat(40), candidate: "d".repeat(40) })
     .please();
 
@@ -149,20 +225,4 @@ test("propagates a directory listing refusal", async () => {
       () => Promise.reject(new Error("Unexpected blob read")),
     ),
   ).rejects.toBe(refusal);
-});
-
-test("Given a listing request at an unpinned revision, when it is parsed, then it is refused", () => {
-  expect(
-    parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision: "main" }),
-    ),
-  ).toMatchObject({ kind: "refused", status: 400 });
-});
-
-test("Given a listing request at a pinned revision, when it is parsed, then it names the listing at that revision", () => {
-  expect(
-    parseRequestedRead(
-      new URLSearchParams({ sessions: "published", revision }),
-    ),
-  ).toEqual(read);
 });

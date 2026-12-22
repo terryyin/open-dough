@@ -24,7 +24,10 @@ import {
   codexEndpoint,
   installFakeCodex,
 } from "../../test-support/support/fakeCodex.ts";
-import { processRunning } from "../../test-support/support/processGroup.ts";
+import {
+  processesEnded,
+  processRunning,
+} from "../../test-support/support/processGroup.ts";
 
 class TerminalSocket extends EventEmitter {
   readonly OPEN = 1;
@@ -68,6 +71,11 @@ test("done ends every Codex attachment while an equal Claude ID keeps its attach
   onTestFinished(async () => {
     await marks.close();
     terminals.close();
+    await processesEnded(
+      [...codexAttaches(native), ...claude.controls.claudeAttaches()].map(
+        ({ pid }) => pid,
+      ),
+    );
     launches.close();
     await launches.drain();
     await native.close();

@@ -2,6 +2,7 @@
 import type { LaunchWithState } from "./agentLaunch.ts";
 import type { SessionShown, SessionTone } from "./sessionShown.ts";
 import { hostDescription } from "./hostDescription.ts";
+import { hostedUnknownNote } from "./cloudStory.ts";
 import { isCloudSession } from "./hostSession.ts";
 
 type NativeSession = Pick<LaunchWithState, "sessionState" | "doneAt"> &
@@ -11,7 +12,7 @@ function unknownObservation(session: LaunchWithState["session"]) {
   if (isCloudSession(session))
     return {
       label: "Hosted session",
-      note: "Use the terminal to read and reply",
+      note: hostedUnknownNote(session.host),
     };
   return hostDescription(session.host).unknownObservation;
 }

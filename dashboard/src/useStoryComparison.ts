@@ -1,6 +1,7 @@
 // Keep a story's displayed published comparison while refreshing its evidence.
 
 import type { AdHocSessionDetails } from "./storySessions.ts";
+import type { StorySessionsHistory } from "./storySessionsHistory.ts";
 import { useRef, useState } from "react";
 import type { LaunchRecord } from "./launchRecord.ts";
 import {
@@ -24,9 +25,11 @@ export function useStoryComparison({
   taken,
   enabled,
   records,
+  sessionsHistory,
 }: {
   // This machine's retained launches, which name the story's sessions.
   readonly records?: readonly LaunchRecord[] | undefined;
+  readonly sessionsHistory: StorySessionsHistory;
   readonly source: string;
   readonly identity: string;
   readonly completed: boolean;
@@ -109,6 +112,7 @@ export function useStoryComparison({
   });
   const sessionScope = useStorySessionScope({
     records,
+    sessionsHistory,
     source,
     identity,
     round,
@@ -116,8 +120,15 @@ export function useStoryComparison({
     keyedBy,
     opened: explicit?.sessions,
   });
-  const { sessions, chosen, session, onChosen, scopeKey, ranges } =
-    sessionScope;
+  const {
+    sessions,
+    sessionsReading,
+    chosen,
+    session,
+    onChosen,
+    scopeKey,
+    ranges,
+  } = sessionScope;
   // The chosen ad hoc session's details, whatever its comparison's state.
   const sessionDetails = sessions.find(({ key }) => key === session)?.details;
   // The reviewed scope: the chosen session, otherwise the whole story.
@@ -222,6 +233,7 @@ export function useStoryComparison({
           onRefresh,
           reading: readingNow,
           sessions,
+          sessionsReading,
           chosen,
           onChosen,
           ...(ranges === undefined ? {} : { ranges }),

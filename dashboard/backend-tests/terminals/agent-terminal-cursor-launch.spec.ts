@@ -36,7 +36,7 @@ describe(`Cursor launch turn`, () => {
         });
         const recorded = keptCursor(server.home);
         const session = recorded.session;
-        if (session.host !== "cursor") {
+        if (session.host !== "cursor" || session.location === "cloud") {
           throw new Error("Missing recorded Cursor session.");
         }
         const sessionId = session.sessionId;

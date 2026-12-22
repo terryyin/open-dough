@@ -79,10 +79,11 @@ export function expectPinnedBoardReads(
   for (const [group, value] of [
     ["agents", "profiles"],
     ["done", "catalog"],
-    ["sessions", "published"],
   ] as const)
     expect(
       pinned.some((query) => query.get(group) === value),
       group,
     ).toBe(true);
+  // These projects show no Done story whose published sessions are needed.
+  expect(pinned.filter((query) => query.has("sessions"))).toEqual([]);
 }

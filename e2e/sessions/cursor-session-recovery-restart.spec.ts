@@ -46,7 +46,10 @@ test("runner killed with its address left stale: reopening starts nothing and ne
 }) => {
   await startScopedCursorExecution(page, origin, cursor, dashboard.home);
   const [record] = keptRecords(dashboard.home);
-  if (record?.session.host !== "cursor") {
+  if (
+    record?.session.host !== "cursor" ||
+    record.session.location === "cloud"
+  ) {
     throw new Error("Missing a held Cursor session.");
   }
   const priorId = record.session.sessionId;

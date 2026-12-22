@@ -1,12 +1,10 @@
 // Whether a retained landing is a story's first published Done delivery.
 // Historical Review and ad hoc completed-story association share this check.
-import path from "node:path";
 import { trailers } from "../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
-import { doneRecordFileName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import type { LaunchLanding } from "../src/launchLanding.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { isAncestor, runGit, type GitCall } from "./gitRunner.ts";
-import { doneRecordDirectoryOf } from "./recordsBesideBacklog.ts";
+import { storyClosedAt } from "./storyClosure.ts";
 import { storyCompletionEndpoints } from "./storyCompletionEndpoints.ts";
 
 export type LandingCompletionMatch = "matched" | "miss" | "unavailable";
@@ -92,15 +90,7 @@ export async function landingCompletesStory(
   try {
     if (!(await isAncestor(landing.base, landing.revision, call)))
       return "miss";
-    const file = path.posix.join(
-      doneRecordDirectoryOf(source),
-      doneRecordFileName(identity),
-    );
-    if (
-      (
-        await runGit(["ls-tree", "--name-only", landing.base, "--", file], call)
-      ).stdout.trim() !== ""
-    )
+    if (await storyClosedAt(source, identity, landing.base, call))
       return "miss";
     const completed = await storyCompletionEndpoints(
       source,

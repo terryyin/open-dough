@@ -110,6 +110,7 @@ test("a Done history and a Recently done story card show one session on the same
       said: undefined,
       sessions: [done],
       followUps: [],
+      awaitsSessions: false,
       selected: false,
       onSelect: () => undefined,
       publishedOf: () => undefined,

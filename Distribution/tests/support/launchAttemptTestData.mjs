@@ -6,7 +6,7 @@
 // by host and native ID; the kept launch itself is `./launchTestData.mjs`.
 
 import { CompletionReportBuilder } from "./completionReportTestData.mjs";
-import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
+import { LaunchRequestBuilder } from "./incomingLaunchRequestTestData.mjs";
 
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").LaunchAttemptRecord} LaunchAttemptRecord */
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").AttemptOutcome} AttemptOutcome */
@@ -14,8 +14,8 @@ import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
 /** @typedef {Extract<AttemptOutcome, { kind: "launched" }>["session"]} LaunchedSession */
 /** @typedef {Exclude<AttemptOutcome, { kind: "launched" }>} UnlaunchedOutcome */
 /** @typedef {NonNullable<LaunchAttemptRecord["worker"]>} AttemptWorker */
-/** @typedef {import("./launchRequestTestData.mjs").IncomingStoryFacts} IncomingStoryFacts */
-/** @typedef {import("./launchRequestTestData.mjs").IncomingAdHocFacts} IncomingAdHocFacts */
+/** @typedef {import("./incomingLaunchRequestTestData.mjs").IncomingStoryFacts} IncomingStoryFacts */
+/** @typedef {import("./incomingLaunchRequestTestData.mjs").IncomingAdHocFacts} IncomingAdHocFacts */
 /** @typedef {Pick<LaunchAttemptRecord, "landingRepository" | "landingPreparations" | "landing"> & {reporting?: import("./launchReportingTestData.mjs").StatedReporting | undefined}} LandingCaptureFacts */
 
 // By default an attempt has a fixed id and time, with no publication or outcome.

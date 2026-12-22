@@ -8,8 +8,11 @@ import { LaunchesOnPage } from "../../src/pageLaunches.ts";
 import { PageReadsOnPage, type PageReads } from "../../src/pageReads.tsx";
 import { SessionsOnPage } from "../../src/pageSessions.ts";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
+import { PublishedSessionsOnPage } from "../../src/publishedSessionsOnPage.tsx";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import { RecentlyDoneLinkSources } from "../../src/recentlyDoneShownLinks.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { machineSessionsAnswering } from "../../test-support/component-mount/machineSessionsAnswering.ts";
 import { withStoryResultFixture } from "../../test-support/component-mount/storyResultFixture.ts";
@@ -24,18 +27,30 @@ export async function mountStoryIntent({
   identity,
   machine = makeMe.aMachineAnswer.please(),
   reads,
+  listPublishedSessions = listingPublishedSessions(),
   viewport = { width: 1280, height: 800 },
 }: {
   readonly work: PublishedWork;
   readonly identity: string;
   readonly machine?: MachineAnswer;
   readonly reads: Partial<PageReads>;
+  // The project's published sessions; none unless the case lists them.
+  readonly listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
   readonly viewport?:
     { readonly width: number; readonly height: number } | undefined;
 }) {
   const { source } = work;
   const pageReads = pageReadsSupplying(
-    withStoryResultFixture(reads, () => work),
+    withStoryResultFixture(
+      {
+        observation: {
+          ...pageReadsSupplying({}).observation,
+          listPublishedSessions,
+        },
+        ...reads,
+      },
+      () => work,
+    ),
   );
   const launches = machineSessionsAnswering({ answer: machine });
   const projects = [source];
@@ -50,24 +65,26 @@ export async function mountStoryIntent({
         <RecentlyDoneLinkSources
           value={{ projects, selected: source.id, work }}
         >
-          <LaunchesOnPage value={launches}>
-            <SessionsOnPage value={inertPageSessions}>
-              <IntentReadRecovery visibility="visible" limitStands={false}>
-                <IntentPerspective
-                  source={source}
-                  work={work}
-                  records={launches.records}
-                  workspaces={launches.workspaces}
-                  selection={
-                    selected === undefined
-                      ? undefined
-                      : { project: source.id, identity: selected }
-                  }
-                  project={project}
-                />
-              </IntentReadRecovery>
-            </SessionsOnPage>
-          </LaunchesOnPage>
+          <PublishedSessionsOnPage work={work}>
+            <LaunchesOnPage value={launches}>
+              <SessionsOnPage value={inertPageSessions}>
+                <IntentReadRecovery visibility="visible" limitStands={false}>
+                  <IntentPerspective
+                    source={source}
+                    work={work}
+                    records={launches.records}
+                    workspaces={launches.workspaces}
+                    selection={
+                      selected === undefined
+                        ? undefined
+                        : { project: source.id, identity: selected }
+                    }
+                    project={project}
+                  />
+                </IntentReadRecovery>
+              </SessionsOnPage>
+            </LaunchesOnPage>
+          </PublishedSessionsOnPage>
         </RecentlyDoneLinkSources>
       </ProjectsOnPage>
     </PageReadsOnPage>

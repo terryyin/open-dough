@@ -17,6 +17,7 @@ import {
   startPhaseWords,
   type RunningStart,
 } from "./agentLaunch.ts";
+import { recoveryChoices } from "./cloudStory.ts";
 import type { StoryStartup } from "./storyStartup.ts";
 import "./agent-launch.css";
 
@@ -74,7 +75,7 @@ export function StartupStatus({
         {/* A lost answer has no accepted attempt to continue. */}
         {startup.cause === "unacknowledged"
           ? "Recheck it"
-          : "Recheck or continue it"}{" "}
+          : recoveryChoices(startup.request)}{" "}
         under Startup recovery; this story's actions stay unavailable until
         then.
       </p>

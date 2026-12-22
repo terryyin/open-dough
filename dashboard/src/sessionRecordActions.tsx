@@ -9,6 +9,7 @@ import {
   type HostOperations,
 } from "./sessionCapabilities.ts";
 import { recordDeletable, type LaunchWithState } from "./agentLaunch.ts";
+import { isCursorCloudSession } from "./hostSession.ts";
 import {
   doneAnswers,
   markDoneUnresolved,
@@ -117,8 +118,9 @@ export function offersStopSession(
   operations: HostOperations,
 ): boolean {
   return (
+    !isCursorCloudSession(record.session) &&
     (record.doneAt === undefined ||
-      marksLocalDone(operations, record.session.host)) &&
+      marksLocalDone(operations, record.session)) &&
     offersSeparateStop(operations, record.session.host)
   );
 }

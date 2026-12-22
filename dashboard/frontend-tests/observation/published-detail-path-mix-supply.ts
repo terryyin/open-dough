@@ -3,10 +3,8 @@
 import { expect } from "vitest";
 import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-identity.mjs";
 import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
-import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { renderPublishedBacklog } from "../../../Distribution/tests/support/published-backlog.mjs";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
-import { publishedSessionRecordSchema } from "../../src/publishedSessionRecord.ts";
 import { ReadProblem } from "../../src/readProblem.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 
@@ -91,9 +89,6 @@ const profileText = renderAgentProfile({
   host: "claude",
   model: "claude-opus-5-5",
 });
-export const sessionRecord = publishedSessionRecordSchema.parse(
-  makeMe.aSessionRecord.please(),
-);
 export const additionCommit = "b".repeat(40);
 
 function detailTexts(): Record<string, string> {
@@ -105,9 +100,7 @@ function detailTexts(): Record<string, string> {
   };
 }
 
-export function observationSupplying(partial: {
-  readonly sessions?: PublishedObservationReadSource["listPublishedSessions"];
-}): {
+export function observationSupplying(): {
   readonly reads: PublishedObservationReadSource;
   readonly detailPaths: string[];
   readonly additionPaths: string[];
@@ -154,12 +147,6 @@ export function observationSupplying(partial: {
         status: "catalogued" as const,
         records: [],
         unreadable: [],
-      }),
-    listPublishedSessions:
-      partial.sessions ??
-      ((...args) => {
-        expect(args[1]).toBe(revision);
-        return Promise.resolve([sessionRecord]);
       }),
   };
   return { reads, detailPaths, additionPaths };

@@ -200,6 +200,9 @@ landing are one journey. Each settled step hands on to the next without a
 message of its own. After the landing or other disposition settles, apply
 [completion attention](../../dough-land/references/completion-attention.md) to
 the preparation as a whole, including what Dough Land's landing settled.
+With an authorized hosted outcome context, apply
+[hosted outcome reporting](../../dough-land/references/hosted-outcome.md) at
+this final boundary.
 
 A preparation that landed with nothing requiring attention ends there. Its
 refinement outcome, plan, concerns, readiness assessment, and landing live in

@@ -34,6 +34,9 @@ import {
   SessionsAnswerFragments,
 } from "./machineSessionsFragments.ts";
 import { configuredProjects } from "./projectConfiguration.ts";
+import { settleHostedOutcomes } from "./hostedOutcomeObservation.ts";
+import { readableRecordsByProject } from "./launchRecordStore.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { SessionsAsk } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
 import { MachineSessionRevisionDelivery } from "./machineSessionRevisionDelivery.ts";
@@ -87,8 +90,15 @@ export async function machineSessionInputs(): Promise<readonly unknown[]> {
 // Observe the story sessions the machine shows.
 export async function observedMachineRecords(
   kept: ReadonlyMap<string, readonly LaunchRecord[]> | undefined,
+  refresh?: ProjectRefresh,
 ) {
-  const stored = configuredProjects().flatMap(({ id }) => kept?.get(id) ?? []);
+  const projects = configuredProjects();
+  const settled =
+    kept !== undefined &&
+    refresh !== undefined &&
+    (await settleHostedOutcomes(projects, kept, refresh));
+  const current = settled ? ((await readableRecordsByProject()) ?? kept) : kept;
+  const stored = projects.flatMap(({ id }) => current?.get(id) ?? []);
   const visible = stored.filter(
     ({ request }) => storyOf(request) !== undefined,
   );

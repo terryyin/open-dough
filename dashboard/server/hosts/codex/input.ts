@@ -1,15 +1,13 @@
-import { cloudFlags } from "../../../src/cloudStory.ts";
 import { reportingInstruction } from "../../reportingInstruction.ts";
 // Codex's exact first input; its text is retained before native submission.
 import path from "node:path";
 import type { FirstInput } from "../../../src/launchRecord.ts";
 import {
-  launchArguments,
   launchWorkflows,
+  storyCommand,
   type RecordedLaunchRequest,
 } from "../../../src/agentLaunch.ts";
 import { feedbackMaintenanceSkill } from "../../../src/feedbackMaintenanceSetting.ts";
-import { skillInvocation } from "../../../src/hostDescription.ts";
 import type { EstablishedLaunch } from "../../hostLaunch.ts";
 import { developerPart } from "../../../src/launchAttachments.ts";
 import { unattachedInput } from "../../unattachedInput.ts";
@@ -29,11 +27,7 @@ export type StoryInput = Exclude<RecordedLaunchRequest, { workflow: "ad-hoc" }>;
 
 export function storyInput(request: StoryInput, handoff?: string) {
   return [
-    [
-      skillInvocation("codex", launchWorkflows[request.workflow].skill),
-      ...launchArguments(request),
-      ...(request.location === "cloud" ? cloudFlags(request.workflow) : []),
-    ].join(" "),
+    storyCommand("codex", request),
     handoff,
     reportingInstruction(request),
     developerPart(request),

@@ -122,6 +122,7 @@ export async function bindRecord(
                   doneAt: existing.doneAt,
                   doneProblem: existing.doneProblem,
                   ...keptBranchEvidence(existing),
+                  hostedLaunch: existing.hostedLaunch ?? record.hostedLaunch,
                 };
           return {
             ...kept,

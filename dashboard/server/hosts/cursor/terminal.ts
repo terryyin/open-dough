@@ -13,6 +13,7 @@
 // dashboard does not hang this process up. It runs in the developer's shell
 // environment (`../../developerShellEnvironment.ts`).
 import { spawn as spawnPty, type IPty } from "@lydell/node-pty";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
 import { developerShellEnvironment } from "../../developerShellEnvironment.ts";
 import { HostOperationFailure } from "../../hostLaunch.ts";
@@ -54,7 +55,7 @@ export function spawnCursorPty(
 export const attachCursor: NonNullable<LaunchHost["attach"]> = (
   ...[session, , size]
 ) => {
-  if (session.host !== "cursor") {
+  if (!isCursorRunnerSession(session)) {
     throw new Error("This is not a Cursor session.");
   }
   const { continuation } = session;

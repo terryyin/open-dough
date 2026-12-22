@@ -22,7 +22,7 @@ async function captureLaunchHistory(
     path.join(source, launchRecordsDocumentName),
   );
   if (active !== undefined) {
-    const records = launchRecordsForBackup(active);
+    const records = await launchRecordsForBackup(active, source);
     files.set(
       launchRecordsDocumentName,
       Buffer.from(`${JSON.stringify(records)}\n`),

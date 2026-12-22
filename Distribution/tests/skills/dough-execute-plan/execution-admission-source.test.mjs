@@ -1,9 +1,10 @@
-// Which admissions the source read refuses before anything is claimed: work
-// already listed or completed, a draft lacking what an admitted story needs,
-// an unresolved published or drafted dependency, and an owned draft whose
-// seed number is taken or whose retained candidate disagrees. The real
-// startup command's refusal, which writes nothing and keeps every draft, is
-// proved in workspace-publication-admission-refusal.test.mjs.
+// Which drafts the source read admits, and which admissions it refuses before
+// anything is claimed: work already listed or completed, a draft lacking what
+// an admitted story needs, an unresolved published or drafted dependency, and
+// an owned draft whose seed number is taken or whose retained candidate
+// disagrees. The real startup command's refusal, which writes nothing and
+// keeps every draft, is proved in
+// workspace-publication-admission-refusal.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -71,7 +72,8 @@ for (const { name, trunk = {}, drafts = () => ({}), request = {}, refusal } of [
         "unselected",
       ),
     }),
-    refusal: /has no recorded Goal/,
+    refusal:
+      /seeds\/A\.md#n has no recorded Goal; write it as `\*\*Goal:\*\* <text>` in the story's section$/,
   },
   {
     name: "queued work",
@@ -161,6 +163,19 @@ for (const { name, trunk = {}, drafts = () => ({}), request = {}, refusal } of [
       { message: refusal },
     );
   });
+
+test("a drafted story whose Goal is written **Goal.** is admitted", async (t) => {
+  const { integration } = await materializeLocalCheckout(
+    t,
+    queuedReadyRepository().please(),
+  );
+  const seed = readFileSync(join(integration, seedPath), "utf8");
+  const draft = withN(seed).replace("Goal:** Deliver N", "Goal.** Deliver N");
+  writeDraft({ integration }, seedPath, draft);
+  const request = { repository: integration, integration, ...storyN };
+  const { selectedSource } = await readAdmissionSource(request, "HEAD");
+  assert.match(selectedSource, /\*\*Goal\.\*\* Deliver N\./);
+});
 
 // A fresh owned draft of the first seed number, drafted at trunk's `base`.
 const ownedDraft = {

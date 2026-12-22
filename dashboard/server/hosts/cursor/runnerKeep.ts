@@ -3,6 +3,7 @@
 // deliberate /hangup publish last-held session keys under the runner
 // directory; process-exit hangups do not (see runnerMain shutdown).
 import type { CursorSession } from "../../../src/launchRecord.ts";
+import { isCursorRunnerSession } from "../../../src/hostSession.ts";
 import { sessionKey } from "../../../src/sessionReference.ts";
 import { keptSession, updateRecord } from "../../launchRecordStore.ts";
 import type { TerminalAttachments } from "../../terminalAttachments.ts";
@@ -37,7 +38,7 @@ export function answerHangup(
   sendJson: (status: number, body: unknown) => void,
 ): void {
   const parsed = cursorRunnerHangupRequest.parse(body);
-  if (parsed.session.host !== "cursor") {
+  if (!isCursorRunnerSession(parsed.session)) {
     sendJson(400, { kind: "failed" });
     return;
   }
@@ -52,7 +53,7 @@ export async function answerKeep(
   sendJson: (status: number, body: unknown) => void,
 ): Promise<void> {
   const parsed = cursorRunnerKeepRequest.parse(body);
-  if (parsed.session.host !== "cursor") {
+  if (!isCursorRunnerSession(parsed.session)) {
     sendJson(400, { kind: "failed" });
     return;
   }

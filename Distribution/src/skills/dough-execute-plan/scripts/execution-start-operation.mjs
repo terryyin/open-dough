@@ -1,22 +1,28 @@
 // Startup for queued, admitted (with carried edits when requested), or one-shot
 // work. The CLI adapter stays in execution-start.mjs.
 import { beginNativeSession } from "./execution-session-evidence.mjs";
-import { git, lsRemoteSha, revParse } from "./publication-git.mjs";
+import {
+  hostedReceipt,
+  refuseMovedRevision,
+  requestedHostedStart,
+  withdrawTake,
+} from "./execution-hosted-start.mjs";
+import { hostedRevisionMoved } from "./hosted-start.mjs";
 import {
   maintenance,
   reportedMaintenance,
 } from "./execution-start-maintenance.mjs";
 import {
+  confirmClaim,
   recovery,
-  retainedCandidate,
+  resumeCandidate,
   stoppedClaim,
 } from "./execution-start-recovery.mjs";
 import { finishCarry, parkCarriedEdits } from "./execution-start-carry.mjs";
 import {
   existingClaim,
+  openStart,
   prepareOneShot,
-  selectedMode,
-  startSource,
 } from "./execution-start-source.mjs";
 import { finishAcceptedStart } from "./execution-start-receipt.mjs";
 import { startRequest } from "./execution-start-request.mjs";
@@ -25,11 +31,11 @@ import {
   claimReceiptAgent,
   reselectClaimAgent,
 } from "./execution-start-agent.mjs";
-import { commitWorkspaceClaim } from "./workspace-publication-claim.mjs";
 import {
-  mainWorktreeError,
-  selectOwnedWorkspace,
-} from "./workspace-publication-select.mjs";
+  commitWorkspaceClaim,
+  refuseHeldClaimPaths,
+} from "./workspace-publication-claim.mjs";
+import { selectOwnedWorkspace } from "./workspace-publication-select.mjs";
 import {
   claimMembership,
   publishClaimSha,
@@ -37,61 +43,52 @@ import {
 } from "./workspace-publication-push.mjs";
 import {
   backlogPath,
-  claimProvenance,
-  isAncestor,
-  remoteOf,
+  fetchTrunk,
   remoteRef,
-  sourceStopped,
   stopped,
 } from "./workspace-publication-ownership.mjs";
 
-export async function startExecution(requestInput) {
+export async function startExecution(requestInput, environment = process.env) {
   const started = startRequest(requestInput);
   if (!started.ok) return started;
-  const result = await startRequested(started.request);
+  const hosted = await requestedHostedStart(started.request, environment);
+  if (!hosted.ok) return hosted;
+  const opened = await openStart(hosted.request);
+  const result = hostedReceipt(
+    hosted.request,
+    opened.stop ?? (await claimStart(opened)),
+    opened,
+  );
   return started.request.carry ? finishCarry(started.request, result) : result;
 }
-async function startRequested(requested) {
-  // A `--mode plan` request becomes the concrete mode it selects.
-  let request = requested;
-  if (!request.retained && !request.defaultMain) {
-    const error = await mainWorktreeError(request.workspace);
-    if (error) return stopped("invalid-request", { error });
-  }
-  const remote = remoteOf(request);
-  const ref = remoteRef(request);
-  const source = startSource(request);
-  let selectedSource, fetched, origin;
-  try {
-    origin = (
-      await git(request.repository, "remote", "get-url", remote)
-    ).stdout.trim();
-    await git(request.repository, "fetch", remote);
-    fetched = await revParse(request.repository, ref);
-    selectedSource = await source.read(request, ref);
-    if (request.retained) await source.retainedBasis?.(request, selectedSource);
-    request = await selectedMode(request, selectedSource);
-  } catch (error) {
-    return sourceStopped(error, { error: error.stderr || error.message });
-  }
+
+async function claimStart(opened) {
+  const { request, source, origin, fetched, at } = opened;
+  let { selectedSource } = opened;
   if (source.oneShot) return prepareOneShot(request, origin, fetched);
   if (selectedSource.existing && !request.retained)
-    return existingClaim(request, ref, selectedSource);
+    return existingClaim(request, at, selectedSource);
   // The rotation is read in the repository, which fetched trunk.
   const selection = { ...request, cwd: request.repository };
   let agent;
   if (!request.retained) {
-    const chosen = await selectAgent(selection, ref, backlogPath, { fetched });
+    const chosen = await selectAgent(selection, at, backlogPath, { fetched });
     if (!chosen.ok) return chosen;
     agent = chosen.agent;
   }
   const beforeMaintenance = await maintenance(request);
   // Stops report only this compact local outcome; acceptance reports both.
   const stopMaintenance = reportedMaintenance(beforeMaintenance);
-  // A carried park or validated owned draft pins the workspace selection.
+  const held =
+    !request.retained && (await refuseHeldClaimPaths({ ...request, agent }));
+  if (held) return { ...held, fetched, ...stopMaintenance };
+  // A carried park, validated owned draft or hosted start pins the workspace
+  // selection; so does a worktree whose held claim paths were just checked.
   const parked = request.carry && (await parkCarriedEdits(request, fetched));
   if (parked && !parked.ok) return { ...parked, ...stopMaintenance };
-  const base = parked || request.ownedDraft ? fetched : undefined;
+  const pinned =
+    parked || request.ownedDraft || request.hosted || request.draftsInWorkspace;
+  const base = pinned ? fetched : undefined;
   const selected = await selectOwnedWorkspace({ ...request, origin, base });
   if (!selected.ok) return { ...selected, fetched, ...stopMaintenance };
   // Trunk can move between the source fetch and the workspace's base; the
@@ -144,6 +141,10 @@ async function startRequested(requested) {
       beforeMaintenance,
     );
   }
+  const withdrawn = (stop) =>
+    withdrawTake(request, { ...stop, ...stopMaintenance }, selected.created);
+  const moved = refuseMovedRevision(request, checked.tip);
+  if (moved) return withdrawn(moved);
   if (checked.ownership !== "absent") {
     return {
       ...(await stoppedClaim(claimRequest, checked)),
@@ -153,7 +154,7 @@ async function startRequested(requested) {
   let committed;
   try {
     committed = request.retained
-      ? await retainedCandidate(request, selected)
+      ? await resumeCandidate(request, selected)
       : await commitWorkspaceClaim({ ...claimRequest, agent });
   } catch (error) {
     return stopped("claim-failed", {
@@ -168,8 +169,12 @@ async function startRequested(requested) {
     ...claimRequest,
     candidateSha: committed.candidateSha,
     async recheckSource({ candidateSha }) {
-      await git(request.repository, "fetch", remote);
-      const refreshed = await source.read(request, ref, candidateSha);
+      await fetchTrunk(request, request.repository);
+      const refreshed = await source.read(
+        request,
+        remoteRef(request),
+        candidateSha,
+      );
       if (source.changed(refreshed, selectedSource)) {
         throw new Error(
           "selected published source changed during claim publication",
@@ -189,6 +194,7 @@ async function startRequested(requested) {
         source.admitting && (() => selectedSource.admission),
       ),
   });
+  if (published.status === hostedRevisionMoved) return withdrawn(published);
   if (!published.ok)
     return {
       ...published,
@@ -203,25 +209,7 @@ async function startRequested(requested) {
       },
     };
   try {
-    await git(selected.workspace, "fetch", remote);
-    const remoteTip = await lsRemoteSha(origin, `refs/heads/${request.target}`);
-    const contained = await isAncestor(
-      selected.workspace,
-      published.publishedSha,
-      remoteTip,
-    );
-    const provenance = await claimProvenance(
-      selected.workspace,
-      ref,
-      request.identity,
-      backlogPath,
-    );
-    if (
-      !contained ||
-      provenance?.publisher !== request.publisherId ||
-      provenance?.identity !== request.identity
-    )
-      throw new Error("remote containment or claim ownership is unconfirmed");
+    await confirmClaim(request, selected.workspace, published.publishedSha);
     await publishStoryBranch(claimRequest, published.publishedSha);
   } catch (error) {
     return stopped("unpublished", {

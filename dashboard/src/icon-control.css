@@ -93,7 +93,7 @@
   transform: none;
 }
 
-.tooltip-control:has(> button:hover, > button:focus-visible)
+.tooltip-control:has(> :is(button, a):hover, > :is(button, a):focus-visible)
   > .frame-tooltip {
   display: block;
 }

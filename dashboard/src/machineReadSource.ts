@@ -26,8 +26,8 @@ import {
 export type MachineReadSource = {
   readonly readSessionsSince: (
     held: string | undefined,
-    signal?: AbortSignal,
-    options?: MachineSessionsReadOptions,
+    signal: AbortSignal | undefined,
+    options: MachineSessionsReadOptions,
   ) => Promise<MachineSessionsRead | undefined>;
   readonly requestAcceptance: (
     request: AgentLaunchRequest,

@@ -1,4 +1,3 @@
-import { reportingInstruction } from "../../reportingInstruction.ts";
 // Starting one Claude Code session for the local launch boundary
 // (`../../agentLaunches.ts`) and classifying the outcome: the instruction and name
 // a session starts with, run through `claude --bg` (`./runtime.ts`),
@@ -13,14 +12,12 @@ import { reportingInstruction } from "../../reportingInstruction.ts";
 import type { ExecException } from "node:child_process";
 import { stripVTControlCharacters } from "node:util";
 import {
-  launchArguments,
-  launchWorkflows,
+  isCloudRequest,
   type RecordedLaunchRequest,
 } from "../../../src/agentLaunch.ts";
 import {
   hostDescriptions,
   launchModelName,
-  skillInvocation,
 } from "../../../src/hostDescription.ts";
 import type { PublishedSource } from "../../../src/publishedSource.ts";
 import {
@@ -29,36 +26,14 @@ import {
   startClaudeInBackground,
 } from "./runtime.ts";
 import type { LocalFolder } from "../../localFolder.ts";
-import { developerPart } from "../../../src/launchAttachments.ts";
-import { unattachedInput } from "../../unattachedInput.ts";
+import type { LaunchHost } from "../../launchHosts.ts";
+import { launchClaudeCloud } from "./cloud.ts";
+import { claudeInstruction, missingClaude } from "./input.ts";
 import {
   launchSessionName,
-  type EstablishedHandoff,
   type EstablishedLaunch,
   type HostLaunch,
 } from "../../hostLaunch.ts";
-
-// The workflow's skill on the work item's identity, its policy's flags and
-// the options selected (`launchArguments`),
-// then the established start, reporting context and developer part, each
-// after a blank line. An unattached session's first input is the hosts' shared
-// one (`../../unattachedInput.ts`); a blank session has no instruction.
-function claudeInstruction(
-  request: RecordedLaunchRequest,
-  established: EstablishedHandoff | undefined,
-): string | undefined {
-  if (request.workflow === "ad-hoc") {
-    return unattachedInput(request, established?.formatted);
-  }
-  const own = developerPart(request);
-  const skill = [
-    skillInvocation("claude", launchWorkflows[request.workflow].skill),
-    ...launchArguments(request),
-  ].join(" ");
-  return [skill, established?.formatted, reportingInstruction(request), own]
-    .filter((part) => part !== undefined && part !== "")
-    .join("\n\n");
-}
 
 // `<project> · <kind> · <title>`, as `claude agents` lists it.
 export const claudeSessionName = launchSessionName;
@@ -72,9 +47,6 @@ function printedShortId(stdout: string): string | undefined {
 }
 
 const checkAgents = hostDescriptions.claude.uncertaintyHint;
-
-const missingClaude =
-  "Claude Code (`claude`) was not found on this machine. Install it to start a session.";
 
 export async function claudeExecutionStartRefusal(
   folder: LocalFolder,
@@ -147,13 +119,17 @@ function expired(signal: AbortSignal): boolean {
 // It starts in the project's execution checkout, or in the established start's workspace
 // when the launch has one. An abort (the launch wait expiring) leaves it
 // uncertain whether a session started.
-export function launchClaude(
-  source: PublishedSource,
-  request: RecordedLaunchRequest,
-  folder: LocalFolder,
-  signal: AbortSignal,
-  established?: EstablishedLaunch,
-): Promise<HostLaunch> {
+export const launchClaude: LaunchHost["launch"] = (
+  source,
+  request,
+  folder,
+  signal,
+  established,
+  record,
+  submission,
+) => {
+  if (isCloudRequest(request))
+    return launchClaudeCloud(source, request, submission, signal, record);
   return launchClaudeStartedBy(startClaudeInBackground)(
     source,
     request,
@@ -161,7 +137,7 @@ export function launchClaude(
     signal,
     established,
   );
-}
+};
 
 // The same launch over a given background start, which reads the wait's
 // signal as Claude Code's own start does.
@@ -178,7 +154,7 @@ export const launchClaudeStartedBy =
     const launch = await start(
       claudeSessionName(source, request),
       {
-        instruction: claudeInstruction(request, established?.handoff),
+        instruction: claudeInstruction(request, established?.handoff.formatted),
         model: request.model,
         effort: request.effort,
       },

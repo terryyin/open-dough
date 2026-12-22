@@ -80,7 +80,7 @@ test("a retained unfinished landing keeps the published prefix, local suffix, cl
   });
   const { workspace, branch, start, record, reporting } = story;
   if (
-    record.session.host !== "claude" ||
+    !("shortId" in record.session) ||
     start.plan === undefined ||
     start.agent === undefined
   )

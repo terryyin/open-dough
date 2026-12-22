@@ -21,6 +21,20 @@ export function settingsReplies(projects: Partial<ProjectSettingsSource> = {}) {
         .fn<DashboardSettingsSources["openAI"]["remove"]>()
         .mockRejectedValue(new Error("Unexpected OpenAI remove")),
     },
+    grokBuild: {
+      read: () =>
+        Promise.resolve(
+          makeMe.aGrokBuildConfigurationStatus
+            .with({ configured: false })
+            .please(),
+        ),
+      save: vi
+        .fn<DashboardSettingsSources["grokBuild"]["save"]>()
+        .mockRejectedValue(new Error("Unexpected Grok Build save")),
+      remove: vi
+        .fn<DashboardSettingsSources["grokBuild"]["remove"]>()
+        .mockRejectedValue(new Error("Unexpected Grok Build remove")),
+    },
     terminalTheme: {
       read: () =>
         Promise.resolve(
@@ -44,4 +58,19 @@ export function settingsReplies(projects: Partial<ProjectSettingsSource> = {}) {
     },
   } satisfies DashboardSettingsSources;
   return reply;
+}
+
+export function machineLocalSettingWrites(
+  sources: ReturnType<typeof settingsReplies>,
+) {
+  return [
+    sources.projects.add,
+    sources.projects.remove,
+    sources.projects.setHidden,
+    sources.openAI.save,
+    sources.openAI.remove,
+    sources.grokBuild.save,
+    sources.grokBuild.remove,
+    sources.terminalTheme.save,
+  ];
 }

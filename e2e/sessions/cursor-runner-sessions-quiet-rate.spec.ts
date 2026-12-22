@@ -112,7 +112,10 @@ membership(
     await expect(rows).toContainText("working");
 
     const record = keptRecord(dashboard.home);
-    if (record.session.host !== "cursor") {
+    if (
+      record.session.host !== "cursor" ||
+      record.session.location === "cloud"
+    ) {
       throw new Error("Expected a Cursor session.");
     }
     await hangupCursorClient(record.session, dashboard.home);

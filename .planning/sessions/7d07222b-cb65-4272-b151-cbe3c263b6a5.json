@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "7d07222b-cb65-4272-b151-cbe3c263b6a5",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-21T10:10:16.087Z",
+  "story": "SEED-494#prove-review-scope-while-sessions-are-read",
+  "ranges": [
+    {
+      "base": "bc085e6448ac9e498eb14deeeaba90a9c7f441c3",
+      "candidate": "f919f5694fd129c87601decff412c81480aabfed"
+    },
+    {
+      "base": "f919f5694fd129c87601decff412c81480aabfed",
+      "candidate": "58e6b22f2d05d9a7d62aae2a81ef2ef9e74aba4f"
+    },
+    {
+      "base": "58e6b22f2d05d9a7d62aae2a81ef2ef9e74aba4f",
+      "candidate": "f2fb89738728f7afc5b3590a2d9cde31ff18c3a3"
+    }
+  ]
+}

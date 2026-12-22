@@ -32,7 +32,8 @@ export {
 } from "./baseCiConfirmation.ts";
 
 // Why nothing was launched; `not-listed`: host listing names no launched
-// session; `session-open`: an open launch record of the story remains.
+// session; `no-session-confirmed`: the developer said a cloud start started
+// none; `session-open`: an open launch record of the story remains.
 export const launchFailureReasons = [
   "folder-not-found",
   "not-installed",
@@ -44,6 +45,7 @@ export const launchFailureReasons = [
   "session-open",
   "unrecorded",
   "not-listed",
+  "no-session-confirmed",
 ] as const;
 
 export const sessionOpenExplanation =
@@ -205,6 +207,13 @@ export const agentReconciledEndpoint = `${agentLaunchEndpoint}/reconciled`;
 // when the listing names none; otherwise it stays unresolved and the answer
 // says why (`../server/launchVerification.ts`).
 export const agentVerifyEndpoint = `${agentLaunchEndpoint}/verify`;
+
+// The developer's word that an unconfirmed cloud start, named as a
+// continuation does, started no session: it settles as failed, or as launched
+// when this machine did record its session. Nothing is submitted, and any
+// other attempt is answered as unresolved, kept as it was
+// (`../server/launchAttemptNoSession.ts`).
+export const agentNoSessionEndpoint = `${agentLaunchEndpoint}/no-session`;
 
 export type VerifiedAnswer =
   | { readonly kind: "settled"; readonly attempt: AttemptObservation }

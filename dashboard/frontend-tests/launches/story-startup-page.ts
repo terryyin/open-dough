@@ -13,6 +13,7 @@ import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import type { StoryNotesAnswer } from "../../src/storyNote.ts";
 import type { AttemptEvidence } from "../../src/startupRecoveries.ts";
+import { wholeHistory } from "../../test-support/component-mount/machineSessionsAnswering.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
@@ -58,6 +59,7 @@ function StartupOnPage({
     keptStartOf: () => undefined,
     runningStartOf: () => undefined,
     records: machine.records,
+    history: wholeHistory,
     launched: machine.records,
     creations: machine.creations,
     workspaces: machine.workspaces,

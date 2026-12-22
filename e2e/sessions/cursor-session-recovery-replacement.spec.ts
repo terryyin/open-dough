@@ -32,7 +32,8 @@ test("cannot-load resume replaces the chat on the same launch", async ({
   await startCursorExecution(page, origin, cursor, dashboard.home);
   const [before] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
   expect(before?.firstInput?.state).toBe("confirmed");
-  if (before?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (before?.session.host !== "cursor" || before.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   const oldId = before.session.sessionId;
   const originalPrompt = "Implement the selected slice.";
   await endHeldClient(page, cursor, dashboard.home);
@@ -84,7 +85,8 @@ test("cannot-load resume replaces the chat on the same launch", async ({
     cursor.calls().filter((call) => call.args.includes("create-chat")),
   ).toEqual([]);
   const [after] = keptRecords(dashboard.home);
-  if (after?.session.host !== "cursor") throw new Error("Missing Cursor.");
+  if (after?.session.host !== "cursor" || after.session.location === "cloud")
+    throw new Error("Missing Cursor.");
   expect(after.session.sessionId).toBe(replacementId);
   expect(after.session.continuation.args).toEqual([
     expect.any(String),

@@ -9,6 +9,7 @@ import type {
   RevisionStreamSubscription,
 } from "../../src/revisionCheckRead.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
+import { listingPublishedSessions } from "../../test-support/component-mount/listingPublishedSessions.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import {
   backlogMarkdownOf,
@@ -68,7 +69,7 @@ export function boardFrameObservationSupplying(
     readProfiles,
     checkRevision,
     doneCatalog,
-    listPublishedSessions,
+    listPublishedSessions = listingPublishedSessions(),
     reviewStates,
   }: {
     initialSnapshot?: Error | Promise<PublishedWork>;
@@ -77,7 +78,7 @@ export function boardFrameObservationSupplying(
     checkRevision?: PublishedObservationReadSource["checkRevision"];
     // A case-owned done catalog read, in place of each snapshot's catalog.
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
-    // A case-owned published sessions list, in place of each snapshot's list.
+    // The published sessions; none unless the case lists them.
     listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
     reviewStates?: StoryReviewStatesReadSource;
   } = {},
@@ -178,16 +179,7 @@ export function boardFrameObservationSupplying(
         unreadable: [],
       });
     },
-    listPublishedSessions: (...[source, ...rest]) => {
-      if (listPublishedSessions !== undefined)
-        return listPublishedSessions(source, ...rest);
-      const work = bySource.get(source.id);
-      const sessions = work?.publishedSessions;
-      if (sessions?.status === "listed") {
-        return Promise.resolve(sessions.sessions);
-      }
-      return Promise.resolve([]);
-    },
+    listPublishedSessions,
     checkRevision:
       checkRevision ??
       (() =>

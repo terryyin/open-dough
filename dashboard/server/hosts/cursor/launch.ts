@@ -27,6 +27,7 @@
 // `cursor-agent` is started.
 
 import { randomUUID } from "node:crypto";
+import { isCloudRequest } from "../../../src/agentLaunch.ts";
 import type { CursorSession, FirstInput } from "../../../src/launchRecord.ts";
 import { hostName, shellCommand } from "../../../src/sessionCapabilities.ts";
 import type { LaunchHost } from "../../launchHosts.ts";
@@ -56,6 +57,7 @@ import { currentCursorRunnerPort } from "./runnerCurrent.ts";
 import { keepCursorClient } from "./runnerClient.ts";
 import { terminalHandoffRequested } from "../../terminalHandoff.ts";
 import { cursorTerminalSize } from "./terminal.ts";
+import { launchCursorCloud } from "./cloud.ts";
 
 export const launchCursor: LaunchHost["launch"] = async (
   source,
@@ -64,7 +66,10 @@ export const launchCursor: LaunchHost["launch"] = async (
   signal,
   established,
   record,
+  submission,
 ): Promise<HostLaunch> => {
+  if (isCloudRequest(request))
+    return launchCursorCloud(source, request, submission, signal, record);
   if (record === undefined) {
     throw new Error("Durable launch recording is required.");
   }

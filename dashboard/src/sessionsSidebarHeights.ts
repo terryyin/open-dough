@@ -86,7 +86,7 @@ const readRoom = (sidebar: HTMLElement, rem: number): Room => {
 
 const resizingBoxes = (sidebar: HTMLElement) => [
   sidebar,
-  sidebar.querySelector(".sessions-sidebar-title-row"),
+  sidebar.querySelector(".sessions-sidebar-header"),
   ...sidebar.querySelectorAll(".sessions-sidebar-section-header"),
 ];
 
@@ -109,6 +109,7 @@ export function useSessionsSidebarHeights(
     readonly recentlyDone: boolean;
     readonly runningCursor: boolean;
   },
+  cloudOnly: boolean,
 ): SessionsSidebarSectionHeights {
   const [recentlyDonePreferred, preferRecentlyDone] = usePreferredSize(
     recentlyDoneHeightKey,
@@ -120,6 +121,7 @@ export function useSessionsSidebarHeights(
   const measuring = sections.recentlyDone || sections.runningCursor;
   const measured = useMeasuredRoom(sidebar, measuring, readRoom, {
     observed: resizingBoxes,
+    remeasure: cloudOnly,
   });
   const room = measuring ? measured : undefined;
   const preferredAreas = [

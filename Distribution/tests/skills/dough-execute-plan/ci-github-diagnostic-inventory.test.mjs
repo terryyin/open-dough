@@ -9,15 +9,9 @@ import {
   completedJobs,
   instrumentedGithubFixture,
   observedCompletedJob,
-  startInstalledScript,
+  startFailureDiagnostic,
 } from "./ci-github-test-fixtures.mjs";
-const run = (github) =>
-  startInstalledScript(github, "ci-github-diagnostic.mjs", [
-    "failure",
-    "owner/repo",
-    "42",
-    "2",
-  ]);
+
 const stamped = (line) => `2026-09-05T10:00:00.0000000Z ${line}`;
 
 // A quiet reporter prints each failure as it happens, long before the exit
@@ -54,7 +48,7 @@ test("the inventory names an early failure, a later one and every job's beyond t
     jobs: completedJobs(failed),
     answers,
   });
-  const diagnostic = run(github);
+  const diagnostic = startFailureDiagnostic(github);
   assert.equal(await diagnostic.exited, 0, diagnostic.stderr());
   const answer = JSON.parse(diagnostic.stdout());
 
@@ -122,7 +116,7 @@ test("an npm setup failure beside a later sibling's assertion is not an infrastr
   });
 
   // The setup job failed first; its sibling has not finished.
-  const early = run(github);
+  const early = startFailureDiagnostic(github);
   assert.equal(await early.exited, 0, early.stderr());
   const changing = JSON.parse(early.stdout());
   assert.deepEqual(
@@ -160,7 +154,7 @@ test("an npm setup failure beside a later sibling's assertion is not an infrastr
       "jobs/1001/logs": { head: "HTTP/2.0 200 OK", body: assertionLog },
     },
   });
-  const settled = run(github);
+  const settled = startFailureDiagnostic(github);
   assert.equal(await settled.exited, 0, settled.stderr());
   const answer = JSON.parse(settled.stdout());
   assert.deepEqual(answer.failedJobs[1].failures, [

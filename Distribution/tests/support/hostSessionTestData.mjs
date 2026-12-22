@@ -1,14 +1,11 @@
 // @ts-check
-// A host's native conversation and how it continues, as a kept launch records
-// it (`./launchTestData.mjs`) or as a terminal or runner consumes it on its
-// own (`makeMe.aHostSession`). Each host keeps its own identity and
-// continuation: a Claude alias, a Codex thread's saved workspace and
-// app-server endpoint, a Cursor chat's workspace and saved configuration
-// scope.
+// A host session as a kept launch records it, or as `makeMe.aHostSession`.
 
 /** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeSession} ClaudeSession */
+/** @typedef {import("../../../dashboard/src/hostSession.ts").ClaudeCloudSession} ClaudeCloudSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CodexSession} CodexSession */
 /** @typedef {import("../../../dashboard/src/hostSession.ts").CursorSession} CursorSession */
+/** @typedef {import("../../../dashboard/src/hostSession.ts").CursorCloudSession} CursorCloudSession */
 /**
  * A Codex session with its saved continuation; only a predecessor record
  * lacks one.
@@ -63,8 +60,27 @@ export function claudeSession({
 }
 
 /**
- * A Codex thread kept by a predecessor record, which saved no continuation.
- * @typedef {{ sessionId: string, continuation?: undefined }} PredecessorCodexFacts
+ * A Claude Code session hosted on claude.ai, at its own address there.
+ * @param {string} sessionId its `session_…` ID
+ * @returns {(name: string) => ClaudeCloudSession}
+ */
+export function claudeCloudSession(sessionId) {
+  return (name) => ({
+    host: "claude",
+    location: "cloud",
+    sessionId,
+    name,
+    url: `https://claude.ai/code/${sessionId}`,
+  });
+}
+
+/** @param {ClaudeFacts | { cloud: string }} facts a local or a hosted session */
+export const anyClaudeSession = (facts) =>
+  "cloud" in facts ? claudeCloudSession(facts.cloud) : claudeSession(facts);
+
+/**
+ * A hosted Codex thread or an older local thread with no saved continuation.
+ * @typedef {{ sessionId: string, location?: "cloud", hostedOutcomeReference?: string, continuation?: undefined }} CodexThreadFacts
  */
 
 /**
@@ -74,15 +90,27 @@ export function claudeSession({
  */
 /**
  * @overload
- * @param {CodexFacts | PredecessorCodexFacts} facts
+ * @param {CodexFacts | CodexThreadFacts} facts
  * @returns {(name: string) => CodexSession}
  */
 /**
- * @param {CodexFacts | PredecessorCodexFacts} facts
+ * @param {CodexFacts | CodexThreadFacts} facts
  * @returns {(name: string) => CodexSession}
  */
-export function codexSession({ sessionId, continuation }) {
-  if (!continuation) return (name) => ({ host: "codex", sessionId, name });
+export function codexSession(facts) {
+  const { sessionId } = facts;
+  if (!facts.continuation) {
+    const { location, hostedOutcomeReference } = facts;
+    return (name) => ({
+      host: "codex",
+      sessionId,
+      name,
+      ...(location === undefined ? {} : { location }),
+      ...(hostedOutcomeReference === undefined
+        ? {}
+        : { hostedOutcomeReference }),
+    });
+  }
   const {
     workspace,
     endpoint,
@@ -96,7 +124,7 @@ export function codexSession({ sessionId, continuation }) {
       sessionId,
     ],
     notice,
-  } = continuation;
+  } = facts.continuation;
   return (name) => ({
     host: "codex",
     sessionId,
@@ -109,6 +137,21 @@ export function codexSession({ sessionId, continuation }) {
     },
   });
 }
+
+/**
+ * @param {CodexFacts | CodexThreadFacts | { cloud: string }} facts a
+ *   local thread or one hosted in Codex Cloud
+ * @returns {(name: string) => CodexSession}
+ */
+export const anyCodexSession = (facts) =>
+  "cloud" in facts
+    ? (name) => ({
+        host: "codex",
+        location: "cloud",
+        sessionId: facts.cloud,
+        name,
+      })
+    : codexSession(facts);
 
 /**
  * @param {CursorFacts} facts
@@ -135,8 +178,38 @@ export function cursorSession({
 }
 
 /**
+ * A Cursor agent hosted in the cloud, at its address on cursor.com.
+ * @param {string} sessionId its `bc-…` id
+ * @param {string} [branch] the provider branch, when the confirmed agent has one
+ * @returns {(name: string) => CursorCloudSession}
+ */
+export function cursorCloudSession(sessionId, branch) {
+  return (name) => ({
+    host: "cursor",
+    location: "cloud",
+    sessionId,
+    name,
+    url: `https://cursor.com/agents/${sessionId}`,
+    ...(branch !== undefined && { branch }),
+  });
+}
+
+/**
+ * A local Cursor chat, or a hosted agent by `{ cloud, branch? }`.
+ * @param {(Omit<CursorFacts, "sessionId"> & { sessionId?: string }) | { cloud: string, branch?: string }} facts
+ * @returns {(name: string) => CursorSession | CursorCloudSession}
+ */
+export const anyCursorSession = (facts) =>
+  "cloud" in facts
+    ? cursorCloudSession(facts.cloud, facts.branch)
+    : cursorSession({
+        ...facts,
+        sessionId: facts.sessionId ?? globalThis.crypto.randomUUID(),
+      });
+
+/**
  * A host session on its own, named by its ID unless stated.
- * @template {ClaudeSession | CodexSession | CursorSession} Session
+ * @template {ClaudeSession | ClaudeCloudSession | CodexSession | CursorSession | CursorCloudSession} Session
  */
 class HostSessionBuilder {
   /** @type {(name: string) => Session} */
@@ -170,14 +243,20 @@ export const hostSessionChoices = {
   /** @param {ClaudeFacts} facts */
   claude: (facts) =>
     new HostSessionBuilder(claudeSession(facts), facts.sessionId),
+  /** @param {string} sessionId a hosted session's `session_…` ID */
+  claudeCloud: (sessionId) =>
+    new HostSessionBuilder(claudeCloudSession(sessionId), sessionId),
   /**
    * A Codex thread with its saved continuation, or a predecessor that kept
    * none.
-   * @param {CodexFacts | PredecessorCodexFacts} facts
+   * @param {CodexFacts | CodexThreadFacts} facts
    */
   codex: (facts) =>
     new HostSessionBuilder(codexSession(facts), facts.sessionId),
   /** @param {CursorFacts} facts */
   cursor: (facts) =>
     new HostSessionBuilder(cursorSession(facts), facts.sessionId),
+  /** @param {string} sessionId a hosted agent's `bc-…` id */
+  cursorCloud: (sessionId) =>
+    new HostSessionBuilder(cursorCloudSession(sessionId), sessionId),
 };

@@ -9,7 +9,7 @@ import { observationSupplying } from "./published-detail-path-mix-supply.ts";
 test("another project at the shown revision is read afresh from its own repository", async () => {
   const shownProject = makeMe.aPublishedSource.openDough.please();
   const selected = makeMe.aPublishedSource.pygardon.please();
-  const { reads } = observationSupplying({});
+  const { reads } = observationSupplying();
   const detailOf: string[] = [];
   const shown = await readPublishedWork(
     shownProject,

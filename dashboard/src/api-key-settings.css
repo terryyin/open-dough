@@ -1,0 +1,36 @@
+.openai-status,
+.grok-build-status {
+  font-weight: 600;
+}
+
+.openai-settings-form,
+.grok-build-settings-form {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.openai-settings-form label,
+.grok-build-settings-form label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.openai-settings-form input,
+.grok-build-settings-form input {
+  width: min(100%, 32rem);
+  /* Keep Save/Remove in view when this field scrolls or focuses into place. */
+  scroll-margin-bottom: calc(
+    var(--space-2) + var(--space-1) + var(--control-size) + var(--focus-ring-clearance)
+  );
+}
+
+.openai-settings-actions,
+.grok-build-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}

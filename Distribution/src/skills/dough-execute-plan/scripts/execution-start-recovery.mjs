@@ -10,9 +10,15 @@ import {
   revParse,
   verifyRef,
 } from "./publication-git.mjs";
+import {
+  claimPaths,
+  indexPaths,
+} from "./workspace-publication-claim-commit.mjs";
 import { mainWorktreeError } from "./workspace-publication-select.mjs";
 import {
   backlogPath,
+  claimProvenance,
+  fetchTrunk,
   isAncestor,
   remoteOf,
   stopped,
@@ -30,6 +36,23 @@ export function recovery(request, selected, candidateSha) {
   };
 }
 
+// Confirms from the remote itself that its target holds the published claim
+// `sha` as this publisher's, or throws.
+export async function confirmClaim(request, workspace, sha) {
+  const tip = await fetchTrunk(request, workspace);
+  const ref = `refs/heads/${request.target}`;
+  const remoteTip = await lsRemoteSha(remoteOf(request), ref, workspace);
+  const contained = await isAncestor(workspace, sha, remoteTip);
+  const { identity, publisherId } = request;
+  const held = await claimProvenance(workspace, tip, identity, backlogPath);
+  if (
+    !contained ||
+    held?.publisher !== publisherId ||
+    held?.identity !== identity
+  )
+    throw new Error("remote containment or claim ownership is unconfirmed");
+}
+
 export function sameSelectedSource(a, b) {
   return (
     a.selectedSource === b.selectedSource &&
@@ -38,7 +61,9 @@ export function sameSelectedSource(a, b) {
   );
 }
 
-export async function retainedCandidate(
+// The retained claim is still the workspace's own HEAD, with no edit beside it
+// except in a worktree that admitted its own drafts, which keeps its edits.
+async function retainedCandidate(
   request,
   selected,
   expectedHead = request.retained.candidateSha,
@@ -61,7 +86,7 @@ export async function retainedCandidate(
     claim.identity !== request.identity ||
     claim.publisher !== request.publisherId ||
     head !== expectedHead ||
-    status !== ""
+    (status !== "" && !request.draftsInWorkspace)
   ) {
     return stopped("setup-failed", {
       recovery: recovery(request, selected, sha),
@@ -69,6 +94,19 @@ export async function retainedCandidate(
     });
   }
   return { ok: true, candidateSha: sha };
+}
+
+// The retained claim, ready to publish. A start that ended right after its
+// claim commit left the claim's own paths staged at their earlier text in a
+// worktree that admitted its own drafts; the index follows the claim again.
+export async function resumeCandidate(request, selected) {
+  const retained = await retainedCandidate(request, selected);
+  if (retained.ok && request.draftsInWorkspace) {
+    const { workspace } = selected;
+    const sha = retained.candidateSha;
+    await indexPaths(workspace, sha, await claimPaths(workspace, sha));
+  }
+  return retained;
 }
 
 // A caller may draft again only after this exact losing local Take has a
@@ -135,7 +173,7 @@ async function retireLosingCandidate(request, { tip, provenance }) {
     extraParents.length > 0 ||
     !(await isAncestor(workspace, startingRevision, parent)) ||
     !(await isAncestor(workspace, parent, provenance.sha)) ||
-    !(await changesOnlyAdmission(request, parent, candidateSha)) ||
+    !(await changesOnlyAdmission(request, candidateSha)) ||
     tip !==
       (await lsRemoteSha(request.origin, `refs/heads/${request.target}`)) ||
     (await git(workspace, "branch", "--show-current")).stdout.trim() !==
@@ -166,20 +204,10 @@ async function retireLosingCandidate(request, { tip, provenance }) {
   return preserved;
 }
 
-async function changesOnlyAdmission({ workspace, link }, base, candidate) {
+async function changesOnlyAdmission({ workspace, link }, candidate) {
   const directory = posix.dirname(backlogPath);
   const seed = posix.join(directory, link.split("#")[0]);
-  const { stdout } = await git(
-    workspace,
-    "diff",
-    "--no-renames",
-    "--name-only",
-    "-z",
-    base,
-    candidate,
-    "--",
-  );
-  const paths = new Set(stdout.split("\0").filter(Boolean));
+  const paths = new Set(await claimPaths(workspace, candidate));
   if (!paths.delete(backlogPath) || !paths.delete(seed)) return false;
   const [profile] = paths;
   return (

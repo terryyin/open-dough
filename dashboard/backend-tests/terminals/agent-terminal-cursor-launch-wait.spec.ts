@@ -52,7 +52,7 @@ describe(`Cursor launch wait`, () => {
       async (server, launched) => {
         const recorded = keptCursor(server.home);
         const session = recorded.session;
-        if (session.host !== "cursor") {
+        if (session.host !== "cursor" || session.location === "cloud") {
           throw new Error("Missing recorded Cursor session.");
         }
         expectInstructionDeliveryTimedOut(launched, session);
@@ -90,7 +90,10 @@ describe(`Cursor launch wait`, () => {
       story,
       (server, launched) => {
         const recorded = keptCursor(server.home);
-        if (recorded.session.host !== "cursor") {
+        if (
+          recorded.session.host !== "cursor" ||
+          recorded.session.location === "cloud"
+        ) {
           throw new Error("Missing recorded Cursor session.");
         }
         expect(JSON.parse(launched.body)).toMatchObject({ kind: "launched" });
@@ -148,7 +151,8 @@ describe(`Cursor launch wait`, () => {
           "--session-id",
           recorded.session.sessionId,
           "--cwd",
-          recorded.session.host === "cursor"
+          recorded.session.host === "cursor" &&
+          recorded.session.location !== "cloud"
             ? recorded.session.continuation.workspace
             : "",
           ...cursorInitialPromptArgs(delivered),
