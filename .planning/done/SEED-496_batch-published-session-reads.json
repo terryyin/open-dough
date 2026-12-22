@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-496#batch-published-session-reads",
+  "title": "Read published sessions in one Git batch",
+  "completedAt": "2026-12-22T06:56:10.734Z",
+  "developer": "Terry Yin",
+  "agent": "Anri-chan",
+  "host": "claude",
+  "model": "fable"
+}
