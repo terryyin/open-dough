@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Akiho-chan",
+  "email": "akiho-chan@example.org",
+  "identity": "SEED-386#resolve-a-backlog-reorder-conflict-in-a-session",
+  "mode": "trunk",
+  "branch": "origin/main",
+  "host": "claude"
+}
