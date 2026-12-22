@@ -117,7 +117,7 @@ shares the meta name and document shape with the plugin through one module.
 ### 2. An outdated page offers Refresh beneath the banner
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a visible page loaded from one deployment → the served identity
 differs at a check → “A newer Dashboard version is available” with
@@ -134,6 +134,14 @@ the spec. One case mounts it after a focused text field holding typed text.
 Run the `navigation/` folder for the banner's existing readers. Because every
 built-app page now makes a recurring own-origin read, run `npm run test:e2e`
 once before delivery, awake on AC power under `caffeinate -s -i`.
+
+Delivered: [NewerVersionNotice.tsx](../../../dashboard/src/NewerVersionNotice.tsx)
+over the typed [deploymentSource.ts](../../../dashboard/src/deploymentSource.ts).
+The full e2e run found one journey that counts every own-origin request: the
+quiet minute of
+[board-traffic.spec.ts](../../../e2e/observation/board-traffic.spec.ts) moves
+3,580 more bytes for the four identity reads this plan decided, so its limit
+is now 8,950 bytes and names that read.
 
 ### 3. A hidden page waits and a page seen again checks at once
 
@@ -163,6 +171,13 @@ phase, which waits for the notice by a retrying expectation bounded by the
 pace, then chooses **Refresh**. The file is at 248 of 250 lines: keep the
 journey in the page object so the case gains no more than its import. Run
 the whole spec file, awake on AC power under `caffeinate -s -i`.
+
+## Story obligations
+
+### G1. A page-kind change drops the notice until the next check
+Reported: slice 2 — "Hiding the last visible project, showing the first one, or adding the first project should therefore remount it. The notice would then be gone until the next check, up to 15 s."
+Story clause: "Later deployments keep the same single notice."
+Disposition: no user cost "learns when a newer build is available and can choose when to refresh": these changes are made in System settings, which covers the notice; Board, Intent and roster changes keep the one mounted notice, and after a page-kind change the next check shows it again within the ordinary pace.
 
 ## Verification and delivery
 

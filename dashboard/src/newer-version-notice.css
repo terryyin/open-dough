@@ -1,0 +1,19 @@
+/* The offer to refresh an outdated page (./NewerVersionNotice.tsx): one row
+   beneath the banner that takes its room from the scrolling view below. It
+   stays in the page while empty, so the status it becomes is announced. */
+.newer-version-notice {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--page-gutter);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  background: var(--raised-surface);
+}
+
+.newer-version-notice:empty {
+  padding: 0;
+  border: 0;
+}

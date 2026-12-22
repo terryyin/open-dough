@@ -122,7 +122,7 @@ test("a start whose server closed while its session launched reconciles once tha
     publishMain(origin.origin, descendant);
     expectServedHomesReach(github, published.repository, descendant);
     await reloadUntilRead(page);
-    await expect(page.getByRole("status").first()).toContainText(
+    await expect(parts(page).readRevision).toContainText(
       `Published work read at revision ${descendant.slice(0, 7)}`,
     );
     await expect(takenStory).not.toContainText(waiting);

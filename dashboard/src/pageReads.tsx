@@ -1,6 +1,6 @@
 // The page's reads of Intent, its CI, the story review, done records, story
 // notes, CI follow-up, story review states, the published observation, the
-// machine's held automatic start messages, and the
+// deployment served now, the machine's held automatic start messages, and the
 // machine's sessions and agent acceptance; its read marks of those messages; its calls for a shown session and
 // instruction transcription; and
 // its source highlighter. The app (`./App.tsx`) gives
@@ -19,6 +19,7 @@ import {
   type AutomaticStartMessageReadMarks,
   type AutomaticStartMessagesReadSource,
 } from "./automaticStartMessagesReadSource.ts";
+import { pageDeployment, type DeploymentSource } from "./deploymentSource.ts";
 import {
   authenticatedDoneRecordReads,
   type DoneRecordReadSource,
@@ -83,6 +84,7 @@ export type PageReads = {
   readonly reviewStates: StoryReviewStatesReadSource;
   readonly observation: PublishedObservationReadSource;
   readonly machine: MachineReadSource;
+  readonly deployment: DeploymentSource;
   readonly messages: AutomaticStartMessagesReadSource;
   readonly messageReadMarks: AutomaticStartMessageReadMarks;
   readonly highlight: SourceHighlighter;
@@ -101,6 +103,7 @@ export const authenticatedPageReads: PageReads = {
   reviewStates: authenticatedStoryReviewStatesReads,
   observation: authenticatedPublishedObservationReads,
   machine: authenticatedMachineReads,
+  deployment: pageDeployment,
   messages: authenticatedAutomaticStartMessagesReads,
   messageReadMarks: authenticatedAutomaticStartMessageReadMarks,
   highlight: highlightSourceLines,

@@ -5,6 +5,11 @@
 // The dev server gives neither: its hot reload already applies edits.
 
 import type { Plugin } from "vite";
+import {
+  deploymentDocumentName,
+  deploymentIdentityMeta,
+  type DeploymentDocument,
+} from "../src/deploymentIdentity.ts";
 import { defaultGitOutputLimit, runGit } from "./gitRunner.ts";
 
 export function deploymentIdentityPlugin(
@@ -20,15 +25,16 @@ export function deploymentIdentityPlugin(
     transformIndexHtml: () => [
       {
         tag: "meta",
-        attrs: { name: "dough-deployment-identity", content: identity },
+        attrs: { name: deploymentIdentityMeta, content: identity },
         injectTo: "head",
       },
     ],
     generateBundle() {
+      const document: DeploymentDocument = { identity };
       this.emitFile({
         type: "asset",
-        fileName: "deployment.json",
-        source: `${JSON.stringify({ identity })}\n`,
+        fileName: deploymentDocumentName,
+        source: `${JSON.stringify(document)}\n`,
       });
     },
   };

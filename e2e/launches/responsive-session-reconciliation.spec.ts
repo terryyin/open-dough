@@ -90,7 +90,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await transfer.untilHeld();
 
   transfer.releaseAt(before);
-  await expect(page.getByRole("status").first()).toContainText(
+  await expect(parts(page).readRevision).toContainText(
     `Published work read at revision ${before.slice(0, 7)}`,
   );
   await expect(story).toContainText(waiting);
@@ -115,7 +115,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expectProtected(story);
   check.release();
   await reloadUntilRead(page);
-  await expect(page.getByRole("status").first()).toContainText(
+  await expect(parts(page).readRevision).toContainText(
     `Published work read at revision ${unrelated.slice(0, 7)}`,
   );
   await expect(story).not.toContainText(failure);
@@ -151,7 +151,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   publishMain(origin.origin, descendant);
   expectServedHomesReach(dashboard.github, published.repository, descendant);
   await passTimeUntilChecked(page);
-  await expect(page.getByRole("status").first()).toContainText(
+  await expect(parts(page).readRevision).toContainText(
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
   await expect(await storyInspect(takenStory)).toBeEnabled();
@@ -168,7 +168,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
     .poll(async () => (await attempts(dashboard))[0]?.reconciledAt)
     .toBeDefined();
   await reloadUntilRead(page);
-  await expect(page.getByRole("status").first()).toContainText(
+  await expect(parts(page).readRevision).toContainText(
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
@@ -209,7 +209,7 @@ test("a refinement's announcement, read before its session settles, keeps the st
   // The announcement is read while the session is still starting.
   expectServedHomesReach(dashboard.github, published.repository, accepted);
   await passTimeUntilChecked(page);
-  await expect(page.getByRole("status").first()).toContainText(
+  await expect(parts(page).readRevision).toContainText(
     `Published work read at revision ${accepted.slice(0, 7)}`,
   );
   await expect(credit(story).preparing).toBeVisible();
