@@ -116,6 +116,12 @@ export const pageReadsSupplying = (
   reviewStates: unreadReviewStates,
   observation: unreadObservation,
   machine: unreadMachine,
+  // No production build made a mounted page, so it has no identity.
+  deployment: {
+    loaded: undefined,
+    readServed: unread("served deployment"),
+    reload: unreadSync("page reload"),
+  },
   messages: unread("held start messages"),
   messageReadMarks: unread("held start message read marks"),
   highlight: highlightSourceLines,

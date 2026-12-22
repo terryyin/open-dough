@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yui-chan",
-  "email": "yui-chan@example.org",
-  "identity": "SEED-497#offer-to-refresh-an-outdated-dashboard",
-  "mode": "story-branch",
-  "branch": "claude/offer-to-refresh-an-outdated-dashboard-tab",
-  "host": "claude"
-}

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useVisibleProjects } from "./projectList.tsx";
 import { DashboardBanner } from "./DashboardBanner.tsx";
+import { NewerVersionNotice } from "./NewerVersionNotice.tsx";
 import { usePublishedObservation } from "./publishedObservation.ts";
 import { useBoardScrolling } from "./boardScroll.ts";
 import { useAgentLaunches } from "./agentLaunches.ts";
@@ -126,12 +127,15 @@ function ConfiguredDashboardBody({
   const showsBoard = source !== undefined && !showsIntent && !showsRoster;
 
   const banner = (
-    <DashboardBanner
-      connection={connection}
-      source={source}
-      onOpenSettings={onOpenSettings}
-      onSelect={selectProject}
-    />
+    <>
+      <DashboardBanner
+        connection={connection}
+        source={source}
+        onOpenSettings={onOpenSettings}
+        onSelect={selectProject}
+      />
+      <NewerVersionNotice {...reads.deployment} />
+    </>
   );
 
   const stories = {

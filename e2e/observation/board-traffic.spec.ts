@@ -39,11 +39,13 @@ const visitLimit = 470_000;
 // repeating the largest read (1.2 kB).
 const repeatReadsLimit = 9_800;
 
-// Nine unchanged runs of the quiet minute each moved exactly 4,868 bytes: four
-// confirmations, four reads of the automatic start messages (633 bytes each)
-// and one of the sessions (808). The 0.5 kB of headroom leaves room for longer
-// headers and is less than one more of either read.
-const idleLimit = 5_400;
+// Six unchanged runs of the quiet minute each moved exactly 8,448 bytes: four
+// confirmations, four reads of the automatic start messages (633 bytes each),
+// four of the served deployment's identity (895), which tell the page when a
+// newer version is available, and one of the sessions (808). The 0.5 kB of
+// headroom leaves room for longer headers and is less than one more of any
+// read.
+const idleLimit = 8_950;
 const quietMinuteConfirmations = 60_000 / checkIntervalMs;
 
 async function readAndSelect(card: Locator) {

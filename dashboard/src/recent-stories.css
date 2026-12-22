@@ -35,8 +35,9 @@
   min-width: 16rem;
   max-width: min(24rem, 90vw);
   max-height: calc(
-    100dvh - var(--banner-height, 0px) - var(--dashboard-actions-height, 0px) -
-      var(--space-2)
+    100dvh - var(--banner-height, 0px) -
+      var(--newer-version-notice-height, 0px) -
+      var(--dashboard-actions-height, 0px) - var(--space-2)
   );
   overflow: auto;
   margin: 0;

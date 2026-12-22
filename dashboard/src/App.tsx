@@ -6,6 +6,7 @@ import {
 } from "./ConfiguredDashboard.tsx";
 import { authenticatedPageReads, type PageReads } from "./pageReads.tsx";
 import { SettingsGear } from "./DashboardBanner.tsx";
+import { NewerVersionNotice } from "./NewerVersionNotice.tsx";
 import { ProductMark } from "./ProductMark.tsx";
 import { SystemSettings } from "./SystemSettings.tsx";
 import {
@@ -174,6 +175,7 @@ export function DashboardApplication({
                         <ProductMark />
                         <SettingsGear onOpen={openSettings} />
                       </header>
+                      <NewerVersionNotice {...reads.deployment} />
                       <main className="frame-state">
                         <h1>No projects configured</h1>
                         <p>

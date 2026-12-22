@@ -78,6 +78,7 @@ export async function mountBoardFrame(
     sessionsSidebar,
     messages,
     messageReadMarks,
+    deployment,
   }: {
     otherWork?: readonly PublishedWork[];
     initialSnapshot?: Error | Promise<PublishedWork>;
@@ -107,6 +108,8 @@ export async function mountBoardFrame(
     messages?: PageReads["messages"];
     // Read marks on those messages.
     messageReadMarks?: PageReads["messageReadMarks"];
+    // The page's own deployment and the one served now.
+    deployment?: PageReads["deployment"];
   } = {},
 ) {
   withPagePreferences(sessionsSidebar === undefined ? {} : { sessionsSidebar });
@@ -146,6 +149,7 @@ export async function mountBoardFrame(
     ...(storyNotes === undefined ? {} : { storyNotes }),
     ...(messages === undefined ? {} : { messages }),
     ...(messageReadMarks === undefined ? {} : { messageReadMarks }),
+    ...(deployment === undefined ? {} : { deployment }),
   });
   const dashboard =
     settingsSources === undefined

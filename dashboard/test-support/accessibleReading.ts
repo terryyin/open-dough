@@ -70,7 +70,7 @@ export async function reachByKeyboard(control: Locator) {
 // Each region is marked too, so that later text is known to arrive in the
 // same element rather than in one inserted along with its text.
 export const politeRegionsOfferedThenMarked = `(() =>
-  ["[role='status']", "[aria-live='polite']"].map((selector) => {
+  [".read-status[role='status']", "[aria-live='polite']"].map((selector) => {
     const region = document.querySelector(selector);
     region.dataset.known = selector;
     for (let at = region; at; at = at.parentElement) {
