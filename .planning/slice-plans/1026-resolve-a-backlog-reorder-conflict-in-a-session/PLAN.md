@@ -65,8 +65,8 @@ Observed in this workspace at `253d128b7`, Node 24.21.0, on 2026-12-22.
 | Two sides that moved different stories to the top are not a conflict. | The same call: draft C, A, B against origin B, A, C returns C, B, A. Of the 25 pairs of reorders of three stories, 6 conflict: both sides placed one story differently, or two neighbouring swaps overlap. |
 | An ad hoc launch publishes its Taken task before the session starts, named from the request. | `npm run --silent test:dashboard:backend -- dashboard/backend-tests/launches/ad-hoc-start-labels.spec.ts dashboard/backend-tests/launches/admitted-session-start.spec.ts`: 16 tests passed, among them the title for an instruction and for `maintenance`, and "dispatches nothing while its admission is held and then opens on the published Taken story". |
 | A page can tell a published task from none. | The page reads `attemptObservationSchema`, which extends `launchAttemptSchema`; its required `publication` is `none`, `unknown`, or `published` with the identity. A schema read settles it because the page parses every attempt through this schema. |
-| A session told the conflict and the rule publishes the order and completes its task without being asked. | **Open.** Only a paid session can show it. Slice 3 observes it before any Board work depends on it. |
-| A session asks, and waits, when one story was placed differently. | **Open**, observed in slice 3's second round. |
+| A session told the conflict and the rule publishes the order and completes its task without being asked. | Holds. Slice 3, round 1. |
+| A session asks, and waits, when one story was placed differently. | Holds. Slice 3, round 2. |
 
 ## Ordered slices
 
@@ -132,7 +132,7 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 ### 3. A real session resolves a conflict alone and asks when it must
 
 Type: Behavior
-Status: planned
+Status: done
 
 This is the probe of the two open premises. It starts paid sessions and
 publishes real priority changes to this project's backlog, so it runs only on
@@ -158,12 +158,19 @@ to reorder, at trunk revision R.
    session names Z, proposes an order and waits. The developer answers in the
    session; the answer is published and the task leaves Taken.
 
-Record for each round the revisions, the session and what was observed. The
-developer restores the three stories' order afterwards if wanted.
+Observed on 2026-12-22 against production at `971120f43`, which serves slices 1
+and 2. X, Y and Z were the last three queued stories: Claude Code cloud
+settings, Grok Build cloud behaviors and Codex Cloud input. Each conflict was
+one the Save endpoint reported for the draft. The sessions ran on Claude Code
+at medium effort.
 
-If a round fails, stop. Record what the session did, change slice 2's input for
-that cause, and repeat the round after production serves the change. Slices 4
-to 6 wait for both rounds.
+| Round | Base, incoming | Origin, draft | Observed |
+| --- | --- | --- | --- |
+| 1, session `d10f06d5` | `971120f43`, `16a244c4f` | X, Z, Y and Y, X, Z | Asked nothing. Published Z, Y, X in `301cb3e7c`, completed its task in `56b16c519`, reported completion and retired its worktree, about 3.5 minutes after the request. |
+| 2, session `e94dd6ff` | `689ce1626`, `6bba0bed9` | X, Z, Y and Z, X, Y | Published nothing, named X and both places, proposed origin's order and waited with the task in Taken. Told "keep origin's order", it published no reorder, said so, and completed the task in `4f261da7b`. |
+
+Not observed: a session publishing an answer that differs from trunk's order,
+because the answer given was the order trunk already had (obligation G4).
 
 ### 4. The Board offers Resolve in a session after a conflict only
 
@@ -218,6 +225,10 @@ Cancel and the action are available again. With publication `unknown`, or with
 no trusted answer, the line says that a task may have been created and names no
 task; the draft stays and the action waits until the attempt settles.
 
+Also due here, for obligation G4: one dispute answered with an order that differs
+from trunk's, observed with a real session on the developer's go-ahead, or the
+developer's decision to accept the story without it.
+
 Proof: `backlog-resolve.spec.ts` gains the refused answer, the settled attempt
 without a publication, and the unknown one.
 
@@ -258,6 +269,11 @@ Disposition: no user cost "A developer whose Save met a real order conflict hand
 Reported: slice 2 — "Follow up on a finished conflict session would record \"No request text was given.\", because the marker has no instruction"
 Story clause: "**Goal.** A developer whose Save met a real order conflict hands it over with one tap"
 Disposition: no user cost "A session combines both orders and publishes the result": the follow-up still carries the session's title, story and final report, and the task's goal states the conflict
+
+### G4. An answer that changes the order was not observed
+Reported: slice 3 — "Not observed: a session publishing an answer that differs from trunk's order"
+Story clause: "The task stays Taken until that answer is published."
+Disposition: receiving slice 6
 
 ## Promise map
 
