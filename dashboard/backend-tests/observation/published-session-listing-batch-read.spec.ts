@@ -1,7 +1,6 @@
 // A published-session listing takes its listed records' text from local Git
 // by their blob IDs in one batch, whatever the number of records.
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -11,7 +10,7 @@ import {
 } from "../../server/localPinnedRecords.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { git, opened } from "../review/verifiedOriginTrunkCase.ts";
-import { gitTrace2Starts } from "../support/gitTrace2Starts.ts";
+import { gitTrace2StartsSoFar } from "../support/gitTrace2Starts.ts";
 import {
   advancingListings,
   filesOf,
@@ -48,8 +47,7 @@ async function tracedListings(
   onTestFinished(() => {
     vi.unstubAllEnvs();
   });
-  // Git writes the trace at its first start.
-  const starts = async () => (existsSync(trace) ? gitTrace2Starts(trace) : []);
+  const starts = () => gitTrace2StartsSoFar(trace);
   return {
     revisions,
     advance,

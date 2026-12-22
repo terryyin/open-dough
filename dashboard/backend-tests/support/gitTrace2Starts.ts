@@ -1,5 +1,6 @@
 // The Git commands a `GIT_TRACE2_EVENT` file recorded, each as its argv
 // after `git`, in start order; `successfulOnly` keeps those that exited 0.
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 type Trace2Event = {
@@ -30,3 +31,11 @@ export async function gitTrace2Starts(
       : [],
   );
 }
+
+// The same for a trace Git may not have written yet: it writes the file at
+// its first start, so no file means no command.
+export const gitTrace2StartsSoFar = async (
+  file: string,
+  successfulOnly = false,
+): Promise<string[][]> =>
+  existsSync(file) ? gitTrace2Starts(file, successfulOnly) : [];

@@ -107,7 +107,7 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ### 2. Kept records are not read again, and a cancelled read keeps nothing
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: one listed record's text is already kept for the revision → the
 list of that record and another is read → the kept text is answered as kept
@@ -180,6 +180,10 @@ authored or changed test. Failures follow the
   blobs only while the output holds no U+FFFD. `recordTextsOf` then reads each
   asked blob singly; `profileTextsAt` in `publishedProfileHistory.ts` keeps the
   unguarded parse it had before this story.
+- Slice 2's cases are in
+  `dashboard/backend-tests/observation/kept-record-texts-list-read.spec.ts`.
+  The whole backend group passed once on them at `f4f36469` plus that spec:
+  681 files, 2,582 tests, 439 s.
 - `boundaryFor` mounts once per test, and the `GIT_TRACE2_EVENT` file exists
   only after Git first starts.
 
