@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input ([plan](slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md))
-
 ## Backlog list
 
 - [Read published sessions in one Git batch](seeds/SEED-496-batch-published-session-reads.md#batch-published-session-reads) — SEED-496#batch-published-session-reads
@@ -45,3 +43,4 @@ intent introduced or affected by a newly developed story.
 - [Publish the exact candidate from a moved workspace](seeds/SEED-464-optimize-distribution-test-feedback.md#publish-the-exact-candidate-from-a-moved-workspace) — SEED-464#publish-the-exact-candidate-from-a-moved-workspace
 - [Choose settings, see input requests and start ad hoc work in Claude Code cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#extend-claude-code-cloud-launches) — SEED-339#extend-claude-code-cloud-launches
 - [Carry the Grok Build cloud behaviors the first launch left deferred](seeds/SEED-339-dashboard-cloud-agent-launches.md#carry-the-deferred-grok-build-cloud-behaviors) — SEED-339#carry-the-deferred-grok-build-cloud-behaviors
+- [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input

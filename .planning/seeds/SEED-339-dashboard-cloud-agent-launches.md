@@ -150,55 +150,21 @@ installed workflow exchange evidence.
 
 **Identity:** SEED-339#show-when-codex-cloud-needs-input
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"32eeea24506a2bbbfafbd549030fc716c53fc94c901c6698aac6ff96b542771a","plan":"1432d08c0f6cc2ee9700ae7472cb54260b6da3c13e7873296a0b5823b77efe12"}}
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-#### Goal
+Investigate whether Codex Cloud can tell the launching Dashboard which saved
+session needs an answer or human approval after a disconnect, and whether that
+request has since been resolved. Verify both a real question and a genuinely
+declinable approval on the same thread before planning implementation.
 
-A developer who started Refinement or Execution in Codex Cloud can
-spot work that needs a decision on the launching Dashboard and answer
-in the right conversation without keeping a terminal open.
-
-#### Scope
-
-Show **Needs input** on the recorded Session entry when the workflow
-is waiting for an answer or Codex requires approval. The developer can
-open that thread in the Side panel, even if the story has a newer
-session. Only the developer's response can give permission. Opening or
-closing the terminal leaves the request alone.
-
-Clear the indication when the request is resolved and show a later
-request again. On return after a disconnect, check what is pending now.
-If the Dashboard cannot tell, keep the hosted terminal accessible and
-leave activity unknown. Silence, a final answer, generic activity and
-published progress cannot establish whether a decision is pending.
-Mistaking any of them for a request or its resolution could send the
-developer to the wrong work or hide a blocked run.
-
-This covers the launching machine's saved Codex Cloud sessions. Defer
-OS notifications, access from another dashboard and other providers.
-Native proof needs an authorized Codex Cloud account, usage and an
-isolated project. Run long local checks on an awake Mac on AC power.
-
-#### Key examples
-
-- **Refinement question.** With the terminal closed, the agent stops
-  to ask which audience to support. The Story card shows **Needs input**
-  on that session. Open it, read the question and close it without
-  answering. The indication stays. Answer and let work resume. It clears.
-  A second question on the same thread brings it back.
-- **Execution approval.** An older session needs permission. A newer
-  session on that story is quiet. Opening the waiting entry shows the
-  older thread's approval prompt. Nothing runs on opening. Decline it
-  and the resolved prompt no longer counts. The story stays Taken until
-  origin says otherwise.
-- **Time away.** A question arrived while the Dashboard was offline.
-  On return it appears if still outstanding. If the developer already
-  answered in another Codex client and work resumed, it stays cleared.
-  A completed explanation ending in a question mark raises no request.
-
-**Effort hypothesis** — L, low confidence until native observation
-distinguishes both kinds of request and their resolution after reconnect.
+The trial recovered the structured question only after the reply. The approval
+trial used **Approve for me** and produced no human prompt. For now, open the
+story's **Hosted session** terminal for manual check-ins and use local Codex
+when a human approval is required. Revisit when a supported Cloud interface or
+a reproducible approval path is available.
+[Upstream report](https://github.com/openai/codex/issues/69767) ·
+[Trial evidence](https://github.com/terryyin/open-dough/blob/2fcaaa3e591266464bd23b435daca1fb0df9a108/.planning/slice-plans/1012-show-when-codex-cloud-needs-input/PLAN.md)
 
 <a id="connect-to-codex-cloud-from-another-dashboard"></a>
 
