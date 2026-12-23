@@ -40,6 +40,6 @@ intent introduced or affected by a newly developed story.
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Evaluate immediate submit and close](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#evaluate-immediate-submit-and-close) — SEED-398#evaluate-immediate-submit-and-close
 - [Publish the exact candidate from a moved workspace](seeds/SEED-464-optimize-distribution-test-feedback.md#publish-the-exact-candidate-from-a-moved-workspace) — SEED-464#publish-the-exact-candidate-from-a-moved-workspace
-- [Choose settings, see input requests and start ad hoc work in Claude Code cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#extend-claude-code-cloud-launches) — SEED-339#extend-claude-code-cloud-launches
 - [Show when Codex Cloud needs input on the launching dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#show-when-codex-cloud-needs-input) — SEED-339#show-when-codex-cloud-needs-input
+- [Choose settings, see input requests and start ad hoc work in Claude Code cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#extend-claude-code-cloud-launches) — SEED-339#extend-claude-code-cloud-launches
 - [Carry the Grok Build cloud behaviors the first launch left deferred](seeds/SEED-339-dashboard-cloud-agent-launches.md#carry-the-deferred-grok-build-cloud-behaviors) — SEED-339#carry-the-deferred-grok-build-cloud-behaviors
