@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-386_resolve-a-backlog-reorder-conflict-in-a-session.json",
+      "identity": "SEED-386#resolve-a-backlog-reorder-conflict-in-a-session",
+      "completedAt": "2026-12-23T07:19:34.699Z",
+      "blob": "30365005c669023b7cff4e8ae11588bc84e0f4aa"
+    },
+    {
       "fileName": "SEED-500_ad-hoc-work.json",
       "identity": "SEED-500#ad-hoc-work",
       "completedAt": "2026-12-23T04:49:08.120Z",
@@ -1992,36 +1998,6 @@
       "identity": "SEED-345#catch-delegated-lint-before-delivery",
       "completedAt": "2026-11-23T07:24:41.451Z",
       "blob": "f15a61e7423ec77c3dea901d6b3c4ff3e83b137e"
-    },
-    {
-      "fileName": "SEED-425_resume-existing-plans-after-upgrade.json",
-      "identity": "SEED-425#resume-existing-plans-after-upgrade",
-      "completedAt": "2026-11-23T06:34:52.713Z",
-      "blob": "684514991f93f3893962857528f64839d4a5fed0"
-    },
-    {
-      "fileName": "SEED-413_correct-revision-detour-proof-residue.json",
-      "identity": "SEED-413#correct-revision-detour-proof-residue",
-      "completedAt": "2026-11-23T05:36:32.042Z",
-      "blob": "d48bf7f404a1075b6b39bfd4592ae8832f61b748"
-    },
-    {
-      "fileName": "SEED-424_poll-open-codex-sessions.json",
-      "identity": "SEED-424#poll-open-codex-sessions",
-      "completedAt": "2026-11-23T05:33:27.697Z",
-      "blob": "b090a8bb9734b215a9333403f700176d776e81c8"
-    },
-    {
-      "fileName": "SEED-413_finish-launch-proof-orthogonal.json",
-      "identity": "SEED-413#finish-launch-proof-orthogonal",
-      "completedAt": "2026-11-23T05:19:16.742Z",
-      "blob": "8d37435b98804be7c0103fe4431b189daef496f5"
-    },
-    {
-      "fileName": "SEED-420_open-review-changes-from-a-story-card.json",
-      "identity": "SEED-420#open-review-changes-from-a-story-card",
-      "completedAt": "2026-11-23T05:10:33.944Z",
-      "blob": "f211c1b9c33a56dbf989f9253fd95e3b0933fe8b"
     }
   ],
   "unreadable": []

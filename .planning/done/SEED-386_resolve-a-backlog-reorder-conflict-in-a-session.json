@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-386#resolve-a-backlog-reorder-conflict-in-a-session",
+  "title": "Resolve a backlog reorder conflict in a session",
+  "completedAt": "2026-12-23T07:19:34.699Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "claude"
+}
