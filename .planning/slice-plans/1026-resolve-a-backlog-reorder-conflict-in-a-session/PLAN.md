@@ -170,7 +170,7 @@ at medium effort.
 | 2, session `e94dd6ff` | `689ce1626`, `6bba0bed9` | X, Z, Y and Z, X, Y | Published nothing, named X and both places, proposed origin's order and waited with the task in Taken. Told "keep origin's order", it published no reorder, said so, and completed the task in `4f261da7b`. |
 
 Not observed: a session publishing an answer that differs from trunk's order,
-because the answer given was the order trunk already had (obligation G4).
+because the answer given was the order trunk already had. Slice 7 observed it.
 
 ### 4. The Board offers Resolve in a session after a conflict only
 
@@ -239,7 +239,7 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ### 7. An answer that changes the order is published
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a real dispute handed over from the Board's own action → the developer
 answers with an order that differs from trunk's → the session publishes that
@@ -249,6 +249,23 @@ Proof: one paid session against production serving slice 6, only on the
 developer's go-ahead, with the backlog order restored afterwards. The developer
 may instead accept the story without this observation. It changes no code unless
 the session departs from its input.
+
+Observed on 2026-12-22 and 2026-12-23 against production at `b14dd3356`, with the
+same X, Y and Z as slice 3, session `da25f198`. A headless browser drafted Z, X,
+Y on the Board at base `b14dd3356` while origin became X, Z, Y in `eb081aac5`.
+Save reported the conflict and named Z. **Resolve in a session** showed "Starting
+session…", and about 25 seconds later the task was in Taken, the edit had ended
+and the Board showed X, Z, Y. The session published nothing, named both places
+for Z, proposed the draft's order and waited over five hours with the task in
+Taken. The developer accepted its proposal; it published Z, X, Y in `1bda902c4`,
+then completed the task in `8b0591ccc`. The original order was restored in
+`0144b3d26`.
+
+## Execution complete
+
+Product advice: no change. The action removes the dead end after a real reorder
+conflict, and three real sessions followed its rule; no new story or priority
+follows from them.
 
 ## Learnings
 
@@ -298,7 +315,7 @@ Disposition: no user cost "A session combines both orders and publishes the resu
 ### G4. An answer that changes the order was not observed
 Reported: slice 3 — "Not observed: a session publishing an answer that differs from trunk's order"
 Story clause: "The task stays Taken until that answer is published."
-Disposition: receiving slice 7
+Disposition: proved by slice 7: session `da25f198` published the changed order in `1bda902c4` and only then completed its task in `8b0591ccc`
 
 ### G5. An answered hand-over gives the draft back without a reason
 Reported: slice 4 — "Failed, refused or uncertain: the draft and controls come back without the reason. An uncertain answer re-enables the action at once"
@@ -354,7 +371,7 @@ input and on the backlog adapters' existing reconciliation.
 
 ## Preparation review
 
-Slice-plan refinement was not needed: six slices, each with one outcome and
+Slice-plan refinement was not needed before execution: six slices, each with one outcome and
 one proof loop, and the Board slices extend one spec over one state module.
 The two open premises are bounded by slice 3, which runs before the slices
 that depend on them. Remaining concern, slice 3: its cost and its changes to
