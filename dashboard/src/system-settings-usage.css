@@ -46,7 +46,7 @@
   gap: var(--space-2);
 }
 
-/* Codex and Claude Code, each shown or hidden on its own. */
+/* Each offered tool, shown or hidden on its own. */
 .usage-tools-choice {
   display: grid;
   gap: var(--space-1);
@@ -96,6 +96,11 @@
 /* Each tool's swatch has its chart trace's colour. */
 .usage-swatch-tool-1 {
   background: var(--history-chart-trace-1-mark);
+}
+
+.usage-swatch-tool-2 {
+  border-radius: 1px;
+  background: var(--history-chart-trace-2-mark);
 }
 
 .usage-filters label {

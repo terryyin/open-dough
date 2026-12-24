@@ -12,6 +12,7 @@ export function centreOf(element: Element) {
 
 export function shapeOf(mark: Element) {
   if (mark.tagName === "circle") return "circle";
+  if (mark.tagName === "rect") return "square";
   const outline = mark.getAttribute("points") ?? mark.getAttribute("d") ?? "";
   return (outline.match(/-?[\d.]+[ ,]-?[\d.]+/g) ?? []).length;
 }

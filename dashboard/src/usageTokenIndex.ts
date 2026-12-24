@@ -29,7 +29,7 @@ export const usageWorkflowOf = (
 ): UsageWorkflow | undefined => usageWorkflows.find((each) => each === name);
 
 // The tools whose dashboard launches a cohort selects, by host identity.
-export const usageTools = ["codex", "claude"] as const;
+export const usageTools = ["codex", "claude", "cursor"] as const;
 
 export type UsageTool = (typeof usageTools)[number];
 

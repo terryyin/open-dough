@@ -1,10 +1,26 @@
 // System settings → Usage's tool selection and each selected tool's summary:
 // count, median and the notes naming its unit.
 import type { Locator } from "@playwright/test";
+import { usageToolName, usageToolSlot } from "../../src/usageComparison.ts";
+import { usageTools } from "../../src/usageTokenIndex.ts";
 import { expect } from "../dashboardTest.ts";
 import type { historyChart } from "../historyChartPage.ts";
 
-type UsageToolName = "Codex" | "Claude Code";
+type UsageToolName = "Codex" | "Claude Code" | "GraphBuild";
+
+const laterTraceAbsence = usageTools
+  .slice(1)
+  .map((tool) => `:not(.history-chart-trace-${String(usageToolSlot(tool))})`)
+  .join("");
+
+const trendSelector = (name: UsageToolName) => {
+  const tool = usageTools.find((each) => usageToolName(each) === name);
+  if (tool === undefined) throw new Error(`${name} is not a Usage tool.`);
+  const slot = usageToolSlot(tool);
+  return slot === 0
+    ? `.history-chart-trend${laterTraceAbsence}`
+    : `.history-chart-trend.history-chart-trace-${String(slot)}`;
+};
 
 export function usageToolsView(
   view: Locator,
@@ -24,11 +40,7 @@ export function usageToolsView(
   const medianLine = (name?: UsageToolName) =>
     name === undefined
       ? chart.line
-      : name === "Codex"
-        ? chart.drawing.locator(
-            ".history-chart-trend:not(.history-chart-trace-1)",
-          )
-        : chart.drawing.locator(".history-chart-trend.history-chart-trace-1");
+      : chart.drawing.locator(trendSelector(name));
   return {
     async showTool(name: UsageToolName, shown: boolean) {
       await tool(name).setChecked(shown);

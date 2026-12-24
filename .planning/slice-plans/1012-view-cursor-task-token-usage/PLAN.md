@@ -84,8 +84,8 @@ third tool split along the existing tool/trace seam in that same slice.
 | --- | --- |
 | GraphBuild launches enter the usage population, including recovered dashboard tasks | 1: Import of a retained GraphBuild launch stores a `cursor` task; a transcript with `host: cursor` reporting and no launch record recovers that dashboard task; Codex and Claude tasks stay as they are. Usage still refuses `tool=cursor`. |
 | Collection reads persisted session usage, workers included, each turn once | 2: Import of a fixture `usage.json` with parent and worker turns stores those counters once; a second import leaves the store unchanged; CLI-shaped turns without `turnId` are not the source. |
-| Choose GraphBuild and read its Token index; examples 1, 5, 6 at the route | 3: Backend cohort over a GraphBuild store gives independently computed Grok 4.7 indices; a Fast or 500k turn leaves the task unpriced; `GET tool=cursor` is accepted; Codex and Claude answers stay unchanged. |
-| Usage view offers GraphBuild; example 6 in the view | 4: Frontend and E2E choose GraphBuild, see its tariff label, points and third trace; the empty prompt names GraphBuild; choosing Codex or Claude Code shows the unchanged answer. |
+| Choose GraphBuild and read its Token index; examples 1, 5, 6 at the route | 3: Backend cohort over a GraphBuild store gives independently computed Grok 4.7 indices; a Fast or 500k turn leaves the task unpriced; `GET tool=cursor` is accepted; Codex and Claude answers stay unchanged. Adding `cursor` to `usageTools` also offers GraphBuild in the view, so existing Codex and Claude frontend and E2E Usage journeys stay green with a third chart slot. |
+| Usage view offers GraphBuild; example 6 in the view | 4: Frontend and E2E choose GraphBuild, see its tariff label, points and third trace; the empty prompt names GraphBuild; when only `grok-4.7` is recorded the cohort note names unobserved Fast and long-context surcharges; choosing Codex or Claude Code shows the unchanged answer. |
 | Coverage gap, unavailable, older launch; examples 3, 4 | 5: Backend missing worker usage is partial with that gap and out of the average; a launch with no `usage.json` is unavailable, not zero; an older retained launch without usage is unavailable. Frontend detail names the gap. |
 | Refresh split keeps Codex and Claude Refresh | 6: Existing Codex and Claude Refresh specs stay green; `usageRefresh.ts` stays at or under 250 lines. |
 | Refresh brings GraphBuild usage once; example 2 | 7: Backend Refresh after a new GraphBuild launch with a worker adds its point; a repeated unchanged Refresh leaves store bytes unchanged; E2E Refresh writes a GraphBuild session and sees the new point; checking text stays “Checking for new usage…”. |
@@ -149,17 +149,37 @@ unchanged.
 
 ### 3. Price GraphBuild Token index at the Usage route
 Type: Behavior
-Status: planned
+Status: done
 Proof: Source examples 1, 5 and 6 at `readTokenIndex`; independently computed
 figures from the 2026-12-24 Grok 4.7 rates; Fast or 500k unpriced and counted;
-existing Codex and Claude token-index specs stay green.
+existing Codex and Claude token-index specs stay green. Because `usageTools`
+is both the route admission list and the view's offered tools, existing
+frontend `system-settings-usage` and E2E
+`configuration/system-settings-usage-tools.spec.ts` Codex and Claude journeys
+stay green after GraphBuild is offered as a third unchecked tool. Chart slot 2
+gets its own mark, `history-chart-trace-2` styles and swatch. Page objects
+admit GraphBuild without requiring the GraphBuild choose journey.
 
 Behavior: a store with finished GraphBuild dashboard launches → `GET
 tool=cursor` → their points, average and detail under the named GraphBuild
 tariff, workers weighted at their own models; Codex and Claude answers stay
 unchanged. A Fast or 500k recorded model is unpriced and is not substituted.
-When only `grok-4.7` is recorded, the cohort note names unobserved Fast and
-long-context surcharges.
+`usageTools` becomes `["codex","claude","cursor"]`. The default Usage
+selection stays Codex. Choosing GraphBuild in the view is slice 4.
+
+Accepted proof: authored lint plus backend `usage-history/token-index`,
+`cursor-token-index`, `cursor-usage` and `token-index-claude` (21 files, 67
+tests) and `typecheck:dashboard`, both exit 0 at `9a4fcfd` with uncommitted
+slice 3. `cursor-token-index.spec.ts` prices finished GraphBuild launches at
+independently computed Grok 4.7 figures, weights a worker at its own model,
+and leaves Codex and Claude answers unchanged; a Fast or 500k model leaves
+the task unpriced and unsubstituted. After the refactor, authored lint plus
+frontend `system-settings-usage` (12 files, 38 tests) and E2E
+`configuration/system-settings-usage-tools.spec.ts` (1 test) and
+`configuration/system-settings-usage.spec.ts` (2 tests) stayed exit 0.
+Usage offers GraphBuild unchecked with `usage-swatch-tool-2`. Chart slot 2
+draws squares with `history-chart-trace-2` styles. Default selection stays
+Codex.
 
 ### 4. Choose GraphBuild in Usage
 Type: Behavior
@@ -167,14 +187,14 @@ Status: planned
 Proof: Source examples 1 and 6 in the view; Frontend
 `system-settings-usage-tool` and a new GraphBuild frontend spec; E2E
 `configuration/system-settings-usage-tools.spec.ts` plus a GraphBuild tools
-case. Page objects gain GraphBuild. Chart slot 2 gets its own mark and
-`history-chart-trace-2` styles.
+case.
 
 Behavior: Usage with finished GraphBuild launches → choose GraphBuild → the
 view names GraphBuild, shows its tariff and points, and keeps the other
 filters where their values still exist; switching back to Codex or Claude
 Code shows that tool's answer unchanged. The empty prompt names GraphBuild
-with the other tools.
+with the other tools. When only `grok-4.7` is recorded, the cohort note names
+unobserved Fast and long-context surcharges.
 
 ### 5. Show GraphBuild coverage honestly
 Type: Behavior
@@ -286,13 +306,12 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  the slice 1 CI repair:
-  `e1da320123a55bfd2f2346cac14b2ca03e51de05` on
+  slice 2:
+  `9a4fcfd431ec1337b2b1f81928526636cc76d4b8` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
-- CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Host-bridge probe
-  printed `CI_OBSERVER` without a separate `CI_MONITOR_READY` receipt, so
-  this coordinator did not start an observer. Coverage is a reported gap.
+- CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
+  attached observer `/tmp/dough-ci-501/watch-CgRnWm`.
 
 ## Learnings
 
@@ -318,3 +337,16 @@ sessions; that host condition is named in the slice, not a readiness block.
   `inclusiveUsageCounters.ts`. Codex still reports `total_tokens`.
   `usageScan.ts` is 232 lines after slice 2; GraphBuild collection lives in
   `cursorUsage.ts`. `usageTools` stays Codex and Claude until slice 3/4.
+- `usageTools` in `dashboard/src/usageTokenIndex.ts` is both
+  `requestedCohort` admission and the Usage view's offered tools, traces and
+  slots. Slice 3 cannot accept `GET tool=cursor` through that one list
+  without offering GraphBuild in Tools and adding a third chart trace. Keep
+  the one host list: slice 3 adds `cursor` and keeps existing Codex and
+  Claude view journeys green; slice 4 owns choosing GraphBuild, the empty
+  prompt, and the unobserved Fast and long-context cohort note. The
+  2026-12-24 Grok rate card still matches the plan.
+- Fast or 500k GraphBuild models must stay unpriced before
+  `tariffSubstitute.ts`; otherwise an unlisted `grok-4.7-fast` id would take
+  the Grok 4.7 reference rate. Chart and e2e median selectors now derive
+  later-trace classes from `usageTools` order. The empty prompt still names
+  only Codex and Claude Code until slice 4.

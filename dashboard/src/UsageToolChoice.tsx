@@ -1,5 +1,6 @@
-// System settings → Usage's tool selection: Codex, Claude Code or both, each
-// an independent checkbox named with its trace's colour (`./usageComparison.ts`).
+// System settings → Usage's tool selection: Codex, Claude Code, GraphBuild or
+// any combination, each an independent checkbox named with its trace's colour
+// (`./usageComparison.ts`).
 import {
   usageToolName,
   usageToolSwatch,

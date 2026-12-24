@@ -44,7 +44,10 @@ type FactWords = string | { readonly at: string; readonly outcome: string };
 
 // A mark's readout once selected: "Selected task" follows its tool's name.
 const selectedReadout = (readout: string) =>
-  readout.replace(/^([^·]+ · (?:Codex|Claude Code) · )/, "$1Selected task · ");
+  readout.replace(
+    /^([^·]+ · (?:Codex|Claude Code|GraphBuild) · )/,
+    "$1Selected task · ",
+  );
 
 function usageView(page: Page) {
   const view = page.getByRole("region", { name: "Token index", exact: true });

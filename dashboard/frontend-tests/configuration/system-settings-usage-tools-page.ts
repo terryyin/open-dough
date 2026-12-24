@@ -3,8 +3,16 @@
 // ../../src/UsageToolSummary.tsx).
 import { expect } from "vitest";
 import { type page, userEvent } from "vitest/browser";
+import { usageToolName, usageToolSlot } from "../../src/usageComparison.ts";
+import { usageTools } from "../../src/usageTokenIndex.ts";
 
-export type UsageToolName = "Codex" | "Claude Code";
+export type UsageToolName = "Codex" | "Claude Code" | "GraphBuild";
+
+const slotOf = (name: UsageToolName) => {
+  const tool = usageTools.find((each) => usageToolName(each) === name);
+  if (tool === undefined) throw new Error(`${name} is not a Usage tool.`);
+  return usageToolSlot(tool);
+};
 
 type RegionLocator = ReturnType<typeof page.getByRole>;
 
@@ -65,6 +73,15 @@ export function usageToolsView(
           await expect.element(box).not.toBeChecked();
         }
       }
+    },
+    showsToolChoiceSwatch(name: UsageToolName) {
+      const choice = tool(name).element().closest("label");
+      const swatch = choice?.querySelector("i");
+      if (swatch === undefined || swatch === null)
+        throw new Error(`${name} is missing its Tools swatch.`);
+      expect(swatch.className).toContain(
+        `usage-swatch-tool-${String(slotOf(name))}`,
+      );
     },
     async showsFocusedToolChoice(name: UsageToolName) {
       const choice = tool(name);

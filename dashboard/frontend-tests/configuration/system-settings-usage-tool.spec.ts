@@ -49,7 +49,11 @@ test("adding Claude Code keeps a Codex-only model, offering both tools' models o
   };
 
   const usage = await mountUsage(source);
-  await usage.showsTools({ Codex: true, "Claude Code": false });
+  await usage.showsTools({
+    Codex: true,
+    "Claude Code": false,
+    GraphBuild: false,
+  });
   await usage.choose("Launch workflow", "Refinement");
   await usage.choose("Model", astra.name);
   await usage.choose("Effort", "high");
@@ -137,4 +141,20 @@ test("the Claude Code cohort names, once and in words, the background work it le
   await usage.closeDetail("Nov 2 · Claude Code · 3,000 · Partial");
   await usage.selectPoint("Nov 1 · Claude Code · 2,000", "pointer");
   await usage.showsFact("Coverage", "No known gaps");
+});
+
+test("Usage offers GraphBuild unchecked with its Tools swatch", async () => {
+  const source: UsageSource = {
+    read: (cohort) =>
+      Promise.resolve(makeMe.aTokenIndexAnswer.forCohort(cohort).please()),
+    refresh: () => Promise.resolve(),
+  };
+
+  const usage = await mountUsage(source);
+  await usage.showsTools({
+    Codex: true,
+    "Claude Code": false,
+    GraphBuild: false,
+  });
+  usage.showsToolChoiceSwatch("GraphBuild");
 });

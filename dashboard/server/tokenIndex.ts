@@ -15,8 +15,9 @@
 // A named model the tariff does not list takes, as an estimate, all the rates
 // of its closest listed family version or else the reference model's
 // (./tariffSubstitute.ts): the weighing carries each actual model with its
-// substitute so the view can ask for the rate card to be updated. An absent
-// model has no rate.
+// substitute so the view can ask for the rate card to be updated. A named
+// model the tariff leaves unpriced stays without a rate rather than taking a
+// substitute's. An absent model has no rate.
 import { substituteModel } from "./tariffSubstitute.ts";
 import type { SummaryUsage } from "./usageTaskSummary.ts";
 import type { TokenRates, UsageTariff } from "./usageTariffs.ts";
@@ -49,6 +50,7 @@ function ratesOf(
   if (model === null) return undefined;
   const listed = tariff.models[model];
   if (listed !== undefined) return { rates: listed };
+  if (tariff.leavesUnpriced?.(model) === true) return undefined;
   const substitute = substituteModel(model, tariff);
   const rates = tariff.models[substitute];
   return rates === undefined ? undefined : { rates, substitute };

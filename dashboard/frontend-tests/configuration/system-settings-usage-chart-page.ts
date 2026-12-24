@@ -1,6 +1,8 @@
 // Rendered readings from the Usage plot and the marks that open its tasks.
 import { expect } from "vitest";
 import type { Locator } from "vitest/browser";
+import { usageToolName, usageToolSlot } from "../../src/usageComparison.ts";
+import { usageTools } from "../../src/usageTokenIndex.ts";
 import { paintContrast, tokenColour } from "./system-settings-reading.ts";
 import {
   centreOf,
@@ -12,15 +14,26 @@ import { usageLegendView } from "./system-settings-usage-legend-page.ts";
 import { usageSpacingView } from "./system-settings-usage-spacing-page.ts";
 import type { UsageToolName } from "./system-settings-usage-tools-page.ts";
 
-const measured = ":is(circle, polygon).history-chart-point";
+const measured = ":is(circle, polygon, rect).history-chart-point";
 const partial = ".history-chart-partial";
 const median = ".history-chart-trend";
 const aboveScale = ".history-chart-overflow";
 const aboveScaleMedian = ".history-chart-trend-overflow";
 const grid = ".history-chart-grid";
 
-const traceSelector = (name: UsageToolName) =>
-  name === "Codex" ? ":not(.history-chart-trace-1)" : ".history-chart-trace-1";
+const laterTraceAbsence = usageTools
+  .slice(1)
+  .map((tool) => `:not(.history-chart-trace-${String(usageToolSlot(tool))})`)
+  .join("");
+
+const traceSelector = (name: UsageToolName) => {
+  const tool = usageTools.find((each) => usageToolName(each) === name);
+  if (tool === undefined) throw new Error(`${name} is not a Usage tool.`);
+  const slot = usageToolSlot(tool);
+  return slot === 0
+    ? laterTraceAbsence
+    : `.history-chart-trace-${String(slot)}`;
+};
 
 const wordsOf = (elements: Iterable<Element>) =>
   [...elements].map((element) => element.textContent.trim());

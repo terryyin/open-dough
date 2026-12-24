@@ -64,7 +64,11 @@ test("Usage shows the finished-task trend and opens a task from the chosen cohor
   const server = await fixture.start("preview");
   const usage = await visitUsage(page, server.baseURL);
 
-  await usage.showsTools({ Codex: true, "Claude Code": false });
+  await usage.showsTools({
+    Codex: true,
+    "Claude Code": false,
+    GraphBuild: false,
+  });
   await usage.showsCohort({
     "Launch workflow": "Execution",
     Model: "All models",

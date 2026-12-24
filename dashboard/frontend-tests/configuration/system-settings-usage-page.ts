@@ -25,7 +25,10 @@ const usageChartName =
 
 // A mark's readout once selected: "Selected task" follows its tool's name.
 const selectedReadout = (readout: string) =>
-  readout.replace(/^([^·]+ · (?:Codex|Claude Code) · )/, "$1Selected task · ");
+  readout.replace(
+    /^([^·]+ · (?:Codex|Claude Code|GraphBuild) · )/,
+    "$1Selected task · ",
+  );
 
 export async function mountUsage(
   source: UsageSource,

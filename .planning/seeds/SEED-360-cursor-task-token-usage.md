@@ -16,7 +16,7 @@ scope: story
 **Identity:** SEED-360#view-cursor-task-token-usage
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-view-cursor-task-token-usage/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"637f250a256766a7cd69fc131955f08c7ea433aaba78fcf7c8f417e26c7ea20b","plan":"b79c885bdc88007759a26e93ad00ab9bb88fe4beb8034e494ff30728c2e65816"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-view-cursor-task-token-usage/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"637f250a256766a7cd69fc131955f08c7ea433aaba78fcf7c8f417e26c7ea20b","plan":"df5150466bdee09aed841e582d883eccf40121bc85c581bc62e36aee498b3eeb"}}
 ```
 
 #### Goal

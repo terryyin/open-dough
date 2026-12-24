@@ -50,6 +50,11 @@ export class SummaryTaskBuilder {
     });
   }
 
+  // A GraphBuild summary task.
+  inGraphBuild() {
+    return this.with({ host: "cursor" });
+  }
+
   /** @param {SummaryUsageFacts} facts */
   withUsage(facts) {
     this.#usage.push(usageGroup(facts));

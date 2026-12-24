@@ -218,7 +218,7 @@ test("a new tariff reweighs the same summary counters", () => {
 
 test.each([
   { method: "GET", query: "workflow=planning", status: 400 },
-  { method: "GET", query: "tool=cursor", status: 400 },
+  { method: "GET", query: "tool=unknown", status: 400 },
   { method: "POST", query: "", status: 405 },
 ])(
   "refuses $method $query before reading usage",

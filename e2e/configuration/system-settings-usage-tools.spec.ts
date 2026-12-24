@@ -126,6 +126,11 @@ test("both tools compare on one chart in their own units, follow a filter, open 
   writeClaudeLaunch(claudeRoot, "later", later);
   const server = await fixture.start("preview");
   const usage = await visitUsage(page, server.baseURL);
+  await usage.showsTools({
+    Codex: true,
+    "Claude Code": false,
+    GraphBuild: false,
+  });
   await usage.showTool("Claude Code", true);
   await usage.showsPoints([
     "Nov 6 · Codex · 1,950",

@@ -154,10 +154,19 @@
 :root {
   --history-chart-trace-1-mark: var(--badge-slice-planned-edge);
   --history-chart-trace-1-trend: var(--ready);
+  --history-chart-trace-2-mark: var(--badge-refined-edge);
+  --history-chart-trace-2-trend: var(--badge-refined-edge);
 }
 .history-chart-point.history-chart-trace-1 { fill: var(--history-chart-trace-1-mark); }
 .history-chart-trend.history-chart-trace-1, .history-chart-trend-overflow.history-chart-trace-1 path {
   stroke: var(--history-chart-trace-1-trend);
 }
 .history-chart-trend.history-chart-trace-1 { stroke-dasharray: 6 3; }
+/* A third named trace, such as Usage's GraphBuild, takes its own point and
+   trend colours; its points are squares and its trend is dotted. */
+.history-chart-point.history-chart-trace-2 { fill: var(--history-chart-trace-2-mark); }
+.history-chart-trend.history-chart-trace-2, .history-chart-trend-overflow.history-chart-trace-2 path {
+  stroke: var(--history-chart-trace-2-trend);
+}
+.history-chart-trend.history-chart-trace-2 { stroke-dasharray: 2 3; }
 .history-chart-key { flex: none; overflow: visible; }

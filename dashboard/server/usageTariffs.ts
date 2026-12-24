@@ -37,6 +37,9 @@ export type UsageTariff = {
   // Index units are this model's input-token equivalents.
   readonly reference: { readonly model: string };
   readonly models: Readonly<Record<string, TariffModel>>;
+  // A named model this tariff leaves unpriced rather than estimating at a
+  // substitute's rates.
+  readonly leavesUnpriced?: (model: string) => boolean;
 };
 
 // Codex signed-in credits at standard speed, as the rate card read on
@@ -156,9 +159,43 @@ export const claudeTariff2026_11_15: UsageTariff = {
   },
 };
 
+// Grok 4.7 standard rates in USD per 1M tokens, as the rate card read on
+// 2026-12-24 gives them. Cache writes take the input rate because that card
+// lists no separate cache-write charge. Fast and 500k cost more and stay
+// unpriced rather than taking these standard rates or a substitute.
+const graphBuildSurcharge = (model: string) => {
+  const id = model.toLowerCase();
+  return (
+    id.includes("fast") ||
+    id.includes("500k") ||
+    id.includes("long-context") ||
+    id.includes("long_context")
+  );
+};
+
+export const graphBuildTariff2026_12_24: UsageTariff = {
+  version: "graphbuild-2026-12-24",
+  label:
+    "Grok 4.7 rate card read 2026-12-24 · standard speed · Grok 4.7 input-token equivalents",
+  source: "https://docs.grok.com/build/agents-window/models-and-pricing",
+  readOn: "2026-12-24",
+  speedTier: { name: "standard", recorded: ["standard"] },
+  reference: { model: "grok-4.7" },
+  models: {
+    "grok-4.7": {
+      name: "Grok 4.7",
+      input: 2,
+      cachedInput: 0.5,
+      output: 6,
+    },
+  },
+  leavesUnpriced: graphBuildSurcharge,
+};
+
 // The version each tool's chart plots.
 export const codexTariff = codexTariff2026_11_19;
 export const usageTariffs: Readonly<Record<UsageTool, UsageTariff>> = {
   codex: codexTariff,
   claude: claudeTariff2026_11_15,
+  cursor: graphBuildTariff2026_12_24,
 };
