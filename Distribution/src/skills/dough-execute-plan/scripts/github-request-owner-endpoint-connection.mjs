@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { existsSync, lstatSync } from "node:fs";
 import { connect } from "node:net";
-import { basename, dirname } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { OwnerUnavailable } from "./github-request-owner-failure.mjs";
 import { shownProcessSync } from "./process-table.mjs";
 import { protocol, receive, send } from "./github-request-owner-wire.mjs";
@@ -17,13 +17,21 @@ const ownerEntry = fileURLToPath(
 
 // A detached owner runs its installed sibling without this consumer's Node
 // options or output. The link retains connection/greeting and failure handling.
-/** @param {string} directory @param {number} backoffBaseMs */
-export function startOwnerProcess(directory, backoffBaseMs) {
-  const env = { ...process.env };
-  delete env.NODE_OPTIONS;
+/** @param {string} directory @param {number} backoffBaseMs @param {string} privateScope */
+export function startOwnerProcess(directory, backoffBaseMs, privateScope) {
+  // Node copies the environment into the child, including any token.
+  // The helper only overrides process options and profile paths.
+  // A fresh proxy prevents V8 from reusing a cached list of inherited
+  // keys after the caller adds or removes an environment variable.
+  const env = Object.create(new Proxy(process.env, {}));
+  env.GH_PROMPT_DISABLED = "1";
+  env.NODE_OPTIONS = "";
+  // The owner starts in its socket directory. Keep gh on the caller's profile.
+  for (const name of ["GH_CONFIG_DIR", "XDG_CONFIG_HOME", "HOME"])
+    if (env[name]) env[name] = resolve(env[name]);
   const owner = spawn(
     process.execPath,
-    [ownerEntry, directory, String(backoffBaseMs)],
+    [ownerEntry, directory, String(backoffBaseMs), privateScope],
     { cwd: directory, env, detached: true, stdio: "ignore" },
   );
   const started = { process: owner, failure: undefined };

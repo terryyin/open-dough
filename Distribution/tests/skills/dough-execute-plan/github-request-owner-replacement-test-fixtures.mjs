@@ -9,10 +9,10 @@ import {
 // One login's consumers of a `gh` whose job logs wait for `releaseLogs`,
 // and how to kill the owner standing for them.
 export function replacementMachine(t) {
-  const { github, owners, withToken } = loginMachine(t, { holdLogs: true });
+  const { github, owners, stored } = loginMachine(t, { holdLogs: true });
   endCallsLeftRunning(github);
   const root = github.env.DOUGH_GITHUB_REQUEST_OWNER_ROOT;
-  const { consumer } = withToken("ann");
+  const { consumer } = stored("ann");
   return {
     github,
     owners,
