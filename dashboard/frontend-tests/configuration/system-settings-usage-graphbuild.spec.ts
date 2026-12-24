@@ -1,6 +1,8 @@
 // Choosing GraphBuild shows its Token index, tariff and third trace, keeps
 // filters whose values still exist, and leaves Codex and Claude Code answers
 // unchanged. The empty Tools prompt names GraphBuild with the other tools.
+// A missing worker gap is named on the partial task; a launch with no usage
+// record is counted as unavailable.
 import { afterEach, beforeEach, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { UsageSource } from "../../src/usageSource.ts";
@@ -115,4 +117,88 @@ test("choosing GraphBuild shows its tariff, points and third trace, keeps filter
 
   await usage.showTool("Claude Code", false);
   await usage.showsSelectToolPrompt();
+});
+
+test("GraphBuild names a missing worker gap on the partial task", async () => {
+  const source: UsageSource = {
+    read: (cohort: TokenIndexCohort) => {
+      if (cohort.tool === "cursor") {
+        return Promise.resolve(
+          makeMe.aTokenIndexAnswer
+            .with({ indexes: [4_950, 3_000] })
+            .withTask(0, { observed: { model: grok, effort: "high" } })
+            .withTask(1, {
+              observed: { model: grok, effort: "high" },
+              coverage: {
+                kind: "partial",
+                gaps: ["missing-worker-evidence"],
+              },
+            })
+            .offering({ models: [grok], efforts: ["high"] })
+            .underTariff(graphBuildTariff)
+            .forCohort(cohort)
+            .please(),
+        );
+      }
+      return Promise.resolve(
+        makeMe.aTokenIndexAnswer
+          .with({ indexes: [1_950] })
+          .underTariff(codexTariff)
+          .forCohort(cohort)
+          .please(),
+      );
+    },
+    refresh: () => Promise.resolve(),
+  };
+
+  const usage = await mountUsage(source);
+  await usage.showTool("GraphBuild", true);
+  await usage.showTool("Codex", false);
+  await usage.showsPoints([
+    "Nov 1 · GraphBuild · 4,950",
+    "Nov 2 · GraphBuild · 3,000 · Partial",
+  ]);
+  await usage.showsCohortNote(
+    "2 tasks · 1 partial · Last 30 days",
+    "GraphBuild",
+  );
+  await usage.selectPoint("Nov 2 · GraphBuild · 3,000 · Partial", "pointer");
+  await usage.showsFact("Coverage", "Partial · Worker usage missing");
+  await usage.showsFact("Token index", "3,000");
+});
+
+test("GraphBuild counts a launch with no usage record as unavailable", async () => {
+  const source: UsageSource = {
+    read: (cohort: TokenIndexCohort) => {
+      if (cohort.tool === "cursor") {
+        return Promise.resolve(
+          makeMe.aTokenIndexAnswer
+            .with({ indexes: [4_950] })
+            .withTask(0, { observed: { model: grok, effort: "high" } })
+            .withUnavailableTasks(1)
+            .offering({ models: [grok], efforts: ["high"] })
+            .underTariff(graphBuildTariff)
+            .forCohort(cohort)
+            .please(),
+        );
+      }
+      return Promise.resolve(
+        makeMe.aTokenIndexAnswer
+          .with({ indexes: [1_950] })
+          .underTariff(codexTariff)
+          .forCohort(cohort)
+          .please(),
+      );
+    },
+    refresh: () => Promise.resolve(),
+  };
+
+  const usage = await mountUsage(source);
+  await usage.showTool("GraphBuild", true);
+  await usage.showTool("Codex", false);
+  await usage.showsPoints(["Nov 1 · GraphBuild · 4,950"]);
+  await usage.showsCohortNote(
+    "2 tasks · 1 usage unavailable · Last 30 days",
+    "GraphBuild",
+  );
 });

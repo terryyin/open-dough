@@ -1,10 +1,11 @@
 // One selected tool's part of System settings → Usage's trend
 // (`./TokenIndexTrend.tsx`): its name beside its trace's task mark, how many
-// tasks it finished in the period with the partial, provisional and unpriced
-// ones, its own latest rolling median, and the tariff whose reference unit its
-// values are in, with the work its usage leaves out, and once per model of its
-// shown tasks that its rate card does not list, the substitute that estimated
-// it until the card is updated. A tool with no priced task says so.
+// tasks it finished in the period with the partial, provisional, unpriced and
+// unavailable ones, its own latest rolling median, and the tariff whose
+// reference unit its values are in, with the work its usage leaves out, and
+// once per model of its shown tasks that its rate card does not list, the
+// substitute that estimated it until the card is updated. A tool with no
+// priced task says so.
 import { countWords } from "./chartValueAxis.ts";
 import { HistoryChartKey } from "./historyChartShapes.tsx";
 import { usageToolName, usageToolSlot } from "./usageComparison.ts";
@@ -27,9 +28,13 @@ const excludedWork: Partial<Record<UsageTool, string>> = {
 };
 
 // How many tasks the cohort finished, then how many of them are partial,
-// provisional and unpriced, when any are.
-function cohortNote({ tasks, unpriced }: TokenIndexAnswer): string {
-  const total = tasks.length + unpriced;
+// provisional, unpriced and unavailable, when any are.
+function cohortNote({
+  tasks,
+  unpriced,
+  unavailable,
+}: TokenIndexAnswer): string {
+  const total = tasks.length + unpriced + unavailable;
   const counted = (kind: "partial" | "provisional") => {
     const count = tasks.filter((task) => task.coverage.kind === kind).length;
     return count === 0 ? undefined : `${String(count)} ${kind}`;
@@ -39,6 +44,7 @@ function cohortNote({ tasks, unpriced }: TokenIndexAnswer): string {
     counted("partial"),
     counted("provisional"),
     unpriced === 0 ? undefined : `${String(unpriced)} unpriced`,
+    unavailable === 0 ? undefined : `${String(unavailable)} usage unavailable`,
   ]
     .filter((each) => each !== undefined)
     .join(" · ");
@@ -80,7 +86,7 @@ export function UsageToolSummary({
       </div>
       {answer.tasks.length === 0 && (
         <p className="settings-empty">
-          {answer.unpriced === 0
+          {answer.unpriced === 0 && answer.unavailable === 0
             ? `No finished task matches in the last ${periodWords}.`
             : `No priced finished task matches in the last ${periodWords}.`}
         </p>

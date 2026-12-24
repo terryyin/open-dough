@@ -20,6 +20,7 @@ import {
   codexLineage,
 } from "./codexUsageLineage.ts";
 import { collectCursorSessionUsage, cursorAssociation } from "./cursorUsage.ts";
+import { cursorUsageCoverage } from "./cursorUsageCoverage.ts";
 import {
   cursorTranscriptFiles,
   readCursorTranscriptTasks,
@@ -143,6 +144,14 @@ export async function scanUsageHistory(
     since,
     gaps,
     observations,
+  );
+  gaps.push(
+    ...(await cursorUsageCoverage(
+      options.cursorRoots ?? [],
+      options.cursorSessionRoots ?? [],
+      [...taskMap.values(), ...recovered],
+      observations,
+    )),
   );
   const unrelated = (observation: UsageObservation) => {
     let session: string | undefined = observation.sessionId;

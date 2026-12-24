@@ -37,12 +37,18 @@ async function sessionEffort(
   }
 }
 
-function knownCursorSessions(tasks: readonly UsageTask[]): Set<string> {
+// Known GraphBuild sessions are the cursor tasks already in the usage catalog.
+export function knownCursorSessions(tasks: readonly UsageTask[]): Set<string> {
   return new Set(
     tasks
       .filter((task) => task.host === "cursor")
       .map((task) => task.sessionId),
   );
+}
+
+// GraphBuild records a worker turn on the parent session with turnId `usage:…`.
+export function cursorWorkerTurn(turnId: string): boolean {
+  return turnId.startsWith("usage:");
 }
 
 async function* cursorUsageTurns(
@@ -90,7 +96,7 @@ async function* cursorUsageTurns(
     if (effort.effort) settings.effort = effort.effort;
     const { reported, tokens, gaps: counterGaps } = cursorCounters(turn);
     const source = { kind: "native" as const, file, line: index + 1 };
-    const worker = turnId.startsWith("usage:");
+    const worker = cursorWorkerTurn(turnId);
     yield reconcileObservation(undefined, {
       id: responseKey("cursor", sessionId, turnId),
       host: "cursor",

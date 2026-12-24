@@ -117,13 +117,15 @@ function endedAfterCheck(
 
 // The finished task's point and detail, partial when its recorded gaps show
 // usage missing, else provisional when it ended after the last usage check;
-// "unpriced" when a response has no rate under the tariff; undefined when it
-// cannot be placed.
+// "unpriced" when a response has no rate under the tariff; "unavailable"
+// when a GraphBuild launch has no usage record; undefined when it cannot be
+// placed.
 export function tokenIndexTask(
   task: SummaryTask,
   reading: UsageReading,
-): TokenIndexTask | "unpriced" | undefined {
+): TokenIndexTask | "unpriced" | "unavailable" | undefined {
   const { projects, tariff } = reading;
+  if (task.host === "cursor" && task.usage.length === 0) return "unavailable";
   const weighed = tokenIndex(task.usage, tariff);
   if (weighed === undefined) return "unpriced";
   const { index, substitutes } = weighed;

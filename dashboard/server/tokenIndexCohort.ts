@@ -6,7 +6,8 @@
 // outcome time, or else its last recorded activity, with the rolling median
 // of the eligible ones: priced at listed rates, measured with no recorded gap
 // and read through their end, each observation anchored on the eligible task
-// it ends with. An unpriced task has no point and is only counted. The Model
+// it ends with. An unpriced task has no point and is only counted. A
+// GraphBuild task with no usage record is unavailable, not a zero point. The Model
 // and Effort options are the primary settings the tool's finished tasks show
 // in any launch workflow, so switching workflow keeps every choice on offer.
 import {
@@ -105,6 +106,10 @@ export function tokenIndexCohort(
     unpriced: weighed.filter(
       ({ value, endedAt }) =>
         value === "unpriced" && inUsagePeriod(endedAt, period),
+    ).length,
+    unavailable: weighed.filter(
+      ({ value, endedAt }) =>
+        value === "unavailable" && inUsagePeriod(endedAt, period),
     ).length,
     average: median.filter(({ at }) => inUsagePeriod(at, period)),
   };

@@ -215,7 +215,7 @@ unchecked. After the refactor, authored lint plus frontend
 
 ### 5. Show GraphBuild coverage honestly
 Type: Behavior
-Status: planned
+Status: done
 Proof: Source examples 3 and 4; Backend coverage cases for missing worker
 usage, missing `usage.json`, and an older retained launch; Frontend detail
 wording.
@@ -224,6 +224,25 @@ Behavior: a GraphBuild launch whose worker usage is unavailable → partial
 mark, the gap named, observed parent usage shown, out of the average; a
 launch with no usage record, including an older launch kept in launch
 history, shows usage unavailable rather than zero.
+
+Accepted proof: authored lint plus backend `usage-history/cursor-coverage`,
+`cursor-usage`, `cursor-token-index`, `token-index-claude-coverage` and
+`token-index-eligibility` (5 files, 15 tests) exit 0 at `ff044429` with
+uncommitted slice 5. `cursor-coverage.spec.ts` marks a GraphBuild launch
+whose worker ran without usage partial with `missing-worker-evidence`, shows
+the independently computed parent index, and keeps it out of the average; a
+launch with no `usage.json` and an older retained launch without usage are
+counted unavailable rather than plotted as zero. Codex and Claude answers
+stay unchanged. After the CI repair, E2E
+`configuration/system-settings-usage-tools.spec.ts` and
+`configuration/system-settings-usage-graphbuild.spec.ts` (2 tests) stayed
+exit 0 at `8fa6ce21` with uncommitted slice 5. After the refactor, authored
+lint plus the same backend command (5 files, 15 tests) and frontend
+`system-settings-usage` (13 files, 41 tests) stayed exit 0 at `8fa6ce21`
+with the refactored uncommitted change. Frontend detail names `Partial ·
+Worker usage missing`; the unavailable case counts `1 usage unavailable`.
+E2E proof was reused: the refactor did not change chart points, cohort-note
+production, or the E2E specs.
 
 ### 6. Split Refresh readings by host
 Type: Structure
@@ -323,8 +342,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  slice 3:
-  `44846b940af94b81675447656d78d053e36142de` on
+  the slice 4 CI repair:
+  `8fa6ce2178568a5b8be6893b0f6643d5209ca699` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
@@ -380,3 +399,17 @@ sessions; that host condition is named in the slice, not a readiness block.
   overview read now asks afresh in `machineOverviewSchedule.ts`, matching
   an explicit fresh reread. Opening and regular visible polls stay
   unmarked.
+- A GraphBuild launch with no usage record is Token index `unavailable` and
+  counted; it is not a zero point. Codex and Claude answers keep
+  `unavailable` at 0. A missing-worker partial needs a usage record plus
+  evidence that a worker ran. Observed dashboard GraphBuild worker launches
+  write `subagents/` ids matching `usage:` worker turns; slice 5 coverage
+  proof uses that subagents evidence. `usageScan.ts` is 238 lines after
+  calling GraphBuild coverage.
+
+## Story obligations
+
+### G1. CallDynamicTool worker-ran evidence is unproved
+Reported: slice 5 — "Worker-ran evidence from a parent Task or CallDynamicTool Task call is implemented in `cursorUsageCoverage.ts` `spawnedWorker`. The coverage spec proves the `subagents/` id path only."
+Story clause: "If a worker ran and its usage is unavailable, show the observed parent usage and the coverage gap."
+Disposition: proved by slice 5: `dashboard/backend-tests/usage-history/cursor-coverage.spec.ts:136` stores a GraphBuild launch whose worker ran as a `subagents/` id without worker usage, returns partial `missing-worker-evidence` with the parent index, and keeps it out of the average. Twelve dashboard GraphBuild transcripts on this Mac show that every launch with worker turns also wrote `subagents/` ids; CallDynamicTool Task appears on those same launches, so the promised gap still follows the proved subagents evidence.

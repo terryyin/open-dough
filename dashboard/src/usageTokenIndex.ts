@@ -1,10 +1,10 @@
 // System settings → Usage's answer: one Token index point per finished,
 // priced dashboard-launched task of the chosen cohort, in end-time order, each
 // with the detail the view shows when it is selected and its coverage; how
-// many tasks are unpriced; the rolling median, the tariff version
-// that weighed them, when the usage was last checked and the Model and Effort
-// options the observed tasks offer (`../server/usageBoundary.ts`). The cohort
-// travels as the request's query, spelled here for both sides. Refresh
+// many tasks are unpriced or unavailable; the rolling median, the tariff
+// version that weighed them, when the usage was last checked and the Model
+// and Effort options the observed tasks offer (`../server/usageBoundary.ts`).
+// The cohort travels as the request's query, spelled here for both sides. Refresh
 // answers the new check time.
 import { launchWorkflowNames } from "./launchWorkflow.ts";
 import type { UsagePeriod } from "./usagePeriod.ts";
@@ -191,6 +191,9 @@ export type TokenIndexAnswer = {
   // How many finished tasks of the cohort have no point because a response
   // lacks a rate under the tariff, such as an absent model or a speed tier.
   readonly unpriced: number;
+  // How many finished GraphBuild tasks have no usage record, so they have no
+  // point rather than a zero index. Codex and Claude Code keep this at 0.
+  readonly unavailable: number;
   // From the tenth eligible task on, the median of each one's latest ten
   // eligible tasks: priced and measured with no known gap. Earlier history still
   // contributes; only observations in the requested period are returned.

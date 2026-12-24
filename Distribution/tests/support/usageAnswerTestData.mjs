@@ -20,6 +20,7 @@ export class TokenIndexAnswerBuilder {
   /** @type {Map<number, Partial<TokenIndexTask>>} */
   #details = new Map();
   #unpriced = 0;
+  #unavailable = 0;
   #checkedAt = "2026-11-15T00:00:00.000Z";
   /** @type {TokenIndexAnswer["cohort"]} */
   #cohort = { tool: "codex", workflow: "execution", model: null, effort: null };
@@ -50,6 +51,12 @@ export class TokenIndexAnswerBuilder {
   /** @param {number} count */
   withUnpricedTasks(count) {
     this.#unpriced = count;
+    return this;
+  }
+
+  /** @param {number} count */
+  withUnavailableTasks(count) {
+    this.#unavailable = count;
     return this;
   }
 
@@ -107,6 +114,7 @@ export class TokenIndexAnswerBuilder {
       checkedAt: this.#checkedAt,
       tasks,
       unpriced: this.#unpriced,
+      unavailable: this.#unavailable,
       average: this.#trend.map(({ at, value, task }) => ({
         at,
         task: task ?? anchorAt(tasks, at),
