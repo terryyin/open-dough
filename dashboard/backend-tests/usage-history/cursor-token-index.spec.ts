@@ -9,27 +9,9 @@ import {
 } from "../../server/tokenIndexRead.ts";
 import { usageTariffs } from "../../server/usageTariffs.ts";
 import { defaultCohort } from "../../src/usageTokenIndex.ts";
+import { grokIndex } from "../../test-support/usage-history/graphBuildIndex.ts";
 
 const grok = "grok-4.7";
-const inputRate = 2;
-const cacheReadRate = 0.5;
-const outputRate = 6;
-const grokIndex = ({
-  uncachedInput,
-  cacheRead,
-  cacheWrite = 0,
-  output,
-}: {
-  readonly uncachedInput: number;
-  readonly cacheRead: number;
-  readonly cacheWrite?: number;
-  readonly output: number;
-}) =>
-  (uncachedInput * inputRate +
-    cacheWrite * inputRate +
-    cacheRead * cacheReadRate +
-    output * outputRate) /
-  inputRate;
 
 const cursorCohort = { ...defaultCohort, tool: "cursor" as const };
 const reading = {

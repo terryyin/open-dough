@@ -13,6 +13,7 @@ import {
 } from "./usageReconciliation.ts";
 import {
   responseKey,
+  taskSessions,
   type UsageAssociation,
   type UsageGap,
   type UsageObservation,
@@ -39,11 +40,7 @@ async function sessionEffort(
 
 // Known GraphBuild sessions are the cursor tasks already in the usage catalog.
 export function knownCursorSessions(tasks: readonly UsageTask[]): Set<string> {
-  return new Set(
-    tasks
-      .filter((task) => task.host === "cursor")
-      .map((task) => task.sessionId),
-  );
+  return taskSessions(tasks, "cursor");
 }
 
 // GraphBuild records a worker turn on the parent session with turnId `usage:…`.

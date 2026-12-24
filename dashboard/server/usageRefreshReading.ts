@@ -37,14 +37,6 @@ export const knownGaps = (
       (gap.source?.kind === "native" && known(containing(gap.source.file))),
   );
 
-export const taskSessions = (
-  tasks: readonly UsageTask[],
-  host: UsageTask["host"],
-) =>
-  new Set(
-    tasks.filter((task) => task.host === host).map((task) => task.sessionId),
-  );
-
 // The turns known tasks claim in the facts read, and the tasks merged with
 // them that the reading's responses are assigned against.
 export function claimedTasks(

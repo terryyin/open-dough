@@ -10,6 +10,7 @@ import { keepLaunchStore } from "../../dashboard/test-support/support/launchStor
 import { test } from "../../dashboard/test-support/support/pageTest.ts";
 import { systemSettingsMachine } from "../../dashboard/test-support/support/systemSettingsMachine.ts";
 import { visitUsage } from "../../dashboard/test-support/support/systemSettingsUsagePage.ts";
+import { grokIndex } from "../../dashboard/test-support/usage-history/graphBuildIndex.ts";
 import {
   writeClaudeSession,
   writeCodexSession,
@@ -18,17 +19,6 @@ import {
 
 const day = (date: number) =>
   `2026-11-${String(date).padStart(2, "0")}T12:00:00.000Z`;
-const grokIndex = ({
-  uncachedInput,
-  cacheRead,
-  cacheWrite = 0,
-  output,
-}: {
-  readonly uncachedInput: number;
-  readonly cacheRead: number;
-  readonly cacheWrite?: number;
-  readonly output: number;
-}) => (uncachedInput * 2 + cacheWrite * 2 + cacheRead * 0.5 + output * 6) / 2;
 const parentTokens = {
   uncachedInput: 1_000,
   cacheRead: 9_000,

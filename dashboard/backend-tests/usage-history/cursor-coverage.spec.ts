@@ -14,6 +14,7 @@ import { deriveUsageTaskSummary } from "../../server/usageTaskSummary.ts";
 import { usageTariffs } from "../../server/usageTariffs.ts";
 import { defaultCohort } from "../../src/usageTokenIndex.ts";
 import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
+import { grokIndex } from "../../test-support/usage-history/graphBuildIndex.ts";
 import {
   keepRetainedLaunch,
   nativeFile,
@@ -21,17 +22,6 @@ import {
   writeCursorSessionUsage,
 } from "../../test-support/usage-history/importHarness.ts";
 
-const grokIndex = ({
-  uncachedInput,
-  cacheRead,
-  cacheWrite = 0,
-  output,
-}: {
-  readonly uncachedInput: number;
-  readonly cacheRead: number;
-  readonly cacheWrite?: number;
-  readonly output: number;
-}) => (uncachedInput * 2 + cacheWrite * 2 + cacheRead * 0.5 + output * 6) / 2;
 const parentTurn = {
   inputTokens: 100,
   cachedReadTokens: 60,

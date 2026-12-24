@@ -268,7 +268,7 @@ history cutoff in `usageRefreshReading.ts`. `usageRefresh.ts` is 67 lines.
 
 ### 7. Refresh brings in GraphBuild usage
 Type: Behavior
-Status: planned
+Status: done
 Proof: Source example 2; new backend `token-index-refresh-cursor` spec (new
 launch with a worker, repeated unchanged Refresh byte-stable, unrelated
 GraphBuild session ignored); E2E Refresh writes a GraphBuild session through
@@ -280,6 +280,21 @@ parent and worker usage appear once; Refresh again changes nothing. The
 checking indication stays “Checking for new usage…”. GraphBuild Refresh
 reuses one known-session rule with `knownCursorSessions` and `taskSessions`
 rather than adding a third copy.
+
+Accepted proof: authored lint plus backend `usage-history/token-index-refresh-cursor`,
+`token-index-refresh`, `repeated-checks`, `earlier-store-conversion`,
+`usage-check-freshness`, `token-index-provisional`, `native-reader-gaps`,
+`cursor-usage`, `cursor-coverage` and `cursor-token-index` (16 files, 47
+tests) exit 0 at `2761f5a6` with the refactored uncommitted slice 7.
+`token-index-refresh-cursor.spec.ts` brings a new GraphBuild launch's parent
+and worker usage once (`responses: 2`, output `12`), leaves store bytes
+unchanged on a repeated Refresh, and ignores an unrelated GraphBuild session.
+Existing Codex and Claude Refresh specs stayed green. E2E
+`configuration/system-settings-usage-graphbuild-refresh.spec.ts` writes a
+later finished GraphBuild session and sees checking text `Checking for new
+usage…` then the new point; `configuration/system-settings-usage-graphbuild.spec.ts`
+stayed green after the shared Grok 4.7 index helper (2 tests, exit 0).
+`usageRefresh.ts` is 75 lines.
 
 ### 8. Price this machine's GraphBuild history and validate natively
 Type: Behavior
@@ -354,8 +369,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  slice 5:
-  `f9baaecb6777617e4f627778be833c0ce7bb4bac` on
+  slice 6:
+  `2761f5a641af700ffb58845dd3c91e3941a881c2` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
@@ -425,6 +440,17 @@ sessions; that host condition is named in the slice, not a readiness block.
   collection's `knownCursorSessions` and Refresh's `taskSessions` both
   collect a host's task session ids; slice 7 should reuse one rule when it
   adds GraphBuild Refresh.
+- Slice 7 Refresh brings GraphBuild session usage for known launches.
+  `taskSessions` lives in `usageRecords.ts`; `knownCursorSessions` delegates
+  to it. GraphBuild collection already walks only known sessions, so Refresh
+  does not filter observations again. Production Refresh defaults
+  `cursorUsageRoots` and `cursorSessionUsageRoots`. GraphBuild worker turns
+  stay on the parent session, so the task summary keeps one contribution
+  with both turns. Refresh rereads known GraphBuild sessions and re-runs
+  `cursorUsageCoverage` so replaced contributions keep recomputed gaps.
+  Independent Grok 4.7 indices in GraphBuild backend and e2e specs share
+  `dashboard/test-support/usage-history/graphBuildIndex.ts`. `usageRefresh.ts`
+  is 75 lines.
 
 ## Story obligations
 

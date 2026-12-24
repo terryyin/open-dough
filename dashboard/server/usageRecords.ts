@@ -202,3 +202,12 @@ export const responseKey = (
   sessionId: string,
   responseId: string,
 ): string => JSON.stringify([host, sessionId, responseId]);
+
+// Session ids of `host` tasks already in the usage catalog.
+export const taskSessions = (
+  tasks: readonly Pick<UsageTask, "host" | "sessionId">[],
+  host: UsageTask["host"],
+) =>
+  new Set(
+    tasks.filter((task) => task.host === host).map((task) => task.sessionId),
+  );

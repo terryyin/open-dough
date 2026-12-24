@@ -16,13 +16,17 @@ import {
 } from "./claudeUsageLineage.ts";
 import type { NativeTaskFact } from "./nativeTaskFacts.ts";
 import { collectResponses } from "./usageReconciliation.ts";
-import type { UsageGap, UsageObservation, UsageTask } from "./usageRecords.ts";
+import {
+  taskSessions,
+  type UsageGap,
+  type UsageObservation,
+  type UsageTask,
+} from "./usageRecords.ts";
 import { changedSessions } from "./usageRefreshFiles.ts";
 import {
   claimedTasks,
   knownGaps,
   since,
-  taskSessions,
   type HostReading,
 } from "./usageRefreshReading.ts";
 
