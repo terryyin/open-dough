@@ -186,7 +186,7 @@ for (const host of ["claude", "codex"] as const) {
     expect(readAfresh).not.toHaveBeenCalled();
     answerMachine(answering(running(withTask(asked(host)))).please());
     await editEnded();
-    expect(readAfresh).toHaveBeenCalledTimes(1);
+    await expect.poll(() => readAfresh).toHaveBeenCalledTimes(1);
   });
 }
 

@@ -482,6 +482,12 @@ sessions; that host condition is named in the slice, not a readiness block.
   import left its run record open; reconstructed active time excluding that
   hang is about 8 minutes. The live store was left post-import and
   post-Refresh; the backup remains in the worktree evidence directory.
+- Slice 8 CI `dashboard-frontend` failed
+  `backlog-resolve-published.spec.ts` because a mounted Backlog case
+  asserted `readAfresh` before `usePublishedConflictRead`'s effect ran.
+  The published and no-task twins now poll `readAfresh`, matching the
+  sibling case that already waits for that effect. Production
+  `publishedConflictRead.ts` is unchanged.
 
 ## Story obligations
 

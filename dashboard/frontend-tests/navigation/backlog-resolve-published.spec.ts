@@ -117,7 +117,7 @@ test("a repeat of a task the page had not read asks for the newest Backlog", asy
   });
   await activateButton(resolve);
   await editEnded();
-  expect(readAfresh).toHaveBeenCalledTimes(1);
+  await expect.poll(() => readAfresh).toHaveBeenCalledTimes(1);
 });
 
 test("an edit begun after the hand-over ended the last one is kept as the launch settles", async () => {
