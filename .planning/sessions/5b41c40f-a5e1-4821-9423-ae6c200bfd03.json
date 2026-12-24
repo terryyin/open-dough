@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sessionId": "5b41c40f-a5e1-4821-9423-ae6c200bfd03",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-24T18:06:17.187Z",
+  "story": "SEED-360#view-cursor-task-token-usage",
+  "ranges": [
+    {
+      "base": "dceab19375a5304fd5ed845250443e52da4452ba",
+      "candidate": "de949fe7718af74aa2d90bd7991c02c2989e4ecc"
+    },
+    {
+      "base": "de949fe7718af74aa2d90bd7991c02c2989e4ecc",
+      "candidate": "e1da320123a55bfd2f2346cac14b2ca03e51de05"
+    },
+    {
+      "base": "e1da320123a55bfd2f2346cac14b2ca03e51de05",
+      "candidate": "9a4fcfd431ec1337b2b1f81928526636cc76d4b8"
+    },
+    {
+      "base": "9a4fcfd431ec1337b2b1f81928526636cc76d4b8",
+      "candidate": "44846b940af94b81675447656d78d053e36142de"
+    },
+    {
+      "base": "44846b940af94b81675447656d78d053e36142de",
+      "candidate": "ff044429162192d49dce651b8d2939a5121d9d0d"
+    },
+    {
+      "base": "ff044429162192d49dce651b8d2939a5121d9d0d",
+      "candidate": "8fa6ce2178568a5b8be6893b0f6643d5209ca699"
+    },
+    {
+      "base": "8fa6ce2178568a5b8be6893b0f6643d5209ca699",
+      "candidate": "f9baaecb6777617e4f627778be833c0ce7bb4bac"
+    },
+    {
+      "base": "f9baaecb6777617e4f627778be833c0ce7bb4bac",
+      "candidate": "2761f5a641af700ffb58845dd3c91e3941a881c2"
+    },
+    {
+      "base": "2761f5a641af700ffb58845dd3c91e3941a881c2",
+      "candidate": "6173c23a0a3f82bd81613fc1b0e7f1ad5f8d08be"
+    },
+    {
+      "base": "6173c23a0a3f82bd81613fc1b0e7f1ad5f8d08be",
+      "candidate": "1fba0b22c4d0dec6b80a28397a6afea6a3f6dab0"
+    },
+    {
+      "base": "1fba0b22c4d0dec6b80a28397a6afea6a3f6dab0",
+      "candidate": "641116e53336d51e85d002fc425cd0d0836921c5"
+    },
+    {
+      "base": "641116e53336d51e85d002fc425cd0d0836921c5",
+      "candidate": "e4fdc5b0a80c8e41a113fe7ea96895a4d589d77b"
+    },
+    {
+      "base": "e4fdc5b0a80c8e41a113fe7ea96895a4d589d77b",
+      "candidate": "14dcc3ad30b333ad8530ccc858037941094a1004"
+    },
+    {
+      "base": "14dcc3ad30b333ad8530ccc858037941094a1004",
+      "candidate": "10920ad002ef7f183024bb131a825d1f48938da1"
+    }
+  ]
+}
