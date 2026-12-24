@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   claudeUsageRoots,
   codexUsageRoots,
+  cursorUsageRoots,
   importUsageHistory,
   usageHistorySince,
 } from "./usageImport.ts";
@@ -21,6 +22,7 @@ try {
       responses: { type: "string" },
       "claude-root": { type: "string", multiple: true },
       "codex-root": { type: "string", multiple: true },
+      "cursor-root": { type: "string", multiple: true },
     },
   });
   if (
@@ -28,7 +30,7 @@ try {
     !["import", "read"].includes(positionals[0] ?? "")
   )
     throw new Error(
-      "Choose import or read; options: --home --store --since --responses --codex-root --claude-root (repeatable)",
+      "Choose import or read; options: --home --store --since --responses --codex-root --claude-root --cursor-root (repeatable)",
     );
   const home = path.resolve(values.home ?? homedir());
   const store = path.resolve(values.store ?? usageHistoryFile(home));
@@ -47,6 +49,9 @@ try {
       ),
       codexRoots: (values["codex-root"] ?? codexUsageRoots(home)).map((root) =>
         path.resolve(root),
+      ),
+      cursorRoots: (values["cursor-root"] ?? cursorUsageRoots(home)).map(
+        (root) => path.resolve(root),
       ),
     });
     console.log(JSON.stringify(result));

@@ -43,6 +43,21 @@ export function writeClaudeSession(root: string, rows: object[]): string {
 }
 
 /**
+ * Writes a built GraphBuild transcript under `<root>/<sessionId>/<sessionId>.jsonl`.
+ * GraphBuild rows carry no session id; the directory names the session.
+ */
+export function writeCursorSession(
+  root: string,
+  session: string,
+  rows: object[],
+): string {
+  if (session.length === 0) {
+    throw new Error("writeCursorSession requires a session id");
+  }
+  return nativeFile(path.join(root, session), session, rows);
+}
+
+/**
  * Raw JSONL path under proof (compressed archives, partial directories, empty
  * broken files, Claude `subagents/` layout). Prefer `writeCodexSession` or
  * `writeClaudeSession` for ordinary built sessions.

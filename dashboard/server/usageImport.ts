@@ -18,6 +18,9 @@ export const codexUsageRoots = (home: string) => [
 export const claudeUsageRoots = (home: string) => [
   path.join(home, ".claude/projects"),
 ];
+export const cursorUsageRoots = (home: string) => [
+  path.join(home, ".grok/agent-host/projects"),
+];
 export const usageHistorySince = "2026-09-16T00:00:00+08:00";
 
 export type UsageImportOptions = UsageScanOptions & { responses?: string };

@@ -5,7 +5,7 @@ import { readdir } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { createZstdDecompress } from "node:zlib";
 import path from "node:path";
-import type { UsageGap } from "./usageRecords.ts";
+import type { UsageGap, UsageHost } from "./usageRecords.ts";
 export const objectOf = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -49,7 +49,7 @@ export async function* nativeUsageFiles(
 export async function* nativeUsageLines(
   file: string,
   gaps: UsageGap[],
-  host: "codex" | "claude",
+  host: UsageHost,
 ) {
   const source = createReadStream(file);
   const decoder = file.endsWith(".zst") ? createZstdDecompress() : undefined;

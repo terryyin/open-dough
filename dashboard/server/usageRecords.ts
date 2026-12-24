@@ -4,6 +4,11 @@
 // contribution (./usageContributions.ts), and no response.
 import { z } from "zod";
 
+// Hosts whose dashboard launches and recovered tasks the usage history keeps.
+export const usageHosts = ["codex", "claude", "cursor"] as const;
+export const usageHostSchema = z.enum(usageHosts);
+export type UsageHost = (typeof usageHosts)[number];
+
 const counter = z.number().int().nonnegative().nullable();
 export const claudeStopReasonSchema = z.enum([
   "end_turn",
@@ -64,7 +69,7 @@ const measurementSchema = z.object({
 });
 export const usageObservationSchema = z.object({
   id: z.string().min(1),
-  host: z.enum(["codex", "claude"]),
+  host: usageHostSchema,
   sessionId: z.string().min(1),
   responseId: z.string().min(1),
   agentId: z.string().optional(),
@@ -84,7 +89,7 @@ export const usageTaskSchema = z.object({
   id: z.string().min(1),
   kind: z.enum(["launch", "recovered"]),
   project: z.string().min(1).nullable(),
-  host: z.enum(["codex", "claude"]),
+  host: usageHostSchema,
   sessionId: z.string().min(1),
   rootTurnId: z.string().optional(),
   nativeTurns: z.array(z.string()).optional(),
@@ -156,7 +161,7 @@ export const usageGapSchema = z.object({
   source: usageSourceSchema.optional(),
   taskId: z.string().optional(),
   sessionId: z.string().optional(),
-  host: z.enum(["codex", "claude"]).optional(),
+  host: usageHostSchema.optional(),
 });
 export type UsageTokens = z.infer<typeof usageTokensSchema>;
 export type UsageSource = z.infer<typeof usageSourceSchema>;

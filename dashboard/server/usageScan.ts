@@ -19,6 +19,10 @@ import {
   codexCoverage,
   codexLineage,
 } from "./codexUsageLineage.ts";
+import {
+  cursorTranscriptFiles,
+  readCursorTranscriptTasks,
+} from "./cursorTranscriptTasks.ts";
 import { nativeUsageFiles } from "./nativeUsageFiles.ts";
 import { retainedUsageTasks } from "./retainedUsageTasks.ts";
 import { readUsageTasks } from "./usageHistory.ts";
@@ -36,6 +40,7 @@ export type UsageScanOptions = {
   codexFiles?: string[];
   claudeFiles?: string[];
   claudeRoots?: string[];
+  cursorRoots?: string[];
   since: string;
   store?: string;
   retainNativeObservations?: boolean;
@@ -96,6 +101,14 @@ export async function scanUsageHistory(
       claudeUsage(file, since, gaps, claude, (fact) => nativeTasks.push(fact)),
     options.claudeFiles,
   );
+  for (const root of options.cursorRoots ?? []) {
+    for await (const file of cursorTranscriptFiles(root, gaps)) {
+      files++;
+      await readCursorTranscriptTasks(file, gaps, (fact) =>
+        nativeTasks.push(fact),
+      );
+    }
+  }
   const excluded = new Set<string>();
   const excludedTasks = new Set<string>();
   const recovered = await recoveredUsageTasks(

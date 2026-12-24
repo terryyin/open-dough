@@ -51,6 +51,7 @@ export async function agentEffortReport(
     store,
   );
   const catalog = scan.tasks
+    .filter((task) => task.host !== "cursor")
     .map(nativeCatalogEntry)
     .sort((a, b) => a.id.localeCompare(b.id));
   if (selection.list)
@@ -74,6 +75,8 @@ export async function agentEffortReport(
   const root = task?.sessionId ?? selection.family;
   if (host === undefined || root === undefined)
     throw new Error("Native --family requires --host, --from and --until");
+  if (host === "cursor")
+    throw new Error("Native --task reads Codex and Claude Code tasks");
   const associations = new Map(
     scan.resolvedAssociations.map((association) => [
       association.observationId,

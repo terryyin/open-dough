@@ -4,10 +4,10 @@ import { nativeTaskCorroboration } from "./nativeTaskCorroboration.ts";
 // User directives are parsed transiently into bounded facts. No prompt, tool
 // arguments, transcript body or incidental skill-document contents survive.
 import { objectOf, stringOf, timestampOf } from "./nativeUsageFiles.ts";
-import type { UsageTask, UsageSource } from "./usageRecords.ts";
+import type { UsageHost, UsageTask, UsageSource } from "./usageRecords.ts";
 
 export type NativeTaskFact = {
-  host: "codex" | "claude";
+  host: UsageHost;
   sessionId: string;
   turnId: string;
   turns: string[];

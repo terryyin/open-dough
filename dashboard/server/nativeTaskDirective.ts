@@ -2,7 +2,7 @@
 import { usageUnfencedText } from "./usageStoryReaders.ts";
 import { nativeAssignmentContent } from "./nativeAssignmentContent.ts";
 import type { NativeTaskFact } from "./nativeTaskFacts.ts";
-import type { UsageTask } from "./usageRecords.ts";
+import { usageHosts, type UsageTask } from "./usageRecords.ts";
 function directive(text: string) {
   // Anchored invocations only: AGENTS, injected skills, quotes and transcripts
   // containing a skill name cannot manufacture a task or historical reference.
@@ -18,10 +18,12 @@ function directive(text: string) {
       readable,
     );
   const invocation = workflow ?? natural ?? command;
-  const reporting =
-    /^Dashboard reporting context:\n- project: ([^\n]+)\n- host: (codex|claude)\n- launch reference: ([0-9a-f-]{36})(?:\n|$)/im.exec(
-      readable,
-    );
+  const reporting = new RegExp(
+    `^Dashboard reporting context:\\n- project: ([^\\n]+)\\n- host: (${usageHosts.join(
+      "|",
+    )})\\n- launch reference: ([0-9a-f-]{36})(?:\\n|$)`,
+    "im",
+  ).exec(readable);
   const referenceText = invocation?.[2] ?? "";
   const references = [
     ...referenceText.matchAll(

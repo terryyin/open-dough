@@ -43,7 +43,8 @@ function retainedTask(
   record: LaunchRecord,
   source: UsageSource,
 ): UsageTask | undefined {
-  if (record.session.host === "cursor") return undefined;
+  if (record.session.host === "cursor" && record.session.location === "cloud")
+    return undefined;
   const rootTurnId = record.firstInput?.turnId;
   const requested: UsageTask["requested"] = {};
   const { model, effort, options, policy, reporting } = record.request;

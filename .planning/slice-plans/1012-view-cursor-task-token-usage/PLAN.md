@@ -102,7 +102,7 @@ Each slice targets 15 active minutes, including proof and cleanup.
 
 ### 1. Admit GraphBuild launches into usage records
 Type: Structure
-Status: planned
+Status: done
 Proof: Backend `usage-history/retained-usage` plus a new GraphBuild retained
 case; recovered-task case from a GraphBuild transcript with `host: cursor`
 reporting; existing Codex and Claude retained cases stay green; `GET
@@ -112,6 +112,14 @@ Internal change: usage host enums and recovered-task parsing admit `cursor`;
 `retainedUsageTasks` keeps GraphBuild launches; recovered dashboard GraphBuild
 tasks come from transcripts. Usage still offers only Codex and Claude Code.
 Enables slice 2's collection against known GraphBuild tasks.
+
+Accepted proof: authored lint plus backend `usage-history/retained-usage`,
+`recovered-tasks`, `token-index` and `cursor-retained-usage` (22 files, 66
+tests) and `typecheck:dashboard`, both exit 0 after the refactor replacement
+run. `cursor-retained-usage.spec.ts` stores a retained GraphBuild launch as a
+`cursor` task and recovers a dashboard GraphBuild task from a transcript with
+`host: cursor` reporting. `token-index.spec.ts` still refuses `GET
+tool=cursor`. Agent-effort selection stayed green (10 tests).
 
 ### 2. Read GraphBuild session usage into the store
 Type: Structure
@@ -259,3 +267,29 @@ for slice 6, immediately before Refresh; each Behavior has its own proof
 loop; one common rule (host list → reader → tariff) rather than GraphBuild
 special cases. Native proof in slice 8 needs this Mac with GraphBuild
 sessions; that host condition is named in the slice, not a readiness block.
+
+## Execution context
+
+- Mode: story-branch. Checkout:
+  `/Users/terryyin/git/open-dough/.worktrees/view-token-usage-for-dashboard-launched-cursor-t`.
+  Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
+- Published claim / previously published base at slice 1 delivery:
+  `dceab19375a5304fd5ed845250443e52da4452ba` on
+  `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
+- Replanning permission: existing planning authority preserved.
+- CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Host-bridge probe
+  printed `CI_OBSERVER` without a separate `CI_MONITOR_READY` receipt, so
+  this coordinator did not start an observer. Coverage is a reported gap.
+
+## Learnings
+
+- Recorded usage hosts (`usageHosts` in `usageRecords.ts`) and offered Usage
+  tools (`usageTools`) stay separate until slice 3/4. Native agent-effort
+  listing stays Codex and Claude after usage hosts admit `cursor`.
+- GraphBuild recovered tasks come from parent transcripts under
+  `~/.grok/agent-host/projects`; `usageScan.ts` already walks those
+  transcripts. Slice 2 still owns `usage.json` collection.
+- Hosted `location: "cloud"` cursor launches stay out of retained usage
+  tasks, matching the story's deferred cloud usage.
+- `usageScan.ts` is 218 lines after slice 1. Slice 2 must keep GraphBuild
+  collection in its own module so scan stays at or under 250.
