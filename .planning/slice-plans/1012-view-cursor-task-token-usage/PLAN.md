@@ -499,3 +499,7 @@ Disposition: proved by slice 7: `dashboard/backend-tests/usage-history/token-ind
 Reported: slice 8 — "After-import UI for Refinement and Ad hoc was not retained as a loaded snapshot. After-import token index and after-Refresh UI cover those workflows."
 Story clause: "Choose GraphBuild and Execution with All models and Any effort → each finished GraphBuild Execution launch is one point with its Token index."
 Disposition: proved by slice 8: `slice8-cohort-after.log` after import shows refinement 4 priced / 147 unavailable and ad-hoc 4 priced / 7 unavailable, with zero-index 0; `slice8-ui/after-refresh-graphbuild-refinement.yml` and `slice8-ui/after-refresh-graphbuild-ad-hoc.yml` show those workflows loaded with priced points and usage-unavailable counts.
+
+## Execution complete
+
+Product advice: no change. GraphBuild Token index, collection, coverage and Refresh now follow the Codex and Claude Usage rules for finished local dashboard launches. Deferred GraphBuild cloud usage stays with SEED-339#carry-the-deferred-grok-build-cloud-behaviors.
