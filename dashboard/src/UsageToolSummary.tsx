@@ -17,10 +17,13 @@ import {
 
 export const rollingMedianWords = `${String(rollingMedianTasks)}-task rolling median`;
 
-// Claude Code's background work never reaches its transcripts.
+// Claude Code's background work never reaches its transcripts. GraphBuild
+// currently records only the standard `grok-4.7` model id, so Fast and
+// long-context surcharges are not observed.
 const excludedWork: Partial<Record<UsageTool, string>> = {
   claude:
     "Not included: background agent-view row summaries, recaps and idle compaction",
+  cursor: "Fast and long-context surcharges are not observed",
 };
 
 // How many tasks the cohort finished, then how many of them are partial,

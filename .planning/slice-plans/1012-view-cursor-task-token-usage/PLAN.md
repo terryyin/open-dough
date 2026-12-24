@@ -183,7 +183,7 @@ Codex.
 
 ### 4. Choose GraphBuild in Usage
 Type: Behavior
-Status: planned
+Status: done
 Proof: Source examples 1 and 6 in the view; Frontend
 `system-settings-usage-tool` and a new GraphBuild frontend spec; E2E
 `configuration/system-settings-usage-tools.spec.ts` plus a GraphBuild tools
@@ -195,6 +195,23 @@ filters where their values still exist; switching back to Codex or Claude
 Code shows that tool's answer unchanged. The empty prompt names GraphBuild
 with the other tools. When only `grok-4.7` is recorded, the cohort note names
 unobserved Fast and long-context surcharges.
+
+Accepted proof: authored lint plus frontend `system-settings-usage` (13
+files, 39 tests) exit 0 at `44846b94` with uncommitted slice 4.
+`system-settings-usage-graphbuild.spec.ts` chooses GraphBuild, sees tariff
+`Grok 4.7 rate card read 2026-12-24 · standard speed · Grok 4.7 input-token
+equivalents`, point `Nov 1 · GraphBuild · 4,950`, keeps Effort `high`, and
+restores Codex `1,950` and Claude Code `6,000`. The empty prompt is `Select
+Codex, Claude Code or GraphBuild to show its token index.` E2E
+`configuration/system-settings-usage-graphbuild.spec.ts` imports parent and
+worker `usage.json` turns and sees `Nov 6 · GraphBuild · 4,950`, the
+GraphBuild tariff, the note `Fast and long-context surcharges are not
+observed`, one chart square, and unchanged Codex and Claude answers. Existing
+E2E tools and Codex Usage journeys stayed green with GraphBuild offered
+unchecked. After the refactor, authored lint plus frontend
+`system-settings-usage` (13 files, 39 tests) and E2E
+`configuration/system-settings-usage-graphbuild.spec.ts` (1 test) stayed exit
+0. The empty prompt now names offered tools from `usageTools`.
 
 ### 5. Show GraphBuild coverage honestly
 Type: Behavior
@@ -306,8 +323,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  slice 2:
-  `9a4fcfd431ec1337b2b1f81928526636cc76d4b8` on
+  slice 3:
+  `44846b940af94b81675447656d78d053e36142de` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
@@ -350,3 +367,10 @@ sessions; that host condition is named in the slice, not a readiness block.
   the Grok 4.7 reference rate. Chart and e2e median selectors now derive
   later-trace classes from `usageTools` order. The empty prompt still names
   only Codex and Claude Code until slice 4.
+- Slice 4 names GraphBuild in the empty Tools prompt from `usageTools` and
+  `usageToolName`. GraphBuild's square-trace observation derives its chart
+  slot from `usageTools` order and counts marks on the chart drawing, not
+  the summary or key swatches. Direct E2E `importUsageHistory` callers pass
+  `cursorSessionRoots`. A worker on another listed model remains slice 3
+  route proof; the view includes that worker in the combined GraphBuild
+  point.

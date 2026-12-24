@@ -92,7 +92,7 @@ export function usageToolsView(
       await expect
         .element(
           view.getByText(
-            "Select Codex or Claude Code to show its token index.",
+            "Select Codex, Claude Code or GraphBuild to show its token index.",
             { exact: true },
           ),
         )

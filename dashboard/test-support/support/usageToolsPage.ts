@@ -91,5 +91,18 @@ export function usageToolsView(
     async showsToolNotes(notes: readonly string[]) {
       await expect(trend.locator(".usage-tool-note")).toHaveText(notes);
     },
+    // GraphBuild's trace draws each measured task as a square.
+    async showsSquareTrace(count: number) {
+      const tool = usageTools.find(
+        (each) => usageToolName(each) === "GraphBuild",
+      );
+      if (tool === undefined)
+        throw new Error("GraphBuild is not a Usage tool.");
+      await expect(
+        chart.drawing.locator(
+          `rect.history-chart-point.history-chart-trace-${String(usageToolSlot(tool))}`,
+        ),
+      ).toHaveCount(count);
+    },
   };
 }

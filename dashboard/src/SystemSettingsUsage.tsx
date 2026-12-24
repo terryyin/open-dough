@@ -15,13 +15,22 @@ import { UsageDays } from "./UsageDays.tsx";
 import { UsageToolChoice } from "./UsageToolChoice.tsx";
 import {
   defaultSelection,
+  usageToolName,
   withTool,
   type UsageSelection,
 } from "./usageComparison.ts";
 import type { UsageSource } from "./usageSource.ts";
-import type { TokenIndexAnswer } from "./usageTokenIndex.ts";
+import { usageTools, type TokenIndexAnswer } from "./usageTokenIndex.ts";
 import { useUsageAnswers } from "./useUsageAnswers.ts";
 import "./system-settings-usage.css";
+
+// Offered tools as the empty prompt names them, in `usageTools` order.
+const offeredTools = usageTools.map(usageToolName);
+const lastOfferedTool = offeredTools.at(-1) ?? "";
+const offeredToolWords =
+  offeredTools.length < 2
+    ? lastOfferedTool
+    : `${offeredTools.slice(0, -1).join(", ")} or ${lastOfferedTool}`;
 
 // One store answers every tool; the latest check time any answer gives.
 const checkedAt = (answers: readonly TokenIndexAnswer[]) =>
@@ -124,7 +133,7 @@ export function SystemSettingsUsage({
       )}
       {none ? (
         <p className="settings-empty">
-          Select Codex or Claude Code to show its token index.
+          Select {offeredToolWords} to show its token index.
         </p>
       ) : answers === undefined ? (
         problem === undefined && (
