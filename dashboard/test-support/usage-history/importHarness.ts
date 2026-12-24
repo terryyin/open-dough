@@ -116,13 +116,30 @@ export const failing = (call: "rm" | "rename", suffix: string) => [
 
 type ImportFailure = { status: number | null; stderr: string };
 
+/** CLI flags for the native roots a usage-import test isolated. */
+export function usageImportRootArguments(
+  codexRoot: string,
+  claudeRoots: readonly string[] | undefined,
+  cursorRoots: readonly string[] | undefined,
+): string[] {
+  return [
+    "--codex-root",
+    codexRoot,
+    ...(claudeRoots ?? []).flatMap((root) => ["--claude-root", root]),
+    ...(cursorRoots ?? []).flatMap((root) => ["--cursor-root", root]),
+  ];
+}
+
 /** The exit status and error output of an import that fails. */
 export function importFailure(
   {
     home,
     since,
     responses,
-  }: Required<Pick<UsageImportOptions, "home" | "since" | "responses">>,
+    claudeRoots,
+    cursorRoots,
+  }: Required<Pick<UsageImportOptions, "home" | "since" | "responses">> &
+    Pick<UsageImportOptions, "claudeRoots" | "cursorRoots">,
   nativeRoot: string,
   nodeOptions: string[],
 ): ImportFailure {
@@ -135,8 +152,7 @@ export function importFailure(
         "import",
         "--home",
         home,
-        "--codex-root",
-        nativeRoot,
+        ...usageImportRootArguments(nativeRoot, claudeRoots, cursorRoots),
         "--since",
         since,
         "--responses",

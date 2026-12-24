@@ -12,6 +12,7 @@ import {
 } from "../../server/usageHistory.ts";
 import {
   claudeUsageRoots,
+  cursorUsageRoots,
   importUsageHistory,
 } from "../../server/usageImport.ts";
 import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
@@ -24,11 +25,23 @@ import {
   importFailure,
   keepOperationalLaunch,
   sessionTotals,
+  usageImportRootArguments,
   writeClaudeSession,
   writeCodexSession,
 } from "../../test-support/usage-history/importHarness.ts";
 
 const command = "dashboard/server/importUsageHistory.ts";
+
+const importOptions = (home: string, store: string, root: string) =>
+  makeMe.aUsageImportOptions
+    .with({
+      home,
+      store,
+      codexRoots: [root],
+      claudeRoots: claudeUsageRoots(home),
+      cursorRoots: cursorUsageRoots(home),
+    })
+    .please();
 
 test("the usage command resolves roots and store under --home and prints the import report and stored history", async ({
   home,
@@ -95,14 +108,7 @@ test("a failed replacement reports the injected command error, keeps the previou
   root,
 }) => {
   const store = usageHistoryFile(home);
-  const options = makeMe.aUsageImportOptions
-    .with({
-      home,
-      store,
-      codexRoots: [root],
-      claudeRoots: claudeUsageRoots(home),
-    })
-    .please();
+  const options = importOptions(home, store, root);
   keepOperationalLaunch(home, launch("atomic", "turn"));
   const first = makeMe.aCodexRollout
     .forSession("atomic")
@@ -161,14 +167,7 @@ test("cross-process writers both land after waiting for the shared lock, and a r
       .please(),
   );
   const store = usageHistoryFile(home);
-  const options = makeMe.aUsageImportOptions
-    .with({
-      home,
-      store,
-      codexRoots: [earlier],
-      claudeRoots: claudeUsageRoots(home),
-    })
-    .please();
+  const options = importOptions(home, store, earlier);
   await importUsageHistory(options);
   const before = await readUsageHistory(store);
   writeCodexSession(
@@ -197,8 +196,11 @@ test("cross-process writers both land after waiting for the shared lock, and a r
         "import",
         "--home",
         home,
-        "--codex-root",
-        nativeRoot,
+        ...usageImportRootArguments(
+          nativeRoot,
+          options.claudeRoots,
+          options.cursorRoots,
+        ),
       ],
       {
         env: { ...process.env, HOME: home },

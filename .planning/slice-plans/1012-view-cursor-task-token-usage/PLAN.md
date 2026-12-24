@@ -293,3 +293,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   tasks, matching the story's deferred cloud usage.
 - `usageScan.ts` is 218 lines after slice 1. Slice 2 must keep GraphBuild
   collection in its own module so scan stays at or under 250.
+- Slice 1 CI `dashboard-backend` failed because CLI import tests omitted
+  GraphBuild transcript roots after the importer defaulted them. CLI import
+  tests that compare a programmatic store with a CLI process must isolate
+  those roots. Slice 2 adds `--cursor-session-root`; the same isolation
+  applies to GraphBuild session usage roots.
