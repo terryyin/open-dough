@@ -298,7 +298,7 @@ stayed green after the shared Grok 4.7 index helper (2 tests, exit 0).
 
 ### 8. Price this machine's GraphBuild history and validate natively
 Type: Behavior
-Status: planned
+Status: done
 Proof: Retained run record in this plan: backup path, import command and
 report counts, the real dashboard GraphBuild cohort before and after, one
 Refresh adding a finished launch that has `usage.json`, and `grok usage`
@@ -315,6 +315,28 @@ fix before closing. This slice needs this Mac, GraphBuild sessions under
 `~/.grok/agent-host/sessions`, and changes only the developer's local store
 after the backup. Recovered GraphBuild tasks whose launch records are gone
 are proved with fixtures in slice 1; this machine currently has none.
+
+Accepted proof: live store backup `slice8-usage-store-backup.json` matched
+sha256 `eeba198928015678af69956ab6eb687498b9053c3976801da7362d8a5f3778e4`.
+The first offline import hung on `usageGit` in
+`/Users/terryyin/Documents/stock analysis`; the store still matched the
+backup. After the timeout fix, authored lint plus backend
+`usage-history/usage-git-timeout` and `usage-history/recovered-tasks`
+(2 files, 2 tests) exited 0 at `6173c23a` with uncommitted slice 8. Offline
+import then exited 0: files 20226, tasks 5174, observations 670900, cursor
+425. Worktree token index after import, `checkedAt`
+`2026-12-24T16:54:39.468Z`, priced GraphBuild execution 3 / 257 unavailable,
+refinement 4 / 147, ad-hoc 4 / 7, zero-index 0. Session
+`7045c30f-1727-4d82-82dc-a1d86c5b5f96` `usage.json` totals match `grok usage`
+(input 135200213, output 971421); the stored session has 41 responses and
+the same inclusive input and output. Refresh exited 0 at
+`2026-12-24T16:55:59.828Z`; every finished launch with `usage.json` was
+already stored. After Refresh, GraphBuild Execution UI shows
+`22 tasks · 19 usage unavailable` and points 9,329,057; 27,318,268;
+43,433,900. After the refactor, authored lint plus the same backend command
+(2 files, 3 tests) stayed exit 0. Native import, Refresh, control total and
+UI were reused: the refactor left the 15s default and hung-cwd cache
+unchanged. Live store left post-import, post-Refresh; backup retained.
 
 ## Local gates and execution discipline
 
@@ -369,8 +391,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  slice 6:
-  `2761f5a641af700ffb58845dd3c91e3941a881c2` on
+  slice 7:
+  `6173c23a0a3f82bd81613fc1b0e7f1ad5f8d08be` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
@@ -451,6 +473,15 @@ sessions; that host condition is named in the slice, not a readiness block.
   Independent Grok 4.7 indices in GraphBuild backend and e2e specs share
   `dashboard/test-support/usage-history/graphBuildIndex.ts`. `usageRefresh.ts`
   is 75 lines.
+- Slice 8 priced this Mac's GraphBuild history. A hung Git read in one
+  checkout stalled the offline import; `usageGit` now times out at 15s and
+  treats later reads of that folder as missing evidence. Live store
+  GraphBuild counters live on `sessions`, not `observations`. Native Refresh
+  added no new finished launch because import had already stored every
+  launch with `usage.json`. The slice clock undercounted after the killed
+  import left its run record open; reconstructed active time excluding that
+  hang is about 8 minutes. The live store was left post-import and
+  post-Refresh; the backup remains in the worktree evidence directory.
 
 ## Story obligations
 
@@ -458,3 +489,13 @@ sessions; that host condition is named in the slice, not a readiness block.
 Reported: slice 5 — "Worker-ran evidence from a parent Task or CallDynamicTool Task call is implemented in `cursorUsageCoverage.ts` `spawnedWorker`. The coverage spec proves the `subagents/` id path only."
 Story clause: "If a worker ran and its usage is unavailable, show the observed parent usage and the coverage gap."
 Disposition: proved by slice 5: `dashboard/backend-tests/usage-history/cursor-coverage.spec.ts:136` stores a GraphBuild launch whose worker ran as a `subagents/` id without worker usage, returns partial `missing-worker-evidence` with the parent index, and keeps it out of the average. Twelve dashboard GraphBuild transcripts on this Mac show that every launch with worker turns also wrote `subagents/` ids; CallDynamicTool Task appears on those same launches, so the promised gap still follows the proved subagents evidence.
+
+### G2. Native Refresh adding a finished GraphBuild launch was not observed
+Reported: slice 8 — "The plan asked Refresh to add a finished launch that has `usage.json`. Import had already stored every such launch. Refresh was observed. No live launch was fabricated."
+Story clause: "Refresh also brings in the GraphBuild usage of known tasks' sessions written since the last check."
+Disposition: proved by slice 7: `dashboard/backend-tests/usage-history/token-index-refresh-cursor.spec.ts:150` Refresh after a new GraphBuild launch stores parent and worker usage once; `e2e/configuration/system-settings-usage-graphbuild-refresh.spec.ts:174` sees the new GraphBuild point after Refresh. Native slice 8 Refresh ran (`slice8-usage-refresh.log` exit 0, `checkedAt` `2026-12-24T16:55:59.828Z`); `slice8-refresh-precheck.log` and `slice8-refresh-after.log` show every finished launch with `usage.json` already stored by import and none remaining unstored. The four leftover `usage.json` files are not dashboard launches (`slice8-probe-sessions.log`).
+
+### G3. After-import Refinement and Ad hoc UI snapshots were still loading
+Reported: slice 8 — "After-import UI for Refinement and Ad hoc was not retained as a loaded snapshot. After-import token index and after-Refresh UI cover those workflows."
+Story clause: "Choose GraphBuild and Execution with All models and Any effort → each finished GraphBuild Execution launch is one point with its Token index."
+Disposition: proved by slice 8: `slice8-cohort-after.log` after import shows refinement 4 priced / 147 unavailable and ad-hoc 4 priced / 7 unavailable, with zero-index 0; `slice8-ui/after-refresh-graphbuild-refinement.yml` and `slice8-ui/after-refresh-graphbuild-ad-hoc.yml` show those workflows loaded with priced points and usage-unavailable counts.
