@@ -12,6 +12,7 @@ import {
 } from "../../server/usageHistory.ts";
 import {
   claudeUsageRoots,
+  cursorSessionUsageRoots,
   cursorUsageRoots,
   importUsageHistory,
 } from "../../server/usageImport.ts";
@@ -40,6 +41,7 @@ const importOptions = (home: string, store: string, root: string) =>
       codexRoots: [root],
       claudeRoots: claudeUsageRoots(home),
       cursorRoots: cursorUsageRoots(home),
+      cursorSessionRoots: cursorSessionUsageRoots(home),
     })
     .please();
 
@@ -196,11 +198,7 @@ test("cross-process writers both land after waiting for the shared lock, and a r
         "import",
         "--home",
         home,
-        ...usageImportRootArguments(
-          nativeRoot,
-          options.claudeRoots,
-          options.cursorRoots,
-        ),
+        ...usageImportRootArguments(nativeRoot, options),
       ],
       {
         env: { ...process.env, HOME: home },

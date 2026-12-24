@@ -17,6 +17,7 @@ import {
 } from "../../server/usageHistory.ts";
 import {
   claudeUsageRoots,
+  cursorSessionUsageRoots,
   cursorUsageRoots,
   importUsageHistory,
 } from "../../server/usageImport.ts";
@@ -54,6 +55,7 @@ const importOptions = (home: string, root: string) =>
       codexRoots: [root],
       claudeRoots: claudeUsageRoots(home),
       cursorRoots: cursorUsageRoots(home),
+      cursorSessionRoots: cursorSessionUsageRoots(home),
     })
     .please();
 

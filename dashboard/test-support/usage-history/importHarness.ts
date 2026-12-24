@@ -58,6 +58,32 @@ export function writeCursorSession(
 }
 
 /**
+ * Writes a built GraphBuild `usage.json` and effort sidecar under
+ * `<root>/<sessionId>/`.
+ */
+export function writeCursorSessionUsage(
+  root: string,
+  built: {
+    sessionId: string;
+    effort: string;
+    usage: object;
+  },
+): string {
+  if (built.sessionId.length === 0) {
+    throw new Error("writeCursorSessionUsage requires a session id");
+  }
+  const directory = path.join(root, built.sessionId);
+  mkdirSync(directory, { recursive: true });
+  const file = path.join(directory, "usage.json");
+  writeFileSync(file, `${JSON.stringify(built.usage, null, 2)}\n`);
+  writeFileSync(
+    path.join(directory, "grok-session-effort"),
+    `grok-4.7\n${built.effort}\n`,
+  );
+  return file;
+}
+
+/**
  * Raw JSONL path under proof (compressed archives, partial directories, empty
  * broken files, Claude `subagents/` layout). Prefer `writeCodexSession` or
  * `writeClaudeSession` for ordinary built sessions.
@@ -119,14 +145,21 @@ type ImportFailure = { status: number | null; stderr: string };
 /** CLI flags for the native roots a usage-import test isolated. */
 export function usageImportRootArguments(
   codexRoot: string,
-  claudeRoots: readonly string[] | undefined,
-  cursorRoots: readonly string[] | undefined,
+  roots: {
+    readonly claudeRoots?: readonly string[] | undefined;
+    readonly cursorRoots?: readonly string[] | undefined;
+    readonly cursorSessionRoots?: readonly string[] | undefined;
+  },
 ): string[] {
   return [
     "--codex-root",
     codexRoot,
-    ...(claudeRoots ?? []).flatMap((root) => ["--claude-root", root]),
-    ...(cursorRoots ?? []).flatMap((root) => ["--cursor-root", root]),
+    ...(roots.claudeRoots ?? []).flatMap((root) => ["--claude-root", root]),
+    ...(roots.cursorRoots ?? []).flatMap((root) => ["--cursor-root", root]),
+    ...(roots.cursorSessionRoots ?? []).flatMap((root) => [
+      "--cursor-session-root",
+      root,
+    ]),
   ];
 }
 
@@ -138,8 +171,12 @@ export function importFailure(
     responses,
     claudeRoots,
     cursorRoots,
+    cursorSessionRoots,
   }: Required<Pick<UsageImportOptions, "home" | "since" | "responses">> &
-    Pick<UsageImportOptions, "claudeRoots" | "cursorRoots">,
+    Pick<
+      UsageImportOptions,
+      "claudeRoots" | "cursorRoots" | "cursorSessionRoots"
+    >,
   nativeRoot: string,
   nodeOptions: string[],
 ): ImportFailure {
@@ -152,7 +189,11 @@ export function importFailure(
         "import",
         "--home",
         home,
-        ...usageImportRootArguments(nativeRoot, claudeRoots, cursorRoots),
+        ...usageImportRootArguments(nativeRoot, {
+          claudeRoots,
+          cursorRoots,
+          cursorSessionRoots,
+        }),
         "--since",
         since,
         "--responses",

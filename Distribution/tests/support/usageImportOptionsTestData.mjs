@@ -3,7 +3,7 @@ import path from "node:path";
 
 /** @typedef {import("../../../dashboard/server/usageImport.ts").UsageImportOptions} UsageImportOptions */
 /** @typedef {Required<Pick<UsageImportOptions, "home" | "store" | "codexRoots" | "claudeRoots">> &
- *   Pick<UsageImportOptions, "cursorRoots">} UsageImportInputs */
+ *   Pick<UsageImportOptions, "cursorRoots" | "cursorSessionRoots">} UsageImportInputs */
 /** @typedef {UsageImportInputs & Required<Pick<UsageImportOptions, "since" | "responses">>} RetainedUsageImportOptions */
 
 export class UsageImportOptionsBuilder {
@@ -18,6 +18,9 @@ export class UsageImportOptionsBuilder {
         ...(inputs.cursorRoots === undefined
           ? {}
           : { cursorRoots: [...inputs.cursorRoots] }),
+        ...(inputs.cursorSessionRoots === undefined
+          ? {}
+          : { cursorSessionRoots: [...inputs.cursorSessionRoots] }),
         since: "2026-09-16T00:00:00+08:00",
         responses: path.join(inputs.home, "import-responses.json"),
       }),

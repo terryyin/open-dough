@@ -6,6 +6,7 @@ import { hasUsageAssignment } from "./usageTaskAssignment.ts";
 import { readConfiguredUsageProjects } from "./configuredProjectDocument.ts";
 import type { UsageHistory } from "./usageHistoryDocument.ts";
 import {
+  usageHosts,
   usageTokenCategories,
   type UsageAssociation,
   type UsageObservation,
@@ -132,7 +133,7 @@ export function usageImportSummary(
       ...usage(responses),
       taskCoverage,
       byHost: Object.fromEntries(
-        (["codex", "claude"] as const).map((host) => [
+        usageHosts.map((host) => [
           host,
           {
             tasks: selected.filter((task) => task.host === host).length,

@@ -56,7 +56,11 @@ const measurementSchema = z.object({
   rootTurnId: z.string().optional(),
   parentSessionId: z.string().optional(),
   at: z.iso.datetime().optional(),
-  definition: z.enum(["codex-inclusive-input", "claude-disjoint-input"]),
+  definition: z.enum([
+    "codex-inclusive-input",
+    "claude-disjoint-input",
+    "cursor-inclusive-input",
+  ]),
   reported: z.record(z.string(), z.number().int().nonnegative()),
   tokens: usageTokensSchema,
   completion: z

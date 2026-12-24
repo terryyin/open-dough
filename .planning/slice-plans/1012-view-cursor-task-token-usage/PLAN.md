@@ -123,7 +123,7 @@ tool=cursor`. Agent-effort selection stayed green (10 tests).
 
 ### 2. Read GraphBuild session usage into the store
 Type: Structure
-Status: planned
+Status: done
 Proof: New backend `usage-history/cursor-usage` spec: fixture session with
 parent and worker turns, inclusive input, model and effort; repeated import
 counts each `turnId` once; a missing `usage.json` leaves the task without
@@ -135,6 +135,17 @@ maps turns onto usage records with definition `cursor-inclusive-input`, and
 writes through the same store lock and contribution replacement. Import grows
 a GraphBuild root beside the Codex and Claude roots. Enables slice 3's
 pricing. `nativeUsageFiles` stays the jsonl walker.
+
+Accepted proof: authored lint plus backend `usage-history/cursor-usage`,
+`codex-usage`, `claude-usage`, `cursor-retained-usage`, `import-report`,
+`earlier-store-conversion` and `usage-history-write-failures` (9 files, 20
+tests) and `typecheck:dashboard`, both exit 0 after the refactor replacement
+run at `e1da320` with uncommitted slice 2. `cursor-usage.spec.ts` stores
+parent and worker turns once with inclusive input, model and effort; a second
+import leaves the store unchanged; a missing `usage.json` leaves counters
+null; CLI-shaped turns without `turnId` are ignored. Codex and Claude import
+specs stayed green. `usageTools` remains `["codex","claude"]`. Refresh is
+unchanged.
 
 ### 3. Price GraphBuild Token index at the Usage route
 Type: Behavior
@@ -273,8 +284,10 @@ sessions; that host condition is named in the slice, not a readiness block.
 - Mode: story-branch. Checkout:
   `/Users/terryyin/git/open-dough/.worktrees/view-token-usage-for-dashboard-launched-cursor-t`.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
-- Published claim / previously published base at slice 1 delivery:
-  `dceab19375a5304fd5ed845250443e52da4452ba` on
+- Published claim at Take:
+  `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
+  the slice 1 CI repair:
+  `e1da320123a55bfd2f2346cac14b2ca03e51de05` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Host-bridge probe
@@ -288,13 +301,20 @@ sessions; that host condition is named in the slice, not a readiness block.
   listing stays Codex and Claude after usage hosts admit `cursor`.
 - GraphBuild recovered tasks come from parent transcripts under
   `~/.grok/agent-host/projects`; `usageScan.ts` already walks those
-  transcripts. Slice 2 still owns `usage.json` collection.
+  transcripts. GraphBuild `usage.json` collection lives in `cursorUsage.ts`.
 - Hosted `location: "cloud"` cursor launches stay out of retained usage
   tasks, matching the story's deferred cloud usage.
-- `usageScan.ts` is 218 lines after slice 1. Slice 2 must keep GraphBuild
-  collection in its own module so scan stays at or under 250.
+- `usageScan.ts` was 218 lines after slice 1. Slice 2 kept GraphBuild
+  collection in `cursorUsage.ts`; scan is 232 lines.
 - Slice 1 CI `dashboard-backend` failed because CLI import tests omitted
   GraphBuild transcript roots after the importer defaulted them. CLI import
   tests that compare a programmatic store with a CLI process must isolate
   those roots. Slice 2 adds `--cursor-session-root`; the same isolation
   applies to GraphBuild session usage roots.
+- Direct `importUsageHistory` callers must pass `cursorSessionRoots`. Only
+  the CLI defaults `<home>/.grok/agent-host/sessions`. The `--home`
+  default-resolution case still omits explicit roots.
+- Inclusive input mapping is shared by Codex and GraphBuild in
+  `inclusiveUsageCounters.ts`. Codex still reports `total_tokens`.
+  `usageScan.ts` is 232 lines after slice 2; GraphBuild collection lives in
+  `cursorUsage.ts`. `usageTools` stays Codex and Claude until slice 3/4.

@@ -19,6 +19,7 @@ import {
   codexCoverage,
   codexLineage,
 } from "./codexUsageLineage.ts";
+import { collectCursorSessionUsage, cursorAssociation } from "./cursorUsage.ts";
 import {
   cursorTranscriptFiles,
   readCursorTranscriptTasks,
@@ -41,6 +42,7 @@ export type UsageScanOptions = {
   claudeFiles?: string[];
   claudeRoots?: string[];
   cursorRoots?: string[];
+  cursorSessionRoots?: string[];
   since: string;
   store?: string;
   retainNativeObservations?: boolean;
@@ -135,6 +137,13 @@ export async function scanUsageHistory(
     },
     [...taskMap.values()],
   );
+  files += await collectCursorSessionUsage(
+    options.cursorSessionRoots ?? [],
+    [...taskMap.values(), ...recovered],
+    since,
+    gaps,
+    observations,
+  );
   const unrelated = (observation: UsageObservation) => {
     let session: string | undefined = observation.sessionId;
     const seen = new Set<string>();
@@ -170,7 +179,9 @@ export async function scanUsageHistory(
       const resolved = claudeAssociation(observation, tasks, claude);
       observations.set(observation.id, resolved.observation);
       associations.push(resolved.association);
-    } else associations.push(codexAssociation(observation, tasks, lineage));
+    } else if (observation.host === "cursor")
+      associations.push(cursorAssociation(observation, tasks));
+    else associations.push(codexAssociation(observation, tasks, lineage));
   }
   gaps.push(...claudeCoverage(claude));
   gaps.push(...codexCoverage(lineage));

@@ -1,5 +1,4 @@
-import { hasUsageAssignment } from "./usageTaskAssignment.ts";
-import { usageTaskJoinSources } from "./usageTaskJoinSources.ts";
+import { usageAssociationFromNamedTasks } from "./usageTaskAssignment.ts";
 // Native identity evidence is independent of file discovery order. Only explicit
 // containing-thread metadata and parent links establish a worker's ancestry.
 import { nativeUsageFileName, objectOf, stringOf } from "./nativeUsageFiles.ts";
@@ -122,20 +121,10 @@ export function codexAssociation(
               turn === observation.rootTurnId || turn === observation.turnId,
           ),
       );
-  const candidates = named.filter(hasUsageAssignment);
+  const association = usageAssociationFromNamedTasks(observation.id, named);
   return {
-    observationId: observation.id,
-    taskId: candidates.length === 1 ? (candidates[0]?.id ?? null) : null,
-    // Tasks whose assignment does not hold stay named when no other task is,
-    // so the response returns to one that regains it.
-    candidates: (candidates.length > 0 ? candidates : named).map(
-      (task) => task.id,
-    ),
-    sources: uniqueFacts([
-      ...chain.sources,
-      ...candidates.flatMap(usageTaskJoinSources),
-    ]),
-    gaps: candidates.length === 1 ? [] : ["unresolved-task-association"],
+    ...association,
+    sources: uniqueFacts([...chain.sources, ...association.sources]),
   };
 }
 

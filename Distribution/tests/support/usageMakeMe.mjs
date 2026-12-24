@@ -17,6 +17,7 @@ import { TokenIndexAnswerBuilder } from "./usageAnswerTestData.mjs";
 import { CodexRolloutBuilder } from "./codexRolloutTestData.mjs";
 import { ClaudeTranscriptBuilder } from "./claudeTranscriptTestData.mjs";
 import { CursorTranscriptBuilder } from "./cursorTranscriptTestData.mjs";
+import { CursorSessionUsageBuilder } from "./cursorSessionUsageTestData.mjs";
 
 /**
  * Usage-history builders exposed on MakeMe (fresh on each access).
@@ -34,6 +35,7 @@ import { CursorTranscriptBuilder } from "./cursorTranscriptTestData.mjs";
  * @property {CodexRolloutBuilder} aCodexRollout
  * @property {ClaudeTranscriptBuilder} aClaudeTranscript
  * @property {CursorTranscriptBuilder} aCursorTranscript
+ * @property {CursorSessionUsageBuilder} aCursorSessionUsage
  */
 
 /** @returns {PropertyDescriptorMap} */
@@ -43,6 +45,12 @@ export function usageMakeMeProperties() {
       enumerable: true,
       get() {
         return new CursorTranscriptBuilder();
+      },
+    },
+    aCursorSessionUsage: {
+      enumerable: true,
+      get() {
+        return new CursorSessionUsageBuilder();
       },
     },
     aUsageTask: {

@@ -1,6 +1,7 @@
 // Source-specific assignment corrections share the task reconciliation owner.
 // Missing sources never reject legacy boundaries; all evidence remains audit.
 import { uniqueFacts } from "./usageReconciliation.ts";
+import { usageTaskJoinSources } from "./usageTaskJoinSources.ts";
 import type { UsageTask, UsageAssociation } from "./usageRecords.ts";
 export function hasUsageAssignment(task: UsageTask) {
   if (
@@ -24,6 +25,24 @@ export function hasUsageAssignment(task: UsageTask) {
         ),
     ),
   );
+}
+// One assigned named task owns the response. Unassigned named tasks stay
+// candidates when no assigned task is, so the response returns to one that
+// regains assignment.
+export function usageAssociationFromNamedTasks(
+  observationId: string,
+  named: readonly UsageTask[],
+): UsageAssociation {
+  const candidates = named.filter(hasUsageAssignment);
+  return {
+    observationId,
+    taskId: candidates.length === 1 ? (candidates[0]?.id ?? null) : null,
+    candidates: (candidates.length > 0 ? candidates : named).map(
+      (task) => task.id,
+    ),
+    sources: candidates.flatMap(usageTaskJoinSources),
+    gaps: candidates.length === 1 ? [] : ["unresolved-task-association"],
+  };
 }
 export function reconcileTaskAssignment(
   task: UsageTask,
