@@ -246,7 +246,7 @@ production, or the E2E specs.
 
 ### 6. Split Refresh readings by host
 Type: Structure
-Status: planned
+Status: done
 Proof: Existing `usage-history/token-index-refresh` and
 `token-index-refresh-claude` specs stay green; `usageRefresh.ts` is at or
 under 250 lines.
@@ -255,6 +255,16 @@ Internal change: move Codex and Claude readings out of `usageRefresh.ts` so
 Refresh remains the shared cutoff, catalog, write and check time. Preserved
 behavior: Refresh still brings Codex and Claude usage written since the last
 check. Enables slice 7's GraphBuild reading without passing the size check.
+
+Accepted proof: authored lint plus backend `usage-history/token-index-refresh`,
+`repeated-checks`, `usage-check-freshness`, `token-index-provisional`,
+`native-reader-gaps` and `earlier-store-conversion` (12 files, 35 tests) exit
+0 at `f9baaecb` with uncommitted slice 6. Codex Refresh still reads changed
+roots and older workers without double-counting (`SEED-7#first` 2_900,
+`SEED-7#second` 6_150); Claude Refresh still imports the new launch and its
+worker once and excludes unrelated sessions (1_950 and 4_900). After the
+refactor, the same command stayed exit 0 at `f9baaecb` with the shared
+history cutoff in `usageRefreshReading.ts`. `usageRefresh.ts` is 67 lines.
 
 ### 7. Refresh brings in GraphBuild usage
 Type: Behavior
@@ -267,7 +277,9 @@ Claude Refresh cases stay green.
 
 Behavior: a GraphBuild launch finishes after the last check → Refresh → its
 parent and worker usage appear once; Refresh again changes nothing. The
-checking indication stays “Checking for new usage…”.
+checking indication stays “Checking for new usage…”. GraphBuild Refresh
+reuses one known-session rule with `knownCursorSessions` and `taskSessions`
+rather than adding a third copy.
 
 ### 8. Price this machine's GraphBuild history and validate natively
 Type: Behavior
@@ -342,8 +354,8 @@ sessions; that host condition is named in the slice, not a readiness block.
   Branch: `cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Published claim at Take:
   `dceab19375a5304fd5ed845250443e52da4452ba`. Previously published base after
-  the slice 4 CI repair:
-  `8fa6ce2178568a5b8be6893b0f6643d5209ca699` on
+  slice 5:
+  `f9baaecb6777617e4f627778be833c0ce7bb4bac` on
   `origin/cursor/view-token-usage-for-dashboard-launched-cursor-t`.
 - Replanning permission: existing planning authority preserved.
 - CI: GitHub Actions `ci.yml` on `terryyin/open-dough`. Managed delivery
@@ -406,6 +418,13 @@ sessions; that host condition is named in the slice, not a readiness block.
   write `subagents/` ids matching `usage:` worker turns; slice 5 coverage
   proof uses that subagents evidence. `usageScan.ts` is 238 lines after
   calling GraphBuild coverage.
+- Slice 6 moved Codex and Claude Refresh readings into
+  `codexUsageReading.ts` and `claudeUsageReading.ts`. Shared `HostReading`
+  helpers and the parsed `usageHistorySince` cutoff live in
+  `usageRefreshReading.ts`. `usageRefresh.ts` is 67 lines. GraphBuild
+  collection's `knownCursorSessions` and Refresh's `taskSessions` both
+  collect a host's task session ids; slice 7 should reuse one rule when it
+  adds GraphBuild Refresh.
 
 ## Story obligations
 
