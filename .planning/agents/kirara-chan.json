@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Kirara-chan",
+  "email": "kirara-chan@example.org",
+  "identity": "SEED-360#view-cursor-task-token-usage",
+  "mode": "story-branch",
+  "branch": "cursor/view-token-usage-for-dashboard-launched-cursor-t",
+  "host": "cursor",
+  "model": "grok-4.7"
+}

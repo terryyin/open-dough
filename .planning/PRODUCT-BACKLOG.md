@@ -28,13 +28,14 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage ([plan](slice-plans/1012-view-cursor-task-token-usage/PLAN.md))
+
 ## Backlog list
 
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
 - [Connect to a Codex Cloud session from another dashboard](seeds/SEED-339-dashboard-cloud-agent-launches.md#connect-to-codex-cloud-from-another-dashboard) — SEED-339#connect-to-codex-cloud-from-another-dashboard
-- [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Evaluate immediate submit and close](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#evaluate-immediate-submit-and-close) — SEED-398#evaluate-immediate-submit-and-close
 - [Publish the exact candidate from a moved workspace](seeds/SEED-464-optimize-distribution-test-feedback.md#publish-the-exact-candidate-from-a-moved-workspace) — SEED-464#publish-the-exact-candidate-from-a-moved-workspace
 - [Choose settings, see input requests and start ad hoc work in Claude Code cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#extend-claude-code-cloud-launches) — SEED-339#extend-claude-code-cloud-launches
