@@ -1,5 +1,6 @@
 // When the page asks for its machine overview (`./machineOverview.ts`): at
-// once when shown, when asked again, when the projects change, when the live
+// once when shown, afresh so a listing begun before the page was seen again
+// cannot answer it, when asked again, when the projects change, when the live
 // notice names another revision, or when a view needs Done history no read
 // has asked for; otherwise at the fallback interval.
 
@@ -54,7 +55,8 @@ export function useMachineOverviewSchedule({
   const [settledFor, setSettledFor] = useState<typeof projects>();
   const [requested, setRequested] = useState(0);
   const lastRequested = useRef(0);
-  // Explicit fresh requests wait for an observation begun after the ask.
+  // Explicit fresh requests, and a page seen again, wait for an observation
+  // begun after the ask.
   const freshAsk = useRef<symbol | undefined>(undefined);
   const reread = useCallback(() => {
     setRequested((value) => value + 1);
@@ -95,7 +97,10 @@ export function useMachineOverviewSchedule({
       lastAskedNotice.current = liveNotice()?.latest;
       const fresh = freshAsk.current;
       readNow(
-        { signal: unwanted.signal, fresh: fresh !== undefined },
+        {
+          signal: unwanted.signal,
+          fresh: fresh !== undefined || visibility === "revealed",
+        },
         (succeeded) => {
           if (freshAsk.current === fresh) freshAsk.current = undefined;
           lastReadSucceeded.current = succeeded;

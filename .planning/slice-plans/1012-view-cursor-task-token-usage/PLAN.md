@@ -374,3 +374,9 @@ sessions; that host condition is named in the slice, not a readiness block.
   `cursorSessionRoots`. A worker on another listed model remains slice 3
   route proof; the view includes that worker in the combined GraphBuild
   point.
+- Slice 4 CI `e2e / shard 4/6` failed
+  `e2e/terminals/agent-terminal-submit-and-close.spec.ts` because a page
+  seen again joined an in-flight Working listing. A revealed machine
+  overview read now asks afresh in `machineOverviewSchedule.ts`, matching
+  an explicit fresh reread. Opening and regular visible polls stay
+  unmarked.
