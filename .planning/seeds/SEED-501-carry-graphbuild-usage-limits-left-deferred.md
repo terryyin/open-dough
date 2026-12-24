@@ -30,4 +30,4 @@ Grok Build cloud launches and their usage contract stay with
 [Carry the Grok Build cloud behaviors the first launch left deferred](SEED-339-dashboard-cloud-agent-launches.md#carry-the-deferred-grok-build-cloud-behaviors).
 
 These came from
-[View token usage for dashboard-launched Cursor tasks](SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage).
+`14dcc3ad30b333ad8530ccc858037941094a1004:.planning/seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage`.
