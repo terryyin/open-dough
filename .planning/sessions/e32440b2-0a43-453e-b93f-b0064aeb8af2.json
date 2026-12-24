@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e32440b2-0a43-453e-b93f-b0064aeb8af2",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-24T06:53:43.692Z",
+  "story": "SEED-360#view-cursor-task-token-usage",
+  "ranges": [
+    {
+      "base": "1e777ab0378ff672d51ee30d312e352869dc677d",
+      "candidate": "2d93c16c85424561205960419547c786c2da312e"
+    }
+  ]
+}
