@@ -1,43 +1,41 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-12-21 (Asia/Singapore)
+## Combined maintenance — 2026-12-27 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard. Open Dough's, Pygardon's and Lizard's logs changed since the
-previous cycle. Terry Talks has process retrospectives enabled and has no
-canonical log. Mahjong has no `.planning/open-dough.json`, so its process
-retrospective is off and it is outside the source set. See the
-[watch assessment](near-term-watch-list.md).
+and Lizard. All but Clipboard's log changed since the previous cycle. Terry
+Talks has process retrospectives enabled and has no canonical log. Mahjong has
+no `.planning/open-dough.json`, so its process retrospective is off and it is
+outside the source set. See the [watch assessment](near-term-watch-list.md).
 
-The local phase moved Open Dough's DD-705 and nine Pygardon records to their
-projects' findings. New shared identities: [ODF-631](findings/ODF-631.md) to
-[ODF-640](findings/ODF-640.md).
+The local phase moved DD-519 and DD-521 to Doughnut's own findings. New shared
+identities: [ODF-641](findings/ODF-641.md) to [ODF-652](findings/ODF-652.md).
 
-[ODF-633](findings/ODF-633.md) leads, as the only selection. The installed CI
-diagnostic cannot read job logs that contain terminal colours through GitHub CLI
-2.108.0. It is reproduced, it removes the evidence exactly when CI fails, and it
-reaches every installation as the CLI is updated.
+[ODF-516](findings/ODF-516.md) leads. Plans still name oversized files without
+deciding how to split them, in three executions on the current release and
+eighteen in all with [ODF-415](findings/ODF-415.md). The rule exists and is
+missed, so the response is a check.
+[ODF-539](findings/ODF-539.md) is second: a stopped command makes the slice
+clock hide later work and miss an overrun.
 
-[ODF-150](findings/ODF-150.md) was the strongest alternative and has the larger
-demonstrated cost: four executions with red CI in three days, all after the
-latest response. It is not queued, because three responses in a row have not
-held; see the decision below.
-[ODF-600](findings/ODF-600.md) had 25 further executions, all before Pygardon
-declared its exclusion, and then its first success.
+[ODF-141](findings/ODF-141.md#assessment-2026-12-27) was the strongest
+alternative and costs more tokens each time. It is an **Other** finding, so it
+waits for a decision.
 
-**Decisions** (Terry, 2026-12-21): [ODF-150](findings/ODF-150.md#response-observation-2026-12-21)
-— hosted CI is the detector and no further response is queued;
-[ODF-480](findings/ODF-480.md) — queued second; [ODF-634](findings/ODF-634.md)
-with [ODF-479](findings/ODF-479.md) — queued third;
-[ODF-631](findings/ODF-631.md), [ODF-632](findings/ODF-632.md),
-[ODF-635](findings/ODF-635.md), [ODF-636](findings/ODF-636.md),
-[ODF-638](findings/ODF-638.md) and [ODF-640](findings/ODF-640.md) — no
-response, left as they are.
+**Decisions waiting for Terry.** Recommended to act:
+[ODF-557](findings/ODF-557.md) in Lizard, [ODF-141](findings/ODF-141.md),
+[ODF-644](findings/ODF-644.md) with [ODF-645](findings/ODF-645.md), and
+[ODF-651](findings/ODF-651.md). Recommended to leave:
+[ODF-631](findings/ODF-631.md), [ODF-639](findings/ODF-639.md),
+[ODF-641](findings/ODF-641.md), [ODF-642](findings/ODF-642.md),
+[ODF-643](findings/ODF-643.md), [ODF-646](findings/ODF-646.md),
+[ODF-647](findings/ODF-647.md), [ODF-649](findings/ODF-649.md),
+[ODF-650](findings/ODF-650.md) and [ODF-652](findings/ODF-652.md).
 
-Earlier priorities, dispositions and the decisions of 2026-12-14 are
-[recoverable in Git](https://github.com/terryyin/open-dough/blob/75a69db9c941ca4ca90f57c26b0edd88602e8331/docs/maintainer/finding-names.md).
+Earlier priorities, dispositions and the decisions of 2026-12-21 are
+[recoverable in Git](https://github.com/terryyin/open-dough/blob/f43ba6de37d5a26c002b7b0a060a6ada4dca205f/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-640.
+Codes are permanent. Highest allocated is ODF-652.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -509,3 +507,15 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-638 — [A new test file is written over an existing suite](findings/ODF-638.md) <a id="odf-638"></a>
 ## ODF-639 — [A matching rule is accepted on its examples although it fails on unchanged input](findings/ODF-639.md) <a id="odf-639"></a>
 ## ODF-640 — [A plan leaves the owner of a rule open and the refactor pass stops for it](findings/ODF-640.md) <a id="odf-640"></a>
+## ODF-641 — [A premise about kept edits is tried only outside the file the change rewrites](findings/ODF-641.md) <a id="odf-641"></a>
+## ODF-642 — [A scheduled continuation starts without access to the checkout its work needs](findings/ODF-642.md) <a id="odf-642"></a>
+## ODF-643 — [A replacement CI observer reports this execution’s own failed revision as unregistered](findings/ODF-643.md) <a id="odf-643"></a>
+## ODF-644 — [The fresh delivery guide leaves out the landing context](findings/ODF-644.md) <a id="odf-644"></a>
+## ODF-645 — [A launch’s first landing is refused from its own worktree without naming the expected checkout](findings/ODF-645.md) <a id="odf-645"></a>
+## ODF-646 — [A paid probe’s pass condition holds for an answer that proves nothing](findings/ODF-646.md) <a id="odf-646"></a>
+## ODF-647 — [One run of a load-dependent probe is taken as the full list of failing cases](findings/ODF-647.md) <a id="odf-647"></a>
+## ODF-648 — [A page change leaves the guides that describe the page wrong and no plan step names them](findings/ODF-648.md) <a id="odf-648"></a>
+## ODF-649 — [Acceptance continues without the failing-first observation it could not get](findings/ODF-649.md) <a id="odf-649"></a>
+## ODF-650 — [A plan makes two views usable together and names no action that crosses them](findings/ODF-650.md) <a id="odf-650"></a>
+## ODF-651 — [A design with a stated speed bound is built for several slices before the bound is measured](findings/ODF-651.md) <a id="odf-651"></a>
+## ODF-652 — [A proof runs on code that the edit did not reach](findings/ODF-652.md) <a id="odf-652"></a>
