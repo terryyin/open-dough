@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Feedback maintenance](seeds/SEED-502-ad-hoc-work.md#ad-hoc-work) — SEED-502#ad-hoc-work
-
 ## Backlog list
 
 - [Settle oversized files while planning](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-oversized-files-while-planning) — SEED-010#settle-oversized-files-while-planning
