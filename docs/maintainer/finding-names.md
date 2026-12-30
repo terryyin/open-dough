@@ -19,13 +19,14 @@ missed, so the response is a check.
 clock hide later work and miss an overrun.
 
 [ODF-141](findings/ODF-141.md#assessment-2026-12-27) was the strongest
-alternative and costs more tokens each time. It is an **Other** finding, so it
-waits for a decision.
+alternative and costs more tokens each time. As an **Other** finding it needed
+the decision below.
 
-**Decisions waiting for Terry.** Recommended to act:
-[ODF-557](findings/ODF-557.md) in Lizard, [ODF-141](findings/ODF-141.md),
+**Decisions** (Terry, 2026-12-30): queued in Open Dough after the two above, in
+this order: [ODF-141](findings/ODF-141.md),
 [ODF-644](findings/ODF-644.md) with [ODF-645](findings/ODF-645.md), and
-[ODF-651](findings/ODF-651.md). Recommended to leave:
+[ODF-651](findings/ODF-651.md). Queued in Lizard:
+[ODF-557](findings/ODF-557.md). No response, left as they are:
 [ODF-631](findings/ODF-631.md), [ODF-639](findings/ODF-639.md),
 [ODF-641](findings/ODF-641.md), [ODF-642](findings/ODF-642.md),
 [ODF-643](findings/ODF-643.md), [ODF-646](findings/ODF-646.md),

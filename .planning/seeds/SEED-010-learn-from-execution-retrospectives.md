@@ -158,3 +158,107 @@ active time, as today.
 clock's active time agrees with the agent's own report and no record is repaired
 by hand. Record the result and the first release that contains the response at
 ODF-539.
+
+<a id="skip-the-refactor-pass-after-a-compared-move"></a>
+
+### Skip the refactor pass after a compared move
+
+**Identity:** SEED-010#skip-the-refactor-pass-after-a-compared-move
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** A developer whose slice only moves code pays for no separate refactor
+pass when the move has already been compared line by line and accepted.
+
+**Evidence.** [ODF-141](../../docs/maintainer/findings/ODF-141.md#assessment-2026-12-27).
+In two Lizard stories, passes on verbatim moves made no edits and used about
+54,000 to 65,000 tokens each. Passes on behavior changes mostly made small
+useful edits. The present reasons to skip do not cover a verbatim move.
+
+**Scope.** An accepted text comparison showing that the moved code is unchanged,
+apart from what the move itself requires, becomes a stated reason to skip the
+pass. The coordinator's own look for refactor candidates and the recorded reason
+stay as they are. A slice that also changes behavior gets the pass.
+
+**Key examples.**
+
+- A function moves to a new file and the comparison shows only import changes:
+  no pass runs, and the slice records why.
+- The same slice also changes a condition: the pass runs.
+- A move has no accepted comparison: the pass runs.
+
+**Evaluation.** In the next five slices that only move code, count the passes
+skipped and any problem a skipped pass would have caught, found later in review
+or CI. Record the result and the first release that contains the response at
+ODF-141.
+
+<a id="land-a-launch-first-time"></a>
+
+### Land a launch the first time
+
+**Identity:** SEED-010#land-a-launch-first-time
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** An agent started from the Dashboard lands its first work on trunk at the
+first attempt, without reading delivery scripts or guessing the checkout.
+
+**Evidence.** [ODF-644](../../docs/maintainer/findings/ODF-644.md): a coordinator
+read the scripts to learn that `fresh` accepts `--landing-context`.
+[ODF-645](../../docs/maintainer/findings/ODF-645.md): a first landing from an
+owned worktree was refused, and the refusal did not name the checkout it
+expected. One execution each.
+
+**Scope.** The `fresh` delivery guide and its usage line name the landing context
+for a launch's first trunk publication. When the Dashboard refuses a landing
+because it comes from another checkout, the refusal names the expected one. Which
+checkout is accepted stays as it is.
+
+**Key examples.**
+
+- A Dashboard launch in Trunk Mode makes its first `fresh` publication: the guide
+  shows the option to pass, and the landing is recorded.
+- A first landing comes from a worktree while the launch recorded the main
+  checkout: it is refused, and the message gives the main checkout's path.
+- The checkout is right and the commits do not match: the message does not blame
+  the checkout.
+
+**Evaluation.** In the next five Dashboard launches that land on trunk, no
+coordinator reads delivery scripts to find the option, and any refusal is
+settled from its message. Record the result and the first release that contains
+the response at ODF-644 and ODF-645.
+
+<a id="measure-a-stated-bound-first"></a>
+
+### Measure a stated bound first
+
+**Identity:** SEED-010#measure-a-stated-bound-first
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** When a story must stay within a measured limit, the developer learns
+whether the chosen design can meet it before several slices are built on it.
+
+**Evidence.** [ODF-651](../../docs/maintainer/findings/ODF-651.md). A Lizard story
+allowed a slowdown of less than 3%. Its new design was timed only after the
+behavior slices, reached 4.46%, and was replaced, so production code from three
+slices was dropped. One execution.
+
+**Scope.** Planning guidance: when a story's acceptance depends on a measured
+limit and the plan chooses a new design, the first slice builds the smallest
+working version and measures it against that limit. The plan says what happens on
+a miss. Stories without such a limit are planned as today.
+
+**Key examples.**
+
+- A story allows a slowdown below 3% and the plan introduces a new parser hook:
+  slice 1 times a first working hook, before the other behaviors.
+- That measurement misses the limit: the design is reconsidered before slice 2.
+- A story states no measured limit: the plan gains no measurement slice.
+
+**Evaluation.** In the next three plans with a measured limit, the first
+measurement comes in slice 1 and no later slice is discarded for missing it.
+Record the result and the first release that contains the response at ODF-651.
