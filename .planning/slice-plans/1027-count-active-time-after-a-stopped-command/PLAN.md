@@ -172,7 +172,7 @@ minutes and one estimated end.
 ### 4. The hook tells the agent of an overrun behind a gone `run`
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a slice's `run` was killed at minute 1 and the clock reads minute 17 →
 an agent's tool call runs the host hook → the hook answers with the overrun
@@ -183,6 +183,12 @@ The hook reads the process table only while the running slice has an open
 command, and still never fails a tool call.
 
 Proof: new cases in `slice-clock-hook.test.mjs`.
+
+Accepted: "an agent past the limit behind a killed run is told once …" (red
+first) and "a tool call while a run is alive passes without a message", which
+fails when a live `run` is taken for gone. The pid file of the older killed-run
+case in `slice-clock-ended-session.test.mjs` is now also written by rename, so
+its reader cannot see it empty.
 
 ### 5. Guidance says what a stopped command leaves
 

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   limitReport,
   limitReportsOf,
@@ -10,6 +11,8 @@ import {
 import {
   clockRecord,
   executionWorktree,
+  proofFiles,
+  shellThroughClock,
 } from "../../support/slice-clock-fixture.mjs";
 
 const story = "SEED-367#count-slice-active-time-deterministically";
@@ -122,6 +125,64 @@ test("an overrun a clock command already reported is still told to the agent aft
   assert.deepEqual(limitReport(status), overrun("4", 16, 1));
   assert.deepEqual(next.result, { additional_context: told(16) });
   assert.deepEqual(limitReport(later), overrun("4", 16, 1));
+});
+
+// Starts slice 4 at minute 0 and, at minute 1, a run of the shell `script`,
+// which reaches its own run as $PPID. Returns the run's log once it is over.
+async function sliceWithRunAtMinute1(
+  { worktree, scratch, time, clock },
+  script,
+) {
+  const files = proofFiles(scratch, "proof");
+  await clock(worktree, ...startSlice);
+  time.at(1);
+  await shellThroughClock(clock, worktree, files, script);
+  return readFileSync(files.log, "utf8");
+}
+
+test("an agent past the limit behind a killed run is told once after its next tool call, and the story counts one overrun", async (t) => {
+  const execution = await executionWorktree(t);
+  const { worktree, time, clock, hook } = execution;
+  const toolCall = claudeToolCall(worktree);
+  await sliceWithRunAtMinute1(execution, "kill -KILL $PPID");
+  const killed = await clockRecord(worktree);
+
+  time.at(14);
+  const underLimit = await hook("claude", toolCall);
+  const untouched = await clockRecord(worktree);
+  time.at(17);
+  const first = await hook("claude", toolCall);
+  const again = await hook("claude", toolCall);
+  const status = await clock(worktree, "status");
+
+  assert.deepEqual(underLimit.result, {});
+  assert.deepEqual(untouched, killed);
+  assert.deepEqual(first.result, claudeContext(told(17)));
+  assert.deepEqual(again.result, {});
+  assert.deepEqual(limitReport(status), overrun("4", 17, 1));
+});
+
+// The command stops its run first, so the run is alive but cannot note it at
+// minute 17: taken for gone, it would have ended at minute 1.
+test("a tool call while a run is alive passes without a message", async (t) => {
+  const execution = await executionWorktree(t);
+  const { worktree, time } = execution;
+  const hookScript = fileURLToPath(
+    new URL(
+      "../../../src/skills/dough-execute-plan/scripts/slice-clock-hook.mjs",
+      import.meta.url,
+    ),
+  );
+
+  const answer = await sliceWithRunAtMinute1(
+    execution,
+    `kill -STOP $PPID
+    ${time.shellStepTo(17)}
+    echo '${JSON.stringify(claudeToolCall(worktree))}' | '${process.execPath}' '${hookScript}' claude
+    kill -CONT $PPID`,
+  );
+
+  assert.deepEqual(JSON.parse(answer), {});
 });
 
 test("a tool call with no running slice passes without a message", async (t) => {

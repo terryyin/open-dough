@@ -83,11 +83,14 @@ export function ensureSlice(record, { identity, slice }) {
 }
 
 // Whether the slice running in the checkout is at or past the limit. It
-// changes nothing, so a reader can ask before it takes the record to report.
+// settles the entry's gone runs only in the `record` it is given and stores
+// nothing, so a reader can ask before it takes the record to report.
 export function runningSliceReachedLimit(record, now) {
   if (!record.running) return false;
   const entry = sliceOf(record, record.running);
-  return entry !== undefined && reachesLimit(elapsedMs(entry, now));
+  if (entry === undefined) return false;
+  settleGoneRuns(entry, now);
+  return reachesLimit(elapsedMs(entry, now));
 }
 
 // Counts the slice's overrun in its story the first time it is seen at or
