@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "18ecda83-a4ac-4e6d-9726-9ea2a5783644",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-31T03:19:15.454Z",
+  "story": "SEED-010#settle-oversized-files-while-planning",
+  "ranges": [
+    {
+      "base": "d57cab80da6670c2401d8daa5fc4b0c15d107794",
+      "candidate": "07a1f9e4a6218ed35ff267da427c45a626813642"
+    },
+    {
+      "base": "07a1f9e4a6218ed35ff267da427c45a626813642",
+      "candidate": "ed7e404b601fe6e823020c64bf09fb60cd532c69"
+    },
+    {
+      "base": "ed7e404b601fe6e823020c64bf09fb60cd532c69",
+      "candidate": "116168a239c5f9290a9bbdcb24226efc864d4b0a"
+    },
+    {
+      "base": "116168a239c5f9290a9bbdcb24226efc864d4b0a",
+      "candidate": "8eee081faf70b6e6fe234ec49f99b03a65fd018b"
+    },
+    {
+      "base": "8eee081faf70b6e6fe234ec49f99b03a65fd018b",
+      "candidate": "49540f553ae9ecdc0ed4cb116a3c982ff24dd39d"
+    },
+    {
+      "base": "49540f553ae9ecdc0ed4cb116a3c982ff24dd39d",
+      "candidate": "38e86df73e8af2b7b9fae503f620557ea25884ef"
+    }
+  ]
+}
