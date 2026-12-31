@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "60054d65-1586-49e9-8aef-e9979819e21f",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-31T03:03:44.236Z",
+  "story": "SEED-010#land-a-launch-first-time",
+  "ranges": [
+    {
+      "base": "065ac79647f46b1fc7356bbf002e34251fa4df1c",
+      "candidate": "250c784a4f9fdcdd3ab3550cbb6be69df5ad66cd"
+    }
+  ]
+}
