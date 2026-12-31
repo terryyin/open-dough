@@ -45,7 +45,7 @@ async function addsTranscriptAfter(voice: InstructionVoice, draft: string) {
 }
 
 const sentClips = (voice: InstructionVoice) =>
-  voice.transcribe.mock.calls.map(([audio]) => audio);
+  voice.transcribe.mock.calls.map(([clip]) => clip.audio);
 
 test("Retry sends the kept clip without the microphone and adds its transcript once", async () => {
   const capture = audioInput();
@@ -72,6 +72,20 @@ test("Retry sends the kept clip without the microphone and adds its transcript o
   expect(second).toBe(first);
   expect(more).toEqual([]);
   expect(capture.getUserMedia).toHaveBeenCalledTimes(1);
+});
+
+test("each attempt states how long the clip was recorded", async () => {
+  const capture = audioInput();
+  const voice = await mountInstructionVoice();
+  await failsToTranscribe(voice, capture);
+  await voice.retry.click();
+  await addsTranscriptAfter(voice, originalDraft);
+  const [first, second, ...more] = voice.transcribe.mock.calls.map(
+    ([clip]) => clip.recordedMilliseconds,
+  );
+  expect(first).toBeGreaterThan(0);
+  expect(second).toBe(first);
+  expect(more).toEqual([]);
 });
 
 test("a retry that meets another failure offers Retry again with that failure's message", async () => {

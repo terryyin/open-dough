@@ -1,4 +1,8 @@
+import type { IncomingMessage } from "node:http";
+import type { HttpServer } from "vite";
 import {
+  instructionRecordedMillisecondsHeader,
+  instructionTranscriptionAllowance,
   instructionTranscriptionEndpoint,
   instructionTranscriptionFailed,
   instructionProblems,
@@ -10,9 +14,34 @@ import { readInstructionAudio } from "./instructionAudio.ts";
 import { transcribeInstruction } from "./transcribeInstruction.ts";
 import { withResponseSignal } from "./responseSignal.ts";
 
+// The recorded length comes from the caller, so it is trusted only this far.
+const longestRecordedMilliseconds = 60 * 60_000;
+
+function declaredRecordedMilliseconds(req: IncomingMessage) {
+  const declared = Number(req.headers[instructionRecordedMillisecondsHeader]);
+  return Number.isFinite(declared) && declared > 0
+    ? Math.min(declared, longestRecordedMilliseconds)
+    : 0;
+}
+
+// Node refuses a request still arriving after the server's `requestTimeout`,
+// which by default is shorter than the allowance of a long recording. Zero
+// already means no limit. Vite's type for a secure server omits the property.
+function admitLongestUpload(httpServer: HttpServer | null) {
+  const server: (HttpServer & { requestTimeout?: number }) | null = httpServer;
+  if (server?.requestTimeout) {
+    server.requestTimeout = Math.max(
+      server.requestTimeout,
+      instructionTranscriptionAllowance(longestRecordedMilliseconds),
+    );
+  }
+}
+
 export const installInstructionTranscriptionMiddleware: BoundaryInstall = (
   middlewares,
+  httpServer,
 ) => {
+  admitLongestUpload(httpServer);
   const pending = new Set<AbortController>();
   middlewares.use((req, res, next) => {
     if (
@@ -50,7 +79,7 @@ export const installInstructionTranscriptionMiddleware: BoundaryInstall = (
           signal,
         );
       },
-      60_000,
+      instructionTranscriptionAllowance(declaredRecordedMilliseconds(req)),
     )
       .then(
         (answer) => {

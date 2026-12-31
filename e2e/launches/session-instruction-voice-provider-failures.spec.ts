@@ -147,7 +147,7 @@ test("Cancel while transcribing ends the held provider request and launches noth
 
 test.describe("deadline", () => {
   test.use({ transcriptionDeadlineMs: 500 });
-  test("the actual 60-second deadline aborts held upstream work and restores typed Start", async ({
+  test("the deadline of a minute plus the recording ends held upstream work, then Retry adds the transcript and typed Start works", async ({
     page,
     dashboard,
     provider,
@@ -164,9 +164,16 @@ test.describe("deadline", () => {
       1,
     );
     await expect.poll(provider.disconnected).toBe(1);
-    expect(provider.deadlines()).toHaveLength(1);
-    expect(provider.deadlines()[0]?.milliseconds).toBe(60_000);
-    expect(provider.deadlines()[0]?.stack).toContain("withResponseSignal");
+    const [allowed, ...others] = provider.deadlines();
+    expect(others).toEqual([]);
+    expect(allowed).toBeGreaterThan(60_000);
+    expect(allowed).toBeLessThan(70_000);
+    provider.release();
+    await retryControl(launch).click();
+    await expect(launch.draft).toHaveValue(
+      `${originalDraft}\n\nDo not implement yet`,
+    );
+    expect(provider.deadlines()).toEqual([allowed, allowed]);
     const edited = `${originalDraft}\n\nReview before implementing`;
     await launch.fillDraft(edited);
     expect(dashboard.claudeCalls()).toEqual([]);
@@ -177,6 +184,6 @@ test.describe("deadline", () => {
       edited,
       "Open Dough · Ad hoc · Keep this work local Review before implementing",
     );
-    expect(provider.calls).toHaveLength(1);
+    expect(provider.calls).toHaveLength(2);
   });
 });

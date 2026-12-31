@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { InstructionTranscriptionSource } from "./instructionTranscriptionSource.ts";
-import {
-  attemptInstructionTranscription,
-  type InstructionClip,
-} from "./instructionTranscriptionAttempt.ts";
+import type {
+  InstructionClip,
+  InstructionTranscriptionSource,
+} from "./instructionTranscriptionSource.ts";
+import { attemptInstructionTranscription } from "./instructionTranscriptionAttempt.ts";
 import {
   instructionAudioLimitBytes,
   instructionRecordingTypes,

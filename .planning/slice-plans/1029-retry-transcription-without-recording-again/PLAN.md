@@ -211,7 +211,7 @@ command passed 200 tests and the e2e command 11.
 ### 5. A longer recording is allowed more time
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a clip is posted with a recorded length of 180 000 ms and the
 service holds its answer → the server's deadline for that request is
@@ -240,6 +240,12 @@ Proof:
 - A mounted case asserts the recorded length handed to `transcribe` is a
   positive number of milliseconds, the same on Retry.
 - Backend, frontend and e2e commands.
+
+Result: the deadline cases are in `session-instruction-voice-deadline.spec.ts`,
+which joins the backend command. The backend command passed 15 tests, the
+frontend command 202, and the e2e command with the terminal voice specs 19. The
+preload shortens only the first wait set by `withResponseSignal`, so Retry runs
+with its whole allowance.
 
 ### 6. The browser stops waiting when the allowance ends
 
@@ -292,6 +298,11 @@ Disposition: proved by slice 4: `session-instruction-voice-provider-failures.spe
 Reported: slice 3 — "On screens shorter than 664 px, for example with the keyboard open, the group may not fit whole."
 Story clause: "visible without scrolling in the open dialog, including at phone size"
 Disposition: no user cost "They see the failure where they are looking": the story's phone size is 390×664, and no field has focus when a dictated clip fails, so the keyboard is closed.
+
+### G4. No upload longer than 300 seconds was run
+Reported: slice 5 — "That Vite's own server is passed to the boundary was only read in `localBoundaryPlugin.ts`, and no upload longer than 300 s was run"
+Story clause: "Each attempt, first or retried, is allowed 60 seconds plus the length of the recording to upload and transcribe."
+Disposition: proved by slice 5: `session-instruction-voice-deadline.spec.ts` reads the raised limit from the server the boundary is installed with, and a scratch Vite dev server and preview server that mounted the boundary each reported 3,660,000 ms
 
 ## Plan review
 

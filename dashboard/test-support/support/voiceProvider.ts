@@ -80,11 +80,15 @@ export async function voiceProvider(
     `const deadlineMs = ${JSON.stringify(options.deadlineMs ?? null)};
 if (deadlineMs !== null) {
   const originalTimer = globalThis.setTimeout;
+  let shortened = false;
   globalThis.setTimeout = (callback, milliseconds, ...args) => {
-    const stack = new Error().stack ?? '';
-    if (milliseconds === 60000) {
-      require('node:fs').appendFileSync(${JSON.stringify(deadlineFile)}, JSON.stringify({milliseconds, stack}) + ${JSON.stringify("\n")});
-      return originalTimer(callback, deadlineMs, ...args);
+    // Only the wait on a request: Start's own wait is as long.
+    if (milliseconds >= 60000 && new Error().stack?.includes('withResponseSignal')) {
+      require('node:fs').appendFileSync(${JSON.stringify(deadlineFile)}, JSON.stringify({milliseconds}) + ${JSON.stringify("\n")});
+      // One attempt runs out of time; a retry has its whole allowance.
+      const waited = shortened ? milliseconds : deadlineMs;
+      shortened = true;
+      return originalTimer(callback, waited, ...args);
     }
     return originalTimer(callback, milliseconds, ...args);
   };
@@ -114,11 +118,11 @@ globalThis.fetch = (input, options) => {
     failNetwork() {
       networkFailure = true;
     },
-    deadlines(): Array<{ milliseconds: number; stack: string }> {
+    deadlines(): number[] {
       try {
-        return appendedRecords<{ milliseconds: number; stack: string }>(
+        return appendedRecords<{ milliseconds: number }>(
           readFileSync(deadlineFile, "utf8"),
-        );
+        ).map(({ milliseconds }) => milliseconds);
       } catch {
         return [];
       }

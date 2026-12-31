@@ -1,5 +1,15 @@
 // A completed clip remains transient; only reviewed text uses the launch path.
 export const instructionTranscriptionEndpoint = "/__instruction-transcription";
+// Sent with a clip: how long it was recorded, in milliseconds.
+export const instructionRecordedMillisecondsHeader =
+  "x-instruction-recorded-milliseconds";
+// How long one attempt may take, its upload included: a longer recording is
+// allowed more time.
+export function instructionTranscriptionAllowance(
+  recordedMilliseconds: number,
+) {
+  return 60_000 + recordedMilliseconds;
+}
 export const instructionAudioLimitBytes = 24_000_000;
 export const instructionAudioTypes = ["audio/webm", "audio/mp4"];
 export const instructionRecordingTypes = [
