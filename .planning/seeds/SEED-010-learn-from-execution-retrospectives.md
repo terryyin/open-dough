@@ -192,7 +192,7 @@ ODF-141.
 
 **Identity:** SEED-010#land-a-launch-first-time
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1028-land-a-launch-the-first-time/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0a7449f71e8eb9c7f0bacc97040161c5714716839ad55575a0faaec902cc425f","plan":"635e6f2e3c19fe19edad50236b5a6173cf260c5115831de613a37c4a7622a9b9"}}
 ```
 
 **Goal:** An agent started from the Dashboard lands its first work on trunk at the
@@ -204,19 +204,34 @@ read the scripts to learn that `fresh` accepts `--landing-context`.
 owned worktree was refused, and the refusal did not name the checkout it
 expected. One execution each.
 
-**Scope.** The `fresh` delivery guide and its usage line name the landing context
-for a launch's first trunk publication. When the Dashboard refuses a landing
-because it comes from another checkout, the refusal names the expected one. Which
-checkout is accepted stays as it is.
+**Scope.**
+
+- The [`fresh` delivery guide](../../Distribution/src/skills/dough-execute-plan/references/fresh-increment.md)
+  shows `--landing-context` in its command, says it belongs on a Dashboard
+  launch's first trunk publication, and links the
+  [launch landing guidance](../../Distribution/src/skills/dough-land/references/dashboard-completion.md#retain-the-launch-landing).
+  The `fresh` usage line lists the option.
+- When the Dashboard refuses to retain a landing because the candidate is not
+  the HEAD of the launch's recorded workspace, the refusal the publication
+  command prints gives that workspace's path. The Dashboard cannot see which
+  checkout sent the request, so the message states the workspace and the
+  mismatch as facts. A refusal for another cause, such as a comparison whose
+  base is outside the candidate's history, keeps its current wording.
+
+Scope limits: which checkout is accepted stays as it is. The launch's reporting
+instruction keeps its text; naming the landing checkout there was considered and
+left out, because the evaluation accepts a refusal settled from its message. The
+usage line gains this one option only. Resolving an omitted landing context for
+the only open launch stays as it is.
 
 **Key examples.**
 
 - A Dashboard launch in Trunk Mode makes its first `fresh` publication: the guide
-  shows the option to pass, and the landing is recorded.
+  and the usage line show the option to pass, and the landing is recorded.
 - A first landing comes from a worktree while the launch recorded the main
   checkout: it is refused, and the message gives the main checkout's path.
-- The checkout is right and the commits do not match: the message does not blame
-  the checkout.
+- The candidate is the recorded workspace's HEAD and its comparison base is not
+  in the candidate's history: the refusal names no checkout.
 
 **Evaluation.** In the next five Dashboard launches that land on trunk, no
 coordinator reads delivery scripts to find the option, and any refusal is
