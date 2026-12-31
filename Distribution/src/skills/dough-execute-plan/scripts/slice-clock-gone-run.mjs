@@ -1,10 +1,12 @@
 // Ends the commands of a `run` that is gone. A `run` killed outright cannot
 // record its command's end, so the next report of the slice or diagnosis round
-// settles it with an estimated end. A command counts as running while its `run`
-// may still be there: no process was recorded, the process table cannot be
-// read, or the `run` is in another PID namespace, which this table does not show.
+// ends it at the last moment the `run` was alive, marked as estimated. The
+// process table tells whether a `run` is there. When it cannot answer, the
+// command counts as running until its `run` has been silent for a minute.
 import { readlinkSync } from "node:fs";
 import { processShowsExit, shownProcessSync } from "./process-table.mjs";
+
+const silenceLimitMs = 60_000;
 
 // This process's PID namespace; undefined on a system without them. A Linux
 // sandbox can give each command its own.
@@ -38,27 +40,43 @@ export function identifyRunProcess(id) {
   }
 }
 
-function runIsGone({ process: run }) {
-  if (run === undefined || run.pidNamespace !== pidNamespace()) return false;
+// Whether the process table shows the `run` alive; undefined when the table
+// cannot answer: reading it is denied, the `run` could not see itself in it,
+// or it is another PID namespace's.
+function shownAlive({ process: run }) {
+  if (run === undefined || run.pidNamespace !== pidNamespace())
+    return undefined;
   try {
     const seen = shownProcessSync(run.pid);
-    return processShowsExit(seen) || seen.command !== run.title;
+    return !processShowsExit(seen) && seen.command === run.title;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-// When the command of a gone `run` is taken to have ended.
-function estimatedEnd(command) {
-  return command.startedAt;
+// Whether the command's `run` is gone at `now`. An older record holds no sign
+// of life; its command counts as running.
+function runIsGone(command, now) {
+  if (command.aliveAt === undefined) return false;
+  const alive = shownAlive(command) ?? now - command.aliveAt <= silenceLimitMs;
+  return !alive;
 }
 
-// Ends each open command of the entry whose `run` is gone.
-export function settleGoneRuns(entry) {
+// Notes that the command's `run` is alive at `now`. An estimated end was
+// wrong then, so it goes; an end that an ended session settled stays.
+export function noteAlive(command, now) {
+  if (command.endEstimated)
+    Object.assign(command, { endedAt: null, endEstimated: undefined });
+  if (command.endedAt === null) Object.assign(command, { aliveAt: now });
+}
+
+// Ends each open command of the entry whose `run` is gone at `now`, at the
+// last moment that `run` was alive.
+export function settleGoneRuns(entry, now) {
   for (const command of entry.commands)
-    if (command.endedAt === null && runIsGone(command))
+    if (command.endedAt === null && runIsGone(command, now))
       Object.assign(command, {
-        endedAt: estimatedEnd(command),
+        endedAt: command.aliveAt,
         endEstimated: true,
       });
 }

@@ -144,7 +144,7 @@ the ended-session case stay green.
 ### 3. An estimated end is the last moment `run` was alive
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a slice starts at minute 0, a `run` starts at minute 6, the clock
 reads minute 7 when `run` last notes that it is alive, and its process is killed
@@ -160,6 +160,14 @@ Proof: a case in `slice-clock-gone-run.test.mjs` moves the clock time, waits for
 the record to show the note, then kills `run`. The slice 2 cases keep their
 counts with the new end. Direct cases on the module cover both sides of the
 minute for a table that cannot answer.
+
+Accepted: `slice-clock-gone-run.test.mjs`, "a run killed after it was last alive
+at minute 7 …" (red first), the case that keeps `lastClockCommandAt`, three
+unanswerable-table cases, and a live `run` replacing a wrong estimate.
+Observed on macOS, 2026-12-31, every clock command under `sandbox-exec`, which
+refuses `ps`: a live `run` stayed outside active time, and after `SIGKILL` at
+its last note at minute 2 of a slice, `status` at minute 10 reported 9 active
+minutes and one estimated end.
 
 ### 4. The hook tells the agent of an overrun behind a gone `run`
 
@@ -225,12 +233,22 @@ Disposition: no user cost "After a proof command is stopped, the coordinator sti
 ### G3. The estimated end is the command's start
 Reported: slice 2 — "The interim end is set in one place, `estimatedEnd` in `slice-clock-gone-run.mjs`."
 Story clause: "Its command ends at the last moment the clock knows `run` was alive"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `slice-clock-gone-run.test.mjs`, the minute-7 case, where the entry ends at minute 7
 
 ### G4. A gone run is never noticed where the process table cannot answer
 Reported: slice 2 — "if a `run` is killed together with its own namespace, a reader outside it never settles the command. Time after that kill stays uncounted there, as with an unreadable process table."
 Story clause: "A `run` that is gone without a recorded end is noticed by the next clock command"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: the three unanswerable-table cases in `slice-clock-gone-run.test.mjs` and the `sandbox-exec` observation recorded in slice 3
+
+### G5. An overrun counted from a wrong estimate stays counted
+Reported: slice 3 — "If a wrong estimate already made a report count an overrun, the later correction does not undo that story overrun. This can only happen where the table cannot answer."
+Story clause: "A sleeping machine, an ended session"
+Disposition: excluded "A sleeping machine, an ended session (`--after-ended-session`) and records already left open by earlier executions stay as they are."
+
+### G6. A live run after a new session started
+Reported: slice 3 — "If a new session starts while a wrong estimate stands, a `run` that is still alive still replaces it. This is untested."
+Story clause: "A command that is still running stays outside active time, as today."
+Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the `run` is alive, so its own end is the true one, and `noteAlive` gives it that end; an end the ended session settled itself carries no estimate mark and stays, which a case observes.
 
 ## Plan review
 

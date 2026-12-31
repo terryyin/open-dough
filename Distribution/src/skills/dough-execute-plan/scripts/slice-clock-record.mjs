@@ -14,9 +14,13 @@
 //           periods:  [{ startedAt, endedAt | null }],      started .. paused
 //           commands: [{         run through the clock
 //             id, startedAt, endedAt | null,
+//             aliveAt,   when its `run` last noted that it is alive, from
+//                      startedAt on; absent in older records
 //             process: { pid, title, pidNamespace },   its `run`; absent when it
 //                      could not be read; pidNamespace only where the system has them
-//             endEstimated,   true when that `run` was gone and left no end
+//             endEstimated,   true when that `run` was gone and left no end:
+//                      endedAt is then aliveAt; a `run` that is alive after all
+//                      takes both back
 //           }],
 //           overrunDetectedAt,   set once, when the slice is first seen at the limit
 //           overrunReportedTo: [agent],   agents a host hook told of the overrun
@@ -35,8 +39,8 @@
 // }
 //
 // Times are epoch milliseconds. An open period or command lasts until now.
-// A new session can settle them at lastClockCommandAt. Host hooks do not
-// move that timestamp.
+// A new session can settle them at lastClockCommandAt. Host hooks and the
+// notes of a `run` do not move that timestamp.
 // `slice-clock-slices.mjs` holds what the entries mean: a slice and its
 // overrun; `slice-clock-active-time.mjs` holds active time,
 // `slice-clock-diagnosis.mjs` the rounds' rules and

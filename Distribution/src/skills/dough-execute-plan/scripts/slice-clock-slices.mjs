@@ -110,7 +110,7 @@ function overrunSeen(record, named, elapsed, now) {
 // end, so report inside `updateRecord`.
 export function sliceReport(record, named, now) {
   const entry = sliceOf(record, named);
-  settleGoneRuns(entry);
+  settleGoneRuns(entry, now);
   const elapsed = elapsedMs(entry, now);
   const round = named.diagnosis !== undefined;
   const overrun = round

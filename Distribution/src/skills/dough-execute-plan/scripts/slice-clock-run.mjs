@@ -13,10 +13,11 @@ import {
   writeWhole,
 } from "./slice-clock-record.mjs";
 import { pinnedRound } from "./slice-clock-diagnosis.mjs";
-import { identifyRunProcess } from "./slice-clock-gone-run.mjs";
+import { identifyRunProcess, noteAlive } from "./slice-clock-gone-run.mjs";
 import { sliceOf, sliceReport } from "./slice-clock-slices.mjs";
 
 const passedOnSignals = ["SIGTERM", "SIGINT", "SIGHUP"];
+const aliveNoteEveryMs = 2_000;
 
 // The command's exit status; a command ended by a signal reports 128 plus
 // the signal's number, as a shell does. A signal that stops this process goes
@@ -38,6 +39,26 @@ function runToEnd(command, args, log) {
       done(code ?? 128 + (constants.signals[signal] ?? 0)),
     );
   }).finally(() => closeSync(output));
+}
+
+// The entry of the command `id` in the slice or round it started in.
+function commandOf(record, named, id) {
+  return sliceOf(record, named).commands.find((entry) => entry.id === id);
+}
+
+// Notes in the command's entry, until this process ends, that its run is
+// alive. A note that fails is left to the next one, and none keeps this
+// process waiting.
+function keepNotingAlive(file, named, id) {
+  setInterval(() => {
+    try {
+      updateRecord(file, (record) =>
+        noteAlive(commandOf(record, named, id), currentTime()),
+      );
+    } catch {
+      // The command goes on without this note.
+    }
+  }, aliveNoteEveryMs).unref();
 }
 
 // The run's report; the caller has checked its flags.
@@ -69,18 +90,19 @@ export async function runThroughClock(file, { command, args, log, exitFile }) {
       id,
       startedAt: now,
       endedAt: null,
+      aliveAt: now,
       process: runProcess,
     });
     return pinnedRound(record, record.running);
   });
+  if (named) keepNotingAlive(file, named, id);
   const exitStatus = await runToEnd(command, args, log);
   const report = updateRecord(file, (record) => {
     const now = currentTime();
     Object.assign(record, { lastClockCommandAt: now });
     if (!named) return { slice: null };
-    const command = sliceOf(record, named).commands.find(
-      (entry) => entry.id === id,
-    );
+    const command = commandOf(record, named, id);
+    noteAlive(command, now);
     command.endedAt ??= now;
     return sliceReport(record, named, now);
   });
