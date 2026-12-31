@@ -186,7 +186,7 @@ the response at ODF-644 and ODF-645.
 
 **Identity:** SEED-010#measure-a-stated-bound-first
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1030-measure-a-stated-bound-first/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"06fd1e154b03be13d8c935298719a10d82819f8fd6d7324a756f5ddc8e0e3faf","plan":"b4690dedbc199f7c5f1aeac6fb74f3cad33fa189995f0119294a073a39cb8dfb"}}
 ```
 
 **Goal:** When a story must stay within a measured limit, the developer learns
@@ -197,17 +197,27 @@ allowed a slowdown of less than 3%. Its new design was timed only after the
 behavior slices, reached 4.46%, and was replaced, so production code from three
 slices was dropped. One execution.
 
-**Scope.** Planning guidance: when a story's acceptance depends on a measured
-limit and the plan chooses a new design, the first slice builds the smallest
-working version and measures it against that limit. The plan says what happens on
-a miss. Stories without such a limit are planned as today.
+**Scope.** When acceptance depends on a stated, measurable limit and the plan
+chooses a new design, the planner puts the smallest working version that
+exercises the relevant cost in slice 1. That slice measures the chosen design
+against the story's limit. A baseline or a measurement of another design
+cannot reveal what this one costs.
+
+The plan says how a miss stops dependent work while the design is reconsidered.
+An early result covers only what was measured. Keep the story's full acceptance
+proof. Leave other plans unchanged, including those with only a general wish
+for speed. This change to planning guidance sets no benchmark method or
+sample count.
 
 **Key examples.**
 
-- A story allows a slowdown below 3% and the plan introduces a new parser hook:
-  slice 1 times a first working hook, before the other behaviors.
-- That measurement misses the limit: the design is reconsidered before slice 2.
-- A story states no measured limit: the plan gains no measurement slice.
+- A story requires less than 3% slowdown. Only the original proposal has
+  timings. For a replacement parser hook, slice 1 runs the hook per token
+  and compares the same workload with and without it before adding more cases.
+- At 3% or above, pause the dependent parser cases and revisit the design.
+  At 2%, continue and still run the required comparison on the finished parser.
+- The story asks to keep parsing fast but gives no measured limit. The planner
+  adds no measurement slice on that account.
 
 **Evaluation.** In the next three plans with a measured limit, the first
 measurement comes in slice 1 and no later slice is discarded for missing it.
