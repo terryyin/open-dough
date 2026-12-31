@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "69d573f6-c808-43ec-9d42-e69dfbf250e3",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-31T01:38:45.123Z",
+  "story": "SEED-010#settle-oversized-files-while-planning",
+  "ranges": [
+    {
+      "base": "c46ccb4473ffa3bc9ec259f3dbe6493a232bbee0",
+      "candidate": "baad59fedfe0130dfb6f5a04cef55049559f89fc"
+    }
+  ]
+}
