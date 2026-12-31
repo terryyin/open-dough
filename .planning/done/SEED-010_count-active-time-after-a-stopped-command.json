@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#count-active-time-after-a-stopped-command",
+  "title": "Count active time after a stopped command",
+  "completedAt": "2026-12-31T02:58:09.747Z",
+  "developer": "Terry Yin",
+  "agent": "Kaoru-chan",
+  "host": "claude"
+}

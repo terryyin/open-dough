@@ -57,9 +57,13 @@ const observe = () => observeHeldStarts(machineAutomaticStartMessagesFile());
 beforeEach(() => {
   home = mkdtempSync(path.join(tmpdir(), "automatic-start-refusal-"));
   vi.stubEnv("HOME", home);
+  // The store keeps a settled attempt for a time after it settles.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(refusedAt);
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   rmSync(home, { recursive: true, force: true });
 });

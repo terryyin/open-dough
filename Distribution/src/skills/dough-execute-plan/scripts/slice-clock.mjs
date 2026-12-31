@@ -6,7 +6,9 @@
 // story's overruns, each counted once when first seen. A diagnosis runs in
 // rounds the same way, one slice or round at a time; its reports add
 // `diagnosis`, `round`, `roundsAuthorized` and `cumulativeMinutes`, and a
-// round at the limit reports `overrun: true` without a story overrun.
+// round at the limit reports `overrun: true` without a story overrun. A report
+// carries `estimatedCommandEnds`, a count, when a `run` of the slice or round
+// was gone without recording its command's end.
 //
 //   start --identity ID --slice KEY [--after-ended-session]
 //       [--continues OLD-KEY | --split-from OLD-KEY]
@@ -25,7 +27,7 @@
 //   run --log FILE --exit-file FILE -- COMMAND [ARG]...
 //       run COMMAND with its time excluded from the running slice or round, write its
 //       output to FILE and, when it ends, its exit status to the exit file;
-//       exits with that status
+//       exits with that status; SIGTERM, SIGINT and SIGHUP go to COMMAND
 import { flagValues, isDirectCliEntry } from "./ci-direct-entry.mjs";
 import { startRound } from "./slice-clock-diagnosis.mjs";
 import {

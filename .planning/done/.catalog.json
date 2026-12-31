@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_count-active-time-after-a-stopped-command.json",
+      "identity": "SEED-010#count-active-time-after-a-stopped-command",
+      "completedAt": "2026-12-31T02:58:09.747Z",
+      "blob": "1c67e2171fe80467c2f9d82c7821bd5a4b8ffd80"
+    },
+    {
       "fileName": "SEED-502_ad-hoc-work.json",
       "identity": "SEED-502#ad-hoc-work",
       "completedAt": "2026-12-26T16:16:22.627Z",

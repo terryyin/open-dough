@@ -15,6 +15,7 @@ import {
   roundFields,
   roundOf,
 } from "./slice-clock-diagnosis.mjs";
+import { estimatedEndFields, settleGoneRuns } from "./slice-clock-gone-run.mjs";
 
 // Whether the slice or diagnosis is the one running in the checkout.
 export function isRunning(record, named) {
@@ -82,11 +83,14 @@ export function ensureSlice(record, { identity, slice }) {
 }
 
 // Whether the slice running in the checkout is at or past the limit. It
-// changes nothing, so a reader can ask before it takes the record to report.
+// settles the entry's gone runs only in the `record` it is given and stores
+// nothing, so a reader can ask before it takes the record to report.
 export function runningSliceReachedLimit(record, now) {
   if (!record.running) return false;
   const entry = sliceOf(record, record.running);
-  return entry !== undefined && reachesLimit(elapsedMs(entry, now));
+  if (entry === undefined) return false;
+  settleGoneRuns(entry, now);
+  return reachesLimit(elapsedMs(entry, now));
 }
 
 // Counts the slice's overrun in its story the first time it is seen at or
@@ -105,9 +109,11 @@ function overrunSeen(record, named, elapsed, now) {
 }
 
 // What every clock command reports about one slice or diagnosis round.
-// Seeing it at the limit records its end, so report inside `updateRecord`.
+// It settles the entry's gone runs, and seeing it at the limit records its
+// end, so report inside `updateRecord`.
 export function sliceReport(record, named, now) {
   const entry = sliceOf(record, named);
+  settleGoneRuns(entry, now);
   const elapsed = elapsedMs(entry, now);
   const round = named.diagnosis !== undefined;
   const overrun = round
@@ -122,6 +128,7 @@ export function sliceReport(record, named, now) {
     limitMinutes: sliceLimitMinutes,
     overrun,
     storyOverruns: record.stories[named.identity].overruns?.length ?? 0,
+    ...estimatedEndFields(entry),
   };
   if (!overrun) return report;
   const reached = `reached the ${sliceLimitMinutes}-minute limit: ${report.elapsedMinutes} active minutes`;

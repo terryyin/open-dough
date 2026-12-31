@@ -9,6 +9,7 @@ import {
   proofFiles,
   shellThroughClock,
 } from "../../support/slice-clock-fixture.mjs";
+import { endProcess, processEnded } from "./process-lifetime-test-fixtures.mjs";
 
 const readRun = (log) => JSON.parse(readFileSync(`${log}.run.json`, "utf8"));
 const epoch = Date.parse("2026-11-16T09:00:00Z");
@@ -141,5 +142,47 @@ for (const [name, command, status] of [
     assert.equal(readRun(files.log).exitStatus, status);
     assert.equal(typeof readRun(files.log).endedAt, "number");
     assert.equal(readFileSync(files.exitFile, "utf8"), `${status}\n`);
+  });
+}
+
+// Regression: a stopped run leaves its command open, so the slice's later time
+// is not counted.
+for (const [signal, status] of [
+  ["SIGTERM", 143],
+  ["SIGINT", 130],
+  ["SIGHUP", 129],
+]) {
+  test(`${signal} to a run after one minute ends its command and records the end, so eight minutes later the slice has eight active minutes`, async (t) => {
+    const { worktree, scratch, time, clock, launchClock, defer } =
+      await executionWorktree(t);
+    const files = proofFiles(scratch, "stopped");
+    const started = join(scratch, "command-pid");
+    await clock(worktree, "start", "--identity", "proof", "--slice", "1");
+    const run = launchClock(
+      worktree,
+      "run",
+      ...files.flags,
+      "--",
+      "sh",
+      "-c",
+      `echo $$ > '${started}.new'; mv '${started}.new' '${started}'; exec sleep 60`,
+    );
+    await until("the command started", () => existsSync(started));
+    const commandPid = Number(readFileSync(started, "utf8"));
+    defer(() => endProcess(commandPid, "sleep 60"));
+
+    time.at(1);
+    run.child.kill(signal);
+    const ended = await run.finished;
+
+    assert.equal(ended.exitStatus, status);
+    assert.equal(await processEnded(commandPid), true);
+    assert.equal(readFileSync(files.exitFile, "utf8"), `${status}\n`);
+    assert.equal(readRun(files.log).endedAt, epoch + 60_000);
+    assert.equal(readRun(files.log).exitStatus, status);
+    time.at(9);
+    const { result } = await clock(worktree, "status");
+    assert.equal(result.elapsedMinutes, 8);
+    assert.equal(Object.hasOwn(result, "estimatedCommandEnds"), false);
   });
 }

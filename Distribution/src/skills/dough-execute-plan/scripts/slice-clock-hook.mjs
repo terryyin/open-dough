@@ -40,7 +40,8 @@ function checkoutOf(input) {
 }
 
 // The overrun message for this agent, or undefined when it has none to hear.
-// Reading comes first, so a tool call under the limit writes nothing.
+// Reading comes first, so a tool call under the limit writes nothing. The
+// process table is read only while the slice has an open command.
 function overrunMessage(file, agent) {
   if (!runningSliceReachedLimit(readRecord(file), currentTime()))
     return undefined;

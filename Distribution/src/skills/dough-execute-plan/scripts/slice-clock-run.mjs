@@ -13,16 +13,24 @@ import {
   writeWhole,
 } from "./slice-clock-record.mjs";
 import { pinnedRound } from "./slice-clock-diagnosis.mjs";
+import { identifyRunProcess, noteAlive } from "./slice-clock-gone-run.mjs";
 import { sliceOf, sliceReport } from "./slice-clock-slices.mjs";
 
+const passedOnSignals = ["SIGTERM", "SIGINT", "SIGHUP"];
+const aliveNoteEveryMs = 2_000;
+
 // The command's exit status; a command ended by a signal reports 128 plus
-// the signal's number, as a shell does.
+// the signal's number, as a shell does. A signal that stops this process goes
+// to the command instead, and stays handled after the command ends, so the end
+// is still recorded.
 function runToEnd(command, args, log) {
   const output = openSync(log, "w");
   return new Promise((done) => {
     const child = spawn(command, args, {
       stdio: ["ignore", output, output],
     });
+    for (const signal of passedOnSignals)
+      process.on(signal, () => child.kill(signal));
     child.on("error", (error) => {
       writeFileSync(output, `${error.message}\n`);
       done(127);
@@ -31,6 +39,26 @@ function runToEnd(command, args, log) {
       done(code ?? 128 + (constants.signals[signal] ?? 0)),
     );
   }).finally(() => closeSync(output));
+}
+
+// The entry of the command `id` in the slice or round it started in.
+function commandOf(record, named, id) {
+  return sliceOf(record, named).commands.find((entry) => entry.id === id);
+}
+
+// Notes in the command's entry, until this process ends, that its run is
+// alive. A note that fails is left to the next one, and none keeps this
+// process waiting.
+function keepNotingAlive(file, named, id) {
+  setInterval(() => {
+    try {
+      updateRecord(file, (record) =>
+        noteAlive(commandOf(record, named, id), currentTime()),
+      );
+    } catch {
+      // The command goes on without this note.
+    }
+  }, aliveNoteEveryMs).unref();
 }
 
 // The run's report; the caller has checked its flags.
@@ -51,6 +79,7 @@ export async function runThroughClock(file, { command, args, log, exitFile }) {
     exitFile: resolve(exitFile),
   };
   writeWhole(runRecord, `${JSON.stringify(evidence)}\n`);
+  const runProcess = identifyRunProcess(id);
   // The slice or round running when the command starts owns its interval,
   // even when it is paused before the command ends.
   const named = updateRecord(file, (record) => {
@@ -61,17 +90,19 @@ export async function runThroughClock(file, { command, args, log, exitFile }) {
       id,
       startedAt: now,
       endedAt: null,
+      aliveAt: now,
+      process: runProcess,
     });
     return pinnedRound(record, record.running);
   });
+  if (named) keepNotingAlive(file, named, id);
   const exitStatus = await runToEnd(command, args, log);
   const report = updateRecord(file, (record) => {
     const now = currentTime();
     Object.assign(record, { lastClockCommandAt: now });
     if (!named) return { slice: null };
-    const command = sliceOf(record, named).commands.find(
-      (entry) => entry.id === id,
-    );
+    const command = commandOf(record, named, id);
+    noteAlive(command, now);
     command.endedAt ??= now;
     return sliceReport(record, named, now);
   });

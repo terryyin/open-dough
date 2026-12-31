@@ -114,7 +114,7 @@ test("killing the real run process leaves its command open, and a new session cl
     "--",
     "sh",
     "-c",
-    `echo $$ > "${childPid}"; exec sleep 60`,
+    `echo $$ > "${childPid}.new"; mv "${childPid}.new" "${childPid}"; exec sleep 60`,
   );
   await until("the command started", () => existsSync(childPid));
   const commandPid = Number(readFileSync(childPid, "utf8"));

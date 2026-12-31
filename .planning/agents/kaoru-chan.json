@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Kaoru-chan",
-  "email": "kaoru-chan@example.org",
-  "identity": "SEED-010#count-active-time-after-a-stopped-command",
-  "mode": "story-branch",
-  "branch": "claude/count-active-time-after-a-stopped-command",
-  "host": "claude"
-}
