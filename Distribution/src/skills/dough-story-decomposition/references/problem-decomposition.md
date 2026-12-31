@@ -138,6 +138,14 @@ Split independent outcomes or proof loops, not tests, files, layers, components,
 specialists, or activities. Put preparatory Structure immediately before its
 Behavior.
 
+When a new design must meet a stated, measurable acceptance limit, make
+slice 1 a Behavior slice that builds the smallest working version that
+incurs the relevant cost. In that slice's proof, compare its measured cost
+with the limit under the project's acceptance conditions. A baseline alone
+or measurements of another design cannot show what this one costs. Tell the
+executor to pause dependent work and reconsider the design on a miss. Keep
+the full acceptance proof for the finished behavior.
+
 For an evidenced retrospective correction that changes structure while preserving
 product behavior, a Structure slice may instead own that correction directly.
 Name the concrete architectural or test-suite weakness it removes and prove preserved behavior

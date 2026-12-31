@@ -38,7 +38,7 @@ is needed to settle them.
 ### 1. Measure the chosen design before extending it
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Walk the examples below from the two planning entry points above and inspect the resulting slice order, proof and decision on a miss.
 
 Behavior: When a new design must meet a stated measurable limit, the planner
@@ -68,3 +68,31 @@ Run any long macOS checks fully awake on AC under `caffeinate -s -i` per
 
 Slice-plan refinement was unnecessary. One ordering decision and its example
 walkthrough fit one 15-active-minute slice. No slice-specific concerns remain.
+
+## Execution
+
+Story Branch Mode, Eimi-chan, publisher `dashboard-territory.local-open-dough`.
+The established workspace `/Users/terryyin/git/open-dough/.worktrees/measure-a-stated-bound-first`
+on `codex/measure-a-stated-bound-first` starts at `7203017986525a2620a1381a4041b3eed7ee39bb`.
+Integration checkout `/Users/terryyin/git/open-dough`. Claim `f950984dbc154554a8e9148673a35bc17e37ebad`
+accepted on `origin/main` and `origin/codex/measure-a-stated-bound-first`.
+Trunk claim CI unobserved.
+
+GitHub Actions `ci.yml` (CI), Codex observer in this checkout,
+`ci-watch-execution:terryyin/open-dough:codex/measure-a-stated-bound-first:eimi-1030-003c2593`,
+coordinator `eimi-1030-003c2593`, directory `/tmp/dough-ci-501/watch-6RlIK2`,
+PID 87888, session 78407, cell `g17:10`.
+
+### Slice 1 proof
+
+Both Write the plan and Refine the plan now move the replacement hook's
+first comparison from final acceptance into the first working parser case.
+Run the same workload with and without per-token work. Neither a baseline,
+two timings of the old proposal nor a stub measures the replacement.
+A 3% slowdown misses the strict limit and holds dependent cases for a design
+review. At 2% they may proceed. The finished parser still needs its full
+comparison. With only a wish for speed or an unchanged design, the first
+parser case can keep its place without a mandatory early timing.
+
+Representative review passed for both entry points. `npm run --silent lint -- --authored && git diff --check`
+passed. Independent refactor review found no changes needed.
