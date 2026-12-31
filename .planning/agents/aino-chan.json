@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "identity": "SEED-503#retry-voice-transcription",
+  "mode": "story-branch",
+  "branch": "claude/retry-transcription-without-recording-again",
+  "host": "claude"
+}
