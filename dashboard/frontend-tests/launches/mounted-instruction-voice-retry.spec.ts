@@ -6,6 +6,7 @@ import {
 import { hold } from "./launch-host-options-page.ts";
 import {
   audioInput,
+  leavesForSettings,
   mountInstructionVoice,
   originalDraft,
 } from "./instruction-voice-page.ts";
@@ -184,8 +185,7 @@ test("a settings trip for a missing key returns to the same draft and clip", asy
     problem: instructionSetupRequired,
     setupRequired: true,
   });
-  await voice.settings.click();
-  await expect.element(voice.dialog).not.toBeInTheDocument();
+  await leavesForSettings(voice.dialog, voice.settings);
   expect(voice.openSettings).toHaveBeenCalledTimes(1);
 
   voice.openSettings.mock.calls[0]?.[0]();

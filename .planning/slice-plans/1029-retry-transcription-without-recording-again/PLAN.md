@@ -250,7 +250,7 @@ with its whole allowance.
 ### 6. The browser stops waiting when the allowance ends
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a clip is sent and no answer comes → when `60 000 ms + recorded
 length` has passed in the browser, the attempt is aborted and the dialog shows
@@ -262,6 +262,12 @@ or more from a `setTimeout` spy, checks it equals the shared rule for the
 recorded length, runs that timer's callback, and asserts the timeout message,
 Retry, and the aborted signal. It then delivers the held answer and the draft
 stays unchanged. Confirm the spy premise first. Frontend command.
+
+Result: the spy saw no other wait of 60 000 ms or more, so the premise holds.
+The cases are in `mounted-instruction-voice-deadline.spec.ts`. The frontend
+command passed 207 tests, and the e2e command with the terminal voice specs 19.
+The settings-trip case of slice 4 failed once because it returned before the
+dialog's `close` event; it now waits for that event.
 
 ## Proof map
 
@@ -303,6 +309,16 @@ Disposition: no user cost "They see the failure where they are looking": the sto
 Reported: slice 5 — "That Vite's own server is passed to the boundary was only read in `localBoundaryPlugin.ts`, and no upload longer than 300 s was run"
 Story clause: "Each attempt, first or retried, is allowed 60 seconds plus the length of the recording to upload and transcribe."
 Disposition: proved by slice 5: `session-instruction-voice-deadline.spec.ts` reads the raised limit from the server the boundary is installed with, and a scratch Vite dev server and preview server that mounted the boundary each reported 3,660,000 ms
+
+### G5. The browser does not bound the declared length
+Reported: slice 6 — "The server caps the declared length at 60 minutes, but the browser does not."
+Story clause: "The browser stops waiting at the same limit"
+Disposition: no user cost "gets the transcript from the recording they already made": the two limits differ only for a recording over 60 minutes, where the server's timeout message arrives first with Retry.
+
+### G6. No stalled upload was run for its real minute
+Reported: slice 6 — "No real wait of a minute or more, and no stalled real upload, was run in a browser."
+Story clause: "so a stalled connection becomes a timeout failure with Retry"
+Disposition: proved by slice 6: `mounted-instruction-voice-deadline.spec.ts` checks the browser's one long wait against the shared rule and runs that timer against a source that never answers
 
 ## Plan review
 

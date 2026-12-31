@@ -1,6 +1,6 @@
 import { createElement, useState } from "react";
 import { expect, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { unattachedPolicyOf } from "../../src/agentLaunch.ts";
 import { LaunchDialog } from "../../src/LaunchDialog.tsx";
@@ -92,6 +92,17 @@ export function audioInput() {
     recordedAudio,
     captureNoAudio,
   };
+}
+
+// The browser reports a dialog's close in a later task; no one is back from
+// settings before it.
+export async function leavesForSettings(dialog: Locator, settings: Locator) {
+  const closed = new Promise((report) => {
+    dialog.element().addEventListener("close", report, { once: true });
+  });
+  await settings.click();
+  await closed;
+  await expect.element(dialog).not.toBeInTheDocument();
 }
 
 export async function mountInstructionVoice() {
