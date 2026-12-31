@@ -33,6 +33,8 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Retry transcription without recording again](seeds/SEED-503-recover-voice-input.md#retry-voice-transcription) — SEED-503#retry-voice-transcription
+- [Use iOS speech recognition for a failed transcription](seeds/SEED-503-recover-voice-input.md#use-ios-for-a-failed-transcription) — SEED-503#use-ios-for-a-failed-transcription
 - [Skip the refactor pass after a compared move](seeds/SEED-010-learn-from-execution-retrospectives.md#skip-the-refactor-pass-after-a-compared-move) — SEED-010#skip-the-refactor-pass-after-a-compared-move
 - [Land a launch the first time](seeds/SEED-010-learn-from-execution-retrospectives.md#land-a-launch-first-time) — SEED-010#land-a-launch-first-time
 - [Measure a stated bound first](seeds/SEED-010-learn-from-execution-retrospectives.md#measure-a-stated-bound-first) — SEED-010#measure-a-stated-bound-first
