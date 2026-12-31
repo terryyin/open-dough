@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "cce81f0f-e68d-4467-ad10-528176c0653e",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-31T01:35:05.501Z",
+  "story": "SEED-010#skip-the-refactor-pass-after-a-compared-move",
+  "ranges": [
+    {
+      "base": "f04765f31f29aa554cffa8a94a0d4ba2539c7108",
+      "candidate": "8a873dfde605f3ce4a7fc33ac2019540a5cd111c"
+    }
+  ]
+}
