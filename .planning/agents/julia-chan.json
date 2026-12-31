@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-010#skip-the-refactor-pass-after-a-compared-move",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}
