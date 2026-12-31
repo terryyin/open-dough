@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Retry transcription without recording again](seeds/SEED-503-recover-voice-input.md#retry-voice-transcription) — SEED-503#retry-voice-transcription ([plan](slice-plans/1029-retry-transcription-without-recording-again/PLAN.md))
-- [Land a launch the first time](seeds/SEED-010-learn-from-execution-retrospectives.md#land-a-launch-first-time) — SEED-010#land-a-launch-first-time ([plan](slice-plans/1028-land-a-launch-the-first-time/PLAN.md))
 
 ## Backlog list
 

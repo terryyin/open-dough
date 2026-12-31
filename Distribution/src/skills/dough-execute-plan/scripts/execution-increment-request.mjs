@@ -34,7 +34,7 @@ export function managedIncrementRequestRefusal(request) {
 }
 
 const usage =
-  "usage: execution-increment-delivery.mjs fresh --mode trunk|story-branch|current-branch --workspace PATH --branch NAME --authority publish|local-only --preparation-file JSON --message-file FILE\n" +
+  "usage: execution-increment-delivery.mjs fresh --mode trunk|story-branch|current-branch --workspace PATH --branch NAME --authority publish|local-only --preparation-file JSON --message-file FILE [--landing-context PATH]\n" +
   "       execution-increment-delivery.mjs deliver --mode trunk|story-branch --workspace PATH --branch NAME --previously-published-base COMMIT_ID --target-ref refs/heads/<branch> --repo OWNER/REPO [--tracking one-shot] [--host cursor|claude|codex] [--authority publish|local-only] [--session-json JSON] [--coordinator VALUE --observer-directory PATH] [--validated-candidate SHA] [--default-checkout PATH] [--one-shot-identity ID] [--landing-context PATH]\n" +
   "       COMMIT_ID is a full or unique abbreviated commit ID, not a ref name; input naming no single commit stops as unresolvable-base";
 

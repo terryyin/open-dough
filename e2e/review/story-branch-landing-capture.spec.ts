@@ -78,7 +78,7 @@ test.describe("a claimed Story Branch Mode launch's trunk integration", () => {
     );
     expect(refused.ok).toBe(false);
     expect(refused.stderr).toContain(
-      "This is not the established launch's workspace candidate and commit comparison.",
+      `HEAD of the established launch's workspace ${workspace}`,
     );
     expect(
       (await claimedRecord(server)).landingReporting?.preparations,

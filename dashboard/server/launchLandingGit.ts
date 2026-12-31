@@ -148,7 +148,10 @@ export async function verifyLanding(
         (await git(prepare.workspace, ["rev-parse", "HEAD"])).stdout.trim() !==
         revision
       )
-        throw new Error("The candidate is not this launch's workspace HEAD.");
+        throw new RefusedRequest(
+          409,
+          `This is not the HEAD of the established launch's workspace ${prepare.workspace}.`,
+        );
       await git(prepare.workspace, [
         "merge-base",
         "--is-ancestor",
@@ -191,7 +194,8 @@ export async function verifyLanding(
     ]);
     if (repairs.length > 0) await verifyComparison(landing);
     return repairs;
-  } catch {
+  } catch (error) {
+    if (error instanceof RefusedRequest) throw error;
     throw new RefusedRequest(
       409,
       prepare === undefined

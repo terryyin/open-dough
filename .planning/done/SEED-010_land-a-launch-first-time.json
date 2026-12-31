@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#land-a-launch-first-time",
+  "title": "Land a launch the first time",
+  "completedAt": "2026-12-31T04:05:30.082Z",
+  "developer": "Terry Yin",
+  "agent": "Airi-chan",
+  "host": "codex",
+  "model": "gpt-6.3-astra",
+  "intentCoverage": {
+    "report": "**Caught.** At `10527bb20a4334d51b3eff6a4badedb7126ea8e6`, SEED-010#land-a-launch-first-time, slice 2, the backend test catches a false HEAD mismatch when the candidate is the recorded HEAD and the comparison base is a Git tree.\n\nIn a clean detached worktree, I replaced only the prepare fallback in `dashboard/server/launchLandingGit.ts` at `verifyLanding` with the workspace-specific HEAD refusal. The fixture and assertions stayed unchanged. In `dashboard/backend-tests/server/landingPinRecovery.spec.ts`, “a prepare admits only this launch's comparison of its workspace HEAD” verifies the revision against the captured HEAD, then submits `HEAD^{tree}` as the base in its first row. The actual rejection still had status 409 but began “This is not the HEAD of the establ…” in Vitest's diagnostic. The handler assertion at line 189 failed against the generic comparison message. The printed prefix distinguishes the messages even though Vitest truncated the path.\n\nI ran `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- dashboard/backend-tests/server/landingPinRecovery.spec.ts` three times. All four tests passed at baseline, only the prepare case failed with the fault, and all four passed after byte-for-byte restoration. Git status matched the clean baseline before and after the restored run. I removed the scratch worktree.\n\n**Next proof action.** Keep the existing assertion. This probe calls for no stronger proof of the tree-base case.\n\n**Prior disposition.** This confirms the row added in slice 2. No new repair was identified.\n\n- **Test runtime.** 7.55 s measured from Vitest durations of 3.93 s, 1.61 s and 2.01 s.\n- **Human effort.** Unavailable. No separate human timing was recorded.\n- **Agent effort.** Unavailable. The host did not measure active agent time separately from setup and waits.\n\n\n- **Invocation-to-report elapsed.** 89012 ms (measured), from 1798689786848 to 1798689875860 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\n**Wrap-up disposition.** Checked `10527bb20a4334d51b3eff6a4badedb7126ea8e6`. Caught. No follow-up.\n"
+  }
+}
