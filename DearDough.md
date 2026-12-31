@@ -935,6 +935,13 @@ Concrete defect — Execute Plan runtime setup must derive the repository from t
   - Evidence: 2026-12-11 plan 991 at `322e4841` recorded HTTP 404 for the mistyped selector. After integration `733a2a828`, deriving repo from `git remote get-url origin` produced `terryyin/open-dough`; the same installed diagnostic returned CI, ID 351271804, active.
   - Observed effect: story-branch pushes initially unobserved; trunk observer armed after correcting the repository. Earlier claim that the provider and CLI disagreed for the same repo was incorrect.
   - Inference: use the derived repository string in every diagnostic, observer and delivery command; the 404 was a coordinator input error, not evidence of a request-owner defect.
+- Execution: SEED-010#skip-the-refactor-pass-after-a-compared-move (plan 1012, first implementation `746cc800a`)
+  - Timestamp: 2026-12-31T11:43:12+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-6
+  - Open Dough release: 0.3.125 (installed VERSION at Take `6bf9a64ef`)
+  - Evidence: the workflow diagnostic was given `nerds-odd-e/open-dough` before the coordinator read the remote and returned HTTP 404. `git remote get-url --push origin` gave `terryyin/open-dough`, and the same diagnostic then returned CI, ID 351271804, active.
+  - Observed effect: one failed request and one extra step. The observer started only with the correct repository, so no push went unobserved.
 ## ODF-631 — Separate provider guarantees from the Board’s return behavior <a id="dd-706"></a>
 Former local code: DD-706.
 - Execution: SEED-339#finish-codex-cloud-work-while-offline

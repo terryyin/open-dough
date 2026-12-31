@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_skip-the-refactor-pass-after-a-compared-move.json",
+      "identity": "SEED-010#skip-the-refactor-pass-after-a-compared-move",
+      "completedAt": "2026-12-31T03:54:21.454Z",
+      "blob": "252c5b5dfdd92ec419c5949d907aacdb9bf0b658"
+    },
+    {
       "fileName": "SEED-010_settle-oversized-files-while-planning.json",
       "identity": "SEED-010#settle-oversized-files-while-planning",
       "completedAt": "2026-12-31T03:06:00.957Z",
