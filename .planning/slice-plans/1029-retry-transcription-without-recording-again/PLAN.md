@@ -116,7 +116,7 @@ A slice that adds a file also owes the
 ### 1. Capturing a clip is separate from transcribing it
 
 Type: Structure
-Status: planned
+Status: done
 
 Internal change: `useInstructionRecording.ts` hands a completed clip, with its
 recorded length, to one transcription attempt that lives in its own module
@@ -126,6 +126,10 @@ failure still discards the clip. This enables slice 2, where the same attempt
 runs again for a waiting clip, and keeps the hook under 250 lines.
 
 Proof: the frontend command stays green with no spec edited.
+
+Result: the attempt is `dashboard/src/instructionTranscriptionAttempt.ts`. The
+frontend command passed 191 tests, and the provider and key failure journeys
+passed. No spec was edited.
 
 ### 2. Retry transcribes the kept clip
 

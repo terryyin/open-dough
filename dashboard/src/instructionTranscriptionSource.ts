@@ -6,7 +6,7 @@ import {
   safeInstructionProblem,
 } from "./instructionTranscription.ts";
 
-type TranscriptionAnswer =
+export type TranscriptionAnswer =
   | { readonly text: string }
   | { readonly problem: string; readonly setupRequired?: boolean };
 
