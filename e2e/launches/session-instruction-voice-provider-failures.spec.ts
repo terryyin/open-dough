@@ -9,14 +9,21 @@ import {
   openedMicrophoneTracks,
   recordClip,
   retryControl,
+  seedVoiceKey,
 } from "../../dashboard/test-support/support/voicePage.ts";
 import {
+  openAISettingsControl,
   openVoiceDraft,
   recovered,
+  removeSavedKey,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";
-import { instructionProblems } from "../../dashboard/src/instructionTranscription.ts";
+import {
+  instructionProblems,
+  instructionSetupRequired,
+  instructionTranscriptionEndpoint,
+} from "../../dashboard/src/instructionTranscription.ts";
 test.use(voiceBrowserOptions);
 test.beforeEach(async ({ page }) => {
   await observeMicrophone(page);
@@ -67,6 +74,44 @@ test("explicit retry after refusal appends once without failed text, then editab
     "Open Dough · Ad hoc · Keep this work local Review before implementing",
   );
   expect(provider.calls).toHaveLength(2);
+});
+
+test("at phone size each failure and its actions are in view, and Retry recovers an upload that broke off", async ({
+  page,
+  dashboard,
+  provider,
+  launchJourney,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  const launch = await openVoiceDraft(page, dashboard, launchJourney);
+  await page.route(
+    `**${instructionTranscriptionEndpoint}`,
+    (route) => route.abort("connectionreset"),
+    { times: 1 },
+  );
+  await recordClip(launch);
+  await recovered(dashboard, provider, launch, instructionProblems.network, 0);
+  const alert = launch.dialog.getByRole("alert");
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  await expect(retryControl(launch)).toBeInViewport({ ratio: 1 });
+
+  await removeSavedKey(page, dashboard);
+  await retryControl(launch).click();
+  await expect(alert).toHaveText(instructionSetupRequired);
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  await expect(retryControl(launch)).toBeInViewport({ ratio: 1 });
+  await expect(openAISettingsControl(launch)).toBeInViewport({ ratio: 1 });
+
+  seedVoiceKey(dashboard.home);
+  provider.setText("Do not implement yet");
+  await retryControl(launch).click();
+  await expect(launch.draft).toHaveValue(
+    `${originalDraft}\n\nDo not implement yet`,
+  );
+  await expect(alert).toHaveCount(0);
+  await expect(retryControl(launch)).toHaveCount(0);
+  expect(provider.calls).toHaveLength(1);
+  expect(await openedMicrophoneTracks(page)).toBe(1);
 });
 
 test("Cancel while transcribing ends the held provider request and launches nothing", async ({

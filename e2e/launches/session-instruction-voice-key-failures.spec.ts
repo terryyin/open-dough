@@ -13,8 +13,10 @@ import {
   voiceKey,
 } from "../../dashboard/test-support/support/voicePage.ts";
 import {
+  openAISettingsControl,
   openVoiceDraft,
   recovered,
+  removeSavedKey,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";
@@ -22,10 +24,7 @@ import {
   instructionProblems,
   instructionSetupRequired,
 } from "../../dashboard/src/instructionTranscription.ts";
-import {
-  openAISaveEndpoint,
-  openAIRemoveEndpoint,
-} from "../../dashboard/src/openAIConfiguration.ts";
+import { openAISaveEndpoint } from "../../dashboard/src/openAIConfiguration.ts";
 test.use({
   ...voiceBrowserOptions,
   extraEnv: async ({ provider }, use) => {
@@ -55,9 +54,7 @@ test("missing saved key never consumes an environment key and permits typed Star
     0,
     false,
   );
-  await expect(
-    launch.dialog.getByRole("button", { name: "Open OpenAI settings" }),
-  ).toBeVisible();
+  await expect(openAISettingsControl(launch)).toBeVisible();
   const edited = `${originalDraft}\n\nReview before implementing`;
   await launch.fillDraft(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
@@ -103,16 +100,7 @@ test("the same running server consumes a replacement afresh, and removal during 
     `Bearer ${replacement}`,
   ]);
   await launch.fillDraft(originalDraft);
-  await recordClip(launch, async () => {
-    const removed = await page.request.post(
-      new URL(openAIRemoveEndpoint, dashboard.baseURL).href,
-      {
-        headers: { Origin: dashboard.origin },
-        data: {},
-      },
-    );
-    expect(removed.status()).toBe(200);
-  });
+  await recordClip(launch, () => removeSavedKey(page, dashboard));
   await recovered(dashboard, provider, launch, instructionSetupRequired, 2);
   expect(await launch.dialog.textContent()).not.toContain(replacement);
   expect(dashboard.output()).not.toContain(replacement);

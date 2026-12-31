@@ -10,7 +10,10 @@ import { originMain } from "../../dashboard/test-support/support/originBacklog.t
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { inIncidentRecord } from "../../dashboard/test-support/support/machineRecordNames.ts";
-import { voiceBrowserOptions } from "../../dashboard/test-support/support/voiceRecovery.ts";
+import {
+  openAISettingsControl,
+  voiceBrowserOptions,
+} from "../../dashboard/test-support/support/voiceRecovery.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -142,9 +145,7 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   );
   expect(provider.calls).toHaveLength(0);
   await expect(field).toBeEditable();
-  await launch.dialog
-    .getByRole("button", { name: "Open OpenAI settings" })
-    .click();
+  await openAISettingsControl(launch).click();
   await expect(
     page.getByRole("heading", { name: "System settings", exact: true }),
   ).toBeVisible();

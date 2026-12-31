@@ -164,7 +164,7 @@ recorder starts, so a refused microphone leaves Retry in place.
 ### 3. The failure and Retry are in view at phone size
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Start session is open at 390×664 and a clip fails → the message and
 Retry are fully inside the visible part of the dialog, above the footer,
@@ -179,6 +179,10 @@ is aborted once, so the message is the network one. The alert and Retry are
 each fully in the viewport. Retry then succeeds and the transcript is added.
 The case fails before the change on the alert, as the first premise observed.
 E2e command.
+
+Result: the case failed on the alert before the change and passes after it.
+It also shows a repeated failure and Open OpenAI settings in view. The e2e
+command passed 10 tests and the frontend command 196.
 
 ### 4. A waiting clip lasts until it is replaced or the dialog closes
 
@@ -266,6 +270,16 @@ stays unchanged. Confirm the spy premise first. Frontend command.
 Reported: slice 2 — "Clearing the clip on a new recording or on cancel is implemented but unproved"
 Story clause: "A new recording replaces the waiting clip."
 Disposition: receiving slice 4
+
+### G2. Retry after a settings trip at phone size is unobserved
+Reported: slice 3 — "After a settings trip the draft takes focus. Whether Retry is still in view then at phone size was not observed"
+Story clause: "visible without scrolling in the open dialog, including at phone size"
+Disposition: receiving slice 4
+
+### G3. Screens shorter than 664 px are unobserved
+Reported: slice 3 — "On screens shorter than 664 px, for example with the keyboard open, the group may not fit whole."
+Story clause: "visible without scrolling in the open dialog, including at phone size"
+Disposition: no user cost "They see the failure where they are looking": the story's phone size is 390×664, and no field has focus when a dictated clip fails, so the keyboard is closed.
 
 ## Plan review
 

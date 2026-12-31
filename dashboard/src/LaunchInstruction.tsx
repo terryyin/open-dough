@@ -4,6 +4,12 @@ import type { InstructionTranscriptionSource } from "./instructionTranscriptionS
 import { useInstructionRecording } from "./useInstructionRecording.ts";
 import { fitTranscript, TranscriptReview } from "./TranscriptReview.tsx";
 
+// A problem and its actions mount together and may start below the visible
+// part of the scrolling dialog body, so they are shown as they mount.
+const bringIntoView = (recovery: HTMLElement | null) => {
+  recovery?.scrollIntoView({ block: "nearest" });
+};
+
 export function useLaunchInstruction(
   field: RefObject<HTMLTextAreaElement | null>,
   dialog: RefObject<HTMLDialogElement | null>,
@@ -71,38 +77,40 @@ export function useLaunchInstruction(
               : `Dictate, then review or edit the text before ${before}.`)}
         </p>
         {recording.problem && (
-          <p role="alert">
-            {recording.problem.replaceAll("instruction", subject)}
-          </p>
-        )}
-        {recording.retry && (
-          <>
-            <p>Your recording is kept.</p>
-            <button
-              type="button"
-              className="frame-button"
-              onClick={recording.retry}
-            >
-              Retry
-            </button>
-          </>
-        )}
-        {recording.setupRequired && openSettings && (
-          <button
-            type="button"
-            className="frame-button"
-            onClick={() => {
-              suspended.current = true;
-              dialog.current?.close();
-              openSettings(() => {
-                suspended.current = false;
-                dialog.current?.showModal();
-                field.current?.focus();
-              });
-            }}
-          >
-            Open OpenAI settings
-          </button>
+          <div ref={bringIntoView}>
+            <p role="alert">
+              {recording.problem.replaceAll("instruction", subject)}
+            </p>
+            {recording.retry && (
+              <>
+                <p>Your recording is kept.</p>
+                <button
+                  type="button"
+                  className="frame-button"
+                  onClick={recording.retry}
+                >
+                  Retry
+                </button>
+              </>
+            )}
+            {recording.setupRequired && openSettings && (
+              <button
+                type="button"
+                className="frame-button"
+                onClick={() => {
+                  suspended.current = true;
+                  dialog.current?.close();
+                  openSettings(() => {
+                    suspended.current = false;
+                    dialog.current?.showModal();
+                    field.current?.focus();
+                  });
+                }}
+              >
+                Open OpenAI settings
+              </button>
+            )}
+          </div>
         )}
         {reviewing && (
           <TranscriptReview

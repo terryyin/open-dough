@@ -4,6 +4,7 @@ import { dashboardBrowserArgs } from "./browserArgs.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { voiceProvider } from "./voiceProvider.ts";
 import type { LaunchJourney } from "../launchJourney.ts";
+import { openAIRemoveEndpoint } from "../../src/openAIConfiguration.ts";
 import { openTakenBacklog } from "../launchStoryCardPage.ts";
 import { openProjectLaunch } from "../startSessionPage.ts";
 import type { LaunchDialog } from "./launchDialog.ts";
@@ -48,6 +49,20 @@ export async function openVoiceDraft(
   await launch.fillDraft(originalDraft);
   return launch;
 }
+
+// The saved key removed as another page's settings would, behind the open
+// dialog.
+export async function removeSavedKey(page: Page, dashboard: DashboardServer) {
+  const removed = await page.request.post(
+    new URL(openAIRemoveEndpoint, dashboard.baseURL).href,
+    { headers: { Origin: dashboard.origin }, data: {} },
+  );
+  expect(removed.status()).toBe(200);
+}
+
+// Offered with a failure that a saved key would resolve.
+export const openAISettingsControl = (launch: LaunchDialog) =>
+  launch.dialog.getByRole("button", { name: "Open OpenAI settings" });
 
 // The dialog after a failed recording: `message` alerts, the original draft
 // stays editable, Start and Record are offered again, and the microphone is
