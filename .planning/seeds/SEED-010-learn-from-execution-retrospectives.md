@@ -128,58 +128,6 @@ skipped and any problem a skipped pass would have caught, found later in review
 or CI. Record the result and the first release that contains the response at
 ODF-141.
 
-<a id="land-a-launch-first-time"></a>
-
-### Land a launch the first time
-
-**Identity:** SEED-010#land-a-launch-first-time
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1028-land-a-launch-the-first-time/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0a7449f71e8eb9c7f0bacc97040161c5714716839ad55575a0faaec902cc425f","plan":"635e6f2e3c19fe19edad50236b5a6173cf260c5115831de613a37c4a7622a9b9"}}
-```
-
-**Goal:** An agent started from the Dashboard lands its first work on trunk at the
-first attempt, without reading delivery scripts or guessing the checkout.
-
-**Evidence.** [ODF-644](../../docs/maintainer/findings/ODF-644.md): a coordinator
-read the scripts to learn that `fresh` accepts `--landing-context`.
-[ODF-645](../../docs/maintainer/findings/ODF-645.md): a first landing from an
-owned worktree was refused, and the refusal did not name the checkout it
-expected. One execution each.
-
-**Scope.**
-
-- The [`fresh` delivery guide](../../Distribution/src/skills/dough-execute-plan/references/fresh-increment.md)
-  shows `--landing-context` in its command, says it belongs on a Dashboard
-  launch's first trunk publication, and links the
-  [launch landing guidance](../../Distribution/src/skills/dough-land/references/dashboard-completion.md#retain-the-launch-landing).
-  The `fresh` usage line lists the option.
-- When the Dashboard refuses to retain a landing because the candidate is not
-  the HEAD of the launch's recorded workspace, the refusal the publication
-  command prints gives that workspace's path. The Dashboard cannot see which
-  checkout sent the request, so the message states the workspace and the
-  mismatch as facts. A refusal for another cause, such as a comparison whose
-  base is outside the candidate's history, keeps its current wording.
-
-Scope limits: which checkout is accepted stays as it is. The launch's reporting
-instruction keeps its text; naming the landing checkout there was considered and
-left out, because the evaluation accepts a refusal settled from its message. The
-usage line gains this one option only. Resolving an omitted landing context for
-the only open launch stays as it is.
-
-**Key examples.**
-
-- A Dashboard launch in Trunk Mode makes its first `fresh` publication: the guide
-  and the usage line show the option to pass, and the landing is recorded.
-- A first landing comes from a worktree while the launch recorded the main
-  checkout: it is refused, and the message gives the main checkout's path.
-- The candidate is the recorded workspace's HEAD and its comparison base is not
-  in the candidate's history: the refusal names no checkout.
-
-**Evaluation.** In the next five Dashboard launches that land on trunk, no
-coordinator reads delivery scripts to find the option, and any refusal is
-settled from its message. Record the result and the first release that contains
-the response at ODF-644 and ODF-645.
-
 <a id="measure-a-stated-bound-first"></a>
 
 ### Measure a stated bound first
