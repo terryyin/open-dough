@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "fb229b1d-e2bf-484d-b3bb-7b5e61cff4ca",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-31T04:21:47.463Z",
+  "story": "SEED-010#land-a-launch-first-time",
+  "ranges": [
+    {
+      "base": "ac1a447a0306ed6717bf2a50df89e215b419b2dd",
+      "candidate": "2ec7c7ace29ca0f9886892135566c2338b86bae4"
+    },
+    {
+      "base": "2ec7c7ace29ca0f9886892135566c2338b86bae4",
+      "candidate": "b311e7597fc6282ba852447029ef34f5973295dd"
+    },
+    {
+      "base": "b311e7597fc6282ba852447029ef34f5973295dd",
+      "candidate": "10527bb20a4334d51b3eff6a4badedb7126ea8e6"
+    },
+    {
+      "base": "10527bb20a4334d51b3eff6a4badedb7126ea8e6",
+      "candidate": "fac067ab700eb1ae73b6bdbe8593f66e35f5acaa"
+    }
+  ]
+}
