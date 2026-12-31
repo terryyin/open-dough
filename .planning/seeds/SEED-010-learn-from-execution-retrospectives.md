@@ -165,28 +165,37 @@ ODF-539.
 
 **Identity:** SEED-010#skip-the-refactor-pass-after-a-compared-move
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1012-skip-the-refactor-pass-after-a-compared-move/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4eeff045a29fbf698ea341f07dd395c0a7e7cd798dfc429888e2b651fdba0255","plan":"c485b3e3f1eea7f7604f9ddc67d334cdd7acd1da9fb12cc3ef589d5d1125e4d5"}}
 ```
 
-**Goal:** A developer whose slice only moves code pays for no separate refactor
-pass when the move has already been compared line by line and accepted.
+**Goal:** Save developers the cost of a separate refactor pass when an accepted
+line-by-line comparison already accounts for a move and the coordinator finds
+no refactor candidate.
 
 **Evidence.** [ODF-141](../../docs/maintainer/findings/ODF-141.md#assessment-2026-12-27).
 In two Lizard stories, passes on verbatim moves made no edits and used about
 54,000 to 65,000 tokens each. Passes on behavior changes mostly made small
 useful edits. The present reasons to skip do not cover a verbatim move.
 
-**Scope.** An accepted text comparison showing that the moved code is unchanged,
-apart from what the move itself requires, becomes a stated reason to skip the
-pass. The coordinator's own look for refactor candidates and the recorded reason
-stay as they are. A slice that also changes behavior gets the pass.
+**Scope.** After accepting proof, the coordinator skips the fresh pass when
+the entire code change is a move and the accepted comparison shows only edits
+the move requires. Keep the acceptance review, product search and recorded
+reason. A comparison cannot rule out a refactor candidate or establish that
+an additional edit is safe. Run the pass when a candidate remains, the evidence
+is uncertain or the slice changes behavior. Leave other skip reasons alone.
+This adds no comparison requirement for ordinary work or general exemption
+for small changes.
 
 **Key examples.**
 
-- A function moves to a new file and the comparison shows only import changes:
-  no pass runs, and the slice records why.
-- The same slice also changes a condition: the pass runs.
-- A move has no accepted comparison: the pass runs.
+- A function moves to a new file. The coordinator accepts a comparison showing
+  only the required import changes and finds no candidate. Skip the fresh pass
+  and retain the comparison as the reason at delivery.
+- The function matches but its caller also changes a condition. Run the pass.
+- Tests pass and the author describes a verbatim move, but the coordinator
+  has no accepted comparison. Run the pass.
+- The comparison is clean but the coordinator finds duplicate logic at the
+  destination. Run the pass and name the candidate.
 
 **Evaluation.** In the next five slices that only move code, count the passes
 skipped and any problem a skipped pass would have caught, found later in review
