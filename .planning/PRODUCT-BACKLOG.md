@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Settle oversized files while planning](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-oversized-files-while-planning) — SEED-010#settle-oversized-files-while-planning ([plan](slice-plans/1013-settle-oversized-files-while-planning/PLAN.md))
-
 ## Backlog list
 
 - [Count active time after a stopped command](seeds/SEED-010-learn-from-execution-retrospectives.md#count-active-time-after-a-stopped-command) — SEED-010#count-active-time-after-a-stopped-command
