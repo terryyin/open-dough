@@ -108,7 +108,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 2. A landing refused for the wrong HEAD names the launch's workspace
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a launch recorded one checkout as its workspace and its first landing
 names a candidate that is not that checkout's HEAD → the landing is prepared →
@@ -167,3 +167,16 @@ the `fresh` line from `deliver`. The guide walkthrough with a Dashboard Trunk
 Mode launch led directly to the supplied file for the first trunk push and to
 the existing landing instructions. Parsing was unchanged. Independent review
 found no refactor needed. Use Homebrew Bash 5 first on PATH for shell tests.
+
+Slice 1 published to `origin/codex/land-a-launch-the-first-time` at
+`2ec7c7ace29ca0f9886892135566c2338b86bae4` on the Take.
+
+### Slice 2 proof
+
+Both focused commands failed on the missing path before the server change.
+All four backend and three end-to-end tests then passed. The prepare case
+distinguished a wrong HEAD from a tree base with the correct HEAD. The real
+reporting command printed the recorded workspace, left no preparation on
+refusal, and recorded the subsequent valid merge. Independent review found
+no refactor needed. The separate main-checkout example remains inferred from
+the shared workspace input to the HEAD check and the message.

@@ -150,22 +150,21 @@ test("a prepare admits only this launch's comparison of its workspace HEAD", asy
   const beforeRecord = clone(await keptSession(source, record.session));
   expect(before.head).toBe(revision);
   expect(base).not.toBe(revision);
-  const comparing = ({
-    base: from,
-    revision: to,
-  }: {
-    base: string;
-    revision: string;
-  }) =>
+  const comparing = (pair: { base: string; revision: string }) =>
     makeMe.aLandingSubmission
       .forLaunch({ reference, identity: declaredStory })
-      .comparing({ base: from, revision: to })
+      .comparing(pair)
       .please();
   const omittedStory = Object.fromEntries(
     Object.entries(submission).filter(([key]) => key !== "identity"),
   ) as Omit<typeof submission, "identity">;
   for (const [report, status, message] of [
-    [comparing({ base, revision: base }), 409, workspaceCandidate],
+    [comparing({ base: tree, revision }), 409, workspaceCandidate],
+    [
+      comparing({ base, revision: base }),
+      409,
+      `This is not the HEAD of the established launch's workspace ${workspace}.`,
+    ],
     [comparing({ base, revision: tree }), 409, workspaceCandidate],
     [comparing({ base, revision: "e1".repeat(20) }), 409, workspaceCandidate],
     [
