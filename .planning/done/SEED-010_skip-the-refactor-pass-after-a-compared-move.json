@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-010#skip-the-refactor-pass-after-a-compared-move",
+  "title": "Skip the refactor pass after a compared move",
+  "completedAt": "2026-12-31T03:54:21.454Z",
+  "developer": "Terry Yin",
+  "agent": "Rio-chan",
+  "host": "claude",
+  "model": "opus"
+}
