@@ -97,7 +97,7 @@ function unknownOperation(name) {
   return new BacklogError(`Unknown operation: ${name || "(none)"}\n\n${usage}`);
 }
 
-async function main(argv) {
+function parseRequest(argv) {
   let parsed;
   try {
     parsed = parseArgs({ args: argv, options, allowPositionals: true });
@@ -118,23 +118,31 @@ async function main(argv) {
     console.log(usage);
     return;
   }
-  const named = positionals.length === 1 ? positionals[0] : "";
-  if (!Object.hasOwn(operations, named)) {
+  const [operation] = positionals;
+  if (positionals.length !== 1 || !Object.hasOwn(operations, operation)) {
     throw unknownOperation(positionals.join(" "));
   }
-  const [run] = operations[named];
-  await run(resolvePath(values.file), values);
+  return { operation, values };
 }
 
-try {
-  await main(process.argv.slice(2));
-} catch (error) {
-  if (error instanceof BacklogError) {
-    const refusal = Object.hasOwn(preparationOperations, process.argv[2])
+async function main(argv) {
+  let request;
+  try {
+    request = parseRequest(argv);
+    if (!request) return;
+    const { operation, values } = request;
+    const [run] = operations[operation];
+    await run(resolvePath(values.file), values);
+  } catch (error) {
+    if (!(error instanceof BacklogError)) throw error;
+    // Only argument errors need to fall back to the leading word.
+    const operation = request?.operation ?? argv[0];
+    const refusal = Object.hasOwn(preparationOperations, operation)
       ? preparationRefusal(error)
       : error.refusal;
     console.error(refusal);
     process.exit(1);
   }
-  throw error;
 }
+
+await main(process.argv.slice(2));

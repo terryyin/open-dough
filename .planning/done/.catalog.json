@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-010_settle-oversized-files-while-planning.json",
+      "identity": "SEED-010#settle-oversized-files-while-planning",
+      "completedAt": "2026-12-31T03:06:00.957Z",
+      "blob": "1a9fe9d138aae2e37a427e69d840b0f513f46961"
+    },
+    {
       "fileName": "SEED-010_count-active-time-after-a-stopped-command.json",
       "identity": "SEED-010#count-active-time-after-a-stopped-command",
       "completedAt": "2026-12-31T02:58:09.747Z",

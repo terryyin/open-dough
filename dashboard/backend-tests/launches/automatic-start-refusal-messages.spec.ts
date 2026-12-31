@@ -55,11 +55,11 @@ const inbox = () => automaticStartMessages(machineAutomaticStartMessagesFile());
 const observe = () => observeHeldStarts(machineAutomaticStartMessagesFile());
 
 beforeEach(() => {
+  // Observe after the refusal, while the settled attempt is still retained.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.parse(refusedAt) + 60_000);
   home = mkdtempSync(path.join(tmpdir(), "automatic-start-refusal-"));
   vi.stubEnv("HOME", home);
-  // The store keeps a settled attempt for a time after it settles.
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(refusedAt);
 });
 
 afterEach(() => {

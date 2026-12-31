@@ -94,21 +94,34 @@ designing a failure path, prefer these options in order:
 
 ### Decide cohesive reorganization for already-oversized expected edits
 
-When expected edits touch a file already over this project's
-[file-size check](../../dough-post-change-refactor/references/refactor-checks.md#file-size),
-including a comment-only change, settle that file's cohesive reorganization
-before implementation. For each such expected edit, record in the plan:
+Before assessing readiness, check the files you expect to edit and the existing
+project files the plan names, including documents. For each file over the
+[file-size limit](../../dough-post-change-refactor/references/refactor-checks.md#file-size),
+add one list item under `## File sizes` in the plan. If none qualify, no
+section is needed.
 
-- the file and its current size;
-- cohesive responsibilities and seams for the reorganization;
-- affected callers and preserved proof; and
-- which slice owns the reorganization.
+When recording `ready`, `record-state` measures named files that lack entries.
+Use the same naming rules throughout the plan, including in each list item.
+A Markdown link relative to the plan names a file. In a Git work tree, an
+inline code span can also name a file by its path from the repository root
+(include a slash, as in `src/test.js` or `./README.md`) or by a file name
+with or without its extension that matches exactly one tracked file. The
+recorder skips fenced examples, the plan itself and links to the story's
+own anchor in its canonical home.
+
+If no slice edits the file, say so in one line. In Git, for example, write
+``- `docs/decision.md` — no slice edits it.``
+
+For any edit, even a comment change, record the file, its current size and
+the reorganization decision in the item. Identify the cohesive responsibilities
+and seams, affected callers, preserved proof and the slice that owns the split.
+The recorder checks for an entry. Judging the split stays with the planner
+and the refactor pass.
 
 Assign necessary reorganization within the Behavior it enables or in an
 immediately preceding Structure slice. Do not invent a repository-wide size
-inventory or a parallel size policy; inspect only the files this work expects
-to edit. Keep the existing numeric check and cohesive-seam requirement: a short
-diff, a prior exception, or naming the file in the plan does not waive them.
+inventory or a parallel size policy. A short diff, a prior exception, or naming
+the file in the plan does not waive the numeric check or cohesive-seam requirement.
 
 When the reorganization cannot fit the current outcome under
 [slice sizing](../../dough-story-decomposition/references/problem-decomposition.md#size-and-escalate-slices),

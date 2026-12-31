@@ -7,6 +7,7 @@
 import { dirname, relative as relativePath, resolve, sep } from "node:path";
 import { splitHref } from "./product-backlog-identity.mjs";
 import { sameDocument } from "./product-backlog-plan.mjs";
+import { requirePlanFileSizes } from "./product-backlog-plan-file-sizes.mjs";
 import { BacklogError } from "./product-backlog-refusal.mjs";
 import { applyToFile, readFile } from "./product-backlog-store.mjs";
 import { readStoryDependencies } from "./product-backlog-story-dependencies.mjs";
@@ -71,7 +72,7 @@ function planLoadOptions(backlogDirectory, href, approach, plan) {
     `Unresolved plan: ${plan} is not there, relative to the canonical file. ` +
       `Create the plan first, or supply the path the story should associate.`,
   );
-  return { planSource, planIsCanonical: false };
+  return { planSource, planIsCanonical: false, planFile: separate.file };
 }
 
 // Reads, from one read of the canonical home a link names, the preparation
@@ -151,6 +152,17 @@ export async function recordPreparation(
         preparation.plan,
       );
       outcome = recordStoryState(source, request, options);
+      if (
+        request.assessment === "ready" &&
+        preparation.approach === "planned"
+      ) {
+        requirePlanFileSizes(process.cwd(), {
+          source: options.planSource ?? source,
+          planFile: options.planFile ?? path,
+          home: path,
+          homeAnchor: splitHref(request.href).anchor,
+        });
+      }
       confirm(outcome);
       return outcome.source;
     },

@@ -18,10 +18,10 @@ write or claim steps. Keep competing recording rules out of those callers.
 Resolve this project's installed skill directory in the checkout that holds the
 canonical home, the same way other installed backlog tooling is resolved:
 normally `.agents/skills/dough-product-backlog` for Codex/Cursor or
-`.claude/skills/dough-product-backlog` for Claude Code. Run
-`scripts/product-backlog.mjs` from that directory. Supply `--file` when the
-backlog is not this project's default path. Resolve backlog and home links from
-this project, not from this skill's location.
+`.claude/skills/dough-product-backlog` for Claude Code. From the
+[repository root](../SKILL.md#required-context), run
+`node <installed>/scripts/product-backlog.mjs`. Supply `--file` for a nondefault
+backlog. Resolve backlog and home links from this project.
 
 If the installed script, backlog path, work-item identity, or canonical home
 required for the write cannot be identified, name the gap and stop that
@@ -79,7 +79,9 @@ now. Then choose:
 A plan over the [slice limit](../../dough-story-decomposition/references/problem-decomposition.md#limit-slices-per-plan),
 a remaining slice-specific concern, unresolved goal/scope/examples, missing or
 unmapped proof, an unselected approach, or an unobserved decisive premise that
-is cheap to check blocks `ready`. A recorded
+is cheap to check blocks `ready`. The recorder refuses `ready` if a plan names
+an oversized file without a
+[list item under `## File sizes`](../../dough-slice-planning/references/architectural-thinking.md#decide-cohesive-reorganization-for-already-oversized-expected-edits). A recorded
 [blocking dependency](../SKILL.md#record-a-necessary-blocking-dependency) is
 not a readiness concern: its agreement is the only record of that prerequisite,
 and it alone blocks the story's start until the supplier's outcome is published
