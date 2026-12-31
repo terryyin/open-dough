@@ -77,7 +77,7 @@ Measured on 2026-12-31 with a scratch prototype of the naming rule.
 ### 1. Ready is refused while a linked oversized file has no entry
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a planned story's plan links a 269-line file and has no
 `## File sizes` entry for it → `record-state --assessment ready` → the command
@@ -96,7 +96,7 @@ browser import case.
 
 ```sh
 npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/story-state-file-size-readiness.test.mjs
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support Distribution/tests/skills/dough-story-refinement Distribution/tests/skills/dough-execute-plan
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/*.test.mjs Distribution/tests/skills/dough-story-refinement/*.test.mjs Distribution/tests/skills/dough-execute-plan/*.test.mjs
 ```
 
 ### 2. Files named by path, file name or stem are measured the same
@@ -143,7 +143,7 @@ Proof: the behavior review's result, and the installation checks that read the
 shipped guidance.
 
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/installation
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/installation/*.test.mjs Distribution/tests/installation/*.sh
 ```
 
 Failures in every slice follow the
@@ -184,3 +184,34 @@ test support; the rule's pure functions take plan text.
 
 Refinement was not needed: three slices share one rule, and each has its own
 proof. This review found no remaining slice-specific concern.
+
+## Execution
+
+Story Branch Mode, Tsukasa-chan, publisher `dashboard-territory.local-open-dough`.
+Integration checkout `/Users/terryyin/git/open-dough` on `main`. Execution
+checkout `/Users/terryyin/git/open-dough/.worktrees/settle-oversized-files-while-planning`
+on `codex/settle-oversized-files-while-planning` started at
+`4170bb26fb7eb32c80292e3722b8a38d371dcdfb`. Claim and initial branch
+published as `d57cab80da6670c2401d8daa5fc4b0c15d107794` on origin/main and
+the origin story branch. Claim CI unobserved.
+
+GitHub Actions `ci.yml` (CI), Codex stream
+`ci-watch-execution:terryyin/open-dough:codex/settle-oversized-files-while-planning:tsukasa-1013-18ecda83`
+in the execution checkout, cell g2:13, session 83037, PID 65542,
+`/tmp/dough-ci-501/watch-RMcEOk`.
+
+Use Bash 5 for the proof commands. The runner requires files, so the globs
+above select each directory's test files.
+
+1. Six CLI cases passed, including a two-file refusal with unchanged seed
+   bytes, both entry forms, boundary sizes, non-ready recordings and a
+   canonical plan. All 494 consumer files and 33 installation checks passed.
+   Independent refactoring shared the local two-file setup and the focused
+   cases passed again.
+
+## Story obligations
+
+### G1. Resolve the repository root independently of the backlog
+Reported: slice 1 — "Independent review found that taking the parent of the backlog directory can omit linked files for a nested --file or include outside files for a root backlog."
+Story clause: "measures every existing repository file the plan names"
+Disposition: receiving slice 2
