@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "97234b4f-98a2-4ce9-860b-ef2a92116ebb",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-31T04:06:41.727Z",
+  "story": "SEED-010#skip-the-refactor-pass-after-a-compared-move",
+  "ranges": [
+    {
+      "base": "6bf9a64ef7c0478ca6fa4b1dcf2d74a225245d6d",
+      "candidate": "746cc800aab1bfbe96bfe31d2bb28d0d39fad2f8"
+    },
+    {
+      "base": "746cc800aab1bfbe96bfe31d2bb28d0d39fad2f8",
+      "candidate": "15a3e5f1d5e6134ddf91ffaf9bb611751085c790"
+    },
+    {
+      "base": "15a3e5f1d5e6134ddf91ffaf9bb611751085c790",
+      "candidate": "ca51e5b9cb1c306f1c2d791c7cf69eb06b63d9fe"
+    }
+  ]
+}
