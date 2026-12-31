@@ -202,8 +202,11 @@ repair, what `estimatedCommandEnds` means, and that a `run` killed outright
 leaves no exit file.
 
 Follow [author-open-dough-skills](../../../.agents/skills/author-open-dough-skills/SKILL.md)
-and its behavior review. Edit `oversized-slice.md` only, and remove the wording
-that the change makes untrue.
+and its behavior review. Edit `oversized-slice.md`, and remove the wording that
+the change makes untrue. Amended after the slice: `proof-evidence.md` "Read the
+run record" gains one sentence, because it told a reader to continue the
+existing command whenever a record has no `exitStatus`, against this slice's
+promise that a killed `run` leaves no result.
 
 Proof: the behavior review, walked for an implementer that stops a hung proof
 command at minute 5 of a slice. `cursor-proof-wait.test.mjs` stays green.
@@ -266,7 +269,7 @@ Disposition: no user cost "After a proof command is stopped, the coordinator sti
 ### G7. The run record guidance does not cover a killed run
 Reported: slice 5 — "No result ever comes after an outright kill, so this contradicts the new text. I recommend correcting it in this story."
 Story clause: "The exit file and the run record are written too."
-Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the clock counts correctly whatever the reader does. "Read the run record" in `proof-evidence.md` still tells a reader to continue the existing command when a record has no `exitStatus`. This plan limits the guidance edit to `oversized-slice.md`, so the retrospective decides on that follow-up.
+Disposition: proved by slice 5: `proof-evidence.md` "Read the run record" now says a `run` killed outright never adds a result and links to the passage that says what to do
 
 ## Plan review
 

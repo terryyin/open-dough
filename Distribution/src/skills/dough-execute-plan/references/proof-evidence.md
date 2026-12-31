@@ -25,7 +25,8 @@ path with the host's supported continuation handle. A record with no
 `exitStatus` has no recorded terminal result yet; use it to identify and
 continue the existing command under [waiting](wait-for-proof.md) and the
 [overdue check](overdue-delegated-verification.md), rather than launching a
-second run. The record does not replace the host's continuation facility.
+second run. A `run` [killed outright](oversized-slice.md#track-active-time)
+never adds a result. The record does not replace the host's continuation facility.
 
 ## Preserve decisive artifacts
 
