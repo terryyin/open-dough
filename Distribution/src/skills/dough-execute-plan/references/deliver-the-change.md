@@ -47,13 +47,15 @@ Without publication authority, select local-only and retain its receipt.
    edits only planning, execution, finding or research records (plans, seeds,
    backlog, source reviews, agent records, DearDough and maintainer findings).
    Also skip for edits confined to an accepted refactor return's traced paths,
-   the slice's subject specs, or removal of unread private state, its writes
-   and the code that only carries it. Check for [refactor candidates](../../dough-post-change-refactor/references/refactor-checks.md)
+   the slice's subject specs, a code move, or removal of unread private state,
+   its writes and the code that only carries it. Check for [refactor candidates](../../dough-post-change-refactor/references/refactor-checks.md)
    in your acceptance read and search the product for existing representations
-   of additions. For state removal, confirm from the original code that
-   no code consumed the value or relied on its writes. Check that the diff
-   preserves effects, cleanup and error handling. Skip only if all checks
-   pass without a candidate.
+   of additions and moved code. For state removal, confirm from the original
+   code that no code consumed the value or relied on its writes. Check that the
+   diff preserves effects, cleanup and error handling. For a move, confirm that
+   an accepted line-by-line comparison covers every code change and shows only
+   edits the move requires, such as imports. Skip only if all checks pass
+   without a candidate.
    Retain the disposition and reason at the slice or quick delivery boundary.
    Otherwise, or when unsure, spawn a fresh agent for
    [dough-post-change-refactor](../../dough-post-change-refactor/SKILL.md),

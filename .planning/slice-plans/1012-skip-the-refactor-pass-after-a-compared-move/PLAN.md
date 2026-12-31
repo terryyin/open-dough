@@ -39,7 +39,7 @@ operation left to establish. `wc -l` on the delivery reference returned 151.
 ### 1. Skip a fresh pass for an accepted move that clears review
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Walk the cases below against the changed guidance and record each decision and reason.
 
 Behavior: After proof acceptance, classify the entire uncommitted change.
@@ -62,6 +62,21 @@ completion marker.
 | Same move with green tests and a claim of equivalence but no accepted comparison, or an unexplained difference. | Request the pass even if the move looks small. |
 | Clean comparison, but the product search finds duplicate logic at the destination. | Request the pass and name the candidate. |
 | Only a plan record changed and checks are clear. | Keep the existing skip without requesting a comparison. |
+
+**Accepted proof.** Walked from Execute Plan steps 4–5 through delivery
+steps 1–2 of the changed guidance.
+
+| Change | Evidence checked | Decision and what lets delivery proceed |
+| --- | --- | --- |
+| Compared function move, imports only | Accepted line comparison over every code change, acceptance read, product search | Skip. The retained reason names the comparison and step 2 needs no marker. |
+| Same move, caller condition changed | The comparison shows an edit the move does not require | Pass, then `## REFACTOR COMPLETE`. |
+| Green tests and claimed equivalence, or an unexplained difference | No accepted comparison confirms the move | Pass, then the marker. |
+| Clean comparison, duplicate at destination | Product search now covers moved code and finds a candidate | Pass naming the duplicate, then the marker. |
+| Plan record only | Records rule and candidate check, no comparison asked for | Skip with the existing reason. |
+
+The independent refactor pass made one wording edit: a code move became its
+own list item so it cannot read as part of state removal. The first case and
+state removal were walked again after it. `git diff --check` was clean.
 
 **Local gate.** Use the review above and `git diff --check`. Follow
 [delivery](../../../.agents/skills/dough-execute-plan/references/deliver-the-change.md#deliver-the-change)
