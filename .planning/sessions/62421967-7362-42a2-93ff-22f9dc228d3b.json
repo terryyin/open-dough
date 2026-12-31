@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "62421967-7362-42a2-93ff-22f9dc228d3b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-31T03:42:06.163Z",
+  "story": "SEED-010#measure-a-stated-bound-first",
+  "ranges": [
+    {
+      "base": "3c94ea65ff0a45846947f9840581bc8982bf64cc",
+      "candidate": "cd33de39e75584cc9e72879214a211c123579cf7"
+    }
+  ]
+}
