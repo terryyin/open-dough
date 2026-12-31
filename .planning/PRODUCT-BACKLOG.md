@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Retry transcription without recording again](seeds/SEED-503-recover-voice-input.md#retry-voice-transcription) — SEED-503#retry-voice-transcription ([plan](slice-plans/1029-retry-transcription-without-recording-again/PLAN.md))
 - [Skip the refactor pass after a compared move](seeds/SEED-010-learn-from-execution-retrospectives.md#skip-the-refactor-pass-after-a-compared-move) — SEED-010#skip-the-refactor-pass-after-a-compared-move ([plan](slice-plans/1012-skip-the-refactor-pass-after-a-compared-move/PLAN.md))
+- [Land a launch the first time](seeds/SEED-010-learn-from-execution-retrospectives.md#land-a-launch-first-time) — SEED-010#land-a-launch-first-time ([plan](slice-plans/1028-land-a-launch-the-first-time/PLAN.md))
 
 ## Backlog list
 
-- [Land a launch the first time](seeds/SEED-010-learn-from-execution-retrospectives.md#land-a-launch-first-time) — SEED-010#land-a-launch-first-time
 - [Measure a stated bound first](seeds/SEED-010-learn-from-execution-retrospectives.md#measure-a-stated-bound-first) — SEED-010#measure-a-stated-bound-first
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite

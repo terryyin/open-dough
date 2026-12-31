@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Airi-chan",
+  "email": "airi-chan@example.org",
+  "identity": "SEED-010#land-a-launch-first-time",
+  "mode": "story-branch",
+  "branch": "codex/land-a-launch-the-first-time",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}
