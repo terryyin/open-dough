@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "003c2593-93de-4851-83a3-2df13c5f07fd",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-31T07:46:35.520Z",
+  "story": "SEED-010#measure-a-stated-bound-first",
+  "ranges": [
+    {
+      "base": "f950984dbc154554a8e9148673a35bc17e37ebad",
+      "candidate": "bbea834ac966b0f2c9027fbd92f079bf906f5d37"
+    },
+    {
+      "base": "bbea834ac966b0f2c9027fbd92f079bf906f5d37",
+      "candidate": "12f89236e69ecc2e33cd3042dfd9dcc1f84d630d"
+    },
+    {
+      "base": "12f89236e69ecc2e33cd3042dfd9dcc1f84d630d",
+      "candidate": "696e53a844eb64ce5cbe806b11777d73f1797150"
+    }
+  ]
+}
