@@ -1,5 +1,6 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { dirname, isAbsolute, parse, relative, resolve, sep } from "node:path";
 import { splitHref } from "./product-backlog-identity.mjs";
 import { unfencedPlanLines } from "./product-backlog-plan-reader.mjs";
 import { BacklogError } from "./product-backlog-refusal.mjs";
@@ -19,9 +20,53 @@ function* linkedFiles(line, planFile, home, homeAnchor) {
   }
 }
 
+// A short name is usable only when all its matches refer to one tracked
+// file. A stem and another file's full name can collide, too.
+function trackedNames(root) {
+  const result = spawnSync("git", ["ls-files", "-z"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Infinity,
+  });
+  if (result.status !== 0) {
+    // At the project root .git may be a directory or a linked worktree file.
+    if (!existsSync(resolve(root, ".git")) && !process.env.GIT_DIR)
+      return undefined;
+    const reason =
+      result.error?.message ||
+      result.stderr?.trim() ||
+      result.signal ||
+      result.status;
+    throw new BacklogError(
+      `Cannot record ready. Failed to list tracked files with git ls-files: ${reason}`,
+    );
+  }
+  const names = new Map();
+  for (const path of result.stdout.split("\0")) {
+    if (!path) continue;
+    const { base, name } = parse(path);
+    for (const key of [base, name]) {
+      const ambiguous = names.has(key) && names.get(key) !== path;
+      names.set(key, ambiguous ? undefined : path);
+    }
+  }
+  return names;
+}
+
+function* codeFiles(line, root, names) {
+  if (!names) return;
+  for (const [, , text] of line.matchAll(
+    /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g,
+  )) {
+    const name = text.trim();
+    const path = name.includes("/") ? name : names.get(name);
+    if (path && !isAbsolute(path)) yield resolve(root, path);
+  }
+}
+
 // Each spelling resolves to the same file whether found in the plan's prose
 // or in a list item recording its disposition. Fenced examples count as neither.
-function unsettledFiles({ source, planFile, home, homeAnchor }) {
+function unsettledFiles({ source, planFile, home, homeAnchor }, root, names) {
   const { lines } = splitSource(source);
   const unfenced = unfencedPlanLines(lines);
   const named = new Set();
@@ -35,7 +80,10 @@ function unsettledFiles({ source, planFile, home, homeAnchor }) {
       inSizes &&
       (/^ {0,3}(?:[-+*]|\d+[.)])\s+/.test(line) ||
         (inItem && /^\s+\S/.test(line)));
-    for (const file of linkedFiles(line, planFile, home, homeAnchor)) {
+    for (const file of [
+      ...linkedFiles(line, planFile, home, homeAnchor),
+      ...codeFiles(line, root, names),
+    ]) {
       if (file === planFile) continue;
       named.add(file);
       if (inItem) entries.add(file);
@@ -52,7 +100,8 @@ function inside(root, file) {
 export function requirePlanFileSizes(root, plan) {
   const missing = [];
   const checkout = realpathSync(root);
-  for (const file of unsettledFiles(plan)) {
+  const names = plan.source.includes("`") ? trackedNames(root) : undefined;
+  for (const file of unsettledFiles(plan, root, names)) {
     if (
       !inside(root, file) ||
       !statSync(file, { throwIfNoEntry: false })?.isFile()

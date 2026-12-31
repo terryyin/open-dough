@@ -156,7 +156,7 @@ export async function recordPreparation(
         request.assessment === "ready" &&
         preparation.approach === "planned"
       ) {
-        requirePlanFileSizes(resolve(backlogDirectory, ".."), {
+        requirePlanFileSizes(process.cwd(), {
           source: options.planSource ?? source,
           planFile: options.planFile ?? path,
           home: path,

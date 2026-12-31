@@ -102,7 +102,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 2. Files named by path, file name or stem are measured the same
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: in a Git work tree, a plan's proof table names `NoteRealmServiceTest`
 in a code span, and exactly one tracked file,
@@ -112,12 +112,12 @@ holds for the code spans `NoteRealmServiceTest.java` and the full path. An
 entry that names the file in any of these forms settles it. A code span that
 matches two tracked files, or none, names no file.
 
-Proof: cases in the same test file, with a repository planted through the
+Proof: Git cases in a separate test file, with a repository planted through the
 existing Git fixtures under `Distribution/tests/support/`. Add no wrapper to
 test support.
 
 ```sh
-npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/story-state-file-size-readiness.test.mjs
+npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/support/story-state-file-size-readiness.test.mjs Distribution/tests/support/story-state-git-file-sizes.test.mjs
 ```
 
 ### 3. Planning guidance records entries where the check reads them
@@ -209,9 +209,23 @@ above select each directory's test files.
    Independent refactoring shared the local two-file setup and the focused
    cases passed again.
 
+   Published as `07a1f9e4a6218ed35ff267da427c45a626813642` on the origin
+   story branch. CI exposed expired fixture dates. The isolated test clock
+   repair `ed7e404b601fe6e823020c64bf09fb60cd532c69` on that branch passed
+   2,635 backend tests with one opt-in replay skipped.
+2. The separate `story-state-git-file-sizes.test.mjs` keeps both test files
+   within 250 lines. After independent review all 83 cases in 19 files passed,
+   covering every spelling, interchangeable entries, ambiguity, non-Git
+   behavior, both custom backlog locations and Git errors.
+
 ## Story obligations
 
 ### G1. Resolve the repository root independently of the backlog
 Reported: slice 1 — "Independent review found that taking the parent of the backlog directory can omit linked files for a nested --file or include outside files for a root backlog."
 Story clause: "measures every existing repository file the plan names"
-Disposition: receiving slice 2
+Disposition: proved by slice 2: story-state-file-size-readiness.test.mjs exercises nested and root-level --file through record-state.
+
+### G2. Keep Git inventory errors visible
+Reported: slice 2 — "Git command failure inside a worktree was untested and falls back to links only."
+Story clause: "measures every existing repository file the plan names"
+Disposition: proved by slice 2: story-state-git-file-sizes.test.mjs checks Git’s actual index error and unchanged home bytes.

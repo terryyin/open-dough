@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { test } from "node:test";
 import {
   projectFile,
@@ -179,4 +180,37 @@ test("a plan that is its own canonical home still needs entries for linked files
   );
   assert.notEqual(result.code, 0);
   assert.match(result.stderr, /src\/test\.js \(269 lines\)/);
+});
+
+test("a nested --file still measures links reaching the repository root", async (t) => {
+  const project = scratchProject(t);
+  const nested = { directory: join(project.directory, "nested") };
+  plantSeed(nested);
+  projectFile(nested, "PRODUCT-BACKLOG.md", project.read());
+  projectFile(project, "../large.js", "x\n".repeat(269));
+  projectFile(nested, plan, "Edit [file](../../../../large.js).");
+
+  const result = await run(project, [
+    "--file",
+    "nested/.planning/PRODUCT-BACKLOG.md",
+    ...recordArgs(first, await reviewedPlan(nested)),
+  ]);
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /large\.js \(269 lines\)/);
+  assert.match(result.stderr, /Nothing was written/);
+});
+
+test("a root-level --file keeps links outside the project out of scope", async (t) => {
+  const project = scratchProject(t);
+  plantSeed(project);
+  projectFile(project, "../outside.js", "x\n".repeat(269));
+  projectFile(project, plan, "Read [file](../../../outside.js).");
+
+  const root = { directory: join(project.directory, ".planning") };
+  const result = await run(root, [
+    "--file",
+    "PRODUCT-BACKLOG.md",
+    ...recordArgs(first, await reviewedPlan(project)),
+  ]);
+  assert.equal(result.code, 0, result.stderr);
 });
