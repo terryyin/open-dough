@@ -123,7 +123,7 @@ npm run --silent lint -- --authored && bash scripts/test.sh Distribution/tests/s
 ### 3. Planning guidance records entries where the check reads them
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an agent following slice planning meets an oversized named file →
 it writes the entry under `## File sizes` before the assessment, in the form
@@ -217,6 +217,12 @@ above select each directory's test files.
    within 250 lines. After independent review all 83 cases in 19 files passed,
    covering every spelling, interchangeable entries, ambiguity, non-Git
    behavior, both custom backlog locations and Git errors.
+
+   Published as `116168a239c5f9290a9bbdcb24226efc864d4b0a` on the origin story branch.
+3. The planning walkthrough recorded a split for the 269-line test and a
+   read-only entry for the 265-line ADR. A 245-line file needed no entry.
+   Review clarified running from the repository root. Installation checks
+   passed after that clarification.
 
 ## Story obligations
 
