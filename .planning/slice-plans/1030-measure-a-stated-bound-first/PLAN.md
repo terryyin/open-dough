@@ -96,3 +96,15 @@ parser case can keep its place without a mandatory early timing.
 
 Representative review passed for both entry points. `npm run --silent lint -- --authored && git diff --check`
 passed. Independent refactor review found no changes needed.
+
+Slice 1 published as `bbea834ac966b0f2c9027fbd92f079bf906f5d37` on
+`origin/codex/measure-a-stated-bound-first`. The retrospective confirmed the
+single shared rule and both planning paths. The guidance change used the
+representative review under ADR 0005. No end-to-end scenario drives this
+planning decision. Process review recorded the startup read at ODF-264.
+
+## Execution complete
+
+Product advice: No change. The walkthrough distinguishes an early comparison
+from final-only timing. Whether this avoids discarded work remains for the
+three-plan evaluation after release at ODF-651.
