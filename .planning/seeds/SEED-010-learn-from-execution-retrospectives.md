@@ -91,7 +91,7 @@ machine on AC power.
 
 **Identity:** SEED-010#settle-oversized-files-while-planning
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1013-settle-oversized-files-while-planning/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"7ea5d2f3c49a25478603ec4bcd6b0951e28d4b67df98190fbe96f041737d00db","plan":"3450b88632baa9a841c280e7ae29d61d60b2cdd5ff68990148ea32549b0e67da"}}
 ```
 
 **Goal:** When a plan is assessed ready, the developer and the executing agents
@@ -101,27 +101,47 @@ stops for that decision after its code is written.
 **Evidence.** [ODF-516](../../docs/maintainer/findings/ODF-516.md) and
 [ODF-415](../../docs/maintainer/findings/ODF-415.md): eighteen executions in four
 projects. Planning guidance has required the decision since `v0.3.94`, and three
-executions on 0.3.125 still missed it: a test file named in the plan's own proof
-table (Doughnut), a test file the plan did not mention, and a source file beside
-one it had settled (both Lizard). Each cost another refactor round. Some earlier
-ones also waited for a developer.
+executions on 0.3.125 still missed it. Each cost another refactor round, and
+some earlier ones also waited for a developer.
 
-**Scope.** Before a plan is assessed ready, a check measures the files the plan
-names for editing or proof, documents included, against the project's file-size
-limit and reports each oversized file that has no decision. Files the plan does
-not name stay with the refactor pass. The limit and the meaning of a cohesive
-split stay as they are.
+**Scope.** Recording `ready` for a planned story measures every existing
+repository file the plan names, documents included, against the 250-line
+[file-size check](../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#file-size).
+It refuses while a file over the limit has no entry in the plan, and its report
+names each such file and its size. An entry is either the reorganization
+decision that
+[slice planning](../../Distribution/src/skills/dough-slice-planning/references/architectural-thinking.md#decide-cohesive-reorganization-for-already-oversized-expected-edits)
+already requires, or the statement that no slice edits the file. The check
+confirms that each entry exists. Judging the split stays with the planner and
+the refactor pass, and the limit and the meaning of a cohesive split stay as
+they are. The check ships with the installed guidance.
+
+A plan cannot show mechanically which named files it only reads, so the
+statement covers them. The
+[plan](../slice-plans/1013-settle-oversized-files-while-planning/PLAN.md)
+holds the measured baseline.
+
+**Scope limits.** These stay with the refactor pass: files the plan does not
+name, named files within the limit that a slice grows past it (plans 669 and
+711 in ODF-516), and the plan file itself, which was over the limit in 11 of 60
+past plans when first written. A file that grows after the assessment is not
+measured again.
 
 **Key examples.**
 
 - A proof table names a test file of 269 lines and the plan says nothing about
-  its size: the plan is not ready, and the report names the file and its size.
-- The same plan records how that file will be split: ready.
+  its size: `ready` is refused, and the report names the file and 269 lines.
+- The same plan records the seams of that file's split and the slice that owns
+  it: `ready` is recorded.
+- A plan links the 265-line ADR 0008 for context only: it is reported the same
+  way, and `ready` is recorded once the plan states that no slice edits it.
+- A named file has 245 lines and a slice will add 30: nothing is reported.
 - Every named file is within the limit: nothing is reported or asked.
 
-**Evaluation.** In the next five executions of plans that name an oversized
-file, no refactor pass stops because a named file has no decision. Record the
-result and the first release that contains the response at ODF-516.
+**Evaluation.** In the next five executions of plans that name a file over the
+limit at their assessment, no refactor pass stops because that file has no
+decision. Record the result and the first release that contains the response
+at ODF-516.
 
 <a id="count-active-time-after-a-stopped-command"></a>
 
