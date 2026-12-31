@@ -19,13 +19,17 @@ node '<installed-execute-plan>/scripts/execution-increment-delivery.mjs' fresh \
   --previously-published-base '<retained published base SHA>' \
   --target-ref 'refs/heads/<recorded branch>' --remote '<authorized remote>' \
   --repo '<owner/repo>' --host '<host>' \
-  [--session-json '<json>'] [--coordinator '<value>' --observer-directory '<directory>']
+  [--session-json '<json>'] [--coordinator '<value>' --observer-directory '<directory>'] \
+  [--landing-context '<path to landing-context.json>']
 ```
 
 Use `trunk` or `current-branch` when that is the established mode. Invoke from
 the recorded branch. For `--authority publish`, supply the retained published
 base, authorized target, repository, checkout and branch. Use the execution
 branch in Story Branch Mode and the authorized trunk in Trunk Mode.
+On a Dashboard launch's first trunk publication, pass the supplied
+`landing-context.json` with `--landing-context` to
+[retain the launch landing](../../dough-land/references/dashboard-completion.md#retain-the-launch-landing).
 Caller-selected current-branch and supported host-owned work retain their
 checkout and target.
 A one-shot landing declares its existing `--tracking one-shot` contract; the

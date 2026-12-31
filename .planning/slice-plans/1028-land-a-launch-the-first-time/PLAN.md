@@ -82,7 +82,7 @@ its change.
 ### 1. The `fresh` usage line and guide name the landing context
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an agent in a Dashboard launch prepares its first Trunk Mode `fresh`
 publication → it reads the
@@ -145,3 +145,25 @@ npm run --silent lint -- --authored && npm run --silent test:e2e -- e2e/review/s
 Refinement was not needed: two slices with independent outcomes and proof
 loops, each observed by a scratch run. This review found no remaining
 slice-specific concern.
+
+## Execution
+
+- Story Branch Mode, Airi-chan, publisher `dashboard-territory.local-open-dough`.
+  Execution checkout `/Users/terryyin/git/open-dough/.worktrees/land-a-launch-the-first-time`
+  on `codex/land-a-launch-the-first-time`, integration `/Users/terryyin/git/open-dough`
+  on `main`. Started at `6bf9a64ef7c0478ca6fa4b1dcf2d74a225245d6d`.
+  Take `ac1a447a0306ed6717bf2a50df89e215b419b2dd` accepted on
+  `origin/main` and the origin story branch. Take CI unobserved.
+- GitHub Actions `terryyin/open-dough`, story branch push, `ci.yml` (CI).
+  Codex observer `airi-fb229b1d`, key
+  `ci-watch-execution:terryyin/open-dough:codex/land-a-launch-the-first-time:airi-fb229b1d`,
+  cell `g10:10`, session 73487, PID 91318, `/tmp/dough-ci-501/watch-VjNPkW`.
+
+### Slice 1 proof
+
+The focused command above failed on the missing option with Homebrew Bash 5
+and passed after the change. The CLI test reads real stderr and distinguishes
+the `fresh` line from `deliver`. The guide walkthrough with a Dashboard Trunk
+Mode launch led directly to the supplied file for the first trunk push and to
+the existing landing instructions. Parsing was unchanged. Independent review
+found no refactor needed. Use Homebrew Bash 5 first on PATH for shell tests.

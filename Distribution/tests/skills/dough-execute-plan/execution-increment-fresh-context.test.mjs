@@ -3,11 +3,31 @@
 // checkout, project command, commit or delivery runs. The workspace named
 // here does not exist, so any step past the refusal would fail differently.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { commitPreparedExecutionIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-preparation.mjs";
 import { prepareAndDeliverFreshIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-fresh.mjs";
 import { managedIncrementRequestRefusal } from "../../../src/skills/dough-execute-plan/scripts/execution-increment-request.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
+
+test("the fresh usage line lists the landing context option", () => {
+  const command = new URL(
+    "../../../src/skills/dough-execute-plan/scripts/execution-increment-delivery.mjs",
+    import.meta.url,
+  );
+  const { stderr } = spawnSync(
+    process.execPath,
+    [fileURLToPath(command), "unknown"],
+    {
+      encoding: "utf8",
+    },
+  );
+  assert.match(
+    stderr,
+    /execution-increment-delivery\.mjs fresh .*\[--landing-context PATH\]/,
+  );
+});
 
 const workspace = "/absent/fresh-workspace";
 const quick = () => makeMe.aFreshPreparation.please();
