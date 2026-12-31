@@ -16,6 +16,7 @@ import {
   openVoiceDraft,
   recovered,
   removeSavedKey,
+  saveKeyFromDialog,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";
@@ -24,6 +25,7 @@ import {
   instructionSetupRequired,
   instructionTranscriptionEndpoint,
 } from "../../dashboard/src/instructionTranscription.ts";
+const phone = { width: 390, height: 664 };
 test.use(voiceBrowserOptions);
 test.beforeEach(async ({ page }) => {
   await observeMicrophone(page);
@@ -82,7 +84,7 @@ test("at phone size each failure and its actions are in view, and Retry recovers
   provider,
   launchJourney,
 }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
+  await page.setViewportSize(phone);
   const launch = await openVoiceDraft(page, dashboard, launchJourney);
   await page.route(
     `**${instructionTranscriptionEndpoint}`,
@@ -112,6 +114,20 @@ test("at phone size each failure and its actions are in view, and Retry recovers
   await expect(retryControl(launch)).toHaveCount(0);
   expect(provider.calls).toHaveLength(1);
   expect(await openedMicrophoneTracks(page)).toBe(1);
+});
+
+test("at phone size a settings trip returns to the failure and its Retry in view", async ({
+  page,
+  dashboard,
+  launchJourney,
+}) => {
+  await page.setViewportSize(phone);
+  const launch = await openVoiceDraft(page, dashboard, launchJourney);
+  await recordClip(launch, () => removeSavedKey(page, dashboard));
+  await saveKeyFromDialog(launch);
+  await expect(launch.draft).toBeFocused();
+  await expect(launch.dialog.getByRole("alert")).toBeInViewport({ ratio: 1 });
+  await expect(retryControl(launch)).toBeInViewport({ ratio: 1 });
 });
 
 test("Cancel while transcribing ends the held provider request and launches nothing", async ({

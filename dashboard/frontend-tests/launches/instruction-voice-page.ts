@@ -6,6 +6,7 @@ import { unattachedPolicyOf } from "../../src/agentLaunch.ts";
 import { LaunchDialog } from "../../src/LaunchDialog.tsx";
 import type { LaunchDialogProps } from "../../src/LaunchDialogProps.ts";
 import type { InstructionTranscriptionSource } from "../../src/instructionTranscriptionSource.ts";
+import { SettingsNavigation } from "../../src/settingsNavigation.ts";
 import { unattachedSession } from "../../src/UnattachedSessionPolicy.tsx";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
@@ -101,6 +102,7 @@ export async function mountInstructionVoice() {
     configured: () => Promise.resolve(true),
     transcribe,
   };
+  const openSettings = vi.fn<(onReturn: () => void) => void>();
   const send = vi.fn<LaunchDialogProps["onStart"]>().mockResolvedValue(true);
   const project = makeMe.aPublishedSource.openDough.please();
   const fieldLabel = "Instruction (optional)";
@@ -144,7 +146,13 @@ export async function mountInstructionVoice() {
         : null,
     ];
   }
-  await mountComponent(createElement(Launcher));
+  await mountComponent(
+    createElement(
+      SettingsNavigation.Provider,
+      { value: openSettings },
+      createElement(Launcher),
+    ),
+  );
   const action = page.getByRole("button", { name: "Open launch" });
   const form = launchDialog();
   const inDialog = form.dialog;
@@ -171,6 +179,10 @@ export async function mountInstructionVoice() {
   const problem = inDialog.getByRole("alert");
   const retry = inDialog.getByRole("button", { name: "Retry", exact: true });
   const recordingKept = inDialog.getByText("Your recording is kept.", {
+    exact: true,
+  });
+  const settings = inDialog.getByRole("button", {
+    name: "Open OpenAI settings",
     exact: true,
   });
   const recordClip = async (capture: ReturnType<typeof audioInput>) => {
@@ -200,6 +212,8 @@ export async function mountInstructionVoice() {
     problem,
     retry,
     recordingKept,
+    settings,
+    openSettings,
     recordClip,
     ready,
     send,

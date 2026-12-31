@@ -21,6 +21,11 @@ export function seedVoiceKey(home: string) {
 
 export async function saveVoiceKey(page: Page) {
   await settings(page).click();
+  await saveKeyAndGoBack(page);
+}
+
+// From System settings already open, however the developer reached them.
+export async function saveKeyAndGoBack(page: Page) {
   await apiKey(page).fill(voiceKey);
   await save(page).click();
   await expect(status(page)).toHaveText("API key: Configured");

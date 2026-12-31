@@ -8,9 +8,11 @@ import { openAIRemoveEndpoint } from "../../src/openAIConfiguration.ts";
 import { openTakenBacklog } from "../launchStoryCardPage.ts";
 import { openProjectLaunch } from "../startSessionPage.ts";
 import type { LaunchDialog } from "./launchDialog.ts";
+import { settingsHeading } from "./systemSettingsPage.ts";
 import {
   openedMicrophoneTracks,
   recordControl,
+  saveKeyAndGoBack,
   seedVoiceKey,
   stoppedTracks,
   voiceKey,
@@ -63,6 +65,15 @@ export async function removeSavedKey(page: Page, dashboard: DashboardServer) {
 // Offered with a failure that a saved key would resolve.
 export const openAISettingsControl = (launch: LaunchDialog) =>
   launch.dialog.getByRole("button", { name: "Open OpenAI settings" });
+
+// The settings trip that failure asks for: out of the dialog, the key saved in
+// System settings, and back to the dialog.
+export async function saveKeyFromDialog(launch: LaunchDialog) {
+  await openAISettingsControl(launch).click();
+  await expect(settingsHeading(launch.page)).toBeVisible();
+  await saveKeyAndGoBack(launch.page);
+  await launch.expectShown();
+}
 
 // The dialog after a failed recording: `message` alerts, the original draft
 // stays editable, Start and Record are offered again, and the microphone is

@@ -187,7 +187,7 @@ command passed 10 tests and the frontend command 196.
 ### 4. A waiting clip lasts until it is replaced or the dialog closes
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior, with a failed clip waiting:
 
@@ -203,6 +203,11 @@ Proof: new mounted cases in `mounted-instruction-voice-retry.spec.ts`. The
 first passes a different `Blob` on the second `transcribe` call. Frontend
 command.
 
+Result: slice 2's code already kept these promises, so only tests changed. Each
+new case failed under one scratch fault. A new e2e case takes the settings trip
+at phone size and finds the message and Retry in view on return. The frontend
+command passed 200 tests and the e2e command 11.
+
 ### 5. A longer recording is allowed more time
 
 Type: Behavior
@@ -213,6 +218,11 @@ service holds its answer → the server's deadline for that request is
 240 000 ms. With no declared length, or an invalid one, it is 60 000 ms. A
 declared length over 60 minutes counts as 60 minutes. The browser sends the
 recorded length with the first attempt and with each retry.
+
+Node's HTTP server refuses any request still arriving after 300 seconds, which
+is shorter than the allowance of a recording over four minutes. The boundary
+receives that server at install and raises its `requestTimeout` to the longest
+allowance, 61 minutes.
 
 Proof:
 
@@ -225,6 +235,8 @@ Proof:
   60 000 ms or more, and the case expects a wait between 60 000 and 70 000 ms.
   After the timeout it taps Retry with the provider released and the
   transcript is added.
+- A backend case reads `requestTimeout` from the server the boundary was
+  installed with.
 - A mounted case asserts the recorded length handed to `transcribe` is a
   positive number of milliseconds, the same on Retry.
 - Backend, frontend and e2e commands.
@@ -269,12 +281,12 @@ stays unchanged. Confirm the spy premise first. Frontend command.
 ### G1. Replacing and dropping a waiting clip is unproved
 Reported: slice 2 — "Clearing the clip on a new recording or on cancel is implemented but unproved"
 Story clause: "A new recording replaces the waiting clip."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `mounted-instruction-voice-retry.spec.ts`, the replacing, newer-clip and cancelling cases
 
 ### G2. Retry after a settings trip at phone size is unobserved
 Reported: slice 3 — "After a settings trip the draft takes focus. Whether Retry is still in view then at phone size was not observed"
 Story clause: "visible without scrolling in the open dialog, including at phone size"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `session-instruction-voice-provider-failures.spec.ts`, "at phone size a settings trip returns to the failure and its Retry in view"
 
 ### G3. Screens shorter than 664 px are unobserved
 Reported: slice 3 — "On screens shorter than 664 px, for example with the keyboard open, the group may not fit whole."

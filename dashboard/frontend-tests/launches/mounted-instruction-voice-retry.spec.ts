@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { instructionProblems } from "../../src/instructionTranscription.ts";
+import {
+  instructionProblems,
+  instructionSetupRequired,
+} from "../../src/instructionTranscription.ts";
 import { hold } from "./launch-host-options-page.ts";
 import {
   audioInput,
@@ -24,14 +27,21 @@ async function offersNoRetry(voice: InstructionVoice) {
 async function failsToTranscribe(
   voice: InstructionVoice,
   capture: ReturnType<typeof audioInput>,
-) {
-  voice.transcribe.mockResolvedValueOnce({
+  failure: { problem: string; setupRequired?: boolean } = {
     problem: instructionProblems.network,
-  });
+  },
+) {
+  voice.transcribe.mockResolvedValueOnce(failure);
   await voice.field.fill(originalDraft);
   await voice.recordClip(capture);
-  await offersRetry(voice, instructionProblems.network);
+  await offersRetry(voice, failure.problem);
   await expect.element(voice.field).toHaveValue(originalDraft);
+}
+
+async function addsTranscriptAfter(voice: InstructionVoice, draft: string) {
+  await expect
+    .element(voice.field)
+    .toHaveValue(`${draft}\n\nDo not implement yet`);
 }
 
 const sentClips = (voice: InstructionVoice) =>
@@ -53,9 +63,7 @@ test("Retry sends the kept clip without the microphone and adds its transcript o
   await expect.element(voice.start).toBeDisabled();
   held.resolve({ text: "Do not implement yet" });
 
-  await expect
-    .element(voice.field)
-    .toHaveValue(`${originalDraft}\n\nDo not implement yet`);
+  await addsTranscriptAfter(voice, originalDraft);
   await voice.ready();
   await expect.element(voice.problem).not.toBeInTheDocument();
   await offersNoRetry(voice);
@@ -79,9 +87,7 @@ test("a retry that meets another failure offers Retry again with that failure's 
   await expect.element(voice.field).toHaveValue(originalDraft);
 
   await voice.retry.click();
-  await expect
-    .element(voice.field)
-    .toHaveValue(`${originalDraft}\n\nDo not implement yet`);
+  await addsTranscriptAfter(voice, originalDraft);
   await offersNoRetry(voice);
   const clips = sentClips(voice);
   expect(clips).toHaveLength(3);
@@ -96,9 +102,7 @@ test("text typed while the clip waits comes before the retried transcript", asyn
   const typed = `${originalDraft}\n\nFirst check the tests`;
   await voice.field.fill(typed);
   await voice.retry.click();
-  await expect
-    .element(voice.field)
-    .toHaveValue(`${typed}\n\nDo not implement yet`);
+  await addsTranscriptAfter(voice, typed);
   expect(capture.getUserMedia).toHaveBeenCalledTimes(1);
 });
 
@@ -112,9 +116,7 @@ test("a new recording that never starts leaves the waiting clip to retry", async
   await voice.record.click();
   await offersRetry(voice, instructionProblems.permission);
   await voice.retry.click();
-  await expect
-    .element(voice.field)
-    .toHaveValue(`${originalDraft}\n\nDo not implement yet`);
+  await addsTranscriptAfter(voice, originalDraft);
   const [first, second] = sentClips(voice);
   expect(second).toBe(first);
 });
@@ -129,4 +131,72 @@ test("a recording that captured no audio offers no Retry", async () => {
     .element(voice.problem)
     .toHaveTextContent(instructionProblems.noAudio);
   await offersNoRetry(voice);
+});
+
+test("a new recording replaces the waiting clip and only its transcript is added", async () => {
+  const capture = audioInput();
+  const voice = await mountInstructionVoice();
+  await failsToTranscribe(voice, capture);
+  await voice.begin();
+  await offersNoRetry(voice);
+  await capture.recordedAudio();
+  await voice.stop.click();
+  await addsTranscriptAfter(voice, originalDraft);
+  await voice.ready();
+  await expect.element(voice.problem).not.toBeInTheDocument();
+  await offersNoRetry(voice);
+  const [first, second, ...more] = sentClips(voice);
+  expect(second?.size).toBeGreaterThan(0);
+  expect(second).not.toBe(first);
+  expect(more).toEqual([]);
+});
+
+test("when the replacing recording fails too, Retry sends that newer clip", async () => {
+  const capture = audioInput();
+  const voice = await mountInstructionVoice();
+  await failsToTranscribe(voice, capture);
+  await failsToTranscribe(voice, capture);
+  await voice.retry.click();
+  await addsTranscriptAfter(voice, originalDraft);
+  const [first, second, third] = sentClips(voice);
+  expect(second).not.toBe(first);
+  expect(third).toBe(second);
+});
+
+test("a settings trip for a missing key returns to the same draft and clip", async () => {
+  const capture = audioInput();
+  const voice = await mountInstructionVoice();
+  await failsToTranscribe(voice, capture, {
+    problem: instructionSetupRequired,
+    setupRequired: true,
+  });
+  await voice.settings.click();
+  await expect.element(voice.dialog).not.toBeInTheDocument();
+  expect(voice.openSettings).toHaveBeenCalledTimes(1);
+
+  voice.openSettings.mock.calls[0]?.[0]();
+  await expect.element(voice.field).toHaveFocus();
+  await expect.element(voice.field).toHaveValue(originalDraft);
+  await expect.element(voice.settings).toBeEnabled();
+  await offersRetry(voice, instructionSetupRequired);
+  await voice.retry.click();
+  await addsTranscriptAfter(voice, originalDraft);
+  await offersNoRetry(voice);
+  const [first, second] = sentClips(voice);
+  expect(second).toBe(first);
+  expect(capture.getUserMedia).toHaveBeenCalledTimes(1);
+});
+
+test("cancelling drops the waiting clip with the draft", async () => {
+  const capture = audioInput();
+  const voice = await mountInstructionVoice();
+  await failsToTranscribe(voice, capture);
+  await voice.cancel.click();
+  await expect.element(voice.dialog).not.toBeInTheDocument();
+  await voice.action.click();
+  await expect.element(voice.field).toHaveValue("");
+  await voice.ready();
+  await expect.element(voice.problem).not.toBeInTheDocument();
+  await offersNoRetry(voice);
+  expect(sentClips(voice)).toHaveLength(1);
 });
