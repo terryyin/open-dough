@@ -129,7 +129,7 @@ result and the first release that contains the response at ODF-516.
 
 **Identity:** SEED-010#count-active-time-after-a-stopped-command
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/1027-count-active-time-after-a-stopped-command/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"399c65b60bbb92f6cf00c17fd1999788aa450efc3695ea0bdde11a3cd015fba0","plan":"f94ace0156ebdc5cf7325708f9ee8acf0923f7d54906fa48bfaa0943b5a3784a"}}
 ```
 
 **Goal:** After a proof command is stopped, the coordinator still sees the
@@ -141,18 +141,38 @@ and the clock leaves out all later time as time inside that command. One slice
 showed 2.5 minutes and no overrun when about 8 had passed. The longest slice of
 another execution had no overrun report at all.
 
-**Scope.** A command whose process has gone stops counting as running, in the
-same session and without a manual repair of the record. Its true end may be
-unknown; the report says so. A command that is still running stays outside
-active time, as today.
+**Scope.** A stopped `slice-clock run` stops counting as running in the same
+session, for a slice and for a diagnosis round, and nobody repairs the record by
+hand.
+
+- A stop that `run` can handle, such as the terminate signal a host sends when
+  an agent stops a background command, ends its command and records the end as
+  for a command that ends by itself. The exit file and the run record are
+  written too.
+- A `run` that is gone without a recorded end is noticed by the next clock
+  command and by the host hook's check after a tool call. Its command ends at
+  the last moment the clock knows `run` was alive, and all later time is active
+  time. That estimate is at most a few seconds before the true end and never
+  after it. Every report of that slice says a command's end was estimated.
+- A command that is still running stays outside active time, as today.
+
+The clock follows `run`, not the command it started: a command that outlives a
+killed `run` counts as active time. A sleeping machine, an ended session
+(`--after-ended-session`) and records already left open by earlier executions
+stay as they are.
 
 **Key examples.**
 
-- A command is killed after one minute and the agent works for eight more: the
-  status counts the eight minutes and reports an overrun when the limit is
-  passed.
-- A command is still running: its time stays outside active time.
-- A command ends normally: the result is the same as today.
+- An agent on Claude Code stops a background `run` after one minute and works
+  for eight more: `status` shows about eight active minutes, the exit file holds
+  the signal's exit status, and the report mentions no estimate.
+- `run` is killed outright after one minute and the agent works for eight more:
+  the next `status` counts those eight minutes and says one command's end was
+  estimated. Once the limit is passed it reports the overrun, and the hook tells
+  the agent after its next tool call.
+- A command is still running after ten minutes: its time stays outside active
+  time.
+- A command ends normally: the reports are the same as today.
 
 **Evaluation.** In the next three executions that stop a proof command, the
 clock's active time agrees with the agent's own report and no record is repaired
