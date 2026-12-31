@@ -13,6 +13,7 @@ import {
   writeWhole,
 } from "./slice-clock-record.mjs";
 import { pinnedRound } from "./slice-clock-diagnosis.mjs";
+import { identifyRunProcess } from "./slice-clock-gone-run.mjs";
 import { sliceOf, sliceReport } from "./slice-clock-slices.mjs";
 
 const passedOnSignals = ["SIGTERM", "SIGINT", "SIGHUP"];
@@ -57,6 +58,7 @@ export async function runThroughClock(file, { command, args, log, exitFile }) {
     exitFile: resolve(exitFile),
   };
   writeWhole(runRecord, `${JSON.stringify(evidence)}\n`);
+  const runProcess = identifyRunProcess(id);
   // The slice or round running when the command starts owns its interval,
   // even when it is paused before the command ends.
   const named = updateRecord(file, (record) => {
@@ -67,6 +69,7 @@ export async function runThroughClock(file, { command, args, log, exitFile }) {
       id,
       startedAt: now,
       endedAt: null,
+      process: runProcess,
     });
     return pinnedRound(record, record.running);
   });

@@ -12,7 +12,12 @@
 //       slices: {
 //         [slice]: {
 //           periods:  [{ startedAt, endedAt | null }],      started .. paused
-//           commands: [{ id, startedAt, endedAt | null }],  run through the clock
+//           commands: [{         run through the clock
+//             id, startedAt, endedAt | null,
+//             process: { pid, title, pidNamespace },   its `run`; absent when it
+//                      could not be read; pidNamespace only where the system has them
+//             endEstimated,   true when that `run` was gone and left no end
+//           }],
 //           overrunDetectedAt,   set once, when the slice is first seen at the limit
 //           overrunReportedTo: [agent],   agents a host hook told of the overrun
 //         },
@@ -33,8 +38,9 @@
 // A new session can settle them at lastClockCommandAt. Host hooks do not
 // move that timestamp.
 // `slice-clock-slices.mjs` holds what the entries mean: a slice and its
-// overrun; `slice-clock-active-time.mjs` holds active time and
-// `slice-clock-diagnosis.mjs` the rounds' rules.
+// overrun; `slice-clock-active-time.mjs` holds active time,
+// `slice-clock-diagnosis.mjs` the rounds' rules and
+// `slice-clock-gone-run.mjs` the end of a command whose `run` is gone.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

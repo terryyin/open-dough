@@ -15,6 +15,7 @@ import {
   roundFields,
   roundOf,
 } from "./slice-clock-diagnosis.mjs";
+import { estimatedEndFields, settleGoneRuns } from "./slice-clock-gone-run.mjs";
 
 // Whether the slice or diagnosis is the one running in the checkout.
 export function isRunning(record, named) {
@@ -105,9 +106,11 @@ function overrunSeen(record, named, elapsed, now) {
 }
 
 // What every clock command reports about one slice or diagnosis round.
-// Seeing it at the limit records its end, so report inside `updateRecord`.
+// It settles the entry's gone runs, and seeing it at the limit records its
+// end, so report inside `updateRecord`.
 export function sliceReport(record, named, now) {
   const entry = sliceOf(record, named);
+  settleGoneRuns(entry);
   const elapsed = elapsedMs(entry, now);
   const round = named.diagnosis !== undefined;
   const overrun = round
@@ -122,6 +125,7 @@ export function sliceReport(record, named, now) {
     limitMinutes: sliceLimitMinutes,
     overrun,
     storyOverruns: record.stories[named.identity].overruns?.length ?? 0,
+    ...estimatedEndFields(entry),
   };
   if (!overrun) return report;
   const reached = `reached the ${sliceLimitMinutes}-minute limit: ${report.elapsedMinutes} active minutes`;

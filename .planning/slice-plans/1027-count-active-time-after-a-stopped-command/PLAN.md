@@ -58,7 +58,11 @@ it, because they cover a `run` that is gone whatever stopped it.
 
 - The clock follows the `run` process. A command's entry records that process
   with enough of its identity to tell it from a reused PID. When the process
-  table cannot be read, the command counts as running, as today.
+  table cannot answer, because reading it is denied or `run` is in another PID
+  namespace, the command counts as running until `run` has not noted that it is
+  alive for more than a minute (slice 3). Changed during slice 2: macOS
+  `sandbox-exec` refuses `ps` outright (`EPERM`, observed 2026-12-31), so on a
+  sandboxed host a gone `run` would never be noticed.
 - A gone `run` is settled where reports are made, inside `updateRecord`, so
   `start`, `pause`, `status` and a later `run` all see it. The settled entry is
   marked as estimated, and each report of that slice or round carries
@@ -115,7 +119,7 @@ Learning: later cases that kill a real `run` keep one launcher local to
 ### 2. A `run` that is gone stops counting as running
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a slice runs, a `run` starts at minute 6 and its process is killed
 outright → `status` at minute 14 → the command no longer counts as running, the
@@ -125,6 +129,13 @@ same way.
 
 Interim behavior: the estimated end is the command's start, so the command's own
 time counts as active. Slice 3 replaces it.
+
+Accepted: `slice-clock-gone-run.test.mjs`, "eight minutes after a run is killed,
+every report of its slice | diagnosis round …" (red first), plus the reused-PID,
+unreadable-table and other-namespace cases on the module. Added-file guards ran
+green: installation payload and import closure, native import closure.
+Learning: `run` is identified by PID, a `slice-clock-run:<id>` process title and
+its PID namespace, because `ps` prints a command line differently per locale.
 
 Proof: new cases in a new `slice-clock-gone-run.test.mjs`. The command of the
 killed `run` must not outlive the case. The premise table's live-run case and
@@ -141,9 +152,14 @@ outright → `status` at minute 15 → 14 active minutes, one estimated end, and
 command entry ends at minute 7. From minute 16 the report carries
 `overrun: true`.
 
+Also, when the process table cannot answer for a `run`, its command counts as
+running while the last note is at most a minute old, and as gone, ended at that
+note, once it is older.
+
 Proof: a case in `slice-clock-gone-run.test.mjs` moves the clock time, waits for
 the record to show the note, then kills `run`. The slice 2 cases keep their
-counts with the new end.
+counts with the new end. Direct cases on the module cover both sides of the
+minute for a table that cannot answer.
 
 ### 4. The hook tells the agent of an overrun behind a gone `run`
 
@@ -205,6 +221,16 @@ Disposition: no user cost "After a proof command is stopped, the coordinator sti
 Reported: slice 1 — "Untested: a second signal during the final writes. The handlers stay installed to cover it."
 Story clause: "The exit file and the run record are written too."
 Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the handlers stay until `run` exits and the writes are synchronous, so a second signal cannot interrupt them.
+
+### G3. The estimated end is the command's start
+Reported: slice 2 — "The interim end is set in one place, `estimatedEnd` in `slice-clock-gone-run.mjs`."
+Story clause: "Its command ends at the last moment the clock knows `run` was alive"
+Disposition: receiving slice 3
+
+### G4. A gone run is never noticed where the process table cannot answer
+Reported: slice 2 — "if a `run` is killed together with its own namespace, a reader outside it never settles the command. Time after that kill stays uncounted there, as with an unreadable process table."
+Story clause: "A `run` that is gone without a recorded end is noticed by the next clock command"
+Disposition: receiving slice 3
 
 ## Plan review
 

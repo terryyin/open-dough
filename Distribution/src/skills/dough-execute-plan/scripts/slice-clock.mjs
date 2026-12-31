@@ -6,7 +6,9 @@
 // story's overruns, each counted once when first seen. A diagnosis runs in
 // rounds the same way, one slice or round at a time; its reports add
 // `diagnosis`, `round`, `roundsAuthorized` and `cumulativeMinutes`, and a
-// round at the limit reports `overrun: true` without a story overrun.
+// round at the limit reports `overrun: true` without a story overrun. A report
+// carries `estimatedCommandEnds`, a count, when a `run` of the slice or round
+// was gone without recording its command's end.
 //
 //   start --identity ID --slice KEY [--after-ended-session]
 //       [--continues OLD-KEY | --split-from OLD-KEY]
