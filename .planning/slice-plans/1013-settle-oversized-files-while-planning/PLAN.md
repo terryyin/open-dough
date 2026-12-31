@@ -235,3 +235,12 @@ Disposition: proved by slice 2: story-state-file-size-readiness.test.mjs exercis
 Reported: slice 2 — "Git command failure inside a worktree was untested and falls back to links only."
 Story clause: "measures every existing repository file the plan names"
 Disposition: proved by slice 2: story-state-git-file-sizes.test.mjs checks Git’s actual index error and unchanged home bytes.
+
+## Execution complete
+
+Product advice: No change. The real CLI cases and planning walkthrough cover
+the examples without new test support. Delivery alone cannot show whether
+refactor stops decrease. Evaluate the next five qualifying executions after
+release at ODF-516.
+
+Guidance published at `8eee081faf70b6e6fe234ec49f99b03a65fd018b` on the origin story branch.
