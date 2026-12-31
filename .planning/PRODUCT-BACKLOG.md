@@ -28,9 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Settle oversized files while planning](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-oversized-files-while-planning) — SEED-010#settle-oversized-files-while-planning ([plan](slice-plans/1013-settle-oversized-files-while-planning/PLAN.md))
+
 ## Backlog list
 
-- [Settle oversized files while planning](seeds/SEED-010-learn-from-execution-retrospectives.md#settle-oversized-files-while-planning) — SEED-010#settle-oversized-files-while-planning
 - [Count active time after a stopped command](seeds/SEED-010-learn-from-execution-retrospectives.md#count-active-time-after-a-stopped-command) — SEED-010#count-active-time-after-a-stopped-command
 - [Skip the refactor pass after a compared move](seeds/SEED-010-learn-from-execution-retrospectives.md#skip-the-refactor-pass-after-a-compared-move) — SEED-010#skip-the-refactor-pass-after-a-compared-move
 - [Land a launch the first time](seeds/SEED-010-learn-from-execution-retrospectives.md#land-a-launch-first-time) — SEED-010#land-a-launch-first-time
