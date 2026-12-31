@@ -8,6 +8,7 @@ import { openTakenBacklog } from "../launchStoryCardPage.ts";
 import { openProjectLaunch } from "../startSessionPage.ts";
 import type { LaunchDialog } from "./launchDialog.ts";
 import {
+  openedMicrophoneTracks,
   recordControl,
   seedVoiceKey,
   stoppedTracks,
@@ -81,17 +82,7 @@ export async function recoveredDialog(
           ).voiceObservation.requests.at(-1)?.aborted,
       ),
     ).toBe(true);
-  } else
-    expect(
-      await page.evaluate(
-        () =>
-          (
-            window as unknown as {
-              voiceObservation: { tracks: MediaStreamTrack[] };
-            }
-          ).voiceObservation.tracks.length,
-      ),
-    ).toBe(0);
+  } else expect(await openedMicrophoneTracks(page)).toBe(0);
   expect(await dialog.textContent()).not.toContain(voiceKey);
   expect(await dialog.textContent()).not.toContain(
     "private-provider-diagnostic",

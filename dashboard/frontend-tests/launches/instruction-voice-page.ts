@@ -169,6 +169,10 @@ export async function mountInstructionVoice() {
     exact: true,
   });
   const problem = inDialog.getByRole("alert");
+  const retry = inDialog.getByRole("button", { name: "Retry", exact: true });
+  const recordingKept = inDialog.getByText("Your recording is kept.", {
+    exact: true,
+  });
   const recordClip = async (capture: ReturnType<typeof audioInput>) => {
     await begin();
     await capture.recordedAudio();
@@ -194,6 +198,8 @@ export async function mountInstructionVoice() {
     candidate,
     add,
     problem,
+    retry,
+    recordingKept,
     recordClip,
     ready,
     send,

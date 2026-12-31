@@ -6,7 +6,9 @@ import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
 import { startAndSettle } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
+  openedMicrophoneTracks,
   recordClip,
+  retryControl,
 } from "../../dashboard/test-support/support/voicePage.ts";
 import {
   openVoiceDraft,
@@ -44,12 +46,15 @@ test("explicit retry after refusal appends once without failed text, then editab
   );
   expect(provider.calls[0]?.bytes).toBeGreaterThan(0);
   provider.setText("Fresh retry only");
-  await recordClip(launch);
+  await retryControl(launch).click();
   await expect(launch.draft).toHaveValue(
     `${originalDraft}\n\nFresh retry only`,
   );
   await expect(launch.dialog.getByRole("alert")).toHaveCount(0);
+  await expect(retryControl(launch)).toHaveCount(0);
   expect(provider.calls).toHaveLength(2);
+  expect(provider.calls[1]?.bytes).toBe(provider.calls[0]?.bytes);
+  expect(await openedMicrophoneTracks(page)).toBe(1);
   expect(dashboard.claudeCalls()).toEqual([]);
   const edited = `${originalDraft}\n\nReview before implementing`;
   await launch.fillDraft(edited);

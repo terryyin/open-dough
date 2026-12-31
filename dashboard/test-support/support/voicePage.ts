@@ -139,6 +139,20 @@ export async function observeMicrophone(page: Page) {
 export const recordControl = (launch: LaunchDialog) =>
   launch.dialog.getByRole("button", { name: "Record", exact: true });
 
+// Offered with a failure only while a recorded clip waits to be sent again.
+export const retryControl = (launch: LaunchDialog) =>
+  launch.dialog.getByRole("button", { name: "Retry", exact: true });
+
+export const openedMicrophoneTracks = (page: Page) =>
+  page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          voiceObservation: { tracks: MediaStreamTrack[] };
+        }
+      ).voiceObservation.tracks.length,
+  );
+
 export async function recordClip(
   launch: LaunchDialog,
   beforeStop?: () => void | Promise<void>,

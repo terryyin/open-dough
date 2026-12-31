@@ -75,6 +75,18 @@ export function useLaunchInstruction(
             {recording.problem.replaceAll("instruction", subject)}
           </p>
         )}
+        {recording.retry && (
+          <>
+            <p>Your recording is kept.</p>
+            <button
+              type="button"
+              className="frame-button"
+              onClick={recording.retry}
+            >
+              Retry
+            </button>
+          </>
+        )}
         {recording.setupRequired && openSettings && (
           <button
             type="button"

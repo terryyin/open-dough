@@ -134,7 +134,7 @@ passed. No spec was edited.
 ### 2. Retry transcribes the kept clip
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the draft reads "Keep this work local" and a recorded clip fails to
 transcribe → the dialog shows the message, Retry, and "Your recording is
@@ -156,6 +156,10 @@ Proof:
   again: the second provider call carries the same byte count as the first,
   the page opened one microphone track, and the edited draft reaches Start.
 - Frontend and e2e commands. Story notes and terminal voice specs stay green.
+
+Result: the frontend command passed 196 tests and the e2e command 9. The
+terminal voice journeys passed too. A waiting clip is replaced when the new
+recorder starts, so a refused microphone leaves Retry in place.
 
 ### 3. The failure and Retry are in view at phone size
 
@@ -255,6 +259,13 @@ stays unchanged. Confirm the spy premise first. Frontend command.
 | The clip is never stored | 1 to 6 | The clip is held in hook state only; no slice adds storage or a server write |
 | Capture failures, over-limit review and cancellation behave as today | 1, 2 | Existing mounted and e2e voice specs stay green |
 | Story notes and terminal dictation keep working | 1, 2 | Their existing voice specs stay green |
+
+## Story obligations
+
+### G1. Replacing and dropping a waiting clip is unproved
+Reported: slice 2 — "Clearing the clip on a new recording or on cancel is implemented but unproved"
+Story clause: "A new recording replaces the waiting clip."
+Disposition: receiving slice 4
 
 ## Plan review
 
