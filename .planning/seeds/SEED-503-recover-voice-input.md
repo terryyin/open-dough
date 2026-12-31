@@ -31,8 +31,9 @@ add the transcript once to the current draft for review before Start.
 
 The [dashboard's 60-second deadline](../../dashboard/server/instructionTranscriptionBoundary.ts)
 currently covers both receiving the recording and calling the transcription
-service. Allow more time for audio uploads. A timeout must leave the same
-recovery options as any other failed request.
+service. Increase the upload timeout with the duration of the recording
+so longer clips get more time to upload, both on the first attempt and on
+retry. A timeout leaves the clip and draft available to retry.
 
 <a id="use-ios-for-a-failed-transcription"></a>
 
