@@ -85,6 +85,11 @@ Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/r
 Run any long macOS checks fully awake on AC under `caffeinate -s -i`
 per [AGENTS.md](../../../AGENTS.md#failing-and-flaky-tests).
 
+## Execution complete
+
+Product advice: no change. The five-slice evaluation waits for the first
+release and moves to ODF-141 at wrap-up.
+
 ## Plan review
 
 Slice-plan refinement was unnecessary. One guidance decision and its short
