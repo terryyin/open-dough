@@ -218,6 +218,12 @@ file, no `exitStatus`, 3 active minutes, one estimated end, and the command
 itself still running, so the text says to end it before a new run. Payload link
 and inventory checks and `cursor-proof-wait.test.mjs` are green.
 
+## Execution complete
+
+Product advice: no change. The delivered behavior matches the story's goal,
+scope and key examples, and no queued story depends on it. Its Evaluation waits
+for later executions after a release, and stays recorded at ODF-539.
+
 ## Proof map
 
 | Promise | Slice | Proof |
