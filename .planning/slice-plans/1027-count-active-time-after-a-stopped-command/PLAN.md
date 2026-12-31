@@ -193,7 +193,7 @@ its reader cannot see it empty.
 ### 5. Guidance says what a stopped command leaves
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an implementer stops its own proof command and reads
 [Track active time](../../../Distribution/src/skills/dough-execute-plan/references/oversized-slice.md#track-active-time)
@@ -207,6 +207,13 @@ that the change makes untrue.
 
 Proof: the behavior review, walked for an implementer that stops a hung proof
 command at minute 5 of a slice. `cursor-proof-wait.test.mjs` stays green.
+
+Accepted: the review walked both stops with the source clock in a scratch
+repository, signal at minute 5 and `status` at minute 8. `SIGTERM`: exit file
+`143`, finished run record, 3 active minutes, no estimate. `SIGKILL`: no exit
+file, no `exitStatus`, 3 active minutes, one estimated end, and the command
+itself still running, so the text says to end it before a new run. Payload link
+and inventory checks and `cursor-proof-wait.test.mjs` are green.
 
 ## Proof map
 
@@ -255,6 +262,11 @@ Disposition: excluded "A sleeping machine, an ended session (`--after-ended-sess
 Reported: slice 3 — "If a new session starts while a wrong estimate stands, a `run` that is still alive still replaces it. This is untested."
 Story clause: "A command that is still running stays outside active time, as today."
 Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the `run` is alive, so its own end is the true one, and `noteAlive` gives it that end; an end the ended session settled itself carries no estimate mark and stays, which a case observes.
+
+### G7. The run record guidance does not cover a killed run
+Reported: slice 5 — "No result ever comes after an outright kill, so this contradicts the new text. I recommend correcting it in this story."
+Story clause: "The exit file and the run record are written too."
+Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the clock counts correctly whatever the reader does. "Read the run record" in `proof-evidence.md` still tells a reader to continue the existing command when a record has no `exitStatus`. This plan limits the guidance edit to `oversized-slice.md`, so the retrospective decides on that follow-up.
 
 ## Plan review
 

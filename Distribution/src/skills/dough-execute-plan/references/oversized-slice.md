@@ -60,6 +60,23 @@ The implementer runs each proof command (test, build, measurement) through
 Implementation, diagnosis, proof setup, cleanup and any command started
 outside the clock count as active time. `status` gives the remaining time.
 
+When a proof command is stopped, the time after the stop counts as active
+time. The clock works this out itself, so its record needs no repair. What
+else the stop leaves depends on how `run` ended:
+
+- SIGTERM, SIGINT or SIGHUP, which a host's own task stop normally sends:
+  `run` passes the signal on. When the command ends, `run` finishes the run
+  record and writes the exit file as usual.
+- `run` killed outright: the exit file is never written and the run record
+  stays without `exitStatus`, so there is no result to wait for. The log holds
+  the output so far. If you still need a result, make sure the command itself
+  has ended, then start it again under a fresh name.
+
+After an outright kill, the slice's reports carry `estimatedCommandEnds`: how
+many of its commands the clock ended at the last moment it knows their `run`
+was alive. Where the clock cannot read the host's process table, reports count
+the time since the kill, all of it, once about a minute has passed.
+
 At the limit, a clock command's report carries `overrun: true` and the elapsed
 minutes. On Claude Code and Cursor the installed hook also tells the agent
 after its next tool call; on Codex the next clock command does. The
