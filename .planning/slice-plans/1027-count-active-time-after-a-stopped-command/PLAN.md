@@ -88,7 +88,7 @@ A slice that adds a script file also owes the
 ### 1. A stop that `run` can handle records the command's end
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a slice runs and a `run` has been going for one minute → the `run`
 process receives `SIGTERM` → its command ends, the exit file holds `143`, the
@@ -102,6 +102,15 @@ Proof: a new case in `slice-clock-run.test.mjs` signals only the `run` process,
 so the command ends because `run` passed the signal on. When the executing host
 is Claude Code, repeat the second premise's observation once with the changed
 source script and keep its result here.
+
+Accepted: `slice-clock-run.test.mjs`, "SIGTERM | SIGINT | SIGHUP to a run after
+one minute ends its command and records the end, …", red before the change.
+Host observation, 2026-12-31, Claude Code 2.1.358: a background
+`slice-clock.mjs run … -- sleep 611` stopped by the host left exit file `143`,
+a run record with `endedAt` and `exitStatus: 143`, its clock entry ended within
+1 ms of it, 0.1 elapsed minutes at `pause`, and no `sleep`.
+Learning: later cases that kill a real `run` keep one launcher local to
+`slice-clock-gone-run.test.mjs` and write the pid file by rename.
 
 ### 2. A `run` that is gone stops counting as running
 
@@ -184,6 +193,18 @@ command at minute 5 of a slice. `cursor-proof-wait.test.mjs` stays green.
 | A command that ends normally reports as today | 1 to 4 | Existing clock cases stay green |
 | An ended session settles as today | 2 | Existing ended-session cases stay green |
 | Agents know what a stopped command leaves | 5 | Behavior review |
+
+## Story obligations
+
+### G1. A command that ignores the passed-on signal
+Reported: slice 1 — "Untested: a command that ignores the signal. `run` now keeps waiting for it, where before `run` died and left it behind."
+Story clause: "A command that is still running stays outside active time, as today."
+Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": that command is still running, so its time stays outside; when the host then kills `run` outright, slice 2 settles the entry.
+
+### G2. A second signal during the final writes
+Reported: slice 1 — "Untested: a second signal during the final writes. The handlers stay installed to cover it."
+Story clause: "The exit file and the run record are written too."
+Disposition: no user cost "After a proof command is stopped, the coordinator still sees the slice's real active time": the handlers stay until `run` exits and the writes are synchronous, so a second signal cannot interrupt them.
 
 ## Plan review
 

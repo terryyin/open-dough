@@ -15,14 +15,20 @@ import {
 import { pinnedRound } from "./slice-clock-diagnosis.mjs";
 import { sliceOf, sliceReport } from "./slice-clock-slices.mjs";
 
+const passedOnSignals = ["SIGTERM", "SIGINT", "SIGHUP"];
+
 // The command's exit status; a command ended by a signal reports 128 plus
-// the signal's number, as a shell does.
+// the signal's number, as a shell does. A signal that stops this process goes
+// to the command instead, and stays handled after the command ends, so the end
+// is still recorded.
 function runToEnd(command, args, log) {
   const output = openSync(log, "w");
   return new Promise((done) => {
     const child = spawn(command, args, {
       stdio: ["ignore", output, output],
     });
+    for (const signal of passedOnSignals)
+      process.on(signal, () => child.kill(signal));
     child.on("error", (error) => {
       writeFileSync(output, `${error.message}\n`);
       done(127);

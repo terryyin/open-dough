@@ -25,7 +25,7 @@
 //   run --log FILE --exit-file FILE -- COMMAND [ARG]...
 //       run COMMAND with its time excluded from the running slice or round, write its
 //       output to FILE and, when it ends, its exit status to the exit file;
-//       exits with that status
+//       exits with that status; SIGTERM, SIGINT and SIGHUP go to COMMAND
 import { flagValues, isDirectCliEntry } from "./ci-direct-entry.mjs";
 import { startRound } from "./slice-clock-diagnosis.mjs";
 import {
