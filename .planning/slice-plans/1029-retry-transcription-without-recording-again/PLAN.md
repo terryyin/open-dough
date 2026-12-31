@@ -325,3 +325,10 @@ Disposition: proved by slice 6: `mounted-instruction-voice-deadline.spec.ts` che
 Refinement was not needed: six slices, each with one outcome and its own proof
 loop, and no interim behavior. This review found no remaining slice-specific
 concern.
+
+## Execution complete
+
+Product advice: no change. The delivered behavior keeps every promise of the
+story, and the review found no correction. It answers a failure Terry reported,
+an accepted exception to the near-future direction. The use on Terry's phone
+stays to be seen after production serves it.
