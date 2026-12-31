@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Retry transcription without recording again](seeds/SEED-503-recover-voice-input.md#retry-voice-transcription) — SEED-503#retry-voice-transcription ([plan](slice-plans/1029-retry-transcription-without-recording-again/PLAN.md))
-
 ## Backlog list
 
 - [Measure a stated bound first](seeds/SEED-010-learn-from-execution-retrospectives.md#measure-a-stated-bound-first) — SEED-010#measure-a-stated-bound-first

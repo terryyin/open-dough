@@ -1,19 +1,26 @@
 import { openAIConfigurationEndpoint } from "./openAIConfiguration.ts";
 import {
   instructionProblems,
+  instructionRecordedMillisecondsHeader,
   instructionTranscriptionEndpoint,
   instructionTranscriptionFailed,
   safeInstructionProblem,
 } from "./instructionTranscription.ts";
 
-type TranscriptionAnswer =
+export type InstructionClip = {
+  readonly audio: Blob;
+  // From the recorder's start to Stop.
+  readonly recordedMilliseconds: number;
+};
+
+export type TranscriptionAnswer =
   | { readonly text: string }
   | { readonly problem: string; readonly setupRequired?: boolean };
 
 export type InstructionTranscriptionSource = {
   readonly configured: (signal: AbortSignal) => Promise<boolean>;
   readonly transcribe: (
-    audio: Blob,
+    clip: InstructionClip,
     signal: AbortSignal,
   ) => Promise<TranscriptionAnswer>;
 };
@@ -30,10 +37,15 @@ export const instructionTranscription: InstructionTranscriptionSource = {
       configuration.configured === false
     );
   },
-  async transcribe(audio, signal) {
+  async transcribe(clip, signal) {
     const response = await fetch(instructionTranscriptionEndpoint, {
       method: "POST",
-      body: audio,
+      headers: {
+        [instructionRecordedMillisecondsHeader]: String(
+          clip.recordedMilliseconds,
+        ),
+      },
+      body: clip.audio,
       signal,
     });
     const answer: unknown = await response.json();

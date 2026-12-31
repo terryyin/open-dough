@@ -63,7 +63,7 @@ test("Taken line dictation waits for permission and transcription, then permits 
   await noteText.fill("Typed observation");
   await recordNoteClip(capture);
   await expect.poll(() => transcribe.mock.calls.length).toBe(1);
-  expect(transcribe.mock.lastCall?.[0].size).toBeGreaterThan(0);
+  expect(transcribe.mock.lastCall?.[0].audio.size).toBeGreaterThan(0);
   await expect
     .poll(() => capture.tracks().map((track) => track.readyState))
     .toEqual(["ended", "ended"]);

@@ -4,11 +4,15 @@ import { dashboardBrowserArgs } from "./browserArgs.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { voiceProvider } from "./voiceProvider.ts";
 import type { LaunchJourney } from "../launchJourney.ts";
+import { openAIRemoveEndpoint } from "../../src/openAIConfiguration.ts";
 import { openTakenBacklog } from "../launchStoryCardPage.ts";
 import { openProjectLaunch } from "../startSessionPage.ts";
 import type { LaunchDialog } from "./launchDialog.ts";
+import { settingsHeading } from "./systemSettingsPage.ts";
 import {
+  openedMicrophoneTracks,
   recordControl,
+  saveKeyAndGoBack,
   seedVoiceKey,
   stoppedTracks,
   voiceKey,
@@ -48,6 +52,29 @@ export async function openVoiceDraft(
   return launch;
 }
 
+// The saved key removed as another page's settings would, behind the open
+// dialog.
+export async function removeSavedKey(page: Page, dashboard: DashboardServer) {
+  const removed = await page.request.post(
+    new URL(openAIRemoveEndpoint, dashboard.baseURL).href,
+    { headers: { Origin: dashboard.origin }, data: {} },
+  );
+  expect(removed.status()).toBe(200);
+}
+
+// Offered with a failure that a saved key would resolve.
+export const openAISettingsControl = (launch: LaunchDialog) =>
+  launch.dialog.getByRole("button", { name: "Open OpenAI settings" });
+
+// The settings trip that failure asks for: out of the dialog, the key saved in
+// System settings, and back to the dialog.
+export async function saveKeyFromDialog(launch: LaunchDialog) {
+  await openAISettingsControl(launch).click();
+  await expect(settingsHeading(launch.page)).toBeVisible();
+  await saveKeyAndGoBack(launch.page);
+  await launch.expectShown();
+}
+
 // The dialog after a failed recording: `message` alerts, the original draft
 // stays editable, Start and Record are offered again, and the microphone is
 // released, its transcription request aborted when the clip was `captured`,
@@ -81,17 +108,7 @@ export async function recoveredDialog(
           ).voiceObservation.requests.at(-1)?.aborted,
       ),
     ).toBe(true);
-  } else
-    expect(
-      await page.evaluate(
-        () =>
-          (
-            window as unknown as {
-              voiceObservation: { tracks: MediaStreamTrack[] };
-            }
-          ).voiceObservation.tracks.length,
-      ),
-    ).toBe(0);
+  } else expect(await openedMicrophoneTracks(page)).toBe(0);
   expect(await dialog.textContent()).not.toContain(voiceKey);
   expect(await dialog.textContent()).not.toContain(
     "private-provider-diagnostic",

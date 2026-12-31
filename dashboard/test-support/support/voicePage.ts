@@ -21,6 +21,11 @@ export function seedVoiceKey(home: string) {
 
 export async function saveVoiceKey(page: Page) {
   await settings(page).click();
+  await saveKeyAndGoBack(page);
+}
+
+// From System settings already open, however the developer reached them.
+export async function saveKeyAndGoBack(page: Page) {
   await apiKey(page).fill(voiceKey);
   await save(page).click();
   await expect(status(page)).toHaveText("API key: Configured");
@@ -138,6 +143,20 @@ export async function observeMicrophone(page: Page) {
 // The draft's Record control; a press it refuses captures nothing.
 export const recordControl = (launch: LaunchDialog) =>
   launch.dialog.getByRole("button", { name: "Record", exact: true });
+
+// Offered with a failure only while a recorded clip waits to be sent again.
+export const retryControl = (launch: LaunchDialog) =>
+  launch.dialog.getByRole("button", { name: "Retry", exact: true });
+
+export const openedMicrophoneTracks = (page: Page) =>
+  page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          voiceObservation: { tracks: MediaStreamTrack[] };
+        }
+      ).voiceObservation.tracks.length,
+  );
 
 export async function recordClip(
   launch: LaunchDialog,

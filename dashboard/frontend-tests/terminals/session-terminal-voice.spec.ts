@@ -39,7 +39,7 @@ test("dictation sanitizes one transcript, preserves typing during capture and tr
   await userEvent.keyboard("also ");
   await stopDictation("keyboard", capture);
   await expect.poll(() => transcribe.mock.calls.length).toBe(1);
-  expect(transcribe.mock.lastCall?.[0].size).toBeGreaterThan(0);
+  expect(transcribe.mock.lastCall?.[0].audio.size).toBeGreaterThan(0);
   await expect.element(terminalStatus).toHaveTextContent("Transcribing…");
   await terminalInput.click();
   await userEvent.keyboard("later ");

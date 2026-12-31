@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import type { InstructionTranscriptionSource } from "./instructionTranscriptionSource.ts";
+import type {
+  InstructionClip,
+  InstructionTranscriptionSource,
+} from "./instructionTranscriptionSource.ts";
+import { attemptInstructionTranscription } from "./instructionTranscriptionAttempt.ts";
 import {
   instructionAudioLimitBytes,
   instructionRecordingTypes,
   instructionSetupRequired,
   instructionRecordingTooLarge,
   instructionProblems,
-  safeInstructionProblem,
   microphoneProblem,
 } from "./instructionTranscription.ts";
 
@@ -21,7 +24,8 @@ type Operation = {
   controller: AbortController;
   stream?: MediaStream;
   recorder?: MediaRecorder;
-  explicitlyStopped?: boolean;
+  // Set only by an explicit Stop.
+  stoppedAt?: number;
 };
 
 export function useInstructionRecording(
@@ -31,6 +35,8 @@ export function useInstructionRecording(
   const [phase, setPhase] = useState<Phase>("ready");
   const [problem, setProblem] = useState<string>();
   const [setupRequired, setSetupRequired] = useState(false);
+  // The completed clip whose transcript is still owed. Memory only.
+  const [waiting, setWaiting] = useState<InstructionClip>();
   const operation = useRef<Operation | undefined>(undefined);
   const release = (own: Operation) => {
     own.stream?.getTracks().forEach((track) => {
@@ -51,36 +57,60 @@ export function useInstructionRecording(
   };
   useEffect(() => cancel, []);
 
-  async function record() {
+  const current = (own: Operation) => operation.current === own;
+  const begin = (first: Phase) => {
     if (operation.current) {
-      return;
+      return undefined;
     }
     const own: Operation = { controller: new AbortController() };
     operation.current = own;
     setProblem(undefined);
     setSetupRequired(false);
-    setPhase("permission");
-    const current = () => operation.current === own;
-    const failed = (message: string) => {
-      if (!current()) {
-        return;
-      }
-      cancel();
-      setPhase("ready");
-      setProblem(message);
-    };
-    const failTranscription = (message: unknown) => {
-      failed(safeInstructionProblem(message, instructionProblems.network));
-    };
+    setPhase(first);
+    return own;
+  };
+  const failed = (own: Operation, message: string) => {
+    if (!current(own)) {
+      return;
+    }
+    cancel();
+    setPhase("ready");
+    setProblem(message);
+  };
+  const transcribe = async (own: Operation, clip: InstructionClip) => {
+    const answer = await attemptInstructionTranscription(
+      source,
+      clip,
+      own.controller.signal,
+    );
+    if (!current(own)) {
+      return;
+    }
+    if ("problem" in answer) {
+      if (answer.setupRequired) setSetupRequired(true);
+      failed(own, answer.problem);
+      return;
+    }
+    operation.current = undefined;
+    setPhase("ready");
+    setWaiting(undefined);
+    append(answer.text);
+  };
+
+  async function record() {
+    const own = begin("permission");
+    if (!own) {
+      return;
+    }
     let readingConfiguration = true;
     try {
       const configured = await source.configured(own.controller.signal);
-      if (!current()) {
+      if (!current(own)) {
         return;
       }
       if (!configured) {
         setSetupRequired(true);
-        failed(instructionSetupRequired);
+        failed(own, instructionSetupRequired);
         return;
       }
       readingConfiguration = false;
@@ -100,7 +130,7 @@ export function useInstructionRecording(
       }
       const stream = await mediaDevices.getUserMedia({ audio: true });
       own.stream = stream;
-      if (!current()) {
+      if (!current(own)) {
         release(own);
         return;
       }
@@ -109,65 +139,52 @@ export function useInstructionRecording(
       const chunks: Blob[] = [];
       let bytes = 0;
       recorder.ondataavailable = (event) => {
-        if (!current()) {
+        if (!current(own)) {
           return;
         }
         bytes += event.data.size;
         if (bytes > instructionAudioLimitBytes) {
-          failed(instructionRecordingTooLarge);
+          failed(own, instructionRecordingTooLarge);
         } else {
           chunks.push(event.data);
         }
       };
       recorder.onerror = () => {
         failed(
+          own,
           "Microphone recording failed. Retry explicitly or type the instruction.",
         );
       };
       recorder.onstop = () => {
         release(own);
-        if (!current()) {
+        if (!current(own)) {
           return;
         }
-        if (!own.explicitlyStopped) {
+        if (own.stoppedAt === undefined) {
           failed(
+            own,
             "Microphone recording ended before Stop. Retry explicitly or type the instruction.",
           );
           return;
         }
         if (bytes === 0) {
-          failed(instructionProblems.noAudio);
+          failed(own, instructionProblems.noAudio);
           return;
         }
-        void (async () => {
-          try {
-            const audio = new Blob(chunks, { type: recorder.mimeType });
-            const answer = await source.transcribe(
-              audio,
-              own.controller.signal,
-            );
-            if (!current()) {
-              return;
-            }
-            if ("problem" in answer) {
-              if (answer.setupRequired) setSetupRequired(true);
-              failTranscription(answer.problem);
-              return;
-            }
-            operation.current = undefined;
-            setPhase("ready");
-            append(answer.text);
-          } catch (error) {
-            failTranscription(
-              error instanceof Error ? error.message : undefined,
-            );
-          }
-        })();
+        const clip = {
+          audio: new Blob(chunks, { type: recorder.mimeType }),
+          recordedMilliseconds: own.stoppedAt - startedAt,
+        };
+        setWaiting(clip);
+        void transcribe(own, clip);
       };
+      const startedAt = performance.now();
       recorder.start(250);
+      setWaiting(undefined);
       setPhase("recording");
     } catch (error) {
       failed(
+        own,
         readingConfiguration
           ? instructionProblems.configuration
           : microphoneProblem(error),
@@ -180,7 +197,7 @@ export function useInstructionRecording(
       return;
     }
     setPhase("transcribing");
-    own.explicitlyStopped = true;
+    own.stoppedAt = performance.now();
     own.recorder.stop();
     release(own);
   };
@@ -191,10 +208,19 @@ export function useInstructionRecording(
     problem,
     setupRequired,
     record,
+    // Offered only while a clip waits and nothing is running.
+    retry:
+      waiting && phase === "ready"
+        ? () => {
+            const own = begin("transcribing");
+            if (own) void transcribe(own, waiting);
+          }
+        : undefined,
     stop,
     cancel: () => {
       cancel();
       setPhase("ready");
+      setWaiting(undefined);
       setProblem(undefined);
       setSetupRequired(false);
     },

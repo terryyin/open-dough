@@ -10,7 +10,10 @@ import { originMain } from "../../dashboard/test-support/support/originBacklog.t
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { inIncidentRecord } from "../../dashboard/test-support/support/machineRecordNames.ts";
-import { voiceBrowserOptions } from "../../dashboard/test-support/support/voiceRecovery.ts";
+import {
+  saveKeyFromDialog,
+  voiceBrowserOptions,
+} from "../../dashboard/test-support/support/voiceRecovery.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -31,12 +34,6 @@ import {
   seedVoiceKey,
   voiceKey,
 } from "../../dashboard/test-support/support/voicePage.ts";
-import {
-  apiKey,
-  save,
-  status,
-} from "../../dashboard/test-support/support/openAISettingsPage.ts";
-import { back } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import {
   expectClaudeAdHocDraft,
   expectInstalledClaudeStory,
@@ -142,17 +139,7 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   );
   expect(provider.calls).toHaveLength(0);
   await expect(field).toBeEditable();
-  await launch.dialog
-    .getByRole("button", { name: "Open OpenAI settings" })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toBeVisible();
-  await apiKey(page).fill(voiceKey);
-  await save(page).click();
-  await expect(status(page)).toHaveText("API key: Configured");
-  await back(page).click();
-  await launch.expectShown();
+  await saveKeyFromDialog(launch);
   await expect(field).toHaveValue("Keep my draft");
   await expect(field).toBeFocused();
   await recordClip(launch);

@@ -1,12 +1,7 @@
 // Real HTTP through the instruction transcription boundary to a loopback provider.
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { format } from "node:util";
-import type { Connect } from "vite";
-import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import { installInstructionTranscriptionMiddleware } from "../../server/instructionTranscriptionBoundary.ts";
-import { voiceProvider } from "../../test-support/support/voiceProvider.ts";
+import { beforeEach, expect, test, vi } from "vitest";
 import {
   abandonedRequest,
   rawRequest,
@@ -14,31 +9,22 @@ import {
 import {
   instructionAudioLimitBytes,
   instructionProblems,
-  instructionTranscriptionEndpoint,
   instructionTranscriptionFailed,
 } from "../../src/instructionTranscription.ts";
 import {
   seedVoiceKey,
   voiceKey,
 } from "../../test-support/support/voicePage.ts";
+import {
+  startInstructionVoiceBoundary,
+  startVoiceProvider,
+} from "./instructionVoiceBoundary.ts";
 
-let provider: Awaited<ReturnType<typeof voiceProvider>>;
+let provider: Awaited<ReturnType<typeof startVoiceProvider>>;
 let output: string[];
 
 beforeEach(async () => {
-  provider = await voiceProvider();
-  onTestFinished(() => provider.close());
-  vi.stubEnv("HOME", path.join(provider.machine, "home"));
-  const vendorFetch = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: string | URL | Request, init?: RequestInit) =>
-    vendorFetch(
-      (input instanceof Request ? input.url : String(input)) ===
-        "https://api.openai.com/v1/audio/transcriptions"
-        ? provider.url
-        : input,
-      init,
-    ),
-  );
+  provider = await startVoiceProvider();
   output = [];
   for (const method of ["log", "info", "warn", "error"] as const)
     vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
@@ -46,42 +32,8 @@ beforeEach(async () => {
     });
 });
 
-// The production boundary mounted on a plain loopback HTTP server, closed
-// the way the Dashboard closes it.
-async function startBoundary() {
-  let handler: Connect.NextHandleFunction | undefined;
-  const cleanup = await installInstructionTranscriptionMiddleware(
-    {
-      use(next: Connect.NextHandleFunction) {
-        handler = next;
-      },
-    },
-    null,
-  );
-  const server = createServer((req, res) => {
-    handler?.(req, res, () => {
-      res.writeHead(404).end();
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const baseURL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const close = async () => {
-    await (typeof cleanup === "function" ? cleanup() : cleanup.close());
-    server.closeAllConnections();
-    await new Promise((resolve) => {
-      server.close(resolve);
-    });
-  };
-  onTestFinished(close);
-  return {
-    url: new URL(instructionTranscriptionEndpoint, baseURL).href,
-    headers: { Origin: baseURL, "Content-Type": "audio/webm" },
-    close,
-  };
-}
-
 test("the audio boundary refuses foreign origins, method, media, empty and oversized bodies before provider contact", async () => {
-  const { url, headers } = await startBoundary();
+  const { url, headers } = await startInstructionVoiceBoundary();
   for (const request of [
     {
       method: "POST",
@@ -124,7 +76,7 @@ test("the audio boundary refuses foreign origins, method, media, empty and overs
 
 test("disconnect and server shutdown abort held upstream work", async () => {
   seedVoiceKey(path.join(provider.machine, "home"));
-  const { url, headers, close } = await startBoundary();
+  const { url, headers, close } = await startInstructionVoiceBoundary();
   provider.hold();
   const disconnected = abandonedRequest({
     url,
@@ -150,7 +102,7 @@ test("disconnect and server shutdown abort held upstream work", async () => {
 
 test("provider text is validated and response bounds and errors never expose provider diagnostics or keys", async () => {
   seedVoiceKey(path.join(provider.machine, "home"));
-  const { url, headers } = await startBoundary();
+  const { url, headers } = await startInstructionVoiceBoundary();
   for (const reply of [
     {
       status: 401,

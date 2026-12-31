@@ -1,7 +1,10 @@
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { instructionProblems } from "../../src/instructionTranscription.ts";
-import { audioInput } from "../launches/instruction-voice-page.ts";
+import {
+  audioInput,
+  leavesForSettings,
+} from "../launches/instruction-voice-page.ts";
 import {
   holdAnswer,
   mountNoteDictation,
@@ -28,18 +31,7 @@ test("setup returns to the same draft; permission and transcription problems kee
     .toHaveTextContent(
       "Configure an OpenAI API key in System settings to dictate. You can also type the note.",
     );
-  const closed = new Promise<void>((resolve) => {
-    notes.element().addEventListener(
-      "close",
-      () => {
-        resolve();
-      },
-      { once: true },
-    );
-  });
-  await userEvent.click(noteAction("Open OpenAI settings"));
-  await closed;
-  await expect.element(notes).not.toBeInTheDocument();
+  await leavesForSettings(notes, noteAction("Open OpenAI settings"));
   expect(openSettings).toHaveBeenCalledOnce();
   expect(changes).not.toHaveBeenCalled();
   expect(capture.getUserMedia).not.toHaveBeenCalled();

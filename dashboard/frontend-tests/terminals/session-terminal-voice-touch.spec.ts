@@ -39,7 +39,7 @@ test("touch dictation restores input focus and leaves its transcript editable un
   await expect
     .poll(() => sent().filter((input) => input === text))
     .toEqual([text]);
-  expect(transcribe.mock.lastCall?.[0].size).toBeGreaterThan(0);
+  expect(transcribe.mock.lastCall?.[0].audio.size).toBeGreaterThan(0);
   await showsRow(`Review ${text}`);
   await expect.element(terminalInput).toHaveFocus();
   expect(sent().some((input) => /[\r\n]/.test(input))).toBe(false);

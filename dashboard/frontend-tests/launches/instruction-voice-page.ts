@@ -1,11 +1,12 @@
 import { createElement, useState } from "react";
 import { expect, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { unattachedPolicyOf } from "../../src/agentLaunch.ts";
 import { LaunchDialog } from "../../src/LaunchDialog.tsx";
 import type { LaunchDialogProps } from "../../src/LaunchDialogProps.ts";
 import type { InstructionTranscriptionSource } from "../../src/instructionTranscriptionSource.ts";
+import { SettingsNavigation } from "../../src/settingsNavigation.ts";
 import { unattachedSession } from "../../src/UnattachedSessionPolicy.tsx";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
@@ -93,6 +94,17 @@ export function audioInput() {
   };
 }
 
+// The browser reports a dialog's close in a later task; no one is back from
+// settings before it.
+export async function leavesForSettings(dialog: Locator, settings: Locator) {
+  const closed = new Promise((report) => {
+    dialog.element().addEventListener("close", report, { once: true });
+  });
+  await settings.click();
+  await closed;
+  await expect.element(dialog).not.toBeInTheDocument();
+}
+
 export async function mountInstructionVoice() {
   const transcribe = vi
     .fn<InstructionTranscriptionSource["transcribe"]>()
@@ -101,6 +113,7 @@ export async function mountInstructionVoice() {
     configured: () => Promise.resolve(true),
     transcribe,
   };
+  const openSettings = vi.fn<(onReturn: () => void) => void>();
   const send = vi.fn<LaunchDialogProps["onStart"]>().mockResolvedValue(true);
   const project = makeMe.aPublishedSource.openDough.please();
   const fieldLabel = "Instruction (optional)";
@@ -144,7 +157,13 @@ export async function mountInstructionVoice() {
         : null,
     ];
   }
-  await mountComponent(createElement(Launcher));
+  await mountComponent(
+    createElement(
+      SettingsNavigation.Provider,
+      { value: openSettings },
+      createElement(Launcher),
+    ),
+  );
   const action = page.getByRole("button", { name: "Open launch" });
   const form = launchDialog();
   const inDialog = form.dialog;
@@ -169,6 +188,14 @@ export async function mountInstructionVoice() {
     exact: true,
   });
   const problem = inDialog.getByRole("alert");
+  const retry = inDialog.getByRole("button", { name: "Retry", exact: true });
+  const recordingKept = inDialog.getByText("Your recording is kept.", {
+    exact: true,
+  });
+  const settings = inDialog.getByRole("button", {
+    name: "Open OpenAI settings",
+    exact: true,
+  });
   const recordClip = async (capture: ReturnType<typeof audioInput>) => {
     await begin();
     await capture.recordedAudio();
@@ -194,6 +221,10 @@ export async function mountInstructionVoice() {
     candidate,
     add,
     problem,
+    retry,
+    recordingKept,
+    settings,
+    openSettings,
     recordClip,
     ready,
     send,

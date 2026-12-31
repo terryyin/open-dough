@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-503_retry-voice-transcription.json",
+      "identity": "SEED-503#retry-voice-transcription",
+      "completedAt": "2026-12-31T04:57:55.009Z",
+      "blob": "4fc9fe079eec78c724412dc5302674da226f296e"
+    },
+    {
       "fileName": "SEED-010_land-a-launch-first-time.json",
       "identity": "SEED-010#land-a-launch-first-time",
       "completedAt": "2026-12-31T04:05:30.082Z",
