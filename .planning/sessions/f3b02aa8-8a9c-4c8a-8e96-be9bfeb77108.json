@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f3b02aa8-8a9c-4c8a-8e96-be9bfeb77108",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-31T01:37:39.466Z",
+  "story": "SEED-010#count-active-time-after-a-stopped-command",
+  "ranges": [
+    {
+      "base": "92945fb801b8a70701fc249bd3cf929cb2971a5b",
+      "candidate": "33631f777987b166922e59ddd63f8580d8333423"
+    }
+  ]
+}
