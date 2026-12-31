@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Eimi-chan",
+  "email": "eimi-chan@example.org",
+  "identity": "SEED-010#measure-a-stated-bound-first",
+  "mode": "story-branch",
+  "branch": "codex/measure-a-stated-bound-first",
+  "host": "codex",
+  "model": "gpt-6.3-astra"
+}

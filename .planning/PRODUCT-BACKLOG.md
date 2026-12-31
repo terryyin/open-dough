@@ -28,9 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Measure a stated bound first](seeds/SEED-010-learn-from-execution-retrospectives.md#measure-a-stated-bound-first) — SEED-010#measure-a-stated-bound-first ([plan](slice-plans/1030-measure-a-stated-bound-first/PLAN.md))
+
 ## Backlog list
 
-- [Measure a stated bound first](seeds/SEED-010-learn-from-execution-retrospectives.md#measure-a-stated-bound-first) — SEED-010#measure-a-stated-bound-first
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
