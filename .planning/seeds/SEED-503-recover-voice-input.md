@@ -34,23 +34,3 @@ currently covers both receiving the recording and calling the transcription
 service. Increase the upload timeout with the duration of the recording
 so longer clips get more time to upload, both on the first attempt and on
 retry. A timeout leaves the clip and draft available to retry.
-
-<a id="use-ios-for-a-failed-transcription"></a>
-
-### Use iOS speech recognition for a failed transcription
-
-**Identity:** SEED-503#use-ios-for-a-failed-transcription
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-After the usual service fails, a developer on iOS can choose to transcribe
-the [retained recording](#retry-voice-transcription) with iOS speech
-recognition. Use the system defaults with no language, model or provider
-settings. Add the result to the same editable draft. If iOS recognition is
-unavailable or fails, keep the recording and the usual Retry action.
-
-During refinement, verify that iOS can transcribe the original clip without
-asking the developer to speak again. Safari supports [live speech recognition](https://webkit.org/blog/11648/new-webkit-features-in-safari-14-1/),
-but [iOS Safari lacks support for supplying an audio track](https://caniuse.com/mdn-api_speechrecognition_start_audiotrack).
-Opening the microphone again would leave the original recording untranscribed.
