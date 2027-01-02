@@ -680,3 +680,12 @@ Other — A rapid automated text and Enter sequence left the reply in the Codex 
   - Observed effect: checking the reopened thread first ruled out an already submitted reply. The agent echoed ELM528 in Refinement and OAK374 in Execution after separate submission.
 
 **Responsibility (2026-12-21):** moved from DearDough.md during project findings maintenance: the rapid text and Enter sequence came from this repository's own probe of the Codex Cloud terminal, not from shared guidance. One execution, one extra look at the thread; no story queued. Source recovery: `75a69db9c941ca4ca90f57c26b0edd88602e8331:DearDough.md`.
+
+<a id="dd-719"></a>
+
+## DD-719 — A missing test prerequisite surfaced after the typechecks
+Other — I delegated the focused shell command without checking which Bash the runner would find. Checkout lint had passed without exercising the runner.
+### Occurrences
+- Execution: SEED-010#land-a-launch-first-time (plan 1028, first implementation `2ec7c7ace`). 2026-12-31T03:41:47.394Z, Codex, gpt-6.3-astra, installed 0.3.125. The first authored lint and `execution-increment-fresh-context.test.mjs` command spent 120 seconds before `scripts/bash-floor.bash` refused /bin/bash 3.2. No case ran. With Homebrew Bash 5 first on PATH the repeated command reached the intended failing assertion.
+
+**Responsibility (2027-01-03):** moved from DearDough.md during project findings maintenance: the Bash 5 floor is in this repository's own runner (`scripts/bash-floor.bash`), and [AGENTS.md](AGENTS.md#test-automation) places lint and the typechecks before it. Shared delegation guidance already asks for the runtime wrapper. Source recovery: `61e3158579cf5fa36451b6f168f8e4eace7d78f6:DearDough.md`. **Recommendation:** leave it. One execution and about two minutes; the refusal names the remedy. Reconsider if it recurs. The decision is Terry's.

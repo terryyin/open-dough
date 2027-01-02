@@ -983,10 +983,6 @@ Former local code: DD-718.
 - Execution: SEED-386#resolve-a-backlog-reorder-conflict-in-a-session (plan 1026, first implementation `59e86611d`)
 [Account and evidence at ODF-646](https://github.com/terryyin/open-dough/blob/54445a8fc0d485f8d6336a41ee9d60e9f8f1abef/docs/maintainer/findings/ODF-646.md#evidence-2026-12-27-open-dough-dd-718)
 Source recovery: `f43ba6de37d5a26c002b7b0a060a6ada4dca205f:DearDough.md`.
-## DD-719 — A missing test prerequisite surfaced after the typechecks
-Other — I delegated the focused shell command without checking which Bash the runner would find. Checkout lint had passed without exercising the runner.
-### Occurrences
-- Execution: SEED-010#land-a-launch-first-time (plan 1028, first implementation `2ec7c7ace`). 2026-12-31T03:41:47.394Z, Codex, gpt-6.3-astra, installed 0.3.125. The first authored lint and `execution-increment-fresh-context.test.mjs` command spent 120 seconds before `scripts/bash-floor.bash` refused /bin/bash 3.2. No case ran. With Homebrew Bash 5 first on PATH the repeated command reached the intended failing assertion.
 ## DD-720 — A brief told the implementer to widen a test the refactor checks keep to one behavior
 Other — the slice brief named an existing case to extend with a second promise. The shipped check "Give each test one behavior" forbids that, so the refactor pass split the case and reran its suite.
 ### Occurrences
