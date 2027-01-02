@@ -84,3 +84,38 @@ No speculative repair, retries, longer timeouts or hosted repeat campaign.
 The [plan](../slice-plans/1011-settle-the-frontend-spec-that-hung-in-ci/PLAN.md)
 keeps the evidence and examples. Long local macOS checks need an awake
 machine on AC power.
+
+<a id="start-a-ready-plan-that-has-no-obligations"></a>
+
+### Start a ready plan that has no obligations
+
+**Identity:** SEED-010#start-a-ready-plan-that-has-no-obligations
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Goal:** A coordinator can start a plan that was assessed ready without first
+editing it because its Story obligations section only says there are none.
+
+**Evidence.** [ODF-292](../../docs/maintainer/findings/ODF-292.md): nine
+executions in Pygardon, Open Dough and Lizard, from 0.3.63 to 0.3.125. Each plan
+held a line such as “None yet.” under Story obligations. The first obligation
+check refused it with `malformed-obligations-section`, and the coordinator had
+to edit the plan before the first delegation.
+
+**Scope.** A plan with no obligations passes from ready to its first delegation.
+Whether planning leaves the section out, the ready assessment catches the line,
+or the check accepts it is left to planning. Text that may be a real obligation
+is still refused, and the entry format stays as it is.
+
+**Key examples.**
+
+- A plan without obligations is assessed ready: its first delegation starts with
+  no edit to the plan.
+- A plan's Story obligations section holds a sentence that describes a real
+  promise outside the entry format: it is still refused.
+- A plan with well-formed entries: the result is the same as today.
+
+**Evaluation.** In the next five plans started on a release that contains the
+response, no first delegation is refused because of placeholder text. Record the
+result and that release at ODF-292.

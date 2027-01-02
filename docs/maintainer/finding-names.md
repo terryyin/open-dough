@@ -1,42 +1,44 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-12-27 (Asia/Singapore)
+## Combined maintenance — 2027-01-03 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard. All but Clipboard's log changed since the previous cycle. Terry
-Talks has process retrospectives enabled and has no canonical log. Mahjong has
-no `.planning/open-dough.json`, so its process retrospective is off and it is
-outside the source set. See the [watch assessment](near-term-watch-list.md).
+and Lizard. Open Dough's, Pygardon's and Lizard's logs changed since the
+previous cycle. Terry Talks has process retrospectives enabled and has no
+canonical log. Mahjong has no `.planning/open-dough.json`, so its process
+retrospective is off and it is outside the source set. See the
+[watch assessment](near-term-watch-list.md).
 
-The local phase moved DD-519 and DD-521 to Doughnut's own findings. New shared
-identities: [ODF-641](findings/ODF-641.md) to [ODF-652](findings/ODF-652.md).
+The local phase moved Open Dough's DD-719 and Pygardon's DD-653 to their
+projects' own findings. New shared identity: [ODF-653](findings/ODF-653.md).
 
-[ODF-516](findings/ODF-516.md) leads. Plans still name oversized files without
-deciding how to split them, in three executions on the current release and
-eighteen in all with [ODF-415](findings/ODF-415.md). The rule exists and is
-missed, so the response is a check.
-[ODF-539](findings/ODF-539.md) is second: a stopped command makes the slice
-clock hide later work and miss an overrun.
+[ODF-292](findings/ODF-292.md) leads, as the only selection. Plans assessed
+ready hold “None yet.” under Story obligations, and the first delegation refuses
+them. Each case costs little, but it has recurred in nine executions in three
+projects since 0.3.63, twice in Lizard on 0.3.125, and has had no response.
 
-[ODF-141](findings/ODF-141.md#assessment-2026-12-27) was the strongest
-alternative and costs more tokens each time. As an **Other** finding it needed
-the decision below.
+[ODF-455](findings/ODF-455.md) was the strongest alternative: cancelled,
+superseded CI runs interrupt the coordinator. It is an **Other** finding, so it
+waits for a decision. [ODF-630](findings/ODF-630.md) is a concrete defect with
+two small executions, too little to fill the second place.
 
-**Decisions** (Terry, 2026-12-30): queued in Open Dough after the two above, in
-this order: [ODF-141](findings/ODF-141.md),
-[ODF-644](findings/ODF-644.md) with [ODF-645](findings/ODF-645.md), and
-[ODF-651](findings/ODF-651.md). Queued in Lizard:
-[ODF-557](findings/ODF-557.md). No response, left as they are:
-[ODF-631](findings/ODF-631.md), [ODF-639](findings/ODF-639.md),
-[ODF-641](findings/ODF-641.md), [ODF-642](findings/ODF-642.md),
-[ODF-643](findings/ODF-643.md), [ODF-646](findings/ODF-646.md),
-[ODF-647](findings/ODF-647.md), [ODF-649](findings/ODF-649.md),
-[ODF-650](findings/ODF-650.md) and [ODF-652](findings/ODF-652.md).
+Two delivered responses had their first field use:
+[ODF-557](findings/ODF-557.md#response-observation-2027-01-03) met its criteria
+in one of three uses, and
+[ODF-627](findings/ODF-627.md#response-observation-2027-01-03) met them for
+end-to-end tests only. The responses for ODF-141, 480, 516, 539, 633, 634 with
+479, 644 with 645, and 651 are delivered and wait for a release after 0.3.125.
 
-Earlier priorities, dispositions and the decisions of 2026-12-21 are
-[recoverable in Git](https://github.com/terryyin/open-dough/blob/f43ba6de37d5a26c002b7b0a060a6ada4dca205f/docs/maintainer/finding-names.md).
+**Decisions waiting for Terry.** Recommended to act:
+[ODF-455](findings/ODF-455.md) and [ODF-550](findings/ODF-550.md). Recommended
+to leave: [ODF-417](findings/ODF-417.md), [ODF-653](findings/ODF-653.md), Open
+Dough's [DD-719](../../ProjectFindings.md#dd-719) and Pygardon's
+[DD-653](https://github.com/terryyin/pygardon/blob/main/docs/project-findings/december-2026.md#dd-653).
 
-Codes are permanent. Highest allocated is ODF-652.
+Earlier priorities, dispositions and the decisions of 2026-12-30 are
+[recoverable in Git](https://github.com/terryyin/open-dough/blob/61e3158579cf5fa36451b6f168f8e4eace7d78f6/docs/maintainer/finding-names.md).
+
+Codes are permanent. Highest allocated is ODF-653.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -520,3 +522,4 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-650 — [A plan makes two views usable together and names no action that crosses them](findings/ODF-650.md) <a id="odf-650"></a>
 ## ODF-651 — [A design with a stated speed bound is built for several slices before the bound is measured](findings/ODF-651.md) <a id="odf-651"></a>
 ## ODF-652 — [A proof runs on code that the edit did not reach](findings/ODF-652.md) <a id="odf-652"></a>
+## ODF-653 — [A brief asks for a wider test that the refactor checks then split](findings/ODF-653.md) <a id="odf-653"></a>

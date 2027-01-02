@@ -1,16 +1,14 @@
 # Near-term watch list
 
 ```json dough-feedback-review
-{"schemaVersion":1,"reviewed":"2026-12-27","reviewAfter":"2027-01-03"}
+{"schemaVersion":1,"reviewed":"2027-01-03","reviewAfter":"2027-01-10"}
 ```
 
-Reviewed 2026-12-27 (Asia/Singapore): Open Dough, Doughnut, Pygardon and Lizard
-supplied new entries; Clipboard's log is unchanged. Terry Talks enables process
-retrospectives and has no canonical log; Mahjong's process retrospective is off.
-The records-only completion watch ended with its
-[response holding](findings/ODF-600.md#response-observation-2026-12-27). No
-verified use met the start condition of the scope watch. The admission response
-is still unreleased. Both remain unstarted.
+Reviewed 2027-01-03 (Asia/Singapore): Open Dough, Pygardon and Lizard supplied
+new entries; Doughnut's and Clipboard's logs are unchanged. Terry Talks enables
+process retrospectives and has no canonical log; Mahjong's process retrospective
+is off. No verified use met the start condition of the scope watch. The
+admission response is still unreleased. Both remain unstarted.
 
 <a id="scope-limits-and-required-restrictions"></a>
 
