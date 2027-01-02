@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Feedback maintenance](seeds/SEED-504-ad-hoc-work.md#ad-hoc-work) — SEED-504#ad-hoc-work
-
 ## Backlog list
 
 - [Start a ready plan that has no obligations](seeds/SEED-010-learn-from-execution-retrospectives.md#start-a-ready-plan-that-has-no-obligations) — SEED-010#start-a-ready-plan-that-has-no-obligations
