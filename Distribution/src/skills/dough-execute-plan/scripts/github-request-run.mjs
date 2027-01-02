@@ -59,7 +59,6 @@ function processEnded({ args, maxBufferBytes, resource }, signal, owned) {
         signal,
         maxBuffer: maxBufferBytes,
         encoding: "buffer",
-        env: { ...process.env, GH_PROMPT_DISABLED: "1" },
       },
       (error, stdout, stderr) =>
         resolve(exited.then(() => ({ error, stdout, stderr, askedAt }))),

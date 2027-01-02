@@ -1,10 +1,9 @@
-// Every Open Dough request to GitHub, as one consumer process asks it: one
-// `gh api` call that the one request owner of its API host and login runs
-// (`./github-request-owner.mjs`, reached through
-// `./github-request-owner-link.mjs`), so every dashboard process and CI
-// observer of this user asking with them shares its turns at GitHub, any
-// wait GitHub directed and each outstanding read, and shares none of them
-// with a process asking with another login. Reads share outstanding calls.
+// Consumers using the same stored gh login and configuration share an
+// owner, its outstanding reads and its rate-limit waits. When a token
+// variable is present, each GitHubRequests instance has a private owner.
+// Create a new instance after replacing a token in the same process.
+// Node passes the environment to the owner and gh. Only gh selects the
+// credential. Endpoint selection never requests or hashes token values.
 // Explicit full-workflow repeats are independently bounded and never resent.
 // The owner validates fixed read arguments or constructs the narrow action's
 // arguments itself; neither accepts a shell command.

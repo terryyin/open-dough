@@ -16,8 +16,9 @@ const refusedUnasked = ["api", "--input", "never-read"];
 // Starts a consumer process in `environment`; `teardown` ends it. `ask`
 // starts one request, answering its settlement and a `cancel` that ends its
 // wait; `reached` resolves once the owner has every request asked so far.
-export function startConsumer(environment, teardown) {
+export function startConsumer(environment, teardown, cwd = process.cwd()) {
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], {
+    cwd,
     env: environment,
     stdio: ["pipe", "pipe", "inherit"],
   });

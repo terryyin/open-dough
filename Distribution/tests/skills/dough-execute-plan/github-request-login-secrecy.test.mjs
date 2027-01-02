@@ -9,11 +9,12 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { startInstalledScript } from "./ci-github-test-fixtures.mjs";
 import {
-  endpointOf,
   fixtureToken,
   log,
   loginMachine,
 } from "./github-request-login-test-fixtures.mjs";
+import { enterEnvironment } from "./fixture-teardown-test-fixtures.mjs";
+import { GitHubRequests } from "../../../src/skills/dough-execute-plan/scripts/github-requests.mjs";
 import { claimedRecord } from "../../../src/skills/dough-execute-plan/scripts/github-request-owner-endpoint.mjs";
 import { saidToOwner } from "./github-request-owner-test-fixtures.mjs";
 import { protocol } from "../../../src/skills/dough-execute-plan/scripts/github-request-owner-wire.mjs";
@@ -22,7 +23,7 @@ import { protocol } from "../../../src/skills/dough-execute-plan/scripts/github-
 // consumer said, line by line, once its one read is answered and the
 // consumer has closed its side of the connection, so its next request finds
 // the stand-in gone instead of meeting a connection that is still closing.
-function standIn(directory) {
+function standIn(t, directory) {
   const socket = "0000000a.s";
   const record = { pid: process.pid, protocol, token: "caller", socket };
   return new Promise((resolve) => {
@@ -44,6 +45,7 @@ function standIn(directory) {
         consumer.once("close", () => resolve(said));
       });
     });
+    t.after(() => server.close());
     server.listen(join(directory, socket), () =>
       assert.ok(claimedRecord(directory, 1, record)),
     );
@@ -86,10 +88,12 @@ test("no token is written under the endpoint root, said over an owner's socket, 
   const stored = machine.stored("bob");
   const root = machine.github.env.DOUGH_GITHUB_REQUEST_OWNER_ROOT;
 
-  const directory = await endpointOf(alice.env);
-  const heardStandingIn = standIn(directory);
-  const byToken = alice.consumer();
-  const stoodIn = await byToken.ask(log(1)).settled;
+  enterEnvironment(t, alice.env);
+  const client = new GitHubRequests({ boundMs: 60_000, backoffBaseMs: 60_000 });
+  machine.github.teardown.defer(() => client.disconnect());
+  const directory = join(root, await client.scope());
+  const heardStandingIn = standIn(t, directory);
+  const stoodIn = await client.request(log(1), new AbortController().signal);
   assert.equal(stoodIn.body, "stood in");
   const [greeting, { request }] = await heardStandingIn;
   assert.deepEqual(Object.keys(greeting).toSorted(), ["hello", "token"]);
@@ -100,11 +104,14 @@ test("no token is written under the endpoint root, said over an owner's socket, 
     scope: basename(directory),
   });
 
+  const byToken = alice.consumer();
+  const answer = await byToken.ask(log(2)).settled;
+  const [tokenOwner] = machine.owners();
   const byStore = stored.consumer();
   machine.github.limit(1, "jobs/3/", 600, "bob");
   const printed = [
     stoodIn,
-    await byToken.ask(log(2)).settled,
+    answer,
     await byToken.ask(["api", "repos/owner/repo/missing"]).settled,
     await byStore.ask(log(3)).settled,
     await byStore.ask(log(4)).settled,
@@ -115,10 +122,7 @@ test("no token is written under the endpoint root, said over an owner's socket, 
     ["workflow", "owner/repo"],
   );
   assert.equal(await diagnostic.exited, 0);
-  const saidByOwner = await ownerSaid(
-    machine.owners().find((record) => record.directory === directory),
-    log(5),
-  );
+  const saidByOwner = await ownerSaid(tokenOwner, log(5));
 
   // The tokens were in use: `gh` asked as both users.
   assert.equal(alice.env.GH_TOKEN, fixtureToken("alice"));

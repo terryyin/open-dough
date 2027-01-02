@@ -7,7 +7,7 @@
 // synthetic `gh` hold is FAKE_GH_AUTH_HOLD on ../../test-support/fixtures/fake-gh.
 
 import { describe, expect, test } from "vitest";
-import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -37,7 +37,7 @@ function streamUrl(origin: string, query: string): string {
   return `${origin}/__authenticated-read?source=${knownSourceId}${query}`;
 }
 
-// The held `gh auth` marks its arrival once its process runs, however long a
+// The held login lookup marks its arrival once its process runs, however long a
 // loaded machine takes to start it: the case's own budget bounds this wait.
 async function waitAuthReached(holdPath: string): Promise<void> {
   while (!existsSync(`${holdPath}.reached`)) await delay(20);
@@ -53,7 +53,12 @@ async function setupDepartureServer(): Promise<SetupServer> {
     extraEnv(tempRoot) {
       const holdPath = authHold(tempRoot);
       writeFileSync(holdPath, "");
+      // Only a stored login makes the request owner ask `gh` for its user.
+      const profile = path.join(tempRoot, "gh-profile");
+      mkdirSync(profile);
+      writeFileSync(path.join(profile, "hosts.yml"), "");
       return {
+        GH_CONFIG_DIR: profile,
         FAKE_GH_AUTH_HOLD: holdPath,
         DOUGH_REVISION_STREAM_MS: String(paceMs),
         DOUGH_REVISION_CHECK_REUSE_MS: "0",

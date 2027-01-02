@@ -27,8 +27,8 @@ export {
 // told. A job's log waits for `release-logs` when the state says `holdLogs`,
 // and any call waits for `release` while `hold` stands. It asks as the user
 // of the fixture login it holds, if any (`fixtureLogin`): GH_TOKEN's, or
-// else the one stored under GH_CONFIG_DIR. `gh auth token` prints that
-// login's token; each call records its user, a log names it, and a limit
+// else the one stored under GH_CONFIG_DIR. The fixture records credential
+// reads separately. Each call records its user, a log names it, and a limit
 // naming a user refuses only that user. Once `on-end` stands, a call asked
 // to end records `told-to-end` and ends, or stays when the file says `stay`.
 // A listed run's own route answers that run; `attemptJobs["RUN/ATTEMPT"]`

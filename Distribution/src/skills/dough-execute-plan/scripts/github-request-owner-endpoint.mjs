@@ -2,7 +2,8 @@
 // may reach it. Wire encoding owns what is said there. Only this user can
 // enter its directory, under `/tmp/dough-github-requests-UID/` unless
 // `DOUGH_GITHUB_REQUEST_OWNER_ROOT` overrides it, with a short socket path.
-// One directory per API host and gh login keeps each login's answers apart.
+// A stored login can share its directory. An environment credential
+// gives each request source a private directory.
 // The highest-numbered record names the standing owner; records are claimed
 // once and never reused.
 import { execFile } from "node:child_process";
@@ -19,7 +20,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   OwnerUnavailable,
   refusedPrivacy,
@@ -80,49 +81,60 @@ function namingSecret(root) {
   }
 }
 
-// Everything a change of host or login shows in, read without asking `gh`:
-// each setting named for `gh` or GitHub, where this endpoint's root is, and
-// the state of the file `gh` stores its logins in.
-function loginSignature(env) {
-  const settings = Object.entries(env).filter(([name]) =>
-    /^(GH|GITHUB|DOUGH_GITHUB)_/.test(name),
-  );
-  const configured =
+// gh chooses the credential. Check only variable names, including empty
+// settings. Even two tokens for the same user can grant different access.
+const credentialNames = [
+  "GH_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_ENTERPRISE_TOKEN",
+  "GITHUB_ENTERPRISE_TOKEN",
+];
+
+export const suppliedCredentials = (env) =>
+  credentialNames.filter((name) => name in env);
+
+function loginSettings(env) {
+  const host = (env.GH_HOST || "github.com").toLowerCase();
+  const configured = resolve(
     env.GH_CONFIG_DIR ||
-    join(env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config"), "gh");
+      join(env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config"), "gh"),
+  );
   let stored = null;
   try {
     const { mtimeMs, ctimeMs, size, ino } = statSync(
       join(configured, "hosts.yml"),
     );
-    stored = [configured, mtimeMs, ctimeMs, size, ino];
+    stored = [mtimeMs, ctimeMs, size, ino];
   } catch {
     // No stored login.
   }
-  return JSON.stringify([settings, stored]);
+  const supplied = suppliedCredentials(env);
+  const signature = JSON.stringify([
+    endpointRoot(env),
+    host,
+    configured,
+    stored,
+    supplied,
+  ]);
+  return { signature, host, configured, stored, supplied };
 }
 
-// How long `gh` may take to name its login before a request goes unanswered.
-const loginLimitMs = 10_000;
-
-// The token `gh` would ask its host with now -- from a token variable or its
-// stored logins, as `gh` itself decides -- read on this machine, never asked
-// of GitHub; empty without a login. It names the endpoint directory only
-// through this user's secret and is not kept, written or said. Rejects when
-// `gh` gave no answer in time.
-function loginToken(env) {
+// Ask only for the local account name. When there is no user setting,
+// scope the endpoint to this revision of the configuration.
+function storedUser(env, host, stored) {
+  if (!stored) return null;
   return new Promise((resolve, reject) => {
     execFile(
       "gh",
-      ["auth", "token"],
+      ["config", "get", "user", "--host", host],
       {
         env: { ...env, GH_PROMPT_DISABLED: "1" },
-        timeout: loginLimitMs,
+        timeout: 10_000,
         encoding: "utf8",
       },
       (error, stdout) => {
         if (error?.killed) reject(new Error("gh did not name its login"));
-        else resolve(error ? "" : stdout.trim());
+        else resolve(error ? stored : stdout.trim() || stored);
       },
     );
   });
@@ -131,21 +143,27 @@ function loginToken(env) {
 // The longest path a socket may be bound at on every supported system.
 const socketPathBytes = 103;
 
-// The directory holding the endpoint for the API host and login a process
-// with `env` asks with now, created private when missing; throws when it is
-// not this user's alone or lies too deep for a socket. The host is the one
-// `GH_HOST` names, `github.com` otherwise.
-async function endpointDirectory(env) {
+// Create a private directory for this host, configuration, stored user
+// and environment credentials. Refuse a shared directory or a socket path
+// too long for the operating system.
+async function establishEndpoint(
+  env,
+  { host, configured, stored, supplied },
+  privateScope = randomBytes(16).toString("hex"),
+) {
   const root = privateDirectory(endpointRoot(env));
-  const host = (env.GH_HOST || "github.com").toLowerCase();
-  const name = createHmac("sha256", namingSecret(root))
-    .update(JSON.stringify([host, await loginToken(env)]))
+  const key = namingSecret(root);
+  // No username lookup or token-derived identifier for a private owner.
+  const scope = supplied.length ? [privateScope, supplied, stored] : null;
+  const user = scope ? null : await storedUser(env, host, stored);
+  const name = createHmac("sha256", key)
+    .update(JSON.stringify([host, configured, user, scope]))
     .digest("hex")
     .slice(0, 12);
   const directory = privateDirectory(join(root, name));
   if (Buffer.byteLength(join(directory, newSocketName())) > socketPathBytes)
     throw new OwnerUnavailable("path-too-long");
-  return directory;
+  return { directory, privateScope };
 }
 
 // The endpoint a process asks through, established once and again whenever
@@ -153,30 +171,37 @@ async function endpointDirectory(env) {
 export class EndpointBinding {
   #env;
 
-  /** @type {{ readonly signature: string; readonly directory: Promise<string> } | undefined} */
+  /** @type {{ readonly signature: string; readonly endpoint: ReturnType<typeof establishEndpoint> } | undefined} */
   #established;
 
-  constructor(env = process.env) {
+  // Only an owner receives a fixed scope from its consumer.
+  #ownerScope;
+
+  /** @param {string} [ownerScope] */
+  constructor(env = process.env, ownerScope = undefined) {
     this.#env = env;
+    this.#ownerScope = ownerScope;
   }
 
-  // The endpoint directory for the host and login `gh` asks with now. A
-  // directory that could not be established is established again when next
-  // asked for.
-  /** @returns {Promise<string>} */
-  directory() {
-    const signature = loginSignature(this.#env);
-    if (this.#established?.signature !== signature) {
+  async directory() {
+    return (await this.endpoint()).directory;
+  }
+
+  // Bind the directory and its scope together. Returning to a token after
+  // a login change must never reconnect to an earlier token's owner.
+  endpoint() {
+    const settings = loginSettings(this.#env);
+    if (this.#established?.signature !== settings.signature) {
       const established = {
-        signature,
-        directory: endpointDirectory(this.#env),
+        signature: settings.signature,
+        endpoint: establishEndpoint(this.#env, settings, this.#ownerScope),
       };
       this.#established = established;
-      established.directory.catch(() => {
+      established.endpoint.catch(() => {
         if (this.#established === established) this.#established = undefined;
       });
     }
-    return this.#established.directory;
+    return this.#established.endpoint;
   }
 }
 
